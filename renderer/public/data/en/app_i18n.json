@@ -412,6 +412,7 @@
     "hotkey": "Auto-hide Mode",
     "hotkey_locked": "Open without auto-hide",
     "hotkey_quick": "Small price tag at the cursor",
+    "hotkey_screen": "Prices beside drops and Remnant rewards",
     "enable_browser": "Enable builtin browser",
     "use_pseudo": "Use pseudo mods (disable if you have issues with auth)",
     "builtin_browser_warning": "I am aware that future releases can potentially contain malicious code that can steal my POESESSID.",

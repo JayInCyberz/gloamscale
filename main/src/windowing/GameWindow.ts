@@ -1,4 +1,4 @@
-import type { BrowserWindow } from "electron";
+import { desktopCapturer, screen, type BrowserWindow } from "electron";
 import { EventEmitter } from "events";
 import { OverlayController, AttachEvent } from "electron-overlay-window";
 
@@ -53,5 +53,20 @@ export class GameWindow extends EventEmitter {
 
   screenshot() {
     return OverlayController.screenshot();
+  }
+
+  /** What the game window shows right now, as BGRA */
+  async picture() {
+    if (process.platform === "win32") {
+      const { width, height } = this.bounds;
+      return { width, height, data: new Uint8Array(this.screenshot()) };
+    }
+    const display = screen.getDisplayMatching(this.bounds);
+    const [source] = await desktopCapturer.getSources({
+      types: ["screen"],
+      thumbnailSize: display.size,
+    });
+    const image = source.thumbnail;
+    return { ...image.getSize(), data: new Uint8Array(image.toBitmap()) };
   }
 }

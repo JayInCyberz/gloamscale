@@ -4,6 +4,7 @@ import nodeEndpoint from "comlink/dist/umd/node-adapter";
 import type { WorkerAPI } from "./link-worker";
 import type { ImageData } from "./utils";
 import { app } from "electron";
+import fs from "fs";
 import path from "path";
 
 export class OcrWorker {
@@ -33,6 +34,20 @@ export class OcrWorker {
     } finally {
       this.lang = lang;
     }
+  }
+
+  /** One picture of the game, read once */
+  async readScreen(image: ImageData) {
+    // the build keeps its files a folder up
+    const dir = [
+      path.join(__dirname, "ocr"),
+      path.join(__dirname, "../ocr"),
+    ].find((d) => fs.existsSync(d));
+    if (!dir) throw new Error("The text reader's files are missing");
+    return await this.api.readScreen(
+      Comlink.transfer(image, [image.data.buffer]),
+      dir,
+    );
   }
 
   async findHeistGems(image: ImageData) {

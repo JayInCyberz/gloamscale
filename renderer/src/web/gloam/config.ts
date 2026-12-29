@@ -191,6 +191,8 @@ export interface GloamConfig {
   farmTier: number | null;
   /** small price tag at the cursor */
   quickKey: string | null;
+  /** prices beside the names on screen: drops, or the rewards of a Remnant */
+  screenKey: string | null;
   /** the price check key also starts check mode: one press per item, no Ctrl */
   checkMode: boolean;
   /** mouse button that checks an item in check mode: 3 middle, 4 back, 5 forward */
@@ -228,6 +230,7 @@ export const defaultGloam = (): GloamConfig => ({
   planEx: 60,
   farmTier: null,
   quickKey: "Ctrl + Minus",
+  screenKey: "Ctrl + 0",
   checkMode: true,
   checkButton: 3,
   opacity: 1,

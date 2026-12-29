@@ -33,6 +33,7 @@
     <loading-animation />
     <notice-toast />
     <alert-toast />
+    <screen-prices />
     <check-pill />
     <div
       v-if="showEditingNotification"
@@ -78,6 +79,7 @@ import { AppConfig, saveConfig, pushHostConfig } from "@/web/Config";
 import LoadingAnimation from "./LoadingAnimation.vue";
 import NoticeToast from "../gloam/NoticeToast.vue";
 import AlertToast from "../gloam/AlertToast.vue";
+import ScreenPrices from "../gloam/ScreenPrices.vue";
 import { useAlerts } from "../gloam/use-alerts";
 import { useLive } from "../gloam/live";
 import CheckPill from "../gloam/CheckPill.vue";
@@ -94,6 +96,7 @@ export default defineComponent({
     LoadingAnimation,
     NoticeToast,
     AlertToast,
+    ScreenPrices,
     CheckPill,
     DevWidget,
   },

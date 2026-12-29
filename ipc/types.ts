@@ -46,6 +46,9 @@ export interface ShortcutAction {
         target: string;
       }
     | {
+        type: "read-screen";
+      }
+    | {
         type: "stash-search";
         text: string;
       }
@@ -89,6 +92,7 @@ export type IpcEvent =
   | IpcHostConfig
   | IpcWidgetAction
   | IpcItemText
+  | IpcScreenRead
   | IpcOcrText
   | IpcConfigChanged
   | IpcUserAction
@@ -210,6 +214,32 @@ type IpcOcrText = Event<
     ocrTime: number;
     paragraphs: string[];
   }
+>;
+
+/** Something with a name on it. Places are shares of the game window, 0 to 1. */
+export interface ScreenLabel {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  text: string;
+  /** colours of a label on the ground */
+  ink?: [number, number, number];
+  back?: [number, number, number];
+  /** the runes of a Remnant recipe; the passed one works on later Remnants too */
+  runes?: Array<{ name: string; passed: boolean }>;
+}
+
+export interface ScreenRead {
+  kind: "ground" | "remnant";
+  labels: ScreenLabel[];
+}
+
+type IpcScreenRead = Event<
+  "MAIN->CLIENT::screen-read",
+  | { state: "looking" }
+  | { state: "failed"; why: string }
+  | ({ state: "done" } & ScreenRead)
 >;
 
 type IpcGameLog = Event<

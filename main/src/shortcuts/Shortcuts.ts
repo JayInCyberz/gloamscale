@@ -9,7 +9,11 @@ import { itemTitle, status } from "../status";
 import { WidgetAreaTracker } from "../windowing/WidgetAreaTracker";
 import { HostClipboard } from "./HostClipboard";
 import { OcrWorker } from "../vision/link-main";
-import type { CheckMode, ShortcutAction } from "../../../ipc/types";
+import type {
+  CheckMode,
+  IpcEventPayload,
+  ShortcutAction,
+} from "../../../ipc/types";
 import type { Logger } from "../RemoteLogger";
 import type { OverlayWindow } from "../windowing/OverlayWindow";
 import type { GameWindow } from "../windowing/GameWindow";
@@ -35,6 +39,7 @@ export class Shortcuts {
   private checkTimer?: ReturnType<typeof setTimeout>;
   private checkKeys: string[] = [];
   private misses = 0;
+  private reading = false;
   private lastCheck = { text: "", x: 0, y: 0 };
 
   static async create(
@@ -181,6 +186,30 @@ export class Shortcuts {
       });
 
     pressKeysToCopyItemText(heldKeys, this.gameConfig.showModsKey);
+  }
+
+  /** One press, one look at the screen */
+  private async readScreen() {
+    if (this.reading) return;
+    this.reading = true;
+    const tell = (payload: IpcEventPayload<"MAIN->CLIENT::screen-read">) =>
+      this.server.sendEventTo("overlay", {
+        name: "MAIN->CLIENT::screen-read",
+        payload,
+      });
+    try {
+      // the prices from the last press must not be in the picture
+      tell({ state: "looking" });
+      await new Promise((done) => setTimeout(done, 90));
+      const image = await this.poeWindow.picture();
+      tell({ state: "done", ...(await this.ocrWorker.readScreen(image)) });
+    } catch (e) {
+      const why = e instanceof Error ? e.message : String(e);
+      this.logger.write(`error [Screen] ${why}`);
+      tell({ state: "failed", why });
+    } finally {
+      this.reading = false;
+    }
   }
 
   private setCheck(on: boolean) {
@@ -363,6 +392,8 @@ export class Shortcuts {
                 : undefined,
               entry.shortcut === this.check?.start ? "start" : undefined,
             );
+          } else if (entry.action.type === "read-screen") {
+            this.readScreen();
           } else if (
             entry.action.type === "ocr-text" &&
             entry.action.target === "heist-gems"

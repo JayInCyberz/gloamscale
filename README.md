@@ -1,4 +1,4 @@
-# Gloamscale 1.19
+# Gloamscale 1.20
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -19,6 +19,7 @@ When a newer version is out, the start window and the menu say so. Click **Updat
 | Key | What it does |
 |---|---|
 | Ctrl + - on an item | Small price tag at the cursor, gone when you move away |
+| Ctrl + 0 | Prices beside the drops on screen, or beside a Remnant's rewards |
 | Ctrl + = on an item | Price check, and starts check mode |
 | Ctrl + Alt + D on an item | Price check that stays open |
 | Shift + Space | Menu: Character, XP, Farm, Market, Regex, Priorities, Settings, item search |
@@ -131,6 +132,22 @@ Price check a white, magic or rare piece for a slot you use. Under the fit it no
 
 Save what you wear first (Character, or "I wear this"), or it only compares with a middling item. The odds are rough: which mods can land comes from the game data, but nobody outside the developers knows how often each one does, so every tier counts as equally likely. It covers Transmutation, Augmentation, Regal, Exalted and Chaos Orbs, their Greater and Perfect versions, and Lesser to Greater essences. Perfect essences, omens, bones, Vaal and Fracturing Orbs are left out.
 
+## What to pick up, and which Remnant reward to take
+Press **Ctrl + 0**. It takes one picture of the game, reads the names in it and puts prices beside them. The picture never leaves your PC and is not saved.
+
+**On the ground**
+- Every drop with a market price gets one, stacks included, and the dearest is marked. Prices stay for five seconds, since the drops move with you. Press again for a new look.
+- A name on the ground doesn't say what a rare item rolled, so rares get no price. Pick them up and price check them.
+- A unique's base can be several uniques. Then it shows the dearest: "up to 40 chaos".
+
+**At a Remnant in an Expedition**
+- Click the Remnant, open its list of Runeshape Combinations, then press Ctrl + 0. Each reward shows its price for the whole stack, and the one that pays most is marked.
+- Monsters get the effects of the runes you use. A red note warns when a rune is dangerous for your resistances, and a safer reward is marked if there is one. Keep your resistances up to date under Priorities.
+- The rune in the gold frame also works on the Remnants after it. The note says what it passes on.
+- Rewards nobody trades, such as a skill, show "no market price". A rune it can't make out gets no warning, so have a look yourself.
+
+It reads English names only. Notes on the runes follow a guide from [ConquestCapped](https://conquestcapped.com/guides/path-of-exile-2/expedition-remnants-runes/), 12 December 2026.
+
 ## Loot filter
 
 Shift + Space, then Loot, then **Save filter to the game**. It writes one file, Gloamscale.filter, into
@@ -191,7 +208,7 @@ The app says why: a message appears in the game, and the start window (click the
 - Settings are in `%APPDATA%\gloamscale-v1`.
 
 ## Credits and licence
-MIT. Exiled Exchange 2 by Kvan7, a fork of Awakened PoE Trade, Copyright (c) 2020 Alexander Drozdov. See LICENSE. Mod tiers, item names and the atlas tree from RePoE. Passive tree and crafting mods from Path of Building (PoE2), Copyright (c) 2016 David Gowor. Base loot filter by NeverSink, Copyright (c) 2026 NeverSink.
+MIT. Exiled Exchange 2 by Kvan7, a fork of Awakened PoE Trade, Copyright (c) 2020 Alexander Drozdov. See LICENSE. Mod tiers, item names and the atlas tree from RePoE. Passive tree and crafting mods from Path of Building (PoE2), Copyright (c) 2016 David Gowor. Base loot filter by NeverSink, Copyright (c) 2026 NeverSink. Finding the Remnant list on screen is adapted from Scalpel Expedition, Copyright (c) 2026 portlek. Rune shapes and how to compare them come from poe2pricer, Copyright (c) 2026 saxe78. Test pictures of the list from Scalpel Expedition and poe2-remnant-appraiser. All MIT. Text is read by Tesseract, Apache licence 2.0, in the `ocr` folder.
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
 

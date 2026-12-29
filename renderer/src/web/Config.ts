@@ -873,6 +873,15 @@ export function getConfigForHost(): HostConfig {
     });
   }
 
+  const screenKey = config.gloam.screenKey;
+  if (screenKey && !actions.some((a) => a.shortcut === screenKey)) {
+    actions.push({
+      shortcut: screenKey,
+      action: { type: "read-screen" },
+      keepModKeys: true,
+    });
+  }
+
   // Check mode: Ctrl + = starts it, then the same keys work without Ctrl.
   // Letters and digits stay with the game, which moves and drinks flasks on them.
   const bare = (shortcut: string | null) => {
