@@ -22,6 +22,7 @@
       itself.
     </p>
     <update-bar />
+    <alert-toast />
     <div :class="$style.main">
       <panel-app
         v-if="wide || shown === 'check'"
@@ -47,6 +48,7 @@ import { usePoeninja } from "../background/Prices";
 import { useClientLog } from "../client-log/client-log";
 import PanelApp from "../panel/PanelApp.vue";
 import { TABS } from "../gloam/tabs";
+import AlertToast from "../gloam/AlertToast.vue";
 import UpdateBar from "../gloam/UpdateBar.vue";
 
 const { queuePricesFetch } = usePoeninja();

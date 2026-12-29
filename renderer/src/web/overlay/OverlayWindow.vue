@@ -32,6 +32,7 @@
       >{{ logs }}</pre>
     <loading-animation />
     <notice-toast />
+    <alert-toast />
     <check-pill />
     <div
       v-if="showEditingNotification"
@@ -76,6 +77,8 @@ import { registry } from "./widget-registry.js";
 import { AppConfig, saveConfig, pushHostConfig } from "@/web/Config";
 import LoadingAnimation from "./LoadingAnimation.vue";
 import NoticeToast from "../gloam/NoticeToast.vue";
+import AlertToast from "../gloam/AlertToast.vue";
+import { useAlerts } from "../gloam/use-alerts";
 import { useLive } from "../gloam/live";
 import CheckPill from "../gloam/CheckPill.vue";
 // ---
@@ -90,6 +93,7 @@ export default defineComponent({
   components: {
     LoadingAnimation,
     NoticeToast,
+    AlertToast,
     CheckPill,
     DevWidget,
   },
@@ -103,6 +107,8 @@ export default defineComponent({
     const hideUI = shallowRef(false);
     const showEditingNotification = shallowRef(false);
     const { checkMode } = useLive();
+    const { showing: alertShowing, watchPrices } = useAlerts();
+    watchPrices();
     // Settings stay solid, so a faint overlay can always be turned up again
     const opacityOf = (w: Widget) =>
       w.wmType === "settings" ? {} : { opacity: AppConfig().gloam.opacity };
@@ -288,6 +294,7 @@ export default defineComponent({
       if (active.value) return true;
       if (showEditingNotification.value) return true;
       if (checkMode.value) return true;
+      if (alertShowing.value) return true;
       if (AppConfig().logKeys) return true;
 
       return visibilityState.value.some((w) => w.isVisible);

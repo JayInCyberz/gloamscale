@@ -117,6 +117,13 @@ export interface ExchangeRow {
   points: Array<number | null>;
 }
 
+export interface PricedRow {
+  ns: "ITEM" | "UNIQUE";
+  name: string;
+  variant?: string;
+  value: number;
+}
+
 export const usePoeninja = createGlobalState(() => {
   const leagues = useLeagues();
 
@@ -302,6 +309,11 @@ export const usePoeninja = createGlobalState(() => {
       };
     }
     return null;
+  }
+
+  /** Every currency item and unique with a price, values in divines */
+  function listPriced(): PricedRow[] {
+    return pricedRows(PRICES_DB);
   }
 
   /** Everything traded on the Currency Exchange, values in divines */
@@ -521,6 +533,7 @@ export const usePoeninja = createGlobalState(() => {
     availableCoreCurrencies: readonly(availableCoreCurrencies),
     dbVersion: readonly(dbVersion),
     listExchange,
+    listPriced,
     ITEM_DROP,
     // math
     addPrice,
@@ -528,6 +541,33 @@ export const usePoeninja = createGlobalState(() => {
     comparePrice,
   };
 });
+
+function pricedRows(db: PriceDatabase): PricedRow[] {
+  const out = new Map<string, PricedRow>();
+  for (const { ns, lines } of db) {
+    if (ns !== "ITEM" && ns !== "UNIQUE") continue;
+    const start = lines.indexOf('"lines":[');
+    const end = lines.indexOf("}}]", start);
+    if (start === -1 || end === -1) continue;
+    try {
+      for (const e of JSON.parse(
+        lines.slice(start + '"lines":'.length, end + 3),
+      ) as NinjaDenseStashInfo[]) {
+        if (!(e.primaryValue > 0)) continue;
+        const row = {
+          ns,
+          name: e.name,
+          variant: e.variant,
+          value: e.primaryValue,
+        } as const;
+        out.set(`${ns}|${e.name}|${e.variant ?? ""}`, row);
+      }
+    } catch (e) {
+      console.warn("Skipped a price table", e);
+    }
+  }
+  return [...out.values()];
+}
 
 function parseXchg(jsonBlob: string): NinjaXchgRates {
   const RATES = '{"rates":';
@@ -631,5 +671,6 @@ export function displayRounding(
 // eslint-disable-next-line @typescript-eslint/naming-convention
 export const __testExports = {
   parseXchg,
+  pricedRows,
   splitJsonBlob,
 };

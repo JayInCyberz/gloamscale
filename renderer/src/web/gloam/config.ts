@@ -119,6 +119,18 @@ export interface LootConfig {
   saved: { at: number; tiers: Record<string, number>; choices: string } | null;
 }
 
+export interface PriceAlert {
+  ns: "ITEM" | "UNIQUE";
+  name: string;
+  variant?: string;
+  /** tell me when it falls to the price, or rises to it */
+  when: "falls" | "rises";
+  amount: number;
+  currency: "exalted" | "chaos" | "divine";
+  /** set once it got there; it stays quiet until you turn it on again */
+  hit: { at: number; ex: number } | null;
+}
+
 export interface GloamConfig {
   res: Record<Element, number | null>;
   useCaps: boolean;
@@ -130,6 +142,7 @@ export interface GloamConfig {
   level: number;
   tab: string;
   watch: string[];
+  alerts: PriceAlert[];
   character: CharacterInfo | null;
   /** most to spend on one upgrade, in exalted */
   budgetEx: number;
@@ -168,6 +181,7 @@ export const defaultGloam = (): GloamConfig => ({
   level: 1,
   tab: "xp",
   watch: [],
+  alerts: [],
   character: null,
   budgetEx: 20,
   planEx: 60,

@@ -8,11 +8,8 @@
         @click="view = v.id"
       >
         {{ v.name
-        }}<span
-          v-if="v.id === 'selling' && due"
-          class="tnum ml-1 text-ember-400"
-        >
-          {{ due }}</span
+        }}<span v-if="badge(v.id)" class="tnum ml-1 text-ember-400">
+          {{ badge(v.id) }}</span
         >
       </button>
       <div class="flex-1" />
@@ -73,6 +70,8 @@
     </template>
 
     <selling-view v-else-if="view === 'selling'" />
+
+    <alerts-view v-else-if="view === 'alerts'" />
 
     <template v-else-if="view === 'checked'">
       <p v-if="!checked.length" class="text-gray-400">
@@ -207,7 +206,9 @@ import { loadFlips } from "./flips";
 import { Checked, checked, forget, worth } from "./checked";
 import { hash } from "./history";
 import { toListPrice } from "./build";
+import AlertsView from "./AlertsView.vue";
 import SellingView from "./SellingView.vue";
+import { useAlerts } from "./use-alerts";
 import { useSales } from "./use-sales";
 import { num, useMoney } from "./useMoney";
 
@@ -217,6 +218,7 @@ const VIEWS = [
   { id: "prices", name: "Prices" },
   { id: "movers", name: "Movers" },
   { id: "watch", name: "Starred" },
+  { id: "alerts", name: "Alerts" },
   { id: "checked", name: "Checked" },
   // in a browser that list stands beside the tabs
 ].filter((v) => v.id !== "checked" || !Host.isBrowserTab);
@@ -240,6 +242,13 @@ const loading = initialLoading;
 
 const { open, saw } = useSales();
 const due = computed(() => open.value.filter((s) => s.nudge.act).length);
+const { alerts } = useAlerts();
+const badge = (id: string) =>
+  id === "selling"
+    ? due.value
+    : id === "alerts"
+      ? alerts.value.filter((a) => a.hit).length
+      : 0;
 const onSale = (key: string) => open.value.some((s) => s.key === hash(key));
 function listIt(c: Checked) {
   const { amount, currency } = toListPrice(c.ex!, rates());

@@ -1,4 +1,4 @@
-# Gloamscale 1.13
+# Gloamscale 1.14
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -63,6 +63,10 @@ Open it with the arrow button in the menu (Shift + Space) or at the top of a pri
 - It remembers its place. If that screen is unplugged it moves to the one you have left, and goes back when the screen returns.
 
 **Transparency:** the slider in the menu is for everything over the game, the slider in the price window is for that window. The Settings page always stays solid.
+
+## Price alerts
+Market > **Alerts**. Pick a currency, rune or unique, whether it should fall or rise, and your price. When it gets there a message shows over the game for 12 seconds, and in the browser page. The alert stays marked in the list until you press Watch again or remove it.
+- Prices are poe.ninja averages, looked up about every half hour while Gloamscale runs. It doesn't search the trade site by itself, so rares can't be watched.
 
 ## Repricing what you sell
 Check one of your own listings. If the copied text holds its price tag, you get "Lower to", "Raise to" or "Leave the price", and how many sellers are cheaper.
