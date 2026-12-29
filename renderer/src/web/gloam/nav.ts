@@ -3,6 +3,7 @@ import { reactive } from "vue";
 import { AppConfig } from "../Config";
 
 export const views = reactive({
+  character: "fix" as "fix" | "build",
   farm: "where" as "where" | "tablets" | "bosses" | "pace",
   market: "flips" as
     "selling" | "flips" | "prices" | "movers" | "watch" | "alerts" | "checked",
@@ -10,9 +11,11 @@ export const views = reactive({
 export type Place =
   | { tab: "farm"; view: (typeof views)["farm"] }
   | { tab: "market"; view: (typeof views)["market"] }
-  | { tab: "character" | "tree" | "xp" | "loot" | "regex" | "build" };
+  | { tab: "character"; view: (typeof views)["character"] }
+  | { tab: "tree" | "xp" | "loot" | "regex" | "build" };
 
 export function go(to: Place) {
+  if (to.tab === "character") views.character = to.view;
   if (to.tab === "farm") views.farm = to.view;
   if (to.tab === "market") views.market = to.view;
   AppConfig().gloam.tab = to.tab;

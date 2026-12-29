@@ -1,0 +1,276 @@
+<template>
+  <div class="flex flex-col gap-4">
+    <section v-if="!guide || changing">
+      <h3 class="font-poe-sc mb-1 text-lg text-gray-100">
+        {{ guide ? "Follow another build" : "Pick a build to compare with" }}
+      </h3>
+      <div class="flex items-center gap-3">
+        <button
+          class="btn-main"
+          :disabled="busy"
+          data-test="guide-load"
+          @click="load(GUIDE.link, GUIDE.name)"
+        >
+          Load SiahZ's build
+        </button>
+        <span class="text-gray-400">Their code from 22 December, pobb.in</span>
+      </div>
+      <p class="mb-1 mt-3 text-gray-400">
+        Or paste any Path of Building (PoE2) code or share link:
+      </p>
+      <textarea
+        v-model="code"
+        rows="2"
+        spellcheck="false"
+        :class="$style.code"
+        data-test="guide-code"
+      />
+      <div class="mt-1 flex items-center gap-2">
+        <button
+          class="btn"
+          :disabled="busy || !code.trim()"
+          data-test="guide-read"
+          @click="load(code)"
+        >
+          Follow this build
+        </button>
+        <button v-if="guide" class="btn" @click="changing = false">
+          Cancel
+        </button>
+        <span v-if="busy" class="text-gray-400">Reading…</span>
+      </div>
+      <div v-if="error" class="mt-2" data-test="guide-error">
+        <p class="text-red-400">{{ error }}</p>
+        <p v-if="link" class="mt-1 text-gray-300">
+          <button class="btn mr-1" @click="open(link)">
+            Open the page <i class="fas fa-external-link-alt text-xs" />
+          </button>
+          in your browser, press Copy there, and paste the code above. Nothing
+          you had was changed.
+        </p>
+      </div>
+      <p class="mt-2 text-gray-500">
+        This also sets the build your passive tree follows.
+      </p>
+    </section>
+
+    <template v-if="guide">
+      <header v-if="!changing" class="flex flex-wrap items-center gap-3">
+        <span class="text-gray-100">{{ guide.name }}</span>
+        <label v-if="guide.skillSets.length > 1" class="text-gray-400"
+          >Skills
+          <select
+            v-model.number="guide.skillPick"
+            :class="$style.pick"
+            @change="saveConfig()"
+          >
+            <option v-for="(s, i) in guide.skillSets" :key="i" :value="i">
+              {{ s.title }}
+            </option>
+          </select></label
+        >
+        <label v-if="guide.gearSets.length > 1" class="text-gray-400"
+          >Gear
+          <select
+            v-model.number="guide.gearPick"
+            :class="$style.pick"
+            @change="saveConfig()"
+          >
+            <option v-for="(s, i) in guide.gearSets" :key="i" :value="i">
+              {{ s.title }}
+            </option>
+          </select></label
+        >
+        <button class="btn" @click="changing = true">Change</button>
+        <span v-if="total" class="tnum flex-1 text-right text-gray-400"
+          >{{ total - found!.todo.length }} of {{ total }} match</span
+        >
+      </header>
+
+      <p v-if="!cfg.character && !cfg.worn.length" class="text-gray-100">
+        Read in your character under What to fix, and the differences show up
+        here.
+      </p>
+      <template v-else-if="found">
+        <p v-if="found.otherClass" class="text-red-400">
+          Your character is a {{ cfg.character!.className }} and this build is a
+          {{ guide.className }}.
+        </p>
+        <p v-if="missingPart" class="text-ember-400">{{ missingPart }}</p>
+
+        <section>
+          <h3 class="font-poe-sc text-lg text-gray-100">
+            Missing or different
+          </h3>
+          <p v-if="!found.todo.length" class="text-gray-300">
+            {{
+              total
+                ? "Nothing. Your skills and gear match this stage of the build."
+                : "There was nothing to compare."
+            }}
+          </p>
+          <ol>
+            <li
+              v-for="c in found.todo"
+              :key="c.id"
+              :class="$style.line"
+              data-test="check"
+            >
+              <input
+                type="checkbox"
+                :checked="false"
+                :aria-label="`Done: ${c.todo}`"
+                @change="tick(c.todo, true)"
+              />
+              <div class="min-w-0 flex-1">
+                <p class="text-gray-100">{{ c.todo }}</p>
+                <p v-if="c.why" class="text-gray-400">{{ c.why }}</p>
+              </div>
+              <span
+                v-if="c.buy && priceOf(c.buy.name)"
+                class="tnum shrink-0 text-gray-400"
+                >about {{ fmtEx(priceOf(c.buy.name)!) }}</span
+              >
+            </li>
+            <li
+              v-for="c in found.ticked"
+              :key="c.id"
+              :class="$style.line"
+              class="opacity-50"
+            >
+              <input
+                type="checkbox"
+                checked
+                :aria-label="`Not done: ${c.todo}`"
+                @change="tick(c.todo, false)"
+              />
+              <p class="flex-1">{{ c.todo }}</p>
+            </li>
+          </ol>
+        </section>
+
+        <section v-if="found.same.length">
+          <h3 class="font-poe-sc text-lg text-gray-100">Already right</h3>
+          <p class="text-gray-300">
+            {{ found.same.map((c) => c.name).join(", ") }}
+          </p>
+          <p v-for="c in found.same.filter((x) => x.why)" :key="c.id">
+            <span class="text-gray-400">{{ c.name }}: {{ c.why }}</span>
+          </p>
+        </section>
+        <p v-if="found.extra.length" class="text-gray-400">
+          Not in this build: {{ found.extra.join(", ") }}.
+        </p>
+        <p v-if="unread.length" class="text-ember-400">
+          Could not read from the build: {{ unread.join(", ") }}.
+        </p>
+        <p class="text-gray-500">
+          The main skill comes first, the rest by your Priorities. That order is
+          a rule of thumb. A tick lasts until you read in your character again.
+          Resistances you have enough of are not counted as missing.
+        </p>
+      </template>
+    </template>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, shallowRef } from "vue";
+import { AppConfig, saveConfig } from "../Config";
+import { usePoeninja } from "../background/Prices";
+import { compareBuild } from "./guide";
+import { useMoney } from "./useMoney";
+import { GUIDE, useTree } from "./use-tree";
+
+const cfg = computed(() => AppConfig().gloam);
+const guide = computed(() => cfg.value.guide);
+const found = computed(() => compareBuild(cfg.value));
+const total = computed(() =>
+  found.value
+    ? found.value.todo.length +
+      found.value.ticked.length +
+      found.value.same.length
+    : 0,
+);
+const unread = computed(
+  () => guide.value?.gearSets[guide.value.gearPick]?.unread ?? [],
+);
+const missingPart = computed(() => {
+  const g = guide.value!;
+  if (!g.skillSets.length)
+    return "This build has no skills in it, so only gear is compared.";
+  if (!g.gearSets.length)
+    return "This build has no gear in it, so only skills are compared.";
+  if (!cfg.value.character)
+    return "Your skills are not known. Read in your character to compare them.";
+  if (!cfg.value.worn.length)
+    return "Your gear is not known. Read in your character to compare it.";
+  return "";
+});
+
+const { read, PobError } = useTree();
+const code = shallowRef("");
+const changing = shallowRef(false);
+const busy = shallowRef(false);
+const error = shallowRef("");
+const link = shallowRef("");
+async function load(text: string, name?: string) {
+  busy.value = true;
+  error.value = "";
+  link.value = "";
+  try {
+    await read(text, "guide", name);
+    code.value = "";
+    changing.value = false;
+  } catch (e) {
+    if (!(e instanceof PobError)) console.error(e);
+    error.value =
+      e instanceof PobError ? e.message : "This build could not be read.";
+    link.value = /^https:\/\/\S+$/.exec(text.trim())?.[0] ?? "";
+  } finally {
+    busy.value = false;
+  }
+}
+const open = (url: string) => window.open(url);
+
+function tick(todo: string, on: boolean) {
+  const g = guide.value!;
+  g.done = on ? [...g.done, todo] : g.done.filter((x) => x !== todo);
+  saveConfig();
+}
+
+const { dbVersion, listPriced } = usePoeninja();
+const { divToEx, fmtEx } = useMoney();
+/** the cheapest version of each unique */
+const uniques = computed(() => {
+  const out = new Map<string, number>();
+  if (!dbVersion.value) return out;
+  for (const r of listPriced()) {
+    if (r.ns !== "UNIQUE") continue;
+    out.set(r.name, Math.min(r.value, out.get(r.name) ?? Infinity));
+  }
+  return out;
+});
+const priceOf = (name: string) => {
+  const div = uniques.value.get(name);
+  return div ? divToEx(div) : null;
+};
+</script>
+
+<style lang="postcss" module>
+.code {
+  @apply w-full rounded border border-gray-700 bg-gray-900 px-2 py-1 text-sm;
+  resize: vertical;
+  word-break: break-all;
+}
+.pick {
+  @apply ml-1 rounded border border-gray-700 bg-gray-900 px-2 py-1 text-gray-100;
+}
+.line {
+  @apply flex items-start gap-3 border-t border-gray-700 py-2;
+  input {
+    accent-color: theme("colors.ember.500");
+    margin-top: 0.25rem;
+  }
+}
+</style>

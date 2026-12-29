@@ -4,6 +4,7 @@ import { fullName } from "./alerts";
 import { CAMPAIGN } from "./campaign";
 import { ELEMENTS, GloamConfig } from "./config";
 import type { FarmPick } from "./farms";
+import type { Check } from "./guide";
 import type { Place } from "./nav";
 import type { Sale } from "./sales";
 import { goalOf, Suggestion } from "./suggest";
@@ -27,6 +28,8 @@ export interface HomeInput {
   upgrades: Suggestion[];
   /** the next points of the build you follow; "done" when you have them all */
   passive: { name: string; points: string; why: string } | "done" | null;
+  /** what differs from the build, most important first */
+  build: Check[];
   farms: FarmPick[];
   tier: number;
   /** the waystone advice of the XP tab */
@@ -79,7 +82,7 @@ export function homeRows(s: HomeInput): Row[] {
       about: "Character",
       title: "Read in your character",
       why: "Paste a Path of Building code once, and gear, skills and passive advice fit you.",
-      to: { tab: "character" },
+      to: { tab: "character", view: "fix" },
     });
   } else {
     const grown = cfg.character ? cfg.level - cfg.character.level : 0;
@@ -89,7 +92,7 @@ export function homeRows(s: HomeInput): Row[] {
         about: "Character",
         title: "Read in your character again",
         why: `You were level ${cfg.character!.level} then and are ${cfg.level} now, so the advice below may be out of date.`,
-        to: { tab: "character" },
+        to: { tab: "character", view: "fix" },
       });
     }
     const [up, then] = s.upgrades;
@@ -102,9 +105,34 @@ export function homeRows(s: HomeInput): Row[] {
           (up.gains.length
             ? `${cap(up.gains.map((g) => `${g.el} ${g.from}% to ${g.to}%`).join(", "))}.`
             : up.why) + (then ? ` After that: ${lower(then.title)}.` : ""),
-        to: { tab: "character" },
+        to: { tab: "character", view: "fix" },
       });
     }
+  }
+
+  const [differs] = s.build;
+  if (differs) {
+    out.push({
+      id: "build",
+      about: "Build",
+      title: differs.todo,
+      why:
+        differs.why +
+        (s.build.length > 1
+          ? ` ${more(s.build.length - 1, "difference")} from the build.`
+          : ""),
+      to: { tab: "character", view: "build" },
+    });
+  }
+
+  if (known && cfg.targetTree && !cfg.guide) {
+    out.push({
+      id: "guide",
+      about: "Build",
+      title: "Compare your skills and gear with the build",
+      why: "Load the build once more. Older versions kept only its passive tree.",
+      to: { tab: "character", view: "build" },
+    });
   }
 
   if (!cfg.targetTree) {
@@ -193,7 +221,12 @@ export const INDEX: Array<{
       {
         name: "Gear and skill fixes",
         hint: "what to change first",
-        to: { tab: "character" },
+        to: { tab: "character", view: "fix" },
+      },
+      {
+        name: "Build checklist",
+        hint: "you beside SiahZ's build",
+        to: { tab: "character", view: "build" },
       },
       {
         name: "Passive tree",

@@ -1,4 +1,4 @@
-# Gloamscale 1.16
+# Gloamscale 1.17
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -39,6 +39,14 @@ The - and = keys only stop reaching the game while the bar is showing. A left cl
 
 ## Home: what to do next
 The app and the browser page open on **Home**. It lists what needs you, most pressing first: price alerts that went off, listings to reprice, your next upgrade, your next passive points, campaign resistance you may have missed, and where to farm. Click a line to go there. Below it, every feature is listed by what you want to do.
+
+## Build checklist
+**Character > Build checklist** puts your skills, supports and gear beside SiahZ's build and lists what is missing or different, most important first. Read in your character, then press **Load SiahZ's build**, or paste any Path of Building (PoE2) code.
+
+- If the build can't be loaded, the app says so and keeps what you had. Press **Open the page**, copy the code in your browser and paste it.
+- Guides often hold several stages. Pick yours at the top.
+- Tick what you have done. Ticks clear when you read in your character again.
+- Rare gear is compared by its kinds of mods, not by exact rolls. The order is a rule of thumb: main skill first, then your Priorities.
 
 ## Cheapest gear plan
 Character tab. It finds the cheapest mix of new pieces and runes that brings cold to 75% and chaos to 30%, without letting fire or lightning fall below 75%, or below where they are now if that is lower.

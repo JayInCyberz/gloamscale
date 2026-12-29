@@ -64,6 +64,7 @@ import { computed, watch } from "vue";
 import { AppConfig } from "../Config";
 import { ELEMENTS } from "./config";
 import { bestTier, rankFarms } from "./farms";
+import { compareBuild } from "./guide";
 import { homeRows, INDEX } from "./home";
 import { go } from "./nav";
 import { goalOf, suggest } from "./suggest";
@@ -110,6 +111,7 @@ const rows = computed(() =>
     sales: sales.value,
     upgrades: suggest(cfg.value),
     passive: passive.value,
+    build: compareBuild(cfg.value)?.todo ?? [],
     tier: tier.value,
     farms: rankFarms({
       tier: tier.value,

@@ -108,6 +108,34 @@ export interface TargetTree {
   pick: number;
 }
 
+/** One piece of the build you follow, cut down to what gets compared */
+export interface GuidePiece {
+  slot: string;
+  name: string;
+  base: string;
+  rarity: string;
+  category?: string;
+  mods: Array<{ key: string; value: number }>;
+}
+export interface GuideBuild {
+  name: string;
+  importedAt: number;
+  className: string;
+  ascendancy: string;
+  /** many guides keep one set for each stage */
+  skillSets: Array<{
+    title: string;
+    skills: SkillInfo[];
+    /** the skills of the group the build's damage is worked out for */
+    main: string[];
+  }>;
+  skillPick: number;
+  gearSets: Array<{ title: string; gear: GuidePiece[]; unread: string[] }>;
+  gearPick: number;
+  /** ticked by hand; a fresh import of your character clears it */
+  done: string[];
+}
+
 export interface LootConfig {
   /** how much the base filter hides, 0 shows the most; null = by level */
   strict: number | null;
@@ -168,6 +196,7 @@ export interface GloamConfig {
   /** your passive tree, and when it was read */
   myTree: { spec: TreeSpec; at: number } | null;
   targetTree: TargetTree | null;
+  guide: GuideBuild | null;
   loot: LootConfig;
 }
 
@@ -196,6 +225,7 @@ export const defaultGloam = (): GloamConfig => ({
   overGame: true,
   myTree: null,
   targetTree: null,
+  guide: null,
   loot: { strict: null, gear: true, folder: "", saved: null },
 });
 

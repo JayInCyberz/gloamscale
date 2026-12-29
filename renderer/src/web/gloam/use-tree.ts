@@ -4,7 +4,9 @@ import { createGlobalState } from "@vueuse/core";
 import { AppConfig, saveConfig } from "../Config";
 import { Host } from "../background/IPC";
 import { ELEMENTS, Lane, TreeSpec } from "./config";
-import { codeFrom, PobError, readTrees } from "./pob";
+import { wornFrom } from "./build";
+import { pieceOf } from "./guide";
+import { codeFrom, PobError, readBuild, readTrees } from "./pob";
 import { goalOf } from "./suggest";
 import {
   chain,
@@ -133,22 +135,66 @@ export const useTree = createGlobalState(() => {
       .join(", ");
   }
 
-  async function read(text: string, as: "target" | "mine", name?: string) {
+  /** "target" needs a tree in the code, "guide" needs skills or gear; both keep all there is */
+  async function read(
+    text: string,
+    as: "target" | "guide" | "mine",
+    name?: string,
+  ) {
     const code = await codeFrom(text, (url) => Host.proxy(url));
+    if (as !== "mine") {
+      await follow(code, as, name ?? nameOf(text));
+      return;
+    }
     const { specs, active } = await readTrees(code);
     await open();
     const c = cfg.value;
-    const at = Date.now();
-    if (as === "mine") c.myTree = { spec: specs[active], at };
-    else {
-      const link = /^https?:\/\/\S+$/.exec(text.trim())?.[0];
+    c.myTree = { spec: specs[active], at: Date.now() };
+    saveConfig();
+  }
+  const nameOf = (text: string) =>
+    /^https?:\/\/(\S+)$/.exec(text.trim())?.[1] ?? "Pasted build";
+
+  async function follow(code: string, as: "target" | "guide", name: string) {
+    const build = await readBuild(code);
+    const useful = build.skillSets.length > 0 || build.gearSets.length > 0;
+    if (as === "guide" && !useful) {
+      throw new PobError(
+        "This code has no skills or gear in it, only a passive tree. Use it in the Tree tab.",
+      );
+    }
+    const trees = await readTrees(code).catch((e: unknown) => {
+      if (as === "target" || !(e instanceof PobError)) throw e;
+      return null;
+    });
+    if (trees) await open();
+    const c = cfg.value;
+    const importedAt = Date.now();
+    if (trees) {
       c.targetTree = {
-        name: name ?? link?.replace(/^https?:\/\//, "") ?? "Pasted build",
-        importedAt: at,
-        specs,
-        pick: active,
+        name,
+        importedAt,
+        specs: trees.specs,
+        pick: trees.active,
       };
     }
+    c.guide = useful
+      ? {
+          name,
+          importedAt,
+          className: build.className,
+          ascendancy: build.ascendancy,
+          skillSets: build.skillSets,
+          skillPick: build.skillPick,
+          gearSets: build.gearSets.map((s) => ({
+            title: s.title,
+            unread: s.unread,
+            gear: s.gear.map((g) => pieceOf(wornFrom(g.item, g.slot, g))),
+          })),
+          gearPick: build.gearPick,
+          done: [],
+        }
+      : null;
     saveConfig();
   }
 

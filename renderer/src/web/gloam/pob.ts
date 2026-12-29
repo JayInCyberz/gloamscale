@@ -5,7 +5,7 @@ import { ParsedItem, parseClipboard } from "@/parser";
 import { ItemCategory } from "@/parser/meta";
 import { magicBasetype } from "@/parser/magic-name";
 import { placeLine } from "./tiers";
-import type { CharacterInfo, SkillInfo, TreeSpec } from "./config";
+import type { CharacterInfo, GuideBuild, SkillInfo, TreeSpec } from "./config";
 
 // ---------------------------------------------------------------- the code
 
@@ -348,6 +348,9 @@ const ids = (text = "") =>
     .map(Number)
     .filter((n) => Number.isInteger(n) && n > 0);
 
+/** "^7" and "^xFFAA00" are Path of Building's color marks */
+const clean = (title = "") => title.replace(/\^(x[\da-f]{6}|\d)/gi, "").trim();
+
 function treesOf(root: Node) {
   const tree = kid(root, "Tree");
   const all = kids(tree, "Spec");
@@ -370,10 +373,7 @@ function treesOf(root: Node) {
       for (const id of ids(picked?.[key])) attrs[id] = name;
     }
     return {
-      // "^7" and "^xFFAA00" are Path of Building's color marks
-      title:
-        (s.attr.title ?? "").replace(/\^(x[\da-f]{6}|\d)/gi, "").trim() ||
-        `Tree ${i + 1}`,
+      title: clean(s.attr.title) || `Tree ${i + 1}`,
       version: s.attr.treeVersion ?? "",
       classId: Number(s.attr.classInternalId ?? s.attr.classId) || 0,
       ascendancy: s.attr.ascendancyInternalId ?? "",
@@ -423,22 +423,31 @@ export async function codeFrom(
   }
 }
 
-export async function readCharacter(input: string): Promise<PobCharacter> {
-  const root = kid(parseXml(await decodePob(input)), "PathOfBuilding2");
-  const build = kid(root, "Build");
-  if (!root || !build) throw new PobError(BAD_CODE);
-
-  const stats: Record<string, number> = {};
-  for (const { attr } of kids(build, "PlayerStat")) {
-    const n = Number(attr.value);
-    if (Number.isFinite(n)) stats[attr.stat] = n;
-  }
-
+/** a list of sets and the one in use; old codes have no set around them */
+function pickSet(all: Node[], id: string | undefined) {
+  return {
+    sets: all,
+    active: Math.max(
+      0,
+      all.findIndex((s) => s.attr.id === id),
+    ),
+  };
+}
+function gearSetsOf(root: Node) {
   const items = kid(root, "Items");
-  const sets = kids(items, "ItemSet");
-  const set =
-    sets.find((s) => s.attr.id === items?.attr.activeItemSet) ?? sets[0];
-  const byId = new Map(kids(items, "Item").map((n) => [n.attr.id, n.text]));
+  return pickSet(kids(items, "ItemSet"), items?.attr.activeItemSet);
+}
+function skillSetsOf(root: Node) {
+  const skills = kid(root, "Skills");
+  return pickSet(kids(skills, "SkillSet"), skills?.attr.activeSkillSet);
+}
+const setTitle = (s: Node, i: number) =>
+  clean(s.attr.title) || (i ? `Set ${i + 1}` : "Default");
+
+function readGear(root: Node, set: Node | undefined) {
+  const byId = new Map(
+    kids(kid(root, "Items"), "Item").map((n) => [n.attr.id, n.text]),
+  );
   const gear: PobGear[] = [];
   const unread: string[] = [];
   for (const { attr } of kids(set, "Slot")) {
@@ -459,33 +468,116 @@ export async function readCharacter(input: string): Promise<PobCharacter> {
       open: plain.corrupted ? undefined : plain.open,
     });
   }
+  return { gear, unread };
+}
 
-  const skillsNode = kid(root, "Skills");
-  const skillSets = kids(skillsNode, "SkillSet");
-  const skillSet =
-    skillSets.find((s) => s.attr.id === skillsNode?.attr.activeSkillSet) ??
-    skillSets[0];
-  const skills = kids(skillSet, "Skill").flatMap<SkillInfo>((group) => {
-    // skills that come from an item or are the plain weapon attack have a source
-    if (
-      group.attr.enabled === "false" ||
-      group.attr.removed ||
-      group.attr.source
-    )
-      return [];
-    const gems = kids(group, "Gem").filter((g) => g.attr.enabled !== "false");
-    const isSupport = (g: Node) => /\/SupportGem/.test(g.attr.gemId ?? "");
-    const supports = gems.filter(isSupport).map((g) => g.attr.nameSpec);
-    return gems
-      .filter((g) => !isSupport(g) && g.attr.nameSpec)
-      .map((g) => ({
-        name: g.attr.nameSpec,
-        level: Number(g.attr.level) || 1,
-        quality: Number(g.attr.quality) || 0,
-        supports,
-        sets: [1, 2, 3].filter((n) => group.attr[`set${n}`] !== "false"),
-      }));
+function readSkills(set: Node | undefined) {
+  // `at` counts every group, as the build's main group does
+  return kids(set, "Skill").flatMap<{ at: number; skills: SkillInfo[] }>(
+    (group, at) => {
+      // skills that come from an item or are the plain weapon attack have a source
+      if (
+        group.attr.enabled === "false" ||
+        group.attr.removed ||
+        group.attr.source
+      )
+        return [];
+      const gems = kids(group, "Gem").filter((g) => g.attr.enabled !== "false");
+      const isSupport = (g: Node) => /\/SupportGem/.test(g.attr.gemId ?? "");
+      const supports = gems.filter(isSupport).map((g) => g.attr.nameSpec);
+      const skills = gems
+        .filter((g) => !isSupport(g) && g.attr.nameSpec)
+        .map((g) => ({
+          name: g.attr.nameSpec,
+          level: Number(g.attr.level) || 1,
+          quality: Number(g.attr.quality) || 0,
+          supports,
+          sets: [1, 2, 3].filter((n) => group.attr[`set${n}`] !== "false"),
+        }));
+      return [{ at, skills }];
+    },
+  );
+}
+
+export interface PobBuild {
+  className: string;
+  ascendancy: string;
+  skillSets: GuideBuild["skillSets"];
+  skillPick: number;
+  gearSets: Array<{ title: string; gear: PobGear[]; unread: string[] }>;
+  gearPick: number;
+}
+/** Skills and gear of someone else's build, every stage of it; empty lists when it has none */
+export async function readBuild(input: string): Promise<PobBuild> {
+  const root = kid(parseXml(await decodePob(input)), "PathOfBuilding2");
+  if (!root) throw new PobError(BAD_CODE);
+  const build = kid(root, "Build");
+  const mainAt = Number(build?.attr.mainSocketGroup ?? 1) - 1;
+
+  const skills = skillSetsOf(root);
+  const skillSets = skills.sets.map((s, i) => {
+    const groups = readSkills(s);
+    return {
+      title: setTitle(s, i),
+      skills: groups.flatMap((g) => g.skills),
+      // the number belongs to the set in use, so other stages don't have one
+      main:
+        i === skills.active
+          ? (groups.find((g) => g.at === mainAt)?.skills.map((x) => x.name) ??
+            [])
+          : [],
+      active: i === skills.active,
+    };
   });
+  const usedSkills = skillSets.filter((s) => s.skills.length);
+  const items = gearSetsOf(root);
+  const gearSets = items.sets.map((s, i) => ({
+    title: setTitle(s, i),
+    ...readGear(root, s),
+    active: i === items.active,
+  }));
+  const usedGear = gearSets.filter((s) => s.gear.length);
+  return {
+    className: build?.attr.className ?? "",
+    ascendancy: build?.attr.ascendClassName ?? "",
+    skillSets: usedSkills.map(({ title, skills, main }) => ({
+      title,
+      skills,
+      main,
+    })),
+    skillPick: Math.max(
+      0,
+      usedSkills.findIndex((s) => s.active),
+    ),
+    gearSets: usedGear.map(({ title, gear, unread }) => ({
+      title,
+      gear,
+      unread,
+    })),
+    gearPick: Math.max(
+      0,
+      usedGear.findIndex((s) => s.active),
+    ),
+  };
+}
+
+export async function readCharacter(input: string): Promise<PobCharacter> {
+  const root = kid(parseXml(await decodePob(input)), "PathOfBuilding2");
+  const build = kid(root, "Build");
+  if (!root || !build) throw new PobError(BAD_CODE);
+
+  const stats: Record<string, number> = {};
+  for (const { attr } of kids(build, "PlayerStat")) {
+    const n = Number(attr.value);
+    if (Number.isFinite(n)) stats[attr.stat] = n;
+  }
+
+  const { sets, active } = gearSetsOf(root);
+  const { gear, unread } = readGear(root, sets[active]);
+  const skillSets = skillSetsOf(root);
+  const skills = readSkills(skillSets.sets[skillSets.active]).flatMap(
+    (g) => g.skills,
+  );
 
   if (!gear.length && !skills.length) {
     throw new PobError(

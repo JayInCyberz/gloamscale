@@ -13,6 +13,7 @@ function rows(cfg: Partial<GloamConfig> = {}, more: Partial<HomeInput> = {}) {
     sales: [],
     upgrades: [],
     passive: null,
+    build: [],
     tier,
     farms: rankFarms({
       tier,
@@ -43,6 +44,18 @@ const character = {
   stats: {},
   skills: [],
   unread: [],
+};
+
+const guide = {
+  name: "x",
+  importedAt: 0,
+  className: "",
+  ascendancy: "",
+  skillSets: [],
+  skillPick: 0,
+  gearSets: [],
+  gearPick: 0,
+  done: [],
 };
 
 describe("home", () => {
@@ -90,6 +103,7 @@ describe("home", () => {
       {
         character,
         level: 83,
+        guide,
         targetTree: { name: "x", importedAt: 0, specs: [], pick: 0 },
       },
       {
@@ -128,6 +142,7 @@ describe("home", () => {
       {
         character,
         level: 80,
+        guide,
         res: { cold: 75, chaos: 40, lightning: 75, fire: 75 },
         targetTree: { name: "x", importedAt: 0, specs: [], pick: 0 },
       },
@@ -135,6 +150,13 @@ describe("home", () => {
     );
     expect(list.map((r) => r.id)).toEqual(["farm"]);
     expect(list[0].why).toContain("Run tier 8.");
+  });
+  it("asks once for the rest of a build loaded by an older version", () => {
+    const targetTree = { name: "x", importedAt: 0, specs: [], pick: 0 };
+    const id = (cfg: Partial<GloamConfig>) => rows(cfg).map((r) => r.id);
+    expect(id({ character, targetTree })).toContain("guide");
+    expect(id({ character, targetTree, guide })).not.toContain("guide");
+    expect(id({ targetTree })).not.toContain("guide");
   });
   it("lists every tab", () => {
     const tabs = new Set(INDEX.flatMap((g) => g.links.map((l) => l.to.tab)));
