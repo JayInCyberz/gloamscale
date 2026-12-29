@@ -2,14 +2,26 @@ import type { Server } from "http";
 import { app } from "electron";
 import fs from "fs/promises";
 import path from "path";
+import type { ServerEvents } from "../server";
 
 /** Earlier list prices and what you have on sale, kept apart from the settings so they can be saved at any time */
-export function addHistoryRoutes(server: Server) {
+export function addHistoryRoutes(server: Server, events: ServerEvents) {
   keepList(server, "/history", "price-history.json");
-  keepList(server, "/sales", "sales.json");
+  keepList(server, "/sales", "sales.json", () => {
+    // the overlay and a browser tab show the same list
+    events.sendEventTo("broadcast", {
+      name: "MAIN->CLIENT::sales-changed",
+      payload: undefined,
+    });
+  });
 }
 
-function keepList(server: Server, url: string, name: string) {
+function keepList(
+  server: Server,
+  url: string,
+  name: string,
+  onSaved?: () => void,
+) {
   const file = path.join(app.getPath("userData"), name);
   let saving = Promise.resolve();
   server.addListener("request", async (req, res) => {
@@ -39,6 +51,7 @@ function keepList(server: Server, url: string, name: string) {
         })
         .catch(() => {});
       await saving;
+      onSaved?.();
       res.end();
       return;
     }

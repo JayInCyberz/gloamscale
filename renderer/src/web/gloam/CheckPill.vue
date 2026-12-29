@@ -21,7 +21,14 @@ import { useLive } from "./live";
 import { useMoney } from "./useMoney";
 
 const { fmtEx } = useMoney();
-const { checkMode: on } = useLive();
+const { checkMode } = useLive();
+// the full price check has its title bar there, for moving and closing it
+const covers = computed(() =>
+  AppConfig().widgets.some(
+    (w) => w.wmType === "price-check" && w.wmWants === "show",
+  ),
+);
+const on = computed(() => checkMode.value && !covers.value);
 
 const SIGN: Record<string, string> = { Equal: "=", Minus: "-" };
 const BUTTON: Record<number, string> = {

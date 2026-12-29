@@ -6,8 +6,14 @@
     move-handles="corners"
     v-slot="{ isEditing }"
   >
-    <div class="widget-default-style">
+    <div ref="box" class="widget-default-style">
       <div class="flex items-center gap-1 p-1 text-base">
+        <i
+          class="fas fa-grip-vertical px-1 text-gray-600"
+          style="cursor: move; touch-action: none"
+          title="Drag to move"
+          @pointerdown="grab"
+        />
         <button
           v-for="tab in hubTabs"
           :key="tab.id"
@@ -83,7 +89,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, PropType, computed, inject } from "vue";
+import { defineComponent, PropType, computed, inject, shallowRef } from "vue";
 import UiToggle from "@/web/ui/UiToggle.vue";
 import UiPopover from "@/web/ui/Popover.vue";
 import {
@@ -96,7 +102,8 @@ import { registry } from "./widget-registry";
 import { Host } from "@/web/background/IPC";
 import Widget from "./Widget.vue";
 import { useI18nNs } from "@/web/i18n";
-import { AppConfig } from "@/web/Config";
+import { startDrag } from "@/web/gloam/drag";
+import { AppConfig, saveConfig } from "@/web/Config";
 import { TABS } from "@/web/gloam/tabs";
 
 export default defineComponent({
@@ -157,8 +164,20 @@ export default defineComponent({
       wm.widgets.value.find((w) => w.wmType === "gloam-hub"),
     );
 
+    const box = shallowRef<HTMLElement | null>(null);
+
     return {
       t,
+      box,
+      grab(e: PointerEvent) {
+        if (!box.value) return;
+        startDrag(
+          e,
+          box.value,
+          ({ x, y }) => Object.assign(props.config.anchor, { pos: "tl", x, y }),
+          saveConfig,
+        );
+      },
       widgets,
       hub,
       hubTabs: TABS,

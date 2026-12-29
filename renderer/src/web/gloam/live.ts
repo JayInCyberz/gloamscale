@@ -418,6 +418,7 @@ export const useLive = createGlobalState(() => {
     const theirs = new Set(rivals(shown, mine.value ? tag.value : null));
     return {
       item: i && {
+        text: i.rawText,
         name: title.value,
         base: i.info.refName === title.value ? "" : i.info.refName,
         stats: scoreMods(i).map((m) => ({
@@ -529,6 +530,11 @@ export const useLive = createGlobalState(() => {
   };
 });
 
+export const openBrowser = async () =>
+  await fetch("/status/browser", {
+    method: "POST",
+    headers: { "x-gloamscale": "1" },
+  });
 export const openPanel = () =>
   MainProcess.sendEvent({
     name: "CLIENT->MAIN::panel-open",

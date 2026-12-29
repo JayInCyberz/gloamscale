@@ -36,7 +36,7 @@ export const useClientLog = createGlobalState(() => {
     }
     currentDateTime = data.ts;
 
-    if (data.type !== ClientLogInfoType.Log) {
+    if (data.type !== ClientLogInfoType.Log && !Host.isBrowserTab) {
       // skip everything we dont care about
       Host.sendEvent({
         name: "CLIENT->MAIN::write-data",

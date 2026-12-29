@@ -10,6 +10,8 @@ export class WidgetAreaTracker {
   private closeThreshold!: number;
   private brief = false;
   private tracking = false;
+  /** the card is being dragged: outside its old place is not away from it */
+  private held = false;
   /** While on, an open card waits for the cursor instead of closing */
   checkMode = false;
   constructor(
@@ -17,6 +19,7 @@ export class WidgetAreaTracker {
     private overlay: OverlayWindow,
   ) {
     this.server.onEventAnyClient("OVERLAY->MAIN::track-area", (opts) => {
+      if (opts.moved && !this.tracking) return;
       this.holdKey = opts.holdKey;
       this.brief = opts.brief === true;
 
@@ -63,9 +66,11 @@ export class WidgetAreaTracker {
       }
 
       this.removeListeners();
+      this.held = false;
       this.tracking = true;
       uIOhook.addListener("mousemove", this.handleMouseMove);
       uIOhook.addListener("mousedown", this.handleMouseDown);
+      uIOhook.addListener("mouseup", this.handleMouseUp);
     });
   }
 
@@ -73,6 +78,7 @@ export class WidgetAreaTracker {
     this.tracking = false;
     uIOhook.removeListener("mousemove", this.handleMouseMove);
     uIOhook.removeListener("mousedown", this.handleMouseDown);
+    uIOhook.removeListener("mouseup", this.handleMouseUp);
   }
 
   /** the open card is under this point */
@@ -81,6 +87,7 @@ export class WidgetAreaTracker {
   }
 
   private readonly handleMouseMove = (e: UiohookMouseEvent) => {
+    if (this.held) return;
     const modifier = e.ctrlKey ? "Ctrl" : e.altKey ? "Alt" : undefined;
     const pinned = this.checkMode && !this.brief;
     if (!this.overlay.isInteractable && modifier !== this.holdKey && !pinned) {
@@ -102,10 +109,18 @@ export class WidgetAreaTracker {
 
   private readonly handleMouseDown = (e: UiohookMouseEvent) => {
     if (isPointInsideRect(e, this.area)) {
+      this.held = true;
       // in check mode, leaving the card goes back to the game even after a click
       if (!this.checkMode) this.removeListeners();
       this.overlay.assertOverlayActive();
     }
+  };
+
+  private readonly handleMouseUp = () => {
+    // the new place arrives a moment after the button is let go
+    setTimeout(() => {
+      this.held = false;
+    }, 150);
   };
 }
 

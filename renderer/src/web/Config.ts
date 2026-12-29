@@ -8,10 +8,13 @@ import type { ItemCheckWidget } from "./item-check/widget";
 import type { ItemSearchWidget } from "./item-search/widget";
 import { registry as widgetRegistry } from "./overlay/widget-registry.js";
 import { GloamConfig, defaultGloam } from "./gloam/config";
+import { mergeChanges } from "./merge";
 import { LibraryWidget } from "./library/widget";
 
 const _config = shallowRef<Config | null>(null);
 let _lastSavedConfig: Config | null = null;
+/** what the overlay and a browser tab agreed on last */
+let _shared: Config | null = null;
 
 export function AppConfig(): Config;
 export function AppConfig<T extends widget.Widget>(type: string): T | undefined;
@@ -30,6 +33,10 @@ export function updateConfig(updates: Config) {
 
 export function saveConfig(opts?: { isTemporary: boolean }) {
   const rawConfig = toRaw(_config.value!);
+  if (Host.isBrowserTab) {
+    saveFromBrowser(rawConfig);
+    return;
+  }
   if (
     rawConfig.widgets.some(
       (w) => w.wmZorder === "exclusive" && w.wmWants === "show",
@@ -40,6 +47,7 @@ export function saveConfig(opts?: { isTemporary: boolean }) {
 
   if (!isDeepEqual(rawConfig, _lastSavedConfig)) {
     _lastSavedConfig = JSON.parse(JSON.stringify(rawConfig));
+    _shared = _lastSavedConfig;
     Host.sendEvent({
       name: "CLIENT->MAIN::save-config",
       payload: {
@@ -48,6 +56,22 @@ export function saveConfig(opts?: { isTemporary: boolean }) {
       },
     });
   }
+}
+
+/** Only Gloamscale's own settings; which windows are open is the overlay's. */
+function saveFromBrowser(config: Config) {
+  if (!_shared) return;
+  const contents: Config = {
+    ..._shared,
+    gloam: { ...config.gloam, tab: _shared.gloam.tab },
+  };
+  const text = JSON.stringify(contents);
+  if (isDeepEqual(JSON.parse(text), _shared)) return;
+  _shared = JSON.parse(text);
+  Host.sendEvent({
+    name: "CLIENT->MAIN::save-config",
+    payload: { contents: text, isTemporary: false },
+  });
 }
 
 export function pushHostConfig() {
@@ -59,13 +83,20 @@ export function pushHostConfig() {
 
 export async function initConfig() {
   Host.onEvent("MAIN->CLIENT::config-changed", (e) => {
-    _lastSavedConfig = JSON.parse(e.contents); // should be a deep copy
-    updateConfig(JSON.parse(e.contents));
+    const incoming = JSON.parse(e.contents) as Config;
+    const local = JSON.parse(JSON.stringify(_config.value)) as Config;
+    const merged = mergeChanges(local, _shared, incoming, ["gloam"]);
+    // the tab you look at is a matter of each window
+    if (Host.isBrowserTab) merged.gloam.tab = local.gloam.tab;
+    _lastSavedConfig = incoming;
+    _shared = JSON.parse(e.contents);
+    if (!isDeepEqual(merged, local)) updateConfig(merged);
   });
 
   const contents = await Host.getConfig();
   if (!contents) {
     updateConfig(defaultConfig());
+    _shared = JSON.parse(JSON.stringify(_config.value));
     return;
   }
 
@@ -100,6 +131,7 @@ export async function initConfig() {
     }
   }
   updateConfig(upgraded);
+  _shared = JSON.parse(JSON.stringify(upgraded));
 }
 
 export function poeWebApi() {

@@ -6,8 +6,13 @@
     readonly
     move-handles="corners"
   >
-    <div :class="$style.hub" data-test="hub">
-      <header :class="$style.header">
+    <div ref="box" :class="$style.hub" data-test="hub">
+      <header
+        :class="$style.header"
+        title="Drag to move. Double-click here to put it back."
+        @pointerdown="grab"
+        @dblclick.self="putBack"
+      >
         <span class="font-poe-sc text-lg leading-none text-ember-400"
           >Gloamscale</span
         >
@@ -23,7 +28,11 @@
             {{ tab.name }}
           </button>
         </nav>
-        <label :class="$style.look" title="Transparency of the overlay">
+        <label
+          @pointerdown.stop
+          :class="$style.look"
+          title="Transparency of the overlay"
+        >
           <i class="fas fa-adjust" />
           <input
             v-model.number="cfg.opacity"
@@ -34,6 +43,13 @@
             aria-label="Transparency of the overlay"
           />
         </label>
+        <button
+          :class="$style.out"
+          title="Open in browser"
+          @click="openBrowser"
+        >
+          <i class="fas fa-globe" />
+        </button>
         <button
           :class="$style.out"
           title="Show prices in their own window"
@@ -81,15 +97,16 @@ export default {
 </script>
 
 <script setup lang="ts">
-import { computed, inject, watch } from "vue";
+import { computed, inject, shallowRef, watch } from "vue";
 import Widget from "../overlay/Widget.vue";
 import type { WidgetManager } from "../overlay/interfaces";
-import { AppConfig } from "../Config";
+import { AppConfig, saveConfig } from "../Config";
 import { useClientLog } from "../client-log/client-log";
 import { usePoeninja } from "../background/Prices";
 import { TABS } from "./tabs";
 import UpdateBar from "./UpdateBar.vue";
-import { openPanel } from "./live";
+import { startDrag } from "./drag";
+import { openBrowser, openPanel } from "./live";
 
 const props = defineProps<{ config: HubWidget }>();
 const wm = inject<WidgetManager>("wm")!;
@@ -114,6 +131,23 @@ watch(
   { immediate: true },
 );
 
+const box = shallowRef<HTMLElement | null>(null);
+function grab(e: PointerEvent) {
+  if (!box.value) return;
+  startDrag(
+    e,
+    box.value,
+    ({ x, y }) => Object.assign(props.config.anchor, { pos: "tl", x, y }),
+    saveConfig,
+    240,
+  );
+}
+
+function putBack() {
+  Object.assign(props.config.anchor, { pos: "tc", x: 50, y: 15 });
+  saveConfig();
+}
+
 function close() {
   wm.hide(props.config.wmId);
 }
@@ -127,6 +161,8 @@ function close() {
   box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.6);
 }
 .header {
+  cursor: move;
+  touch-action: none;
   @apply flex items-center gap-4 border-b border-gray-700 bg-gray-900 pl-4;
 }
 .tab {

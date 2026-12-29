@@ -141,6 +141,9 @@ export interface GloamConfig {
   checkButton: number | null;
   /** how solid the overlay is, 0.3 to 1 */
   opacity: number;
+  /** where you dragged them, in % of the screen; null = their usual place */
+  checkAt: { x: number; y: number } | null;
+  settingsAt: { x: number; y: number } | null;
   /** an item with a price tag is your own listing, so say how to reprice it */
   tagsAreMine: boolean;
   /** with the price window open, also show prices over the game */
@@ -168,6 +171,8 @@ export const defaultGloam = (): GloamConfig => ({
   checkMode: true,
   checkButton: 3,
   opacity: 1,
+  checkAt: null,
+  settingsAt: null,
   tagsAreMine: true,
   overGame: true,
   myTree: null,

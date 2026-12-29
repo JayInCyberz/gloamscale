@@ -1,6 +1,9 @@
 <template>
-  <div :class="$style.window" class="font-exo2 text-sm text-gray-200">
-    <header :class="$style.bar" @pointerdown.left="grab">
+  <div
+    :class="[$style.window, { [$style.inPage]: inPage }]"
+    class="font-exo2 text-sm text-gray-200"
+  >
+    <header v-if="!inPage" :class="$style.bar" @pointerdown.left="grab">
       <span class="font-poe-sc flex-1 text-base leading-none text-ember-400"
         >Gloamscale</span
       >
@@ -228,6 +231,7 @@
       <p v-if="state.rates" class="tnum text-gray-500">{{ state.rates }}</p>
     </footer>
     <i
+      v-if="!inPage"
       :class="$style.corner"
       class="fas fa-grip-lines"
       title="Resize"
@@ -247,25 +251,53 @@ import type {
   PanelState,
 } from "@ipc/panel";
 
+const { inPage } = defineProps<{ inPage?: boolean }>();
+
 const state = shallowRef<PanelState>();
 const opacity = shallowRef(1);
 const onTop = shallowRef(true);
 
-const socket = new Sockette(`ws://${window.location.host}/panel-events`, {
-  onmessage: (e) => {
-    const msg = JSON.parse(e.data as string) as PanelMessage;
-    if (msg.type === "state") {
-      state.value = msg.state;
-    } else {
-      opacity.value = msg.opacity;
-      onTop.value = msg.onTop;
+const connect = (query = "") =>
+  new Sockette(`ws://${window.location.host}/panel-events${query}`, {
+    onmessage: (e) => {
+      const msg = JSON.parse(e.data as string) as PanelMessage;
+      if (msg.type === "state") {
+        state.value = msg.state;
+      } else {
+        opacity.value = msg.opacity;
+        onTop.value = msg.onTop;
+      }
+    },
+  });
+let socket: Sockette | null = null;
+if (inPage) {
+  // Only a page you can see counts as showing prices. With the tab in the
+  // background or closed they go back over the game.
+  const follow = () => {
+    const seen = document.visibilityState === "visible";
+    if (seen && !socket) {
+      socket = connect("?browser");
+    } else if (!seen && socket) {
+      socket.close();
+      socket = null;
     }
-  },
-});
-const send = (cmd: PanelCommand) => socket.send(JSON.stringify(cmd));
+  };
+  follow();
+  document.addEventListener("visibilitychange", follow);
+  onUnmounted(() => {
+    document.removeEventListener("visibilitychange", follow);
+    socket?.close();
+    socket = null;
+  });
+} else {
+  socket = connect();
+}
+const send = (cmd: PanelCommand) => socket?.send(JSON.stringify(cmd));
 const act = (a: PanelAction) => send({ type: "act", act: a });
 const grab = () => send({ type: "drag" });
-window.addEventListener("pointerup", () => send({ type: "drop" }));
+if (!inPage) {
+  window.addEventListener("pointerup", () => send({ type: "drop" }));
+}
 
 const now = shallowRef(Date.now());
 const tick = setInterval(() => {
@@ -281,6 +313,11 @@ function ago(at: number) {
 <style lang="postcss" module>
 .window {
   @apply flex h-screen select-none flex-col overflow-hidden border border-gray-700 bg-gray-800;
+}
+.inPage {
+  height: auto;
+  user-select: text;
+  @apply border-0;
 }
 .bar {
   cursor: move;

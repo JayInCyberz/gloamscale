@@ -1,7 +1,21 @@
 <template>
   <div>
-    <div :class="$style.window" class="layout-column grow">
-      <AppTitleBar @close="cancel" :title="t('settings.title')" />
+    <div
+      ref="box"
+      :class="$style.window"
+      class="layout-column grow"
+      :style="place"
+    >
+      <AppTitleBar
+        @close="cancel"
+        :title="t('settings.title')"
+        :movable="!inPage"
+        @grab="grab"
+      >
+        <button v-if="place" title="Put it back in the middle" @click="putBack">
+          <i class="fas fa-undo-alt" />
+        </button>
+      </AppTitleBar>
       <div class="flex min-h-0 grow">
         <div
           class="flex flex-col gap-1 bg-gray-900 pl-2 pt-2"
@@ -78,6 +92,7 @@ import type {
   WidgetSpec,
 } from "@/web/overlay/interfaces";
 import AppTitleBar from "@/web/ui/AppTitlebar.vue";
+import { startDrag } from "@/web/gloam/drag";
 import SettingsHotkeys from "./hotkeys.vue";
 import SettingsGeneral from "./general.vue";
 import SettingsAbout from "./about.vue";
@@ -222,8 +237,34 @@ export default defineComponent({
       ),
     );
 
+    // in a browser it is part of the page
+    const inPage = !Host.isElectron;
+    const box = shallowRef<HTMLElement | null>(null);
+    const place = computed(() => {
+      const at = AppConfig().gloam.settingsAt;
+      return at && !inPage
+        ? {
+            left: `min(${at.x}%, calc(100% - 50rem))`,
+            top: `${at.y}%`,
+            right: "auto",
+            width: "50rem",
+          }
+        : undefined;
+    });
+    function moveTo(at: { x: number; y: number } | null) {
+      AppConfig().gloam.settingsAt = at;
+      if (configClone.value) configClone.value.gloam.settingsAt = at;
+    }
+
     return {
       t,
+      inPage,
+      box,
+      place,
+      putBack: () => moveTo(null),
+      grab(e: PointerEvent) {
+        if (!inPage && box.value) startDrag(e, box.value, moveTo);
+      },
       save() {
         updateConfig(configClone.value!);
         saveConfig();

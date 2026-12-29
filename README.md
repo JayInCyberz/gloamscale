@@ -1,4 +1,4 @@
-# Gloamscale 1.11
+# Gloamscale 1.12
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -36,6 +36,15 @@ The - and = keys only stop reaching the game while the bar is showing. A left cl
 - An item you looked at in the last ten minutes comes back at once.
 - Everything you check is added up under Market, **Checked**, with a price for each, until you close the app.
 - It needs a press per item on purpose. GGG lets a tool read the screen or clipboard only once per key press.
+
+## Move the windows
+Drag a window by its title bar. The price check, Settings, the main window, the menu (by its dots) and the start window all move, and stay where you put them. The round arrow puts the price check and Settings back. For the main window, double-click an empty part of its title bar.
+
+## In your browser, on another screen
+Press the globe in the price check or the main window, or **Open in browser** in the start window or the tray menu. Move that browser window to any screen.
+- It follows you: check an item in the game and its price, stats and listings show up there. Every tab is there too: Character, Tree, XP, Farm, Market, Loot, Regex and Priorities. Settings stay in the overlay.
+- To keep prices off the game, turn off "Also show prices over the game" at the bottom left. They come back over the game when the browser page is closed or out of sight.
+- The address is `http://localhost:47817`, so you can bookmark it. It works only on this PC and while Gloamscale runs. Other websites are refused: they can't read from it or control it.
 
 ## Prices on another screen
 Open it with the arrow button in the menu (Shift + Space) or at the top of a price check, or from the tray icon: Price window. Drag it by its top bar and resize it at the bottom right corner.

@@ -32,6 +32,9 @@ const POSSIBLE_PATH =
           ]
         : [];
 
+/** what happened since the start, without chat, for a browser tab opened later */
+export const recentLog: string[] = [];
+
 export class GameLogWatcher {
   private _wantedPath: string | null = null;
   get actualPath() {
@@ -144,6 +147,8 @@ export class GameLogWatcher {
         .split("\n")
         .map((line) => line.trim())
         .filter((line) => line.length);
+      recentLog.push(...lines.filter((l) => !/\] [#@&$%]/.test(l)));
+      recentLog.splice(0, Math.max(0, recentLog.length - 5000));
       this.server.sendEventTo("broadcast", {
         name: "MAIN->CLIENT::game-log",
         payload: { lines },

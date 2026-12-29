@@ -3,25 +3,39 @@
     style="top: 0; left: 0; height: 100%; width: 100%; position: absolute"
     class="pointer-events-none flex h-full grow"
     :class="{
-      'flex-row': clickPosition === 'stash',
-      'flex-row-reverse': clickPosition === 'inventory',
+      'flex-row': side === 'stash',
+      'flex-row-reverse': side === 'inventory',
     }"
   >
     <div
       v-if="!isBrowserShown"
       class="layout-column shrink-0"
-      style="width: var(--game-panel)"
+      :style="{ width: placed ? `${placed.gap}px` : 'var(--game-panel)' }"
     ></div>
     <div
       id="price-window"
       class="layout-column pointer-events-auto shrink-0 text-gray-200"
+      ref="box"
       style="width: 28.75rem"
+      :style="placed ? { marginTop: `${placed.top}px` } : undefined"
     >
       <AppTitleBar
+        :movable="!isBrowserShown"
+        @grab="grab"
         @close="closePriceCheck"
         @click="openLeagueSelection"
         :title="title"
       >
+        <button
+          v-if="placed"
+          title="Put it back in its usual place"
+          @click.stop="putBack"
+        >
+          <i class="fas fa-undo-alt" />
+        </button>
+        <button title="Open in browser" @click.stop="openBrowser">
+          <i class="fas fa-globe" />
+        </button>
         <button title="Show prices in their own window" @click.stop="openPanel">
           <i class="fas fa-external-link-alt" />
         </button>
@@ -114,15 +128,15 @@
       <div
         class="flex"
         :class="{
-          'flex-row': clickPosition === 'stash',
-          'flex-row-reverse': clickPosition === 'inventory',
+          'flex-row': side === 'stash',
+          'flex-row-reverse': side === 'inventory',
         }"
       >
         <related-items
           v-if="item?.isOk()"
           class="pointer-events-auto"
           :item="item.value"
-          :click-position="clickPosition"
+          :click-position="side"
         />
         <rate-limiter-state class="pointer-events-auto" />
       </div>
@@ -131,7 +145,8 @@
 </template>
 
 <script lang="ts">
-import { openPanel, useLive } from "@/web/gloam/live";
+import { openBrowser, openPanel, useLive } from "@/web/gloam/live";
+import { startDrag } from "@/web/gloam/drag";
 import {
   defineComponent,
   inject,
@@ -174,6 +189,9 @@ type ParseError = {
   rawText: ParsedItem["rawText"];
   format?: string[];
 };
+
+/** px of the price check that stay above the bottom edge */
+const KEEP = 420;
 
 export default defineComponent({
   widget: {
@@ -270,30 +288,7 @@ export default defineComponent({
       performance.mark("price-check-event");
 
       if (Host.isElectron && !e.focusOverlay) {
-        // everything in CSS pixels
-        const width = 28.75 * AppConfig().fontSize;
-        const screenX =
-          e.position.x - window.screenX > window.innerWidth / 2
-            ? window.screenX +
-              window.innerWidth -
-              wm.poePanelWidth.value -
-              width
-            : window.screenX + wm.poePanelWidth.value;
-        MainProcess.sendEvent({
-          name: "OVERLAY->MAIN::track-area",
-          payload: {
-            holdKey: props.config.hotkeyHold,
-            closeThreshold: 2.5 * AppConfig().fontSize,
-            from: e.position,
-            area: {
-              x: screenX,
-              y: window.screenY,
-              width,
-              height: window.innerHeight,
-            },
-            dpr: window.devicePixelRatio,
-          },
-        });
+        track(e.position);
       }
       closeBrowser();
       wm.show(props.config.wmId);
@@ -383,6 +378,74 @@ export default defineComponent({
       }
     });
 
+    /** tells the app where the card is, in CSS pixels */
+    function track(from: { x: number; y: number }, moved = false) {
+      const width = 28.75 * AppConfig().fontSize;
+      const top = placed.value?.top ?? 0;
+      const usual =
+        from.x - window.screenX > window.innerWidth / 2
+          ? window.innerWidth - wm.poePanelWidth.value - width
+          : wm.poePanelWidth.value;
+      MainProcess.sendEvent({
+        name: "OVERLAY->MAIN::track-area",
+        payload: {
+          holdKey: props.config.hotkeyHold,
+          closeThreshold: 2.5 * AppConfig().fontSize,
+          from,
+          area: {
+            x: window.screenX + (placed.value?.left ?? usual),
+            y: window.screenY + top,
+            width,
+            height: window.innerHeight - top,
+          },
+          dpr: window.devicePixelRatio,
+          moved,
+        },
+      });
+    }
+
+    // ---- dragged to a place of its own
+    const box = shallowRef<HTMLElement | null>(null);
+    const placed = computed(() => {
+      const at = AppConfig().gloam.checkAt;
+      if (!at || isBrowserShown.value) return null;
+      const { width: w, height: h } = wm.size.value;
+      const width = 28.75 * AppConfig().fontSize;
+      const left = Math.max(0, Math.min((at.x / 100) * w, w - width));
+      const right = left + width / 2 > w / 2;
+      return {
+        left,
+        top: Math.max(0, Math.min((at.y / 100) * h, h - KEEP)),
+        right,
+        gap: right ? w - left - width : left,
+      };
+    });
+    const side = computed(() =>
+      placed.value
+        ? placed.value.right
+          ? "inventory"
+          : "stash"
+        : clickPosition.value,
+    );
+    function grab(e: PointerEvent) {
+      if (isBrowserShown.value || !box.value) return;
+      startDrag(
+        e,
+        box.value,
+        (at) => {
+          AppConfig().gloam.checkAt = at;
+        },
+        () => {
+          if (Host.isElectron) track(checkPosition.value, true);
+        },
+        KEEP,
+      );
+    }
+    function putBack() {
+      AppConfig().gloam.checkAt = null;
+      if (Host.isElectron) track(checkPosition.value, true);
+    }
+
     watch(isBrowserShown, (isShown) => {
       if (isShown) {
         wm.setFlag(props.config.wmId, "hide-on-blur", false);
@@ -434,7 +497,12 @@ export default defineComponent({
 
     return {
       t,
-      clickPosition,
+      box,
+      placed,
+      side,
+      grab,
+      putBack,
+      openBrowser,
       isBrowserShown,
       iframeEl,
       closePriceCheck,

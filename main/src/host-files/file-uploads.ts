@@ -10,9 +10,14 @@ export function addFileUploadRoutes(server: Server) {
   server.addListener("request", (req, res) => {
     if (req.method !== "GET" || !req.url?.startsWith("/uploads/")) return;
 
-    fs.createReadStream(
-      path.join(uploadsPath, req.url.slice("/uploads/".length)),
-    ).pipe(res);
+    // the file name only, so no other folder can be asked for
+    const name = path.basename(new URL(req.url, "http://localhost").pathname);
+    fs.createReadStream(path.join(uploadsPath, name))
+      .on("error", () => {
+        res.statusCode = 404;
+        res.end();
+      })
+      .pipe(res);
   });
 
   server.addListener("request", (req, res) => {

@@ -1,6 +1,7 @@
 import type { Server } from "http";
-import { app, clipboard } from "electron";
+import { app, clipboard, shell } from "electron";
 import type { Logger } from "./RemoteLogger";
+import { recentLog } from "./host-files/GameLogWatcher";
 import type { StartWindow } from "./StartWindow";
 
 /** What the start window shows: where the hotkey -> copy -> read chain stands. */
@@ -35,7 +36,9 @@ export function addStatusRoutes(
         return;
       }
       if (req.url === "/status/hide") start.hide();
-      else if (req.url === "/status/quit") app.quit();
+      else if (req.url === "/status/browser") {
+        shell.openExternal(`http://localhost:${req.socket.localPort}/`);
+      } else if (req.url === "/status/quit") app.quit();
       else if (req.url === "/status/report") {
         clipboard.writeText(
           `Gloamscale ${app.getVersion()} on ${process.platform} ${process.getSystemVersion()}\n` +
@@ -46,6 +49,10 @@ export function addStatusRoutes(
       return;
     }
     res.setHeader("content-type", "application/json");
+    if (req.url === "/status/log") {
+      res.end(JSON.stringify(recentLog));
+      return;
+    }
     res.end(JSON.stringify({ ...status, version: app.getVersion() }));
   });
 }

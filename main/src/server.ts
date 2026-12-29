@@ -1,6 +1,7 @@
 import { WebSocketServer, type WebSocket } from "ws";
 import { type AddressInfo } from "net";
-import { createServer } from "http";
+import { createServer, IncomingMessage, ServerResponse } from "http";
+import { isOwn } from "./guard";
 import { EventEmitter } from "events";
 import * as fs from "fs";
 import * as path from "path";
@@ -13,6 +14,30 @@ import type { AppUpdater } from "./AppUpdater";
 import type { Logger } from "./RemoteLogger";
 
 export const server = createServer();
+{
+  // before any other listener sees the request
+  const emit = server.emit.bind(server) as (...args: unknown[]) => boolean;
+  // the dev server passes requests on under its own address
+  const dev = Boolean(process.env.VITE_DEV_SERVER_URL);
+  const anyHost = process.argv.some((arg) => arg.startsWith("--listen"));
+  server.emit = (name: string, ...args: unknown[]) => {
+    if (dev || (name !== "request" && name !== "upgrade"))
+      return emit(name, ...args);
+    const req = args[0] as IncomingMessage;
+    const upgrade = name === "upgrade";
+    if (!isOwn(req, req.socket.localPort!, { upgrade, anyHost })) {
+      if (upgrade) req.destroy();
+      else (args[1] as ServerResponse).writeHead(403).end();
+      return true;
+    }
+    if (!upgrade) {
+      const res = args[1] as ServerResponse;
+      res.setHeader("x-frame-options", "DENY");
+      res.setHeader("cross-origin-resource-policy", "same-origin");
+    }
+    return emit(name, ...args);
+  };
+}
 const websocketServer = new WebSocketServer({ noServer: true });
 let lastActiveClient: WebSocket;
 let overlayClient: WebSocket | undefined;
@@ -33,7 +58,8 @@ if (!process.env.VITE_DEV_SERVER_URL) {
     )
       return;
 
-    const filePath = req.url === "/" ? "/index.html" : req.url!;
+    const asked = new URL(req.url!, "http://localhost").pathname;
+    const filePath = asked === "/" ? "/index.html" : decodeURIComponent(asked);
     switch (path.extname(filePath)) {
       case ".html":
         res.setHeader("content-type", "text/html");
@@ -52,7 +78,13 @@ if (!process.env.VITE_DEV_SERVER_URL) {
         break;
     }
 
-    fs.createReadStream(path.join(__dirname, filePath))
+    const file = path.join(__dirname, filePath);
+    if (!file.startsWith(__dirname + path.sep)) {
+      res.statusCode = 404;
+      res.end();
+      return;
+    }
+    fs.createReadStream(file)
       .on("error", () => {
         res.statusCode = 404;
         res.end();
@@ -101,6 +133,9 @@ export const eventPipe = {
 const panelServer = new WebSocketServer({ noServer: true });
 export const panelSocket = {
   onOpen: () => {},
+  /** a browser tab that shows prices was opened or closed */
+  onBrowsers: () => {},
+  browsers: 0,
   onMessage: (_: PanelCommand) => {},
   send(msg: PanelMessage) {
     const text = JSON.stringify(msg);
@@ -109,7 +144,15 @@ export const panelSocket = {
     }
   },
 };
-panelServer.on("connection", (ws) => {
+panelServer.on("connection", (ws, req) => {
+  if (req.url!.endsWith("?browser")) {
+    panelSocket.browsers += 1;
+    panelSocket.onBrowsers();
+    ws.on("close", () => {
+      panelSocket.browsers -= 1;
+      panelSocket.onBrowsers();
+    });
+  }
   ws.on("message", (bytes) => {
     // eslint-disable-next-line @typescript-eslint/no-base-to-string
     panelSocket.onMessage(JSON.parse(bytes.toString("utf-8")) as PanelCommand);
@@ -118,12 +161,7 @@ panelServer.on("connection", (ws) => {
 });
 
 server.on("upgrade", (req, socket, head) => {
-  if (req.url === "/panel-events") {
-    // no page from elsewhere may listen in
-    if (req.headers.origin !== `http://${req.headers.host}`) {
-      req.destroy();
-      return;
-    }
+  if (req.url?.split("?")[0] === "/panel-events") {
     panelServer.handleUpgrade(req, socket, head, (ws) => {
       panelServer.emit("connection", ws, req);
     });
@@ -179,7 +217,8 @@ export async function startServer(
     }
   });
 
-  let port = process.env.VITE_DEV_SERVER_URL ? 8584 : 0;
+  // always the same, so a browser tab or bookmark still works after a restart
+  let port = process.env.VITE_DEV_SERVER_URL ? 8584 : 47817;
   let host = "127.0.0.1";
   // --listen=[host][:port]
   const listenOpt = process.argv.find((arg) => arg.startsWith("--listen"));
@@ -189,12 +228,27 @@ export async function startServer(
     if (portArg) port = parseInt(portArg, 10);
   }
 
-  return await new Promise((resolve, reject) => {
-    server
-      .listen({ port, host })
-      .once("error", reject)
-      .once("listening", () => {
+  const listen = async (port: number) =>
+    await new Promise<number>((resolve, reject) => {
+      server.once("error", reject);
+      server.listen({ port, host }, () => {
+        server.removeListener("error", reject);
         resolve((server.address() as AddressInfo).port);
       });
-  });
+    });
+  for (let tries = 0; ; tries += 1) {
+    try {
+      return await listen(port);
+    } catch (e) {
+      const { code } = e as NodeJS.ErrnoException;
+      if (listenOpt || (code !== "EADDRINUSE" && code !== "EACCES")) throw e;
+      // right after an update the old version may still be closing
+      if (code === "EADDRINUSE" && tries < 8) {
+        await new Promise((resolve) => setTimeout(resolve, 250));
+        continue;
+      }
+      logger.write(`warn [server] port ${port} is taken, using another one`);
+      return await listen(0);
+    }
+  }
 }

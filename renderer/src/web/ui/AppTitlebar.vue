@@ -1,5 +1,9 @@
 <template>
-  <div :class="$style.titlebar">
+  <div
+    :class="[$style.titlebar, { [$style.movable]: movable }]"
+    :title="movable ? 'Drag to move' : undefined"
+    @pointerdown="emit('grab', $event)"
+  >
     <slot />
     <button @click="emit('click')" class="truncate">{{ title }}</button>
     <button
@@ -16,14 +20,20 @@
 <script setup lang="ts">
 defineProps<{
   title?: string;
+  movable?: boolean;
 }>();
 
 const emit = defineEmits<{
   (e: "click" | "close"): void;
+  (e: "grab", ev: PointerEvent): void;
 }>();
 </script>
 
 <style lang="postcss" module>
+.movable {
+  cursor: move;
+  touch-action: none;
+}
 .titlebar {
   @apply border-b border-gray-700 bg-gray-900 text-gray-400;
   display: flex;

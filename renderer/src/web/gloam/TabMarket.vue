@@ -200,6 +200,7 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from "vue";
 import { AppConfig } from "../Config";
+import { Host } from "../background/IPC";
 import { usePoeninja } from "../background/Prices";
 import { useLeagues } from "../background/Leagues";
 import { loadFlips } from "./flips";
@@ -217,7 +218,8 @@ const VIEWS = [
   { id: "movers", name: "Movers" },
   { id: "watch", name: "Starred" },
   { id: "checked", name: "Checked" },
-];
+  // in a browser that list stands beside the tabs
+].filter((v) => v.id !== "checked" || !Host.isBrowserTab);
 const view = ref("flips");
 const query = ref("");
 const busy = ref(false);

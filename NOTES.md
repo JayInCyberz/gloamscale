@@ -1,10 +1,8 @@
-**Dagger damage.** Price check a dagger to see how much more or less it hits for than each one you wear. It is an estimate from the weapon itself. Save your daggers once more first: import your character, or press "I wear this".
+**Every window moves.** Drag the price check, Settings, the main window or the menu by the title bar. They stay where you put them, and the round arrow puts them back. The check mode bar no longer covers the price check.
 
-**Sales tracker** (from 1.10), under Market > Selling and in the price window.
+**Open in browser.** Press the globe to get Gloamscale in a normal browser window, for another screen. It follows the items you check in the game, and all tabs are there. To keep prices off the game, turn off "Also show prices over the game" at the bottom left.
 
-- Check one of your own listings and it is remembered with its price and how long it has been up.
-- It says when to reprice: what the last check found, a new look after a day, and a lower price after 3 days unsold.
-- Press Sold when something sells, and see what you made in 24 hours and 7 days.
+It works only on your own PC, and other websites are refused.
 
 New here? Unzip the whole folder, close any older Gloamscale, then run `Gloamscale.exe`. Later versions install from inside the app.
 

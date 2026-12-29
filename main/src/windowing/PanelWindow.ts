@@ -57,6 +57,7 @@ export class PanelWindow {
       if (this.state) this.send({ type: "state", state: this.state });
       this.sendLook();
     };
+    panelSocket.onBrowsers = () => this.tell();
     panelSocket.onMessage = (cmd) => this.handle(cmd);
     uIOhook.on("mouseup", () => this.drop());
   }
@@ -214,7 +215,7 @@ export class PanelWindow {
   private tell() {
     this.server.sendEventTo("overlay", {
       name: "MAIN->CLIENT::panel-open",
-      payload: { open: this.window != null },
+      payload: { open: this.window != null || panelSocket.browsers > 0 },
     });
   }
 

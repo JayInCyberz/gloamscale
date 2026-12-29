@@ -12,6 +12,7 @@ class HostTransport {
   private socket!: Sockette;
   logs = shallowRef("");
   version = shallowRef("0.0.00000");
+  connected = shallowRef(true);
   updateInfo = shallowRef<UpdateInfo>({ state: "off" });
 
   async init() {
@@ -26,7 +27,17 @@ class HostTransport {
         onmessage: (e) => {
           this.selfDispatch(JSON.parse(e.data));
         },
-        onopen: resolve,
+        onopen: () => {
+          // back after a restart, maybe with a newer version of this page
+          if (!this.connected.value && this.isBrowserTab) {
+            window.location.reload();
+          }
+          this.connected.value = true;
+          resolve(undefined);
+        },
+        onclose: () => {
+          this.connected.value = false;
+        },
       });
     });
   }
@@ -84,6 +95,11 @@ class HostTransport {
   proxy: (typeof window)["fetch"] = async (url, init) => {
     return await window.fetch(`/proxy/${url as string}`, init);
   };
+
+  /** open next to the overlay: the overlay does the checking, this follows */
+  get isBrowserTab() {
+    return !this.isElectron && !window.location.search.includes("overlay");
+  }
 
   get isElectron() {
     return navigator.userAgent.includes("Electron");

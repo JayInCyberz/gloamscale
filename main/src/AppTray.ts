@@ -50,7 +50,7 @@ export class AppTray {
         },
       },
       {
-        label: "Open in Browser",
+        label: "Open in browser",
         click: () => {
           shell.openExternal(`http://localhost:${this.serverPort}`);
         },

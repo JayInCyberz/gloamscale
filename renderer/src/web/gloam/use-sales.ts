@@ -1,6 +1,7 @@
 import { computed, shallowRef } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import { drop, nudge, Sale, see, Seen, sell, unsell } from "./sales";
+import { Host } from "@/web/background/IPC";
 import { useMoney } from "./useMoney";
 
 const HEAD = { "x-gloamscale": "1" };
@@ -14,25 +15,35 @@ export const useSales = createGlobalState(() => {
   }, 60_000);
 
   // nothing is written before the saved list is read, so it can't be lost
-  const ready = fetch("/sales")
-    .then(async (r) => {
-      if (!r.ok) throw new Error(`${r.status}`);
-      list.value = (await r.json()) as Sale[];
-      return true;
-    })
-    .catch((e) => {
-      console.warn("Could not read your listings", e);
-      return false;
-    });
+  const read = async () =>
+    await fetch("/sales")
+      .then(async (r) => {
+        if (!r.ok) throw new Error(`${r.status}`);
+        list.value = (await r.json()) as Sale[];
+        return true;
+      })
+      .catch((e) => {
+        console.warn("Could not read your listings", e);
+        return false;
+      });
+  let last: Promise<unknown> = read();
+  Host.onEvent("MAIN->CLIENT::sales-changed", () => {
+    last = last.then(read);
+  });
 
-  async function change(how: (list: Sale[], now: number) => Sale[]) {
-    const saved = await ready;
+  // one after the other, each on the newest list: a browser tab may have
+  // changed it in the meantime
+  function change(how: (list: Sale[], now: number) => Sale[]) {
+    last = last.then(async () => await apply(how));
+  }
+  async function apply(how: (list: Sale[], now: number) => Sale[]) {
+    const saved = await read();
     now.value = Date.now();
     const next = how(list.value, now.value);
     if (next === list.value) return;
     list.value = next;
     if (!saved) return;
-    fetch("/sales", {
+    await fetch("/sales", {
       method: "POST",
       headers: HEAD,
       body: JSON.stringify(next),

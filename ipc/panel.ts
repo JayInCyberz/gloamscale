@@ -1,6 +1,8 @@
 /** What the separate price window shows. The overlay works it out, the window only draws it. */
 export interface PanelState {
   item: null | {
+    /** as the game copied it */
+    text: string;
     name: string;
     base: string;
     stats: Array<{ text: string; tier: number | null; strong: boolean }>;

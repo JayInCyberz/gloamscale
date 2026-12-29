@@ -99,12 +99,15 @@ export type IpcEvent =
   | IpcPanelAsk
   | IpcPanelOpen
   | IpcPanelAct
+  | IpcSalesChanged
   | IpcReparseLog;
 
 export type IpcEventPayload<
   Name extends IpcEvent["name"],
   T extends IpcEvent = IpcEvent,
 > = T extends { name: Name; payload: infer P } ? P : never;
+
+type IpcSalesChanged = Event<"MAIN->CLIENT::sales-changed">;
 
 type IpcOverlayAttached = Event<"MAIN->OVERLAY::overlay-attached">;
 
@@ -140,6 +143,8 @@ type IpcTrackArea = Event<
   {
     holdKey: string;
     closeThreshold: number;
+    /** the open card was dragged elsewhere */
+    moved?: boolean;
     from: { x: number; y: number };
     area: { x: number; y: number; width: number; height: number };
     dpr: number;

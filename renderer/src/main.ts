@@ -1,5 +1,6 @@
 import { createApp, watch } from "vue";
 import App from "./web/App.vue";
+import BrowserApp from "./web/browser/BrowserApp.vue";
 import * as I18n from "./web/i18n";
 import * as Data from "./assets/data";
 import { initConfig, AppConfig } from "./web/Config";
@@ -20,7 +21,7 @@ import { loadTiers } from "./web/gloam/tiers";
     },
   );
 
-  const app = createApp(App);
+  const app = createApp(Host.isBrowserTab ? BrowserApp : App);
   app.use(i18nPlugin);
   app.mount("#app");
   if (import.meta.env.DEV) {

@@ -92,7 +92,7 @@ let tray: AppTray;
 
     startWindow = new StartWindow();
     addStatusRoutes(server, logger, startWindow);
-    addHistoryRoutes(server);
+    addHistoryRoutes(server, eventPipe);
     addLootFilterRoutes(server);
     tray.onOpen = () => startWindow!.show();
     process.addListener("uncaughtException", (err) => {

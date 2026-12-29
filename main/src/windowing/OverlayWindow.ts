@@ -84,7 +84,8 @@ export class OverlayWindow {
       process.env.VITE_DEV_SERVER_URL || `http://localhost:${port}/index.html`;
 
     if (!this.window) {
-      shell.openExternal(url);
+      // no overlay at all: the browser stands in for it
+      shell.openExternal(`${url}?overlay`);
       return;
     }
 
