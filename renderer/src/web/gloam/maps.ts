@@ -1,0 +1,339 @@
+// Reads waystones and tablets the price check already parsed.
+import { ItemCategory, ParsedItem } from "@/parser";
+import { ELEMENTS, GloamConfig, RES_CAP } from "./config";
+
+export type TabletType =
+  | "Abyss"
+  | "Breach"
+  | "Delirium"
+  | "Expedition"
+  | "Irradiated"
+  | "Overseer"
+  | "Ritual"
+  | "Temple";
+
+export interface TabletLine {
+  type: TabletType | "Any";
+  label: string;
+  /** the game's own wording, as in stats.ndjson */
+  ref: string;
+  /** roll range in 1.0, from 9SKY's table */
+  range: [number, number] | null;
+  /** 2 = sells or is worth keeping, 1 = helps, 0 = weak */
+  grade: 0 | 1 | 2;
+  /** for the search box */
+  re: string;
+}
+const l = (
+  type: TabletLine["type"],
+  grade: TabletLine["grade"],
+  label: string,
+  ref: string,
+  range: TabletLine["range"],
+  re: string,
+): TabletLine => ({ type, grade, label, ref, range, re });
+
+export const LINES: TabletLine[] = [
+  // prettier-ignore
+  ...[
+    l("Ritual", 2, "Extra Favour rerolls", "Ritual Altars in Map allow rerolling Favours an additional time", [1, 3], "rerolling favours .*add"),
+    l("Ritual", 2, "Omens in Favours", "Ritual Favours in Map have #% increased chance to be Omens", [35, 70], "to be omens"),
+    l("Ritual", 2, "More Tribute", "Monsters Sacrificed at Ritual Altars in Map grant #% increased Tribute", [18, 30], "sacrificed at"),
+    l("Breach", 2, "Extra rares when stabilised", "Unstable Breaches in Map spawn an additional Rare Monster when Stabilised", [1, 2], "when stab"),
+    l("Breach", 2, "Wombgifts", "#% increased Quantity of Wombgifts found in Map", [30, 60], "y of wombg"),
+    l("Breach", 1, "Hiveblood", "#% increased Quantity of Hiveblood found in Map", [30, 60], "hivebl"),
+    l("Breach", 1, "Breach pack size", "Breaches in Map have #% increased Pack Size", [5, 15], "breaches .*pack"),
+    l("Abyss", 2, "Leads to the Depths", "Abysses in Map have #% increased chance to lead to an Abyssal Depths", [10, 20], "abyssal dep"),
+    l("Abyss", 2, "Extra rare Abyss monsters", "# additional Rare Monsters are spawned from Abysses in Map", [2, 3], "spawned from ab"),
+    l("Abyss", 2, "Pits twice as likely to pay", "Abyss Pits in Map are twice as likely to have Rewards", null, "to have rew"),
+    l("Abyss", 1, "Four extra Abysses", "Map has #% chance to contain four additional Abysses", [20, 40], "four add"),
+    l("Abyss", 1, "Extra Abyss", "Map contains an additional Abyss", null, "additional abyss"),
+    l("Abyss", 1, "Desecrated currency", "#% increased chance for Desecrated Currency from Abysses in Map", [20, 30], "desecrated c"),
+    l("Delirium", 2, "Simulacrum Splinters", "#% increased Stack size of Simulacrum Splinters found in Map", [15, 30], "simulacrum sp"),
+    l("Delirium", 2, "Fracturing Mirrors", "Delirium Fog in Map spawns #% increased Fracturing Mirrors", [15, 30], "fracturing m"),
+    l("Delirium", 2, "Delirium pack size", "Delirium Monsters in Map have #% increased Pack Size", [15, 30], "delirium m.*pack"),
+    l("Expedition", 2, "Runic modifiers on Remnants", "Verisium Remnants have #% chance to add an additional Runic Modifier in Map", [25, 35], "runic modif"),
+    l("Expedition", 2, "Boss encased in ice", "Expeditions contain 1 Additional Boss encased in ice in Map", null, "encased"),
+    l("Expedition", 1, "Logbooks", "#% increased Quantity of Expedition Logbooks dropped by Runic Monsters in Map", [15, 25], "logbooks"),
+    l("Temple", 2, "Extra Crystal", "#% chance to gain an additional Crystal from Vaal Beacons in Map", [5, 10], "additional cry"),
+    l("Overseer", 2, "Waystones from the boss", "#% increased Quantity of Waystones dropped by Map Bosses", [18, 30], "waystones d"),
+    l("Overseer", 2, "Items from the boss", "#% increased Quantity of Items dropped by Map Bosses", [13, 20], "y of items d"),
+    l("Overseer", 1, "Rarity from the boss", "#% increased Rarity of Items dropped by Map Bosses", [35, 60], "rarity of items d"),
+    l("Any", 2, "Extra random map modifier", "Map has # additional random Modifier", null, "additional ran"),
+    l("Any", 2, "More rare monsters", "Map has #% increased number of Rare Monsters", [25, 35], "number of rare m"),
+    l("Any", 2, "Monster rarity", "Map has #% increased Monster Rarity", [15, 20], "d monster rar"),
+    l("Any", 1, "Monster effectiveness", "Monsters have #% increased Effectiveness", [10, 15], "d effectiveness"),
+    l("Any", 1, "Pack size", "#% increased Pack Size in Map", [5, 7], "pack size in"),
+    l("Any", 1, "Item rarity", "#% increased Rarity of Items found in Map", [8, 12], "rarity of items f"),
+    l("Any", 1, "Additional Essence", "Map contains an additional Essence", null, "additional ess"),
+    l("Any", 1, "Waystone quantity", "#% increased Quantity of Waystones found in Map", [30, 40], "waystones f"),
+    l("Any", 0, "Gold", "#% increased Gold found in Map", [25, 35], "gold f"),
+    l("Any", 0, "Experience", "#% increased Experience gain in Map", [12, 18], "experience g"),
+    l("Any", 0, "Rare chests", "Map contains an additional Rare Chest", [2, 3], "rare chest"),
+  ],
+];
+
+export const TYPES: Array<{ type: TabletType; adds: string; use: string }> = [
+  {
+    type: "Abyss",
+    adds: "Abysses",
+    use: "Best first set. Three blanks work for the Depths.",
+  },
+  {
+    type: "Overseer",
+    adds: "a powerful boss",
+    use: "While climbing, for waystones from the boss.",
+  },
+  {
+    type: "Breach",
+    adds: "a Breach",
+    use: "Cheap ones pay, if you clear fast.",
+  },
+  {
+    type: "Ritual",
+    adds: "Ritual Altars",
+    use: "Good rolls sell for divines. Run them once your resistances are capped.",
+  },
+  {
+    type: "Irradiated",
+    adds: "+1 monster level",
+    use: "For Grand Expeditions. Pays only with an extra random modifier.",
+  },
+  {
+    type: "Expedition",
+    adds: "an Expedition",
+    use: "Skip it for chest runs. Sell good rolls.",
+  },
+  {
+    type: "Delirium",
+    adds: "a Mirror of Delirium",
+    use: "Sell until your resistances are capped.",
+  },
+  {
+    type: "Temple",
+    adds: "Vaal Beacons",
+    use: "Takes hours of building. Sell unless you like it.",
+  },
+];
+
+export const CHEAP_UNIQUES = [
+  ["Wraeclast Besieged", "Breach, up to 5 extra rares when stabilised"],
+  ["Freedom of Faith", "Ritual, twice the rerolls"],
+] as const;
+
+/** How many tablets fit, by the number of waystone modifiers */
+export const slotsAt = (mods: number) =>
+  mods >= 6 ? 3 : mods >= 3 ? 2 : mods >= 1 ? 1 : 0;
+
+export const isTablet = (item: ParsedItem) =>
+  item.category === ItemCategory.Tablet;
+export const isWaystone = (item: ParsedItem) =>
+  item.category === ItemCategory.Map;
+
+const affixes = (item: ParsedItem) =>
+  item.newMods.filter(
+    (m) => m.info.generation === "prefix" || m.info.generation === "suffix",
+  );
+const statsOf = (item: ParsedItem) =>
+  item.newMods.flatMap((m) =>
+    m.stats.map((s) => ({
+      ref: s.stat.ref,
+      value: Math.abs(s.roll?.value ?? 0),
+    })),
+  );
+
+export interface TabletRead {
+  type: TabletType | null;
+  uses: number | null;
+  lines: Array<{ line: TabletLine; value: number; top: boolean }>;
+  title: string;
+  why: string;
+  tone: "good" | "mid" | "low";
+}
+
+export function readTablet(item: ParsedItem): TabletRead {
+  const name = `${item.info.refName} ${item.info.unique?.base ?? ""}`;
+  const type = TYPES.find((t) => name.includes(t.type))?.type ?? null;
+  const stats = statsOf(item);
+  const used = stats.find((s) => /use remaining$/.test(s.ref));
+  const lines = stats.flatMap(({ ref, value }) => {
+    const line = LINES.find(
+      (x) => x.ref === ref && (x.type === "Any" || x.type === type),
+    );
+    if (!line) return [];
+    const [lo, hi] = line.range ?? [0, 0];
+    return [{ line, value, top: hi > 0 && value >= lo + (hi - lo) * 0.7 }];
+  });
+  const wanted = lines.filter((x) => x.line.grade === 2);
+  const helps = lines.filter((x) => x.line.grade === 1);
+  const uses = used ? used.value : null;
+  const worn = uses != null && uses < 10 && uses > 0;
+  const base = { type, uses, lines };
+  if (wanted.length) {
+    const own = wanted.some((x) => x.line.type !== "Any");
+    return {
+      ...base,
+      tone: "good",
+      title: "Price it before you use it",
+      why:
+        (own
+          ? `${type} players look for this.`
+          : "Every farm likes this line.") +
+        (wanted.length > 1 ? ` ${wanted.length} wanted lines together.` : "") +
+        (worn
+          ? ` Only ${uses} uses left, so expect less than a fresh one.`
+          : ""),
+    };
+  }
+  if (helps.length) {
+    return {
+      ...base,
+      tone: "mid",
+      title: "Use it yourself",
+      why: "It helps your maps, but it is not a line people pay up for.",
+    };
+  }
+  return {
+    ...base,
+    tone: "low",
+    title: "Use it as filler",
+    why:
+      type === "Abyss"
+        ? "The mods don't matter for the Abyssal Depths. Any three do the job."
+        : "Nothing here that sells. Fine for a slot that would stay empty.",
+  };
+}
+
+export interface Danger {
+  text: string;
+  why: string;
+  /** 0 = no problem, 3 = a reason to skip on its own */
+  weight: number;
+}
+export interface WaystoneRead {
+  tier: number | null;
+  slots: number;
+  mods: number;
+  revives: number | null;
+  dangers: Danger[];
+  title: string;
+  tone: "good" | "mid" | "low";
+  why: string;
+}
+
+export function readWaystone(
+  item: ParsedItem,
+  res: GloamConfig["res"],
+): WaystoneRead {
+  const dangers: Danger[] = [];
+  const add = (text: string, why: string, weight: number) =>
+    dangers.push({ text, why, weight });
+  let toughness = 0;
+  for (const { ref, value } of statsOf(item)) {
+    const extra = /^Monsters deal #% of Damage as Extra (\w+)$/.exec(ref);
+    if (extra) {
+      const el = extra[1].toLowerCase() as (typeof ELEMENTS)[number];
+      const have = res[el];
+      const hurt = (r: number) =>
+        Math.round(value * (1 - Math.min(75, r) / 100));
+      add(
+        `${value}% extra ${el} damage`,
+        have == null
+          ? `Set your ${el} resistance to judge this one.`
+          : `Hits land about ${hurt(have)}% harder at your ${have}% ${el} res. With ${RES_CAP}% it would be ${hurt(75)}%.`,
+        have == null ? 1 : hurt(have) / 6,
+      );
+    } else if (ref === "Monster Damage Penetrates #% Elemental Resistances") {
+      add(
+        `Penetrates ${value}% elemental res`,
+        "Works even on capped resistances.",
+        1,
+      );
+    } else if (ref === "#% maximum Player Resistances") {
+      const capped = ELEMENTS.filter(
+        (e) => res[e] != null && res[e]! > RES_CAP - value,
+      );
+      if (capped.length) {
+        add(
+          `-${value}% maximum resistances`,
+          `Costs you ${capped.join(", ")} resistance.`,
+          1.5,
+        );
+      }
+    } else if (/Players are .*Cursed with Elemental Weakness/.test(ref)) {
+      add("Elemental Weakness", "Lowers resistances you are short of.", 1.5);
+    } else if (/Players are .*Cursed with Temporal Chains/.test(ref)) {
+      add("Temporal Chains", "Slows you, so escapes come late.", 1);
+    } else if (ref === "#% increased Monster Damage") {
+      add(`${value}% more monster damage`, "All hits, all types.", value / 15);
+    } else if (/^Monsters have #% increased Attack, Cast and Move/.test(ref)) {
+      add(`${value}% faster monsters`, "Dangerous up close with daggers.", 1);
+    } else if (ref === "Monsters have #% increased Critical Hit Chance") {
+      add("More monster crits", "Sudden big hits on a light build.", 1.5);
+    } else if (/^Players have #% less Recovery Rate of Life/.test(ref)) {
+      add(`${value}% less recovery`, "Flasks and leech heal less.", 1);
+    } else if (ref === "Players gain #% reduced Flask Charges") {
+      add(`${value}% fewer flask charges`, "Fine if you kill fast.", 0.5);
+    } else if (
+      /^Monsters have #% chance to (Poison|inflict Bleeding)/.test(ref)
+    ) {
+      add(
+        ref.includes("Poison") ? "Monsters poison" : "Monsters cause bleeding",
+        "Goes straight past energy shield.",
+        ref.includes("Poison") && (res.chaos ?? 0) < 0 ? 1.5 : 1,
+      );
+    } else if (/^#% (more Monster Life|Monster Elemental Res)/.test(ref)) {
+      toughness++;
+    }
+  }
+  const mods = affixes(item).length;
+  const revives = item.mapRevives ?? null;
+  const slots = slotsAt(mods);
+  if (mods >= 6 && !revives) {
+    add("No revives", "One death ends the map.", 1.5);
+  }
+  dangers.sort((a, b) => b.weight - a.weight);
+  const total = dangers.reduce((a, d) => a + d.weight, 0);
+  const base = {
+    tier: item.mapTier ?? null,
+    slots,
+    mods,
+    revives,
+    dangers,
+  };
+  if (item.isUnidentified) {
+    return {
+      ...base,
+      dangers: [],
+      tone: "mid",
+      title: "Identify it first",
+      why: "The mods are hidden, so the risk is unknown.",
+    };
+  }
+  if (total >= 5) {
+    return {
+      ...base,
+      tone: "low",
+      title: "Skip this one",
+      why: item.isCorrupted
+        ? "Too much against you, and corrupted waystones can't be changed. Sell it or keep it for later."
+        : "Too much against you. Sell it, or change a mod with a Chaos Orb.",
+    };
+  }
+  if (total >= 2.5) {
+    return {
+      ...base,
+      tone: "mid",
+      title: "Risky for you",
+      why: "Playable if you go slowly. Don't put good tablets on it.",
+    };
+  }
+  return {
+    ...base,
+    tone: "good",
+    title: "Safe to run",
+    why: toughness
+      ? "Nothing aimed at your weak spots. Monsters take a bit longer to kill."
+      : "Nothing aimed at your weak spots.",
+  };
+}

@@ -1,0 +1,165 @@
+<template>
+  <Widget
+    :config="config"
+    :removable="false"
+    :inline-edit="false"
+    readonly
+    move-handles="corners"
+  >
+    <div :class="$style.hub" data-test="hub">
+      <header :class="$style.header">
+        <span class="font-poe-sc text-lg leading-none text-ember-400"
+          >Gloamscale</span
+        >
+        <nav class="flex flex-1 gap-1" role="tablist">
+          <button
+            v-for="tab in TABS"
+            :key="tab.id"
+            role="tab"
+            :aria-selected="cfg.tab === tab.id"
+            :class="[$style.tab, { [$style.active]: cfg.tab === tab.id }]"
+            @click="cfg.tab = tab.id"
+          >
+            {{ tab.name }}
+          </button>
+        </nav>
+        <label :class="$style.look" title="Transparency of the overlay">
+          <i class="fas fa-adjust" />
+          <input
+            v-model.number="cfg.opacity"
+            type="range"
+            min="0.3"
+            max="1"
+            step="0.05"
+            aria-label="Transparency of the overlay"
+          />
+        </label>
+        <button
+          :class="$style.out"
+          title="Show prices in their own window"
+          @click="openPanel"
+        >
+          <i class="fas fa-external-link-alt" />
+        </button>
+        <button :class="$style.close" title="Close" @click="close">
+          <i class="fas fa-times" />
+        </button>
+      </header>
+      <update-bar />
+      <div :class="$style.body">
+        <keep-alive>
+          <component :is="current" />
+        </keep-alive>
+      </div>
+    </div>
+  </Widget>
+</template>
+
+<script lang="ts">
+import type { WidgetSpec } from "../overlay/interfaces";
+import type { Anchor, Widget as IWidget } from "../overlay/widgets";
+
+export interface HubWidget extends IWidget {
+  anchor: Anchor;
+}
+
+export default {
+  widget: {
+    type: "gloam-hub",
+    instances: "single",
+    initInstance: (): HubWidget => ({
+      wmId: 0,
+      wmType: "gloam-hub",
+      wmTitle: "Gloamscale",
+      wmWants: "show",
+      wmZorder: 5,
+      wmFlags: ["invisible-on-blur", "menu::skip"],
+      anchor: { pos: "tc", x: 50, y: 15 },
+    }),
+  } satisfies WidgetSpec,
+};
+</script>
+
+<script setup lang="ts">
+import { computed, inject, watch } from "vue";
+import Widget from "../overlay/Widget.vue";
+import type { WidgetManager } from "../overlay/interfaces";
+import { AppConfig } from "../Config";
+import { useClientLog } from "../client-log/client-log";
+import { usePoeninja } from "../background/Prices";
+import { TABS } from "./tabs";
+import UpdateBar from "./UpdateBar.vue";
+import { openPanel } from "./live";
+
+const props = defineProps<{ config: HubWidget }>();
+const wm = inject<WidgetManager>("wm")!;
+const cfg = computed(() => AppConfig().gloam);
+const current = computed(
+  () => (TABS.find((t) => t.id === cfg.value.tab) ?? TABS[0]).component,
+);
+
+// level typed here or read from Client.txt, remembered between sessions
+const { playerLevel, setPlayerLevel } = useClientLog();
+if (cfg.value.level > playerLevel.value) setPlayerLevel(cfg.value.level);
+watch(playerLevel, (level) => {
+  if (typeof level === "number" && level >= 1) cfg.value.level = level;
+});
+
+const { queuePricesFetch } = usePoeninja();
+watch(
+  () => wm.active.value && props.config.wmWants === "show",
+  (open) => {
+    if (open) queuePricesFetch();
+  },
+  { immediate: true },
+);
+
+function close() {
+  wm.hide(props.config.wmId);
+}
+</script>
+
+<style lang="postcss" module>
+.hub {
+  width: 58rem;
+  max-height: 78vh;
+  @apply flex flex-col overflow-hidden rounded border border-gray-700 bg-gray-800 text-gray-200;
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.6);
+}
+.header {
+  @apply flex items-center gap-4 border-b border-gray-700 bg-gray-900 pl-4;
+}
+.tab {
+  @apply whitespace-nowrap px-2 py-3 leading-none text-gray-500;
+  border-bottom: 2px solid transparent;
+
+  &:hover {
+    @apply text-gray-200;
+  }
+  &.active {
+    @apply border-ember-500 text-gray-100;
+  }
+}
+.look {
+  @apply flex items-center gap-2 text-gray-500;
+  input {
+    width: 4rem;
+    accent-color: theme("colors.ember.500");
+  }
+}
+.out {
+  @apply self-stretch px-2 text-gray-500;
+  &:hover {
+    @apply text-gray-100;
+  }
+}
+.close {
+  @apply self-stretch px-3 text-gray-500;
+  &:hover {
+    @apply bg-red-600 text-white;
+  }
+}
+.body {
+  @apply overflow-y-auto p-4;
+}
+</style>

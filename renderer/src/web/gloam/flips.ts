@@ -1,0 +1,189 @@
+// GGG's documented public Currency Exchange feed: one file per finished hour,
+// all leagues, no login.
+// https://www.pathofexile.com/developer/docs/reference#currency-exchange
+import { Host } from "@/web/background/IPC";
+
+export const EX = "Metadata/Items/Currency/CurrencyAddModToRare";
+export const DIV = "Metadata/Items/Currency/CurrencyModValues";
+export const CHAOS = "Metadata/Items/Currency/CurrencyRerollRare";
+export type Money = "exalted" | "divine" | "chaos";
+const MONEY: Record<string, Money> = {
+  [EX]: "exalted",
+  [DIV]: "divine",
+  [CHAOS]: "chaos",
+};
+const HOURS = 4;
+
+interface FeedHour {
+  markets: Array<{
+    league: string;
+    market_pair: [string, string];
+    volume_traded: Record<string, number>;
+  }>;
+}
+type Trades = Map<string, { a: string; va: number; vb: number }>;
+
+export interface Flip {
+  id: string;
+  name: string;
+  buy: Money;
+  sell: Money;
+  buyAt: number;
+  sellAt: number;
+  back: number;
+  profit: number;
+  worst: number;
+  units: number;
+  held: number;
+  of: number;
+}
+
+export function marketsOf(data: FeedHour, league: string): Trades {
+  const out: Trades = new Map();
+  for (const m of data.markets ?? []) {
+    if (m.league !== league || m.market_pair?.length !== 2) continue;
+    const [a, b] = m.market_pair;
+    const va = Number(m.volume_traded?.[a]);
+    const vb = Number(m.volume_traded?.[b]);
+    if (va > 0 && vb > 0) {
+      out.set(`${a}|${b}`, { a, va, vb });
+      out.set(`${b}|${a}`, { a: b, va: vb, vb: va });
+    }
+  }
+  return out;
+}
+
+function price(m: Trades, x: string, money: string) {
+  const t = m.get(`${x}|${money}`);
+  return t && { p: t.vb / t.va, units: t.va, paid: t.vb };
+}
+
+/**
+ * Buy X with one currency, sell it for another, change that back. Prices are
+ * hourly averages of finished trades, newest hour first. A flip is listed only
+ * if the gap showed in the newest hour and in at least one of the others.
+ */
+export function findFlips(
+  hours: Trades[],
+  names: Record<string, string>,
+  minProfit = 0.04,
+): Flip[] {
+  const MAX_PROFIT = 1; // above 100% is nearly always one odd trade
+  const MIN_UNITS = 10;
+  const MIN_VALUE_EX = 100;
+
+  const calc = (m: Trades) => {
+    const res = new Map<string, Omit<Flip, "name" | "worst" | "held" | "of">>();
+    const exPer: Record<string, number> = { [EX]: 1 };
+    for (const c of [DIV, CHAOS]) {
+      const t = price(m, c, EX);
+      if (t) exPer[c] = t.p;
+    }
+    if (!exPer[CHAOS] && exPer[DIV]) {
+      const t = price(m, CHAOS, DIV);
+      if (t) exPer[CHAOS] = t.p * exPer[DIV];
+    }
+    const items = new Set([...m.values()].map((t) => t.a));
+    for (const x of items) {
+      if (MONEY[x]) continue;
+      for (const buy of Object.keys(MONEY)) {
+        for (const sell of Object.keys(MONEY)) {
+          if (buy === sell) continue;
+          const b = price(m, x, buy);
+          const s = price(m, x, sell);
+          const back = price(m, sell, buy);
+          if (!b || !s || !back) continue;
+          const units = Math.floor(Math.min(b.units, s.units));
+          const value = Math.min(
+            b.paid * (exPer[buy] ?? 0),
+            s.paid * (exPer[sell] ?? 0),
+          );
+          if (units < MIN_UNITS || value < MIN_VALUE_EX) continue;
+          res.set(`${x}>${buy}>${sell}`, {
+            id: x,
+            buy: MONEY[buy],
+            sell: MONEY[sell],
+            buyAt: b.p,
+            sellAt: s.p,
+            back: back.p,
+            profit: (s.p * back.p) / b.p - 1,
+            units,
+          });
+        }
+      }
+    }
+    return res;
+  };
+
+  const all = hours.map(calc);
+  if (!all.length) return [];
+  const out: Flip[] = [];
+  for (const [key, f] of all[0]) {
+    if (f.profit < minProfit || f.profit > MAX_PROFIT) continue;
+    const seen = all
+      .map((h) => h.get(key)?.profit)
+      .filter((p): p is number => p !== undefined);
+    const held = seen.filter((p) => p >= minProfit).length;
+    if (all.length > 1 && held < 2) continue;
+    out.push({
+      ...f,
+      name: names[f.id] ?? f.id.split("/").pop()!,
+      held,
+      of: all.length,
+      worst: Math.min(...seen),
+    });
+  }
+  out.sort((a, b) => b.held - a.held || b.profit - a.profit);
+  const best = new Map<string, Flip>();
+  for (const f of out) if (!best.has(f.id)) best.set(f.id, f);
+  return [...best.values()].slice(0, 25);
+}
+
+const cache = new Map<number, FeedHour>();
+let names: Record<string, string> | undefined;
+
+async function hour(id: number): Promise<FeedHour | null> {
+  if (cache.has(id)) return cache.get(id)!;
+  const res = await Host.proxy(
+    `web.poecdn.com/api/currency-exchange/poe2/${id}`,
+  );
+  if (res.status === 404) return null;
+  if (res.status === 429) throw new Error("GGG's feed asked us to slow down.");
+  if (!res.ok) throw new Error(`GGG's feed answered ${res.status}.`);
+  const data = (await res.json()) as FeedHour;
+  if (!Array.isArray(data.markets)) {
+    throw new Error("GGG's feed changed its format.");
+  }
+  if (!data.markets.length) return null; // not published yet
+  cache.set(id, data);
+  if (cache.size > HOURS + 1) cache.delete(Math.min(...cache.keys()));
+  return data;
+}
+
+export async function loadFlips(league: string) {
+  names ??= (await (
+    await fetch(`${import.meta.env.BASE_URL}data/gloam/exchange-names.json`)
+  ).json()) as Record<string, string>;
+  const last = Math.floor(Date.now() / 3600e3) * 3600 - 3600;
+  const got: Array<{ id: number; m: Trades }> = [];
+  for (let i = 0; got.length < HOURS && i <= HOURS; i++) {
+    try {
+      const data = await hour(last - i * 3600);
+      if (data) got.push({ id: last - i * 3600, m: marketsOf(data, league) });
+    } catch (e) {
+      if (!got.length) throw e;
+      break; // older hours only confirm, so go on with what we have
+    }
+  }
+  if (!got.length) throw new Error("No finished hour is available yet.");
+  if (!got[0].m.size)
+    throw new Error(`No exchange trades found for ${league}.`);
+  return {
+    flips: findFlips(
+      got.map((g) => g.m),
+      names,
+    ),
+    hours: got.length,
+    asOf: (got[0].id + 3600) * 1000,
+  };
+}

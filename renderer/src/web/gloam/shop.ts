@@ -1,0 +1,194 @@
+// Trade searches for a suggested upgrade. Only ever run on a button press.
+import { pseudoStatByRef, resolveFirstStatRef } from "@/assets/data";
+import { ItemRarity, parseClipboard } from "@/parser";
+import { magicBasetype } from "@/parser/magic-name";
+import { AppConfig } from "@/web/Config";
+import {
+  CATEGORY_TO_TRADE_ID,
+  createTradeRequest,
+  PricingResult,
+  requestResults,
+  requestTradeResultList,
+} from "@/web/price-check/trade/pathofexile-trade";
+import { getTradeEndpoint } from "@/web/price-check/trade/common";
+import type { PriceCheckWidget } from "@/web/overlay/interfaces";
+import { evaluateFit, FitResult } from "./build";
+import { toClipboard } from "./pob";
+import type { CharacterInfo, GloamConfig } from "./config";
+import type { Want, WantedStat } from "./suggest";
+
+type TradeRequest = ReturnType<typeof createTradeRequest>;
+
+const PSEUDO: Record<string, string> = {
+  coldRes: "#% total to Cold Resistance",
+  chaosRes: "#% total to Chaos Resistance",
+  lightRes: "#% total to Lightning Resistance",
+  fireRes: "#% total to Fire Resistance",
+  life: "+# total maximum Life",
+};
+export const EXPLICIT: Record<string, string> = {
+  moveSpeed: "#% increased Movement Speed",
+  physPct: "#% increased Physical Damage",
+  critChance: "#% increased Critical Hit Chance",
+  critDamage: "#% to Critical Damage Bonus",
+  attackSpeed: "#% increased Attack Speed",
+  meleeLevel: "# to Level of all Melee Skills",
+};
+
+export function tradeIdOf(key: string): string {
+  const id = PSEUDO[key]
+    ? pseudoStatByRef(PSEUDO[key])?.trade.ids.pseudo?.[0]
+    : resolveFirstStatRef(EXPLICIT[key]).trade.ids.explicit?.[0];
+  if (!id) throw new Error(`No trade filter for ${key}`);
+  return id;
+}
+
+export function buildRequest(
+  want: Want,
+  budgetEx: number,
+  character: CharacterInfo | null,
+  listingType: string,
+): TradeRequest {
+  const toFilter = (s: WantedStat) => ({
+    id: tradeIdOf(s.key),
+    value: { min: s.min },
+  });
+  const req: Record<string, { max: number }> = {};
+  if (character) {
+    req.lvl = { max: character.level };
+    // gear you lack the attributes for is money wasted
+    for (const [stat, key] of [
+      ["Str", "str"],
+      ["Dex", "dex"],
+      ["Int", "int"],
+    ]) {
+      if (character.stats[stat] > 0) {
+        req[key] = { max: Math.floor(character.stats[stat]) };
+      }
+    }
+  }
+  return {
+    query: {
+      status: { option: listingType },
+      stats: [
+        { type: "and", filters: want.must.map(toFilter) },
+        ...(want.any.length
+          ? [
+              {
+                type: "count",
+                value: { min: want.anyMin },
+                filters: want.any.map(toFilter),
+              },
+            ]
+          : []),
+      ],
+      filters: {
+        type_filters: {
+          filters: {
+            category: { option: CATEGORY_TO_TRADE_ID.get(want.category) },
+            rarity: { option: "nonunique" },
+          },
+        },
+        // no currency named: the site reads this as exalted or the same worth in others
+        trade_filters: { filters: { price: { max: budgetEx } } },
+        ...(Object.keys(req).length ? { req_filters: { filters: req } } : {}),
+      },
+    },
+    sort: { price: "asc" },
+  } as TradeRequest;
+}
+
+const listingTypeOf = () => {
+  const type = AppConfig<PriceCheckWidget>("price-check")?.listingType;
+  return !type || type === "onlineleague" ? "securable" : type;
+};
+
+export interface Offer {
+  id: string;
+  name: string;
+  priceAmount: number;
+  priceCurrency: string;
+  seller: string;
+  listed: string;
+  mods: string[];
+  fit: FitResult;
+  gain: number;
+}
+export interface ShopResult {
+  total: number;
+  link: string;
+  offers: Offer[];
+}
+
+/** One search and one page of up to 10 listings per press, through the app's shared rate limiter. */
+export async function shop(
+  want: Want,
+  cfg: GloamConfig,
+  league: string,
+): Promise<ShopResult> {
+  const body = buildRequest(want, cfg.budgetEx, cfg.character, listingTypeOf());
+  const list = await requestTradeResultList(body, league);
+  const results = list.result.length
+    ? await requestResults(list.id, list.result.slice(0, 10), {
+        accountName: AppConfig().accountName,
+      })
+    : [];
+  return {
+    total: list.total,
+    link: `https://${getTradeEndpoint()}/trade2/search/poe2/${encodeURIComponent(league)}/${list.id}`,
+    offers: results
+      .flatMap((r) => offerOf(r, want.slot, cfg) ?? [])
+      .sort((a, b) => b.gain - a.gain),
+  };
+}
+
+/** A listing read through the same parser and scoring as an item you price check */
+export function offerOf(
+  r: PricingResult,
+  slot: string,
+  cfg: GloamConfig,
+): Offer | null {
+  const d = r.displayItem;
+  if (!d || r.gone || r.isMine) return null;
+  const [name, typeLine] =
+    d.title.length > 1 ? d.title : [d.title[0], d.title[0]];
+  const lines = (block?: Array<{ text: string }>) =>
+    (block ?? []).flatMap((m) => m.text.split("\n"));
+  const explicits = [
+    ...lines(d.fracturedMods),
+    ...lines(d.explicitMods),
+    ...lines((d as { craftedMods?: Array<{ text: string }> }).craftedMods),
+    ...lines(d.desecratedMods),
+  ];
+  const text = toClipboard({
+    rarity: d.rarity ?? "Rare",
+    name,
+    base:
+      d.rarity === ItemRarity.Magic
+        ? (magicBasetype(typeLine) ?? typeLine)
+        : typeLine,
+    itemLevel: Number(r.itemLevel) || undefined,
+    sockets: 0,
+    defences: [],
+    implicits: lines(d.implicitMods),
+    runes: [],
+    enchants: [],
+    explicits: explicits.map((line) => ({ line })),
+    corrupted: Boolean(r.corrupted),
+  });
+  const parsed = text ? parseClipboard(text) : null;
+  if (!parsed?.isOk()) return null;
+  // compare with the slot being replaced, not with the weakest ring
+  const fit = evaluateFit(parsed.value, cfg, slot);
+  return {
+    id: r.id,
+    name,
+    priceAmount: r.priceAmount,
+    priceCurrency: r.priceCurrency,
+    seller: r.ign || r.accountName,
+    listed: r.relativeDate,
+    mods: [...lines(d.implicitMods), ...explicits],
+    fit,
+    gain: Math.round((fit.score - (fit.wornScore ?? 0)) * 10) / 10,
+  };
+}

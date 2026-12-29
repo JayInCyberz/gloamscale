@@ -1,0 +1,139 @@
+# Gloamscale 1.9
+
+Price check, market, XP and build fit overlay for Path of Exile 2. Built on
+[Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
+
+## Start
+1. Close Exiled Exchange 2 and any older Gloamscale. Two apps can't share the same keys.
+2. Unzip the whole folder and run `Gloamscale.exe`. Windows may warn that the publisher is unknown, because the app isn't signed: More info, then Run anyway.
+3. A small window shows what it is waiting for. Start the game in **Windowed Fullscreen**.
+4. If that window says the game runs as administrator, quit and run Gloamscale as administrator too.
+
+## Updates
+When a newer version is out, the start window and the menu say so. Click **Update**: it downloads, restarts and is done in about a minute. Your settings stay, because they live outside the app folder.
+- It asks GitHub for the newest version when it starts and every 6 hours. Nothing is downloaded until you click.
+- The download is checked against the release before it is used. If anything goes wrong the old version is put back.
+- "Windows does not allow changes in its folder" means it sits somewhere protected, such as Program Files. Move the folder to your Documents or Desktop.
+
+## Keys (change them in Settings)
+| Key | What it does |
+|---|---|
+| Ctrl + - on an item | Small price tag at the cursor, gone when you move away |
+| Ctrl + = on an item | Price check, and starts check mode |
+| Ctrl + Alt + D on an item | Price check that stays open |
+| Shift + Space | Menu: Character, XP, Farm, Market, Regex, Priorities, Settings, item search |
+| Esc | Back to the game |
+
+## Check mode: no Ctrl needed
+Press Ctrl + = once. The price check opens as before and a bar at the top of the screen shows that check mode is on. While it is on:
+- **-** or **middle click** on an item shows the small price tag at the cursor.
+- **=** on an item opens the full price check. It stays open, so you can click in it without holding Ctrl. Move off it to go back to the game.
+- **Esc** ends it, and so does Ctrl + = on an empty spot or on the same item again, or a minute without a check.
+
+The - and = keys only stop reaching the game while the bar is showing. A left click would pick the item up, so that button is left alone. Pick another mouse button, or turn check mode off, under Settings, Hotkeys. Outside check mode you can still hold Ctrl and tap - from item to item.
+- Stacks and uniques show the poe.ninja average at once. Stacks show the total.
+- Rares and magic items with wanted mods get a live search, about a second. Junk gets a verdict without one, which saves the trade site's search limit.
+- An item you looked at in the last ten minutes comes back at once.
+- Everything you check is added up under Market, **Checked**, with a price for each, until you close the app.
+- It needs a press per item on purpose. GGG lets a tool read the screen or clipboard only once per key press.
+
+## Prices on another screen
+Open it with the arrow button in the menu (Shift + Space) or at the top of a price check, or from the tray icon: Price window. Drag it by its top bar and resize it at the bottom right corner.
+- It shows the last item you checked: price, stats with tiers, the listings it was compared with, and everything you checked before. Click an older item to bring it back.
+- **Refresh** fetches the listings again. Nothing refreshes by itself.
+- Clicking in it leaves the keyboard with the game. The pin keeps it above other windows.
+- Untick **Also show prices over the game** to keep the game clear. Ctrl + Alt + D still opens the full price check there.
+- It remembers its place. If that screen is unplugged it moves to the one you have left, and goes back when the screen returns.
+
+**Transparency:** the slider in the menu is for everything over the game, the slider in the price window is for that window. The Settings page always stays solid.
+
+## Repricing what you sell
+Check one of your own listings. If the copied text holds its price tag, you get "Lower to", "Raise to" or "Leave the price", and how many sellers are cheaper.
+- Your own listing is left out of the comparison. Fill in your account name in Settings to be exact. Without it, one listing at your exact price is taken to be yours.
+- Looking at other people's items? Untick **Items with a price tag are mine** in the price window, and you get Buy, Flip or Pass instead.
+- Prices are remembered per item, so a later check says how far the price moved since.
+
+## Your character
+Shift + Space, then **Character**. It needs [Path of Building for PoE2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2), which signs in to your account on GGG's own site:
+1. In Path of Building open Import/Export Build and import your character: passive tree, then items and skills.
+2. Press Generate, then Copy, and paste the code into the Character tab. Do it again after you change gear.
+
+You get your resistances, every roll with its tier, your skills, and a ranked list of what to fix first. **Find one** searches the trade site for that piece within your budget (20 exalted until you change it under Priorities). Without Path of Building, price check each piece you wear and press "I wear this".
+
+## Your passive tree beside a build
+
+Shift + Space, then Tree.
+
+- **Load SiahZ's build** opens their Path of Building code from 22 December 2026 (pobb.in/1Ud7KhI4otbi).
+  Any other code or share link works too: paste it and press Follow this build.
+- **Your own tree** comes along when you import your character in the Character tab. You can also paste
+  a code and press This is my tree, or click points on the map to mark them as yours.
+- **Take next** lists what to take, best value per point first, always joined to your tree. Click a row to see the
+  way on the map, numbered. Press Took it once you have the points.
+- **Set I and Set II** show what counts with each weapon set. Ascendancy points have their own list.
+- **Resistance near you** shows the cheapest cold and chaos resistance around your tree.
+- **Not in the build** lists points to refund, in an order that cuts nothing off.
+- The price window shows the next points as well.
+
+Values come from your Priorities. They are a rule of thumb, not a damage simulation. Your character
+does not update by itself: import again, or use Took it.
+
+## Is it worth crafting on?
+Price check a white, magic or rare piece for a slot you use. Under the fit it now says **Craft on it?**
+- **Worth a try** lists the orbs in order, what each costs now, how often it should beat what you wear, and the most you can spend. It never plans past your upgrade budget (Priorities).
+- **Stop when** gives the point to quit: good enough, orbs used up, or worse than before. Check the item again after each orb, because the advice changes with every mod.
+- **Not worth it** or **Sell it instead** means a finished piece is the better buy.
+
+Save what you wear first (Character, or "I wear this"), or it only compares with a middling item. The odds are rough: which mods can land comes from the game data, but nobody outside the developers knows how often each one does, so every tier counts as equally likely. It covers Transmutation, Augmentation, Regal, Exalted and Chaos Orbs, their Greater and Perfect versions, and Lesser to Greater essences. Perfect essences, omens, bones, Vaal and Fracturing Orbs are left out.
+
+## Loot filter
+
+Shift + Space, then Loot, then **Save filter to the game**. It writes one file, Gloamscale.filter, into
+Documents\My Games\Path of Exile 2. No other filter is touched.
+
+Switch it on once in the game: Options, Game, Item Filter. Press the reload button beside the list, pick
+Gloamscale and save. After a later save the reload button is enough.
+
+- Drops are coloured by what one is worth right now: 1 divine, 5 chaos, 1 chaos, or worth listing.
+- Teal marks rares your build can wear, and rings with a resistance you lack.
+- Everything else follows NeverSink's filter. "Drops to show" sets how much it hides.
+- Drops that neither knows stay visible.
+- Prices move fast. The tab says when drops changed value since your last save.
+
+A filter can't see what an unidentified item rolled, or which unique is on a base.
+
+## Where to farm and which tablets
+Shift + Space, then **Farm**. Set your highest waystone tier and check your resistances and budget.
+- **Where to farm** splits farms into what you can do now and what to work toward, with cost, danger, tablets and steps. Every farm links its sources and shows how old they are.
+- **Tablets** says what each type is for. Click one for the lines worth having. "Search my stash" builds the search text for the game's search box.
+- **Your pace** counts maps, deaths and loot an hour from the game's log file, once you turn on "read client log" in Settings.
+- Price check a waystone to see if it is safe for your resistances, or a tablet to see if it is worth selling.
+
+The farm list was read from 1.0 guides on 29 December 2026 and does not update itself. The app warns you once it is over three weeks old. Income figures are what other players reported.
+
+## Keep, list, disenchant or vendor
+Price check an item and press Search. The card gives the call and, when it is worth selling, a price to list at, a quick-sale price and how sure it is.
+- It counts each seller once, leaves out lone listings far under the rest, and goes lower when the cheapest ones have sat for days.
+- With few or uneven listings it says so. Start at that price and drop it by a tenth each day it sits.
+- Prices step up from exalted to chaos to divine at the live poe.ninja rates. The list price is always a whole number of the biggest currency that lands within 5% of the price. From five coins up it rounds.
+- These are asking prices. Nobody outside GGG can see what items really sold for.
+
+## Nothing shows for an item?
+The app says why: a message appears in the game, and the start window (click the tray icon) shows the last step that worked. Press **Copy report** there and paste it back to me.
+
+## Good to know
+- Verdicts without listings are a guess from the mods. Press Search for real prices. Prices shift fast, so check the live trade site before you buy.
+- Stat weights are a starting guess for a dual-dagger Eclipse Shadow Assassin. Change them under Priorities.
+- Flips are hourly averages from GGG's public exchange feed. Gold fees are not counted.
+- Trade listings use the same undocumented trade site calls as Exiled Exchange 2. GGG's rules don't allow those officially, so there is some account risk. They are only fetched when you press a key or button.
+- The only input it sends to the game is the copy you ask for. The original's chat commands, stash scrolling and automatic search typing are removed, and so is its self-updater.
+- Currency prices come from poe.ninja through the relay run by the author of Exiled Exchange 2.
+- Settings are in `%APPDATA%\gloamscale-v1`.
+
+## Credits and licence
+MIT. Exiled Exchange 2 by Kvan7, a fork of Awakened PoE Trade, Copyright (c) 2020 Alexander Drozdov. See LICENSE. Mod tiers and item names from RePoE. Passive tree and crafting mods from Path of Building (PoE2), Copyright (c) 2016 David Gowor. Base loot filter by NeverSink, Copyright (c) 2026 NeverSink.
+
+This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
+
+## Build from source
+`npm ci` in `renderer` and `main` (npm 11), `npm run build` in both, `npx vitest run` in `renderer` for the tests, then `./assemble.sh out` collects the app folder that Electron 40 runs.

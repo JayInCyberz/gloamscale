@@ -1,0 +1,55 @@
+// Full XP inside 3 + (level / 16, rounded down) levels of the area.
+// Waystone tier N is area level 64 + N.
+export const band = (level: number) => 3 + Math.floor(level / 16);
+export const tierLevel = (tier: number) => 64 + tier;
+
+/** 0 is full XP, negative means the area is too low, positive too high */
+export function offBand(level: number, area: number) {
+  const diff = area - level;
+  const b = band(level);
+  if (Math.abs(diff) <= b) return 0;
+  return diff < 0 ? diff + b : diff - b;
+}
+
+/** Share of XP kept, 0-1. Same formula as Exiled Exchange 2's tracker, with the band applied on both sides. */
+export function xpShare(level: number, area: number) {
+  const over = Math.abs(offBand(level, area));
+  if (!over) return 1;
+  return Math.max(0.01, ((level + 5) / (level + 5 + over ** 2.5)) ** 1.3);
+}
+
+export interface XpAdvice {
+  low: number;
+  high: number;
+  tiers: Array<{ tier: number; area: number; share: number }>;
+  text: string;
+  why: string;
+}
+
+export function advise(level: number): XpAdvice {
+  const b = band(level);
+  const tiers = Array.from({ length: 16 }, (_, i) => {
+    const area = tierLevel(i + 1);
+    return { tier: i + 1, area, share: xpShare(level, area) };
+  });
+  const full = tiers.filter((t) => t.share === 1).map((t) => t.tier);
+  let text: string;
+  let why: string;
+  if (full.length) {
+    const best = full[full.length - 1];
+    text =
+      full.length > 1
+        ? `Run tier ${best}. Full XP starts at tier ${full[0]}.`
+        : `Run tier ${best} waystones.`;
+    why =
+      "Higher tiers have higher-level monsters, which give more XP. Take the highest one you clear quickly without dying, because a death costs XP.";
+  } else if (level + b < tierLevel(1)) {
+    text = "Stay in the campaign for now.";
+    why = "Even tier 1 waystones (area level 65) are above your full-XP range.";
+  } else {
+    text = "Run tier 16, or 15 if that is all you have.";
+    why =
+      "No waystone gives full XP at your level, so the highest area level loses the least.";
+  }
+  return { low: Math.max(1, level - b), high: level + b, tiers, text, why };
+}

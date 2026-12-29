@@ -1,0 +1,179 @@
+// Settings of the Gloamscale panels. No imports, so the config can load early.
+export const ELEMENTS = ["cold", "chaos", "lightning", "fire"] as const;
+export type Element = (typeof ELEMENTS)[number];
+export const RES_CAP = 75;
+
+/** 0 = useless, 5 = needed now. Cold and chaos weigh most. */
+export const DEFAULT_WEIGHTS: Record<string, number> = {
+  coldRes: 5,
+  chaosRes: 5,
+  lightRes: 2,
+  fireRes: 1,
+  meleeLevel: 3,
+  skillLevel: 0,
+  physPct: 3,
+  flatPhys: 3,
+  flatLight: 3,
+  flatFire: 2,
+  flatCold: 2,
+  attackSpeed: 3,
+  critDamage: 2,
+  critChance: 3,
+  darkness: 3,
+  moveSpeed: 3,
+  life: 2,
+  es: 2,
+  evasion: 2,
+  armourStat: 0,
+  spirit: 1,
+  int: 1,
+  dex: 1,
+  str: 1,
+  allAttr: 1,
+  rarity: 0,
+  mana: 0,
+  accuracy: 1,
+};
+
+export interface WornItem {
+  slot: string;
+  name: string;
+  mods: ScoredMod[];
+  /** the rest is missing on items saved by version 1.0 */
+  base?: string;
+  category?: string;
+  rarity?: string;
+  quality?: number;
+  corrupted?: boolean;
+  /** rune sockets */
+  sockets?: { empty: number; current: number; max: number };
+  /** known only when the source says which mods are prefixes and suffixes */
+  open?: { prefixes: number; suffixes: number };
+}
+
+export interface GemInfo {
+  name: string;
+  level: number;
+  quality: number;
+}
+export interface SkillInfo extends GemInfo {
+  supports: string[];
+  sets: number[];
+}
+
+/** What a Path of Building code says about the character, apart from the gear */
+export interface CharacterInfo {
+  importedAt: number;
+  level: number;
+  className: string;
+  ascendancy: string;
+  stats: Record<string, number>;
+  skills: SkillInfo[];
+  /** items the code holds that could not be read */
+  unread: string[];
+}
+
+/** points of one weapon set, or of all sets */
+export type Lane = 0 | 1 | 2 | 3;
+/** One passive tree as Path of Building saves it */
+export interface TreeSpec {
+  title: string;
+  /** "1_0" */
+  version: string;
+  /** the class number and ascendancy id the game uses: 4 and "Shadow1" */
+  classId: number;
+  ascendancy: string;
+  /** every point, those of a weapon set too */
+  nodes: number[];
+  /** the points that count for one weapon set only */
+  sets: Partial<Record<1 | 2 | 3, number[]>>;
+  /** what the attribute points are set to */
+  attrs: Record<number, "Strength" | "Dexterity" | "Intelligence">;
+}
+export interface TargetTree {
+  /** "SiahZ, 22 Dec 2026" */
+  name: string;
+  importedAt: number;
+  specs: TreeSpec[];
+  pick: number;
+}
+
+export interface LootConfig {
+  /** how much the base filter hides, 0 shows the most; null = by level */
+  strict: number | null;
+  /** highlight rare gear the build wears */
+  gear: boolean;
+  /** the game's folder, when it is not in the usual place */
+  folder: string;
+  /** what the last saved filter was made from */
+  saved: { at: number; tiers: Record<string, number>; choices: string } | null;
+}
+
+export interface GloamConfig {
+  res: Record<Element, number | null>;
+  useCaps: boolean;
+  weights: Record<string, number>;
+  worn: WornItem[];
+  /** below this many exalted an item is not worth a stash slot */
+  minSellEx: number;
+  campaignDone: string[];
+  level: number;
+  tab: string;
+  watch: string[];
+  character: CharacterInfo | null;
+  /** most to spend on one upgrade, in exalted */
+  budgetEx: number;
+  /** highest waystone tier you can run, null = guess it from the level */
+  farmTier: number | null;
+  /** small price tag at the cursor */
+  quickKey: string | null;
+  /** the price check key also starts check mode: one press per item, no Ctrl */
+  checkMode: boolean;
+  /** mouse button that checks an item in check mode: 3 middle, 4 back, 5 forward */
+  checkButton: number | null;
+  /** how solid the overlay is, 0.3 to 1 */
+  opacity: number;
+  /** an item with a price tag is your own listing, so say how to reprice it */
+  tagsAreMine: boolean;
+  /** with the price window open, also show prices over the game */
+  overGame: boolean;
+  /** your passive tree, and when it was read */
+  myTree: { spec: TreeSpec; at: number } | null;
+  targetTree: TargetTree | null;
+  loot: LootConfig;
+}
+
+export const defaultGloam = (): GloamConfig => ({
+  res: { cold: 2, chaos: -15, lightning: null, fire: null },
+  useCaps: true,
+  weights: { ...DEFAULT_WEIGHTS },
+  worn: [],
+  minSellEx: 1,
+  campaignDone: [],
+  level: 1,
+  tab: "xp",
+  watch: [],
+  character: null,
+  budgetEx: 20,
+  farmTier: null,
+  quickKey: "Ctrl + Minus",
+  checkMode: true,
+  checkButton: 3,
+  opacity: 1,
+  tagsAreMine: true,
+  overGame: true,
+  myTree: null,
+  targetTree: null,
+  loot: { strict: null, gear: true, folder: "", saved: null },
+});
+
+export interface ScoredMod {
+  text: string;
+  key: string | null;
+  els: Element[];
+  value: number;
+  /** 0-1, share of the best roll in the game */
+  quality: number;
+  demand: number;
+  tier?: number;
+}

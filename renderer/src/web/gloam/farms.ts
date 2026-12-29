@@ -1,0 +1,363 @@
+// Where to farm, from Conquerors of Wraeclast (1.0) guides read on 29 December 2026.
+// Money figures belong to the people who published them. The order and the
+// resistance limits are this app's own rule of thumb.
+import { Element, ELEMENTS, GloamConfig } from "./config";
+
+export interface Source {
+  name: string;
+  url: string;
+  /** when the page says it was last updated */
+  date: string;
+}
+export const SOURCES = {
+  foeEssence: {
+    name: "Farm of Exile, essences",
+    url: "https://farmofexile.com/poe2/article/essence-farming-while-progressing-the-atlas",
+    date: "2026-12-29",
+  },
+  foeAbyss: {
+    name: "Farm of Exile, Amanamu Abyss",
+    url: "https://farmofexile.com/poe2/article/amanamu-abyss-farming-for-omens-and-invitations",
+    date: "2026-12-29",
+  },
+  foeBreach: {
+    name: "Farm of Exile, Breach hives",
+    url: "https://farmofexile.com/poe2/article/breach-hive-farm",
+    date: "2026-12-29",
+  },
+  foeExpedition: {
+    name: "Farm of Exile, Grand Expedition",
+    url: "https://farmofexile.com/poe2/article/juiced-grand-expedition-farm",
+    date: "2026-12-29",
+  },
+  foeList: {
+    name: "Farm of Exile, all farms",
+    url: "https://farmofexile.com/poe2",
+    date: "2026-12-29",
+  },
+  kami: {
+    name: "Kami Labs, farm tier list",
+    url: "https://kami-labs.fr/en/path-of-exile-2/meilleurs-farms-de-poe2-tier-list-1-0/",
+    date: "2026-12-20",
+  },
+  ccStart: {
+    name: "ConquestCapped, league start",
+    url: "https://conquestcapped.com/guides/path-of-exile-2/league-start-farming/",
+    date: "2026-12-27",
+  },
+  ccBreach: {
+    name: "ConquestCapped, Breach",
+    url: "https://conquestcapped.com/guides/path-of-exile-2/breach-farming/",
+    date: "2026-12-27",
+  },
+  ccRitual: {
+    name: "ConquestCapped, Ritual",
+    url: "https://conquestcapped.com/guides/path-of-exile-2/ritual-farming/",
+    date: "2026-12-27",
+  },
+  relay: {
+    name: "RaidRelay, Grand Expedition",
+    url: "https://raidrelay.com/poe-2-grand-expedition-farming",
+    date: "2026-12-27",
+  },
+  factory: {
+    name: "Guides Factory, Abyss",
+    url: "https://guides-factory.com/guides/poe2-abyss-farming-guide",
+    date: "2026-12-26",
+  },
+  vtomes: {
+    name: "vTomes, farm tier list",
+    url: "https://vtomes.com/poe2/guides/1-0-farming-tier-list/",
+    date: "2026-12-25",
+  },
+  ninth: {
+    name: "9SKY, tablets",
+    url: "https://ninthskygames.com/en/poe2/guides/poe2-tablet-guide",
+    date: "2026-12-25",
+  },
+  raiddex: {
+    name: "Raiddex, waystones and tablets",
+    url: "https://raiddex.com/en/path-of-exile-2/guides/waystones-tablets",
+    date: "2026-12-26",
+  },
+} satisfies Record<string, Source>;
+export type SourceId = keyof typeof SOURCES;
+
+export type Cost = [amount: number, currency: "exalted" | "chaos" | "divine"];
+
+export interface Farm {
+  id: string;
+  name: string;
+  /** lowest waystone tier worth doing it on; 0 needs no waystone */
+  tier: number;
+  tierIsGuess?: boolean;
+  /** 1 easy to 5 hardest */
+  danger: number;
+  dangerIsGuess?: boolean;
+  /** what you need in hand before the first run */
+  start: Cost;
+  startNote: string;
+  /** what you need also drops, so a small budget does not rule it out */
+  selfFound?: boolean;
+  /** divines an hour the source reports, null when nobody tracked it */
+  rate: number | null;
+  rateNote: string;
+  tablets: string;
+  steps: string[];
+  /** where the sources disagree or are thin */
+  doubt: string;
+  sources: SourceId[];
+}
+
+export const FARMS: Farm[] = [
+  {
+    id: "essence",
+    name: "Essences while you climb",
+    tier: 1,
+    danger: 2,
+    start: [1, "chaos"],
+    startNote: "two Vaal Orbs a map",
+    rate: 9.2,
+    rateNote: "35 maps logged, run time estimated",
+    tablets:
+      "Any tablet with an additional Essence, plus an Overseer Tablet if you can kill the boss.",
+    steps: [
+      "Roll waystones to three mods, which fits two tablets.",
+      "Use a Vaal Orb on essences you don't want. Free the rest.",
+      "Turn three spare essences into one at the Forgemaster's Bench.",
+      "Sell Battle, Opulence, Ruin and the resistance ones first. They hold value best.",
+      "Atlas: Overlord's Domain adds an essence when the map has a powerful boss.",
+    ],
+    doubt:
+      "Profit has more than halved since it was first logged. Expect less each week.",
+    sources: ["foeEssence", "kami"],
+  },
+  {
+    id: "expedition-chests",
+    name: "Grand Expedition, chests only",
+    tier: 6,
+    danger: 2,
+    dangerIsGuess: true,
+    start: [2, "chaos"],
+    startNote:
+      "one Logbook and an Orb of Alchemy, or nothing if a Logbook drops",
+    selfFound: true,
+    rate: 5.5,
+    rateNote: "creators' own claims: 20 divine in 3 to 4 h, 23 in 5 h",
+    tablets: "None. Tablet mods only help when you kill monsters.",
+    steps: [
+      "Make the waystone rare with an Orb of Alchemy and use a Logbook.",
+      "Blow up the bright gold chest markers first, then the dim ones.",
+      "Keep the blue star Remnants outside your blast circles.",
+      "Set Double or Nothing to Nothing on the Expedition tree.",
+      "Tier 15 pays best. If you keep dying, drop a tier.",
+    ],
+    doubt:
+      "Both tier lists put it on top for cheap characters, but nobody logged the runs.",
+    sources: ["relay", "kami", "ccStart"],
+  },
+  {
+    id: "trial",
+    name: "Trial of Chaos, short runs",
+    tier: 0,
+    danger: 3,
+    dangerIsGuess: true,
+    start: [10, "exalted"],
+    startNote: "one Inscribed Ultimatum",
+    rate: null,
+    rateNote: "only the full 30 rounds were tracked",
+    tablets: "None. It does not use a waystone.",
+    steps: [
+      "Buy one Inscribed Ultimatum at a time.",
+      "Pick the modifier your build ignores and leave early if a round goes badly.",
+      "Skip the 30 round version for now. It is rated 5 of 5 for danger.",
+    ],
+    doubt:
+      "One list says it suits weak builds, another ranks it C. Test it with one key.",
+    sources: ["kami", "foeList"],
+  },
+  {
+    id: "abyss-depths",
+    name: "Abyss, going into the Depths",
+    tier: 11,
+    tierIsGuess: true,
+    danger: 3,
+    start: [21, "chaos"],
+    startNote: "three blank Abyss Tablets, good for ten maps",
+    rate: 25.4,
+    rateNote: "20 maps logged, about ten an hour",
+    tablets:
+      "Three Abyss Tablets, the cheapest you find. Their mods don't affect the Depths.",
+    steps: [
+      "Follow Amanamu on the Abyss tree.",
+      "Close every Pit. Go down whenever a way into the Depths opens.",
+      "Sell the Kulemak invitations and Omens. Invitations made up 41% of the value.",
+    ],
+    doubt: "The author calls 20 maps an early result, so it may be luck.",
+    sources: ["foeAbyss", "ccStart", "vtomes"],
+  },
+  {
+    id: "abyss-chests",
+    name: "Abyss chests with Ulaman",
+    tier: 15,
+    danger: 4,
+    start: [1, "divine"],
+    startNote: "three tablets and rolled waystones",
+    rate: 18.1,
+    rateNote: "logged in city maps",
+    tablets:
+      "Two Abyss Tablets with Pits twice as likely to have Rewards, one with an extra Abyss.",
+    steps: [
+      "Follow Ulaman on the Abyss tree, with Vile Treasures.",
+      "Run tier 15 with six mods and at least 40% item rarity.",
+      "Open the Pit chests and move on. It pays for speed.",
+    ],
+    doubt:
+      "The published setup dates from before 1.0. The income figure is current.",
+    sources: ["foeList", "kami", "factory"],
+  },
+  {
+    id: "breach",
+    name: "Breach on cheap tablets",
+    tier: 15,
+    danger: 4,
+    start: [12, "chaos"],
+    startNote: "three tablets at a few Chaos each",
+    rate: 28.8,
+    rateNote: "hive version; cheap tablets made about 2 divine a map",
+    tablets:
+      "Three Breach Tablets: one with 50% or more Hiveblood, two with Wombgifts.",
+    steps: [
+      "Run tier 15 with six mods so three tablets fit.",
+      "Stay near the centre and kill the rares when a Breach stabilises.",
+      "Take Moment of Risk first on the Breach tree, then Breeding Program.",
+      "Spend Hiveblood on the Genesis Tree and sell the catalysts.",
+    ],
+    doubt: "It rewards clear speed. A slow build earns much less an hour.",
+    sources: ["ccBreach", "foeBreach"],
+  },
+  {
+    id: "ritual",
+    name: "Ritual for Omens",
+    tier: 15,
+    danger: 4,
+    start: [2, "divine"],
+    startNote: "Freedom of Faith and two omen tablets",
+    rate: 17,
+    rateNote: "ConquestCapped's range is 10 to 25",
+    tablets:
+      "Freedom of Faith plus two Ritual Tablets with 50% or more chance for Omens.",
+    steps: [
+      "Take Reborn in Shadow first on the Ritual tree.",
+      "Reroll the Favours, buy Omens and defer the expensive ones.",
+      "Judge it after 12 maps or more. The income comes in lumps.",
+    ],
+    doubt:
+      "Its guide asks for capped resistances plus chaos resistance. Kami Labs ranks it B.",
+    sources: ["ccRitual", "kami", "foeList"],
+  },
+  {
+    id: "expedition-full",
+    name: "Grand Expedition, fully invested",
+    tier: 15,
+    danger: 4,
+    start: [15, "divine"],
+    startNote: "three good Irradiated Tablets",
+    rate: 50.6,
+    rateNote: "logged with 127% item rarity on gear",
+    tablets: "Three Irradiated Tablets with an additional random Modifier.",
+    steps: [
+      "Tier 15 waystones with eight mods, for monster effectiveness and rarity.",
+      "Costs about 1.2 divine a map, so a few deaths hurt.",
+      "Read every Remnant before you chain it.",
+    ],
+    doubt: "The best number on every list, and the worst place to be fragile.",
+    sources: ["foeExpedition", "kami"],
+  },
+];
+
+export const LOSING =
+  "Losing money or close to it right now: Arbiter of Divinity and the Raven Trickster. Delirium fog is for finished characters.";
+
+/** Highest danger your resistances can take. Unknown ones are left out. */
+export function comfort(res: GloamConfig["res"]): {
+  limit: number;
+  need: Array<{ el: Element; to: number }>;
+} {
+  const below = (n: number) =>
+    ELEMENTS.filter((e) => e !== "chaos" && res[e] != null && res[e]! < n);
+  const chaos = res.chaos;
+  const step = (el: number, ch: number) => [
+    ...below(el).map((e) => ({ el: e, to: el })),
+    ...(chaos != null && chaos < ch
+      ? [{ el: "chaos" as Element, to: ch }]
+      : []),
+  ];
+  const steps = [step(50, -30), step(75, 0), step(75, 30)];
+  const at = steps.findIndex((s) => s.length);
+  return at < 0 ? { limit: 5, need: [] } : { limit: at + 2, need: steps[at] };
+}
+
+/** everything still missing before a farm of this danger is sensible */
+function resNeeds(res: GloamConfig["res"], danger: number) {
+  const out: Partial<Record<Element, number>> = {};
+  const now = { ...res };
+  for (;;) {
+    const { limit, need } = comfort(now);
+    if (limit >= danger || !need.length) return out;
+    for (const n of need) {
+      out[n.el] = n.to;
+      now[n.el] = n.to;
+    }
+  }
+}
+
+export interface FarmPick {
+  farm: Farm;
+  /** empty means you can start now */
+  blockers: string[];
+  startEx: number | null;
+}
+
+export function rankFarms(s: {
+  tier: number;
+  res: GloamConfig["res"];
+  budgetEx: number;
+  toEx: (amount: number, currency: string) => number | null;
+}): FarmPick[] {
+  return FARMS.map((farm) => {
+    const blockers: string[] = [];
+    if (farm.tier > s.tier) blockers.push(`tier ${farm.tier} waystones`);
+    const needs = resNeeds(s.res, farm.danger);
+    for (const el of ELEMENTS) {
+      if (needs[el] != null) blockers.push(`${needs[el]}% ${el} res`);
+    }
+    const startEx = s.toEx(...farm.start);
+    if (!farm.selfFound && startEx != null && startEx > s.budgetEx * 1.05) {
+      blockers.push("a bigger budget");
+    }
+    return { farm, blockers, startEx };
+  }).sort(
+    (a, b) =>
+      +!!a.blockers.length - +!!b.blockers.length ||
+      a.blockers.length - b.blockers.length ||
+      (b.farm.rate ?? 0) - (a.farm.rate ?? 0),
+  );
+}
+
+export function rollAdvice(tier: number) {
+  if (tier < 6)
+    return "Orb of Transmutation and Augmentation are enough up to tier 5.";
+  if (tier < 14) return "Use an Orb of Alchemy on every waystone.";
+  return "Orb of Alchemy, then Exalted Orbs up to five mods.";
+}
+
+export const ageDays = (date: string, now = Date.now()) =>
+  Math.max(0, Math.floor((now - Date.parse(date)) / 864e5));
+export const ageText = (date: string, now = Date.now()) => {
+  const d = ageDays(date, now);
+  return d === 0 ? "today" : d === 1 ? "1 day old" : `${d} days old`;
+};
+/** the newest page decides: past three weeks the whole list needs a fresh look */
+export const isStale = (now = Date.now()) =>
+  Math.min(...Object.values(SOURCES).map((s) => ageDays(s.date, now))) > 21;

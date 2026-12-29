@@ -1,0 +1,495 @@
+// The item you checked last, with its price and what to do with it.
+// The tag at the cursor and the separate price window both show this.
+import { computed, shallowRef, watch } from "vue";
+import { createGlobalState } from "@vueuse/core";
+import { parseClipboard, ParsedItem } from "@/parser";
+import { AppConfig, saveConfig } from "@/web/Config";
+import { MainProcess } from "@/web/background/IPC";
+import { useLeagues } from "@/web/background/Leagues";
+import { usePoeninja } from "@/web/background/Prices";
+import { getDetailsId } from "@/web/price-check/trends/getDetailsId";
+import type { PricingResult } from "@/web/price-check/trade/pathofexile-trade";
+import { CATEGORY_TO_TRADE_ID } from "@/web/price-check/trade/pathofexile-trade";
+import type { PriceCheckWidget } from "@/web/overlay/interfaces";
+import type { PanelState } from "@ipc/panel";
+import {
+  disposal,
+  evaluateFit,
+  priceFromAverage,
+  priceFromListings,
+  scoreMods,
+  verdict,
+} from "./build";
+import { isTablet, isWaystone, readTablet, readWaystone } from "./maps";
+import {
+  DWELL_MS,
+  Found,
+  itemKey,
+  keep,
+  look,
+  planFor,
+  remembered,
+} from "./quick";
+import { checked, forget, note, worth } from "./checked";
+import { hash, loadHistory, Past, remember, saveHistory } from "./history";
+import { reprice, rivals, tagFromNote } from "./reprice";
+import { num, useMoney } from "./useMoney";
+import { inOrder } from "./tree";
+import { craftLine } from "./craft";
+import { useCraft } from "./use-craft";
+import { useTree } from "./use-tree";
+
+const LABEL = {
+  BUY: "Buy",
+  FLIP: "Flip",
+  KEEP: "Keep",
+  SELL: "List it",
+  TRASH: "Vendor",
+  PASS: "Pass",
+  CHECK: "",
+};
+
+export const useLive = createGlobalState(() => {
+  const leagues = useLeagues();
+  const { toEx, divToEx, fmtEx, fmtRange, listTag, rates, itemEx } = useMoney();
+  const { findPriceByQuery, dbVersion, queuePricesFetch } = usePoeninja();
+
+  /** null before the first check and when the item can't be read */
+  const item = shallowRef<ParsedItem | null>(null);
+  const unreadable = shallowRef(false);
+  const found = shallowRef<Found | null>(null);
+  const busy = shallowRef(false);
+  const error = shallowRef("");
+  const checkMode = shallowRef(false);
+  const panelOpen = shallowRef(false);
+  /** prices go to the separate window alone */
+  const panelOnly = computed(
+    () => panelOpen.value && !AppConfig().gloam.overGame,
+  );
+  let turn = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const fit = computed(() =>
+    item.value ? evaluateFit(item.value, AppConfig().gloam) : null,
+  );
+  const tag = computed(() => tagFromNote(item.value?.note, toEx));
+  const mine = computed(
+    () => tag.value != null && AppConfig().gloam.tagsAreMine,
+  );
+  const average = computed(() => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    dbVersion.value;
+    const query = item.value && getDetailsId(item.value);
+    const div = query && findPriceByQuery(query)?.primaryValue;
+    return div ? divToEx(div) : null;
+  });
+  const plan = computed(() =>
+    item.value && fit.value
+      ? planFor(item.value, fit.value, average.value != null, mine.value)
+      : "none",
+  );
+  const others = computed(() =>
+    rivals(found.value?.listings ?? [], mine.value ? tag.value : null).flatMap(
+      (l) => {
+        const ex = toEx(l.priceAmount, l.priceCurrency);
+        return ex == null ? [] : [{ ex, seller: l.accountName, age: l.age }];
+      },
+    ),
+  );
+  const price = computed(() => {
+    if (found.value) {
+      return priceFromListings(others.value, found.value.modsMatched);
+    }
+    return plan.value === "average" ? priceFromAverage(average.value!) : null;
+  });
+
+  const title = computed(() => {
+    const i = item.value;
+    if (!i) return "";
+    return i.info.unique || !i.info.name ? i.info.refName : i.info.name;
+  });
+  const count = computed(() => item.value?.stackSize?.value ?? 1);
+  const big = computed(() => {
+    const p = price.value;
+    if (!p) return "";
+    if (p.source === "poe.ninja") return fmtEx(p.mid * count.value);
+    return listTag(p.list);
+  });
+  const small = computed(() => {
+    const p = price.value;
+    if (p?.source === "poe.ninja") {
+      return count.value > 1
+        ? `${count.value} at ${fmtEx(p.mid)} each`
+        : "poe.ninja average";
+    }
+    if (p) {
+      return `Others ask ${fmtRange(p.low, p.mid)}${p.trust === "thin" ? ". Not many to compare" : ""}`;
+    }
+    if (found.value) return "Nobody is selling one like it.";
+    return "";
+  });
+
+  const fullKey = computed(() => {
+    const w = AppConfig<PriceCheckWidget>("price-check")!;
+    return w.hotkey ? `${w.hotkeyHold} + ${w.hotkey}` : w.hotkeyLocked;
+  });
+
+  const call = computed(() => {
+    const i = item.value;
+    if (!i || !fit.value) return null;
+    if (mine.value && (price.value || found.value)) {
+      return reprice(tag.value!, price.value, others.value, rates());
+    }
+    if (isWaystone(i)) {
+      const w = readWaystone(i, AppConfig().gloam.res);
+      const worst = w.dangers.slice(0, 2).map((d) => d.text);
+      return {
+        label: w.title,
+        why: worst.length ? `${worst.join(", ")}.` : w.why,
+        tone: w.tone,
+      };
+    }
+    if (isTablet(i) && !price.value) {
+      const t = readTablet(i);
+      return { label: t.title, why: t.why, tone: t.tone };
+    }
+    // stacks and uniques with an average need no more than the number
+    if (price.value?.source === "poe.ninja") return null;
+    if (busy.value) return null;
+    const v = verdict(
+      i,
+      fit.value,
+      price.value,
+      tag.value?.ex ?? null,
+      AppConfig().gloam.minSellEx,
+    );
+    if (v.kind === "TRASH") {
+      const d = disposal(i, itemEx);
+      return {
+        label: d.action === "Sell to a vendor" ? "Vendor" : d.action,
+        why: v.why,
+        tone: "low",
+      };
+    }
+    if (v.kind === "CHECK") {
+      return {
+        label: "",
+        why: `No price for this one. ${fullKey.value} shows the details.`,
+        tone: "mid",
+      };
+    }
+    return {
+      label: LABEL[v.kind],
+      why: v.why,
+      tone: v.kind === "PASS" ? "low" : "good",
+    };
+  });
+  const tone = computed(() => call.value?.tone ?? "mid");
+
+  // ---- earlier prices
+  let past: Past[] = [];
+  loadHistory().then((list) => {
+    past = [...past, ...list.filter((l) => !past.some((p) => p.key === l.key))];
+  });
+  const before = shallowRef<Past["before"]>();
+  watch([item, price], () => {
+    const i = item.value;
+    const p = price.value;
+    before.value = undefined;
+    if (!i || p?.source !== "listings") return;
+    const key = hash(itemKey(i));
+    past = remember(past, key, p.list, Date.now());
+    before.value = past[0].before;
+    saveHistory(past);
+  });
+  const trend = computed(() => {
+    const b = before.value;
+    const p = price.value;
+    if (!b || !p) return "";
+    const pct = Math.round(100 * (p.list / b.ex - 1));
+    const when = new Date(b.at).toLocaleDateString([], {
+      day: "numeric",
+      month: "short",
+    });
+    return Math.abs(pct) < 5
+      ? `About the same as on ${when}`
+      : `${pct > 0 ? "Up" : "Down"} ${Math.abs(pct)}% since ${when}, was ${listTag(b.ex)}`;
+  });
+
+  // ---- the list of checked items
+  watch([item, price, call, busy], () => {
+    const i = item.value;
+    if (!i || busy.value || error.value) return;
+    if (tag.value && !mine.value) return;
+    note(
+      i,
+      call.value?.label || (price.value ? "Average price" : "Check"),
+      call.value?.tone === "low" ? null : price.value,
+    );
+  });
+
+  // ---- reading and looking up
+  function show(next: ParsedItem | null) {
+    turn += 1;
+    clearTimeout(timer);
+    item.value = next;
+    unreadable.value = !next;
+    found.value = next && remembered(next);
+    busy.value = false;
+    error.value = "";
+  }
+
+  function search(wait = 0) {
+    const now = item.value;
+    const league = leagues.selectedId.value;
+    if (!now || !league || busy.value) return;
+    const at = turn;
+    busy.value = true;
+    error.value = "";
+    timer = setTimeout(async () => {
+      try {
+        const result = await look(now, league);
+        if (at === turn) found.value = result;
+      } catch (err) {
+        if (at !== turn) return;
+        const pause = /Retry after (\d+)/.exec((err as Error).message)?.[1];
+        error.value = pause
+          ? `The trade site wants a ${pause} s break.`
+          : "The trade site did not answer.";
+      } finally {
+        if (at === turn) busy.value = false;
+      }
+    }, wait);
+  }
+
+  /** moved on before the search went out: don't send it */
+  function cancel() {
+    if (panelOpen.value) return;
+    clearTimeout(timer);
+    if (busy.value && !found.value) {
+      turn += 1;
+      busy.value = false;
+    }
+  }
+
+  const canSearch = computed(
+    () =>
+      item.value != null &&
+      !item.value.isUnidentified &&
+      CATEGORY_TO_TRADE_ID.has(item.value.category!),
+  );
+
+  MainProcess.onEvent("MAIN->CLIENT::item-text", (e) => {
+    if (e.target !== "gloam-quick" && e.target !== "price-check") return;
+    const parsed = parseClipboard(e.clipboard);
+    show(parsed.isOk() ? parsed.value : null);
+    queuePricesFetch();
+    if (!item.value || found.value) return;
+    // the full price check has its own search, unless only the window is in use
+    const wanted =
+      e.target === "gloam-quick"
+        ? plan.value === "search"
+        : panelOnly.value &&
+          !e.focusOverlay &&
+          average.value == null &&
+          canSearch.value;
+    if (wanted) search(DWELL_MS);
+  });
+
+  /** listings the full price check fetched */
+  function setListings(
+    of: ParsedItem,
+    listings: PricingResult[],
+    modsMatched: number | null,
+  ) {
+    if (!item.value || !listings.length) return;
+    if (itemKey(of) !== itemKey(item.value)) return;
+    const result = { listings, modsMatched, at: Date.now() };
+    keep(of, result);
+    clearTimeout(timer);
+    busy.value = false;
+    found.value = result;
+  }
+
+  // ---- the separate window
+  const tree = useTree();
+  watch(
+    () => panelOpen.value && tree.target.value != null,
+    (wanted) => {
+      if (wanted) tree.open();
+    },
+    { immediate: true },
+  );
+  const nextPoints = computed(() =>
+    [false, true].flatMap((asc) =>
+      inOrder(
+        (tree.plan.value?.steps ?? []).filter(
+          (s) => (s.lane === "asc") === asc,
+        ),
+      ).slice(0, asc ? 1 : 3),
+    ),
+  );
+  MainProcess.onEvent("MAIN->CLIENT::check-mode", (e) => {
+    checkMode.value = e.on;
+  });
+  MainProcess.onEvent("MAIN->CLIENT::panel-open", (e) => {
+    panelOpen.value = e.open;
+  });
+  MainProcess.onEvent("MAIN->CLIENT::panel-act", (act) => {
+    switch (act.do) {
+      case "search":
+        search();
+        break;
+      case "pick": {
+        const hit = checked.value.find((c) => c.key === act.key);
+        if (hit) show(hit.item);
+        break;
+      }
+      case "took": {
+        const step = nextPoints.value.find((n) => String(n.goal) === act.key);
+        if (step) tree.take(step);
+        break;
+      }
+      case "forget":
+        forget(act.key);
+        break;
+      case "clear":
+        checked.value = [];
+        break;
+      case "mine":
+        AppConfig().gloam.tagsAreMine = act.on;
+        saveConfig();
+        break;
+      case "over-game":
+        AppConfig().gloam.overGame = act.on;
+        saveConfig();
+    }
+  });
+
+  const { craftFor } = useCraft();
+  const craft = computed(() => {
+    if (!panelOpen.value || !item.value || !fit.value) return "";
+    if (tag.value && !mine.value) return "";
+    const advice = craftFor(item.value, fit.value, price.value?.list ?? null);
+    return advice ? craftLine(advice, fmtEx) : "";
+  });
+
+  const state = computed((): PanelState | null => {
+    if (!panelOpen.value) return null;
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    dbVersion.value;
+    const i = item.value;
+    const p = price.value;
+    const r = rates();
+    const shown = found.value?.listings.filter((l) => !l.gone) ?? [];
+    const theirs = new Set(rivals(shown, mine.value ? tag.value : null));
+    return {
+      item: i && {
+        name: title.value,
+        base: i.info.refName === title.value ? "" : i.info.refName,
+        stats: scoreMods(i).map((m) => ({
+          text: m.text,
+          tier: m.tier ?? null,
+          strong: m.demand * m.quality >= 2.5,
+        })),
+        res: fit.value?.usable
+          ? fit.value.res.map(({ el, gain, after }) => ({ el, gain, after }))
+          : [],
+      },
+      unreadable: unreadable.value,
+      tone: tone.value,
+      label: call.value?.label ?? "",
+      why: call.value?.why ?? "",
+      price: big.value,
+      range: small.value,
+      quick: p?.source === "listings" ? `Quick sale ${listTag(p.quick)}` : "",
+      trend: trend.value,
+      craft: craft.value,
+      busy: busy.value,
+      error: error.value,
+      canSearch: canSearch.value,
+      rows: shown
+        .map((l) => ({ l, ex: toEx(l.priceAmount, l.priceCurrency) }))
+        .sort((a, b) => (a.ex ?? Infinity) - (b.ex ?? Infinity))
+        .slice(0, 10)
+        .map(({ l, ex }) => {
+          const own = `${num(l.priceAmount)} ${l.priceCurrency}`;
+          const same = ex == null ? "" : fmtEx(ex);
+          const said = own.replace("exalted", "ex").replace("divine", "div");
+          return {
+            price: own,
+            same: same === said ? "" : same,
+            age: l.relativeDate,
+            seller: l.accountName,
+            mine: !theirs.has(l),
+          };
+        }),
+      lookedUpAt: found.value?.at ?? null,
+      checked: checked.value.slice(0, 60).map((c) => ({
+        key: c.key,
+        name: c.count > 1 ? `${c.name} ×${c.count}` : c.name,
+        call: c.call,
+        price: c.ex == null ? "" : c.listed ? listTag(c.ex) : fmtEx(c.ex),
+        current: i != null && c.key === itemKey(i),
+      })),
+      total: worth.value.count
+        ? `${worth.value.count} to sell, about ${fmtEx(worth.value.ex)} together`
+        : "",
+      rates:
+        r.chaos && r.divine
+          ? `1 div = ${num(r.divine / r.chaos)} chaos = ${num(r.divine)} ex`
+          : "",
+      next: nextPoints.value.map((n) => ({
+        key: String(n.goal),
+        name: tree.about(n.goal).name,
+        points: [
+          n.lane === "asc"
+            ? "Ascendancy"
+            : n.lane
+              ? `Set ${"I".repeat(n.lane)}`
+              : "",
+          tree.pointsOf(n.cost),
+        ]
+          .filter(Boolean)
+          .join(", "),
+        about: tree.about(n.goal).stats,
+      })),
+      mine: AppConfig().gloam.tagsAreMine,
+      overGame: AppConfig().gloam.overGame,
+      checkMode: checkMode.value,
+    };
+  });
+  watch(state, (s) => {
+    if (s) {
+      MainProcess.sendEvent({ name: "CLIENT->MAIN::panel-state", payload: s });
+    }
+  });
+
+  return {
+    item,
+    unreadable,
+    found,
+    busy,
+    error,
+    fit,
+    mine,
+    call,
+    tone,
+    title,
+    big,
+    small,
+    trend,
+    fullKey,
+    checkMode,
+    panelOpen,
+    panelOnly,
+    cancel,
+    setListings,
+  };
+});
+
+export const openPanel = () =>
+  MainProcess.sendEvent({
+    name: "CLIENT->MAIN::panel-open",
+    payload: { open: true },
+  });

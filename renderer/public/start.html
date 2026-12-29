@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Gloamscale</title>
+    <style>
+      @font-face { font-family: Fontin; src: url("/start-title.ttf"); }
+      @font-face { font-family: Exo; src: url("/start-text.ttf"); }
+      * { box-sizing: border-box; margin: 0; }
+      body { font: 15px/1.45 Exo, "Segoe UI", sans-serif; background: #0c1518; color: #c3d1cf; padding: 28px 32px; user-select: none; }
+      h1 { font: 34px/1 Fontin, serif; color: #f2b184; }
+      #headline { font-size: 18px; color: #eef4f3; margin: 6px 0 22px; min-height: 52px; }
+      ol { list-style: none; padding: 0; border-bottom: 1px solid #2a3c42; }
+      li { display: grid; grid-template-columns: 18px 1fr; gap: 12px; padding: 11px 0; border-top: 1px solid #2a3c42; }
+      li::before { content: ""; width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; border: 2px solid #6f8688; }
+      li.ok::before { background: #68d391; border-color: #68d391; }
+      li.bad::before { background: #fc8181; border-color: #fc8181; }
+      li b { display: block; color: #eef4f3; font-weight: 600; }
+      kbd { font: inherit; color: #f2b184; }
+      nav { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+      button { font: inherit; color: #d9e4e2; background: #142125; border: 1px solid #2a3c42; border-radius: 4px; padding: 7px 14px; cursor: pointer; }
+      button:hover { background: #2a3c42; }
+      button.main { background: #e08e5b; border-color: #e08e5b; color: #0c1518; font-weight: 600; }
+      button:focus-visible { outline: 2px solid #f2b184; outline-offset: 2px; }
+      #update { display: none; align-items: center; gap: 12px; margin-bottom: 18px; padding: 10px 14px; background: #142125; border-left: 3px solid #e08e5b; }
+      #update.on { display: flex; }
+      #update span { flex: 1; color: #eef4f3; }
+      footer { margin-top: 18px; font-size: 13px; color: #8ea2a2; }
+    </style>
+  </head>
+  <body>
+    <h1>Gloamscale</h1>
+    <p id="headline">Starting…</p>
+    <div id="update"><span></span><button class="main">Update</button></div>
+    <ol>
+      <li id="game"><div><b></b><span></span></div></li>
+      <li id="keys"><div><b></b><span></span></div></li>
+      <li id="copy"><div><b></b><span></span></div></li>
+    </ol>
+    <nav>
+      <button class="main" data-do="hide">Hide to tray</button>
+      <button data-do="report">Copy report</button>
+      <button data-do="quit">Quit</button>
+    </nav>
+    <footer id="foot"></footer>
+    <script src="/start.js"></script>
+  </body>
+</html>

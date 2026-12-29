@@ -1,0 +1,546 @@
+<template>
+  <div :class="$style.tab">
+    <p v-if="failed" class="text-red-400">
+      The passive tree did not load.
+      <button class="btn" @click="open">Try again</button>
+    </p>
+
+    <section v-if="editing || !target" class="mb-3">
+      <h3 class="font-poe-sc mb-1 text-lg text-gray-100">
+        {{ target ? "Change trees" : "Pick a build to follow" }}
+      </h3>
+      <div class="flex items-center gap-3">
+        <button
+          class="btn-main"
+          :disabled="busy"
+          data-test="tree-guide"
+          @click="load(GUIDE.link, 'target', GUIDE.name)"
+        >
+          Load SiahZ's build
+        </button>
+        <span class="text-gray-400">Their code from 22 December, pobb.in</span>
+      </div>
+      <p class="mb-1 mt-3 text-gray-400">
+        Or paste any Path of Building (PoE2) code or share link:
+      </p>
+      <textarea
+        v-model="code"
+        rows="2"
+        spellcheck="false"
+        :class="$style.code"
+        data-test="tree-code"
+      />
+      <div class="mt-1 flex items-center gap-2">
+        <button
+          class="btn"
+          :disabled="busy || !code.trim()"
+          data-test="tree-target"
+          @click="load(code, 'target')"
+        >
+          Follow this build
+        </button>
+        <button
+          class="btn"
+          :disabled="busy || !code.trim()"
+          data-test="tree-mine"
+          @click="load(code, 'mine')"
+        >
+          This is my tree
+        </button>
+        <button v-if="target" class="btn" @click="editing = false">
+          Cancel
+        </button>
+        <span v-if="busy" class="text-gray-400">Reading…</span>
+      </div>
+      <p v-if="error" class="mt-1 text-red-400">{{ error }}</p>
+    </section>
+
+    <template v-if="data && (target || mine)">
+      <header class="mb-2 flex items-center gap-3">
+        <template v-if="cfg.targetTree && target">
+          <span class="truncate text-gray-100">{{ cfg.targetTree.name }}</span>
+          <select
+            v-if="cfg.targetTree.specs.length > 1"
+            v-model.number="cfg.targetTree.pick"
+            :class="$style.pick"
+            aria-label="Stage of the build"
+            @change="saveConfig()"
+          >
+            <option v-for="(s, i) in cfg.targetTree.specs" :key="i" :value="i">
+              {{ s.title }}
+            </option>
+          </select>
+        </template>
+        <button v-if="!editing" class="btn" @click="editing = true">
+          Change
+        </button>
+        <span class="tnum flex-1 text-right text-gray-400">{{ counts }}</span>
+      </header>
+      <p v-if="otherClass" class="mb-2 text-red-400">
+        Your tree is for another class, so this shows the build from the start.
+      </p>
+      <p v-if="oldTree" class="mb-2 text-red-400">{{ oldTree }}</p>
+
+      <div :class="$style.split">
+        <div class="flex min-w-0 flex-1 flex-col gap-2">
+          <div class="flex items-center gap-2">
+            <div :class="$style.lanes" role="group" aria-label="Weapon set">
+              <button
+                v-for="l in laneTabs"
+                :key="l.id"
+                :aria-pressed="lane === l.id"
+                :class="{ [$style.on]: lane === l.id }"
+                @click="lane = l.id"
+              >
+                {{ l.name }}
+              </button>
+            </div>
+            <input
+              v-model="query"
+              :class="$style.find"
+              placeholder="Find a stat"
+              spellcheck="false"
+              data-test="tree-find"
+            />
+            <button class="btn" title="Zoom in" @click="map?.zoomBy(1.4)">
+              <i class="fas fa-plus" />
+            </button>
+            <button class="btn" title="Zoom out" @click="map?.zoomBy(1 / 1.4)">
+              <i class="fas fa-minus" />
+            </button>
+            <button
+              class="btn"
+              title="Show the whole build"
+              @click="map?.fit()"
+            >
+              <i class="fas fa-expand" />
+            </button>
+          </div>
+          <div class="min-h-0 flex-1">
+            <TreeMap
+              ref="map"
+              :data="data"
+              :mine="otherClass ? null : mine"
+              :target="target"
+              :lane="lane"
+              :route="route"
+              :hits="hits"
+              @pick="toggle"
+            />
+          </div>
+        </div>
+
+        <aside :class="$style.list">
+          <template v-if="plan">
+            <p v-if="!mine" class="mb-1 text-gray-400">
+              No tree of yours yet, so this starts at level 1. Import your
+              character, or press Took it as you go.
+            </p>
+            <p v-if="!steps.length" class="text-gray-300">
+              You have every point of this build{{
+                lane ? " for this weapon set" : ""
+              }}.
+            </p>
+            <template v-for="list in lists" :key="list.name">
+              <h3 class="font-poe-sc mt-3 text-lg text-gray-100 first:mt-0">
+                {{ list.name }}
+              </h3>
+              <div
+                v-for="s in list.steps"
+                :key="keyOf(s)"
+                :class="[$style.step, { [$style.lit]: lit === keyOf(s) }]"
+                data-test="tree-step"
+                @click="light(keyOf(s), ids(s))"
+              >
+                <div class="flex items-baseline gap-2">
+                  <b class="min-w-0 flex-1 font-semibold text-gray-100">{{
+                    about(s.goal).name
+                  }}</b>
+                  <span class="tnum whitespace-nowrap text-gray-300">{{
+                    pointsOf(s.cost)
+                  }}</span>
+                </div>
+                <p class="leading-snug text-gray-400">
+                  <template v-if="laneName(s)">{{ laneName(s) }}. </template
+                  ><template v-if="whyOf(s)"
+                    >{{ sentence(whyOf(s)) }}. </template
+                  ><span class="tnum text-gray-500"
+                    >Value {{ s.rate.toFixed(1) }} a point</span
+                  >
+                </p>
+                <template v-if="lit === keyOf(s)">
+                  <p
+                    v-for="line in about(s.goal).stats"
+                    :key="line"
+                    class="leading-snug text-gray-300"
+                  >
+                    {{ line }}
+                  </p>
+                  <p v-if="s.shortcut" class="mt-1 leading-snug text-ember-400">
+                    Shortcut off the build's path:
+                    {{ pointsOf(s.shortcut.path.length) }}, saves
+                    {{ s.shortcut.saves }} now. You would refund
+                    {{ s.shortcut.refundLater }} later.
+                    <button
+                      class="btn"
+                      @click.stop="light(keyOf(s), s.shortcut.path)"
+                    >
+                      Show it
+                    </button>
+                  </p>
+                  <button
+                    v-if="!otherClass"
+                    class="btn mt-1"
+                    data-test="tree-took"
+                    @click.stop="took(s)"
+                  >
+                    Took it
+                  </button>
+                </template>
+              </div>
+              <button
+                v-if="list.name === 'Take next' && steps.length > 5"
+                class="btn mt-1"
+                @click="more = !more"
+              >
+                {{ more ? "Show fewer" : `Show all ${steps.length}` }}
+              </button>
+            </template>
+          </template>
+
+          <template v-if="near.length && !otherClass">
+            <h3 class="font-poe-sc mt-4 text-lg text-gray-100">
+              Resistance near you
+            </h3>
+            <div
+              v-for="r in near"
+              :key="r.goal"
+              :class="[$style.step, { [$style.lit]: lit === `res${r.goal}` }]"
+              @click="light(`res${r.goal}`, r.path)"
+            >
+              <div class="flex items-baseline gap-2">
+                <b class="min-w-0 flex-1 font-semibold text-gray-100">{{
+                  gainText(r.gain)
+                }}</b>
+                <span class="tnum whitespace-nowrap text-gray-300">{{
+                  pointsOf(r.path.length)
+                }}</span>
+              </div>
+              <p class="leading-snug text-gray-400">
+                {{ about(r.goal).name }}{{ inBuildText(r) }}
+              </p>
+            </div>
+          </template>
+
+          <template v-if="plan && mine && !otherClass">
+            <template v-if="plan.refund.length">
+              <h3 class="font-poe-sc mt-4 text-lg text-gray-100">
+                Not in the build
+                <span class="tnum text-gray-500">{{
+                  plan.refund.length + plan.keep.length
+                }}</span>
+              </h3>
+              <p class="leading-snug text-gray-400">
+                Refund in this order and nothing gets cut off:
+              </p>
+              <ol :class="$style.refund">
+                <li
+                  v-for="id in plan.refund.slice(0, 8)"
+                  :key="id"
+                  @click="light(`off${id}`, [id])"
+                >
+                  {{ about(id).name }}
+                </li>
+              </ol>
+              <p v-if="plan.refund.length > 8" class="text-gray-500">
+                and {{ plan.refund.length - 8 }} more
+              </p>
+            </template>
+            <p v-if="plan.keep.length" class="mt-2 leading-snug text-gray-400">
+              Keep {{ pointsOf(plan.keep.length) }} outside the build for now.
+              Your other points hang on
+              {{ plan.keep.length === 1 ? "it" : "them" }}.
+            </p>
+            <p v-if="plan.move.length" class="mt-2 leading-snug text-gray-400">
+              {{ pointsOf(plan.move.length) }} sit in another weapon set than in
+              the build:
+              {{
+                plan.move
+                  .slice(0, 4)
+                  .map((m) => `${about(m.id).name} to ${LANE[m.to]}`)
+                  .join(", ")
+              }}.
+            </p>
+          </template>
+          <p v-if="plan?.loose.length" class="mt-2 leading-snug text-gray-400">
+            {{ pointsOf(plan.loose.length) }} of the build connect to nothing. A
+            jewel or an item gives them:
+            {{
+              plan.loose
+                .slice(0, 4)
+                .map((id) => about(id).name)
+                .join(", ")
+            }}.
+          </p>
+          <p class="mt-4 leading-snug text-gray-500">
+            Values are a rule of thumb from your Priorities, not a damage
+            simulation. Click a point on the map to mark it as yours or not.
+          </p>
+        </aside>
+      </div>
+    </template>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, shallowRef, watch } from "vue";
+import { AppConfig, saveConfig } from "../Config";
+import type { Lane } from "./config";
+import { describe, inOrder, laneOf, ResSource, Step, TreeNode } from "./tree";
+import { GUIDE, useTree } from "./use-tree";
+import TreeMap from "./TreeMap.vue";
+
+const {
+  open,
+  data,
+  failed,
+  mine,
+  target,
+  className,
+  otherClass,
+  plan,
+  near,
+  shared,
+  targetCount,
+  about,
+  pointsOf,
+  whyOf,
+  read,
+  setMine,
+  take,
+  PobError,
+} = useTree();
+open();
+const cfg = computed(() => AppConfig().gloam);
+const map = shallowRef<InstanceType<typeof TreeMap>>();
+const LANE = ["both sets", "set I", "set II", "set III"];
+
+// ---------------------------------------------------------------- loading
+const code = shallowRef("");
+const editing = shallowRef(false);
+const busy = shallowRef(false);
+const error = shallowRef("");
+async function load(text: string, as: "target" | "mine", name?: string) {
+  busy.value = true;
+  error.value = "";
+  try {
+    await read(text, as, name);
+    code.value = "";
+    editing.value = false;
+    light("", []);
+    setTimeout(() => map.value?.fit());
+  } catch (e) {
+    if (!(e instanceof PobError)) console.error(e);
+    error.value =
+      e instanceof PobError ? e.message : "This tree could not be read.";
+  } finally {
+    busy.value = false;
+  }
+}
+
+const counts = computed(() => {
+  const a = otherClass.value ? null : shared.value;
+  const b = targetCount.value;
+  const part = (x: number | undefined, y: number | undefined, what: string) =>
+    !x && !y ? "" : `${y == null ? x : `${x ?? 0} of ${y}`} ${what}`;
+  const c = a ?? b;
+  if (!c) return "";
+  return [
+    part(a?.main, b?.main, "points"),
+    ...[1, 2, 3].map((n) => part(a?.sets[n], b?.sets[n], LANE[n])),
+    part(a?.ascendancy, b?.ascendancy, "ascendancy"),
+  ]
+    .filter(Boolean)
+    .join(", ");
+});
+const oldTree = computed(() => {
+  const spec = target.value;
+  const now = data.value?.version;
+  if (!spec || !now) return "";
+  const gone = targetCount.value?.unknown ?? 0;
+  if (gone) {
+    return `${pointsOf(gone)} of this build are not on the ${now.replace("_", ".")} tree and are left out.`;
+  }
+  return spec.version && spec.version.replace(/\W.*/, "") !== now
+    ? `This build was made for the ${spec.version.replace("_", ".")} tree.`
+    : "";
+});
+
+// ------------------------------------------------------------------ steps
+const lane = shallowRef<Lane>(0);
+const laneTabs = computed(() => [
+  { id: 0 as Lane, name: "All" },
+  ...([1, 2, 3] as const)
+    .filter(
+      (n) => n < 3 || target.value?.sets[n] != null || mine.value?.sets[n],
+    )
+    .map((n) => ({ id: n as Lane, name: `Set ${"I".repeat(n)}` })),
+]);
+const more = shallowRef(false);
+const steps = computed(() => {
+  const all = plan.value?.steps ?? [];
+  return inOrder(
+    all.filter(
+      (s) =>
+        s.lane !== "asc" &&
+        (!lane.value || s.lane === 0 || s.lane === lane.value),
+    ),
+  );
+});
+/** these cost another kind of point, so they get their own list */
+const ascendancy = computed(() =>
+  inOrder((plan.value?.steps ?? []).filter((s) => s.lane === "asc")),
+);
+const lists = computed(() =>
+  [
+    { name: "Take next", steps: steps.value.slice(0, more.value ? 999 : 5) },
+    { name: "Ascendancy", steps: ascendancy.value.slice(0, 2) },
+  ].filter((l) => l.steps.length),
+);
+const keyOf = (s: Step) => `${s.lane}-${s.goal}`;
+const ids = (s: Step) => s.path.map((p) => p.id);
+function laneName(s: Step) {
+  if (s.lane === "asc" || !s.lane) return "";
+  const shared = s.path.filter((p) => p.lane === 0).length;
+  const name = `Set ${"I".repeat(s.lane)}`;
+  return shared ? `${name}, ${shared} of them for both sets` : name;
+}
+const sentence = (s: string) => s && s[0].toUpperCase() + s.slice(1);
+
+const lit = shallowRef("");
+const route = shallowRef<number[]>([]);
+function light(key: string, path: number[]) {
+  lit.value = key;
+  route.value = path;
+  if (path.length) map.value?.look(path, 3500);
+}
+function took(s: Step) {
+  take(s);
+  const next = steps.value[0];
+  if (next) light(keyOf(next), ids(next));
+  else light("", []);
+}
+function toggle(node: TreeNode) {
+  if (otherClass.value) return;
+  const own = mine.value?.nodes.includes(node.id);
+  const big = node.kind === "k" || node.kind === "j" || node.ascendancy;
+  const to =
+    target.value && target.value.nodes.includes(node.id)
+      ? laneOf(target.value, node.id)
+      : big
+        ? 0
+        : lane.value;
+  setMine([node.id], own ? null : to);
+}
+
+// ------------------------------------------------------------------- find
+const query = shallowRef("");
+const hits = computed(() => {
+  const words = query.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  if (!data.value || query.value.trim().length < 3) return new Set<number>();
+  const out = new Set<number>();
+  for (const n of data.value.nodes.values()) {
+    const d = describe(n, className.value);
+    // all words in one line, so "cold res" does not match two unrelated stats
+    if (
+      [d.name, ...d.stats].some((l) => {
+        const line = l.toLowerCase();
+        return words.every((w) => line.includes(w));
+      })
+    ) {
+      out.add(n.id);
+    }
+  }
+  return out;
+});
+
+const gainText = (g: ResSource["gain"]) =>
+  sentence(
+    Object.entries(g)
+      .map(([el, v]) => `${el} +${v}%`)
+      .join(", "),
+  );
+const inBuildText = (r: ResSource) =>
+  !target.value
+    ? ""
+    : r.inBuild === r.path.length
+      ? ", all in the build"
+      : r.inBuild
+        ? `, ${r.inBuild} of ${r.path.length} in the build`
+        : ", not in the build";
+
+watch(
+  () => [cfg.value.targetTree?.importedAt, cfg.value.targetTree?.pick],
+  () => light("", []),
+);
+</script>
+
+<style lang="postcss" module>
+.tab {
+  @apply leading-normal;
+}
+.code {
+  resize: none;
+  @apply w-full rounded border border-gray-700 bg-gray-900 px-2 py-1 text-gray-200;
+}
+.split {
+  height: calc(78vh - 9rem);
+  min-height: 16rem;
+  @apply flex gap-3;
+}
+.list {
+  width: 18rem;
+  @apply overflow-y-auto pr-1;
+}
+.pick {
+  max-width: 14rem;
+  @apply rounded border border-gray-700 bg-gray-900 px-1 py-0.5 text-gray-200;
+}
+.find {
+  @apply min-w-0 flex-1 rounded border border-gray-700 bg-gray-900 px-2 py-0.5 text-gray-200;
+}
+.lanes {
+  @apply flex overflow-hidden rounded border border-gray-700;
+  button {
+    @apply px-2 py-1 leading-none text-gray-400;
+    &:hover {
+      @apply text-gray-100;
+    }
+    &.on {
+      @apply bg-gray-700 text-gray-100;
+    }
+  }
+}
+.step {
+  cursor: pointer;
+  border-left: 3px solid transparent;
+  @apply border-t border-gray-700 px-2 py-1;
+  border-left-color: transparent;
+  &:hover {
+    @apply bg-gray-700;
+  }
+  &.lit {
+    @apply bg-gray-900;
+    border-left-color: theme("colors.ember.500");
+  }
+}
+.refund {
+  @apply list-decimal pl-5 text-gray-300;
+  li {
+    cursor: pointer;
+    &:hover {
+      @apply text-gray-100;
+    }
+  }
+}
+</style>

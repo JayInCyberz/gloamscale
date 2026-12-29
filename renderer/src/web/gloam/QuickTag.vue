@@ -1,0 +1,166 @@
+<template>
+  <div
+    v-if="at"
+    ref="box"
+    :class="$style.tag"
+    :style="{ left: `${place.x}px`, top: `${place.y}px` }"
+    :data-tone="tone"
+    data-test="quick-tag"
+  >
+    <template v-if="!item">
+      <p class="text-gray-100">Can't read this item.</p>
+      <p class="text-gray-400">Try {{ fullKey }} for the reason.</p>
+    </template>
+    <template v-else>
+      <p class="truncate text-gray-400">{{ title }}</p>
+      <p v-if="big" class="tnum text-2xl leading-tight text-gray-100">
+        {{ big }}
+      </p>
+      <p v-else-if="busy" class="text-lg leading-tight text-gray-300">
+        <i class="fas fa-circle-notch fa-spin mr-1 text-sm" />Looking up
+      </p>
+      <p v-if="small" class="tnum leading-tight text-gray-400">{{ small }}</p>
+      <p v-if="trend" class="tnum leading-tight text-gray-400">{{ trend }}</p>
+      <p v-if="call" class="mt-1 leading-tight">
+        <b v-if="call.label" :class="$style.call">{{ call.label }}.</b>{{ " "
+        }}<span class="text-gray-200">{{ call.why }}</span>
+      </p>
+      <p v-if="fit!.usable && fit!.res.length" class="tnum mt-1 flex gap-3">
+        <span v-for="r in fit!.res" :key="r.el" class="text-gray-300"
+          >{{ r.el }}
+          <b :class="r.gain > 0 ? 'text-green-400' : 'text-red-400'"
+            >{{ r.gain > 0 ? "+" : "−" }}{{ Math.abs(r.gain) }}%</b
+          ></span
+        >
+      </p>
+      <p v-if="error" class="mt-1 leading-tight text-red-400">{{ error }}</p>
+    </template>
+  </div>
+</template>
+
+<script lang="ts">
+import type { Widget, WidgetSpec } from "../overlay/interfaces";
+
+export default {
+  widget: {
+    type: "gloam-quick",
+    instances: "single",
+    initInstance: (): Widget => ({
+      wmId: 0,
+      wmType: "gloam-quick",
+      wmTitle: "",
+      wmWants: "hide",
+      wmZorder: "exclusive",
+      wmFlags: ["hide-on-blur", "hide-on-focus", "menu::skip"],
+    }),
+  } satisfies WidgetSpec,
+};
+</script>
+
+<script setup lang="ts">
+import { inject, nextTick, shallowRef, watch } from "vue";
+import { AppConfig } from "@/web/Config";
+import { Host, MainProcess } from "@/web/background/IPC";
+import type { WidgetManager } from "../overlay/interfaces";
+import { useLive } from "./live";
+import { placeTag } from "./quick";
+
+const props = defineProps<{ config: Widget }>();
+const wm = inject<WidgetManager>("wm")!;
+const {
+  item,
+  busy,
+  error,
+  fit,
+  call,
+  tone,
+  title,
+  big,
+  small,
+  trend,
+  fullKey,
+  panelOnly,
+  cancel,
+} = useLive();
+
+const at = shallowRef<{ x: number; y: number } | null>(null);
+const box = shallowRef<HTMLElement | null>(null);
+const place = shallowRef({ x: 0, y: 0 });
+
+MainProcess.onEvent("MAIN->CLIENT::item-text", (e) => {
+  if (e.target !== "gloam-quick" || panelOnly.value) return;
+  at.value = {
+    x: e.position.x - window.screenX,
+    y: e.position.y - window.screenY,
+  };
+  wm.show(props.config.wmId);
+  if (Host.isElectron) {
+    MainProcess.sendEvent({
+      name: "OVERLAY->MAIN::track-area",
+      payload: {
+        // Ctrl held: the tag stays until the next press, so you can go item by item
+        holdKey: "Ctrl",
+        closeThreshold: 2.5 * AppConfig().fontSize,
+        from: e.position,
+        // nothing to click, so no area may take the mouse from the game
+        area: { x: -10, y: -10, width: 1, height: 1 },
+        dpr: window.devicePixelRatio,
+        brief: true,
+      },
+    });
+  }
+});
+
+MainProcess.onEvent("MAIN->OVERLAY::hide-exclusive-widget", () => {
+  wm.hide(props.config.wmId);
+});
+watch(
+  () => props.config.wmWants,
+  (want) => {
+    if (want === "hide") cancel();
+  },
+);
+
+watch(
+  [at, item, big, small, call, busy, error, trend],
+  () =>
+    nextTick(() => {
+      if (!at.value || !box.value) return;
+      place.value = placeTag(
+        at.value,
+        wm.size.value,
+        box.value.getBoundingClientRect(),
+      );
+    }),
+  { flush: "post" },
+);
+
+nextTick(() => {
+  props.config.wmWants = "hide";
+});
+</script>
+
+<style lang="postcss" module>
+.tag {
+  --tone: theme("colors.ember.500");
+  position: absolute;
+  width: max-content;
+  min-width: 9rem;
+  max-width: 19rem;
+  pointer-events: none;
+  @apply rounded border border-gray-700 bg-gray-900 px-3 py-2;
+  border-left: 3px solid var(--tone);
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.6);
+
+  &[data-tone="good"] {
+    --tone: theme("colors.green.400");
+  }
+  &[data-tone="low"] {
+    --tone: theme("colors.red.400");
+  }
+}
+.call {
+  color: var(--tone);
+  @apply font-semibold;
+}
+</style>

@@ -1,0 +1,77 @@
+import { usePoeninja } from "@/web/background/Prices";
+import { Rates, readIn, toListPrice } from "./build";
+
+const SHORT = { exalted: "ex", chaos: "chaos", divine: "div" };
+
+const REF: Record<string, string> = {
+  exalted: "Exalted Orb",
+  chaos: "Chaos Orb",
+  regal: "Regal Orb",
+  vaal: "Vaal Orb",
+  annul: "Orb of Annulment",
+  alch: "Orb of Alchemy",
+  aug: "Orb of Augmentation",
+  transmute: "Orb of Transmutation",
+  mirror: "Mirror of Kalandra",
+};
+
+export function useMoney() {
+  const { findPriceByQuery } = usePoeninja();
+
+  /** price of one unit in divines, from poe.ninja */
+  function inDiv(currency: string): number | null {
+    if (currency === "divine" || currency === "div") return 1;
+    const name = REF[currency];
+    if (!name) return null;
+    return findPriceByQuery({ ns: "ITEM", name })?.primaryValue ?? null;
+  }
+
+  function toEx(amount: number, currency: string): number | null {
+    if (currency === "exalted") return amount;
+    const unit = inDiv(currency);
+    const ex = inDiv("exalted");
+    return unit && ex ? (amount * unit) / ex : null;
+  }
+
+  const divToEx = (div: number) => toEx(div, "divine");
+
+  const rates = (): Rates => ({
+    chaos: toEx(1, "chaos"),
+    divine: toEx(1, "divine"),
+  });
+
+  /** "3.4 ex", "9.7 chaos", "2.1 div": whichever people would say */
+  function fmtEx(ex: number): string {
+    const { coin, each } = readIn(ex, rates());
+    return `${num(ex / each)} ${SHORT[coin]}`;
+  }
+
+  /** both ends in the same currency */
+  function fmtRange(low: number, high: number): string {
+    if (high <= low * 1.02) return fmtEx(low);
+    const { coin, each } = readIn(high, rates());
+    return `${num(low / each)} to ${num(high / each)} ${SHORT[coin]}`;
+  }
+
+  /** what to type in as the price */
+  function listTag(ex: number): string {
+    const { amount, currency } = toListPrice(ex, rates());
+    return `${num(amount)} ${currency}`;
+  }
+
+  /** price of a named currency item in exalted */
+  function itemEx(name: string): number | null {
+    const div = findPriceByQuery({ ns: "ITEM", name })?.primaryValue;
+    return div ? divToEx(div) : null;
+  }
+
+  return { toEx, divToEx, fmtEx, fmtRange, listTag, rates, itemEx };
+}
+
+export function num(n: number): string {
+  if (n >= 1000) return Math.round(n).toLocaleString("en-US");
+  if (n >= 100) return String(Math.round(n));
+  if (n >= 1) return String(Number(n.toFixed(1)));
+  if (n === 0) return "0";
+  return String(Number(n.toPrecision(2)));
+}

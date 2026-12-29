@@ -1,0 +1,562 @@
+// Reads a Path of Building (PoE2) export code: base64url of zlib-compressed XML.
+// Items are turned into the game's own copy text, so the normal item parser reads them.
+import { ITEM_BY_REF } from "@/assets/data";
+import { ParsedItem, parseClipboard } from "@/parser";
+import { ItemCategory } from "@/parser/meta";
+import { magicBasetype } from "@/parser/magic-name";
+import { placeLine } from "./tiers";
+import type { CharacterInfo, SkillInfo, TreeSpec } from "./config";
+
+// ---------------------------------------------------------------- the code
+
+export class PobError extends Error {}
+const BAD_CODE =
+  "That is not a Path of Building code. In Path of Building open Import/Export Build, press Generate, then Copy.";
+/** a normal build is well under 1 MB; stops a hostile code from filling memory */
+const MAX_XML = 20_000_000;
+
+export async function decodePob(input: string): Promise<string> {
+  const text = input.trim();
+  if (text.startsWith("<?xml") || text.startsWith("<PathOfBuilding")) {
+    return checkRoot(text);
+  }
+  const code = text.replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/");
+  if (code.length < 40 || !/^[A-Za-z0-9+/]+=*$/.test(code)) {
+    throw new PobError(BAD_CODE);
+  }
+  let xml = "";
+  try {
+    const bytes = Uint8Array.from(atob(code.replace(/=+$/, "")), (c) =>
+      c.charCodeAt(0),
+    );
+    const reader = new Blob([bytes])
+      .stream()
+      .pipeThrough(new DecompressionStream("deflate"))
+      .getReader();
+    const utf8 = new TextDecoder();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      xml += utf8.decode(value, { stream: true });
+      if (xml.length > MAX_XML) {
+        await reader.cancel();
+        throw new Error("too large");
+      }
+    }
+  } catch {
+    throw new PobError(
+      "The code is cut off or damaged. Copy the whole code and paste it again.",
+    );
+  }
+  return checkRoot(xml);
+}
+
+function checkRoot(xml: string) {
+  if (/<PathOfBuilding2[\s>]/.test(xml)) return xml;
+  if (/<PathOfBuilding[\s>]/.test(xml)) {
+    throw new PobError("That build is for Path of Exile 1.");
+  }
+  throw new PobError(BAD_CODE);
+}
+
+// ----------------------------------------------------------------- the XML
+
+interface Node {
+  tag: string;
+  attr: Record<string, string>;
+  text: string;
+  kids: Node[];
+}
+
+const ENTITIES: Record<string, string> = {
+  lt: "<",
+  gt: ">",
+  amp: "&",
+  quot: '"',
+  apos: "'",
+};
+const unescape = (s: string) =>
+  s.replace(/&(?:#(\d+)|#x([\da-f]+)|(\w+));/gi, (all, dec, hex, name) => {
+    if (name) return ENTITIES[name] ?? all;
+    const n = dec ? Number(dec) : parseInt(hex, 16);
+    return n <= 0x10ffff ? String.fromCodePoint(n) : "";
+  });
+
+function parseXml(xml: string): Node {
+  const root: Node = { tag: "", attr: {}, text: "", kids: [] };
+  const stack = [root];
+  const token =
+    /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<(\/?)([\w:.-]+)((?:\s+[\w:.-]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>|([^<]+)/g;
+  for (const m of xml.matchAll(token)) {
+    const top = stack[stack.length - 1];
+    if (m[5]) top.text += unescape(m[5]);
+    else if (m[2] && m[1]) {
+      if (stack.length > 1) stack.pop();
+    } else if (m[2]) {
+      const attr: Record<string, string> = {};
+      for (const a of m[3].matchAll(
+        /([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g,
+      )) {
+        attr[a[1]] = unescape(a[2] ?? a[3]);
+      }
+      const node: Node = { tag: m[2], attr, text: "", kids: [] };
+      top.kids.push(node);
+      if (!m[4]) stack.push(node);
+    }
+  }
+  return root;
+}
+
+const kid = (n: Node | undefined, tag: string) =>
+  n?.kids.find((k) => k.tag === tag);
+const kids = (n: Node | undefined, tag: string) =>
+  n?.kids.filter((k) => k.tag === tag) ?? [];
+
+// --------------------------------------------------------------- the items
+
+const ITEM_CLASS: Partial<Record<ItemCategory, string>> = {
+  [ItemCategory.Helmet]: "Helmets",
+  [ItemCategory.BodyArmour]: "Body Armours",
+  [ItemCategory.Gloves]: "Gloves",
+  [ItemCategory.Boots]: "Boots",
+  [ItemCategory.Amulet]: "Amulets",
+  [ItemCategory.Belt]: "Belts",
+  [ItemCategory.Ring]: "Rings",
+  [ItemCategory.Dagger]: "Daggers",
+  [ItemCategory.Claw]: "Claws",
+  [ItemCategory.Bow]: "Bows",
+  [ItemCategory.Crossbow]: "Crossbows",
+  [ItemCategory.Spear]: "Spears",
+  [ItemCategory.Flail]: "Flails",
+  [ItemCategory.Wand]: "Wands",
+  [ItemCategory.Staff]: "Staves",
+  [ItemCategory.Warstaff]: "Quarterstaves",
+  [ItemCategory.Sceptre]: "Sceptres",
+  [ItemCategory.Talisman]: "Talismans",
+  [ItemCategory.OneHandedSword]: "One Hand Swords",
+  [ItemCategory.TwoHandedSword]: "Two Hand Swords",
+  [ItemCategory.OneHandedAxe]: "One Hand Axes",
+  [ItemCategory.TwoHandedAxe]: "Two Hand Axes",
+  [ItemCategory.OneHandedMace]: "One Hand Maces",
+  [ItemCategory.TwoHandedMace]: "Two Hand Maces",
+  [ItemCategory.Quiver]: "Quivers",
+  [ItemCategory.Focus]: "Foci",
+  [ItemCategory.Buckler]: "Bucklers",
+  [ItemCategory.Targe]: "Targes",
+  [ItemCategory.TowerShield]: "Tower Shields",
+  [ItemCategory.CrestShield]: "Crest Shields",
+};
+
+export interface PlainItem {
+  rarity: string;
+  name: string;
+  base: string;
+  itemLevel?: number;
+  quality?: number;
+  sockets: number;
+  defences: string[];
+  implicits: string[];
+  runes: string[];
+  enchants: string[];
+  explicits: Array<{ line: string; kind?: "p" | "s" }>;
+  corrupted: boolean;
+}
+
+/** The game's advanced copy text for an item that never came through the clipboard */
+export function toClipboard(it: PlainItem): string | null {
+  const category = ITEM_BY_REF("ITEM", it.base)?.[0]?.craftable?.category;
+  const itemClass = category && ITEM_CLASS[category as ItemCategory];
+  if (!itemClass) return null;
+  const rarity = it.rarity[0].toUpperCase() + it.rarity.slice(1).toLowerCase();
+  const head = [`Item Class: ${itemClass}`, `Rarity: ${rarity}`, it.name];
+  if (rarity === "Rare" || rarity === "Unique") head.push(it.base);
+  const mods = it.explicits.flatMap(({ line, kind }) => {
+    if (rarity === "Unique") return ["{ Unique Modifier }", line];
+    const place = placeLine(itemClass, line);
+    const side = (kind ?? place?.kind) === "s" ? "Suffix" : "Prefix";
+    const tier = place ? ` (Tier: ${place.tier})` : "";
+    return [`{ ${side} Modifier ""${tier} }`, line];
+  });
+  const sections = [
+    head,
+    [...(it.quality ? [`Quality: +${it.quality}%`] : []), ...it.defences],
+    it.sockets ? [`Sockets: ${"S ".repeat(it.sockets)}`] : [],
+    it.itemLevel ? [`Item Level: ${it.itemLevel}`] : [],
+    it.enchants.map((l) => `${l} (enchant)`),
+    it.runes.map((l) => `${l} (rune)`),
+    it.implicits.flatMap((l) => ["{ Implicit Modifier }", `${l} (implicit)`]),
+    mods,
+    it.corrupted ? ["Corrupted"] : [],
+  ];
+  return (
+    sections
+      .filter((s) => s.length)
+      .map((s) => s.join("\n"))
+      .join("\n--------\n") + "\n"
+  );
+}
+
+/** "{range:0.5}+(20-30)% to Cold Resistance" becomes "+25% to Cold Resistance" */
+export function settleRolls(line: string): string {
+  const range = Number(/\{range:([\d.]+)/.exec(line)?.[1] ?? 0.5);
+  return line
+    .replace(/\{[^}]*\}/g, "")
+    .replace(
+      /(\d)?\((-?\d+(?:\.\d+)?)-(-?\d+(?:\.\d+)?)\)/g,
+      (all, rolled, a: string, b: string) => {
+        if (rolled) return rolled; // "+24(20-30)" already says what it rolled
+        const digits = Math.max(
+          ...[a, b].map((x) => x.split(".")[1]?.length ?? 0),
+        );
+        const value = Number(a) + (Number(b) - Number(a)) * range;
+        return String(Number(value.toFixed(digits)));
+      },
+    )
+    .trim();
+}
+
+interface PobItem extends PlainItem {
+  emptySockets: number;
+  open?: { prefixes: number; suffixes: number };
+}
+
+const FIELD =
+  /^(Unique ID|Item Level|Quality|Sockets|Rune|LevelReq|Implicits|Crafted|Prefix|Suffix|Catalyst|CatalystQuality|Armour|Evasion|Energy Shield|Runic Ward|Spirit|Charm Slots|League|Unreleased|Base Type Id|Version|Selected Version|Base Variant|Selected Base Variant|Variant|Selected Variant|Selected Variant Group|Has Alt Variant[\w ]*|Selected Alt Variant[\w ]*|Allow Duplicate Variants|Radius|Limited to|Talisman Tier|Cluster Jewel[\w ]*): ?(.*)$/;
+
+export function readPobItem(raw: string): PobItem | null {
+  const lines = raw
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const rarity = /^Rarity: (\w+)/.exec(lines.shift() ?? "")?.[1];
+  if (!rarity || !lines.length) return null;
+  const named = rarity === "RARE" || rarity === "UNIQUE";
+  const name = lines.shift()!;
+  const base = named
+    ? (lines.shift() ?? "")
+    : rarity === "MAGIC"
+      ? (magicBasetype(name) ?? name)
+      : name;
+  const it: PobItem = {
+    rarity,
+    name,
+    base,
+    sockets: 0,
+    emptySockets: 0,
+    defences: [],
+    implicits: [],
+    runes: [],
+    enchants: [],
+    explicits: [],
+    corrupted: false,
+  };
+  let implicitsLeft = -1;
+  let variant = "";
+  let tagged = true;
+  for (const line of lines) {
+    const field = line.startsWith("{") ? null : FIELD.exec(line);
+    // once the mods begin only these can still be fields
+    if (field && implicitsLeft === -1) {
+      const [, key, value] = field;
+      if (key === "Item Level") it.itemLevel = Number(value);
+      else if (key === "Quality") it.quality = Number(value);
+      else if (key === "Sockets") it.sockets += value.split("S").length - 1;
+      else if (key === "Rune") it.emptySockets += value === "None" ? 1 : 0;
+      else if (key === "Selected Variant") variant = value;
+      else if (key === "Evasion") it.defences.push(`Evasion Rating: ${value}`);
+      else if (key === "Armour" || key === "Energy Shield") {
+        it.defences.push(`${key}: ${value}`);
+      } else if (key === "Implicits") implicitsLeft = Number(value) || 0;
+      continue;
+    }
+    if (/^(Twice )?Corrupted$/.test(line)) {
+      it.corrupted = true;
+      continue;
+    }
+    if (/^(Mirrored|Sanctified|Requires Class .*)$/.test(line)) continue;
+    if (implicitsLeft === -1) continue;
+    const forVariant = /\{variant:([\d,]+)\}/.exec(line)?.[1];
+    const applies =
+      !forVariant || !variant || forVariant.split(",").includes(variant);
+    const text = settleRolls(line);
+    if (implicitsLeft > 0) {
+      implicitsLeft -= 1;
+      if (!applies || /^Grants Skill/i.test(text)) continue;
+      if (line.includes("{rune}")) it.runes.push(text);
+      else if (line.includes("{enchant}")) it.enchants.push(text);
+      else it.implicits.push(text);
+      continue;
+    }
+    if (!applies) continue;
+    const kind = line.includes("{prefix}")
+      ? "p"
+      : line.includes("{suffix}")
+        ? "s"
+        : undefined;
+    if (!kind) tagged = false;
+    it.explicits.push({ line: text, kind });
+  }
+  if (rarity === "RARE" && tagged && it.explicits.length) {
+    const used = (k: string) =>
+      lines.filter((l) => l.startsWith(`${k}: `) && !l.endsWith(": None"))
+        .length;
+    const p = used("Prefix");
+    const s = used("Suffix");
+    if (p + s) {
+      it.open = { prefixes: Math.max(0, 3 - p), suffixes: Math.max(0, 3 - s) };
+    }
+  }
+  return it;
+}
+
+// ----------------------------------------------------------- the character
+
+const SLOT: Record<string, string> = {
+  "Weapon 1": "Set I main hand",
+  "Weapon 2": "Set I off hand",
+  "Weapon 1 Swap": "Set II main hand",
+  "Weapon 2 Swap": "Set II off hand",
+  "Weapon 1 Set 3": "Set III main hand",
+  "Weapon 2 Set 3": "Set III off hand",
+  "Helmet": "Helmet",
+  "Body Armour": "Body armour",
+  "Gloves": "Gloves",
+  "Boots": "Boots",
+  "Amulet": "Amulet",
+  "Belt": "Belt",
+  "Ring 1": "Left ring",
+  "Ring 2": "Right ring",
+};
+
+export interface PobGear {
+  slot: string;
+  item: ParsedItem;
+  emptySockets: number;
+  open?: { prefixes: number; suffixes: number };
+}
+export interface PobCharacter {
+  info: CharacterInfo;
+  gear: PobGear[];
+  res: Partial<Record<"cold" | "chaos" | "lightning" | "fire", number>>;
+  /** null when no points are in the code */
+  tree: TreeSpec | null;
+}
+
+const ids = (text = "") =>
+  text
+    .split(",")
+    .map(Number)
+    .filter((n) => Number.isInteger(n) && n > 0);
+
+function treesOf(root: Node) {
+  const tree = kid(root, "Tree");
+  const all = kids(tree, "Spec");
+  const active = all[Number(tree?.attr.activeSpec ?? 1) - 1] ?? all[0];
+  // a build that never had points still has one empty tree
+  const used = all.filter((s) => ids(s.attr.nodes).length > 2);
+  const specs = used.map<TreeSpec>((s, i) => {
+    const sets: TreeSpec["sets"] = {};
+    for (const n of [1, 2, 3] as const) {
+      const own = ids(kid(s, `WeaponSet${n}`)?.attr.nodes);
+      if (own.length) sets[n] = own;
+    }
+    const attrs: TreeSpec["attrs"] = {};
+    const picked = kid(kid(s, "Overrides"), "AttributeOverride")?.attr;
+    for (const [key, name] of [
+      ["strNodes", "Strength"],
+      ["dexNodes", "Dexterity"],
+      ["intNodes", "Intelligence"],
+    ] as const) {
+      for (const id of ids(picked?.[key])) attrs[id] = name;
+    }
+    return {
+      // "^7" and "^xFFAA00" are Path of Building's color marks
+      title:
+        (s.attr.title ?? "").replace(/\^(x[\da-f]{6}|\d)/gi, "").trim() ||
+        `Tree ${i + 1}`,
+      version: s.attr.treeVersion ?? "",
+      classId: Number(s.attr.classInternalId ?? s.attr.classId) || 0,
+      ascendancy: s.attr.ascendancyInternalId ?? "",
+      nodes: [...new Set(ids(s.attr.nodes))],
+      sets,
+      attrs,
+    };
+  });
+  return { specs, active: Math.max(0, used.indexOf(active)) };
+}
+
+/** The passive trees in a code. Many guides keep one for each stage of leveling. */
+export async function readTrees(input: string) {
+  const root = kid(parseXml(await decodePob(input)), "PathOfBuilding2");
+  if (!root) throw new PobError(BAD_CODE);
+  const found = treesOf(root);
+  if (!found.specs.length) {
+    throw new PobError("This build has no passive points in it.");
+  }
+  return found;
+}
+
+/** Takes a code or a share link, gives back the code */
+export async function codeFrom(
+  text: string,
+  get: (url: string) => Promise<Response>,
+): Promise<string> {
+  const link = rawCodeUrl(text);
+  if (!link) {
+    if (/^https?:/.test(text.trim())) {
+      throw new PobError(
+        "That link is not one this can open. Paste the code itself.",
+      );
+    }
+    return text;
+  }
+  try {
+    const res = await get(link);
+    if (!res.ok) throw new Error(String(res.status));
+    const code = await res.text();
+    await decodePob(code);
+    return code;
+  } catch {
+    throw new PobError(
+      "Could not open that link. Paste the code itself instead.",
+    );
+  }
+}
+
+export async function readCharacter(input: string): Promise<PobCharacter> {
+  const root = kid(parseXml(await decodePob(input)), "PathOfBuilding2");
+  const build = kid(root, "Build");
+  if (!root || !build) throw new PobError(BAD_CODE);
+
+  const stats: Record<string, number> = {};
+  for (const { attr } of kids(build, "PlayerStat")) {
+    const n = Number(attr.value);
+    if (Number.isFinite(n)) stats[attr.stat] = n;
+  }
+
+  const items = kid(root, "Items");
+  const sets = kids(items, "ItemSet");
+  const set =
+    sets.find((s) => s.attr.id === items?.attr.activeItemSet) ?? sets[0];
+  const byId = new Map(kids(items, "Item").map((n) => [n.attr.id, n.text]));
+  const gear: PobGear[] = [];
+  const unread: string[] = [];
+  for (const { attr } of kids(set, "Slot")) {
+    const slot = SLOT[attr.name];
+    const raw = byId.get(attr.itemId);
+    if (!slot || !raw) continue;
+    const plain = readPobItem(raw);
+    const text = plain && toClipboard(plain);
+    const parsed = text ? parseClipboard(text) : null;
+    if (!plain || !parsed?.isOk()) {
+      unread.push(plain ? `${slot} (${plain.name})` : slot);
+      continue;
+    }
+    gear.push({
+      slot,
+      item: parsed.value,
+      emptySockets: plain.emptySockets,
+      open: plain.corrupted ? undefined : plain.open,
+    });
+  }
+
+  const skillsNode = kid(root, "Skills");
+  const skillSets = kids(skillsNode, "SkillSet");
+  const skillSet =
+    skillSets.find((s) => s.attr.id === skillsNode?.attr.activeSkillSet) ??
+    skillSets[0];
+  const skills = kids(skillSet, "Skill").flatMap<SkillInfo>((group) => {
+    // skills that come from an item or are the plain weapon attack have a source
+    if (
+      group.attr.enabled === "false" ||
+      group.attr.removed ||
+      group.attr.source
+    )
+      return [];
+    const gems = kids(group, "Gem").filter((g) => g.attr.enabled !== "false");
+    const isSupport = (g: Node) => /\/SupportGem/.test(g.attr.gemId ?? "");
+    const supports = gems.filter(isSupport).map((g) => g.attr.nameSpec);
+    return gems
+      .filter((g) => !isSupport(g) && g.attr.nameSpec)
+      .map((g) => ({
+        name: g.attr.nameSpec,
+        level: Number(g.attr.level) || 1,
+        quality: Number(g.attr.quality) || 0,
+        supports,
+        sets: [1, 2, 3].filter((n) => group.attr[`set${n}`] !== "false"),
+      }));
+  });
+
+  if (!gear.length && !skills.length) {
+    throw new PobError(
+      "This build has no gear or skills in it. In Path of Building import your character's Items and Skills first.",
+    );
+  }
+
+  const res: PobCharacter["res"] = {};
+  for (const [el, key] of [
+    ["cold", "ColdResist"],
+    ["chaos", "ChaosResist"],
+    ["lightning", "LightningResist"],
+    ["fire", "FireResist"],
+  ] as const) {
+    if (stats[key] != null)
+      res[el] = stats[key] + (stats[`${key}OverCap`] ?? 0);
+  }
+
+  const trees = treesOf(root);
+  return {
+    gear,
+    res,
+    tree: trees.specs[trees.active] ?? null,
+    info: {
+      importedAt: Date.now(),
+      level: Number(build.attr.level) || 1,
+      className: build.attr.className ?? "",
+      ascendancy: build.attr.ascendClassName ?? "",
+      stats: Object.fromEntries(
+        KEPT_STATS.filter((k) => stats[k] != null).map((k) => [k, stats[k]]),
+      ),
+      skills,
+      unread,
+    },
+  };
+}
+
+const KEPT_STATS = [
+  "Life",
+  "EnergyShield",
+  "Evasion",
+  "Armour",
+  "Spirit",
+  "SpiritUnreserved",
+  "Str",
+  "ReqStr",
+  "Dex",
+  "ReqDex",
+  "Int",
+  "ReqInt",
+];
+
+/** Links that Path of Building's Share button makes, and where the bare code sits. */
+const SITES: Array<[RegExp, (id: string) => string]> = [
+  [/^https:\/\/pobb\.in\/([\w-]+)/, (id) => `pobb.in/pob/${id}`],
+  [/^https:\/\/pob\.codes\/b\/([\w-]+)/, (id) => `api.pob.codes/${id}/raw`],
+  [
+    /^https:\/\/maxroll\.gg\/poe2\/pob\/([\w-]+)/,
+    (id) => `maxroll.gg/poe2/api/pob/${id}`,
+  ],
+  [
+    /^https:\/\/poe\.ninja\/(?:poe2\/)?pob\/([\w-]+)/,
+    (id) => `poe.ninja/poe2/pob/raw/${id}`,
+  ],
+  [/^https:\/\/poe2db\.tw\/pob\/([\w-]+)/, (id) => `poe2db.tw/pob/${id}/raw`],
+];
+/** The address of the raw code behind a share link, null when the text is not such a link */
+export function rawCodeUrl(text: string): string | null {
+  for (const [re, url] of SITES) {
+    const m = re.exec(text.trim());
+    if (m) return url(m[1]);
+  }
+  return null;
+}

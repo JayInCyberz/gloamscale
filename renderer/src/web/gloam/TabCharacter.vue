@@ -1,0 +1,464 @@
+<template>
+  <div class="flex flex-col gap-5">
+    <section v-if="!hasCharacter || importing">
+      <h3 class="font-poe-sc mb-1 text-lg text-gray-100">
+        Bring in your character
+      </h3>
+      <ol class="mb-2 list-decimal pl-5 text-gray-400">
+        <li>
+          In Path of Building (PoE2), open Import/Export Build and import your
+          character: passive tree, then items and skills.
+        </li>
+        <li>Press Generate, then Copy.</li>
+        <li>Paste the code here.</li>
+      </ol>
+      <textarea
+        v-model="code"
+        rows="3"
+        spellcheck="false"
+        :class="$style.code"
+        placeholder="Path of Building code or share link"
+        data-test="pob"
+      />
+      <div class="mt-1 flex items-center gap-2">
+        <button
+          class="btn"
+          :disabled="busy || !code.trim()"
+          data-test="pob-read"
+          @click="load"
+        >
+          {{ busy ? "Reading…" : "Read my character" }}
+        </button>
+        <button v-if="hasCharacter" class="btn" @click="importing = false">
+          Cancel
+        </button>
+      </div>
+      <p v-if="error" class="mt-1 text-red-400">{{ error }}</p>
+      <p v-if="!hasCharacter" class="mt-2 text-gray-500">
+        No Path of Building? Price check each piece you wear and press "I wear
+        this".
+      </p>
+    </section>
+
+    <template v-if="hasCharacter">
+      <section>
+        <div class="mb-2 flex items-baseline gap-3">
+          <h3 class="font-poe-sc text-lg text-gray-100">{{ heading }}</h3>
+          <span v-if="who" class="text-gray-500"
+            >read {{ ago(who.importedAt) }}</span
+          >
+          <div class="flex-1" />
+          <button v-if="!importing" class="btn" @click="importing = true">
+            Update
+          </button>
+        </div>
+        <div class="grid grid-cols-4 gap-3">
+          <div v-for="el in ELEMENTS" :key="el">
+            <p class="flex items-baseline justify-between">
+              <span class="capitalize text-gray-400">{{ el }}</span>
+              <span
+                class="tnum text-lg leading-none"
+                :class="short(el) ? 'text-red-400' : 'text-gray-100'"
+                >{{ cfg.res[el] == null ? "?" : `${cfg.res[el]}%` }}</span
+              >
+            </p>
+            <div :class="$style.bar">
+              <span :class="$style[el]" :style="{ width: `${width(el)}%` }" />
+            </div>
+          </div>
+        </div>
+        <p v-if="who?.unread.length" class="mt-2 text-red-400">
+          Could not read: {{ who.unread.join(", ") }}.
+        </p>
+      </section>
+
+      <section>
+        <div class="mb-1 flex items-baseline gap-3">
+          <h3 class="font-poe-sc text-lg text-gray-100">Fix these first</h3>
+          <span class="tnum text-gray-500"
+            >up to {{ cfg.budgetEx }} exalted a piece</span
+          >
+        </div>
+        <p v-if="!plan.length" class="text-gray-400">
+          Nothing stands out. Your resistances are on target and no slot is far
+          behind.
+        </p>
+        <ol v-else>
+          <li
+            v-for="(s, i) in plan"
+            :key="s.id"
+            :class="$style.step"
+            data-test="step"
+          >
+            <span :class="$style.num" class="tnum">{{ i + 1 }}</span>
+            <div class="min-w-0 flex-1">
+              <p class="text-gray-100">{{ s.title }}</p>
+              <p class="text-gray-400">{{ s.why }}</p>
+              <p v-if="s.want" class="text-gray-400">
+                Look for {{ wantText(s.want) }}.
+              </p>
+              <p v-if="s.gains.length" class="tnum flex flex-wrap gap-x-3">
+                <span v-for="g in s.gains" :key="g.el">
+                  <span class="capitalize text-gray-400">{{ g.el }}</span>
+                  {{ g.from }}% to
+                  <b :class="g.to > g.from ? 'text-green-400' : 'text-red-400'"
+                    >{{ g.to }}%</b
+                  >
+                </span>
+              </p>
+              <template v-if="s.want && found[s.id]">
+                <p v-if="found[s.id].error" class="text-red-400">
+                  {{ found[s.id].error }}
+                </p>
+                <template v-else-if="found[s.id].result">
+                  <p
+                    v-if="!found[s.id].result!.offers.length"
+                    class="text-gray-300"
+                  >
+                    Nothing under {{ cfg.budgetEx }} exalted right now. Raise
+                    the limit under Priorities.
+                  </p>
+                  <ul v-else class="tnum mt-1">
+                    <li
+                      v-for="o in found[s.id].result!.offers.slice(0, 4)"
+                      :key="o.id"
+                      :class="$style.offer"
+                      data-test="offer"
+                    >
+                      <span class="w-20 shrink-0 text-gray-100"
+                        >{{ num(o.priceAmount) }} {{ o.priceCurrency }}</span
+                      >
+                      <span class="min-w-0 flex-1 text-gray-400">{{
+                        o.mods.join(", ")
+                      }}</span>
+                      <span
+                        class="shrink-0"
+                        :class="o.gain > 0 ? 'text-green-400' : 'text-gray-500'"
+                        >fit {{ o.gain > 0 ? "+" : "" }}{{ o.gain }}</span
+                      >
+                    </li>
+                  </ul>
+                  <button
+                    class="btn mt-1"
+                    @click="open(found[s.id].result!.link)"
+                  >
+                    See all {{ found[s.id].result!.total }} on the trade site
+                    <i class="fas fa-external-link-alt text-xs" />
+                  </button>
+                </template>
+              </template>
+            </div>
+            <span
+              v-if="s.buy && itemEx(s.buy)"
+              class="tnum shrink-0 text-gray-400"
+              >about {{ fmtEx(itemEx(s.buy)!) }}</span
+            >
+            <button
+              v-if="s.want"
+              class="btn shrink-0 self-start"
+              :disabled="searching"
+              data-test="find"
+              @click="find(s)"
+            >
+              {{ found[s.id]?.busy ? "Looking…" : "Find one" }}
+            </button>
+          </li>
+        </ol>
+        <p
+          v-if="plan.some((s) => s.group === 'gear')"
+          class="mt-1 text-gray-500"
+        >
+          Gear steps count on the ones above them. A cheap piece bought today
+          can cost more tomorrow.
+        </p>
+      </section>
+
+      <section v-if="cfg.worn.length">
+        <h3 class="font-poe-sc mb-1 text-lg text-gray-100">Your gear</h3>
+        <ul>
+          <li
+            v-for="w in gear"
+            :key="w.slot"
+            class="border-t border-gray-700 py-1"
+            data-test="gear"
+          >
+            <div class="flex gap-3">
+              <span class="w-32 shrink-0 text-gray-400">{{ w.slot }}</span>
+              <span class="min-w-0 flex-1 text-gray-100"
+                >{{ w.name }}
+                <span
+                  v-if="w.base && w.base !== w.name"
+                  class="text-gray-500"
+                  >{{ w.base }}</span
+                ></span
+              >
+              <button
+                class="text-gray-500 hover:text-red-400"
+                @click="drop(w.slot)"
+              >
+                Remove
+              </button>
+            </div>
+            <ul v-if="w.mods.length" class="ml-32 pl-3">
+              <li v-for="(m, i) in w.mods" :key="i" class="flex gap-2">
+                <span class="flex-1 text-gray-300">{{ m.text }}</span>
+                <span
+                  v-if="m.tier"
+                  class="tnum"
+                  :class="
+                    m.quality >= 0.75
+                      ? 'text-green-400'
+                      : m.quality < 0.4
+                        ? 'text-red-400'
+                        : 'text-gray-400'
+                  "
+                  title="Share of the best roll this item type can have"
+                  >T{{ m.tier }}, {{ Math.round(m.quality * 100) }}%</span
+                >
+              </li>
+            </ul>
+            <p v-if="roomIn(w)" class="ml-32 pl-3 text-gray-500">
+              {{ roomIn(w) }}
+            </p>
+          </li>
+        </ul>
+        <p class="mt-1 text-gray-500">
+          T1 is the best tier. The percentage is how close the roll is to the
+          best one that item type can have.
+        </p>
+      </section>
+
+      <section v-if="who?.skills.length">
+        <h3 class="font-poe-sc mb-1 text-lg text-gray-100">Your skills</h3>
+        <ul>
+          <li
+            v-for="(s, i) in who.skills"
+            :key="i"
+            class="flex gap-3 border-t border-gray-700 py-1"
+            data-test="skill"
+          >
+            <span class="w-32 shrink-0 text-gray-100">{{ s.name }}</span>
+            <span
+              class="tnum w-32 shrink-0"
+              :class="
+                maxGemLevel(who.level) - s.level >= 2
+                  ? 'text-red-400'
+                  : 'text-gray-400'
+              "
+              >level {{ s.level
+              }}<template v-if="s.level < maxGemLevel(who.level)">
+                of {{ maxGemLevel(who.level) }}</template
+              ><template v-if="s.quality">, {{ s.quality }}%</template></span
+            >
+            <span class="min-w-0 flex-1 text-gray-400">{{
+              s.supports.join(", ") || "no supports"
+            }}</span>
+          </li>
+        </ul>
+      </section>
+    </template>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, shallowReactive, shallowRef } from "vue";
+import { AppConfig, saveConfig } from "../Config";
+import { Host } from "../background/IPC";
+import { useLeagues } from "../background/Leagues";
+import { useClientLog } from "../client-log/client-log";
+import { Element, ELEMENTS, WornItem } from "./config";
+import { wornFrom } from "./build";
+import { codeFrom, PobError, readCharacter } from "./pob";
+import { goalOf, maxGemLevel, suggest, Suggestion, Want } from "./suggest";
+import { shop, ShopResult } from "./shop";
+import { num, useMoney } from "./useMoney";
+
+const cfg = computed(() => AppConfig().gloam);
+const who = computed(() => cfg.value.character);
+const hasCharacter = computed(
+  () => who.value != null || cfg.value.worn.length > 0,
+);
+const heading = computed(() =>
+  who.value
+    ? `Level ${who.value.level} ${
+        who.value.ascendancy && who.value.ascendancy !== "None"
+          ? who.value.ascendancy
+          : who.value.className
+      }`
+    : "Your character",
+);
+const plan = computed(() => suggest(cfg.value));
+const { fmtEx, itemEx } = useMoney();
+
+const ORDER = [
+  "Set I main hand",
+  "Set I off hand",
+  "Set II main hand",
+  "Set II off hand",
+  "Set III main hand",
+  "Set III off hand",
+  "Helmet",
+  "Body armour",
+  "Gloves",
+  "Boots",
+  "Amulet",
+  "Left ring",
+  "Right ring",
+  "Belt",
+];
+const gear = computed(() =>
+  [...cfg.value.worn].sort(
+    (a, b) => ORDER.indexOf(a.slot) - ORDER.indexOf(b.slot),
+  ),
+);
+
+// ---------------------------------------------------------------- import
+const code = shallowRef("");
+const error = shallowRef("");
+const busy = shallowRef(false);
+const importing = shallowRef(false);
+const { setPlayerLevel } = useClientLog();
+
+async function load() {
+  busy.value = true;
+  error.value = "";
+  try {
+    const found = await readCharacter(
+      await codeFrom(code.value, (url) => Host.proxy(url)),
+    );
+    const c = cfg.value;
+    c.character = found.info;
+    c.worn = found.gear.map((g) => wornFrom(g.item, g.slot, g));
+    for (const el of ELEMENTS) {
+      if (found.res[el] != null) c.res[el] = Math.round(found.res[el]!);
+    }
+    if (found.tree) c.myTree = { spec: found.tree, at: Date.now() };
+    c.level = found.info.level;
+    setPlayerLevel(found.info.level);
+    saveConfig();
+    for (const id in results) delete results[id];
+    code.value = "";
+    importing.value = false;
+  } catch (e) {
+    if (!(e instanceof PobError)) console.error(e);
+    error.value =
+      e instanceof PobError
+        ? e.message
+        : "Something in this build could not be read. Nothing was changed.";
+  } finally {
+    busy.value = false;
+  }
+}
+
+// ------------------------------------------------------------- searches
+interface Found {
+  busy: boolean;
+  error?: string;
+  result?: ShopResult;
+}
+const results = shallowReactive<Record<string, Found>>({});
+const found = results;
+const searching = computed(() => Object.values(results).some((r) => r.busy));
+const leagues = useLeagues();
+
+async function find(s: Suggestion) {
+  const league = leagues.selectedId.value;
+  if (!league) {
+    results[s.id] = {
+      busy: false,
+      error: "The league list has not loaded. Check your connection.",
+    };
+    return;
+  }
+  results[s.id] = { busy: true };
+  try {
+    results[s.id] = {
+      busy: false,
+      result: await shop(s.want!, cfg.value, league),
+    };
+  } catch (e) {
+    results[s.id] = {
+      busy: false,
+      error: `The trade site did not answer: ${(e as Error).message}`,
+    };
+  }
+}
+
+// -------------------------------------------------------------- display
+const RES = /Res|res/;
+function wantText(w: Want) {
+  const one = (s: Want["must"][number]) =>
+    `${s.label.toLowerCase()} ${s.min}${RES.test(s.label) || /Pct|Speed|crit/.test(s.key) ? "%" : ""}+`;
+  const any = w.any.map(one);
+  const some = any.length ? any.join(w.anyMin > 1 ? ", " : " or ") : "";
+  if (!w.must.length) return `any ${w.anyMin} of ${some}`;
+  return w.must.map(one).join(" and ") + (some ? `, with ${some}` : "");
+}
+const short = (el: Element) =>
+  cfg.value.res[el] != null && cfg.value.res[el]! < goalOf(el);
+const width = (el: Element) =>
+  Math.max(0, Math.min(100, ((cfg.value.res[el] ?? 0) / 75) * 100));
+
+function roomIn(w: WornItem) {
+  const out: string[] = [];
+  const n = (count: number, what: string) =>
+    `${count} open ${what}${count > 1 ? "es" : ""}`;
+  if (w.sockets?.empty) {
+    out.push(
+      `${w.sockets.empty} empty socket${w.sockets.empty > 1 ? "s" : ""}`,
+    );
+  }
+  if (w.open?.prefixes) out.push(n(w.open.prefixes, "prefix"));
+  if (w.open?.suffixes) out.push(n(w.open.suffixes, "suffix"));
+  const text = out.join(", ");
+  return text && text[0].toUpperCase() + text.slice(1);
+}
+
+function ago(at: number) {
+  const min = Math.round((Date.now() - at) / 6e4);
+  if (min < 1) return "just now";
+  if (min < 60) return `${min} min ago`;
+  if (min < 2880) return `${Math.round(min / 60)} h ago`;
+  return `${Math.round(min / 1440)} days ago`;
+}
+const open = (link: string) => window.open(link);
+function drop(slot: string) {
+  cfg.value.worn = cfg.value.worn.filter((w) => w.slot !== slot);
+  saveConfig();
+}
+</script>
+
+<style lang="postcss" module>
+.code {
+  @apply w-full rounded border border-gray-700 bg-gray-900 px-2 py-1 text-sm;
+  resize: vertical;
+  word-break: break-all;
+}
+.bar {
+  @apply mt-1 h-1 overflow-hidden rounded bg-gray-900;
+  span {
+    @apply block h-1;
+  }
+}
+.cold {
+  background: theme("colors.cold");
+}
+.chaos {
+  background: theme("colors.chaos");
+}
+.lightning {
+  background: theme("colors.yellow.500");
+}
+.fire {
+  background: theme("colors.red.500");
+}
+.step {
+  @apply flex gap-3 border-t border-gray-700 py-2;
+}
+.num {
+  @apply w-4 shrink-0 text-right text-ember-400;
+}
+.offer {
+  @apply flex gap-2 py-0.5;
+}
+</style>

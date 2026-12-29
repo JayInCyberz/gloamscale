@@ -1,0 +1,17 @@
+Item Class: Gloves
+Rarity: Rare
+Ash Paw
+Fine Bracers
+--------
+Evasion Rating: 105
+--------
+Requires: Level 45
+--------
+Sockets: S 
+--------
+Item Level: 55
+--------
+{ Prefix Modifier "Aqua" (Tier: 7) — Mana }
++27(25-34) to maximum Mana
+{ Suffix Modifier "of the Brute" (Tier: 8) — Attribute }
++7(5-8) to Strength
