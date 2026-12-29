@@ -26,6 +26,8 @@ export interface Want {
   must: WantedStat[];
   any: WantedStat[];
   anyMin: number;
+  /** a second list to match, for the gear plan */
+  also?: { min: number; any: WantedStat[] };
 }
 export interface Suggestion {
   id: string;
@@ -38,7 +40,7 @@ export interface Suggestion {
   buy?: string;
 }
 
-const CATEGORY: Record<string, ItemCategory> = {
+export const CATEGORY: Record<string, ItemCategory> = {
   "Helmet": ItemCategory.Helmet,
   "Body armour": ItemCategory.BodyArmour,
   "Gloves": ItemCategory.Gloves,
@@ -60,7 +62,7 @@ export const maxGemLevel = (level: number) =>
   GEM_REQ.filter((req) => req <= level).length;
 
 /** Rolls a cheap piece can be expected to have at this level */
-function cheapRolls(level: number) {
+export function cheapRolls(level: number) {
   if (level < 40) return { ele: 12, chaos: 6, life: 30, speed: 15 };
   if (level < 60) return { ele: 20, chaos: 9, life: 50, speed: 20 };
   return { ele: 25, chaos: 12, life: 60, speed: 25 };
@@ -74,6 +76,10 @@ const mod = (key: string, value: number, quality: number): ScoredMod => ({
   quality,
   demand: 0,
 });
+
+/** resistance you lose with a piece, its runes too */
+const given = (item: WornItem | undefined, el: Element) =>
+  item ? resOf(item.mods, el) + (item.runes?.[el] ?? 0) : 0;
 
 type Res = Partial<Record<Element, number>>;
 
@@ -200,8 +206,7 @@ function plan(cfg: GloamConfig, replaced: Set<string> | null): Suggestion[] {
       }
       const base: Res = {};
       for (const el of ELEMENTS) {
-        if (res[el] != null)
-          base[el] = res[el]! - (item ? resOf(item.mods, el) : 0);
+        if (res[el] != null) base[el] = res[el]! - given(item, el);
       }
       const { mods, els } = target(slot, base, cfg.weights, rolls);
       const delta =
@@ -218,8 +223,7 @@ function plan(cfg: GloamConfig, replaced: Set<string> | null): Suggestion[] {
     const gains = ELEMENTS.flatMap((el) => {
       if (res[el] == null) return [];
       const from = res[el]!;
-      const to =
-        from + resOf(mods, el) - (item ? Math.round(resOf(item.mods, el)) : 0);
+      const to = from + resOf(mods, el) - Math.round(given(item, el));
       res[el] = to;
       return to === from ? [] : [{ el, from, to }];
     });

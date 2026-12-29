@@ -53,6 +53,8 @@ export interface WornItem {
     crit: number;
     bonus: number;
   } | null;
+  /** resistance from its runes, since version 1.13; they are lost with the piece */
+  runes?: Partial<Record<Element, number>>;
   /** rune sockets */
   sockets?: { empty: number; current: number; max: number };
   /** known only when the source says which mods are prefixes and suffixes */
@@ -131,6 +133,8 @@ export interface GloamConfig {
   character: CharacterInfo | null;
   /** most to spend on one upgrade, in exalted */
   budgetEx: number;
+  /** most to spend on the whole gear plan, in exalted */
+  planEx: number;
   /** highest waystone tier you can run, null = guess it from the level */
   farmTier: number | null;
   /** small price tag at the cursor */
@@ -166,6 +170,7 @@ export const defaultGloam = (): GloamConfig => ({
   watch: [],
   character: null,
   budgetEx: 20,
+  planEx: 60,
   farmTier: null,
   quickKey: "Ctrl + Minus",
   checkMode: true,

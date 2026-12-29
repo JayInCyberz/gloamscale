@@ -1,3 +1,7 @@
+**Cheapest gear plan**, in the Character tab. Set what you want to spend, press Search the market, and it picks the cheapest mix of gear and runes that fixes cold and chaos resistance without dropping fire or lightning below cap. Read your character again first, so it knows the runes you wear.
+
+**From 1.12:**
+
 **Every window moves.** Drag the price check, Settings, the main window or the menu by the title bar. They stay where you put them, and the round arrow puts them back. The check mode bar no longer covers the price check.
 
 **Open in browser.** Press the globe to get Gloamscale in a normal browser window, for another screen. It follows the items you check in the game, and all tabs are there. To keep prices off the game, turn off "Also show prices over the game" at the bottom left.

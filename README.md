@@ -1,4 +1,4 @@
-# Gloamscale 1.12
+# Gloamscale 1.13
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -36,6 +36,14 @@ The - and = keys only stop reaching the game while the bar is showing. A left cl
 - An item you looked at in the last ten minutes comes back at once.
 - Everything you check is added up under Market, **Checked**, with a price for each, until you close the app.
 - It needs a press per item on purpose. GGG lets a tool read the screen or clipboard only once per key press.
+
+## Cheapest gear plan
+Character tab. It finds the cheapest mix of new pieces and runes that brings cold to 75% and chaos to 30%, without letting fire or lightning fall below 75%, or below where they are now if that is lower.
+- Runes come first: it shows at once what your free sockets can do, at poe.ninja prices.
+- **Search the market** runs one trade search per slot, one after the other, up to seven, and waits when the site's limit is near. Nothing is searched until you press it.
+- Set how much to spend in all. When half the money gets you most of the way, it offers that plan too.
+- It counts the runes you lose with an old piece, and says which other stats you give up. Uniques stay on.
+- It only sees the 10 cheapest fitting listings per slot, so a better deal can exist. Price check each piece before you pay.
 
 ## Move the windows
 Drag a window by its title bar. The price check, Settings, the main window, the menu (by its dots) and the start window all move, and stay where you put them. The round arrow puts the price check and Settings back. For the main window, double-click an empty part of its title bar.

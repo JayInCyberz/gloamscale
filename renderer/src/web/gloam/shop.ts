@@ -71,13 +71,24 @@ export function buildRequest(
     query: {
       status: { option: listingType },
       stats: [
-        { type: "and", filters: want.must.map(toFilter) },
+        ...(want.must.length || !want.also
+          ? [{ type: "and", filters: want.must.map(toFilter) }]
+          : []),
         ...(want.any.length
           ? [
               {
                 type: "count",
                 value: { min: want.anyMin },
                 filters: want.any.map(toFilter),
+              },
+            ]
+          : []),
+        ...(want.also
+          ? [
+              {
+                type: "count",
+                value: { min: want.also.min },
+                filters: want.also.any.map(toFilter),
               },
             ]
           : []),
@@ -98,7 +109,7 @@ export function buildRequest(
   } as TradeRequest;
 }
 
-const listingTypeOf = () => {
+export const listingTypeOf = () => {
   const type = AppConfig<PriceCheckWidget>("price-check")?.listingType;
   return !type || type === "onlineleague" ? "securable" : type;
 };
@@ -142,12 +153,8 @@ export async function shop(
   };
 }
 
-/** A listing read through the same parser and scoring as an item you price check */
-export function offerOf(
-  r: PricingResult,
-  slot: string,
-  cfg: GloamConfig,
-): Offer | null {
+/** A listing read through the same parser as an item you price check */
+export function readListing(r: PricingResult, withRunes = false) {
   const d = r.displayItem;
   if (!d || r.gone || r.isMine) return null;
   const [name, typeLine] =
@@ -171,23 +178,38 @@ export function offerOf(
     sockets: 0,
     defences: [],
     implicits: lines(d.implicitMods),
-    runes: [],
+    runes: withRunes ? lines(d.runeMods) : [],
     enchants: [],
     explicits: explicits.map((line) => ({ line })),
     corrupted: Boolean(r.corrupted),
   });
   const parsed = text ? parseClipboard(text) : null;
   if (!parsed?.isOk()) return null;
+  return {
+    name,
+    base: parsed.value.info.name,
+    item: parsed.value,
+    lines: [...lines(d.implicitMods), ...explicits],
+  };
+}
+
+export function offerOf(
+  r: PricingResult,
+  slot: string,
+  cfg: GloamConfig,
+): Offer | null {
+  const read = readListing(r);
+  if (!read) return null;
   // compare with the slot being replaced, not with the weakest ring
-  const fit = evaluateFit(parsed.value, cfg, slot);
+  const fit = evaluateFit(read.item, cfg, slot);
   return {
     id: r.id,
-    name,
+    name: read.name,
     priceAmount: r.priceAmount,
     priceCurrency: r.priceCurrency,
     seller: r.ign || r.accountName,
     listed: r.relativeDate,
-    mods: [...lines(d.implicitMods), ...explicits],
+    mods: read.lines,
     fit,
     gain: Math.round((fit.score - (fit.wornScore ?? 0)) * 10) / 10,
   };

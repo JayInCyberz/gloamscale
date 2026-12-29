@@ -283,6 +283,7 @@ export function wornFrom(
     quality: item.quality ?? 0,
     corrupted: Boolean(item.isCorrupted),
     damage: damageOf(item),
+    runes: runeRes(item),
     sockets: s && {
       empty: Math.max(
         0,
@@ -294,6 +295,24 @@ export function wornFrom(
     },
     open: extra.open ?? openAffixes(item),
   };
+}
+
+/** What the runes in it add to your resistances */
+export function runeRes(item: ParsedItem): WornItem["runes"] {
+  const out: NonNullable<WornItem["runes"]> = {};
+  for (const mod of item.newMods) {
+    if (
+      mod.info.type !== ModifierType.Augment &&
+      mod.info.type !== ModifierType.AddedAugment
+    )
+      continue;
+    for (const stat of mod.stats) {
+      for (const el of elementsOf(stat.stat.ref)) {
+        out[el] = (out[el] ?? 0) + (stat.roll?.value ?? 0);
+      }
+    }
+  }
+  return out;
 }
 
 export function nameOf(item: ParsedItem) {

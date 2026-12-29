@@ -72,6 +72,8 @@
         </p>
       </section>
 
+      <gear-plan />
+
       <section>
         <div class="mb-1 flex items-baseline gap-3">
           <h3 class="font-poe-sc text-lg text-gray-100">Fix these first</h3>
@@ -270,6 +272,8 @@ import { Element, ELEMENTS, WornItem } from "./config";
 import { wornFrom } from "./build";
 import { codeFrom, PobError, readCharacter } from "./pob";
 import { goalOf, maxGemLevel, suggest, Suggestion, Want } from "./suggest";
+import GearPlan from "./GearPlan.vue";
+import { useGearPlan } from "./use-gear-plan";
 import { shop, ShopResult } from "./shop";
 import { num, useMoney } from "./useMoney";
 
@@ -318,6 +322,7 @@ const error = shallowRef("");
 const busy = shallowRef(false);
 const importing = shallowRef(false);
 const { setPlayerLevel } = useClientLog();
+const { reset: resetPlan } = useGearPlan();
 
 async function load() {
   busy.value = true;
@@ -337,6 +342,7 @@ async function load() {
     setPlayerLevel(found.info.level);
     saveConfig();
     for (const id in results) delete results[id];
+    resetPlan();
     code.value = "";
     importing.value = false;
   } catch (e) {
