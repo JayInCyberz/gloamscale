@@ -1,3 +1,5 @@
+**Boss cheat sheets**, under Farm > Bosses. 16 endgame bosses, each with its deadly attacks, damage types and what to do. The sheet warns you when your own resistances are low for that boss. Attacks are listed only when two guides agree, and every guide is linked with its date.
+
 **Price alerts**, under Market > Alerts. Pick a currency, rune or unique and your price, and a message shows over the game when poe.ninja's average gets there.
 
 **Cheapest gear plan**, in the Character tab. Set what you want to spend, press Search the market, and it picks the cheapest mix of gear and runes that fixes cold and chaos resistance without dropping fire or lightning below cap. Read your character again first, so it knows the runes you wear.

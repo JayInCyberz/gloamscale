@@ -221,6 +221,8 @@
       </p>
     </section>
 
+    <BossSheets v-if="view === 'bosses'" />
+
     <section v-show="view === 'pace'" class="flex flex-col gap-3">
       <p v-if="!readLog" class="text-gray-500">
         Turn on "read client log" under Leveling in Settings and the app counts
@@ -268,6 +270,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { AppConfig } from "../Config";
+import BossSheets from "./BossSheets.vue";
 import { ELEMENTS } from "./config";
 import {
   ageText,
@@ -325,6 +328,7 @@ const list = (words: string[]) =>
 const VIEWS = [
   { id: "where", name: "Where to farm" },
   { id: "tablets", name: "Tablets" },
+  { id: "bosses", name: "Bosses" },
   { id: "pace", name: "Your pace" },
 ] as const;
 const view = ref<(typeof VIEWS)[number]["id"]>("where");

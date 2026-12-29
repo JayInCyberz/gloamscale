@@ -1,4 +1,4 @@
-# Gloamscale 1.14
+# Gloamscale 1.15
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -144,6 +144,13 @@ Shift + Space, then **Farm**. Set your highest waystone tier and check your resi
 - Price check a waystone to see if it is safe for your resistances, or a tablet to see if it is worth selling.
 
 The farm list was read from 1.0 guides on 29 December 2026 and does not update itself. The app warns you once it is over three weeks old. Income figures are what other players reported.
+
+## Boss cheat sheets
+Shift + Space, then **Farm > Bosses**. Click one of 16 endgame bosses for its deadly attacks, their damage types and what to do. If a resistance the boss uses is low on your character, the sheet says so first.
+
+- An attack is listed only when two guides describe it, at least one of them updated since 1.0. Every sheet links its guides with their dates.
+- Where no guide states an attack's damage type, none is shown. Attacks only one guide mentions are left out, and so are campaign bosses.
+- The guides were read on 29 December 2026. The app warns you once that is over three weeks ago.
 
 ## Keep, list, disenchant or vendor
 Price check an item and press Search. The card gives the call and, when it is worth selling, a price to list at, a quick-sale price and how sure it is.
