@@ -37,13 +37,13 @@
           Strict: only my class and what sells
         </label>
         <p v-if="own" class="mt-1 max-w-md leading-snug text-gray-400">
-          Hides
+          Hides pieces with armour and
           {{
             weapons.length > 1
               ? "weapons you and your build don't hold"
               : "every weapon but daggers"
           }}
-          and pieces with armour, unless they could sell. Currency under
+          unless they could sell. Currency under
           {{ fmtEx(cfg.minSellEx / 2) }} is shown plain.
         </p>
       </div>
