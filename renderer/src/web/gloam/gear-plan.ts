@@ -129,8 +129,11 @@ const contribution = (w: WornItem | undefined): SomeRes => {
 };
 
 interface Option {
-  steps: PlanStep[];
-  add: Res;
+  step: PlanStep | null;
+  /** the options it is made of */
+  parts: [Option, Option] | null;
+  /** resistance it adds, in the order of ELEMENTS */
+  add: number[];
   ex: number;
   /** price plus something for what you give up, so that a tie keeps your stats */
   felt: number;
@@ -257,22 +260,19 @@ export function planGear(input: PlanInput): GearPlans {
         out.push({
           ex,
           felt: ex + point * (trouble + (lost > 0 ? lost : lost * 0.1)),
-          add: Object.fromEntries(
-            ELEMENTS.map((el) => [el, at(add, el) + at(f.add, el)]),
-          ) as Res,
-          steps:
+          add: ELEMENTS.map((el) => at(add, el) + at(f.add, el)),
+          parts: null,
+          step:
             piece || f.runes.length
-              ? [
-                  {
-                    slot,
-                    buy: piece,
-                    lose,
-                    runes: f.runes,
-                    addSockets: f.added,
-                    ex,
-                  },
-                ]
-              : [],
+              ? {
+                  slot,
+                  buy: piece,
+                  lose,
+                  runes: f.runes,
+                  addSockets: f.added,
+                  ex,
+                }
+              : null,
         });
       }
     };
@@ -289,7 +289,7 @@ export function planGear(input: PlanInput): GearPlans {
         put(p.res, p, ARMOUR.has(slot) ? p.emptySockets : 0, 0);
       }
     }
-    return trim(out);
+    return trim(out, 1500);
   };
 
   const groups: Option[][] = [];
@@ -303,69 +303,75 @@ export function planGear(input: PlanInput): GearPlans {
     trim(
       left.flatMap((a) =>
         right.flatMap((b) => {
-          const id = a.steps[0]?.buy?.id;
-          if (id && id === b.steps[0]?.buy?.id) return [];
+          const id = a.step?.buy?.id;
+          if (id && id === b.step?.buy?.id) return [];
           if (a.ex + b.ex > budgetEx) return [];
           return [join(a, b)];
         }),
       ),
+      3000,
     ),
   );
 
-  const cap = (add: Res): Res =>
-    Object.fromEntries(
-      ELEMENTS.map((el) => [el, Math.min(add[el], target[el] - rest[el])]),
-    ) as Res;
+  // past the goal nothing counts, and then far fewer mixes differ
+  const room = ELEMENTS.map((el) => target[el] - rest[el]);
+  const cap = (o: Option) => {
+    o.add = o.add.map((n, i) => Math.min(n, room[i]));
+    return o;
+  };
   /** how far off the goals, the ones you need most counting most */
-  const gapOf = (have: (el: Element) => number) =>
-    ELEMENTS.reduce(
-      (n, el) =>
-        n +
-        Math.max(0, target[el] - have(el)) *
-          ((input.weights[RES_KEY[el]] ?? 1) + 0.5) *
-          (RES_CAP / goalOf(el)),
-      0,
-    );
-  const now = gapOf((el) => res[el]);
-  const missing = (add: Res) => gapOf((el) => rest[el] + add[el]);
+  const heed = ELEMENTS.map(
+    (el) => ((input.weights[RES_KEY[el]] ?? 1) + 0.5) * (RES_CAP / goalOf(el)),
+  );
+  const missing = ({ add }: Option) =>
+    add.reduce((n, x, i) => n + Math.max(0, room[i] - x) * heed[i], 0);
+  const now = ELEMENTS.reduce(
+    (n, el, i) => n + Math.max(0, target[el] - res[el]) * heed[i],
+    0,
+  );
+
   let states: Option[] = [
-    {
-      steps: [],
-      add: { cold: 0, chaos: 0, lightning: 0, fire: 0 },
-      ex: 0,
-      felt: 0,
-    },
+    { step: null, parts: null, add: [0, 0, 0, 0], ex: 0, felt: 0 },
   ];
-  for (const group of groups) {
-    const seen = new Map<string, Option[]>();
+  for (const raw of groups) {
+    const group = trim(raw.map(cap), 300, missing);
+    const seen = new Map<number, Option[]>();
     for (const s of states) {
       for (const o of group) {
-        if (s.ex + o.ex > budgetEx) continue;
-        const next = join(s, o);
-        next.add = cap(next.add);
-        const key = ELEMENTS.map((el) => Math.round(next.add[el])).join();
-        const same = seen.get(key) ?? [];
-        if (same.some((x) => x.ex <= next.ex && x.felt <= next.felt)) continue;
+        const ex = s.ex + o.ex;
+        if (ex > budgetEx) continue;
+        const felt = s.felt + o.felt;
+        let key = 0;
+        const add = [0, 0, 0, 0];
+        for (let i = 0; i < 4; i++) {
+          add[i] = Math.min(s.add[i] + o.add[i], room[i]);
+          key = key * 1024 + Math.round(add[i]) + 512;
+        }
+        const same = seen.get(key);
+        if (same?.some((x) => x.ex <= ex && x.felt <= felt)) continue;
+        const next: Option = { step: null, parts: [s, o], add, ex, felt };
         seen.set(key, [
-          ...same.filter((x) => x.ex < next.ex || x.felt < next.felt),
+          ...(same ?? []).filter((x) => x.ex < ex || x.felt < felt),
           next,
         ]);
       }
     }
-    states = trim([...seen.values()].flat(), 1500, missing);
+    states = trim([...seen.values()].flat(), 4000, missing);
   }
 
   const done = states
     .filter((s) =>
-      ELEMENTS.every((el) => rest[el] + s.add[el] >= floor[el] - 0.5),
+      ELEMENTS.every((el, i) => rest[el] + s.add[i] >= floor[el] - 0.5),
     )
     .map((s) => {
-      const gap = missing(s.add);
+      const gap = missing(s);
       // the last few percent are not worth the whole budget
       return { s, gap, score: gap + (0.1 * now * s.felt) / budgetEx };
     })
     .sort((a, b) => a.score - b.score || a.s.felt - b.s.felt);
-  const finish = ({ steps, ex }: Option): GearPlan => {
+  const finish = (o: Option): GearPlan => {
+    const { ex } = o;
+    const steps = stepsOf(o);
     const after = { ...res };
     for (const step of steps) {
       const had = contribution(worn.get(step.slot));
@@ -387,65 +393,69 @@ export function planGear(input: PlanInput): GearPlans {
       ),
     };
   };
-  const nothing: Option = {
-    steps: [],
-    add: cap(res),
+  const top = done[0]?.s ?? {
+    step: null,
+    parts: null,
+    add: [],
     ex: 0,
     felt: 0,
   };
-  const top = done[0]?.s ?? nothing;
   const best = finish(top);
   const gained = now - (done[0]?.gap ?? now);
   const half = done
     .filter(
-      (d) =>
-        d.s.ex <= top.ex / 2 && d.s.steps.length && now - d.gap >= gained * 0.6,
+      (d) => d.s.ex <= top.ex / 2 && d.s.ex > 0 && now - d.gap >= gained * 0.6,
     )
     .at(0);
   return { best, cheaper: half ? finish(half.s) : null };
 }
 
 const join = (a: Option, b: Option): Option => ({
-  steps: [...a.steps, ...b.steps],
+  step: null,
+  parts: [a, b],
   ex: a.ex + b.ex,
   felt: a.felt + b.felt,
-  add: Object.fromEntries(
-    ELEMENTS.map((el) => [el, a.add[el] + b.add[el]]),
-  ) as Res,
+  add: a.add.map((n, i) => n + b.add[i]),
 });
+const stepsOf = (o: Option): PlanStep[] =>
+  o.parts ? o.parts.flatMap(stepsOf) : o.step ? [o.step] : [];
 
 /** Leaves out whatever another option beats in every way, then the least promising */
 function trim(
   list: Option[],
-  most = 400,
-  gap?: (add: Res) => number,
+  most: number,
+  gap: (o: Option) => number = ({ add }) => -add.reduce((n, x) => n + x, 0),
 ): Option[] {
-  const sorted = [...list].sort((a, b) => a.felt - b.felt || a.ex - b.ex);
-  const kept: Option[] = [];
-  for (const o of sorted) {
-    if (
-      !kept.some(
-        (k) => k.ex <= o.ex && ELEMENTS.every((el) => k.add[el] >= o.add[el]),
-      )
-    ) {
+  const thin = (from: Option[]) => {
+    const kept: Option[] = [];
+    next: for (const o of from) {
+      for (const k of kept) {
+        if (
+          k.ex <= o.ex &&
+          k.add[0] >= o.add[0] &&
+          k.add[1] >= o.add[1] &&
+          k.add[2] >= o.add[2] &&
+          k.add[3] >= o.add[3]
+        )
+          continue next;
+      }
       kept.push(o);
     }
-  }
-  if (kept.length <= most) return kept;
-  // spread over the whole price range: cheap ones and strong ones both survive
-  const width = Math.max(...kept.map((k) => k.ex)) / 20 || 1;
-  const bands = Map.groupBy(kept, (k) => Math.floor(k.ex / width));
+    return kept;
+  };
+  // first within each price band, so that the long comparison stays short
+  const width = Math.max(...list.map((k) => k.ex), 0) / 20 || 1;
+  const bands = Map.groupBy(list, (k) => Math.floor(k.ex / width));
   const each = Math.ceil(most / bands.size);
-  return [...bands.values()].flatMap((band) =>
-    band
-      .map((k) => ({
-        k,
-        gap: gap
-          ? gap(k.add)
-          : -ELEMENTS.reduce((n, el) => n + Math.min(60, k.add[el]), 0),
-      }))
+  const best = [...bands.values()].flatMap((band) => {
+    const ranked = band
+      .map((k) => ({ k, gap: gap(k) }))
       .sort((a, b) => a.gap - b.gap || a.k.felt - b.k.felt)
-      .slice(0, each)
-      .map(({ k }) => k),
-  );
+      .slice(0, each * 6)
+      .map(({ k }) => k);
+    const good = new Set(thin([...ranked].sort(byFelt)));
+    return ranked.filter((k) => good.has(k)).slice(0, each);
+  });
+  return thin(best.sort(byFelt));
 }
+const byFelt = (a: Option, b: Option) => a.felt - b.felt || a.ex - b.ex;

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { setupTests } from "@specs/vitest.setup";
 import { init, ITEM_BY_REF } from "@/assets/data";
@@ -311,13 +311,13 @@ describe("gear plan", () => {
         slots.map((s) => [s, s.endsWith("ring") ? rings : list()]),
       ),
     });
-    console.log(
-      "plan ms",
-      Math.round(performance.now() - from),
-      best.ex,
-      best.after,
-    );
-    expect(performance.now() - from).toBeLessThan(4000);
+    const ms = performance.now() - from;
+    if (process.env.SHOW)
+      writeFileSync(
+        process.env.SHOW,
+        JSON.stringify([ms, best.ex, best.after]),
+      );
+    expect(ms).toBeLessThan(3000);
     expect(best.after.lightning).toBeGreaterThanOrEqual(75);
     expect(best.after.fire).toBeGreaterThanOrEqual(75);
   });
