@@ -179,7 +179,7 @@ export const defaultGloam = (): GloamConfig => ({
   minSellEx: 1,
   campaignDone: [],
   level: 1,
-  tab: "xp",
+  tab: "home",
   watch: [],
   alerts: [],
   character: null,

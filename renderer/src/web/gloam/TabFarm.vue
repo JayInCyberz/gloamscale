@@ -268,12 +268,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, toRef } from "vue";
 import { AppConfig } from "../Config";
 import BossSheets from "./BossSheets.vue";
 import { ELEMENTS } from "./config";
 import {
   ageText,
+  bestTier,
   FarmPick,
   isStale,
   LOSING,
@@ -282,21 +283,17 @@ import {
   SOURCES,
 } from "./farms";
 import { CHEAP_UNIQUES, LINES, TabletLine, TYPES } from "./maps";
+import { views } from "./nav";
 import { kind } from "./regex";
 import { pace, resetRuns, runs } from "./run-log";
 import { num, useMoney } from "./useMoney";
-import { tierLevel } from "./xp";
 
 const cfg = computed(() => AppConfig().gloam);
 const readLog = computed(() => AppConfig().readClientLog);
 const { toEx, fmtEx } = useMoney();
 const stale = isStale();
 
-const tier = computed(
-  () =>
-    cfg.value.farmTier ??
-    Math.max(0, Math.min(15, cfg.value.level + 1 - tierLevel(1))),
-);
+const tier = computed(() => bestTier(cfg.value));
 function setTier(n: number) {
   cfg.value.farmTier = Math.max(0, Math.min(16, n));
 }
@@ -331,7 +328,7 @@ const VIEWS = [
   { id: "bosses", name: "Bosses" },
   { id: "pace", name: "Your pace" },
 ] as const;
-const view = ref<(typeof VIEWS)[number]["id"]>("where");
+const view = toRef(views, "farm");
 function searchTablets() {
   kind.value = "tab";
   cfg.value.tab = "regex";

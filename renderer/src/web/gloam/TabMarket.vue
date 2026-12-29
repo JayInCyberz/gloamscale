@@ -197,12 +197,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, shallowRef, watch } from "vue";
+import { computed, ref, shallowRef, toRef, watch } from "vue";
 import { AppConfig } from "../Config";
 import { Host } from "../background/IPC";
 import { usePoeninja } from "../background/Prices";
 import { useLeagues } from "../background/Leagues";
 import { loadFlips } from "./flips";
+import { views } from "./nav";
 import { Checked, checked, forget, worth } from "./checked";
 import { hash } from "./history";
 import { toListPrice } from "./build";
@@ -212,17 +213,19 @@ import { useAlerts } from "./use-alerts";
 import { useSales } from "./use-sales";
 import { num, useMoney } from "./useMoney";
 
-const VIEWS = [
-  { id: "selling", name: "Selling" },
-  { id: "flips", name: "Flips" },
-  { id: "prices", name: "Prices" },
-  { id: "movers", name: "Movers" },
-  { id: "watch", name: "Starred" },
-  { id: "alerts", name: "Alerts" },
-  { id: "checked", name: "Checked" },
-  // in a browser that list stands beside the tabs
-].filter((v) => v.id !== "checked" || !Host.isBrowserTab);
-const view = ref("flips");
+const VIEWS = (
+  [
+    { id: "selling", name: "Selling" },
+    { id: "flips", name: "Flips" },
+    { id: "prices", name: "Prices" },
+    { id: "movers", name: "Movers" },
+    { id: "watch", name: "Starred" },
+    { id: "alerts", name: "Alerts" },
+    { id: "checked", name: "Checked" },
+    // in a browser that list stands beside the tabs
+  ] as const
+).filter((v) => v.id !== "checked" || !Host.isBrowserTab);
+const view = toRef(views, "market");
 const query = ref("");
 const busy = ref(false);
 const error = ref("");

@@ -17,6 +17,7 @@
         <button
           v-for="tab in hubTabs"
           :key="tab.id"
+          :title="tab.name"
           @click="openHub(tab.id)"
           class="whitespace-nowrap rounded border bg-gray-800 p-2 leading-none text-gray-100 hover:bg-gray-700"
           :class="
@@ -25,9 +26,10 @@
               : 'border-gray-700'
           "
         >
-          <i class="fas mr-1 text-xs text-ember-500" :class="tab.icon" />{{
-            tab.name
-          }}
+          <i
+            class="fas text-xs text-ember-500"
+            :class="[tab.icon, { 'mr-1': !tab.small }]"
+          />{{ tab.small ? "" : tab.name }}
         </button>
         <template v-for="widget in widgets" :key="widget.wmId">
           <button

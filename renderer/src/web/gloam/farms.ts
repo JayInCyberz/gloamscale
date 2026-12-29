@@ -2,6 +2,7 @@
 // Money figures belong to the people who published them. The order and the
 // resistance limits are this app's own rule of thumb.
 import { Element, ELEMENTS, GloamConfig } from "./config";
+import { tierLevel } from "./xp";
 
 export interface Source {
   name: string;
@@ -344,6 +345,10 @@ export function rankFarms(s: {
       (b.farm.rate ?? 0) - (a.farm.rate ?? 0),
   );
 }
+
+/** the tier you set, or a guess from your level; 0 means no maps yet */
+export const bestTier = (cfg: Pick<GloamConfig, "farmTier" | "level">) =>
+  cfg.farmTier ?? Math.max(0, Math.min(15, cfg.level + 1 - tierLevel(1)));
 
 export function rollAdvice(tier: number) {
   if (tier < 6)

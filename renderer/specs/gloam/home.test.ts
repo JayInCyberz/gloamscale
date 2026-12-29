@@ -1,0 +1,143 @@
+import { describe, expect, it } from "vitest";
+import { defaultGloam, GloamConfig } from "@/web/gloam/config";
+import { homeRows, HomeInput, INDEX } from "@/web/gloam/home";
+import { rankFarms } from "@/web/gloam/farms";
+
+const now = Date.parse("2026-12-29T12:00:00Z");
+function rows(cfg: Partial<GloamConfig> = {}, more: Partial<HomeInput> = {}) {
+  const full = { ...defaultGloam(), ...cfg };
+  const tier = more.tier ?? 0;
+  return homeRows({
+    cfg: full,
+    now,
+    sales: [],
+    upgrades: [],
+    passive: null,
+    tier,
+    farms: rankFarms({
+      tier,
+      res: full.res,
+      budgetEx: 20,
+      toEx: (n) => n,
+    }),
+    xp: "Run tier 8.",
+    fmtEx: (ex) => `${ex} ex`,
+    ...more,
+  });
+}
+const sale = (name: string, act: boolean) => ({
+  key: name,
+  name,
+  amount: 5,
+  currency: "chaos",
+  ex: 60,
+  at: now,
+  pricedAt: now,
+  nudge: { text: "Check the price again", act },
+});
+const character = {
+  importedAt: now,
+  level: 80,
+  className: "",
+  ascendancy: "",
+  stats: {},
+  skills: [],
+  unread: [],
+};
+
+describe("home", () => {
+  it("starts a new user with the import, a build and the campaign", () => {
+    expect(rows().map((r) => r.id)).toEqual([
+      "import",
+      "tree",
+      "campaign",
+      "farm",
+    ]);
+    // cold is short by default, and the first cold bonus is Beira's
+    expect(rows()[2].title).toBe("+10% cold resistance, act 1");
+  });
+  it("puts prices and listings that need you first", () => {
+    const alert = {
+      ns: "ITEM" as const,
+      name: "Vaal Orb",
+      when: "falls" as const,
+      amount: 5,
+      currency: "exalted" as const,
+      hit: { at: now - 1000, ex: 4 },
+    };
+    const list = rows(
+      { alerts: [alert, { ...alert, name: "Chaos Orb" }], character },
+      { sales: [sale("Ring", true), sale("Belt", true), sale("Bow", false)] },
+    );
+    expect(list.slice(0, 2)).toMatchObject([
+      { id: "alerts", title: "Vaal Orb is at 4 ex", now: true },
+      { id: "sales", title: "Ring, 5 chaos", now: true },
+    ]);
+    expect(list[0].why).toBe(
+      "That is under your 5 exalted. 1 more alert went off.",
+    );
+    expect(list[1].why).toBe(
+      "Check the price again. 1 more listing needs a look.",
+    );
+    const old = { ...alert, hit: { at: now - 2 * 864e5, ex: 4 } };
+    expect(rows({ alerts: [old, { ...alert, hit: null }] })[0].id).toBe(
+      "import",
+    );
+    expect(rows({}, { sales: [sale("Bow", false)] })[0].id).toBe("import");
+  });
+  it("shows the next upgrade and points, and asks for a fresh import", () => {
+    const list = rows(
+      {
+        character,
+        level: 83,
+        targetTree: { name: "x", importedAt: 0, specs: [], pick: 0 },
+      },
+      {
+        upgrades: [
+          {
+            id: "a",
+            group: "cheap",
+            title: "Put a Glacial Rune in your boots",
+            why: "",
+            gains: [{ el: "cold", from: 2, to: 14 }],
+          },
+          {
+            id: "b",
+            group: "gear",
+            title: "Replace your belt",
+            why: "",
+            gains: [],
+          },
+        ],
+        passive: { name: "Nightblade", points: "3 points", why: "crit" },
+      },
+    );
+    expect(list.map((r) => r.id).slice(0, 3)).toEqual([
+      "reimport",
+      "upgrade",
+      "passive",
+    ]);
+    expect(list[1].why).toBe("Cold 2% to 14%. After that: replace your belt.");
+    expect(list[2]).toMatchObject({
+      title: "Nightblade, 3 points",
+      why: "Crit.",
+    });
+  });
+  it("drops what is done", () => {
+    const list = rows(
+      {
+        character,
+        level: 80,
+        res: { cold: 75, chaos: 40, lightning: 75, fire: 75 },
+        targetTree: { name: "x", importedAt: 0, specs: [], pick: 0 },
+      },
+      { passive: "done", tier: 15 },
+    );
+    expect(list.map((r) => r.id)).toEqual(["farm"]);
+    expect(list[0].why).toContain("Run tier 8.");
+  });
+  it("lists every tab", () => {
+    const tabs = new Set(INDEX.flatMap((g) => g.links.map((l) => l.to.tab)));
+    expect(tabs.size).toBe(8);
+  });
+});

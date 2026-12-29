@@ -1,0 +1,275 @@
+// What to do next, put together from what the other tabs already know.
+// No Vue here, so the order can be tested alone.
+import { fullName } from "./alerts";
+import { CAMPAIGN } from "./campaign";
+import { ELEMENTS, GloamConfig } from "./config";
+import type { FarmPick } from "./farms";
+import type { Place } from "./nav";
+import type { Sale } from "./sales";
+import { goalOf, Suggestion } from "./suggest";
+
+export interface Row {
+  id: string;
+  /** what it is about, in a word or two */
+  about: string;
+  title: string;
+  why: string;
+  to: Place;
+  /** time matters: a price or a listing */
+  now?: boolean;
+}
+
+export interface HomeInput {
+  cfg: GloamConfig;
+  now: number;
+  /** what is on sale, with its nudge, the most pressing first */
+  sales: Array<Sale & { nudge: { text: string; act: boolean } }>;
+  upgrades: Suggestion[];
+  /** the next points of the build you follow; "done" when you have them all */
+  passive: { name: string; points: string; why: string } | "done" | null;
+  farms: FarmPick[];
+  tier: number;
+  /** the waystone advice of the XP tab */
+  xp: string;
+  fmtEx: (ex: number) => string;
+}
+
+const DAY = 864e5;
+
+export function homeRows(s: HomeInput): Row[] {
+  const { cfg } = s;
+  const out: Row[] = [];
+
+  const hits = cfg.alerts.filter((a) => a.hit && s.now - a.hit.at < DAY);
+  if (hits.length) {
+    const [a] = hits;
+    out.push({
+      id: "alerts",
+      about: "Alert",
+      title: `${fullName(a)} is at ${s.fmtEx(a.hit!.ex)}`,
+      why:
+        `That is ${a.when === "falls" ? "under" : "over"} your ${a.amount} ${a.currency}.` +
+        (hits.length > 1 ? ` ${more(hits.length - 1, "alert")} went off.` : ""),
+      to: { tab: "market", view: "alerts" },
+      now: true,
+    });
+  }
+
+  const due = s.sales.filter((x) => x.nudge.act);
+  if (due.length) {
+    const [a] = due;
+    out.push({
+      id: "sales",
+      about: "Listing",
+      title: `${a.name}, ${a.amount} ${a.currency}`,
+      why:
+        `${a.nudge.text}.` +
+        (due.length > 1
+          ? ` ${more(due.length - 1, "listing")} need${due.length === 2 ? "s" : ""} a look.`
+          : ""),
+      to: { tab: "market", view: "selling" },
+      now: true,
+    });
+  }
+
+  const known = cfg.character != null || cfg.worn.length > 0;
+  if (!known) {
+    out.push({
+      id: "import",
+      about: "Character",
+      title: "Read in your character",
+      why: "Paste a Path of Building code once, and gear, skills and passive advice fit you.",
+      to: { tab: "character" },
+    });
+  } else {
+    const grown = cfg.character ? cfg.level - cfg.character.level : 0;
+    if (grown >= 2) {
+      out.push({
+        id: "reimport",
+        about: "Character",
+        title: "Read in your character again",
+        why: `You were level ${cfg.character!.level} then and are ${cfg.level} now, so the advice below may be out of date.`,
+        to: { tab: "character" },
+      });
+    }
+    const [up, then] = s.upgrades;
+    if (up) {
+      out.push({
+        id: "upgrade",
+        about: "Upgrade",
+        title: up.title,
+        why:
+          (up.gains.length
+            ? `${cap(up.gains.map((g) => `${g.el} ${g.from}% to ${g.to}%`).join(", "))}.`
+            : up.why) + (then ? ` After that: ${lower(then.title)}.` : ""),
+        to: { tab: "character" },
+      });
+    }
+  }
+
+  if (!cfg.targetTree) {
+    out.push({
+      id: "tree",
+      about: "Passives",
+      title: "Pick a build to follow",
+      why: "Load SiahZ's tree or paste another, and your next points show up here.",
+      to: { tab: "tree" },
+    });
+  } else if (s.passive && s.passive !== "done") {
+    out.push({
+      id: "passive",
+      about: "Passives",
+      title: `${s.passive.name}, ${s.passive.points}`,
+      why: s.passive.why ? `${cap(s.passive.why)}.` : "Next on the way.",
+      to: { tab: "tree" },
+    });
+  }
+
+  // free resistance you may have walked past
+  const missed = CAMPAIGN.filter(
+    (c) =>
+      c.res &&
+      !cfg.campaignDone.includes(c.id) &&
+      ELEMENTS.some(
+        (el) =>
+          c.gives.toLowerCase().includes(el) &&
+          cfg.res[el] != null &&
+          cfg.res[el]! < goalOf(el),
+      ),
+  );
+  if (missed.length) {
+    const [c] = missed;
+    out.push({
+      id: "campaign",
+      about: "Free res",
+      title: `${c.gives}, act ${c.act}`,
+      why:
+        `${c.what} in ${c.where}. Tick it off under XP if you have it.` +
+        (missed.length > 1
+          ? ` ${more(missed.length - 1, "bonus", "es")} to check.`
+          : ""),
+      to: { tab: "xp" },
+    });
+  }
+
+  const farm = s.farms.find((f) => !f.blockers.length);
+  if (s.tier && farm) {
+    out.push({
+      id: "farm",
+      about: "Farm",
+      title: farm.farm.name,
+      why: `${farm.farm.tablets} ${s.xp}`,
+      to: { tab: "farm", view: "where" },
+    });
+  } else {
+    const [next] = s.farms;
+    out.push({
+      id: "farm",
+      about: s.tier ? "Farm" : "XP",
+      title: s.tier && next ? `Work toward ${next.farm.name}` : s.xp,
+      why:
+        s.tier && next
+          ? `It needs ${next.blockers.join(", ")}.`
+          : "Set your highest waystone tier under Farm once you run maps.",
+      to: s.tier ? { tab: "farm", view: "where" } : { tab: "xp" },
+    });
+  }
+  return out;
+}
+
+const cap = (s: string) => s && s[0].toUpperCase() + s.slice(1);
+const lower = (s: string) => s && s[0].toLowerCase() + s.slice(1);
+const more = (n: number, what: string, end = "s") =>
+  `${n} more ${what}${n > 1 ? end : ""}`;
+
+/** Everything the app can do, by what you want to do */
+export const INDEX: Array<{
+  name: string;
+  links: Array<{ name: string; hint: string; to: Place }>;
+}> = [
+  {
+    name: "Your character",
+    links: [
+      {
+        name: "Gear and skill fixes",
+        hint: "what to change first",
+        to: { tab: "character" },
+      },
+      {
+        name: "Passive tree",
+        hint: "your points beside a build",
+        to: { tab: "tree" },
+      },
+      {
+        name: "Resistances and priorities",
+        hint: "what counts in a price check",
+        to: { tab: "build" },
+      },
+    ],
+  },
+  {
+    name: "Money",
+    links: [
+      {
+        name: "Your listings",
+        hint: "what to reprice",
+        to: { tab: "market", view: "selling" },
+      },
+      {
+        name: "Flips",
+        hint: "currency gaps",
+        to: { tab: "market", view: "flips" },
+      },
+      {
+        name: "Prices",
+        hint: "currency, runes and more",
+        to: { tab: "market", view: "prices" },
+      },
+      {
+        name: "Price alerts",
+        hint: "tell me when it gets there",
+        to: { tab: "market", view: "alerts" },
+      },
+    ],
+  },
+  {
+    name: "Maps",
+    links: [
+      {
+        name: "Where to farm",
+        hint: "for your tier and budget",
+        to: { tab: "farm", view: "where" },
+      },
+      {
+        name: "Tablets",
+        hint: "which lines to keep",
+        to: { tab: "farm", view: "tablets" },
+      },
+      {
+        name: "Boss sheets",
+        hint: "deadly attacks",
+        to: { tab: "farm", view: "bosses" },
+      },
+      {
+        name: "XP and campaign bonuses",
+        hint: "which tier to run",
+        to: { tab: "xp" },
+      },
+    ],
+  },
+  {
+    name: "In the game",
+    links: [
+      {
+        name: "Loot filter",
+        hint: "from live prices",
+        to: { tab: "loot" },
+      },
+      {
+        name: "Search text",
+        hint: "for stash, vendor and maps",
+        to: { tab: "regex" },
+      },
+    ],
+  },
+];

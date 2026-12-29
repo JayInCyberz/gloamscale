@@ -79,6 +79,8 @@ export interface HubWidget extends IWidget {
   anchor: Anchor;
 }
 
+let started = false;
+
 export default {
   widget: {
     type: "gloam-hub",
@@ -101,7 +103,7 @@ import { computed, inject, shallowRef, watch } from "vue";
 import Widget from "../overlay/Widget.vue";
 import type { WidgetManager } from "../overlay/interfaces";
 import { AppConfig, saveConfig } from "../Config";
-import { useClientLog } from "../client-log/client-log";
+import { syncLevel } from "./use-level";
 import { usePoeninja } from "../background/Prices";
 import { TABS } from "./tabs";
 import UpdateBar from "./UpdateBar.vue";
@@ -115,12 +117,14 @@ const current = computed(
   () => (TABS.find((t) => t.id === cfg.value.tab) ?? TABS[0]).component,
 );
 
-// level typed here or read from Client.txt, remembered between sessions
-const { playerLevel, setPlayerLevel } = useClientLog();
-if (cfg.value.level > playerLevel.value) setPlayerLevel(cfg.value.level);
-watch(playerLevel, (level) => {
-  if (typeof level === "number" && level >= 1) cfg.value.level = level;
-});
+// every start begins with what to do next
+if (!started) {
+  started = true;
+  cfg.value.tab = "home";
+  props.config.wmWants = "show";
+}
+
+syncLevel();
 
 const { queuePricesFetch } = usePoeninja();
 watch(

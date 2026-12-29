@@ -1,3 +1,5 @@
+**Home**, the page that opens first. It lists what needs you now: alerts that went off, listings to reprice, your next upgrade, next passive points, resistance bonuses you may have missed in the campaign, and where to farm. Click a line to go there. Every other feature is listed underneath, and Loot, Regex and Priorities are now small icons in the menu bar.
+
 **Boss cheat sheets**, under Farm > Bosses. 16 endgame bosses, each with its deadly attacks, damage types and what to do. The sheet warns you when your own resistances are low for that boss. Attacks are listed only when two guides agree, and every guide is linked with its date.
 
 **Price alerts**, under Market > Alerts. Pick a currency, rune or unique and your price, and a message shows over the game when poe.ninja's average gets there.

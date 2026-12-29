@@ -49,6 +49,7 @@ import { useClientLog } from "../client-log/client-log";
 import PanelApp from "../panel/PanelApp.vue";
 import { TABS } from "../gloam/tabs";
 import AlertToast from "../gloam/AlertToast.vue";
+import { syncLevel } from "../gloam/use-level";
 import UpdateBar from "../gloam/UpdateBar.vue";
 
 const { queuePricesFetch } = usePoeninja();
@@ -66,7 +67,7 @@ query.addEventListener("change", () => {
 const tabs = computed(() =>
   wide.value ? TABS : [{ id: "check", name: "Price check" }, ...TABS],
 );
-if (!wide.value) cfg.value.tab = "check";
+cfg.value.tab = wide.value ? "home" : "check";
 const shown = computed(() =>
   tabs.value.some((t) => t.id === cfg.value.tab)
     ? cfg.value.tab
@@ -75,6 +76,8 @@ const shown = computed(() =>
 const current = computed(
   () => TABS.find((t) => t.id === shown.value)?.component,
 );
+
+syncLevel();
 
 // your changes here reach the overlay, and the other way round
 let timer: ReturnType<typeof setTimeout>;

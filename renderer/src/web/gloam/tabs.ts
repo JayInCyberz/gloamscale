@@ -1,4 +1,5 @@
 import type { Component } from "vue";
+import TabHome from "./TabHome.vue";
 import TabXp from "./TabXp.vue";
 import TabMarket from "./TabMarket.vue";
 import TabRegex from "./TabRegex.vue";
@@ -13,7 +14,10 @@ export const TABS: Array<{
   name: string;
   icon: string;
   component: Component;
+  /** only its icon in the menu bar */
+  small?: boolean;
 }> = [
+  { id: "home", name: "Home", icon: "fa-home", component: TabHome },
   {
     id: "character",
     name: "Character",
@@ -24,12 +28,19 @@ export const TABS: Array<{
   { id: "xp", name: "XP", icon: "fa-chart-line", component: TabXp },
   { id: "farm", name: "Farm", icon: "fa-map", component: TabFarm },
   { id: "market", name: "Market", icon: "fa-coins", component: TabMarket },
-  { id: "loot", name: "Loot", icon: "fa-gem", component: TabLoot },
-  { id: "regex", name: "Regex", icon: "fa-filter", component: TabRegex },
+  { id: "loot", name: "Loot", icon: "fa-gem", component: TabLoot, small: true },
+  {
+    id: "regex",
+    name: "Regex",
+    icon: "fa-filter",
+    component: TabRegex,
+    small: true,
+  },
   {
     id: "build",
     name: "Priorities",
     icon: "fa-sliders-h",
     component: TabBuild,
+    small: true,
   },
 ];

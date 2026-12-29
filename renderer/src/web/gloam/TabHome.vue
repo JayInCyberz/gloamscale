@@ -1,0 +1,144 @@
+<template>
+  <div class="flex flex-col gap-5">
+    <section>
+      <div class="mb-1 flex flex-wrap items-baseline gap-x-4">
+        <h3 class="font-poe-sc text-lg text-gray-100">Do next</h3>
+        <span class="tnum text-gray-400"
+          >Level {{ cfg.level }}
+          <span
+            v-for="el in ELEMENTS"
+            :key="el"
+            class="ml-3 whitespace-nowrap"
+            :class="{
+              'text-red-400': cfg.res[el] != null && cfg.res[el]! < goalOf(el),
+            }"
+            >{{ el }} {{ cfg.res[el] == null ? "?" : `${cfg.res[el]}%` }}</span
+          ></span
+        >
+      </div>
+      <ol>
+        <li v-for="r in rows" :key="r.id">
+          <button :class="$style.row" :data-row="r.id" @click="go(r.to)">
+            <span
+              class="w-20 shrink-0"
+              :class="r.now ? 'text-ember-400' : 'text-gray-500'"
+              >{{ r.about }}</span
+            >
+            <span class="min-w-0 flex-1">
+              <span class="tnum block text-base leading-snug text-gray-100">{{
+                r.title
+              }}</span>
+              <span class="tnum block leading-snug text-gray-400">{{
+                r.why
+              }}</span>
+            </span>
+            <i class="fas fa-chevron-right text-xs text-gray-600" />
+          </button>
+        </li>
+      </ol>
+      <p v-if="treeFailed" class="mt-1 text-red-400">
+        The passive tree did not load, so your next points are missing here.
+        <button class="btn" @click="tree.open()">Try again</button>
+      </p>
+    </section>
+
+    <section :class="$style.index">
+      <div v-for="g in INDEX" :key="g.name">
+        <h3 class="font-poe-sc mb-1 text-lg text-gray-100">{{ g.name }}</h3>
+        <button
+          v-for="l in g.links"
+          :key="l.name"
+          :class="$style.link"
+          @click="go(l.to)"
+        >
+          <span class="block text-gray-200">{{ l.name }}</span>
+          <span class="block text-gray-500">{{ l.hint }}</span>
+        </button>
+      </div>
+    </section>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, watch } from "vue";
+import { AppConfig } from "../Config";
+import { ELEMENTS } from "./config";
+import { bestTier, rankFarms } from "./farms";
+import { homeRows, INDEX } from "./home";
+import { go } from "./nav";
+import { goalOf, suggest } from "./suggest";
+import { inOrder } from "./tree";
+import { useMoney } from "./useMoney";
+import { useSales } from "./use-sales";
+import { useTree } from "./use-tree";
+import { advise } from "./xp";
+
+const cfg = computed(() => AppConfig().gloam);
+const { toEx, fmtEx } = useMoney();
+const { open: sales, now } = useSales();
+
+// the map is big, so it loads only when there is a build to follow
+const tree = useTree();
+watch(
+  () => cfg.value.targetTree != null,
+  (follows) => {
+    if (follows) tree.open();
+  },
+  { immediate: true },
+);
+const treeFailed = computed(
+  () => cfg.value.targetTree != null && tree.failed.value,
+);
+const passive = computed(() => {
+  const plan = tree.plan.value;
+  if (!plan) return null;
+  const [s] = inOrder(plan.steps.filter((x) => x.lane !== "asc"));
+  return s
+    ? {
+        name: tree.about(s.goal).name,
+        points: tree.pointsOf(s.cost),
+        why: tree.whyOf(s),
+      }
+    : ("done" as const);
+});
+
+const tier = computed(() => bestTier(cfg.value));
+const rows = computed(() =>
+  homeRows({
+    cfg: cfg.value,
+    now: now.value,
+    sales: sales.value,
+    upgrades: suggest(cfg.value),
+    passive: passive.value,
+    tier: tier.value,
+    farms: rankFarms({
+      tier: tier.value,
+      res: cfg.value.res,
+      budgetEx: cfg.value.budgetEx || 0,
+      toEx,
+    }),
+    xp: advise(cfg.value.level).text,
+    fmtEx,
+  }),
+);
+</script>
+
+<style lang="postcss" module>
+.row {
+  @apply flex w-full items-center gap-3 border-t border-gray-700 px-1 py-2 text-left;
+  &:hover {
+    @apply bg-gray-900;
+  }
+}
+.index {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  @apply gap-4 border-t border-gray-700 pt-4;
+}
+.link {
+  @apply -mx-1 block w-full rounded px-1 py-1 text-left leading-tight;
+  &:hover {
+    @apply bg-gray-900;
+  }
+}
+</style>
