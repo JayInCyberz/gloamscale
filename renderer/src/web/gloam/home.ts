@@ -31,6 +31,8 @@ export interface HomeInput {
   /** what differs from the build, most important first */
   build: Check[];
   farms: FarmPick[];
+  /** the next point on the atlas tree, null when there is none or no data */
+  atlas: { name: string; tree: string; why: string } | null;
   tier: number;
   /** the waystone advice of the XP tab */
   xp: string;
@@ -202,6 +204,20 @@ export function homeRows(s: HomeInput): Row[] {
       to: s.tier ? { tab: "farm", view: "where" } : { tab: "xp" },
     });
   }
+  if (s.tier && s.atlas) {
+    const { name, tree, why } = s.atlas;
+    out.push({
+      id: "atlas",
+      about: "Atlas",
+      title: cfg.atlas.taken.length
+        ? `${name}, ${tree}`
+        : "Mark the atlas points you have",
+      why: cfg.atlas.taken.length
+        ? why
+        : `Your next points then show up here. Without any, start with ${name} on the ${tree}.`,
+      to: { tab: "farm", view: "atlas" },
+    });
+  }
   return out;
 }
 
@@ -272,6 +288,11 @@ export const INDEX: Array<{
         name: "Where to farm",
         hint: "for your tier and budget",
         to: { tab: "farm", view: "where" },
+      },
+      {
+        name: "Atlas tree",
+        hint: "next points for your farm",
+        to: { tab: "farm", view: "atlas" },
       },
       {
         name: "Tablets",

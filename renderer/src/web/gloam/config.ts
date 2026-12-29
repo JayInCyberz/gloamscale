@@ -147,6 +147,15 @@ export interface LootConfig {
   saved: { at: number; tiers: Record<string, number>; choices: string } | null;
 }
 
+export interface AtlasConfig {
+  /** the farm to plan for, null = the best one for you now */
+  farm: string | null;
+  /** the points you marked, of all atlas trees */
+  taken: number[];
+  /** points you said are still locked in your game */
+  shut: number[];
+}
+
 export interface PriceAlert {
   ns: "ITEM" | "UNIQUE";
   name: string;
@@ -198,6 +207,7 @@ export interface GloamConfig {
   targetTree: TargetTree | null;
   guide: GuideBuild | null;
   loot: LootConfig;
+  atlas: AtlasConfig;
 }
 
 export const defaultGloam = (): GloamConfig => ({
@@ -227,6 +237,7 @@ export const defaultGloam = (): GloamConfig => ({
   targetTree: null,
   guide: null,
   loot: { strict: null, gear: true, folder: "", saved: null },
+  atlas: { farm: null, taken: [], shut: [] },
 });
 
 export interface ScoredMod {

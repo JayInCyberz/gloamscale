@@ -1,4 +1,4 @@
-# Gloamscale 1.17
+# Gloamscale 1.18
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -156,6 +156,13 @@ Shift + Space, then **Farm**. Set your highest waystone tier and check your resi
 
 The farm list was read from 1.0 guides on 29 December 2026 and does not update itself. The app warns you once it is over three weeks old. Income figures are what other players reported.
 
+## Atlas tree: which point next
+Shift + Space, then **Farm > Atlas tree**. Pick the farm you run and it lists the next points for that farm's own tree and for the main tree, with the option to choose where a point has one.
+- Mark what you already have: click it on the map, and the way there is marked too. After that, tick each point as you take it. **Undo** takes back a wrong click.
+- The game gives no atlas points back, so read a point before you spend it. Options inside a point can be switched any time.
+- A few points open only after a certain boss or event. Press **Still locked for me** and the plan goes round them.
+- The tree comes from the game's own data, version 1.0.1.2.2. The order follows guides dated 22 to 29 December 2026, linked with their dates at the bottom. Points no guide ranks come nearest first, which is a rule of thumb. The app warns you once the guides are over three weeks old.
+
 ## Boss cheat sheets
 Shift + Space, then **Farm > Bosses**. Click one of 16 endgame bosses for its deadly attacks, their damage types and what to do. If a resistance the boss uses is low on your character, the sheet says so first.
 
@@ -183,7 +190,7 @@ The app says why: a message appears in the game, and the start window (click the
 - Settings are in `%APPDATA%\gloamscale-v1`.
 
 ## Credits and licence
-MIT. Exiled Exchange 2 by Kvan7, a fork of Awakened PoE Trade, Copyright (c) 2020 Alexander Drozdov. See LICENSE. Mod tiers and item names from RePoE. Passive tree and crafting mods from Path of Building (PoE2), Copyright (c) 2016 David Gowor. Base loot filter by NeverSink, Copyright (c) 2026 NeverSink.
+MIT. Exiled Exchange 2 by Kvan7, a fork of Awakened PoE Trade, Copyright (c) 2020 Alexander Drozdov. See LICENSE. Mod tiers, item names and the atlas tree from RePoE. Passive tree and crafting mods from Path of Building (PoE2), Copyright (c) 2016 David Gowor. Base loot filter by NeverSink, Copyright (c) 2026 NeverSink.
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
 

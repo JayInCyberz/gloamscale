@@ -135,6 +135,15 @@
                 >So is the tier: the source names none.</template
               >
             </p>
+            <p>
+              <button
+                class="btn"
+                data-test="farm-atlas"
+                @click="toAtlas(p.farm.id)"
+              >
+                Atlas points for this farm
+              </button>
+            </p>
             <p :class="$style.sources">
               <a
                 v-for="id in p.farm.sources"
@@ -221,6 +230,8 @@
       </p>
     </section>
 
+    <AtlasView v-if="view === 'atlas'" />
+
     <BossSheets v-if="view === 'bosses'" />
 
     <section v-show="view === 'pace'" class="flex flex-col gap-3">
@@ -270,6 +281,7 @@
 <script setup lang="ts">
 import { computed, ref, toRef } from "vue";
 import { AppConfig } from "../Config";
+import AtlasView from "./AtlasView.vue";
 import BossSheets from "./BossSheets.vue";
 import { ELEMENTS } from "./config";
 import {
@@ -324,11 +336,16 @@ const list = (words: string[]) =>
 
 const VIEWS = [
   { id: "where", name: "Where to farm" },
+  { id: "atlas", name: "Atlas tree" },
   { id: "tablets", name: "Tablets" },
   { id: "bosses", name: "Bosses" },
   { id: "pace", name: "Your pace" },
 ] as const;
 const view = toRef(views, "farm");
+function toAtlas(farm: string) {
+  cfg.value.atlas.farm = farm;
+  view.value = "atlas";
+}
 function searchTablets() {
   kind.value = "tab";
   cfg.value.tab = "regex";

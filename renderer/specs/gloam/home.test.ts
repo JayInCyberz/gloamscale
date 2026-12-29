@@ -15,6 +15,7 @@ function rows(cfg: Partial<GloamConfig> = {}, more: Partial<HomeInput> = {}) {
     passive: null,
     build: [],
     tier,
+    atlas: null,
     farms: rankFarms({
       tier,
       res: full.res,
@@ -161,5 +162,21 @@ describe("home", () => {
   it("lists every tab", () => {
     const tabs = new Set(INDEX.flatMap((g) => g.links.map((l) => l.to.tab)));
     expect(tabs.size).toBe(8);
+  });
+});
+
+describe("atlas row", () => {
+  const atlas = { name: "Dark Depths", tree: "Abyss tree", why: "Next." };
+  const row = (...a: Parameters<typeof rows>) =>
+    rows(...a).find((r) => r.id === "atlas");
+  it("asks for your points first, then names the next one", () => {
+    expect(row({}, { tier: 0, atlas })).toBeUndefined();
+    expect(row({}, { tier: 8, atlas })!.title).toBe(
+      "Mark the atlas points you have",
+    );
+    expect(
+      row({ atlas: { farm: null, taken: [1], shut: [] } }, { tier: 8, atlas })!
+        .title,
+    ).toBe("Dark Depths, Abyss tree");
   });
 });

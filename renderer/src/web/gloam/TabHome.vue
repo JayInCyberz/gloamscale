@@ -62,6 +62,7 @@
 <script setup lang="ts">
 import { computed, watch } from "vue";
 import { AppConfig } from "../Config";
+import { pickFor, planFor, TREES } from "./atlas";
 import { ELEMENTS } from "./config";
 import { bestTier, rankFarms } from "./farms";
 import { compareBuild } from "./guide";
@@ -71,6 +72,7 @@ import { goalOf, suggest } from "./suggest";
 import { inOrder } from "./tree";
 import { useMoney } from "./useMoney";
 import { useSales } from "./use-sales";
+import { useAtlas } from "./use-atlas";
 import { useTree } from "./use-tree";
 import { advise } from "./xp";
 
@@ -104,6 +106,35 @@ const passive = computed(() => {
 });
 
 const tier = computed(() => bestTier(cfg.value));
+const atlas = useAtlas();
+watch(
+  () => tier.value > 0,
+  (maps) => {
+    if (maps) atlas.open();
+  },
+  { immediate: true },
+);
+const atlasNext = computed(() => {
+  // the farm's own tree first; it has its own points
+  const own = atlas.farmTree.value;
+  for (const id of own ? [own, "main" as const] : ["main" as const]) {
+    const [s] = atlas.plan(id);
+    if (!s) continue;
+    const where = id === "main" ? "main tree" : `${TREES[id]} tree`;
+    const pick = pickFor(planFor(atlas.farm.value.id, id), s.node);
+    const what = pick
+      ? `Choose ${pick.n}`
+      : s.goal === s.node
+        ? "It comes next"
+        : `On the way to ${s.goal.n}`;
+    return {
+      name: s.node.n,
+      tree: where,
+      why: `${what}. For ${atlas.farm.value.name}.`,
+    };
+  }
+  return null;
+});
 const rows = computed(() =>
   homeRows({
     cfg: cfg.value,
@@ -113,6 +144,7 @@ const rows = computed(() =>
     passive: passive.value,
     build: compareBuild(cfg.value)?.todo ?? [],
     tier: tier.value,
+    atlas: atlasNext.value,
     farms: rankFarms({
       tier: tier.value,
       res: cfg.value.res,
