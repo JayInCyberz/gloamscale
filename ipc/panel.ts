@@ -37,6 +37,15 @@ export interface PanelState {
     price: string;
     current: boolean;
   }>;
+  /** your listings, the ones to act on first */
+  selling: Array<{
+    key: string;
+    name: string;
+    price: string;
+    age: string;
+    advice: string;
+    act: boolean;
+  }>;
   total: string;
   rates: string;
   /** the next points on the passive tree, when a build is being followed */
@@ -48,7 +57,7 @@ export interface PanelState {
 
 export type PanelAction =
   | { do: "search" }
-  | { do: "pick" | "forget" | "took"; key: string }
+  | { do: "pick" | "forget" | "took" | "sold"; key: string }
   | { do: "clear" }
   | { do: "mine" | "over-game"; on: boolean };
 

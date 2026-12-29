@@ -3,11 +3,17 @@ import { app } from "electron";
 import fs from "fs/promises";
 import path from "path";
 
-/** Earlier list prices, kept apart from the settings so they can be saved at any time */
+/** Earlier list prices and what you have on sale, kept apart from the settings so they can be saved at any time */
 export function addHistoryRoutes(server: Server) {
-  const file = path.join(app.getPath("userData"), "price-history.json");
+  keepList(server, "/history", "price-history.json");
+  keepList(server, "/sales", "sales.json");
+}
+
+function keepList(server: Server, url: string, name: string) {
+  const file = path.join(app.getPath("userData"), name);
+  let saving = Promise.resolve();
   server.addListener("request", async (req, res) => {
-    if (req.url !== "/history") return;
+    if (req.url !== url) return;
     if (req.method === "POST") {
       // a page on another site can't set this header without a CORS preflight
       if (req.headers["x-gloamscale"] !== "1") {
@@ -25,7 +31,14 @@ export function addHistoryRoutes(server: Server) {
         }
         chunks.push(chunk as Buffer);
       }
-      await fs.writeFile(file, Buffer.concat(chunks)).catch(() => {});
+      // one at a time, and never half a file
+      saving = saving
+        .then(async () => {
+          await fs.writeFile(`${file}.tmp`, Buffer.concat(chunks));
+          await fs.rename(`${file}.tmp`, file);
+        })
+        .catch(() => {});
+      await saving;
       res.end();
       return;
     }

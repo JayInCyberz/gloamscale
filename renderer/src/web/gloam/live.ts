@@ -2,7 +2,7 @@
 // The tag at the cursor and the separate price window both show this.
 import { computed, shallowRef, watch } from "vue";
 import { createGlobalState } from "@vueuse/core";
-import { parseClipboard, ParsedItem } from "@/parser";
+import { ItemRarity, parseClipboard, ParsedItem } from "@/parser";
 import { AppConfig, saveConfig } from "@/web/Config";
 import { MainProcess } from "@/web/background/IPC";
 import { useLeagues } from "@/web/background/Leagues";
@@ -15,6 +15,7 @@ import type { PanelState } from "@ipc/panel";
 import {
   disposal,
   evaluateFit,
+  nameOf,
   priceFromAverage,
   priceFromListings,
   scoreMods,
@@ -37,6 +38,8 @@ import { num, useMoney } from "./useMoney";
 import { inOrder } from "./tree";
 import { craftLine } from "./craft";
 import { useCraft } from "./use-craft";
+import { useSales } from "./use-sales";
+import { howLong } from "./sales";
 import { useTree } from "./use-tree";
 
 const LABEL = {
@@ -228,6 +231,33 @@ export const useLive = createGlobalState(() => {
     );
   });
 
+  // ---- your own listings
+  const sales = useSales();
+  watch([item, price, mine], () => {
+    const i = item.value;
+    const t = tag.value;
+    if (!i || !t || !mine.value) return;
+    const move =
+      price.value?.source === "listings"
+        ? reprice(t, price.value, others.value, rates())
+        : null;
+    sales.saw(
+      {
+        key: hash(itemKey(i)),
+        name:
+          count.value > 1
+            ? `${title.value} ×${count.value}`
+            : i.rarity === ItemRarity.Rare
+              ? `${nameOf(i)}, ${title.value}`
+              : title.value,
+        amount: t.amount,
+        currency: t.currency,
+        ex: t.ex,
+      },
+      move ? { move: move.move, label: move.label } : undefined,
+    );
+  });
+
   // ---- reading and looking up
   function show(next: ParsedItem | null) {
     turn += 1;
@@ -350,6 +380,9 @@ export const useLive = createGlobalState(() => {
         if (step) tree.take(step);
         break;
       }
+      case "sold":
+        sales.markSold(act.key);
+        break;
       case "forget":
         forget(act.key);
         break;
@@ -431,6 +464,14 @@ export const useLive = createGlobalState(() => {
         call: c.call,
         price: c.ex == null ? "" : c.listed ? listTag(c.ex) : fmtEx(c.ex),
         current: i != null && c.key === itemKey(i),
+      })),
+      selling: sales.open.value.slice(0, 40).map((s) => ({
+        key: s.key,
+        name: s.name,
+        price: `${num(s.amount)} ${s.currency}`,
+        age: howLong(sales.now.value - s.pricedAt),
+        advice: s.nudge.text,
+        act: s.nudge.act,
       })),
       total: worth.value.count
         ? `${worth.value.count} to sell, about ${fmtEx(worth.value.ex)} together`

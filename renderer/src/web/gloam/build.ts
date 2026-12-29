@@ -293,7 +293,7 @@ export function wornFrom(
   };
 }
 
-function nameOf(item: ParsedItem) {
+export function nameOf(item: ParsedItem) {
   if (item.rarity !== ItemRarity.Rare) return item.info.name;
   return /^Rarity: .+\n(.+)$/m.exec(item.rawText)?.[1].trim() ?? item.info.name;
 }

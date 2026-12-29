@@ -17,7 +17,7 @@ mv "$work/win/Gloamscale-win32-x64" "$work/$name"
 find "$work/$name/locales" -type f ! -name en-US.pak -delete
 cp README.md "$work/$name/"; cp LICENSE "$work/$name/LICENSE-Gloamscale.txt"
 rm -f "$out/$name-windows.zip"
-(cd "$work" && zip -qr -X "$out/$name-windows.zip" "$name")
+(cd "$work" && zip -qrD -X "$out/$name-windows.zip" "$name")
 rm -rf "$work"
 [ -z "$GITHUB_OUTPUT" ] || echo "version=$version" >> "$GITHUB_OUTPUT"
 ls -l "$out/$name-windows.zip"

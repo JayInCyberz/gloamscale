@@ -1,0 +1,69 @@
+import { computed, shallowRef } from "vue";
+import { createGlobalState } from "@vueuse/core";
+import { drop, nudge, Sale, see, Seen, sell, unsell } from "./sales";
+import { useMoney } from "./useMoney";
+
+const HEAD = { "x-gloamscale": "1" };
+
+export const useSales = createGlobalState(() => {
+  const { rates, toEx } = useMoney();
+  const list = shallowRef<Sale[]>([]);
+  const now = shallowRef(Date.now());
+  setInterval(() => {
+    now.value = Date.now();
+  }, 60_000);
+
+  // nothing is written before the saved list is read, so it can't be lost
+  const ready = fetch("/sales")
+    .then(async (r) => {
+      if (!r.ok) throw new Error(`${r.status}`);
+      list.value = (await r.json()) as Sale[];
+      return true;
+    })
+    .catch((e) => {
+      console.warn("Could not read your listings", e);
+      return false;
+    });
+
+  async function change(how: (list: Sale[], now: number) => Sale[]) {
+    const saved = await ready;
+    now.value = Date.now();
+    const next = how(list.value, now.value);
+    if (next === list.value) return;
+    list.value = next;
+    if (!saved) return;
+    fetch("/sales", {
+      method: "POST",
+      headers: HEAD,
+      body: JSON.stringify(next),
+    }).catch(() => {});
+  }
+
+  const open = computed(() =>
+    list.value
+      .filter((s) => !s.soldAt)
+      .map((s) => {
+        // the tag stays, what it is worth moves with the rates
+        const ex = toEx(s.amount, s.currency) ?? s.ex;
+        return { ...s, ex, nudge: nudge({ ...s, ex }, now.value, rates()) };
+      })
+      .sort(
+        (a, b) =>
+          Number(b.nudge.act) - Number(a.nudge.act) || a.pricedAt - b.pricedAt,
+      ),
+  );
+  const sold = computed(() => list.value.filter((s) => s.soldAt));
+
+  return {
+    now,
+    list,
+    open,
+    sold,
+    saw: (s: Seen, advice?: Sale["advice"]) =>
+      change((l, at) => see(l, s, at, advice)),
+    markSold: (key: string) => change((l, at) => sell(l, key, at)),
+    undo: (key: string, soldAt: number) =>
+      change((l) => unsell(l, key, soldAt)),
+    remove: (key: string) => change((l) => drop(l, key)),
+  };
+});

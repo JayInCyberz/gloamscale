@@ -1,4 +1,4 @@
-# Gloamscale 1.9
+# Gloamscale 1.10
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -52,6 +52,13 @@ Check one of your own listings. If the copied text holds its price tag, you get 
 - Your own listing is left out of the comparison. Fill in your account name in Settings to be exact. Without it, one listing at your exact price is taken to be yours.
 - Looking at other people's items? Untick **Items with a price tag are mine** in the price window, and you get Buy, Flip or Pass instead.
 - Prices are remembered per item, so a later check says how far the price moved since.
+
+## What you have on sale
+Every listing of yours that you check is kept under **Market > Selling**, and in the price window, with its price and how long it has been up. The ones to act on come first:
+- "Lower to" or "Raise to" is what the last check found, and counts for a day.
+- After a day it asks you to check the price again. After 3 days unsold it suggests 15% less, which is a rule of thumb.
+- The game doesn't tell anyone when something sells, so press **Sold** yourself. That adds it to your sales for 24 hours and 7 days. **Undo** puts it back.
+- Just priced something you checked? Press **Listed** beside it under Market > Checked if you used the suggested price, or check it once more in the game.
 
 ## Your character
 Shift + Space, then **Character**. It needs [Path of Building for PoE2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2), which signs in to your account on GGG's own site:

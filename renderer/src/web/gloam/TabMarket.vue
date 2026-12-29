@@ -7,10 +7,21 @@
         :class="[$style.view, { [$style.on]: view === v.id }]"
         @click="view = v.id"
       >
-        {{ v.name }}
+        {{ v.name
+        }}<span
+          v-if="v.id === 'selling' && due"
+          class="tnum ml-1 text-ember-400"
+        >
+          {{ due }}</span
+        >
       </button>
       <div class="flex-1" />
-      <button class="btn" :disabled="busy" @click="refresh">
+      <button
+        v-if="view !== 'selling'"
+        class="btn"
+        :disabled="busy"
+        @click="refresh"
+      >
         <i class="fas fa-sync-alt" :class="{ 'fa-spin': busy }" /> Refresh
       </button>
     </div>
@@ -61,6 +72,8 @@
       <p v-else class="text-gray-400">Press Refresh to look for flips.</p>
     </template>
 
+    <selling-view v-else-if="view === 'selling'" />
+
     <template v-else-if="view === 'checked'">
       <p v-if="!checked.length" class="text-gray-400">
         Items you price check show up here, with a price for each.
@@ -81,7 +94,15 @@
               <td class="text-right text-gray-100">
                 {{ c.ex == null ? "" : c.listed ? listTag(c.ex) : fmtEx(c.ex) }}
               </td>
-              <td class="w-8 text-right">
+              <td class="w-24 whitespace-nowrap text-right">
+                <button
+                  v-if="c.ex != null && c.listed && !onSale(c.key)"
+                  class="btn mr-2"
+                  title="You put it up at this price"
+                  @click="listIt(c)"
+                >
+                  Listed
+                </button>
                 <button
                   title="Remove"
                   class="text-gray-600 hover:text-gray-200"
@@ -182,10 +203,15 @@ import { AppConfig } from "../Config";
 import { usePoeninja } from "../background/Prices";
 import { useLeagues } from "../background/Leagues";
 import { loadFlips } from "./flips";
-import { checked, forget, worth } from "./checked";
+import { Checked, checked, forget, worth } from "./checked";
+import { hash } from "./history";
+import { toListPrice } from "./build";
+import SellingView from "./SellingView.vue";
+import { useSales } from "./use-sales";
 import { num, useMoney } from "./useMoney";
 
 const VIEWS = [
+  { id: "selling", name: "Selling" },
   { id: "flips", name: "Flips" },
   { id: "prices", name: "Prices" },
   { id: "movers", name: "Movers" },
@@ -209,6 +235,14 @@ const rateLine = computed(() => {
     : "";
 });
 const loading = initialLoading;
+
+const { open, saw } = useSales();
+const due = computed(() => open.value.filter((s) => s.nudge.act).length);
+const onSale = (key: string) => open.value.some((s) => s.key === hash(key));
+function listIt(c: Checked) {
+  const { amount, currency } = toListPrice(c.ex!, rates());
+  saw({ key: hash(c.key), name: c.name, amount, currency, ex: c.ex! });
+}
 
 const all = computed(() => (dbVersion.value ? listExchange() : []));
 const rows = computed(() => {

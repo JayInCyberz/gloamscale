@@ -141,6 +141,24 @@
         </table>
       </section>
 
+      <section v-if="state.selling.length" data-test="selling">
+        <h2 class="px-3 pb-1 pt-3 text-gray-400">On sale</h2>
+        <div v-for="s in state.selling" :key="s.key" :class="$style.sale">
+          <span class="min-w-0 flex-1">
+            <span class="block truncate">{{ s.name }}</span>
+            <span
+              class="block leading-tight"
+              :class="s.act ? 'text-ember-400' : 'text-gray-500'"
+              >{{ s.advice || `Listed for ${s.age}` }}</span
+            >
+          </span>
+          <span class="tnum text-gray-100">{{ s.price }}</span>
+          <button class="btn" @click="act({ do: 'sold', key: s.key })">
+            Sold
+          </button>
+        </div>
+      </section>
+
       <section v-if="state.checked.length">
         <div class="flex items-center gap-2 px-3 pb-1 pt-3">
           <h2 class="flex-1 text-gray-400">
@@ -313,6 +331,9 @@ function ago(at: number) {
   &.current {
     @apply bg-gray-900;
   }
+}
+.sale {
+  @apply flex items-center gap-2 border-t border-gray-700 px-3 py-1;
 }
 .next {
   @apply border-t border-gray-700 px-3 py-2;

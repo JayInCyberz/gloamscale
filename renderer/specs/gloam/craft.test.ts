@@ -5,12 +5,7 @@ import { init } from "@/assets/data";
 import { parseClipboard } from "@/parser";
 import { defaultGloam, evaluateFit, wornFrom } from "@/web/gloam/build";
 import { setTiers } from "@/web/gloam/tiers";
-import {
-  adviseCraft,
-  poolFor,
-  roughly,
-  setCraftData,
-} from "@/web/gloam/craft";
+import { adviseCraft, poolFor, roughly, setCraftData } from "@/web/gloam/craft";
 
 const json = (f: string) =>
   JSON.parse(readFileSync(`public/data/gloam/${f}.json`, "utf8"));
