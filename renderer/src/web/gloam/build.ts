@@ -4,6 +4,7 @@
 import { ItemCategory, ItemRarity, ParsedItem } from "@/parser";
 import { ModifierType } from "@/parser/modifiers";
 import { WEAPON } from "@/parser/meta";
+import { damageOf } from "./damage";
 import { topRoll } from "./tiers";
 import {
   Element,
@@ -11,6 +12,7 @@ import {
   GloamConfig,
   RES_CAP,
   ScoredMod,
+  slotWords,
   WornItem,
 } from "./config";
 
@@ -280,6 +282,7 @@ export function wornFrom(
     rarity: item.rarity,
     quality: item.quality ?? 0,
     corrupted: Boolean(item.isCorrupted),
+    damage: damageOf(item),
     sockets: s && {
       empty: Math.max(
         0,
@@ -598,7 +601,7 @@ export function verdict(
   if (fit.upgrade && fit.wornScore != null && ask == null) {
     return say(
       "KEEP",
-      `Better than your ${fit.slot!.toLowerCase()} (${fit.wornName}).`,
+      `Better than your ${slotWords(fit.slot!)} (${fit.wornName}).`,
     );
   }
   const forMaps =

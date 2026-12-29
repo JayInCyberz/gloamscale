@@ -536,6 +536,8 @@ const KEPT_STATS = [
   "ReqDex",
   "Int",
   "ReqInt",
+  "CritChance",
+  "CritMultiplier",
 ];
 
 /** Links that Path of Building's Share button makes, and where the bare code sits. */

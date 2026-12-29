@@ -1,4 +1,6 @@
-New: a sales tracker, under Market > Selling and in the price window.
+**Dagger damage.** Price check a dagger to see how much more or less it hits for than each one you wear. It is an estimate from the weapon itself. Save your daggers once more first: import your character, or press "I wear this".
+
+**Sales tracker** (from 1.10), under Market > Selling and in the price window.
 
 - Check one of your own listings and it is remembered with its price and how long it has been up.
 - It says when to reprice: what the last check found, a new look after a day, and a lower price after 3 days unsold.

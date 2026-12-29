@@ -45,6 +45,14 @@ export interface WornItem {
   rarity?: string;
   quality?: number;
   corrupted?: boolean;
+  /** daggers only, since version 1.11: see damage.ts */
+  damage?: {
+    phys: number;
+    ele: number;
+    aps: number;
+    crit: number;
+    bonus: number;
+  } | null;
   /** rune sockets */
   sockets?: { empty: number; current: number; max: number };
   /** known only when the source says which mods are prefixes and suffixes */
@@ -177,3 +185,7 @@ export interface ScoredMod {
   demand: number;
   tier?: number;
 }
+
+/** "left ring" inside a sentence, but "Set I main hand" keeps its capitals */
+export const slotWords = (slot: string) =>
+  slot.startsWith("Set ") ? slot : slot.toLowerCase();

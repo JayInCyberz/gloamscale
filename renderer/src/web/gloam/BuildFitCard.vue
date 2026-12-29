@@ -108,6 +108,7 @@
       </div>
       <p v-if="saved" class="mt-1 text-green-400">Saved as your {{ saved }}.</p>
     </template>
+    <damage-lines v-if="fit.usable" :item="item" />
     <craft-card
       v-if="ask == null || mine"
       :item="item"
@@ -130,11 +131,13 @@ import {
   evaluateFit,
   priceFromAverage,
   priceFromListings,
+  slotWords,
   PriceInfo,
   verdict,
   VerdictKind,
   wornFrom,
 } from "./build";
+import DamageLines from "./DamageLines.vue";
 import CraftCard from "./CraftCard.vue";
 import { isTablet, isWaystone } from "./maps";
 import { useLive } from "./live";
@@ -257,7 +260,7 @@ function wear(slot: string) {
     wornFrom(props.item, slot),
   ];
   saveConfig();
-  saved.value = slot.toLowerCase();
+  saved.value = slotWords(slot);
 }
 </script>
 

@@ -1,4 +1,4 @@
-# Gloamscale 1.10
+# Gloamscale 1.11
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -84,6 +84,12 @@ Shift + Space, then Tree.
 
 Values come from your Priorities. They are a rule of thumb, not a damage simulation. Your character
 does not update by itself: import again, or use Took it.
+
+## How much more damage is that dagger?
+Price check a dagger and it shows the difference in weapon damage to each dagger you wear, and for both hands of that weapon set together. It counts physical and elemental damage, attack speed, crit chance and crit damage, with every dagger at 20% quality.
+- Save your daggers first: import your character, or press "I wear this". Daggers saved by an older version need that once more.
+- After a character import it uses your own crit chance and crit damage. Without one it only knows the weapon's.
+- It is an estimate. +Melee levels, and what your tree and gems do for physical or elemental damage, are not in it.
 
 ## Is it worth crafting on?
 Price check a white, magic or rare piece for a slot you use. Under the fit it now says **Craft on it?**
