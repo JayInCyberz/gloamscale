@@ -12,7 +12,7 @@ export const BASES = [
   { file: "3-STRICT", name: "Least" },
 ];
 /** its author advises against strict filters while leveling */
-export const strictFor = (level: number) => (level < 65 ? 1 : 2);
+export const strictFor = (level: number) => (level < 65 ? 1 : 3);
 
 /** the first line of every filter this app writes; the file saver checks it */
 export const MARK = "# Made by Gloamscale";
@@ -119,9 +119,28 @@ export function rankDrops(
     .sort((a, b) => a.tier - b.tier || b.ex - a.ex);
 }
 
+/** What sells for less than this is left plain. Hardly traded things stay as they were. */
+export function cheapDrops(
+  rows: ExchangeRow[],
+  divEx: number,
+  limit: number,
+): string[] {
+  return rows
+    .filter((r) => r.volume >= 1 && r.value > 0 && r.value * divEx < limit)
+    .map((r) => r.name)
+    .sort();
+}
+
 export interface FilterNeeds {
   level: number;
+  /** highlight rares the build wears */
   gear: boolean;
+  /** hide gear the build can't use, unless it could sell */
+  own?: boolean;
+  /** weapon classes the build uses, in the filter's words */
+  weapons?: string[];
+  /** drops that are not worth a highlight */
+  cheap?: string[];
   /** resistances below their goal */
   short: Element[];
 }
@@ -141,10 +160,11 @@ const RES_RINGS: Partial<Record<Element, string[]>> = {
   fire: ["Ruby Ring", "Prismatic Ring"],
 };
 
-function gearBlocks(
-  { level, short }: FilterNeeds,
-  known: Set<string>,
-): string[] {
+const weaponsIn = (n: FilterNeeds) =>
+  n.weapons?.length ? n.weapons : ["Daggers"];
+
+function gearBlocks(needs: FilterNeeds, known: Set<string>): string[] {
+  const { level, short, own } = needs;
   const out: string[] = [];
   const rings = [...new Set(short.flatMap((el) => RES_RINGS[el] ?? []))].filter(
     (n) => known.has(n),
@@ -161,12 +181,15 @@ function gearBlocks(
   }
   // a piece far below your level can't hold rolls that matter
   const from = level >= 65 ? 65 : Math.max(1, level - 12);
-  const good = level >= 65 ? ["UnidentifiedItemTier >= 3"] : [];
-  block("daggers", [
+  const tier = (n: number) =>
+    level >= 65 ? [`UnidentifiedItemTier >= ${own ? n + 1 : n}`] : [];
+  const good = tier(3);
+  const wields = weaponsIn(needs);
+  block(wields.join(" and ").toLowerCase(), [
     "Rarity Rare",
-    'Class == "Daggers"',
+    `Class == ${quote(wields)}`,
     `ItemLevel >= ${from}`,
-    ...(level >= 65 ? ["UnidentifiedItemTier >= 2"] : []),
+    ...tier(2),
   ]);
   for (const [name, has, not] of [
     ["evasion pieces", "BaseEvasion > 0", "BaseArmour 0"],
@@ -185,6 +208,97 @@ function gearBlocks(
 }
 const quote = (names: string[]) => names.map((n) => `"${n}"`).join(" ");
 
+/** weapon and offhand classes, in the filter's words, by the parser's category */
+const WEAPONS: Record<string, string> = {
+  "Bow": "Bows",
+  "Buckler": "Bucklers",
+  "CrestShield": "Crest Shields",
+  "Crossbow": "Crossbows",
+  "Dagger": "Daggers",
+  "Focus": "Foci",
+  "One Hand Mace": "One Hand Maces",
+  "One Hand Sword": "One Hand Swords",
+  "Warstaff": "Quarterstaves",
+  "Quiver": "Quivers",
+  "Sceptre": "Sceptres",
+  "Spear": "Spears",
+  "Staff": "Staves",
+  "Talisman": "Talismans",
+  "Targe": "Targes",
+  "Shield": "Tower Shields",
+  "TrapTool": "Traps",
+  "Two Hand Mace": "Two Hand Maces",
+  "Two Hand Sword": "Two Hand Swords",
+  "Wand": "Wands",
+};
+/** Daggers, and whatever else you or the build you follow hold */
+export const weaponsOf = (categories: Array<string | undefined>) => [
+  ...new Set(["Daggers", ...categories.flatMap((c) => WEAPONS[c ?? ""] ?? [])]),
+];
+const ARMOUR = ["Body Armours", "Boots", "Gloves", "Helmets"];
+
+/** Gear the base filter shows quietly is gear it doesn't expect to sell. In
+ * front of each such rule goes the same rule for gear the build can't use, and
+ * that one hides. What the base filter plays a sound for keeps its highlight. */
+export function hideOffClass(base: string, weapons: string[]): string {
+  const off = Object.values(WEAPONS).filter((c) => !weapons.includes(c));
+  return base
+    .split(/(?<=\n)(?=Show\b)/)
+    .map((part) => {
+      const end = /\n\s*\n/.exec(part)?.index ?? part.length;
+      const lines = part
+        .slice(0, end)
+        .split("\n")
+        .filter((x) => /^\s+\w/.test(x));
+      const has = (word: string) =>
+        lines.find((x) => new RegExp(`^\\s+${word}\\b`).test(x));
+      const rarity = has("Rarity");
+      if (
+        !part.startsWith("Show") ||
+        !rarity ||
+        /Unique/.test(rarity) ||
+        has("PlayAlertSound") ||
+        has("Continue") ||
+        /\$type->leveling->salvagable/.test(part)
+      ) {
+        return part;
+      }
+      const own = has("Class");
+      const classes = own
+        ? [...own.matchAll(/"([^"]+)"/g)].map((m) => m[1])
+        : null;
+      const rules = lines.filter(
+        (x) =>
+          x !== own && !/^\s+(Set|Play|MinimapIcon|DisableDropSound)/.test(x),
+      );
+      const hide = (what: string, names: string[], more: string[] = []) => {
+        const left = classes ? names.filter((n) => classes.includes(n)) : names;
+        return left.length
+          ? [
+              `Hide # Not your class: ${what}`,
+              ...rules,
+              `\tClass == ${quote(left)}`,
+              ...more,
+              "\tSetFontSize 18",
+              "\tDisableDropSound True",
+              "",
+              "",
+            ].join("\n")
+          : "";
+      };
+      // armour needs strength; pieces with none of it are for you
+      const heavy = has("BaseArmour");
+      return (
+        hide("weapons", off) +
+        (heavy && !/>/.test(heavy)
+          ? ""
+          : hide("armour", ARMOUR, heavy ? [] : ["\tBaseArmour > 0"])) +
+        part
+      );
+    })
+    .join("");
+}
+
 export function baseVersion(base: string): string | null {
   return /^# VERSION:\s*(\S+)/m.exec(base)?.[1] ?? null;
 }
@@ -202,7 +316,9 @@ export function makeFilter(
   needs: FilterNeeds,
   at: Date,
 ): string {
+  const text = base.replace(/\r\n/g, "\n");
   const known = knownBases(base);
+  const cheap = (needs.cheap ?? []).filter((n) => known.has(n));
   const blocks = tiers.flatMap((t, i) => {
     const names = drops
       .filter((d) => d.tier === i && known.has(d.name))
@@ -213,15 +329,31 @@ export function makeFilter(
           [
             `Show # Price: ${t.name}`,
             `BaseType == ${quote(names)}`,
-            ...t.style,
+            ...(needs.own && i === tiers.length - 1
+              ? t.style.filter((x) => !/^(PlayEffect|MinimapIcon)/.test(x))
+              : t.style),
           ].join("\n\t"),
         ]
       : [];
   });
+  if (needs.own && cheap.length) {
+    // a big stack can still be worth the click
+    blocks.push(
+      [
+        "Show # Price: too cheap to stand out",
+        "StackSize <= 4",
+        `BaseType == ${quote(cheap)}`,
+        "SetFontSize 32",
+        "SetTextColor 170 158 130 255",
+        "SetBorderColor 0 0 0 0",
+        "SetBackgroundColor 20 20 0 180",
+      ].join("\n\t"),
+    );
+  }
   if (needs.gear) blocks.push(...gearBlocks(needs, known));
   return `${MARK} on ${at.toISOString().slice(0, 16).replace("T", " ")} UTC. Saving again replaces this file.
 # Prices move fast: save it again every day or two.
-# Everything below "BASE FILTER" is NeverSink's filter ${baseVersion(base)}, unchanged.
+# Everything below "BASE FILTER" is NeverSink's filter ${baseVersion(base)}, ${needs.own ? 'with rules added that start with "Hide # Not your class"' : "unchanged"}.
 # github.com/NeverSinkDev/NeverSink-Filter-for-PoE2, MIT License, Copyright (c) 2026 NeverSink.
 # The licence text is in LICENSE-Gloamscale.txt.
 
@@ -229,7 +361,7 @@ ${blocks.join("\n\n")}
 
 # ==================== BASE FILTER ====================
 
-${base.replace(/\r\n/g, "\n")}`;
+${needs.own ? hideOffClass(text, weaponsIn(needs)) : text}`;
 }
 
 /** Drops whose highlight would change if the filter was saved again */

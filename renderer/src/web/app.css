@@ -73,13 +73,16 @@ select:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-.tippy-box[data-theme~="light"] {
+/* the longer selector wins over the library's white theme, whatever loads last */
+div[data-tippy-root] .tippy-box[data-theme~="light"] {
   @apply border border-gray-700 bg-gray-900 text-gray-200;
 }
-.tippy-box[data-theme~="light"] > .tippy-arrow {
-  @apply text-gray-700;
+div[data-tippy-root] .tippy-box[data-theme~="light"] > .tippy-arrow::before {
+  border-top-color: transparent;
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+  border-left-color: transparent;
 }
-
 @media (prefers-reduced-motion: reduce) {
   * {
     animation-duration: 0.01ms !important;

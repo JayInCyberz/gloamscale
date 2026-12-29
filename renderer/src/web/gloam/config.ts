@@ -141,6 +141,8 @@ export interface LootConfig {
   strict: number | null;
   /** highlight rare gear the build wears */
   gear: boolean;
+  /** hide gear your class can't use, unless it could sell; missing means yes */
+  own?: boolean;
   /** the game's folder, when it is not in the usual place */
   folder: string;
   /** what the last saved filter was made from */

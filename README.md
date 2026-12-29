@@ -1,4 +1,4 @@
-# Gloamscale 1.18
+# Gloamscale 1.19
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -141,6 +141,7 @@ Gloamscale and save. After a later save the reload button is enough.
 
 - Drops are coloured by what one is worth right now: 1 divine, 5 chaos, 1 chaos, or worth listing.
 - Teal marks rares your build can wear, and rings with a resistance you lack.
+- **Strict: only my class and what sells** is on from the start. It hides weapons you and your build don't hold and pieces with armour, unless NeverSink's filter plays a sound for them, which it does for bases and rolls that can sell. Uniques, jewellery and jewels stay. Currency worth less than half of your "worth listing" price is shown plain, except in stacks of five or more. Untick it to see everything again, then save.
 - Everything else follows NeverSink's filter. "Drops to show" sets how much it hides.
 - Drops that neither knows stay visible.
 - Prices move fast. The tab says when drops changed value since your last save.

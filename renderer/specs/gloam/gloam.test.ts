@@ -31,6 +31,8 @@ import {
   isBase,
   knownBases,
   makeFilter,
+  cheapDrops,
+  weaponsOf,
   MARK,
   movedSince,
   rankDrops,
@@ -1220,6 +1222,102 @@ describe("loot filter", () => {
       })!;
       expect(u.show).toBe(true);
     }
+  });
+  it("in strict mode hides what your class can't use and won't sell", () => {
+    const strict = (i: number, level = 80) =>
+      read(
+        makeFilter(
+          base(i),
+          drops,
+          tiers,
+          {
+            level,
+            gear: true,
+            short: ["cold"],
+            own: true,
+            weapons: weaponsOf(["Dagger", "Helmet", undefined]),
+            cheap: ["Orb of Transmutation"],
+          },
+          new Date(0),
+        ),
+      );
+    for (const i of BASES.keys()) {
+      const loose = read(base(i));
+      const blocks = strict(i);
+      const rare = (more: Drop, on = blocks) =>
+        drop(on, {
+          Rarity: "Rare",
+          ItemLevel: 80,
+          AreaLevel: 80,
+          UnidentifiedItemTier: 1,
+          ...more,
+        })!;
+      const bow = { Class: "Bows", BaseType: "Gemini Bow" };
+      const plate = {
+        Class: "Boots",
+        BaseType: "Blacksteel Sabatons",
+        BaseArmour: 200,
+      };
+      expect(rare(bow).show).toBe(false);
+      expect(rare(plate).show).toBe(false);
+      // the base filter plays a sound for these, so they could sell
+      for (const x of [
+        { ...bow, UnidentifiedItemTier: 5 },
+        { ...plate, UnidentifiedItemTier: 5 },
+        { ...bow, Sockets: 3 },
+        { ...plate, Quality: 28 },
+        { Class: "Belts", BaseType: "Heavy Belt", Rarity: "Normal" },
+      ]) {
+        expect(rare(x).title).toBe(rare(x, loose).title);
+      }
+      // what you can wear, jewellery and uniques are as before
+      for (const x of [
+        { Class: "Daggers", BaseType: "Glass Shank" },
+        {
+          Class: "Boots",
+          BaseType: "Daggerfoot Shoes",
+          BaseEvasion: 90,
+          BaseEnergyShield: 40,
+        },
+        { Class: "Amulets", BaseType: "Gold Amulet" },
+        { Class: "Bows", BaseType: "Gemini Bow", Rarity: "Unique" },
+        { Class: "Jewels", BaseType: "Emerald" },
+      ]) {
+        expect(rare(x).title).toBe(rare(x, loose).title);
+      }
+      // a class nobody has seen yet still shows
+      expect(rare({ Class: "New Things", BaseType: "Thing" }).show).toBe(true);
+    }
+    const blocks = strict(3);
+    const stack = (BaseType: string, StackSize: number) =>
+      drop(blocks, {
+        BaseType,
+        StackSize,
+        Class: "Stackable Currency",
+        AreaLevel: 80,
+      })!.title;
+    expect(stack("Orb of Transmutation", 1)).toContain("too cheap");
+    expect(stack("Orb of Transmutation", 10)).not.toContain("too cheap");
+    expect(stack("Divine Orb", 1)).toContain("1 divine");
+    // on the way to maps too
+    expect(
+      drop(strict(1, 40), {
+        Class: "Two Hand Maces",
+        BaseType: "Oak Greathammer",
+        Rarity: "Rare",
+        ItemLevel: 40,
+        AreaLevel: 40,
+      })!.show,
+    ).toBe(false);
+  });
+  it("calls cheap only what is traded", () => {
+    expect(
+      cheapDrops(
+        [row("A", 0.2), row("B", 0.2, 0.1), row("C", 3), row("D", 0)],
+        300,
+        0.5,
+      ),
+    ).toEqual(["A"]);
   });
   it("shows gear near your level while leveling", () => {
     const blocks = read(made(1, 40));

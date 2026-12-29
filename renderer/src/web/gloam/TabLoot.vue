@@ -23,7 +23,28 @@
           Highlight rares your build can wear
         </label>
         <p v-if="loot.gear" class="mt-1 leading-snug text-gray-400">
-          Daggers, evasion and energy shield pieces{{ ringText }}.
+          {{ weapons.join(", ") }}, evasion and energy shield pieces{{
+            ringText
+          }}.
+        </p>
+        <label class="mt-3 flex items-center gap-2">
+          <input
+            type="checkbox"
+            :checked="own"
+            data-test="loot-own"
+            @change="set({ own: !own })"
+          />
+          Strict: only my class and what sells
+        </label>
+        <p v-if="own" class="mt-1 max-w-md leading-snug text-gray-400">
+          Hides
+          {{
+            weapons.length > 1
+              ? "weapons you and your build don't hold"
+              : "every weapon but daggers"
+          }}
+          and pieces with armour, unless they could sell. Currency under
+          {{ fmtEx(cfg.minSellEx / 2) }} is shown plain.
         </p>
       </div>
       <div class="flex-1" />
@@ -118,6 +139,7 @@ import { goalOf } from "./suggest";
 import {
   BASES,
   baseVersion,
+  cheapDrops,
   isBase,
   knownBases,
   makeFilter,
@@ -125,6 +147,7 @@ import {
   rankDrops,
   strictFor,
   tiersFor,
+  weaponsOf,
 } from "./loot";
 import { useMoney } from "./useMoney";
 
@@ -132,6 +155,15 @@ const cfg = computed(() => AppConfig().gloam);
 const loot = computed(() => cfg.value.loot);
 const level = computed(() => cfg.value.character?.level ?? cfg.value.level);
 const strict = computed(() => loot.value.strict ?? strictFor(level.value));
+const own = computed(() => loot.value.own !== false);
+const weapons = computed(() =>
+  weaponsOf([
+    ...cfg.value.worn.map((x) => x.category),
+    ...(cfg.value.guide?.gearSets[cfg.value.guide.gearPick]?.gear ?? []).map(
+      (x) => x.category,
+    ),
+  ]),
+);
 const { listExchange, dbVersion, queuePricesFetch } = usePoeninja();
 const { rates, divToEx, fmtEx } = useMoney();
 queuePricesFetch();
@@ -174,6 +206,8 @@ function set(change: Partial<LootConfig>) {
 /** everything besides prices that changes the file */
 const choices = computed(() =>
   JSON.stringify([
+    own.value,
+    own.value && [weapons.value, cfg.value.minSellEx],
     strict.value,
     loot.value.gear,
     loot.value.gear ? short.value : [],
@@ -243,7 +277,18 @@ async function save() {
       base,
       now,
       tiers.value,
-      { level: level.value, gear: loot.value.gear, short: short.value },
+      {
+        level: level.value,
+        gear: loot.value.gear,
+        short: short.value,
+        own: own.value,
+        weapons: weapons.value,
+        cheap: cheapDrops(
+          listExchange(),
+          divToEx(1) ?? 0,
+          cfg.value.minSellEx / 2,
+        ),
+      },
       new Date(),
     );
     const at = folder.value.trim();
