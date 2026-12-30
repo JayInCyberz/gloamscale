@@ -7,6 +7,11 @@
 @tailwind utilities;
 
 @layer base {
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"] {
+    accent-color: theme("colors.ember.500");
+  }
   /* a title is followed by a line that fades out */
   h3.font-poe-sc {
     display: flex;

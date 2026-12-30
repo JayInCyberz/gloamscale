@@ -67,7 +67,9 @@
           <dd :class="TRUST[deal.trust].color">{{ TRUST[deal.trust].text }}</dd>
         </div>
       </dl>
-      <p v-else-if="!state.busy" class="text-gray-400">No price yet</p>
+      <p v-else-if="!state.busy" class="text-gray-400">
+        {{ state.lookedUpAt ? "Nothing like it is up" : "No price yet" }}
+      </p>
     </header>
     <p v-if="deal" class="tnum text-gray-400">
       {{
@@ -81,8 +83,10 @@
       }}
     </p>
 
-    <my-price v-if="ownable" :target="ownable" />
-    <wrong-price :state="state" />
+    <div class="flex flex-wrap items-start gap-x-2">
+      <my-price v-if="ownable" :target="ownable" />
+      <wrong-price :state="state" />
+    </div>
 
     <div class="flex flex-wrap items-start gap-x-8">
       <why-box
@@ -258,14 +262,20 @@
         <section v-if="state.rows.length || state.canSearch">
           <h2 class="flex items-center gap-2">
             <span class="flex-1">{{
-              state.rows.length ? "Listings like it" : "No listings loaded"
+              state.rows.length
+                ? "Listings like it"
+                : state.lookedUpAt
+                  ? "Nobody has one like it up"
+                  : "No listings loaded"
             }}</span>
             <button
               class="btn"
               :disabled="state.busy"
               @click="emit('act', { do: 'search' })"
             >
-              {{ state.rows.length ? "Refresh" : "Look up" }}
+              {{
+                state.rows.length || state.lookedUpAt ? "Refresh" : "Look up"
+              }}
             </button>
           </h2>
           <p v-if="state.basis.length" class="mb-1 text-gray-400">

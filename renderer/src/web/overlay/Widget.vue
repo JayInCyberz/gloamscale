@@ -6,6 +6,7 @@
     >
       <slot :isEditing="isEditing" :isMoving="isMoving" />
       <div
+        v-if="actions"
         class="absolute px-1"
         :style="actionsPosition"
         style="background: rgba(0, 0, 0, 0.01)"
@@ -152,6 +153,11 @@ export default defineComponent({
       default: true,
     },
     hideable: {
+      type: Boolean,
+      default: true,
+    },
+    /** the small buttons beside it; off where it has its own */
+    actions: {
       type: Boolean,
       default: true,
     },

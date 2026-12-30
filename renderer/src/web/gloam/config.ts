@@ -171,6 +171,8 @@ export interface LootConfig {
   minEx?: number;
   /** the game's folder, when it is not in the usual place */
   folder: string;
+  /** why the app could not write it by itself; gone after a save that worked */
+  failed?: string;
   /** what the last saved filter was made from */
   saved: {
     at: number;

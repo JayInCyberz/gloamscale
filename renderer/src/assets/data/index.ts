@@ -1,7 +1,6 @@
 import fnv1a from "@sindresorhus/fnv1a";
 import type {
   BaseType,
-  DropEntry,
   AugmentDataByAugment,
   AugmentDataByTradeId,
   Stat,
@@ -18,7 +17,6 @@ import { ItemRarity } from "@/parser/ParsedItem";
 
 export * from "./interfaces";
 
-export let ITEM_DROP: DropEntry[];
 export let CLIENT_STRINGS: TranslationDict;
 export let CLIENT_STRINGS_REF: TranslationDict;
 export let AUGMENT_DATA_BY_AUGMENT: AugmentDataByAugment;
@@ -330,9 +328,6 @@ export function stat(text: string) {
 
 export async function init(lang: string) {
   CLIENT_STRINGS_REF = await loadClientStrings("en");
-  ITEM_DROP = await (
-    await fetch(`${import.meta.env.BASE_URL}data/item-drop.json`)
-  ).json();
 
   await loadForLang(lang);
 

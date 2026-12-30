@@ -3,6 +3,7 @@ import { AppConfig } from "@/web/Config";
 import { Ref, ComputedRef, shallowRef, shallowReactive, computed } from "vue";
 import { ItemFilters } from "../filters/interfaces";
 import { BulkSearch, execBulkSearch, PricingResult } from "./pathofexile-bulk";
+import { whyFailed } from "./common";
 
 export function useBulkApi() {
   type BulkSearchExtended = Record<
@@ -63,7 +64,7 @@ export function useBulkApi() {
         };
       }
     } catch (err) {
-      error.value = (err as Error).message;
+      error.value = whyFailed(err);
     }
   }
 
@@ -101,7 +102,7 @@ export function useBulkApi() {
             // fix best guess we did while making optimistic search
             otherHave!.total -= _result.value.total;
           } catch (err) {
-            error.value = (err as Error).message;
+            error.value = whyFailed(err);
           }
         })();
       }

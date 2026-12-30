@@ -2,7 +2,11 @@
   <div id="app" class="gs-glow font-exo2 text-sm" :class="$style.page">
     <header :class="$style.header" class="gs-bar">
       <wordmark class="text-lg" />
-      <nav class="flex flex-1 flex-wrap gap-1" role="tablist">
+      <nav
+        :class="$style.nav"
+        class="flex flex-1 flex-wrap gap-1"
+        role="tablist"
+      >
         <button
           v-for="tab in tabs"
           :key="tab.id"
@@ -47,7 +51,7 @@
       />
       <main v-if="shown !== 'check' && shown !== 'item'" :class="$style.body">
         <keep-alive>
-          <component :is="current" />
+          <tab-guard :key="shown" :tab="current!" />
         </keep-alive>
       </main>
     </div>
@@ -76,6 +80,7 @@ import { useSheet } from "../gloam/use-sheet";
 import { go } from "../gloam/nav";
 import { syncLevel } from "../gloam/use-level";
 import RatesBar from "../gloam/RatesBar.vue";
+import TabGuard from "../gloam/TabGuard.vue";
 import UpdateBar from "../gloam/UpdateBar.vue";
 
 const { queuePricesFetch } = usePoeninja();
@@ -188,6 +193,12 @@ fetch("/status/log")
 }
 .header {
   @apply flex flex-wrap items-center gap-x-3 px-4;
+}
+/* a narrow window: the tabs get a row of their own */
+.nav {
+  @media (max-width: 1480px) {
+    @apply order-last w-full flex-none;
+  }
 }
 .tab {
   @apply whitespace-nowrap px-1.5 py-3 leading-none text-gray-500;

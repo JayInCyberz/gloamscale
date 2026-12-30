@@ -4,6 +4,7 @@
     :removable="false"
     :inline-edit="false"
     readonly
+    :actions="false"
     move-handles="corners"
   >
     <div ref="box" :class="$style.hub" class="gs-frame" data-test="hub">
@@ -77,7 +78,7 @@
       />
       <div :class="$style.body">
         <keep-alive>
-          <component :is="current" />
+          <tab-guard :key="cfg.tab" :tab="current" />
         </keep-alive>
       </div>
     </div>
@@ -124,6 +125,7 @@ import LookPicker from "./LookPicker.vue";
 import LeaguePicker from "./LeaguePicker.vue";
 import CharPicker from "./CharPicker.vue";
 import RatesBar from "./RatesBar.vue";
+import TabGuard from "./TabGuard.vue";
 import UpdateBar from "./UpdateBar.vue";
 import { startDrag } from "./drag";
 import { openBrowser, openPanel } from "./live";

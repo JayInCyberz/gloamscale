@@ -209,5 +209,6 @@ export function sayGain(g: Gain): string {
 /** "2.4% per exalted" */
 export function sayRate(g: Gain, ex: number, divine: number | null): string {
   const { each, coin } = perCoin(both(g) * 100, ex, divine);
+  if (each > 0 && each < 0.05) return `under 0.1% per ${coin}`;
   return `${each >= 10 ? Math.round(each) : Math.round(each * 10) / 10}% per ${coin}`;
 }

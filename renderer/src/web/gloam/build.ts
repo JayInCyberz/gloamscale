@@ -759,7 +759,8 @@ export function priceFromListings(
 }
 
 /** A poe.ninja average, for things that are all alike */
-export const priceFromAverage = (ex: number): PriceInfo => ({
+/** `from`: when these prices were loaded, if they are not of this session */
+export const priceFromAverage = (ex: number, from?: number): PriceInfo => ({
   low: ex,
   mid: ex,
   count: 1,
@@ -768,7 +769,14 @@ export const priceFromAverage = (ex: number): PriceInfo => ({
   quick: ex * 0.9,
   trust: "fair",
   skipped: 0,
-  notes: ["An average, not live listings. Press Search to check it."],
+  notes: [
+    "An average, not live listings. Press Search to check it.",
+    ...(from
+      ? [
+          `The price server gives no answer, so this one is from ${Math.max(1, Math.round((Date.now() - from) / 6e4 / 60))} h ago.`,
+        ]
+      : []),
+  ],
 });
 
 /** What one chaos and one divine are worth in exalted right now */

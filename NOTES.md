@@ -1,3 +1,14 @@
+**1.49: a full check of the app**
+- **New items and mods:** the item list of Exiled Exchange 2 from 29 December is in, with 77 more entries and many mods the app didn't know yet. Socketed runes are read right on items that make them stronger.
+- **Nothing waits forever:** a site that keeps silent is given up on after 20 seconds and the app says so. The league list, prices and a stuck update download recover by themselves.
+- **Prices from the start:** the last good prices are kept for a day, so there are some even when the price server is down. The rates line shows how old they are, and alerts and the loot filter wait for new ones.
+- **Your settings are safer:** a crash or power cut in the middle of a save can't wipe them any more, and there is always a copy to fall back on.
+- **No more blank pages:** if a page stumbles it says why and has a Try again button.
+- **The loot filter** tries again when the file is in use, and tells you when it still can't be written.
+- **Uniques:** when the cheapest listings are more than three times away from the poe.ninja average, the sheet says so and is less sure.
+- **Orbs and other stackables:** the full card no longer asks the trade site's bulk exchange, which now wants a login. Turn it on again in Settings, Price check, if you log in through the built-in browser.
+- **Easier on the eye:** the tabs stay on one row in a smaller browser window, tick boxes match the rest, buttons that did nothing useful are gone, and the XP advice keeps to the waystone tiers you have.
+
 **1.48: your own prices, and a filter that keeps up**
 - **Set my price** on the item sheet, or in the Loot tab by name. Yours wins over the looked-up one until you clear it, and it always says that it is yours. It counts for the tag, the sheet, Remnant rewards and the loot filter.
 - **The loot filter follows by itself:** set or clear a price and the file is written again within seconds. When market prices move a drop clearly to another step, it is written again too, once an hour at most. For this you must have saved the filter once.

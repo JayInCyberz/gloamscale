@@ -5,6 +5,7 @@ import { useLeagues } from "./Leagues";
 import { AppConfig } from "../Config";
 import { PriceCheckWidget } from "../overlay/widgets";
 import { currencyArt } from "../ui/art";
+import { keepPrices, keptPrices } from "./kept-prices";
 import { DropEntry, ITEM_BY_REF } from "@/assets/data";
 
 export type NinjaSchema = NinjaSchemaV1;
@@ -63,6 +64,8 @@ type PriceDatabase = Array<{
 const RETRY_INTERVAL_MS = 4 * 60 * 1000;
 const UPDATE_INTERVAL_MS = 31 * 60 * 1000;
 const INTEREST_SPAN_MS = 20 * 60 * 1000;
+/** after a failed download, before a price check asks for another */
+const FAILED_WAIT_MS = 20 * 1000;
 
 interface DbQuery {
   ns: string;
@@ -175,11 +178,49 @@ export const usePoeninja = createGlobalState(() => {
   let lastUpdateTime = 0;
   /** when the prices in use were fetched, 0 before the first */
   const updatedAt = shallowRef(0);
+  /** the prices in use are from an earlier time and nothing newer came yet */
+  const kept = shallowRef(false);
   let loadedFor = "";
   let downloadController: AbortController | undefined;
   let lastInterestTime = 0;
+  let failedAt = 0;
 
   let priceCache = new Map<string, CurrencyValue>();
+
+  /** Puts a set of prices to use; throws when it holds none */
+  function take(schemaText: string, jsonBlob: string, at: number) {
+    const ninjaSchema: NinjaSchema = JSON.parse(schemaText);
+
+    const ninjaXchg = parseXchg(jsonBlob);
+
+    const tables = splitJsonBlob(jsonBlob, ninjaSchema);
+    if (!tables.length) throw new Error("The price feed came back empty");
+    PRICES_DB = tables;
+
+    // TODO: update to search for requested currency instead of divine
+    const divineRates = ninjaXchg.rates;
+    const preferred = selectedCoreCurrency.value;
+    chaosRate.value = divineRates?.chaos;
+
+    if (divineRates && Object.values(divineRates).some((v) => v >= 10)) {
+      if (
+        preferred &&
+        preferred.id !== "div" &&
+        divineRates[preferred.id] >= 5
+      ) {
+        xchgRate.value = divineRates[preferred.id];
+        xchgRateCurrency.value = preferred.id;
+      } else {
+        xchgRate.value = divineRates.exalted;
+        xchgRateCurrency.value = "exalted";
+      }
+    }
+
+    dbVersion.value += 1;
+    // Clear cache
+    priceCache = new Map<string, CurrencyValue>();
+    updatedAt.value = at;
+  }
 
   async function load(force: boolean = false) {
     const league = leagues.selected.value;
@@ -197,19 +238,33 @@ export const usePoeninja = createGlobalState(() => {
     if (
       !force &&
       (Date.now() - lastUpdateTime < UPDATE_INTERVAL_MS ||
-        Date.now() - lastInterestTime > INTEREST_SPAN_MS)
+        Date.now() - lastInterestTime > INTEREST_SPAN_MS ||
+        // starting over on every check would never get one finished
+        downloadController != null ||
+        Date.now() - failedAt < FAILED_WAIT_MS)
     )
       return;
-    if (downloadController) downloadController.abort();
+    downloadController?.abort();
+    const mine = new AbortController();
+    downloadController = mine;
+    const ask = async (what: string) => {
+      const res = await Host.proxy(`api.exiledexchange2.dev/proxy/${what}`, {
+        signal: mine.signal,
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status} for ${what}`);
+      return await res.text();
+    };
     try {
       isLoading.value = true;
-      downloadController = new AbortController();
 
-      ITEM_DROP.value = JSON.parse(
-        await Host.proxy("api.exiledexchange2.dev/proxy/data/item-drop.json", {
-          signal: downloadController.signal,
-        }).then((r) => r.text()),
-      );
+      // only says what drops together, prices don't wait for it
+      ask("data/item-drop.json")
+        .then((text) => {
+          ITEM_DROP.value = JSON.parse(text);
+        })
+        .catch((e) => {
+          if (!mine.signal.aborted) console.warn("No drop list", e);
+        });
 
       availableCoreCurrencies.value = getAvailableCoreCurrencies().map(
         (currency) => ({
@@ -224,55 +279,39 @@ export const usePoeninja = createGlobalState(() => {
         selectedCoreCurrencyId.value = "exalted";
       }
 
-      const ninjaSchema: NinjaSchema = JSON.parse(
-        await Host.proxy(
-          "api.exiledexchange2.dev/proxy/data/namespaceMap.json",
-          {
-            signal: downloadController.signal,
-          },
-        ).then((r) => r.text()),
-      );
-      const response = await Host.proxy(
-        `api.exiledexchange2.dev/proxy/${selectedLeagueToUrl(true)}/overviewData.json`,
-        {
-          signal: downloadController.signal,
-        },
-      );
-      const jsonBlob = await response.text();
-
-      const ninjaXchg = parseXchg(jsonBlob);
-
-      PRICES_DB = splitJsonBlob(jsonBlob, ninjaSchema);
-
-      // TODO: update to search for requested currency instead of divine
-      const divineRates = ninjaXchg.rates;
-      const preferred = selectedCoreCurrency.value;
-      chaosRate.value = divineRates?.chaos;
-
-      if (divineRates && Object.values(divineRates).some((v) => v >= 10)) {
-        if (
-          preferred &&
-          preferred.id !== "div" &&
-          divineRates[preferred.id] >= 5
-        ) {
-          xchgRate.value = divineRates[preferred.id];
-          xchgRateCurrency.value = preferred.id;
-        } else {
-          xchgRate.value = divineRates.exalted;
-          xchgRateCurrency.value = "exalted";
-        }
+      if (!PRICES_DB.length) {
+        void keptPrices(league.id).then((old) => {
+          if (!old || mine.signal.aborted || PRICES_DB.length) return;
+          try {
+            take(old.schema, old.blob, old.at);
+            kept.value = true;
+          } catch (e) {
+            console.warn("The kept prices are of no use", e);
+          }
+        });
       }
 
-      dbVersion.value += 1;
-      // Clear cache
-      priceCache = new Map<string, CurrencyValue>();
-
-      lastUpdateTime = Date.now();
-      updatedAt.value = lastUpdateTime;
+      const [schemaText, jsonBlob] = await Promise.all([
+        ask("data/namespaceMap.json"),
+        ask(`${selectedLeagueToUrl(true)}/overviewData.json`),
+      ]);
+      if (mine.signal.aborted) return;
+      const at = Date.now();
+      take(schemaText, jsonBlob, at);
+      kept.value = false;
+      lastUpdateTime = at;
+      void keepPrices(league.id, { schema: schemaText, blob: jsonBlob, at });
+      failedAt = 0;
     } catch (e) {
-      console.warn(e);
+      if (mine.signal.aborted) return;
+      failedAt = Date.now();
+      console.warn("No new prices", e);
     } finally {
-      isLoading.value = false;
+      // a newer download took over otherwise
+      if (downloadController === mine) {
+        downloadController = undefined;
+        isLoading.value = false;
+      }
     }
   }
 
@@ -346,6 +385,7 @@ export const usePoeninja = createGlobalState(() => {
         for (const e of JSON.parse(
           lines.slice(start + '"lines":'.length, end + 3),
         ) as NinjaDenseExchangeInfo[]) {
+          if (!e.name) continue;
           out.set(e.name, {
             name: e.name,
             value: e.primaryValue,
@@ -552,6 +592,7 @@ export const usePoeninja = createGlobalState(() => {
     isLoading: readonly(isLoading),
     dbVersion: readonly(dbVersion),
     updatedAt: readonly(updatedAt),
+    kept: readonly(kept),
     listExchange,
     listPriced,
     ITEM_DROP,
@@ -573,7 +614,7 @@ function pricedRows(db: PriceDatabase): PricedRow[] {
       for (const e of JSON.parse(
         lines.slice(start + '"lines":'.length, end + 3),
       ) as NinjaDenseStashInfo[]) {
-        if (!(e.primaryValue > 0)) continue;
+        if (!e.name || !(e.primaryValue > 0)) continue;
         const row = {
           ns,
           name: e.name,

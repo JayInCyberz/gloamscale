@@ -75,7 +75,8 @@ const LABEL = {
 export const useLive = createGlobalState(() => {
   const leagues = useLeagues();
   const { toEx, divToEx, fmtEx, fmtRange, listTag, rates, itemEx } = useMoney();
-  const { findPriceByQuery, dbVersion, queuePricesFetch } = usePoeninja();
+  const { findPriceByQuery, dbVersion, kept, updatedAt, queuePricesFetch } =
+    usePoeninja();
 
   /** null before the first check and when the item can't be read */
   const item = shallowRef<ParsedItem | null>(null);
@@ -154,6 +155,18 @@ export const useLive = createGlobalState(() => {
         "Nothing close was up in the past 24 hours, so this comes from a wider search.",
       );
     }
+    // a market of its own: the average of everything sold is a second opinion
+    if (
+      live &&
+      average.value != null &&
+      item.value?.rarity === ItemRarity.Unique &&
+      Math.abs(Math.log(live.mid / average.value)) > Math.log(3)
+    ) {
+      live.trust = live.trust === "good" ? "fair" : "thin";
+      live.notes.push(
+        `poe.ninja has it at about ${fmtEx(average.value)}, far from these listings, so look twice before you trade.`,
+      );
+    }
     if (live && found.value?.stale) {
       live.from = found.value.at;
       live.trust = live.trust === "good" ? "fair" : "thin";
@@ -167,7 +180,10 @@ export const useLive = createGlobalState(() => {
     // good enough until the listings are in, or when there are none
     return average.value != null &&
       (plan.value === "average" || item.value?.rarity === ItemRarity.Unique)
-      ? priceFromAverage(average.value)
+      ? priceFromAverage(
+          average.value,
+          kept.value ? updatedAt.value : undefined,
+        )
       : null;
   });
 
@@ -469,7 +485,13 @@ export const useLive = createGlobalState(() => {
     clearTimeout(timer);
     const now = item.value;
     const league = leagues.selectedId.value;
-    if (!now || !league || busy.value) return;
+    if (!now || busy.value) return;
+    if (!league) {
+      error.value = leagues.isLoading.value
+        ? "The league list is still loading. Press again in a moment."
+        : "The trade site could not be reached for the league list. The app keeps trying.";
+      return;
+    }
     const at = turn;
     busy.value = true;
     error.value = "";

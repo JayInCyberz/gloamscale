@@ -9,6 +9,7 @@ import {
   requestTradeResultList,
   requestResults,
 } from "@/web/price-check/trade/pathofexile-trade";
+import { whyFailed } from "./common";
 
 const API_FETCH_LIMIT = 100;
 const MIN_NOT_GROUPED = 7;
@@ -124,7 +125,7 @@ export function useTradeApi() {
       }
       await fetchMore();
     } catch (err) {
-      error.value = (err as Error).message;
+      error.value = whyFailed(err);
     }
   }
 

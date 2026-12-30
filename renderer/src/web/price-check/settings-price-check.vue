@@ -166,8 +166,11 @@
       <ui-checkbox v-model="builtinBrowser">{{
         t(":enable_browser")
       }}</ui-checkbox>
-      <div v-if="builtinBrowser" class="mt-1">
+      <div v-if="builtinBrowser" class="my-1">
         {{ t(":builtin_browser_warning") }}
+      </div>
+      <div v-if="builtinBrowser" class="mt-1">
+        <ui-checkbox v-model="bulkApi">{{ t(":use_bulk") }}</ui-checkbox>
       </div>
     </div>
     <div class="mb-2 rounded border-2 border-gray-700">
@@ -435,6 +438,7 @@ export default defineComponent({
         () => configWidget.value,
         "showItemCheck",
       ),
+      bulkApi: configModelValue(() => configWidget.value, "bulkApi"),
     };
   },
 });

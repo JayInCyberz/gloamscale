@@ -156,7 +156,7 @@ const rows = computed(() =>
       budgetEx: cfg.value.budgetEx || 0,
       toEx,
     }),
-    xp: advise(cfg.value.level).text,
+    xp: advise(cfg.value.level, cfg.value.farmTier ?? 16).text,
     fmtEx,
     goal: goals.value[0],
   }),

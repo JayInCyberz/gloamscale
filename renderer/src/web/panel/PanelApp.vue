@@ -124,7 +124,13 @@
       <section v-if="state.item && (state.rows.length || state.canSearch)">
         <div class="flex items-center gap-2 px-3 pb-1 pt-3">
           <h2 class="flex-1 text-gray-400">
-            {{ state.rows.length ? "Listings like it" : "No listings loaded" }}
+            {{
+              state.rows.length
+                ? "Listings like it"
+                : state.lookedUpAt
+                  ? "Nobody has one like it up"
+                  : "No listings loaded"
+            }}
             <span v-if="state.lookedUpAt" class="text-gray-500">{{
               ago(state.lookedUpAt)
             }}</span>

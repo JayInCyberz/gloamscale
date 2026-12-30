@@ -41,7 +41,6 @@ export interface PriceCheckWidget extends Widget {
   hotkeyLocked: string | null;
   showSeller: false | "account" | "ign";
   searchStatRange: number;
-  showRateLimitState: boolean;
   apiLatencySeconds: number;
   collapseListings: "api" | "app";
   smartInitialSearch: boolean;
@@ -61,6 +60,8 @@ export interface PriceCheckWidget extends Widget {
     [key: string]: Array<string | null>;
   };
   showItemCheck: boolean;
+  /** the trade site's bulk exchange; it wants a login since December 2026 */
+  bulkApi?: boolean;
 }
 
 export interface StopwatchWidget extends Widget {

@@ -29,8 +29,8 @@
     </div>
     <p class="text-gray-400">
       It looks for a new version on GitHub, and installs it only when you click
-      Update. The only input it sends to the game is the copy you ask for with a
-      hotkey.
+      Update. It sends something to the game only when you press for it: the
+      copy of an item, a search text, or one line in the chat.
     </p>
     <p class="text-gray-500">
       This product isn't affiliated with or endorsed by Grinding Gear Games in
