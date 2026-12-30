@@ -105,7 +105,7 @@ The site limits how often anyone may search. Gloamscale slows down before that a
 
 ## Why a search is short now
 Since 30 December 2026 the trade site gives every search points and refuses the ones above a limit ("Query is too complex"). That hit every price tool. Gloamscale stays under it:
-- One check sends one to four short searches, each for some of the mods buyers pay for, and compares every listing with your item on all of them.
+- One check sends one to four short searches, or up to five when nothing like it is up, each for some of the mods buyers pay for, and compares every listing with your item on all of them.
 - What doesn't fit, such as "not corrupted" or your level, is checked on the listings that come back.
 - If the site lowers its limit, the app tries once more with a smaller search and remembers it.
 - When something does fail, the message says what: refused, too slow, no connection or a break.

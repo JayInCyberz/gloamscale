@@ -1,3 +1,8 @@
+**1.50: fewer searches for unusual items**
+- **When nothing like your item is up, the app goes wider sooner.** It takes 5 trade searches at most, where it took up to 7, so you run into the trade site's breaks less often.
+- **Common items** need slightly fewer too. In tests on made-up markets the prices came out just as close, and a bit closer where little is listed.
+- **"Wider search"** now only shows when no close match turned up at all.
+
 **1.49: a full check of the app**
 - **New items and mods:** the item list of Exiled Exchange 2 from 29 December is in, with 77 more entries and many mods the app didn't know yet. Socketed runes are read right on items that make them stronger.
 - **Nothing waits forever:** a site that keeps silent is given up on after 20 seconds and the app says so. The league list, prices and a stuck update download recover by themselves.
