@@ -7,6 +7,8 @@ import {
 } from "../../../ipc/KeyToCode";
 import { itemTitle, status } from "../status";
 import { WidgetAreaTracker } from "../windowing/WidgetAreaTracker";
+import { PopupArea } from "../windowing/PopupArea";
+import { typeInChat } from "./chat";
 import { HostClipboard } from "./HostClipboard";
 import { OcrWorker } from "../vision/link-main";
 import type {
@@ -71,6 +73,8 @@ export class Shortcuts {
   ) {
     this.areaTracker = new WidgetAreaTracker(server, overlay, poeWindow);
     this.clipboard = new HostClipboard(logger);
+    // eslint-disable-next-line no-new
+    new PopupArea(server, overlay, poeWindow, this.areaTracker);
 
     this.poeWindow.on("active-change", (isActive) => {
       if (!isActive) letGo();
@@ -89,6 +93,10 @@ export class Shortcuts {
       if (e.action === "stash-search") {
         this.copyForSearch(e.text);
         this.overlay.assertGameActive();
+      } else if (e.action === "chat") {
+        this.overlay.assertGameActive();
+        // the game needs a moment to have the keyboard again
+        setTimeout(() => this.chat(e.text), 60);
       }
     });
 
@@ -192,6 +200,11 @@ export class Shortcuts {
       });
 
     pressKeysToCopyItemText(heldKeys, this.gameConfig.showModsKey);
+  }
+
+  /** One press, one line in the chat, and only while the game is in front */
+  private chat(text: string) {
+    if (this.poeWindow.isActive) typeInChat(text, this.clipboard);
   }
 
   /** One press, one look at the screen */
@@ -426,6 +439,8 @@ export class Shortcuts {
                 : undefined,
               entry.shortcut === this.check?.start ? "start" : undefined,
             );
+          } else if (entry.action.type === "chat") {
+            this.chat(entry.action.text);
           } else if (entry.action.type === "read-screen") {
             this.readScreen();
           } else if (entry.action.type === "read-sheet") {

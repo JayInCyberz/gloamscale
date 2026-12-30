@@ -311,6 +311,11 @@ export const INDEX: Array<{
         to: { tab: "market", view: "selling" },
       },
       {
+        name: "Buyers",
+        hint: "whispers over the game, answered with one press",
+        to: { tab: "market", view: "buyers" },
+      },
+      {
         name: "Flips",
         hint: "currency gaps",
         to: { tab: "market", view: "flips" },

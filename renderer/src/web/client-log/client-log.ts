@@ -15,6 +15,8 @@ export const logRules = {
   mine: (_event: { charName: string; charClass: string; level: number }) =>
     true,
   isNew: () => true,
+  /** every line, with when it was written */
+  heard: (_text: string, _at: number) => {},
 };
 
 const LogRegex =
@@ -37,6 +39,7 @@ export const useClientLog = createGlobalState(() => {
     const millisNum = Number.parseInt(millis, 10);
 
     const data = parseClientLogText(text, datetime, millisNum, logParseVersion);
+    if (text[0] === "@") logRules.heard(text, data.ts);
     updateRefsFromData(data);
     logRun(data);
     if (data.ts < currentDateTime) {

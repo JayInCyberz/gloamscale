@@ -1,4 +1,4 @@
-# Gloamscale 1.26
+# Gloamscale 1.27
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -15,7 +15,7 @@ Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 - One picture of the game window, once per press of Ctrl + 0 or Ctrl + 9. The text is read on your PC and the picture is thrown away.
 - The game's own log file and settings file. The log only if you turn on "read client log".
 
-It never reads the game's memory, changes game files other than writing its own loot filter, or clicks for you.
+It never reads the game's memory, changes game files other than writing its own loot filter, or clicks for you. The only thing it can type is one line of chat per press, to answer a buyer.
 
 **It stays on your PC:** your characters, gear, prices you checked, sales and settings. There is no account, no server of ours and no tracking.
 
@@ -142,6 +142,14 @@ Open it with the arrow button in the menu (Shift + Space) or at the top of a pri
 ## Price alerts
 Market > **Alerts**. Pick a currency, rune or unique, whether it should fall or rise, and your price. When it gets there a message shows over the game for 12 seconds, and in the browser page. The alert stays marked in the list until you press Watch again or remove it.
 - Prices are poe.ninja averages, looked up about every half hour while Gloamscale runs. It doesn't search the trade site by itself, so rares can't be watched.
+
+## Buyers: whispers over the game
+Turn on "read client log" (Market > **Buyers** has the button). When someone whispers you from the trade site, a small window shows who, what, the price and the stash tab, column and row.
+- **Hold Ctrl and click** Invite, Trade, "ty", "one sec", Kick or Hideout. Without Ctrl your clicks go to the game, so it can't get in the way of a fight.
+- Or give each one a key under Settings, Hotkeys. They have none until you choose.
+- **One press sends one line** to the game's chat. Nothing is sent by itself, and the app can't type anything but those commands and a whisper to that player. If you are typing in the chat, finish first: Enter sends what is there.
+- When the item is under Selling and the offer is lower than your price, it says so. **Sold** marks it as sold.
+- Whispers go after ten minutes. Items in merchant tabs are bought without a whisper, so they don't show up.
 
 ## Repricing what you sell
 Check one of your own listings. If the copied text holds its price tag, you get "Lower to", "Raise to" or "Leave the price", and how many sellers are cheaper.
@@ -276,7 +284,7 @@ The app says why: a message appears in the game, and the start window (click the
 - Verdicts without listings are a guess from the mods. Press Search for real prices. Prices shift fast, so check the live trade site before you buy.
 - Stat weights are a starting guess: for your dual-dagger Eclipse Shadow Assassin, and one set per class for other characters. Change them under Priorities.
 - Flips are hourly averages from GGG's public exchange feed. Gold fees are not counted.
-- The only input it sends to the game is the copy you ask for. The original's chat commands, stash scrolling and automatic search typing are removed, and so is its self-updater.
+- It sends two things to the game, each on a press of yours: the copy of an item, and one line of chat to a buyer. The original's stash scrolling and automatic search typing are removed.
 - Pages you follow, poe.ninja characters and build codes are fetched only from those sites, and nothing about you is sent but the link itself.
 - Currency prices come from poe.ninja through the relay run by the author of Exiled Exchange 2.
 - Settings are in `%APPDATA%\gloamscale-v1`.

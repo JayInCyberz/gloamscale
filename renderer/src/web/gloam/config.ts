@@ -215,7 +215,25 @@ export interface PriceAlert {
   hit: { at: number; ex: number } | null;
 }
 
+/** The whisper popup and its one-line answers */
+export interface TradeConfig {
+  popup: boolean;
+  /** plain whispers too, not only offers */
+  others: boolean;
+  thanks: string;
+  wait: string;
+  inviteKey: string | null;
+  tradeKey: string | null;
+  thanksKey: string | null;
+  waitKey: string | null;
+  hideoutKey: string | null;
+  dismissKey: string | null;
+  /** where you dragged it, in % of the screen; null = top centre */
+  place: { x: number; y: number } | null;
+}
+
 export interface GloamConfig {
+  trade: TradeConfig;
   res: Record<Element, number | null>;
   useCaps: boolean;
   weights: Record<string, number>;
@@ -290,6 +308,19 @@ export interface GloamConfig {
 }
 
 export const defaultGloam = (): GloamConfig => ({
+  trade: {
+    popup: true,
+    others: false,
+    thanks: "ty",
+    wait: "one sec",
+    inviteKey: null,
+    tradeKey: null,
+    thanksKey: null,
+    waitKey: null,
+    hideoutKey: null,
+    dismissKey: null,
+    place: null,
+  },
   res: { cold: 2, chaos: -15, lightning: null, fire: null },
   useCaps: true,
   weights: { ...DEFAULT_WEIGHTS },

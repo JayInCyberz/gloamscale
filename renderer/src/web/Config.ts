@@ -905,6 +905,28 @@ export function getConfigForHost(): HostConfig {
     });
   }
 
+  const { trade } = config.gloam;
+  const tradeKeys: Array<[string | null, ShortcutAction["action"]]> = [
+    [trade.hideoutKey, { type: "chat", text: "/hideout" }],
+    ...(
+      [
+        [trade.inviteKey, "invite"],
+        [trade.tradeKey, "trade"],
+        [trade.thanksKey, "thanks"],
+        [trade.waitKey, "wait"],
+        [trade.dismissKey, "dismiss"],
+      ] as const
+    ).map(([key, what]): [string | null, ShortcutAction["action"]] => [
+      key,
+      { type: "trigger-event", target: `trade:${what}` },
+    ]),
+  ];
+  for (const [shortcut, action] of tradeKeys) {
+    if (shortcut && !actions.some((a) => a.shortcut === shortcut)) {
+      actions.push({ shortcut, action });
+    }
+  }
+
   // Check mode: Ctrl + = starts it, then the same keys work without Ctrl.
   // Letters and digits stay with the game, which moves and drinks flasks on them.
   const bare = (shortcut: string | null) => {

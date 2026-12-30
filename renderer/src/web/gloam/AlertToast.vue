@@ -32,7 +32,7 @@ const { fmtEx } = useMoney();
   position: absolute;
   z-index: 1000;
   left: 50%;
-  top: 14%;
+  top: 24%;
   transform: translateX(-50%);
   pointer-events: none;
   @apply flex items-center gap-3 whitespace-nowrap rounded border border-ember-600 bg-gray-900 px-4 py-2 text-base;

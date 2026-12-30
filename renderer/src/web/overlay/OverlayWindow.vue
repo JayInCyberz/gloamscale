@@ -33,6 +33,7 @@
     <loading-animation />
     <notice-toast />
     <alert-toast />
+    <trade-popup />
     <screen-prices />
     <check-pill />
     <div
@@ -78,6 +79,8 @@ import { registry } from "./widget-registry.js";
 import { AppConfig, saveConfig, pushHostConfig } from "@/web/Config";
 import LoadingAnimation from "./LoadingAnimation.vue";
 import NoticeToast from "../gloam/NoticeToast.vue";
+import TradePopup from "../gloam/TradePopup.vue";
+import { useTrade } from "../gloam/use-trade";
 import AlertToast from "../gloam/AlertToast.vue";
 import ScreenPrices from "../gloam/ScreenPrices.vue";
 import { useAlerts } from "../gloam/use-alerts";
@@ -89,7 +92,7 @@ import CheckPill from "../gloam/CheckPill.vue";
 // ---
 import { usePoeninja } from "@/web/background/Prices";
 import { useLeagues } from "@/web/background/Leagues";
-import { useClientLog } from "@/web/client-log/client-log";
+import { logRules, useClientLog } from "@/web/client-log/client-log";
 import DevWidget from "./DevWidget.vue";
 
 type WMID = Widget["wmId"];
@@ -99,6 +102,7 @@ export default defineComponent({
     LoadingAnimation,
     NoticeToast,
     AlertToast,
+    TradePopup,
     ScreenPrices,
     CheckPill,
     DevWidget,
@@ -115,6 +119,8 @@ export default defineComponent({
     const { checkMode } = useLive();
     const { showing: alertShowing, watchPrices } = useAlerts();
     watchPrices();
+    const trade = useTrade();
+    logRules.heard = trade.heard;
     keepFilter();
     keepFollow();
     useSheet().listen();
@@ -208,6 +214,7 @@ export default defineComponent({
         AppConfig().gloam.glance,
         AppConfig().gloam.openPage,
         AppConfig().readClientLog,
+        AppConfig().gloam.trade.hideoutKey,
       ],
       pushHostConfig,
     );
@@ -313,6 +320,7 @@ export default defineComponent({
       if (showEditingNotification.value) return true;
       if (checkMode.value) return true;
       if (alertShowing.value) return true;
+      if (trade.current.value) return true;
       if (AppConfig().logKeys) return true;
 
       return visibilityState.value.some((w) => w.isVisible);

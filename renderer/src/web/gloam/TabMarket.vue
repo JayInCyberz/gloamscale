@@ -71,6 +71,8 @@
 
     <selling-view v-else-if="view === 'selling'" />
 
+    <trade-view v-else-if="view === 'buyers'" />
+
     <alerts-view v-else-if="view === 'alerts'" />
 
     <template v-else-if="view === 'checked'">
@@ -207,6 +209,7 @@ import { views } from "./nav";
 import { Checked, checked, forget, worth } from "./checked";
 import { hash } from "./history";
 import { toListPrice } from "./build";
+import TradeView from "./TradeView.vue";
 import AlertsView from "./AlertsView.vue";
 import SellingView from "./SellingView.vue";
 import { useAlerts } from "./use-alerts";
@@ -216,6 +219,7 @@ import { num, useMoney } from "./useMoney";
 const VIEWS = (
   [
     { id: "selling", name: "Selling" },
+    { id: "buyers", name: "Buyers" },
     { id: "flips", name: "Flips" },
     { id: "prices", name: "Prices" },
     { id: "movers", name: "Movers" },

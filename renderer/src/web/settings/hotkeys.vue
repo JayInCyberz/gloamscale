@@ -137,6 +137,35 @@ const hotkeys = computed<HotkeySchema[]>(() => {
       ],
     },
     {
+      translationKey: "price_check.trade",
+      items: [
+        {
+          translationKey: "price_check.trade_invite",
+          config: _configModelValue(props.config.gloam.trade, "inviteKey"),
+        },
+        {
+          translationKey: "price_check.trade_trade",
+          config: _configModelValue(props.config.gloam.trade, "tradeKey"),
+        },
+        {
+          translationKey: "price_check.trade_thanks",
+          config: _configModelValue(props.config.gloam.trade, "thanksKey"),
+        },
+        {
+          translationKey: "price_check.trade_wait",
+          config: _configModelValue(props.config.gloam.trade, "waitKey"),
+        },
+        {
+          translationKey: "price_check.trade_hideout",
+          config: _configModelValue(props.config.gloam.trade, "hideoutKey"),
+        },
+        {
+          translationKey: "price_check.trade_dismiss",
+          config: _configModelValue(props.config.gloam.trade, "dismissKey"),
+        },
+      ],
+    },
+    {
       translationKey: "settings.overlay",
       config: _configModelValue(props.config, "overlayKey"),
       required: true,

@@ -54,6 +54,10 @@ export interface ShortcutAction {
         type: "read-sheet";
       }
     | {
+        type: "chat";
+        text: string;
+      }
+    | {
         type: "stash-search";
         text: string;
       }
@@ -88,6 +92,7 @@ export type IpcEvent =
   | IpcOverlayRenderState
   | IpcHideExclusiveWidget
   | IpcTrackArea
+  | IpcPopupArea
   // events used by any type of Client:
   | IpcSaveConfig
   | IpcUpdaterState
@@ -161,6 +166,12 @@ type IpcTrackArea = Event<
     /** a small tag: goes away with the cursor even in check mode */
     brief?: true;
   }
+>;
+
+/** where the whisper popup is; null = it is gone */
+type IpcPopupArea = Event<
+  "OVERLAY->MAIN::popup-area",
+  { area: { x: number; y: number; width: number; height: number } | null }
 >;
 
 type IpcHostConfig = Event<"CLIENT->MAIN::update-host-config", HostConfig>;
@@ -305,6 +316,11 @@ type IpcUserAction = Event<
     }
   | {
       action: "stash-search";
+      text: string;
+    }
+  | {
+      /** one line for the game's chat, on one press of the player */
+      action: "chat";
       text: string;
     }
 >;

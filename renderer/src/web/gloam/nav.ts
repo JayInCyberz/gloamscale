@@ -6,7 +6,14 @@ export const views = reactive({
   character: "fix" as "fix" | "craft" | "build",
   farm: "where" as "where" | "atlas" | "tablets" | "bosses" | "pace",
   market: "flips" as
-    "selling" | "flips" | "prices" | "movers" | "watch" | "alerts" | "checked",
+    | "selling"
+    | "flips"
+    | "prices"
+    | "movers"
+    | "watch"
+    | "alerts"
+    | "checked"
+    | "buyers",
 });
 export type Place =
   | { tab: "farm"; view: (typeof views)["farm"] }
