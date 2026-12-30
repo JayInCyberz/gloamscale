@@ -195,7 +195,7 @@ export function homeRows(s: HomeInput): Row[] {
         about: "Character",
         title: `Tell it your ${unknown.join(", ")} resistance`,
         why: cfg.sheetKey
-          ? `Open the character panel in the game, scroll to Resistances and press ${cfg.sheetKey}.`
+          ? `Open the character panel in the game and press ${cfg.sheetKey}.`
           : "Paste a screenshot of your character panel.",
         to: { tab: "character", view: "fix" },
       });

@@ -48,7 +48,7 @@ export const useSheet = createGlobalState(() => {
     if (!found && !read.unclear.length) {
       throw new Error(
         read.panel
-          ? "The resistances are out of sight. Scroll the character panel down to Resistances and try again."
+          ? "The resistances are out of sight. Scroll the character panel back to the top and try again."
           : "No character panel or Death Summary found. Open one of them and try again.",
       );
     }

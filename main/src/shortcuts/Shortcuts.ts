@@ -11,6 +11,7 @@ import { PopupArea } from "../windowing/PopupArea";
 import { typeInChat } from "./chat";
 import { HostClipboard } from "./HostClipboard";
 import { OcrWorker } from "../vision/link-main";
+import { tooltipLines } from "../vision/read-screen";
 import type {
   CheckMode,
   IpcEventPayload,
@@ -233,6 +234,7 @@ export class Shortcuts {
         blank,
         kind: read.kind,
         found: read.labels.length,
+        saw: read.kind === "hover" ? tooltipLines(read.labels) : [],
         ms: Date.now() - at0,
       };
       tell({ state: "done", ...read });
@@ -267,6 +269,11 @@ export class Shortcuts {
         ok: true,
         blank,
         found: text.rows.length,
+        // a panel's rows: resistances and nothing else
+        saw: text.rows
+          .filter((r) => /resist|^(fire|co|li|cha)/i.test(r))
+          .slice(0, 8)
+          .map((r) => r.slice(0, 80)),
         ms: Date.now() - at0,
       };
       tell({ state: "done", ...text });

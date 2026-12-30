@@ -11,6 +11,7 @@ import {
   applySheet,
   otherClass,
   readRes,
+  readTop,
   readSheet,
 } from "@/web/gloam/char-sheet";
 import {
@@ -224,6 +225,15 @@ describe("the character panel", () => {
     const got = readSheet(readWords(picture("panel-cut.png"), tess, false));
     expect(got.res).toEqual({ fire: 90, cold: 2, lightning: 60, chaos: -15 });
   }, 60_000);
+  it("reads the box near the top, without scrolling", () => {
+    const got = readSheet(readWords(picture("panel-top.png"), tess, true));
+    expect(got).toMatchObject({
+      res: { fire: 38, cold: 41, lightning: 2, chaos: 16 },
+      unclear: [],
+      level: 84,
+      className: "Assassin",
+    });
+  }, 60_000);
   it("finds no panel on a list of rewards", () => {
     const got = readSheet(readWords(picture("list-gold.png"), tess, true));
     expect(got.res).toEqual({});
@@ -237,11 +247,36 @@ describe("numbers of the panel", () => {
     expect(readRes("-15% (Uncapped -15% Max 75%)")).toBe(-15);
     expect(readRes("- 15% (Uncapped - 15% Max 75%)")).toBe(-15);
     expect(readRes("31%")).toBe(31);
-    // a lost minus, a wrong digit, a lost number
-    expect(readRes("15% (Uncapped -15% Max 75%)")).toBe(null);
+    // a lost minus, and a % that turned into digits
+    expect(readRes("15% (Uncapped -15% Max 75%)")).toBe(-15);
+    expect(readRes("296 (Uncapped 2% Max 75%)")).toBe(2);
+    expect(readRes("-1596 (Uncapped -15% Max 7596)")).toBe(-15);
+    // a speck that passed for a minus, a wrong digit, a lost number
+    expect(readRes("-15% (Uncapped 15% Max 75%)")).toBe(null);
+    expect(readRes("31% (Uncapped 37% Max 75%)")).toBe(null);
     expect(readRes("75% (Uncapped 52% Max 75%)")).toBe(null);
     expect(readRes("75% (Uncapped Max 75%)")).toBe(null);
     expect(readRes("Uncapped")).toBe(null);
+  });
+  it("reads the short rows at the top", () => {
+    const n = (text: string) => readTop(text)?.n;
+    expect(readTop("CoLp 41% (41%)")).toEqual({ el: "cold", n: 41 });
+    expect(n("FIRE 75% (92%)")).toBe(92);
+    expect(n("CHAOS 60% (-60%)")).toBe(-60);
+    expect(n("CHAOS 29 (2%)")).toBe(2);
+    // a wrong digit, a lost number, a dash in one place only
+    expect(n("FIRE 38% (88%)")).toBe(null);
+    expect(n("FIRE 38%")).toBe(null);
+    expect(n("FIRE -38% (38%)")).toBe(null);
+    expect(readTop("Cold Resistance 31% (Uncapped 31% Max 75%)")).toBe(null);
+  });
+  it("leaves out a number that was read in two ways", () => {
+    const got = readSheet({
+      words: [],
+      rows: ["FIRE 38% (38%)", "FIRE 33% (33%)", "CHAOS 16% (16%)"],
+    });
+    expect(got.res).toEqual({ chaos: 16 });
+    expect(got.unclear).toEqual(["fire"]);
   });
   const row = (text: string, y: number) =>
     text.split(" ").map((t, i) => ({

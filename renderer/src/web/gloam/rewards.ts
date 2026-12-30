@@ -118,6 +118,26 @@ export function hovered(read: ScreenRead, book: Book) {
     const hit = uniqueNamed(name, book) ?? findName(name, book);
     if (hit) return { ...hit, stack, cost: read.cost ?? null, label: l };
   }
+  // "Profane Waystone (Tier 9) of Buffering": the name sits between two others
+  for (const l of read.labels) {
+    const { stack, name } = splitStack(l.text);
+    const hit = nameWithin(name, book);
+    if (hit) return { ...hit, stack, cost: read.cost ?? null, label: l };
+  }
+  return null;
+}
+
+/** The longest name in a short line. A longer line is a sentence about it. */
+function nameWithin(text: string, book: Book) {
+  const words = text.split(/\s+/);
+  if (words.length < 2 || words.length > 9) return null;
+  // whole words only: every run of them, the longest first
+  for (let n = words.length - 1; n > 0; n--)
+    for (let i = 0; i + n <= words.length; i++) {
+      const key = plain(words.slice(i, i + n).join(""));
+      const hit = key.length >= 8 && book.names.get(key);
+      if (hit) return hit;
+    }
   return null;
 }
 

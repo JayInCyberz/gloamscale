@@ -1,5 +1,6 @@
 // What the character panel says, from the words read off a picture of it.
-// The panel lists "Cold Resistance" beside "31% (Uncapped 31% Max 75%)".
+// Near its top the panel says "Cold 31% (31%)"; the list further down has
+// "Cold Resistance" beside "31% (Uncapped 31% Max 75%)".
 // A number that does not add up is left out instead of guessed.
 import type { SheetText, SheetWord } from "@ipc/types";
 import { Element, ELEMENTS, GloamConfig } from "./config";
@@ -63,11 +64,43 @@ function elementIn(word: string | undefined): Element | undefined {
 
 const PERCENT = /(-?\d{1,3})\s*%/g;
 
+/** What a number can have been: "3896" may be "38%" */
+function meant(text: string): number[] {
+  const n = text.replace(/[\s%]/g, "");
+  const can = [Number(n)];
+  if (!text.includes("%"))
+    for (const slip of ["96", "9", "6"])
+      if (n.endsWith(slip) && /\d$/.test(n.slice(0, -slip.length)))
+        can.push(Number(n.slice(0, -slip.length)));
+  return can.filter((x) => x >= -200 && x <= 400);
+}
+
+/**
+ * The panel says the number twice, so one slip can be told: a "%" read as "96",
+ * or a dash that got lost in one of the two. Only when a single answer fits.
+ */
+function settle(text: string): number | null {
+  const found = [...text.matchAll(/(-?\d{1,5})\s*(%?)/g)];
+  if (found.length !== 3) return null;
+  const [now, uncapped, max] = found.map((m) => meant(m[0]));
+  const fits = new Set<number>();
+  for (const cap of max.filter((x) => x >= 75 && x <= 90))
+    for (const a of now)
+      for (const b of uncapped) {
+        if (Math.min(b, cap) === a) fits.add(b);
+        // a speck before the row can pass for a dash, one in the brackets can't
+        else if (b < 0 && a === -b) fits.add(b);
+      }
+  return fits.size === 1 ? [...fits][0] : null;
+}
+
 /** "31% (Uncapped 31% Max 75%)": what counts, or null when the numbers disagree */
 export function readRes(text: string): number | null {
   // a dash can end up as a word of its own
   const joined = text.replace(/-\s+(?=\d)/g, "-");
   const all = [...joined.matchAll(PERCENT)].map((m) => Number(m[1]));
+  const slips = settle(joined);
+  if (slips != null) return slips;
   if (!all.length) return null;
   const [now, uncapped, max] = all;
   if (all.length === 1) return now >= -200 && now <= 90 ? now : null;
@@ -78,6 +111,25 @@ export function readRes(text: string): number | null {
   const cap = max ?? 75;
   if (cap < 50 || cap > 90) return null;
   return Math.min(uncapped, cap) === now ? uncapped : null;
+}
+
+/** "Fire 75% (92%)" in the box near the top: the brackets hold the uncapped one */
+export function readTop(
+  text: string,
+): { el: Element; n: number | null } | null {
+  const [, name, rest] = /^([a-z]+)\W*?(-?\s*\d.*)$/i.exec(text.trim()) ?? [];
+  const el = elementIn(name);
+  if (!el || /[a-z]/i.test(rest)) return null;
+  const found = rest.replace(/-\s+(?=\d)/g, "-").match(/-?\d+\s*%?/g) ?? [];
+  if (found.length !== 2) return { el, n: null };
+  const [now, uncapped] = found.map(meant);
+  const fits = new Set<number>();
+  for (const a of now)
+    for (const b of uncapped)
+      if (a === b ? b <= 90 : a >= 75 && a <= 90 && b > a) fits.add(b);
+      // a speck can pass for a dash before the row, not in the brackets
+      else if (b < 0 && a === -b) fits.add(b);
+  return { el, n: fits.size === 1 ? [...fits][0] : null };
 }
 
 export function readSheet({ words, rows }: SheetText): SheetRead {
@@ -93,6 +145,25 @@ export function readSheet({ words, rows }: SheetText): SheetRead {
     c,
     ...k.ascendancies,
   ]);
+  // the box near the top first; each cell comes twice and has to say the same
+  const top = rows.map(readTop).filter((r) => r != null);
+  for (const el of ELEMENTS) {
+    const mine = top.filter((r) => r.el === el);
+    if (!mine.length) continue;
+    out.panel = true;
+    const said = new Set(mine.flatMap((r) => (r.n == null ? [] : [r.n])));
+    if (said.size === 1) out.res[el] = [...said][0];
+    else out.unclear.push(el);
+  }
+  for (const text of rows) {
+    const m = /^level (\d{1,3}) (.+)$/i.exec(text);
+    const cls = names.find((n) =>
+      new RegExp(`^${n}\\b`, "i").test(m?.[2] ?? ""),
+    );
+    if (!cls || out.level != null || +m![1] < 1 || +m![1] > 100) continue;
+    out.className = cls;
+    out.level = Number(m![1]);
+  }
   for (const row of rowsOf(words)) {
     const text = row.map((w) => w.text).join(" ");
     const at = row.findIndex((w) => like(w.text, "resistance"));
@@ -114,6 +185,13 @@ export function readSheet({ words, rows }: SheetText): SheetRead {
     if (row.length === 1 && like(row[0].text, "resistances")) out.panel = true;
 
     const cls = names.find((n) => new RegExp(`\\b${n}\\b`, "i").test(text));
+    // "Level 84 Assassin" has the attributes beside it
+    const both =
+      cls && new RegExp(`\\blevel (\\d{1,3}) ${cls}\\b`, "i").exec(text);
+    if (both && out.level == null && +both[1] >= 1 && +both[1] <= 100) {
+      out.className = cls;
+      out.level = Number(both[1]);
+    }
     const level = /\blevel:?\s+(\d{1,3})\b/i.exec(text);
     if (cls && !out.className && row.length <= 6) {
       out.className = cls;
@@ -122,12 +200,12 @@ export function readSheet({ words, rows }: SheetText): SheetRead {
       if (n >= 1 && n <= 100) out.level = n;
     }
     for (const [label, key] of [
-      [/^(maximum )?life /i, "Life"],
-      [/^evasion rating /i, "Evasion"],
-      [/^(maximum )?energy shield /i, "EnergyShield"],
-      [/^armour /i, "Armour"],
+      [/^maximum life ([\d,]+)\b/i, "Life"],
+      [/^evasion rating ([\d,]+)\b/i, "Evasion"],
+      [/^maximum energy shield ([\d,]+)\b/i, "EnergyShield"],
+      [/^armour ([\d,]+)\b(?!%)/i, "Armour"],
     ] as const) {
-      const n = label.test(text) && /^\D*(\d{1,3}(?:,\d{3})*|\d+)$/.exec(text);
+      const n = label.exec(text);
       if (!n) continue;
       out.panel = true;
       out.stats[key] ??= Number(n[1].replace(/,/g, ""));

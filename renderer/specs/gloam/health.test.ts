@@ -123,6 +123,23 @@ describe("the report", () => {
     ])
       expect(text).not.toContain(secret);
   });
+  it("shows what was read only when nothing came of it", () => {
+    const h = health({
+      screen: {
+        at: NOW - 6000,
+        ok: true,
+        kind: "hover",
+        found: 117,
+        saw: ["Gibberish", "Item Level: 80"],
+      },
+      priced: { at: NOW - 5900, names: 0, priced: 0 },
+      sheet: { at: NOW - 9000, ok: true, found: 4, saw: ["Cold Resistance 2"] },
+    });
+    const text = reportText(checkUp(h, page(), NOW), h, {}, "", []);
+    expect(text).toContain("tooltip: Gibberish");
+    expect(text).toContain("holds no name this key prices");
+    expect(text).not.toContain("panel: Cold");
+  });
   it("leaves ordinary words, versions and stack traces readable", () => {
     const line =
       "error [page] x is not a function at http://localhost:47817/assets/index.js:3:14";

@@ -5,7 +5,7 @@ import { setupTests } from "@specs/vitest.setup";
 import { init } from "@/assets/data";
 import { parseClipboard } from "@/parser";
 import { openTess } from "../../../main/src/vision/tess";
-import { readScreen } from "../../../main/src/vision/read-screen";
+import { readScreen, tooltipLines } from "../../../main/src/vision/read-screen";
 import {
   costUnder,
   readHover,
@@ -200,6 +200,46 @@ describe("the item under the cursor", () => {
     const costs = [w("3,600", 80, 140), w("90", 190, 140), w("12", 80, 120)];
     expect(costUnder(costs, 100, 100, 1000)).toBe(3600);
     expect(costUnder(costs, 100, 300, 1000)).toBe(null);
+  });
+  it("finds a name between the words of a magic item", () => {
+    const at = { x0: 0, x1: 1, y0: 0, y1: 1 };
+    const way = makeBook(
+      ["Heavy Belt"],
+      [
+        { name: "Waystone (Tier 9)", ex: 2 },
+        { name: "Chaos Orb", ex: 20 },
+      ],
+      [],
+    );
+    const name = (...texts: string[]) =>
+      hovered(
+        { kind: "hover", labels: texts.map((text) => ({ text, ...at })) },
+        way,
+      )?.name;
+    expect(name("Stash", "Profane Waystone (Tier 9) of Buffering")).toBe(
+      "Waystone (Tier 9)",
+    );
+    expect(
+      name("Use a Chaos Orb to take one mod away and add a new one"),
+    ).toBeUndefined();
+    expect(name("Storm Stride", "Bladed Shoes")).toBeUndefined();
+  });
+  it("puts only the tooltip's own lines in a report", () => {
+    const l = (text: string, x0: number, y0: number) => ({
+      text,
+      x0,
+      x1: x0 + 0.2,
+      y0,
+      y1: y0 + 0.02,
+    });
+    expect(
+      tooltipLines([
+        l("BuyerX: hello", 0, 0.42),
+        l("Chaos Orb", 0.5, 0.4),
+        l("Stack Size: 12/20", 0.5, 0.45),
+        l("Removes a random modifier", 0.5, 0.5),
+      ]),
+    ).toEqual(["Chaos Orb", "Stack Size: 12/20"]);
   });
   it("knows uniques by name", () => {
     const labels = [{ text: "MAGEBLOOD", x0: 0, x1: 1, y0: 0, y1: 1 }];
