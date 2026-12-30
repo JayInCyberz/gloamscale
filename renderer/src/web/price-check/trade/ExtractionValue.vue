@@ -10,14 +10,14 @@
     <div class="text-2xl">Σ</div>
     <item-quick-price
       :price="augmentPrice"
-      :item-img="'/images/augments/rune.png'"
+      :item-img="'/images/augments/rune.svg'"
       :currency-text="false"
       :show-arrow="false"
     />
     <i class="fa-solid fa-minus mr-2" />
     <item-quick-price
       :price="extractionOrb"
-      :item-img="'/images/extractor.png'"
+      :item-img="currencyArt('Orb of Extraction')"
       :currency-text="false"
       :show-arrow="false"
     />
@@ -36,6 +36,7 @@ import { computed, defineComponent, PropType } from "vue";
 import { PricingResult } from "./pathofexile-trade";
 import { useI18nNs } from "@/web/i18n";
 import { CurrencyValue, usePoeninja } from "@/web/background/Prices";
+import { currencyArt } from "@/web/ui/art";
 import ItemQuickPrice from "@/web/ui/ItemQuickPrice.vue";
 
 export default defineComponent({
@@ -102,6 +103,7 @@ export default defineComponent({
 
     const { t } = useI18nNs("trade_result");
     return {
+      currencyArt,
       t,
       extractionOrb,
       augmentPrice,

@@ -75,7 +75,11 @@
       <table v-if="open === t.id" class="tnum mt-2 w-full">
         <tbody>
           <tr v-for="r in t.list" :key="r.key">
-            <td class="py-0.5">{{ r.name }}</td>
+            <td class="py-0.5">
+              <span class="flex items-center gap-2"
+                ><item-art :named="r.name" :size="1.5" />{{ r.name }}</span
+              >
+            </td>
             <td class="text-right text-gray-300">×{{ num(r.count) }}</td>
             <td class="text-right text-gray-500">
               {{ r.ex == null ? "no price" : fmtEx(r.ex) }}
@@ -105,6 +109,7 @@
 
 <script setup lang="ts">
 import { computed, shallowRef } from "vue";
+import ItemArt from "../ui/ItemArt.vue";
 import { AppConfig } from "../Config";
 import type { PriceCheckWidget } from "@/web/overlay/interfaces";
 import type { Row } from "./ledger";

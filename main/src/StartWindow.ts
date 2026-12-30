@@ -22,7 +22,7 @@ export class StartWindow {
       autoHideMenuBar: true,
       maximizable: false,
       fullscreenable: false,
-      backgroundColor: "#0c1518",
+      backgroundColor: "#0d0b13",
       webPreferences: { spellcheck: false },
       icon: path.join(__dirname, process.env.STATIC!, "icon.png"),
     });

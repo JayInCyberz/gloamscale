@@ -17,7 +17,10 @@
             }"
             @click="selectedCurr = 'xchgExalted'"
           >
-            <img src="/images/exa.png" class="trade-bulk-currency-icon" />
+            <core-currency-img
+              currency="exalted"
+              class="trade-bulk-currency-icon"
+            />
             <span>{{ result.xchgExalted.listed.value?.total ?? "?" }}</span>
           </button>
           <button
@@ -28,7 +31,10 @@
             }"
             @click="selectedCurr = 'xchgChaos'"
           >
-            <img src="/images/chaos.png" class="trade-bulk-currency-icon" />
+            <core-currency-img
+              currency="chaos"
+              class="trade-bulk-currency-icon"
+            />
             <span>{{ result.xchgChaos.listed.value?.total ?? "?" }}</span>
           </button>
           <button
@@ -39,7 +45,10 @@
             }"
             @click="selectedCurr = 'xchgStable'"
           >
-            <img src="/images/divine.png" class="trade-bulk-currency-icon" />
+            <core-currency-img
+              currency="div"
+              class="trade-bulk-currency-icon"
+            />
             <span>{{ result.xchgStable.listed.value?.total ?? "?" }}</span>
           </button>
           <span class="ml-1"
@@ -166,6 +175,7 @@ import {
   inject,
 } from "vue";
 import { useI18nNs } from "@/web/i18n";
+import CoreCurrencyImg from "@/web/ui/CoreCurrencyImg.vue";
 import UiErrorBox from "@/web/ui/UiErrorBox.vue";
 import { createTradeRequest } from "./pathofexile-bulk";
 import { getTradeEndpoint } from "./common";
@@ -182,7 +192,7 @@ import { useBulkApi } from "./bulk-api";
 const slowdown = artificialSlowdown(900);
 
 export default defineComponent({
-  components: { OnlineFilter, TradeLinks, UiErrorBox },
+  components: { CoreCurrencyImg, OnlineFilter, TradeLinks, UiErrorBox },
   props: {
     filters: {
       type: Object as PropType<ItemFilters>,

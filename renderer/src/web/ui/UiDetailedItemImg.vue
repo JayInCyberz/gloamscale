@@ -99,36 +99,36 @@ export default defineComponent({
 }
 
 .t-rune-empty {
-  @apply bg-[url('/images/augments/empty-socket.png')];
+  @apply bg-[url('/images/augments/empty-socket.svg')];
 }
 .t-rune-rune {
-  @apply bg-[url('/images/augments/rune.png')];
+  @apply bg-[url('/images/augments/rune.svg')];
 }
 .t-rune-soulcore {
-  @apply bg-[url('/images/augments/soulcore.png')];
+  @apply bg-[url('/images/augments/soulcore.svg')];
 }
 .t-rune-sacredtalisman {
-  @apply bg-[url('/images/augments/sacredtalisman.png')];
+  @apply bg-[url('/images/augments/sacredtalisman.svg')];
 }
 .t-rune-primaltalisman {
-  @apply bg-[url('/images/augments/primaltalisman.png')];
+  @apply bg-[url('/images/augments/primaltalisman.svg')];
 }
 .t-rune-vividtalisman {
-  @apply bg-[url('/images/augments/vividtalisman.png')];
+  @apply bg-[url('/images/augments/vividtalisman.svg')];
 }
 .t-rune-wildtalisman {
-  @apply bg-[url('/images/augments/wildtalisman.png')];
+  @apply bg-[url('/images/augments/wildtalisman.svg')];
 }
 .t-jewel-empty {
-  @apply bg-[url('/images/augments/empty-socket.png')];
+  @apply bg-[url('/images/augments/empty-socket.svg')];
 }
 .t-jewel-blue {
-  @apply bg-[url('/images/augments/blue.png')];
+  @apply bg-[url('/images/augments/blue.svg')];
 }
 .t-jewel-red {
-  @apply bg-[url('/images/augments/red.png')];
+  @apply bg-[url('/images/augments/red.svg')];
 }
 .t-jewel-green {
-  @apply bg-[url('/images/augments/green.png')];
+  @apply bg-[url('/images/augments/green.svg')];
 }
 </style>

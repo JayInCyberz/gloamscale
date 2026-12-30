@@ -6,7 +6,7 @@
     <div class="flex h-8 w-8 shrink-0 items-center justify-center">
       <slot>
         <img
-          :src="item.icon === '%NOT_FOUND%' ? '/images/404.png' : item.icon"
+          :src="item.icon === '%NOT_FOUND%' ? '/images/404.svg' : item.icon"
           class="max-h-full max-w-full"
         />
       </slot>

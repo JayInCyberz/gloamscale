@@ -291,7 +291,7 @@ function wear(slot: string) {
 
 .verdict {
   color: var(--tone);
-  font-family: FontinSmallCaps, serif;
+  font-family: Metamorphous, AlegreyaSC, serif;
   @apply text-2xl leading-none;
 }
 

@@ -1,3 +1,8 @@
+**1.33: a new look**
+- **Dark fantasy style** everywhere: gold corners, new title font, the glow of an eclipse. Three themes under the palette button at the top right: Eclipse, Vaal, and Gloam, which is the old teal.
+- **Item pictures and rarity colors** on the cursor tag, the item sheet, the market lists and your gear.
+- The app no longer ships any of the game's own art. Pictures load from GGG's image server, or you turn them off.
+
 **1.32: guided setup**
 - **Setup** (on Home) walks through league, character, keys and loot filter, and tells you when the price check key works in the game. It opens by itself only on a new install.
 - Keys can now be changed on the browser page too.

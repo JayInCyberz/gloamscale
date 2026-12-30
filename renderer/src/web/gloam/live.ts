@@ -597,6 +597,9 @@ export const useLive = createGlobalState(() => {
     return {
       item: i && {
         text: i.rawText,
+        icon: AppConfig().gloam.art ? (i.info.icon ?? "") : "",
+        rarity: i.rarity ?? "",
+        category: i.category ?? "",
         name: title.value,
         base: i.info.refName === title.value ? "" : i.info.refName,
         stats: scoreMods(i).map((m) => ({
@@ -608,6 +611,7 @@ export const useLive = createGlobalState(() => {
           ? fit.value.res.map(({ el, gain, after }) => ({ el, gain, after }))
           : [],
       },
+      theme: AppConfig().gloam.theme,
       unreadable: unreadable.value,
       at: checkedAt.value,
       deal: p && {

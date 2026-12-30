@@ -188,16 +188,43 @@ export default defineComponent({
   @apply h-1 bg-center bg-no-repeat;
 }
 
+.Magic-separator,
+.Rare-separator,
+.Unique-separator {
+  height: 1px;
+  margin: 0.35rem 0;
+  background: linear-gradient(to right, transparent, var(--line), transparent);
+}
 .Magic-separator {
-  @apply bg-[url(/images/item-display/separator-magic.png)];
+  --line: theme("colors.magic");
 }
 .Rare-separator {
-  @apply bg-[url(/images/item-display/separator-rare.png)];
+  --line: theme("colors.rare");
 }
 .Unique-separator {
-  @apply bg-[url(/images/item-display/separator-unique.png)];
+  --line: theme("colors.unique");
 }
 
+.Normal-title,
+.Magic-title,
+.Rare-title,
+.Unique-title,
+.Normal-runic,
+.Magic-runic,
+.Rare-runic,
+.Unique-runic {
+  color: var(--line);
+  background:
+    linear-gradient(to right, transparent, var(--line), transparent) bottom /
+      100% 1px no-repeat,
+    linear-gradient(to right, transparent, var(--line), transparent) top / 100%
+      1px no-repeat,
+    radial-gradient(
+      ellipse at center,
+      color-mix(in srgb, var(--line) 24%, black),
+      black 85%
+    );
+}
 .Normal-title,
 .Magic-title,
 .Normal-runic,
@@ -210,119 +237,21 @@ export default defineComponent({
 .Unique-runic {
   @apply h-14;
 }
-
-.Normal-title {
-  @apply text-normal;
-  background-image:
-    url("/images/item-display/normal-left.png"),
-    url("/images/item-display/normal-right.png"),
-    url("/images/item-display/normal-middle.png");
-  background-position:
-    top left,
-    top right,
-    top center;
-  background-repeat: no-repeat, no-repeat, repeat-x;
-  background-size:
-    29px auto,
-    29px auto,
-    29px auto;
+.Normal-title,
+.Normal-runic {
+  --line: theme("colors.normal");
 }
-.Magic-title {
-  @apply text-magic;
-  background-image:
-    url("/images/item-display/magic-left.png"),
-    url("/images/item-display/magic-right.png"),
-    url("/images/item-display/magic-middle.png");
-  background-position:
-    top left,
-    top right,
-    top center;
-  background-repeat: no-repeat, no-repeat, repeat-x;
-  background-size:
-    29px auto,
-    29px auto,
-    29px auto;
-}
-.Rare-title {
-  @apply text-rare;
-  background-image:
-    url("/images/item-display/rare-double-left.png"),
-    url("/images/item-display/rare-double-right.png"),
-    url("/images/item-display/rare-double-middle.png");
-  background-position:
-    top left,
-    top right,
-    top center;
-  background-repeat: no-repeat, no-repeat, repeat-x;
-  background-size:
-    46px auto,
-    46px auto,
-    46px auto;
-}
-.Unique-title {
-  @apply text-unique;
-  background-image:
-    url("/images/item-display/unique-double-left.png"),
-    url("/images/item-display/unique-double-right.png"),
-    url("/images/item-display/unique-double-middle.png");
-  background-position:
-    top left,
-    top right,
-    top center;
-  background-repeat: no-repeat, no-repeat, repeat-x;
-  background-size:
-    46px auto,
-    46px auto,
-    46px auto;
-}
-
+.Magic-title,
 .Magic-runic {
-  @apply text-magic;
-  background-image:
-    url("/images/item-display/runic-magic-left.png"),
-    url("/images/item-display/runic-magic-right.png"),
-    url("/images/item-display/runic-magic-middle.png");
-  background-position:
-    top left,
-    top right,
-    top center;
-  background-repeat: no-repeat, no-repeat, repeat-x;
-  background-size:
-    29px auto,
-    29px auto,
-    29px auto;
+  --line: theme("colors.magic");
 }
+.Rare-title,
 .Rare-runic {
-  @apply text-rare;
-  background-image:
-    url("/images/item-display/runic-rare-double-left.png"),
-    url("/images/item-display/runic-rare-double-right.png"),
-    url("/images/item-display/runic-rare-double-middle.png");
-  background-position:
-    top left,
-    top right,
-    top center;
-  background-repeat: no-repeat, no-repeat, repeat-x;
-  background-size:
-    46px auto,
-    46px auto,
-    46px auto;
+  --line: theme("colors.rare");
 }
+.Unique-title,
 .Unique-runic {
-  @apply text-unique;
-  background-image:
-    url("/images/item-display/runic-unique-double-left.png"),
-    url("/images/item-display/runic-unique-double-right.png"),
-    url("/images/item-display/runic-unique-double-middle.png");
-  background-position:
-    top left,
-    top right,
-    top center;
-  background-repeat: no-repeat, no-repeat, repeat-x;
-  background-size:
-    46px auto,
-    46px auto,
-    46px auto;
+  --line: theme("colors.unique");
 }
 
 .i-w-1 {

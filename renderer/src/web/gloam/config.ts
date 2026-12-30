@@ -1,5 +1,6 @@
 // Settings of the Gloamscale panels. Imports nothing that needs the config, so
 // it can load early.
+import type { Theme } from "./themes";
 import { emptyLedger, type Ledger } from "./ledger";
 
 export const ELEMENTS = ["cold", "chaos", "lightning", "fire"] as const;
@@ -268,6 +269,10 @@ export interface GloamConfig {
   checkMode: boolean;
   /** mouse button that checks an item in check mode: 3 middle, 4 back, 5 forward */
   checkButton: number | null;
+  /** the look of every window, see themes.ts */
+  theme: Theme;
+  /** pictures of items, from the game's image server */
+  art: boolean;
   /** how solid the overlay is, 0.3 to 1 */
   opacity: number;
   /** where you dragged them, in % of the screen; null = their usual place */
@@ -351,6 +356,8 @@ export const defaultGloam = (): GloamConfig => ({
   screenKey: "Ctrl + 0",
   checkMode: true,
   checkButton: 3,
+  theme: "eclipse",
+  art: true,
   opacity: 1,
   checkAt: null,
   settingsAt: null,

@@ -4,6 +4,7 @@ import { Host } from "@/web/background/IPC";
 import { useLeagues } from "./Leagues";
 import { AppConfig } from "../Config";
 import { PriceCheckWidget } from "../overlay/widgets";
+import { currencyArt } from "../ui/art";
 import { DropEntry, ITEM_BY_REF } from "@/assets/data";
 
 export type NinjaSchema = NinjaSchemaV1;
@@ -90,14 +91,14 @@ function getAvailableCoreCurrencies(): CoreCurrency[] {
       abbrev: "ex",
       ref: "Exalted Orb",
       text: "Exalted Orb",
-      icon: "/images/exa.png",
+      icon: currencyArt("Exalted Orb"),
     },
     {
       id: "chaos",
       abbrev: "c",
       ref: "Chaos Orb",
       text: "Chaos Orb",
-      icon: "/images/chaos.png",
+      icon: currencyArt("Chaos Orb"),
     },
   ];
 }
@@ -106,7 +107,10 @@ export const DivCurrency: CoreCurrency = {
   abbrev: "div",
   ref: "Divine Orb",
   text: "Divine Orb",
-  icon: "/images/div.png",
+  // filled in late, the item list is not loaded yet
+  get icon() {
+    return currencyArt("Divine Orb");
+  },
 };
 
 export interface ExchangeRow {

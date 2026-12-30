@@ -100,7 +100,6 @@
             :key="influence.value"
             :filter="influence"
             :text="influence.value"
-            :img="`/images/influence-${influence.value}.png`"
           />
         </template>
         <!-- Implicitly should only be tier or plain unid from create-item-filters -->
@@ -178,8 +177,8 @@
               v-else
               :src="
                 item.augmentSockets?.augments.some((a) => a)
-                  ? '/images/augments/rune.png'
-                  : '/images/augments/empty-socket.png'
+                  ? '/images/augments/rune.svg'
+                  : '/images/augments/empty-socket.svg'
               "
               class="max-h-full max-w-full overflow-hidden"
           /></template>

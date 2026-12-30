@@ -1,4 +1,4 @@
-# Gloamscale 1.32
+# Gloamscale 1.33
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -20,7 +20,7 @@ It never reads the game's memory, changes game files other than writing its own 
 
 **It stays on your PC:** your characters, gear, prices you checked, sales and settings. There is no account, no server of ours and no tracking.
 
-**It asks these sites:** the official trade site (the item's mods you search for, on your press), poe.ninja directly and through the relay of Exiled Exchange 2's author (currency prices), GGG's public exchange feed, GitHub (updates), and the build link you paste. It never asks for your password or a session cookie. If you sign in to the trade site inside the app, that sign-in stays in the app's own browser storage and goes only to that site.
+**It asks these sites:** the official trade site (the item's mods you search for, on your press), poe.ninja directly and through the relay of Exiled Exchange 2's author (currency prices), GGG's public exchange feed, GitHub (updates), GGG's image server (item pictures), and the build link you paste. It never asks for your password or a session cookie. If you sign in to the trade site inside the app, that sign-in stays in the app's own browser storage and goes only to that site.
 
 **The rules, as they are**
 - GGG's [developer page](https://www.pathofexile.com/developer/docs) lets a separate app read the screen, clipboard or log when you know about it, screen and clipboard once per key press, and do one game action per press. Gloamscale is built to that.
@@ -61,6 +61,12 @@ Every key can be changed: Settings, Hotkeys, click a key and press the new one. 
 The page opens in your browser when Gloamscale starts, unless one is open already or you are in the game. Drag it to your other screen once. Chances are estimates: the game doesn't publish how often each mod comes up.
 
 **Back to the old way:** Settings, Hotkeys, untick **Small tag in the game, full sheet in the browser**, or press the button at the bottom of the Item page. Ctrl + = then opens the full card again and Ctrl + - shows the tag.
+
+## The look
+The palette button at the top right changes it, in the browser and in the game at once.
+- **Eclipse** is black and gold, **Vaal** dried blood and embers, **Gloam** the teal of earlier versions.
+- Items show their picture and their rarity color on the cursor tag, the item sheet, the market lists and your gear.
+- Pictures load from GGG's own image server while you look at them. None of them are in the app. Turn **Item pictures** off under the palette button and you get plain drawings instead, which also stand in when a picture can't load.
 
 ## Your characters
 Your character's name sits at the top right. Click it to switch, add, rename or remove one.

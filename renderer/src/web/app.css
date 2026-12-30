@@ -1,12 +1,80 @@
 @import url("@fortawesome/fontawesome-free/css/all.min.css");
 @import url("animate.css/animate.css");
 @import url("../assets/font.css");
+@import url("../assets/themes.css");
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  /* a title is followed by a line that fades out */
+  h3.font-poe-sc {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    line-height: 1.4;
+
+    &::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      align-self: center;
+      background: linear-gradient(
+        to right,
+        rgb(var(--e-600) / 0.7),
+        transparent
+      );
+    }
+  }
+}
+
+/* a window: gold corners, and the glow of the eclipse from above */
+.gs-frame {
+  --edge: rgb(var(--g-700));
+  border-color: transparent !important;
+  --c: rgb(var(--e-500));
+  --l: 1.1rem;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--l) 1px,
+    linear-gradient(var(--c), var(--c)) top left / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) top right / var(--l) 1px,
+    linear-gradient(var(--c), var(--c)) top right / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) bottom left / var(--l) 1px,
+    linear-gradient(var(--c), var(--c)) bottom left / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) bottom right / var(--l) 1px,
+    linear-gradient(var(--c), var(--c)) bottom right / 1px var(--l),
+    linear-gradient(var(--edge), var(--edge)) top / 100% 1px,
+    linear-gradient(var(--edge), var(--edge)) bottom / 100% 1px,
+    linear-gradient(var(--edge), var(--edge)) left / 1px 100%,
+    linear-gradient(var(--edge), var(--edge)) right / 1px 100%,
+    radial-gradient(
+        ellipse 70% 14rem at 50% 0,
+        rgb(var(--glow) / 0.22),
+        transparent
+      )
+      top / 100% 100%,
+    rgb(var(--g-800));
+  background-repeat: no-repeat;
+  background-origin: border-box;
+}
+.gs-glow {
+  background:
+    radial-gradient(
+        ellipse 60% 22rem at 50% -4rem,
+        rgb(var(--glow) / 0.28),
+        transparent
+      )
+      no-repeat,
+    rgb(var(--g-800));
+}
+.gs-bar {
+  background: linear-gradient(rgb(var(--g-900)), rgb(var(--g-900) / 0.72));
+  border-bottom: 1px solid rgb(var(--g-700));
+  box-shadow: 0 1px 0 rgb(var(--e-600) / 0.35);
+}
+
 .table-stripped tbody tr:nth-child(odd) {
-  background: #1a2a2f;
+  background: rgb(var(--g-700) / 0.35);
 }
 
 #app {
@@ -37,7 +105,7 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2a3c42;
+  background: rgb(var(--g-700));
   border-radius: 0.25rem;
 }
 
@@ -47,14 +115,17 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 .btn {
+  font-family: Exo2, sans-serif;
   @apply rounded border border-gray-700 bg-gray-800 px-2 py-1 leading-none text-gray-200;
+  background-image: linear-gradient(rgb(var(--g-700) / 0.55), transparent);
 
   &:hover {
-    @apply border-gray-600 bg-gray-700;
+    @apply border-ember-600 text-gray-100;
   }
 }
 
 .btn-main {
+  background-image: linear-gradient(rgb(var(--e-400) / 0.6), transparent 70%);
   @apply rounded bg-ember-500 px-3 py-1.5 font-semibold leading-none text-gray-900;
 
   &:hover {

@@ -12,7 +12,7 @@
           <img
             :src="
               item.icon === '%NOT_FOUND%' || item.icon === ''
-                ? '/images/404.png'
+                ? '/images/404.svg'
                 : item.icon
             "
             class="w-12"

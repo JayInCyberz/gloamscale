@@ -142,6 +142,12 @@ export async function initConfig() {
     ...(upgraded.gloam && { setup: "done" }),
     ...upgraded.gloam,
   };
+  // the picture earlier versions put on the cheat sheet came from the game
+  for (const w of upgraded.widgets) {
+    if (w.wmType !== "image-strip") continue;
+    const strip = w as widget.ImageStripWidget;
+    strip.images = strip.images.filter((i) => i.url !== "syndicate.jpg");
+  }
   // settings from an older version lack the widgets added since
   for (const { widget: spec } of widgetRegistry.widgets) {
     if (

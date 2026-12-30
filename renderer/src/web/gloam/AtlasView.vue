@@ -352,23 +352,23 @@ const sources = computed((): AtlasSource[] => [
 .tick {
   @apply mt-0.5 h-6 w-6 shrink-0 rounded-full border text-sm leading-none;
   font-variant-numeric: tabular-nums;
-  border-color: #5aadff;
-  color: #5aadff;
+  border-color: theme("colors.cold");
+  color: theme("colors.cold");
   &:hover {
-    background: #5aadff;
-    color: #0c1518;
+    background: theme("colors.cold");
+    color: theme("colors.gray.900");
   }
 }
 .map {
   @apply w-full rounded;
   max-height: 32rem;
-  background: #0c1518;
+  background: theme("colors.gray.900");
   line {
-    stroke: #34505a;
+    stroke: theme("colors.gray.700");
     stroke-width: 10;
   }
   .lit {
-    stroke: #e08e5b;
+    stroke: theme("colors.ember.500");
     stroke-width: 20;
   }
 }
@@ -378,28 +378,28 @@ const sources = computed((): AtlasSource[] => [
 .node {
   cursor: pointer;
   circle {
-    fill: #22343a;
-    stroke: #547078;
+    fill: theme("colors.gray.700");
+    stroke: theme("colors.gray.600");
     stroke-width: 10;
   }
   text {
-    fill: #0c1518;
+    fill: theme("colors.gray.900");
     font-size: 72px;
     font-weight: 700;
     text-anchor: middle;
     pointer-events: none;
   }
   &.next circle {
-    fill: #5aadff;
-    stroke: #5aadff;
+    fill: theme("colors.cold");
+    stroke: theme("colors.cold");
   }
   &.have circle {
-    fill: #e08e5b;
-    stroke: #e08e5b;
+    fill: theme("colors.ember.500");
+    stroke: theme("colors.ember.500");
   }
   &.over circle,
   &:hover circle {
-    stroke: #eef4f3;
+    stroke: theme("colors.gray.100");
     stroke-width: 18;
   }
   &.fixed {
@@ -409,10 +409,10 @@ const sources = computed((): AtlasSource[] => [
 .key {
   @apply mr-1.5 inline-block h-3 w-3 rounded-full;
   &.have {
-    background: #e08e5b;
+    background: theme("colors.ember.500");
   }
   &.next {
-    background: #5aadff;
+    background: theme("colors.cold");
   }
 }
 .about {

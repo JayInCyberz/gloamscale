@@ -103,7 +103,7 @@ export class PanelWindow {
       maximizable: false,
       fullscreenable: false,
       title: "Gloamscale prices",
-      backgroundColor: "#0c1518",
+      backgroundColor: "#0d0b13",
       icon: path.join(__dirname, process.env.STATIC!, "icon.png"),
       webPreferences: { spellcheck: false, backgroundThrottling: false },
     });

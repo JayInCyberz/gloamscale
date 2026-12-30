@@ -1,9 +1,7 @@
 <template>
-  <div id="app" class="font-exo2 text-sm" :class="$style.page">
-    <header :class="$style.header">
-      <span class="font-poe-sc text-lg leading-none text-ember-400"
-        >Gloamscale</span
-      >
+  <div id="app" class="gs-glow font-exo2 text-sm" :class="$style.page">
+    <header :class="$style.header" class="gs-bar">
+      <wordmark class="text-lg" />
       <nav class="flex flex-1 flex-wrap gap-1" role="tablist">
         <button
           v-for="tab in tabs"
@@ -18,6 +16,7 @@
       </nav>
       <league-picker />
       <char-picker />
+      <look-picker />
     </header>
     <p v-if="!connected" :class="$style.gone" role="status">
       Gloamscale isn't running. Start it again and this page comes back by
@@ -55,6 +54,8 @@ import { usePoeninja } from "../background/Prices";
 import { useClientLog } from "../client-log/client-log";
 import PanelApp from "../panel/PanelApp.vue";
 import { tabsWith } from "../gloam/tabs";
+import Wordmark from "../ui/Wordmark.vue";
+import LookPicker from "../gloam/LookPicker.vue";
 import LeaguePicker from "../gloam/LeaguePicker.vue";
 import CharPicker from "../gloam/CharPicker.vue";
 import AlertToast from "../gloam/AlertToast.vue";
@@ -160,10 +161,10 @@ fetch("/status/log")
 
 <style lang="postcss" module>
 .page {
-  @apply bg-gray-800 text-gray-200;
+  @apply text-gray-200;
 }
 .header {
-  @apply flex flex-wrap items-center gap-x-3 border-b border-gray-700 bg-gray-900 px-4;
+  @apply flex flex-wrap items-center gap-x-3 px-4;
 }
 .tab {
   @apply whitespace-nowrap px-1.5 py-3 leading-none text-gray-500;
@@ -174,6 +175,7 @@ fetch("/status/log")
   }
   &.active {
     @apply border-ember-500 text-gray-100;
+    background: linear-gradient(transparent, rgb(var(--e-500) / 0.14));
   }
 }
 .gone {

@@ -38,9 +38,11 @@
       <tbody>
         <tr v-for="f in favours" :key="f.key" :class="$style.row">
           <td class="text-gray-100">
-            {{ f.name
-            }}<span v-if="f.count > 1" class="text-gray-500">
-              ×{{ f.count }}</span
+            <span class="flex items-center gap-2"
+              ><item-art :named="f.name" :size="1.75" />{{ f.name
+              }}<span v-if="f.count > 1" class="text-gray-500">
+                ×{{ f.count }}</span
+              ></span
             >
           </td>
           <td class="text-right">
@@ -96,6 +98,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
+import ItemArt from "../ui/ItemArt.vue";
 import { AppConfig } from "../Config";
 import { GUIDE_DATE, KEEP_BACK, usualCost } from "./ledger";
 import { useLedger } from "./use-ledger";

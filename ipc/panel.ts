@@ -3,11 +3,16 @@ export interface PanelState {
   item: null | {
     /** as the game copied it */
     text: string;
+    /** a web address, or empty */
+    icon: string;
+    rarity: string;
+    category: string;
     name: string;
     base: string;
     stats: Array<{ text: string; tier: number | null; strong: boolean }>;
     res: Array<{ el: string; gain: number; after: number }>;
   };
+  theme: string;
   unreadable: boolean;
   /** when it was checked; a new number means a new check */
   at: number;

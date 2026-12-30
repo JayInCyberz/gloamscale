@@ -57,7 +57,7 @@
                 max: stableOrbCost,
                 currency: xchgRateCurrency.id,
               }"
-              item-img="/images/divine.png"
+              :item-img="currencyArt('Divine Orb')"
             />
             <div v-for="i in 9" :key="i">
               <div class="pl-1">
@@ -173,6 +173,7 @@ import RelatedItems from "./related-items/RelatedItems.vue";
 import RateLimiterState from "./trade/RateLimiterState.vue";
 import UnidentifiedResolver from "./unidentified-resolver/UnidentifiedResolver.vue";
 import CheckPositionCircle from "./CheckPositionCircle.vue";
+import { currencyArt } from "@/web/ui/art";
 import AppTitleBar from "@/web/ui/AppTitlebar.vue";
 import ItemQuickPrice from "@/web/ui/ItemQuickPrice.vue";
 import {
@@ -510,6 +511,7 @@ export default defineComponent({
       closePriceCheck,
       title,
       stableOrbCost,
+      currencyArt,
       xchgRateCurrency,
       xchgRateLoading,
       showCheckPos,

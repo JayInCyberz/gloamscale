@@ -94,6 +94,12 @@
             :class="$style.step"
             data-test="plan-step"
           >
+            <item-art
+              :named="s.buy?.base"
+              :glyph="glyphOfSlot(s.slot)"
+              :size="2.25"
+              class="mr-2"
+            />
             <span class="w-24 shrink-0 text-gray-400">{{ s.slot }}</span>
             <div class="min-w-0 flex-1">
               <template v-if="s.buy">
@@ -162,6 +168,8 @@
 
 <script setup lang="ts">
 import { computed, shallowRef } from "vue";
+import ItemArt from "../ui/ItemArt.vue";
+import { glyphOfSlot } from "../ui/art";
 import { AppConfig, saveConfig } from "../Config";
 import { ELEMENTS } from "./config";
 import { goalOf } from "./suggest";

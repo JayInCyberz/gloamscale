@@ -248,7 +248,7 @@
             <div class="col-span-3 w-32">{{ group[0] }}</div>
             <ui-item-img
               v-for="aug in group[1]"
-              :icon="aug ? aug.icon : '/images/augments/empty-socket.png'"
+              :icon="aug ? aug.icon : '/images/augments/empty-socket.svg'"
               :title="aug ? aug.augment : 'empty'"
               class="h-8 w-8"
             />

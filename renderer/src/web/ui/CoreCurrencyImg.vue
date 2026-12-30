@@ -7,43 +7,20 @@
   </div>
 </template>
 
-<script lang="ts">
-import { computed, defineComponent } from "vue";
-import UiItemImg from "@/web/ui/UiItemImg.vue";
+<script setup lang="ts">
+import { computed } from "vue";
+import { currencyArt } from "./art";
+import UiItemImg from "./UiItemImg.vue";
 
-export default defineComponent({
-  components: {
-    UiItemImg,
-  },
-  props: {
-    currency: {
-      type: String,
-      required: true,
-    },
-    overflowHidden: {
-      type: Boolean,
-      default: false,
-    },
-  },
-  setup(props) {
-    const icon = computed(() => {
-      switch (props.currency.toLowerCase().charAt(0)) {
-        case "d":
-          return "/images/divine.png";
-        case "c":
-          return "/images/chaos.png";
-        case "e":
-          return "/images/exa.png";
-        case "a":
-          return "/images/annul.png";
-        default:
-          return "/images/404.png";
-      }
-    });
+const props = defineProps<{ currency: string; overflowHidden?: boolean }>();
 
-    return {
-      icon,
-    };
-  },
-});
+const REF: Record<string, string> = {
+  d: "Divine Orb",
+  c: "Chaos Orb",
+  e: "Exalted Orb",
+  a: "Orb of Annulment",
+};
+const icon = computed(() =>
+  currencyArt(REF[props.currency.toLowerCase().charAt(0)] ?? ""),
+);
 </script>

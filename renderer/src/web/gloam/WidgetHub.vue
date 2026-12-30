@@ -6,16 +6,15 @@
     readonly
     move-handles="corners"
   >
-    <div ref="box" :class="$style.hub" data-test="hub">
+    <div ref="box" :class="$style.hub" class="gs-frame" data-test="hub">
       <header
         :class="$style.header"
+        class="gs-bar"
         title="Drag to move. Double-click here to put it back."
         @pointerdown="grab"
         @dblclick.self="putBack"
       >
-        <span class="font-poe-sc text-lg leading-none text-ember-400"
-          >Gloamscale</span
-        >
+        <wordmark class="text-lg" />
         <nav class="order-last flex w-full gap-1" role="tablist">
           <button
             v-for="tab in tabs"
@@ -30,6 +29,7 @@
         </nav>
         <league-picker class="ml-auto" />
         <char-picker />
+        <look-picker />
         <label
           @pointerdown.stop
           :class="$style.look"
@@ -108,6 +108,8 @@ import { AppConfig, saveConfig } from "../Config";
 import { syncLevel } from "./use-level";
 import { usePoeninja } from "../background/Prices";
 import { TABS, tabsWith } from "./tabs";
+import Wordmark from "../ui/Wordmark.vue";
+import LookPicker from "./LookPicker.vue";
 import LeaguePicker from "./LeaguePicker.vue";
 import CharPicker from "./CharPicker.vue";
 import UpdateBar from "./UpdateBar.vue";
@@ -166,13 +168,13 @@ function close() {
 .hub {
   width: 58rem;
   max-height: 78vh;
-  @apply flex flex-col rounded border border-gray-700 bg-gray-800 text-gray-200;
+  @apply flex flex-col rounded border border-gray-700 text-gray-200;
   box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.6);
 }
 .header {
   cursor: move;
   touch-action: none;
-  @apply flex flex-wrap items-center gap-x-4 rounded-t border-b border-gray-700 bg-gray-900 pl-4;
+  @apply flex flex-wrap items-center gap-x-4 pl-4;
 }
 .tab {
   @apply whitespace-nowrap px-2 py-3 leading-none text-gray-500;
@@ -183,6 +185,7 @@ function close() {
   }
   &.active {
     @apply border-ember-500 text-gray-100;
+    background: linear-gradient(transparent, rgb(var(--e-500) / 0.14));
   }
 }
 .look {

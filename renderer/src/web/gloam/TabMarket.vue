@@ -44,6 +44,7 @@
             :class="$style.flip"
             data-test="flip"
           >
+            <item-art :named="f.name" :size="2.25" />
             <div class="flex-1">
               <p class="text-gray-100">{{ f.name }}</p>
               <p class="text-gray-400">
@@ -86,10 +87,17 @@
           <tbody>
             <tr v-for="c in checked" :key="c.key" :class="$style.row">
               <td>
-                {{ c.name }}
-                <span v-if="c.count > 1" class="text-gray-500"
-                  >×{{ c.count }}</span
-                >
+                <span class="flex items-center gap-2">
+                  <item-art
+                    :icon="c.item.info.icon"
+                    :category="c.item.category"
+                    :rarity="c.item.rarity"
+                    :size="1.75"
+                  />{{ c.name }}
+                  <span v-if="c.count > 1" class="text-gray-500"
+                    >×{{ c.count }}</span
+                  >
+                </span>
               </td>
               <td class="text-gray-400">
                 {{ c.call }}{{ c.thin ? ", few to compare" : "" }}
@@ -165,14 +173,18 @@
                 <i class="fas fa-star" />
               </button>
             </td>
-            <td>{{ r.name }}</td>
+            <td>
+              <span class="flex items-center gap-2"
+                ><item-art :named="r.name" :size="1.75" />{{ r.name }}</span
+              >
+            </td>
             <td class="text-right text-gray-100">{{ priceOf(r.value) }}</td>
             <td class="pl-4">
               <svg viewBox="0 0 60 16" class="h-4 w-16" aria-hidden="true">
                 <polyline
                   :points="spark(r.points)"
                   fill="none"
-                  stroke="#8ea2a2"
+                  stroke="rgb(var(--g-500))"
                   stroke-width="1.5"
                 />
               </svg>
@@ -202,6 +214,7 @@
 
 <script setup lang="ts">
 import { computed, ref, shallowRef, toRef, watch } from "vue";
+import ItemArt from "../ui/ItemArt.vue";
 import { AppConfig } from "../Config";
 import { Host } from "../background/IPC";
 import { usePoeninja } from "../background/Prices";

@@ -6,31 +6,40 @@
     :style="{ left: `${place.x}px`, top: `${place.y}px` }"
     :data-tone="tone"
     :data-glance="glance"
+    :data-rarity="item && toneOf(item.rarity, item.category)"
     data-test="quick-tag"
   >
     <template v-if="!item">
       <p class="text-gray-100">Can't read this item.</p>
       <p class="text-gray-400">Try {{ fullKey }} for the reason.</p>
     </template>
-    <template v-else-if="glance">
-      <p
-        class="flex items-baseline gap-2 whitespace-nowrap text-lg leading-tight"
-      >
-        <b v-if="call?.label" :class="$style.call">{{ call.label }}</b>
-        <span v-if="price" class="tnum text-gray-100">{{ price }}</span>
-        <span v-else-if="busy" class="text-gray-300"
-          ><i class="fas fa-circle-notch fa-spin text-sm"
-        /></span>
-      </p>
-      <p v-if="price && sure" class="tnum leading-tight text-gray-400">
-        {{ sure }}
-      </p>
-      <p v-if="error" class="leading-tight text-red-400">{{ error }}</p>
-      <p v-else-if="reason" :class="$style.reason">{{ reason }}</p>
-      <p v-if="hint" class="mt-1 leading-tight text-gray-400">
-        Full sheet: open localhost:47817 in your browser
-      </p>
-    </template>
+    <div v-else-if="glance" class="flex items-center gap-2">
+      <item-art
+        :icon="item.info.icon"
+        :category="item.category"
+        :rarity="item.rarity"
+        :size="2.5"
+      />
+      <div class="min-w-0">
+        <p
+          class="flex items-baseline gap-2 whitespace-nowrap text-lg leading-tight"
+        >
+          <b v-if="call?.label" :class="$style.call">{{ call.label }}</b>
+          <span v-if="price" class="tnum text-gray-100">{{ price }}</span>
+          <span v-else-if="busy" class="text-gray-300"
+            ><i class="fas fa-circle-notch fa-spin text-sm"
+          /></span>
+        </p>
+        <p v-if="price && sure" class="tnum leading-tight text-gray-400">
+          {{ sure }}
+        </p>
+        <p v-if="error" class="leading-tight text-red-400">{{ error }}</p>
+        <p v-else-if="reason" :class="$style.reason">{{ reason }}</p>
+        <p v-if="hint" class="mt-1 leading-tight text-gray-400">
+          Full sheet: open localhost:47817 in your browser
+        </p>
+      </div>
+    </div>
     <template v-else>
       <p class="truncate text-gray-400">{{ title }}</p>
       <p v-if="big" class="tnum text-2xl leading-tight text-gray-100">
@@ -82,6 +91,8 @@ import { computed, inject, nextTick, shallowRef, watch } from "vue";
 import { AppConfig } from "@/web/Config";
 import { Host, MainProcess } from "@/web/background/IPC";
 import type { WidgetManager } from "../overlay/interfaces";
+import ItemArt from "@/web/ui/ItemArt.vue";
+import { toneOf } from "@/web/ui/art";
 import { useLive } from "./live";
 import { placeTag } from "./quick";
 
@@ -186,11 +197,41 @@ nextTick(() => {
   pointer-events: none;
   @apply rounded border border-gray-700 bg-gray-900 px-3 py-2;
   border-left: 3px solid var(--tone);
+  /* the item's rarity runs along the top, what to do down the side */
+  background-image:
+    linear-gradient(to right, var(--line, transparent), transparent),
+    radial-gradient(
+      ellipse at 0 0,
+      color-mix(in srgb, var(--line, transparent) 16%, transparent),
+      transparent 70%
+    );
+  background-size:
+    100% 1px,
+    100% 100%;
+  background-repeat: no-repeat;
   box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.6);
 
   &[data-glance="true"] {
     min-width: 0;
     @apply px-2 py-1;
+  }
+  &[data-rarity="normal"] {
+    --line: var(--r-normal);
+  }
+  &[data-rarity="magic"] {
+    --line: var(--r-magic);
+  }
+  &[data-rarity="rare"] {
+    --line: var(--r-rare);
+  }
+  &[data-rarity="unique"] {
+    --line: var(--r-unique);
+  }
+  &[data-rarity="coin"] {
+    --line: var(--r-coin);
+  }
+  &[data-rarity="gem"] {
+    --line: var(--r-gem);
   }
   &[data-tone="good"] {
     --tone: theme("colors.green.400");

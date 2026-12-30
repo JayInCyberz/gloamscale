@@ -10,14 +10,24 @@
     Can't read this item.
   </p>
   <div v-else :class="$style.sheet" data-test="sheet">
-    <header :class="$style.head" :data-tone="state.tone">
+    <header
+      :class="$style.head"
+      :data-tone="state.tone"
+      :data-rarity="toneOf(item.rarity, item.category)"
+    >
+      <item-art
+        :icon="item.info.icon"
+        :category="item.category"
+        :rarity="item.rarity"
+        :size="6"
+      />
       <div class="min-w-0 flex-1">
-        <p class="text-gray-300">
+        <p :class="$style.name" class="font-poe-sc text-xl leading-tight">
           {{
             item.rarity === ItemRarity.Rare ? nameOf(item) : state.item!.name
           }}
-          <span class="text-gray-500">{{ about }}</span>
         </p>
+        <p class="mb-1 text-gray-400">{{ about }}</p>
         <p class="text-3xl font-semibold leading-tight">
           <span v-if="state.label" :class="$style.call">{{ state.label }}</span>
           <span v-else-if="state.busy" class="text-gray-400"
@@ -368,6 +378,8 @@ import {
   wornFrom,
 } from "../gloam/build";
 import { both, gainOf, sayGain, sayRate } from "../gloam/gains";
+import ItemArt from "../ui/ItemArt.vue";
+import { toneOf } from "../ui/art";
 import CraftCard from "../gloam/CraftCard.vue";
 import CraftSale from "../gloam/CraftSale.vue";
 import DamageLines from "../gloam/DamageLines.vue";
@@ -527,11 +539,36 @@ function wear(slot: string) {
 }
 .sheet h2,
 .columns h2 {
-  @apply mb-1 text-base text-gray-300;
+  font-family: Metamorphous, AlegreyaSC, serif;
+  @apply mb-1 text-base text-gray-100;
 }
 .head {
   --tone: theme("colors.ember.500");
-  @apply mb-1 flex flex-wrap items-end gap-x-10 gap-y-3;
+  --line: var(--r-normal);
+  @apply -mx-6 -mt-6 mb-3 flex flex-wrap items-center gap-x-5 gap-y-3 px-6 py-5;
+  border-bottom: 1px solid;
+  border-image: linear-gradient(to right, var(--line), transparent 80%) 1;
+  background: radial-gradient(
+    ellipse 40rem 100% at 5rem 50%,
+    color-mix(in srgb, var(--line) 15%, transparent),
+    transparent
+  );
+
+  &[data-rarity="magic"] {
+    --line: var(--r-magic);
+  }
+  &[data-rarity="rare"] {
+    --line: var(--r-rare);
+  }
+  &[data-rarity="unique"] {
+    --line: var(--r-unique);
+  }
+  &[data-rarity="coin"] {
+    --line: var(--r-coin);
+  }
+  &[data-rarity="gem"] {
+    --line: var(--r-gem);
+  }
 
   &[data-tone="good"] {
     --tone: theme("colors.green.400");
@@ -545,6 +582,9 @@ function wear(slot: string) {
   dd {
     @apply text-2xl leading-tight;
   }
+}
+.name {
+  color: var(--line);
 }
 .call {
   color: var(--tone);

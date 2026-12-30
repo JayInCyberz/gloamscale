@@ -24,7 +24,7 @@
           <ItemQuickPrice
             :item-img="
               item.info.icon === '%NOT_FOUND%' || item.info.icon === ''
-                ? '/images/404.png'
+                ? '/images/404.svg'
                 : item.info.icon
             "
             :price="item.price"
@@ -90,7 +90,7 @@
                 <img
                   :src="
                     item.icon === '%NOT_FOUND%' || item.icon === ''
-                      ? '/images/404.png'
+                      ? '/images/404.svg'
                       : item.icon
                   "
                   class="max-h-full max-w-full overflow-hidden"

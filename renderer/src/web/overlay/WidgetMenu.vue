@@ -6,7 +6,7 @@
     move-handles="corners"
     v-slot="{ isEditing }"
   >
-    <div ref="box" class="widget-default-style">
+    <div ref="box" class="widget-default-style gs-frame">
       <div class="flex items-center gap-1 p-1 text-base">
         <i
           class="fas fa-grip-vertical px-1 text-gray-600"

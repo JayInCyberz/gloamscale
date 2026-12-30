@@ -238,8 +238,14 @@
               class="border-t border-gray-700 py-1"
               data-test="gear"
             >
-              <div class="flex gap-3">
-                <span class="w-32 shrink-0 text-gray-400">{{ w.slot }}</span>
+              <div class="flex items-center gap-3">
+                <item-art
+                  :named="w.rarity === 'Unique' ? w.name : w.base"
+                  :glyph="glyphOfSlot(w.slot)"
+                  :rarity="w.rarity"
+                  :size="2.25"
+                />
+                <span class="w-24 shrink-0 text-gray-400">{{ w.slot }}</span>
                 <span class="min-w-0 flex-1 text-gray-100"
                   >{{ w.name }}
                   <span
@@ -319,6 +325,8 @@
 
 <script setup lang="ts">
 import { computed, shallowReactive, shallowRef, toRef, watch } from "vue";
+import ItemArt from "../ui/ItemArt.vue";
+import { glyphOfSlot } from "../ui/art";
 import { AppConfig, saveConfig } from "../Config";
 import { Host } from "../background/IPC";
 import { useLeagues } from "../background/Leagues";

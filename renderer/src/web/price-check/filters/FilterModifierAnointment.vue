@@ -8,7 +8,7 @@
           :title="oil.name"
           :src="
             oil.icon === '%NOT_FOUND%' || oil.icon === ''
-              ? '/images/404.png'
+              ? '/images/404.svg'
               : oil.icon
           "
         />

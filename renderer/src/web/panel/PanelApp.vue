@@ -3,10 +3,13 @@
     :class="[$style.window, { [$style.inPage]: inPage }]"
     class="font-exo2 text-sm text-gray-200"
   >
-    <header v-if="!inPage" :class="$style.bar" @pointerdown.left="grab">
-      <span class="font-poe-sc flex-1 text-base leading-none text-ember-400"
-        >Gloamscale</span
-      >
+    <header
+      v-if="!inPage"
+      class="gs-bar"
+      :class="$style.bar"
+      @pointerdown.left="grab"
+    >
+      <wordmark class="flex-1 text-base" />
       <span
         v-if="state?.checkMode"
         class="h-2 w-2 rounded-full bg-ember-500"
@@ -58,13 +61,23 @@
     <main v-else :class="$style.body">
       <p v-if="!state.item" class="p-3 text-gray-300">Can't read this item.</p>
       <section v-else :class="$style.item" :data-tone="state.tone">
-        <p class="text-gray-300">
-          {{ state.item.name }}
-          <span v-if="state.item.base" class="text-gray-500">{{
-            state.item.base
-          }}</span>
+        <div class="flex items-center gap-3">
+          <item-art
+            :icon="state.item.icon"
+            :category="state.item.category"
+            :rarity="state.item.rarity"
+            :size="3.5"
+          />
+          <p class="min-w-0 flex-1 text-base leading-tight text-gray-100">
+            {{ state.item.name }}
+            <span v-if="state.item.base" class="block text-sm text-gray-500">{{
+              state.item.base
+            }}</span>
+          </p>
+        </div>
+        <p v-if="state.label" :class="$style.call" class="mt-1">
+          {{ state.label }}
         </p>
-        <p v-if="state.label" :class="$style.call">{{ state.label }}</p>
         <p v-if="state.why" class="leading-tight text-gray-300">
           {{ state.why }}
         </p>
@@ -244,6 +257,9 @@
 import { onUnmounted, shallowRef } from "vue";
 import Sockette from "sockette";
 import "../app.css";
+import { applyTheme } from "../gloam/themes";
+import Wordmark from "../ui/Wordmark.vue";
+import ItemArt from "../ui/ItemArt.vue";
 import type {
   PanelAction,
   PanelCommand,
@@ -263,6 +279,7 @@ const connect = (query = "") =>
       const msg = JSON.parse(e.data as string) as PanelMessage;
       if (msg.type === "state") {
         state.value = msg.state;
+        if (!inPage) applyTheme(msg.state.theme);
       } else {
         opacity.value = msg.opacity;
         onTop.value = msg.onTop;
@@ -322,7 +339,7 @@ function ago(at: number) {
 .bar {
   cursor: move;
   touch-action: none;
-  @apply flex items-center gap-3 border-b border-gray-700 bg-gray-900 pl-3;
+  @apply flex items-center gap-3 pl-3;
 
   input {
     width: 4.5rem;

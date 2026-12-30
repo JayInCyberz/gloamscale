@@ -17,7 +17,7 @@
           >
             <img
               :src="
-                augment ? augment.icon : '/images/augments/empty-socket.png'
+                augment ? augment.icon : '/images/augments/empty-socket.svg'
               "
               :title="augment?.name"
               class="h-8 w-8"
@@ -331,6 +331,6 @@ export default defineComponent({
 
 <style lang="postcss" module>
 .golden {
-  color: #e4c29a;
+  color: rgb(var(--e-400));
 }
 </style>

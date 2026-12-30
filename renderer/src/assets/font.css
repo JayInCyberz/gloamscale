@@ -1,32 +1,28 @@
 @font-face {
-  font-family: "FontinSmallCaps";
-  src: url("./font/Fontin-SmallCaps-Hinted.ttf") format("truetype");
+  font-family: "Metamorphous";
+  src: url("./font/metamorphous-latin-400-normal.woff2") format("woff2");
 }
 @font-face {
-  font-family: "Fontin";
-  src: url("./font/Fontin-Regular-Hinted.ttf") format("truetype");
+  font-family: "Metamorphous";
+  unicode-range: U+0100-02FF, U+1E00-1EFF; /* accents beyond Western Europe */
+  src: url("./font/metamorphous-latin-ext-400-normal.woff2") format("woff2");
 }
 @font-face {
-  font-family: "Fontin";
-  font-style: italic;
-  src: url("./font/Fontin-Italic-Hinted.ttf") format("truetype");
+  font-family: "AlegreyaSC";
+  unicode-range: U+0400-045F, U+0490-0491; /* Cyrillic */
+  src: url("./font/alegreya-sc-cyrillic-500-normal.woff2") format("woff2");
 }
 @font-face {
-  font-family: "Fontin";
-  font-weight: bold;
-  src: url("./font/Fontin-Bold-Hinted.ttf") format("truetype");
-}
-@font-face {
-  font-family: "FrizQuadrataC";
-  unicode-range: U+400-4FF; /* Cyrillic */
-  src: url("./font/FrizQuadrataITC-Hinted.ttf") format("truetype");
+  font-family: "AlegreyaSC";
+  unicode-range: U+0460-048F, U+0492-052F;
+  src: url("./font/alegreya-sc-cyrillic-ext-500-normal.woff2") format("woff2");
 }
 
 .font-poe {
-  font-family: Fontin, FrizQuadrataC;
+  font-family: Exo2;
 }
 .font-poe-sc {
-  font-family: FontinSmallCaps, FrizQuadrataC;
+  font-family: Metamorphous, AlegreyaSC, serif;
 }
 
 @font-face {

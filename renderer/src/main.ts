@@ -5,6 +5,8 @@ import * as I18n from "./web/i18n";
 import * as Data from "./assets/data";
 import { initConfig, AppConfig } from "./web/Config";
 import { Host } from "./web/background/IPC";
+import { pictures } from "./web/ui/art";
+import { applyTheme } from "./web/gloam/themes";
 import { loadTiers } from "./web/gloam/tiers";
 /** An error nobody caught, so that a report can name it */
 function problem(e: unknown) {
@@ -25,6 +27,15 @@ window.addEventListener("unhandledrejection", (e) => problem(e.reason));
   await Data.init(AppConfig().language);
   await Host.init();
   await loadTiers().catch((e) => console.warn("No tier data", e));
+
+  watch(
+    () => AppConfig().gloam.art,
+    (on) => {
+      pictures.value = on;
+    },
+    { immediate: true },
+  );
+  watch(() => AppConfig().gloam.theme, applyTheme, { immediate: true });
 
   watch(
     () => AppConfig().language,

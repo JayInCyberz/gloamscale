@@ -22,22 +22,7 @@
     class="flex h-8 w-8 shrink-0 items-center justify-center"
     v-if="!currencyText"
   >
-    <img
-      v-if="currency === 'div'"
-      src="/images/divine.png"
-      class="max-h-full max-w-full"
-    />
-    <img
-      v-else-if="currency === 'chaos'"
-      src="/images/chaos.png"
-      class="max-h-full max-w-full"
-    />
-    <!-- <img
-        v-else-if="currency === 'annul'"
-        src="/images/annul.png"
-        class="max-w-full max-h-full"
-      /> -->
-    <img v-else src="/images/exa.png" class="max-h-full max-w-full" />
+    <core-currency-img :currency="currency ?? 'exalted'" />
   </div>
 </template>
 
@@ -45,8 +30,10 @@
 import { defineComponent, computed, PropType } from "vue";
 import { displayRounding, usePoeninja } from "@/web/background/Prices";
 import { BaseType } from "@/assets/data";
+import CoreCurrencyImg from "./CoreCurrencyImg.vue";
 
 export default defineComponent({
+  components: { CoreCurrencyImg },
   props: {
     currencyText: {
       type: Boolean,
@@ -127,6 +114,6 @@ export default defineComponent({
 
 <style module>
 .golden {
-  color: #e4c29a;
+  color: rgb(var(--e-400));
 }
 </style>

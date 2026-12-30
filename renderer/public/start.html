@@ -4,36 +4,37 @@
     <meta charset="utf-8" />
     <title>Gloamscale</title>
     <style>
-      @font-face { font-family: Fontin; src: url("/start-title.ttf"); }
+      @font-face { font-family: Metamorphous; src: url("/start-title.woff2"); }
       @font-face { font-family: Exo; src: url("/start-text.ttf"); }
       * { box-sizing: border-box; margin: 0; }
-      body { font: 15px/1.45 Exo, "Segoe UI", sans-serif; background: #0c1518; color: #c3d1cf; padding: 28px 32px; user-select: none; }
-      h1 { font: 34px/1 Fontin, serif; color: #f2b184; }
-      #headline { font-size: 18px; color: #eef4f3; margin: 6px 0 22px; min-height: 52px; }
-      ol { list-style: none; padding: 0; border-bottom: 1px solid #2a3c42; }
-      li { display: grid; grid-template-columns: 18px 1fr; gap: 12px; padding: 11px 0; border-top: 1px solid #2a3c42; }
-      li::before { content: ""; width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; border: 2px solid #6f8688; }
+      body { font: 15px/1.45 Exo, "Segoe UI", sans-serif; background: radial-gradient(ellipse 70% 240px at 50% -40px, rgb(118 84 190 / 0.3), transparent) no-repeat, #0d0b13; color: #c5bdb0; padding: 28px 32px; user-select: none; }
+      h1 { font: 32px/1 Metamorphous, serif; color: #f0d08a; }
+      h1 svg { width: 1em; height: 1em; margin-right: 0.4em; vertical-align: -0.12em; }
+      #headline { font-size: 18px; color: #f1ece0; margin: 6px 0 22px; min-height: 52px; }
+      ol { list-style: none; padding: 0; border-bottom: 1px solid #322c42; }
+      li { display: grid; grid-template-columns: 18px 1fr; gap: 12px; padding: 11px 0; border-top: 1px solid #322c42; }
+      li::before { content: ""; width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; border: 2px solid #6b6575; }
       li.ok::before { background: #68d391; border-color: #68d391; }
       li.bad::before { background: #fc8181; border-color: #fc8181; }
-      li b { display: block; color: #eef4f3; font-weight: 600; }
-      kbd { font: inherit; color: #f2b184; }
+      li b { display: block; color: #f1ece0; font-weight: 600; }
+      kbd { font: inherit; color: #f0d08a; }
       nav { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
-      button { font: inherit; color: #d9e4e2; background: #142125; border: 1px solid #2a3c42; border-radius: 4px; padding: 7px 14px; cursor: pointer; }
-      button:hover { background: #2a3c42; }
-      button.main { background: #e08e5b; border-color: #e08e5b; color: #0c1518; font-weight: 600; }
-      button:focus-visible { outline: 2px solid #f2b184; outline-offset: 2px; }
-      #update { display: none; align-items: center; gap: 12px; margin-bottom: 18px; padding: 10px 14px; background: #142125; border-left: 3px solid #e08e5b; }
+      button { font: inherit; color: #ded7c8; background: #16131e; border: 1px solid #322c42; border-radius: 4px; padding: 7px 14px; cursor: pointer; }
+      button:hover { background: #322c42; }
+      button.main { background: #d4a84f; border-color: #d4a84f; color: #0d0b13; font-weight: 600; }
+      button:focus-visible { outline: 2px solid #f0d08a; outline-offset: 2px; }
+      #update { display: none; align-items: center; gap: 12px; margin-bottom: 18px; padding: 10px 14px; background: #16131e; border-left: 3px solid #d4a84f; }
       #update.on { display: flex; }
-      #update span { flex: 1; color: #eef4f3; }
-      #report { display: none; position: fixed; inset: 0; background: #0c1518; padding: 24px 28px; flex-direction: column; gap: 14px; }
+      #update span { flex: 1; color: #f1ece0; }
+      #report { display: none; position: fixed; inset: 0; background: #0d0b13; padding: 24px 28px; flex-direction: column; gap: 14px; }
       #report.on { display: flex; }
-      #report pre { flex: 1; overflow: auto; margin: 0; padding: 10px; background: #142125; border: 1px solid #2a3c42; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+      #report pre { flex: 1; overflow: auto; margin: 0; padding: 10px; background: #16131e; border: 1px solid #322c42; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
       #report nav { margin: 0; }
-      footer { margin-top: 18px; font-size: 13px; color: #8ea2a2; }
+      footer { margin-top: 18px; font-size: 13px; color: #8f8890; }
     </style>
   </head>
   <body>
-    <h1>Gloamscale</h1>
+    <h1><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#d4a84f"/><circle cx="13.6" cy="10.8" r="8.6" fill="#0d0b13"/></svg>Gloamscale</h1>
     <p id="headline">Starting…</p>
     <div id="update"><span></span><button class="main">Update</button></div>
     <ol>

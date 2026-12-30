@@ -36,6 +36,7 @@ import {
 } from "vue";
 import type { Lane, TreeSpec } from "./config";
 import { lanesOf, nodeAt, startOf, TreeData, TreeNode } from "./tree";
+import { AppConfig } from "../Config";
 import { useTree } from "./use-tree";
 
 const props = defineProps<{
@@ -52,16 +53,23 @@ const props = defineProps<{
 const emit = defineEmits<{ (e: "pick", node: TreeNode): void }>();
 const { className, about } = useTree();
 
-const COLOR = {
-  line: "#263840",
-  dot: "#3d545b",
-  have: "#e08e5b",
-  todo: "#5aadff",
-  extra: "#fc8181",
-  route: "#eef4f3",
-  hit: "#ffff77",
-  back: "#0c1518",
-};
+/** a canvas can't read the theme by itself */
+function colors() {
+  const css = getComputedStyle(document.documentElement);
+  const of = (name: string) => `rgb(${css.getPropertyValue(name)})`;
+  return {
+    line: of("--g-700"),
+    dot: of("--g-600"),
+    have: of("--e-500"),
+    todo: "#5aadff",
+    extra: "#fc8181",
+    route: of("--g-100"),
+    hit: "#ffff77",
+    back: of("--g-900"),
+    set: of("--g-300"),
+  };
+}
+let COLOR = colors();
 const SIZE = { "": 34, "a": 30, "n": 58, "j": 62, "k": 86, "s": 90 };
 
 const box = shallowRef<HTMLElement>();
@@ -124,6 +132,7 @@ function draw() {
   }
   const { x, y, scale } = view.value;
   c.setTransform(1, 0, 0, 1, 0, 0);
+  COLOR = colors();
   c.fillStyle = COLOR.back;
   c.fillRect(0, 0, el.width, el.height);
   const k = scale * dpr;
@@ -249,7 +258,7 @@ function draw() {
       const lane =
         targetLanes.value.get(n.id) || mineLanes.value.get(n.id) || 0;
       if (lane && (has(n.id) || wants(n.id))) {
-        badge(n, "I".repeat(lane), "#c3d1cf", 1);
+        badge(n, "I".repeat(lane), COLOR.set, 1);
       }
     }
   }
@@ -391,6 +400,7 @@ watch(
   [
     view,
     size,
+    () => AppConfig().gloam.theme,
     lines,
     visible,
     start,

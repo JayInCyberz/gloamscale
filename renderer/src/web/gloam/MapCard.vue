@@ -99,7 +99,7 @@ const xp = computed(() => {
 }
 .title {
   color: var(--tone);
-  font-family: FontinSmallCaps, serif;
+  font-family: Metamorphous, AlegreyaSC, serif;
   @apply text-xl leading-none;
 }
 </style>

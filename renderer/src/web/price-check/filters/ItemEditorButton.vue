@@ -7,7 +7,7 @@
     <div class="flex h-8 w-8 shrink-0 items-center justify-center">
       <slot>
         <img
-          :src="icon === '%NOT_FOUND%' ? '/images/404.png' : icon"
+          :src="icon === '%NOT_FOUND%' ? '/images/404.svg' : icon"
           class="max-h-full max-w-full"
         />
       </slot>
@@ -31,7 +31,7 @@ export default defineComponent({
   props: {
     icon: {
       type: String,
-      default: "/images/404.png",
+      default: "/images/404.svg",
     },
     name: {
       type: String,

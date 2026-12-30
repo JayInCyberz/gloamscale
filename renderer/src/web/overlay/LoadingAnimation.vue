@@ -4,9 +4,9 @@
     leave-active-class="animate__animated animate__backOutDown"
   >
     <div :class="$style.widget" v-if="show">
-      <div :class="$style.box">
+      <div :class="$style.box" class="gs-frame">
         <div class="px-4 py-2">
-          <div class="font-poe-sc text-lg text-ember-400">Gloamscale</div>
+          <wordmark class="mb-1 text-lg" />
           <p>
             Ready. {{ copyKey }} on an item, {{ AppConfig().overlayKey }} for
             the menu.
@@ -19,6 +19,7 @@
 
 <script setup lang="ts">
 import { computed, shallowRef } from "vue";
+import Wordmark from "@/web/ui/Wordmark.vue";
 import type { PriceCheckWidget } from "./widgets";
 import { Host } from "@/web/background/IPC";
 import { AppConfig } from "@/web/Config";
@@ -52,7 +53,7 @@ Host.onEvent("MAIN->OVERLAY::overlay-attached", () => {
 .box {
   position: relative;
   display: flex;
-  @apply border border-ember-600 bg-gray-900 text-gray-100;
+  @apply border border-gray-700 text-gray-100;
   @apply rounded;
 }
 </style>

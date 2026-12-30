@@ -1,3 +1,9 @@
+// the values are in src/assets/themes.css, one set for each look
+const fromTheme = (name, steps) =>
+  Object.fromEntries(
+    steps.map((s) => [s, `rgb(var(--${name}-${s}) / <alpha-value>)`]),
+  );
+
 module.exports = {
   content: ["./src/**/*.{ts,vue}"],
   theme: {
@@ -23,25 +29,10 @@ module.exports = {
       unique: "#af6025",
 
       // Gloamscale accent
-      ember: {
-        400: "#f2b184",
-        500: "#e08e5b",
-        600: "#a85f38",
-        900: "#33211a",
-      },
+      ember: fromTheme("e", [400, 500, 600, 900]),
       chaos: "#c77bd9",
 
-      gray: {
-        100: "#eef4f3",
-        200: "#d9e4e2",
-        300: "#c3d1cf",
-        400: "#aebebd",
-        500: "#8ea2a2",
-        600: "#6f8688",
-        700: "#2a3c42",
-        800: "#142125",
-        900: "#0c1518",
-      },
+      gray: fromTheme("g", [100, 200, 300, 400, 500, 600, 700, 800, 900]),
       red: {
         100: "#fff5f5",
         200: "#fed7d7",
