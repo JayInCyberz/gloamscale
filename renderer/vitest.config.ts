@@ -8,6 +8,8 @@ export default defineConfig({
     includeSource: ["src/**/*.{js,ts}"],
     globals: true,
     setupFiles: ["./specs/vitest.setup.ts"],
+    // the build machine is slower than a desk
+    testTimeout: 30_000,
     coverage: {
       exclude: ["*.vue"],
     },

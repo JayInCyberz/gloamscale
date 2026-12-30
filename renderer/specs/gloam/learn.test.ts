@@ -102,10 +102,12 @@ const mean = (f: (seed: number) => number) =>
 
 describe("correcting the price", () => {
   it("finds the way back when the app is off", () => {
-    expect(mean((s) => market(1.35, 25, s))).toBeGreaterThan(1.2);
-    expect(mean((s) => market(1.35, 25, s))).toBeLessThan(1.45);
-    expect(mean((s) => market(0.7, 25, s))).toBeLessThan(0.82);
-    expect(mean((s) => market(0.7, 25, s))).toBeGreaterThan(0.62);
+    const low = mean((s) => market(1.35, 25, s));
+    expect(low).toBeGreaterThan(1.2);
+    expect(low).toBeLessThan(1.45);
+    const high = mean((s) => market(0.7, 25, s));
+    expect(high).toBeLessThan(0.82);
+    expect(high).toBeGreaterThan(0.62);
   });
   it("leaves good prices alone", () => {
     const f = mean((s) => market(1, 25, s));
