@@ -1,4 +1,4 @@
-# Gloamscale 1.22
+# Gloamscale 1.23
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -20,9 +20,8 @@ When a newer version is out, the start window and the menu say so. Click **Updat
 |---|---|
 | Ctrl + 0 | Prices beside the drops on screen, or beside a Remnant's rewards |
 | Ctrl + = on an item | Small tag at the cursor, full sheet on the browser page. Also starts check mode |
-| Ctrl + - on an item | The full card over the game, for when you have one screen |
 | Ctrl + 9 | Reads your open character panel and updates your resistances and level |
-| Ctrl + Alt + D on an item | Price check that stays open |
+| Ctrl + Alt + D on an item | The full card over the game, stays open, for when you have one screen |
 | Shift + Space | Menu: Character, XP, Farm, Market, Regex, Priorities, Settings, item search |
 | Esc | Back to the game |
 
@@ -39,7 +38,7 @@ When a newer version is out, the start window and the menu say so. Click **Updat
 
 The page opens in your browser when Gloamscale starts, unless one is open already or you are in the game. Drag it to your other screen once. Chances are estimates: the game doesn't publish how often each mod comes up.
 
-**Back to the old way:** Settings, Hotkeys, untick **Small tag in the game, full sheet in the browser**, or press the button at the bottom of the Item page. Ctrl + = then opens the full card again and Ctrl + - the tag.
+**Back to the old way:** Settings, Hotkeys, untick **Small tag in the game, full sheet in the browser**, or press the button at the bottom of the Item page. Ctrl + = then opens the full card again and Ctrl + - shows the tag.
 
 ## Your characters
 Your character's name sits at the top right. Click it to switch, add, rename or remove one.
@@ -58,12 +57,11 @@ Open your character panel in the game, scroll down to **Resistances** and press 
 ## Check mode: no Ctrl needed
 Press Ctrl + = once. A bar at the top of the screen shows that check mode is on. While it is on:
 - **=** or **middle click** on an item shows the small tag at the cursor and fills the sheet in the browser.
-- **-** on an item opens the full card over the game. It stays open, so you can click in it without holding Ctrl. Move off it to go back to the game.
 - **Esc** ends it, and so does Ctrl + = on an empty spot or on the same item again, or a minute without a check.
 
-The - and = keys only stop reaching the game while the bar is showing. A left click would pick the item up, so that button is left alone. Pick another mouse button, or turn check mode off, under Settings, Hotkeys. Outside check mode you can still hold Ctrl and tap = from item to item.
-- Stacks and uniques show the poe.ninja average at once. Stacks show the total.
-- Rares and magic items with wanted mods get a live search, about a second. Junk gets a verdict without one, which saves the trade site's search limit.
+The = key only stops reaching the game while the bar is showing. A left click would pick the item up, so that button is left alone. Pick another mouse button, or turn check mode off, under Settings, Hotkeys. Outside check mode you can still hold Ctrl and tap = from item to item.
+- Stacks show the poe.ninja average for the whole stack at once. Uniques show it until the live listings are in.
+- Rares and magic items get a live search, one to three seconds. Only a piece without any wanted mod is called without one, which saves the trade site's search limit.
 - An item you looked at in the last ten minutes comes back at once.
 - Everything you check is added up under Market, **Checked**, with a price for each, until you close the app.
 - It needs a press per item on purpose. GGG lets a tool read the screen or clipboard only once per key press.
@@ -228,7 +226,11 @@ Shift + Space, then **Farm > Bosses**. Click one of 16 endgame bosses for its de
 
 ## Keep, list, disenchant or vendor
 Price check an item and press Search. The card gives the call and, when it is worth selling, a price to list at, a quick-sale price and how sure it is.
-- It counts each seller once, leaves out lone listings far under the rest, and goes lower when the cheapest ones have sat for days.
+- **Only the past 24 hours count.** Older listings are never used, not even when there is nothing else.
+- It searches for the mods buyers pay for, up to six, close copies first. With too few it searches again for looser matches, four searches at most.
+- Each listing is marked for how much of that it shares with yours, shown as **Like yours**. Close copies count most in the average, and one with more on it than yours is counted down.
+- It never asks more than a better one that is up for less. Dreamers far over the rest are left out, and so is bait: a cheap one that can't be bought on the spot.
+- "Disenchant" or "Vendor" comes only when no mod is wanted, or when enough sellers show it goes for less than your minimum. With nothing like it in 24 hours it says so and tells you to keep it.
 - With few or uneven listings it says so. Start at that price and drop it by a tenth each day it sits.
 - Prices step up from exalted to chaos to divine at the live poe.ninja rates. The list price is always a whole number of the biggest currency that lands within 5% of the price. From five coins up it rounds.
 - These are asking prices. Nobody outside GGG can see what items really sold for.

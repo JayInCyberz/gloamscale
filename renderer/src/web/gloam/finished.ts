@@ -9,6 +9,7 @@ import {
   requestTradeResultList,
 } from "@/web/price-check/trade/pathofexile-trade";
 import { PriceInfo, priceFromListings } from "./build";
+import { DAY } from "./pricer";
 import type { SaleCraft } from "./craft";
 import { EXPLICIT, listingTypeOf, PSEUDO, tradeIdOf } from "./shop";
 
@@ -61,6 +62,7 @@ export function finishedRequest(
             rarity: { option: "nonunique" },
           },
         },
+        trade_filters: { filters: { indexed: { option: DAY } } },
       },
     },
     sort: { price: "asc" },
@@ -82,7 +84,14 @@ export async function priceFinished(
       const ex = toEx(l.priceAmount, l.priceCurrency);
       return ex == null || l.gone || l.isMine
         ? []
-        : [{ ex, seller: l.accountName, age: l.age }];
+        : [
+            {
+              ex,
+              seller: l.accountName,
+              age: l.age,
+              instant: l.isInstantBuyout,
+            },
+          ];
     }),
   );
 }

@@ -1,17 +1,12 @@
 // The small price tag at the cursor. One key press reads one item, as GGG's
-// rules ask. It only searches the trade site for items that could be worth it.
+// rules ask. Items without a single wanted mod don't use up a search.
 import { ItemCategory, ItemRarity, ParsedItem } from "@/parser";
-import { AppConfig } from "@/web/Config";
-import type { PriceCheckWidget } from "@/web/overlay/interfaces";
-import { createPresets } from "@/web/price-check/filters/create-presets";
 import {
   CATEGORY_TO_TRADE_ID,
-  createTradeRequest,
   PricingResult,
-  requestResults,
-  requestTradeResultList,
 } from "@/web/price-check/trade/pathofexile-trade";
-import type { FitResult } from "./build";
+import { FitResult, JUNK } from "./build";
+import { compareWith, Likeness } from "./pricer";
 import { isTablet, isWaystone, readTablet } from "./maps";
 
 /** How long the tag must stay open before a trade search goes out */
@@ -37,7 +32,7 @@ export function planFor(
       : "none";
   }
   if (item.rarity === ItemRarity.Rare || item.rarity === ItemRarity.Magic) {
-    const worthIt = fit.upgrade || fit.market >= 22;
+    const worthIt = fit.upgrade || fit.market >= JUNK;
     return worthIt && CATEGORY_TO_TRADE_ID.has(item.category!)
       ? "search"
       : "none";
@@ -46,14 +41,27 @@ export function planFor(
   if (item.rarity === ItemRarity.Normal && item.category !== ItemCategory.Gem) {
     return "none";
   }
-  if (hasAverage) return "average";
-  return item.rarity === ItemRarity.Unique ? "search" : "none";
+  // the average of a unique mixes good and bad rolls, and lags behind
+  if (
+    item.rarity === ItemRarity.Unique &&
+    CATEGORY_TO_TRADE_ID.has(item.category!)
+  ) {
+    return "search";
+  }
+  return hasAverage ? "average" : "none";
 }
 
 export interface Found {
   listings: PricingResult[];
   modsMatched: number | null;
   at: number;
+  /** by listing id, how close each is */
+  likes?: Map<string, Likeness>;
+  /** how many were put up in the past day */
+  total?: number;
+  /** what they were compared on */
+  basis?: string[];
+  cut?: boolean;
 }
 /** The item without its price tag, so a new tag doesn't make it a new item */
 export const itemKey = (item: ParsedItem) =>
@@ -70,37 +78,15 @@ export function remembered(item: ParsedItem, now = Date.now()) {
   return null;
 }
 
-/** One search and one page of listings, the same search the price check starts with */
+/** Up to four searches, close copies first. Most items need one. */
 export async function look(item: ParsedItem, league: string): Promise<Found> {
-  const w = AppConfig<PriceCheckWidget>("price-check")!;
-  const all = createPresets(item, {
-    league,
-    collapseListings: w.collapseListings,
-    activateStockFilter: w.activateStockFilter,
-    searchStatRange: w.searchStatRange,
-    useEn: AppConfig().preferredTradeSite === "www",
-    currency: w.defaultCurrency,
-    listingType: w.listingType,
-    defaultAllSelected: w.defaultAllSelected,
-  });
-  const { filters, stats } = all.presets.find((p) => p.id === all.active)!;
-  const list = await requestTradeResultList(
-    createTradeRequest(filters, stats, item),
-    league,
-  );
-  const listings = list.result.length
-    ? await requestResults(list.id, list.result.slice(0, 10), {
-        accountName: AppConfig().accountName,
-      })
-    : [];
-  const own =
-    item.rarity === ItemRarity.Rare || item.rarity === ItemRarity.Magic;
   const out = {
-    listings,
-    modsMatched: own ? stats.filter((s) => !s.disabled).length : null,
+    ...(await compareWith(item, league)),
+    modsMatched: null,
     at: Date.now(),
   };
-  keep(item, out);
+  // half an answer is not worth remembering
+  if (!out.cut) keep(item, out);
   return out;
 }
 

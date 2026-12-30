@@ -69,6 +69,45 @@ const RULES: Array<[string, string, RegExp, number, Demand]> = [
   ["accuracy", "Accuracy", /Accuracy Rating/, 500, 2],
 ];
 
+/**
+ * Mods the build weights have no use for but buyers do. Demand on a weapon or
+ * caster item, and elsewhere. A rule of thumb: it decides what to search for,
+ * the price itself comes from listings.
+ */
+const MARKET: Array<[RegExp, number, number, number]> = [
+  // stat, demand on weapons, elsewhere, a top roll
+  [/^Hits against you/, 1, 1, 50],
+  [/^Gain #% of (Damage|Elemental Damage|Physical Damage) as Extra/, 8, 6, 30],
+  [
+    /^#% increased (Chaos|Fire|Cold|Lightning|Elemental|Physical|Spell Physical) Damage$/,
+    6,
+    3,
+    110,
+  ],
+  [/^#% increased Elemental Damage with Attacks$/, 7, 5, 120],
+  [/^Minions (deal|have) #% increased/, 5, 4, 90],
+  [/^Allies in your Presence/, 5, 4, 60],
+  [/additional (Arrow|Projectile|bolt)/i, 8, 6, 1],
+  [/to Maximum \w+ Resistances?$/i, 8, 8, 3],
+  [/^#% increased Global Defences$/, 5, 5, 30],
+  [/^#% increased (maximum )?(Life|Mana)$/i, 6, 6, 8],
+  [/^#% increased Cooldown Recovery/, 5, 5, 20],
+  [/Deflection Rating/, 4, 4, 25],
+  [/(increased|reduced) (Charges|Charm Charges)/, 2, 3, 50],
+  [/^Has # Charm Slot/, 0, 2, 3],
+  [/^Leech/, 3, 3, 8],
+  [/Mana Regeneration Rate$/, 3, 3, 60],
+  [/^# Life Regeneration per second$/, 2, 2, 30],
+  [
+    /increased (Area of Effect|Projectile Speed|Magnitude|Effect|Duration)/,
+    3,
+    3,
+    25,
+  ],
+  [/Penetrat|Exposure|Culling|Onslaught/, 4, 4, 20],
+  [/(Stun|Thorns|Light Radius|Attribute Requirements)/, 0.5, 0.5, 100],
+];
+
 export const RES_KEY: Record<Element, string> = {
   cold: "coldRes",
   chaos: "chaosRes",
@@ -193,9 +232,23 @@ export function scoreLine(
       tier: as.tier,
     };
   }
-  const rule = RULES.find((r) => r[2].test(ref));
-  const raw = rule ? rule[4] : 1;
-  let quality = clamp(best ? value / best : rule ? value / rule[3] : 0.3);
+  // "Hits against you have reduced Critical Damage Bonus" is not crit damage
+  const rule = /^(Hits against|Monsters|Players)/.test(ref)
+    ? undefined
+    : RULES.find((r) => r[2].test(ref));
+  const other = rule ? undefined : MARKET.find((r) => r[0].test(ref));
+  const jewel = /Jewel/.test(itemClass);
+  const raw = rule
+    ? rule[4]
+    : other
+      ? isWeapon || CASTER_CLASS.test(itemClass)
+        ? other[1]
+        : other[2]
+      : jewel
+        ? 3
+        : 1;
+  const top = best ?? rule?.[3] ?? other?.[3];
+  let quality = clamp(top ? Math.abs(value) / top : jewel ? 0.7 : 0.3);
   if (as.second && !best) quality *= 0.5; // second half of a hybrid mod
   return {
     text: as.shown,
@@ -208,6 +261,7 @@ export function scoreLine(
   };
 }
 
+const CASTER_CLASS = /^(Wands|Staves|Sceptres|Foci)$/;
 const bare = (line: string) => line.replace(/^[+-]/, "").trim();
 
 /** The item's own lines by template, so both numbers of "Adds # to #" can be shown as written */
@@ -237,7 +291,9 @@ function lineOf(template: string, value: number) {
 function labelOf(m: ScoredMod) {
   const label = m.key
     ? STAT_LABELS[m.key]
-    : `${m.els.map((e) => e[0].toUpperCase() + e.slice(1)).join(" and ")} res`;
+    : !m.els.length
+      ? m.text
+      : `${m.els.map((e) => e[0].toUpperCase() + e.slice(1)).join(" and ")} res`;
   return m.tier ? `${label} T${m.tier}` : label;
 }
 
@@ -429,11 +485,20 @@ export interface Listing {
   seller: string;
   /** hours since it was put up, when known */
   age?: number;
+  /** how much of what counts it shares with yours, 0 to 1 */
+  like?: number;
+  /** at least as good as yours in everything that counts */
+  asGood?: boolean;
+  /** how much more there is on it than on yours, 0 when they are even */
+  more?: number;
+  /** can be bought on the spot, so the price is real */
+  instant?: boolean;
 }
 
 export interface PriceInfo {
   /** all in exalted */
   low: number;
+  /** the average, close matches counting most */
   mid: number;
   count: number;
   source: "listings" | "poe.ninja";
@@ -460,12 +525,43 @@ export const median = (sorted: number[]) => {
   return sorted.length % 2 ? sorted[m] : (sorted[m - 1] + sorted[m]) / 2;
 };
 
-const STALE_HOURS = 72;
+/** Hours. Prices move too fast for anything older. */
+export const FRESH = 24;
 
 /**
- * A price that should sell, from what others ask for similar items.
- * Asking prices are not sales: a cheap listing that sat for days shows the price
- * is too high, and one lone listing far under the rest is often bait.
+ * How much the asking price grows with what is on the item, read off the
+ * listings themselves. A few listings can't say, so it leans on a usual value.
+ */
+function perPoint(s: Listing[], weigh: (l: Listing) => number): number {
+  const usual = 0.2;
+  const sure = 25;
+  const all = s.reduce((a, l) => a + weigh(l), 0);
+  const x = s.reduce((a, l) => a + weigh(l) * (l.more ?? 0), 0) / all;
+  const y = s.reduce((a, l) => a + weigh(l) * Math.log(l.ex), 0) / all;
+  let xy = sure * usual;
+  let xx = sure;
+  for (const l of s) {
+    const dx = (l.more ?? 0) - x;
+    xy += weigh(l) * dx * (Math.log(l.ex) - y);
+    xx += weigh(l) * dx * dx;
+  }
+  return Math.min(0.4, Math.max(0, xy / xx));
+}
+
+/** Half the weight lies under it */
+function middle<T>(s: T[], of: (l: T) => number, weigh: (l: T) => number) {
+  const up = [...s].sort((a, b) => of(a) - of(b));
+  let left = up.reduce((a, l) => a + weigh(l), 0) / 2;
+  return of(up.find((l) => (left -= weigh(l)) <= 0) ?? up.at(-1)!);
+}
+
+/**
+ * The going price, from what others ask for similar items in the past 24 hours.
+ *
+ * The average is taken over the cheapest sellers, since the dear ones wait.
+ * It is an average of ratios: one at 1 and one at 100 make 10, not 50. A listing
+ * that shares little with yours counts little. And nobody pays more for yours
+ * than for a better one that is up for less, so those cap the price.
  */
 export function priceFromListings(
   listings: Listing[],
@@ -473,61 +569,89 @@ export function priceFromListings(
   modsMatched: number | null = null,
 ): PriceInfo | null {
   const bySeller = new Map<string, Listing>();
+  const worth = (l: Listing) => l.ex / Math.max(0.3, l.like ?? 1);
   for (const l of listings) {
+    if (!(l.ex > 0) || (l.age ?? 0) > FRESH) continue;
     const had = bySeller.get(l.seller);
-    if (l.ex > 0 && (!had || l.ex < had.ex)) bySeller.set(l.seller, l);
+    // of one seller's several, the one that says most about yours
+    if (!had || worth(l) < worth(had)) bySeller.set(l.seller, l);
   }
-  const s = [...bySeller.values()].sort((a, b) => a.ex - b.ex);
+  let s = [...bySeller.values()].sort((a, b) => a.ex - b.ex);
   if (!s.length) return null;
+
+  // A cheap one nobody can buy on the spot is bait. One put up minutes ago is
+  // a mistake about to be snapped up. Any other cheap one is a real price.
   let skipped = 0;
   while (
     skipped < 3 &&
     s.length >= 5 &&
-    s[0].ex < 0.45 * median(s.slice(1, 6).map((l) => l.ex))
+    s[0].ex < 0.45 * median(s.slice(1, 6).map((l) => l.ex)) &&
+    (!s[0].instant || (s[0].age ?? 0) < 0.5)
   ) {
     s.shift();
     skipped += 1;
   }
-  const near = s.slice(0, 8);
-  const low = near[0].ex;
-  const mid = median(near.map((l) => l.ex));
-
-  const spread = near[Math.min(4, near.length - 1)].ex / low;
-  // Many sellers close together: be among the cheapest three. Few or uneven ones:
-  // the cheapest may just be underpriced, so start nearer the middle.
-  const third = near[Math.min(2, near.length - 1)].ex;
-  let list =
-    near.length >= 5 && spread <= 2
-      ? Math.min(third, low * 1.25)
-      : Math.min(mid, third, low * 2);
-  let quick = low * 0.9;
-  const notes: string[] = [];
-  const ages = near.slice(0, 3).flatMap((l) => (l.age == null ? [] : [l.age]));
-  const stale =
-    ages.length > 0 && median([...ages].sort((a, b) => a - b)) >= STALE_HOURS;
-  if (stale) {
-    list = low * 0.9;
-    quick = low * 0.75;
-    notes.push("The cheapest ones have sat for days, so this goes under them.");
+  // close in what counts, and not much better or worse in the rest
+  const weigh = (l: Listing) =>
+    Math.max(0.02, (l.like ?? 1) ** 4 / (1 + ((l.more ?? 0) / 4) ** 2));
+  const slope = perPoint(s.slice(0, 20), weigh);
+  // what each would ask if it had what yours has
+  // An extra mod on yours adds less than a missing one takes away: nobody has
+  // shown yet that a buyer pays for it.
+  const level = (l: Listing) => {
+    const more = l.more ?? 0;
+    return Math.log(l.ex) - slope * (more < 0 ? more / 2 : more);
+  };
+  // asks far over the rest are hopes, not prices
+  if (s.length >= 4) {
+    const usual = middle(s, level, weigh);
+    s = s.filter((l) => level(l) <= usual + Math.log(3));
   }
+  // the dozen that say most about yours
+  s = [...s]
+    .sort((a, b) => weigh(b) - weigh(a))
+    .slice(0, 12)
+    .sort((a, b) => a.ex - b.ex);
+  const all = s.reduce((a, l) => a + weigh(l), 0);
+  const mid = Math.max(
+    s[0].ex * 0.5,
+    Math.exp(s.reduce((a, l) => a + weigh(l) * level(l), 0) / all),
+  );
+  const better = s.filter((l) => l.asGood ?? true);
+  // with many just as good, being second cheapest still sells
+  const cap = better.length ? better[better.length >= 8 ? 1 : 0].ex : Infinity;
+  // a little under the average, so yours goes before the others
+  const list = Math.min(mid * 0.92, cap);
+  const low = s[0].ex;
+  // the cheapest that is nearly the same, not the cheapest of them all
+  const near = s.find((l) => (l.like ?? 1) >= 0.8) ?? s[0];
+  const quick = Math.min(near.ex, list) * 0.9;
+
+  const at = (q: number) => s[Math.floor((s.length - 1) * q)].ex;
+  const spread = at(0.75) / at(0.25);
+  const notes: string[] = [];
   if (skipped) {
     notes.push(
-      `Left out ${skipped} listing${skipped > 1 ? "s" : ""} far under the rest, often bait.`,
+      `Left out ${skipped} listing${skipped > 1 ? "s" : ""} far under the rest, bait or a mistake.`,
     );
   }
   let trust: PriceInfo["trust"] =
-    near.length >= 8 && spread <= 2
+    all >= 5 && spread <= 2
       ? "good"
-      : near.length >= 4 && spread <= 4
+      : all >= 2.5 && spread <= 4
         ? "fair"
         : "thin";
-  if (near.length < 4) {
+  if (s.length < 4) {
     notes.push(
-      `Only ${near.length} seller${near.length > 1 ? "s" : ""} to compare with. Start here and drop it by a tenth each day it sits.`,
+      `Only ${s.length} seller${s.length > 1 ? "s" : ""} in the past 24 hours. Start here and drop it by a tenth each day it sits.`,
     );
   } else if (spread > 4) {
     notes.push(
       "Asking prices are far apart. Start here and drop it by a tenth each day it sits.",
+    );
+  } else if (trust === "thin") {
+    notes.push(
+      "None is a close match, so this is a rough guess. Start here and drop it by a tenth each day it sits.",
     );
   }
   if (modsMatched != null && modsMatched < 2) {
@@ -541,7 +665,7 @@ export function priceFromListings(
   return {
     low,
     mid,
-    count: near.length,
+    count: s.length,
     source: "listings",
     list,
     quick,
@@ -608,6 +732,10 @@ export function readIn(ex: number, rates: Rates): { coin: Coin; each: number } {
   );
 }
 
+/** Under this no mod is worth a search. Over the other an item never goes to waste unseen. */
+export const JUNK = 12;
+const DECENT = 25;
+
 /** ask: the price tag on the item, in exalted, when it is someone's listing */
 export function verdict(
   item: ParsedItem,
@@ -656,17 +784,25 @@ export function verdict(
     return say("CHECK", "Too cheap to list. Use it yourself.");
   }
   if (price) {
-    return price.list >= minSellEx
-      ? say("SELL", "Worth putting on the market.")
-      : say("TRASH", "Below your minimum sell price.");
+    if (price.list >= minSellEx) {
+      return say("SELL", "Worth putting on the market.");
+    }
+    // a few poor matches are no reason to destroy a decent item
+    if (price.trust === "thin" && fit.market >= DECENT) {
+      return say(
+        "CHECK",
+        "Good mods, but too few like it to tell. Try it at a price you like.",
+      );
+    }
+    return say("TRASH", "Below your minimum sell price.");
   }
   if (item.rarity !== ItemRarity.Rare && item.rarity !== ItemRarity.Magic) {
     return say("CHECK", "No price yet. Press Search.");
   }
   if (fit.market >= 40)
     return say("SELL", "In-demand mods. Press Search for a price to list at.");
-  if (fit.market < 22 && !fit.upgrade)
-    return say("TRASH", "Few in-demand mods. No listings checked.");
+  if (fit.market < JUNK && !fit.upgrade)
+    return say("TRASH", "No mods that buyers look for.");
   return say("CHECK", "Middling mods. Press Search to settle it.");
 }
 

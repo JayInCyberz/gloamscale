@@ -28,6 +28,10 @@ export interface PanelState {
     listed: boolean;
     notes: string[];
   };
+  /** what the listings were compared on */
+  basis: string[];
+  /** how many like it were put up in the past day */
+  total24: number | null;
   /** how the price moved since an earlier day or hour */
   trend: string;
   /** whether to craft on it, one line */
@@ -43,6 +47,10 @@ export interface PanelState {
     age: string;
     seller: string;
     mine: boolean;
+    /** 0 to 1, how much of what counts it shares with yours */
+    like: number | null;
+    better: boolean;
+    old: boolean;
   }>;
   lookedUpAt: number | null;
   checked: Array<{

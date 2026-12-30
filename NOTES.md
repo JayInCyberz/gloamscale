@@ -1,10 +1,12 @@
-**Each character has its own setup.** Click the name at the top right to switch or add one. Level, resistances, gear, passive tree, followed build, priorities and loot filter all go with it. With "read client log" on in Settings, it switches by itself when the game says one of your characters gained a level.
+**Prices closer to the real market.** The old search often asked for only one or two of an item's mods, and a few dear listings could pull the price far up. Now it searches for the mods buyers pay for, uses only listings from the past 24 hours, and counts close copies most. It never asks more than a better one that is up for less.
 
-**The loot filter follows your class and level.** It is written again when you switch or gain 5 levels. Press reload beside Item Filter in the game after that.
+**You can see why.** The sheet in the browser says what the item was compared on, how many were put up in the past 24 hours, and how much each listing is like yours.
 
-**Read your character panel.** Scroll to Resistances in the game and press Ctrl + 9, or paste a screenshot on the Character tab. It updates your resistances and level, and you can undo it.
+**No more "disenchant" on decent items.** That call now needs an item with no wanted mod, or enough sellers showing it goes for less than your minimum. When nothing like it was listed today, it says so.
 
-**Follow a build by its link.** Paste a pobb.in, poe.ninja, poebuilds.cc or Mobalytics link under Character, Build checklist. It is checked once a day and tells you what changed. Your own poe.ninja character link loads your gear.
+**Check mode is only the small tag now.** The - key and Ctrl + - no longer open the full card over the game. If you want it, Ctrl + Alt + D still does.
+
+These are asking prices, since nobody outside GGG can see sales. Prices move fast.
 
 New here? Unzip the whole folder, close any older Gloamscale, then run `Gloamscale.exe`. Later versions install from inside the app.
 

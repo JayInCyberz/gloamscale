@@ -141,6 +141,7 @@ import DamageLines from "./DamageLines.vue";
 import CraftCard from "./CraftCard.vue";
 import { isTablet, isWaystone } from "./maps";
 import { useLive } from "./live";
+import { compareAll, presetOf, traitsOf } from "./pricer";
 import { reprice, rivals, tagFromNote } from "./reprice";
 import { useMoney } from "./useMoney";
 import { useCraft } from "./use-craft";
@@ -179,10 +180,18 @@ const forMaps = computed(() => isTablet(props.item) || isWaystone(props.item));
 
 const tag = computed(() => tagFromNote(props.item.note, toEx));
 const mine = computed(() => tag.value != null && AppConfig().gloam.tagsAreMine);
+const likes = computed(() => {
+  const preset = presetOf(props.item, "");
+  const traits = traitsOf(props.item, preset.stats);
+  return compareAll(props.item, preset, traits, props.listings);
+});
 const others = computed(() =>
   rivals(props.listings, mine.value ? tag.value : null).flatMap((l) => {
     const ex = toEx(l.priceAmount, l.priceCurrency);
-    return ex == null ? [] : [{ ex, seller: l.accountName, age: l.age }];
+    if (ex == null) return [];
+    const like = likes.value.get(l.id);
+    const instant = l.isInstantBuyout;
+    return [{ ex, seller: l.accountName, age: l.age, instant, ...like }];
   }),
 );
 

@@ -180,17 +180,43 @@
               {{ state.rows.length ? "Refresh" : "Look up" }}
             </button>
           </h2>
+          <p v-if="state.basis.length" class="mb-1 text-gray-400">
+            Compared on {{ state.basis.join(", ") }}.
+          </p>
+          <p v-if="state.total24 != null" class="tnum mb-1 text-gray-400">
+            {{ state.total24.toLocaleString("en-US") }} put up in the past 24
+            hours. These are the cheapest.
+          </p>
           <table class="tnum w-full">
+            <tr v-if="state.rows.some((r) => r.like != null)">
+              <th>Asks</th>
+              <th>Like yours</th>
+              <th>Seller</th>
+              <th class="text-right">Listed</th>
+            </tr>
             <tr
               v-for="(r, i) in state.rows"
               :key="i"
-              :class="{ 'text-ember-400': r.mine }"
+              :class="{ 'text-ember-400': r.mine, 'opacity-50': r.old }"
             >
               <td class="whitespace-nowrap">
                 {{ r.price }}
                 <span class="text-gray-500">{{ r.same }}</span>
               </td>
-              <td class="max-w-0 truncate text-gray-500" style="width: 40%">
+              <td
+                v-if="state.rows.some((x) => x.like != null)"
+                class="whitespace-nowrap"
+                :class="r.better ? 'text-green-400' : 'text-gray-300'"
+              >
+                {{
+                  r.like == null
+                    ? ""
+                    : r.better
+                      ? "as good or better"
+                      : `${Math.round(r.like * 100)}%`
+                }}
+              </td>
+              <td class="max-w-0 truncate text-gray-500" style="width: 30%">
                 {{ r.mine ? "Yours" : r.seller }}
               </td>
               <td class="whitespace-nowrap text-right text-gray-400">

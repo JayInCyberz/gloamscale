@@ -15,6 +15,8 @@ import type { PanelState } from "@ipc/panel";
 import {
   disposal,
   evaluateFit,
+  FRESH,
+  JUNK,
   nameOf,
   priceFromAverage,
   priceFromListings,
@@ -31,6 +33,7 @@ import {
   planFor,
   remembered,
 } from "./quick";
+import { compareAll, presetOf, traitsOf } from "./pricer";
 import { checked, forget, note, worth } from "./checked";
 import { hash, loadHistory, Past, remember, saveHistory } from "./history";
 import { reprice, rivals, tagFromNote } from "./reprice";
@@ -100,15 +103,33 @@ export const useLive = createGlobalState(() => {
     rivals(found.value?.listings ?? [], mine.value ? tag.value : null).flatMap(
       (l) => {
         const ex = toEx(l.priceAmount, l.priceCurrency);
-        return ex == null ? [] : [{ ex, seller: l.accountName, age: l.age }];
+        if (ex == null) return [];
+        return [
+          {
+            ex,
+            seller: l.accountName,
+            age: l.age,
+            instant: l.isInstantBuyout,
+            ...found.value?.likes?.get(l.id),
+          },
+        ];
       },
     ),
   );
   const price = computed(() => {
-    if (found.value) {
-      return priceFromListings(others.value, found.value.modsMatched);
+    const live =
+      found.value && priceFromListings(others.value, found.value.modsMatched);
+    if (live && found.value?.cut) {
+      live.notes.push(
+        "The trade site wanted a break, so not every search went out. Refresh in a minute.",
+      );
     }
-    return plan.value === "average" ? priceFromAverage(average.value!) : null;
+    if (live) return live;
+    // good enough until the listings are in, or when there are none
+    return average.value != null &&
+      (plan.value === "average" || item.value?.rarity === ItemRarity.Unique)
+      ? priceFromAverage(average.value)
+      : null;
   });
 
   const title = computed(() => {
@@ -131,15 +152,17 @@ export const useLive = createGlobalState(() => {
         : "poe.ninja average";
     }
     if (p) {
-      return `Others ask ${fmtRange(p.low, p.mid)}${p.trust === "thin" ? ". Not many to compare" : ""}`;
+      return p.count > 1
+        ? `24 h average ${fmtEx(p.mid)}, from ${fmtEx(p.low)}, ${p.count} sellers`
+        : `One seller asks ${fmtEx(p.low)}`;
     }
-    if (found.value) return "Nobody is selling one like it.";
+    if (found.value) return "Nobody put one like it up in the past 24 hours.";
     return "";
   });
 
   const fullKey = computed(() => {
     const w = AppConfig<PriceCheckWidget>("price-check")!;
-    if (glance.value) return AppConfig().gloam.quickKey ?? w.hotkeyLocked;
+    if (glance.value) return w.hotkeyLocked;
     return w.hotkey ? `${w.hotkeyHold} + ${w.hotkey}` : w.hotkeyLocked;
   });
 
@@ -183,6 +206,17 @@ export const useLive = createGlobalState(() => {
       )
         return null;
       if (busy.value) return null;
+      if (found.value && !price.value && tag.value == null) {
+        const keepIt = fit.value.upgrade && fit.value.wornScore != null;
+        if (!keepIt) {
+          return {
+            label: "",
+            why: "Nobody put one like it up in the past 24 hours, so there is no price to go by. Don't destroy it: ask a price you like and lower it a little each day.",
+            brief: "None like it in 24 h",
+            tone: "mid",
+          };
+        }
+      }
       const v = verdict(
         i,
         fit.value,
@@ -352,12 +386,12 @@ export const useLive = createGlobalState(() => {
       CATEGORY_TO_TRADE_ID.has(item.value.category!),
   );
 
-  /** junk and plain bases don't use up the trade site's search limit */
+  /** plain junk doesn't use up the trade site's search limit */
   const worthALook = computed(
     () =>
       (item.value?.rarity === ItemRarity.Rare ||
         item.value?.rarity === ItemRarity.Magic) &&
-      fit.value!.market >= 15,
+      fit.value!.market >= JUNK,
   );
 
   MainProcess.onEvent("MAIN->CLIENT::item-text", (e) => {
@@ -385,7 +419,15 @@ export const useLive = createGlobalState(() => {
   ) {
     if (!item.value || !listings.length) return;
     if (itemKey(of) !== itemKey(item.value)) return;
-    const result = { listings, modsMatched, at: Date.now() };
+    const league = leagues.selectedId.value ?? "";
+    const preset = presetOf(of, league);
+    const traits = traitsOf(of, preset.stats);
+    const result = {
+      listings,
+      modsMatched,
+      at: Date.now(),
+      likes: compareAll(of, preset, traits, listings),
+    };
     keep(of, result);
     clearTimeout(timer);
     busy.value = false;
@@ -489,6 +531,8 @@ export const useLive = createGlobalState(() => {
         listed: p.source === "listings",
         notes: p.notes,
       },
+      basis: found.value?.basis ?? [],
+      total24: found.value?.total ?? null,
       tone: tone.value,
       label: call.value?.label ?? "",
       why: call.value?.why ?? "",
@@ -503,7 +547,7 @@ export const useLive = createGlobalState(() => {
       rows: shown
         .map((l) => ({ l, ex: toEx(l.priceAmount, l.priceCurrency) }))
         .sort((a, b) => (a.ex ?? Infinity) - (b.ex ?? Infinity))
-        .slice(0, 10)
+        .slice(0, 20)
         .map(({ l, ex }) => {
           const own = `${num(l.priceAmount)} ${l.priceCurrency}`;
           const same = ex == null ? "" : fmtEx(ex);
@@ -514,6 +558,9 @@ export const useLive = createGlobalState(() => {
             age: l.relativeDate,
             seller: l.accountName,
             mine: !theirs.has(l),
+            like: found.value?.likes?.get(l.id)?.like ?? null,
+            better: Boolean(found.value?.likes?.get(l.id)?.asGood),
+            old: (l.age ?? 0) > FRESH,
           };
         }),
       lookedUpAt: found.value?.at ?? null,

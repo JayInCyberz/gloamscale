@@ -1,4 +1,5 @@
 import { usePoeninja } from "@/web/background/Prices";
+import { getCurrencyDetailsId } from "@/web/price-check/trends/getDetailsId";
 import { Rates, readIn, toListPrice } from "./build";
 
 const SHORT = { exalted: "ex", chaos: "chaos", divine: "div" };
@@ -15,13 +16,26 @@ const REF: Record<string, string> = {
   mirror: "Mirror of Kalandra",
 };
 
+/** The trade code writes "G. chaos" for a Greater Chaos Orb */
+function ranked(currency: string): string | undefined {
+  const m = /^([GP])\. (\w+)$/.exec(currency);
+  return m && REF[m[2]]
+    ? `${m[1] === "G" ? "Greater" : "Perfect"} ${REF[m[2]]}`
+    : undefined;
+}
+/** any other currency the trade site takes, so no cheap listing is overlooked */
+function byTag(currency: string): string | undefined {
+  const { ns, name } = getCurrencyDetailsId(currency);
+  return ns === "ITEM" ? name : undefined;
+}
+
 export function useMoney() {
   const { findPriceByQuery } = usePoeninja();
 
   /** price of one unit in divines, from poe.ninja */
   function inDiv(currency: string): number | null {
     if (currency === "divine" || currency === "div") return 1;
-    const name = REF[currency];
+    const name = REF[currency] ?? ranked(currency) ?? byTag(currency);
     if (!name) return null;
     return findPriceByQuery({ ns: "ITEM", name })?.primaryValue ?? null;
   }

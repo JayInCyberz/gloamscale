@@ -49,7 +49,8 @@ export function createFilters(
       offline: false,
       onlineInLeague: false,
       listingType: opts.listingType ?? "securable",
-      listed: null,
+      // Gloamscale: prices from the past day only
+      listed: "1day",
       currency: opts.currency,
       league: opts.league,
       collapseListings: opts.collapseListings,

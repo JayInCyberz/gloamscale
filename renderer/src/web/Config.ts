@@ -872,13 +872,14 @@ export function getConfigForHost(): HostConfig {
   }
 
   // a key used twice is dropped for both, so an existing one wins
-  const quickKey = config.gloam.quickKey;
+  // the browser has the details, so only the old layout has a second key
+  const quickKey = glance ? null : config.gloam.quickKey;
   if (quickKey && !actions.some((a) => a.shortcut === quickKey)) {
     actions.push({
       shortcut: quickKey,
       action: {
         type: "copy-item",
-        target: glance ? "price-check" : "gloam-quick",
+        target: "gloam-quick",
         focusOverlay: false,
       },
       keepModKeys: true,
@@ -918,7 +919,7 @@ export function getConfigForHost(): HostConfig {
       config.gloam.checkMode && priceCheck.hotkey
         ? {
             start: `${priceCheck.hotkeyHold} + ${priceCheck.hotkey}`,
-            fullKey: bare(glance ? quickKey : priceCheck.hotkey),
+            fullKey: glance ? null : bare(priceCheck.hotkey),
             tagKey: bare(glance ? priceCheck.hotkey : quickKey),
             button: config.gloam.checkButton,
           }

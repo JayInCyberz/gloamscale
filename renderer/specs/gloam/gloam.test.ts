@@ -148,13 +148,19 @@ describe("verdict", () => {
     const fit = evaluateFit(item, defaultGloam());
     const none = { ...fit, upgrade: false };
     const price = priceFromListings(asks(10, 12, 14, 300))!;
-    expect(price).toMatchObject({ low: 10, mid: 13, count: 4 });
+    expect(price).toMatchObject({ low: 10, count: 3 });
     expect(verdict(item, fit, price, 5, 1).kind).toBe("BUY");
     expect(verdict(item, none, price, 5, 1).kind).toBe("FLIP");
     expect(verdict(item, none, price, 13, 1).kind).toBe("PASS");
     expect(verdict(item, none, price, null, 1).kind).toBe("SELL");
     expect(
-      verdict(item, none, priceFromListings(asks(0.2, 0.3, 0.4)), null, 1).kind,
+      verdict(
+        item,
+        none,
+        priceFromListings(asks(...Array(8).fill(0.2))),
+        null,
+        1,
+      ).kind,
     ).toBe("TRASH");
   });
 });
@@ -226,19 +232,35 @@ describe("flips", () => {
 });
 
 describe("a price to list at", () => {
-  it("sits among the three cheapest and under a quarter above the cheapest", () => {
+  it("sits among the cheapest", () => {
     const p = priceFromListings(asks(10, 11, 12, 13, 14, 15, 16, 17))!;
-    expect(p).toMatchObject({ list: 12, quick: 9, trust: "good", skipped: 0 });
+    expect(p).toMatchObject({ list: 11, quick: 9, trust: "good", skipped: 0 });
   });
-  it("starts nearer the middle when sellers are few or uneven", () => {
-    expect(priceFromListings(asks(10, 30, 40))).toMatchObject({
-      list: 20,
-      trust: "thin",
-    });
-    expect(priceFromListings(asks(1, 2, 3, 12))).toMatchObject({
-      list: 2,
-      trust: "thin",
-    });
+  it("never asks more than a better one costs", () => {
+    // the dear ones used to pull it up to twice the cheapest
+    const p = priceFromListings([
+      { ex: 1, seller: "a", asGood: true, like: 1, instant: true, age: 5 },
+      { ex: 125, seller: "b", asGood: true, like: 1, instant: true, age: 5 },
+      { ex: 130, seller: "c", asGood: true, like: 1, instant: true, age: 5 },
+    ])!;
+    expect(p.list).toBe(1);
+  });
+  it("counts near copies more than cousins", () => {
+    const p = priceFromListings([
+      ...[1, 1, 1, 2].map((ex, i) => ({
+        ex,
+        seller: `c${i}`,
+        asGood: false,
+        like: 0.4,
+      })),
+      ...[20, 22].map((ex, i) => ({
+        ex,
+        seller: `n${i}`,
+        asGood: true,
+        like: 1,
+      })),
+    ])!;
+    expect(p.list).toBeGreaterThan(4);
   });
   it("leaves out bait far under the rest", () => {
     const p = priceFromListings(asks(1, 20, 21, 22, 24, 25))!;
@@ -248,9 +270,28 @@ describe("a price to list at", () => {
     const same = [1, 2, 3].map((n) => ({ ex: 10 + n, seller: "one" }));
     expect(priceFromListings(same)).toMatchObject({ count: 1, trust: "thin" });
   });
-  it("goes under listings that have sat for days", () => {
-    const old = asks(10, 10, 10, 11, 12).map((l) => ({ ...l, age: 100 }));
-    expect(priceFromListings(old)!.list).toBe(9);
+  it("looks at the past 24 hours only", () => {
+    const old = asks(10, 10, 10, 11, 12).map((l) => ({ ...l, age: 25 }));
+    expect(priceFromListings(old)).toBe(null);
+    const mixed = [...old, { ex: 50, seller: "new", age: 3 }];
+    const p = priceFromListings(mixed)!;
+    expect(p.list).toBeCloseTo(46);
+    expect(p.count).toBe(1);
+  });
+  it("takes a cheap one that can be bought on the spot for real", () => {
+    const real = asks(1, 20, 21, 22, 24, 25).map((l) => ({
+      ...l,
+      instant: true,
+      age: 6,
+    }));
+    expect(priceFromListings(real)).toMatchObject({ skipped: 0, list: 1 });
+  });
+  it("does not send a decent item to its end on thin evidence", () => {
+    const item = parse(RING);
+    const fit = { ...evaluateFit(item, defaultGloam()), upgrade: false };
+    const few = priceFromListings(asks(0.2, 0.3));
+    expect(verdict(item, fit, few, null, 1).kind).toBe("CHECK");
+    expect(verdict(item, fit, null, null, 1).kind).not.toBe("TRASH");
   });
   it("does not trust a search that ignored the mods", () => {
     const eight = asks(10, 11, 12, 13, 14, 15, 16, 17);

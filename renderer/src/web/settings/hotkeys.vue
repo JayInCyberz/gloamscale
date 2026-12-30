@@ -107,12 +107,14 @@ const hotkeys = computed<HotkeySchema[]>(() => {
           translationKey: "price_check.hotkey_locked",
           config: _configModelValue(priceCheckWidget, "hotkeyLocked"),
         },
-        {
-          translationKey: glance.value
-            ? "price_check.hotkey_card"
-            : "price_check.hotkey_quick",
-          config: _configModelValue(props.config.gloam, "quickKey"),
-        },
+        ...(glance.value
+          ? []
+          : [
+              {
+                translationKey: "price_check.hotkey_quick",
+                config: _configModelValue(props.config.gloam, "quickKey"),
+              },
+            ]),
         {
           translationKey: "price_check.hotkey_screen",
           config: _configModelValue(props.config.gloam, "screenKey"),
