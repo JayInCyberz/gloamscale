@@ -1,6 +1,7 @@
 **1.49: a full check of the app**
 - **New items and mods:** the item list of Exiled Exchange 2 from 29 December is in, with 77 more entries and many mods the app didn't know yet. Socketed runes are read right on items that make them stronger.
 - **Nothing waits forever:** a site that keeps silent is given up on after 20 seconds and the app says so. The league list, prices and a stuck update download recover by themselves.
+- **Prices from the start:** the last good prices are kept for a day, so there are some even when the price server is down. The rates line shows how old they are, and alerts and the loot filter wait for new ones.
 - **Your settings are safer:** a crash or power cut in the middle of a save can't wipe them any more, and there is always a copy to fall back on.
 - **No more blank pages:** if a page stumbles it says why and has a Try again button.
 - **The loot filter** tries again when the file is in use, and tells you when it still can't be written.

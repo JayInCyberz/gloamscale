@@ -75,7 +75,8 @@ const LABEL = {
 export const useLive = createGlobalState(() => {
   const leagues = useLeagues();
   const { toEx, divToEx, fmtEx, fmtRange, listTag, rates, itemEx } = useMoney();
-  const { findPriceByQuery, dbVersion, queuePricesFetch } = usePoeninja();
+  const { findPriceByQuery, dbVersion, kept, updatedAt, queuePricesFetch } =
+    usePoeninja();
 
   /** null before the first check and when the item can't be read */
   const item = shallowRef<ParsedItem | null>(null);
@@ -179,7 +180,10 @@ export const useLive = createGlobalState(() => {
     // good enough until the listings are in, or when there are none
     return average.value != null &&
       (plan.value === "average" || item.value?.rarity === ItemRarity.Unique)
-      ? priceFromAverage(average.value)
+      ? priceFromAverage(
+          average.value,
+          kept.value ? updatedAt.value : undefined,
+        )
       : null;
   });
 

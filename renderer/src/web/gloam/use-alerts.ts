@@ -12,7 +12,7 @@ const SHOW_MS = 12_000;
 const LOOK_MS = 5 * 60_000;
 
 export const useAlerts = createGlobalState(() => {
-  const { dbVersion, findPriceByQuery, queuePricesFetch } = usePoeninja();
+  const { dbVersion, kept, findPriceByQuery, queuePricesFetch } = usePoeninja();
   const { divToEx, rates } = useMoney();
 
   const alerts = computed(() => AppConfig().gloam.alerts);
@@ -45,9 +45,10 @@ export const useAlerts = createGlobalState(() => {
   function watchPrices() {
     const waiting = () => alerts.value.some((a) => !a.hit);
     watch(
-      [dbVersion, alerts],
+      [dbVersion, kept, alerts],
       () => {
-        if (!dbVersion.value || !waiting()) return;
+        // an old price must not set one off
+        if (!dbVersion.value || kept.value || !waiting()) return;
         const next = check(alerts.value, priceEx, rates(), Date.now());
         if (next !== alerts.value) set(next);
       },

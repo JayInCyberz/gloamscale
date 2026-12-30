@@ -30,6 +30,10 @@ vi.mock("@/web/Config", () => {
   return { AppConfig: () => now, poeWebApi: () => "www.pathofexile.com" };
 });
 
+const SCHEMA = JSON.stringify({
+  schemaVersion: 1,
+  map: [{ ns: "ITEM", cx: true, url: "currency", type: "Currency" }],
+});
 let answer: (url: string) => Promise<Response>;
 const asked: string[] = [];
 
@@ -102,5 +106,6 @@ describe("the feeds", () => {
     expect(asked.filter((u) => u.includes("overviewData"))).toHaveLength(1);
     // the drop list never came, and the row without a name is left out
     expect(prices.listExchange().map((r) => r.name)).toEqual(["Chaos Orb"]);
+    expect(prices.kept.value).toBe(false);
   });
 });

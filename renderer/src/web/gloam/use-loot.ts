@@ -402,6 +402,7 @@ const RETRY_MS = [15_000, 6e4, 5 * 6e4, 15 * 6e4];
 /** The overlay only: one window writes the file */
 export function keepFilter() {
   const loot = useLoot();
+  const { kept, queuePricesFetch } = usePoeninja();
   const { cfg, level, ready, save, busy, moved, movedByYou, movedFar } = loot;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let again: ReturnType<typeof setTimeout> | undefined;
@@ -416,7 +417,8 @@ export function keepFilter() {
   /** null when the file can stay as it is */
   function due(): { title: string; text: string } | null {
     const made = cfg.value.filterOf;
-    if (!on() || !made || !ready.value || busy.value) return null;
+    // prices from an earlier time would undo a newer file
+    if (!on() || !made || !ready.value || busy.value || kept.value) return null;
     if (made.char !== cfg.value.charId || filterDue(made.level, level.value)) {
       const who = titleOf(charRows(cfg.value).find((r) => r.now)!);
       return {
@@ -452,6 +454,7 @@ export function keepFilter() {
       level,
       ready,
       () => cfg.value.autoLoot,
+      kept,
       busy,
       moved,
     ],
@@ -484,7 +487,6 @@ export function keepFilter() {
     }
   }
   // while you only farm nothing else asks for new prices
-  const { queuePricesFetch } = usePoeninja();
   setInterval(() => {
     if (on()) queuePricesFetch();
   }, REFRESH_MS);
