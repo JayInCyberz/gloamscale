@@ -1,18 +1,34 @@
-// Is this item worth crafting on, what to try, and when to stop.
+// Is this item worth crafting on, what to try, and when to stop. Three questions:
+// for yourself (adviseCraft), to sell it on (craftToSell) and from a bare base
+// (fromScratch). bench.ts plays the ways out.
 //
-// What each orb does and the lowest modifier level of Greater and Perfect orbs
-// were read from two crafting guides for 1.0 on 2026-12-29. Which mods can land
-// on which base comes from Path of Building's tables. Nobody outside GGG knows
-// how often each mod comes up, so every tier counts as equally likely here and
-// the chances are rough. No Vue here, so the rules can be tested alone.
+// Which mods can land on which base comes from Path of Building's tables. Nobody
+// outside GGG knows how often each mod comes up, so the chances are rough. No Vue
+// here, so the rules can be tested alone.
 import { ItemRarity, ParsedItem } from "@/parser";
+import { ModifierType } from "@/parser/modifiers";
 import { WEAPON } from "@/parser/meta";
+import {
+  Outcome,
+  Piece,
+  play,
+  Side,
+  Start,
+  Step,
+  Tools,
+  Vec,
+  Way,
+  waysFrom,
+} from "./bench";
 import {
   Element,
   ELEMENTS,
   fitOf,
   FitResult,
   GloamConfig,
+  RES_CAP,
+  RES_KEY,
+  RES_TOP,
   resOf,
   ScoredMod,
   scoreLine,
@@ -20,7 +36,6 @@ import {
   STAT_LABELS,
 } from "./build";
 
-type Side = "p" | "s";
 /** side, group, modifier level, affix name, stat lines, where it can appear */
 type RawMod = [Side, string, number, string, string[], string[]];
 export interface CraftData {
@@ -29,6 +44,8 @@ export interface CraftData {
   /** what the base is, and its tags */
   sets: Array<[string, string[]]>;
   essences: Array<[string, Record<string, number>]>;
+  /** Perfect and special ones: for a rare item, they swap out a random mod */
+  swap: Array<[string, Record<string, number>]>;
 }
 
 let DATA: CraftData | null = null;
@@ -47,28 +64,12 @@ export function loadCraftData(): Promise<void> {
   return loading;
 }
 
-/** Lowest modifier level a Greater or Perfect orb can add */
-const FLOOR = {
-  small: { "": 0, "Greater": 44, "Perfect": 70 },
-  big: { "": 0, "Greater": 35, "Perfect": 50 },
-};
-type Grade = keyof (typeof FLOOR)["big"];
-const GRADES: Grade[] = ["", "Greater", "Perfect"];
-const called = (grade: Grade, orb: string) => (grade ? `${grade} ${orb}` : orb);
-
 interface Mod {
   side: Side;
   group: string;
   level: number;
   name: string;
   lines: ScoredMod[];
-}
-
-export interface Step {
-  /** the orb's name as the trade site writes it */
-  use: string;
-  /** most of them this plan uses */
-  upTo: number;
 }
 
 export interface CraftPlan {
@@ -80,6 +81,11 @@ export interface CraftPlan {
   /** average and most it costs, in exalted */
   cost: number;
   most: number;
+}
+/** another way that was played out, for "why not that one" */
+export interface OtherWay extends CraftPlan {
+  /** what it comes to after the cost, next to the pick */
+  net: number;
 }
 
 /** a mod worth hoping for, at the best tier the item can get */
@@ -96,6 +102,7 @@ export interface CraftAdvice {
   title: string;
   why: string;
   plan: CraftPlan | null;
+  others: OtherWay[];
   /** the mods worth hoping for that can still land, best first */
   wanted: Wanted[];
   stop: string[];
@@ -158,22 +165,6 @@ export function poolFor(all: Mod[], itemLevel: number, floor: number): Mod[] {
   });
 }
 
-function random(seed: number) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-type Action =
-  | { do: "add"; pool: Mod[]; cap: number; price: number; min?: boolean }
-  | { do: "swap"; pool: Mod[]; price: number }
-  | { do: "set"; mod: Mod; price: number };
-
-const RUNS = 600;
-
 const affixes = (item: ParsedItem) =>
   item.newMods.filter(
     (m) => m.info.generation === "prefix" || m.info.generation === "suffix",
@@ -188,35 +179,256 @@ const untouchable = (item: ParsedItem) =>
         ? "This item can't be changed any more."
         : null;
 
-/** What can land on the item's base, and how full the item is */
-function standing(item: ParsedItem, setAt: number) {
-  const [kind, tags] = DATA!.sets[setAt];
-  const itemClass = /^Item Class: (.+)$/m.exec(item.rawText)?.[1].trim() ?? "";
-  const weapon = item.category != null && WEAPON.has(item.category);
-  const all = DATA!.mods
-    .filter((m) => canSpawn(m, tags))
-    .map((m) => toMod(m, itemClass, weapon));
-  const now = affixes(item);
-  const count = (side: string) =>
-    now.filter((m) => m.info.generation === side).length;
-  const start = {
-    p: count("prefix"),
-    s: count("suffix"),
-    groups: new Set(
-      now.flatMap((m) => {
-        const side = m.info.generation === "prefix" ? "p" : "s";
-        const hit = all.find((a) => a.name === m.info.name && a.side === side);
-        return hit ? [`${side}|${hit.group}`] : [];
-      }),
-    ),
-  };
-  return { kind, itemClass, weapon, all, start };
+const FORGE: Record<string, [string, string, string]> = {
+  weapon: ["Crimson Iron", "Sanguine Iron", "Sovereign Iron"],
+  armour: ["Scarlet Hide", "Incurable Hide", "Undying Hide"],
+  jewellery: ["Vermilion Gold", "Auric Gold", "Eternal Gold"],
+};
+const JEWELLERY = /^(Amulet|Ring)$/;
+
+/** What works on this kind of item */
+function gearOf(kind: string, weapon: boolean) {
+  if (kind === "Jewel") return { bone: null, marks: null };
+  if (weapon || kind === "Quiver")
+    return { bone: "Jawbone", marks: FORGE.weapon };
+  if (JEWELLERY.test(kind))
+    return { bone: "Collarbone", marks: FORGE.jewellery };
+  if (kind === "Belt") return { bone: "Collarbone", marks: FORGE.armour };
+  return { bone: "Rib", marks: FORGE.armour };
 }
 
+const classOf = (item: ParsedItem) =>
+  /^Item Class: (.+)$/m.exec(item.rawText)?.[1].trim() ?? "";
+
+const landing = (setAt: number, itemClass: string, weapon: boolean) =>
+  DATA!.mods
+    .filter((m) => canSpawn(m, DATA!.sets[setAt][1]))
+    .map((m) => toMod(m, itemClass, weapon));
+
+const idOf = (m: { side: Side; group: string }) => `${m.side}|${m.group}`;
+
+interface OnItem extends Mod {
+  locked: boolean;
+  crafted: boolean;
+  bone: boolean;
+  known: boolean;
+}
+/** The item's own prefixes and suffixes, found back in the tables */
+function onItem(item: ParsedItem, all: Mod[]): OnItem[] {
+  return affixes(item).map((m) => {
+    const side: Side = m.info.generation === "prefix" ? "p" : "s";
+    const hit = all.find((a) => a.name === m.info.name && a.side === side);
+    return {
+      side,
+      group: hit?.group ?? m.info.name ?? "",
+      level: hit?.level ?? 0,
+      name: m.info.name ?? "",
+      lines: scoreMods({ ...item, newMods: [m] } as ParsedItem),
+      locked: m.info.type === ModifierType.Fractured,
+      crafted: m.info.type === ModifierType.Crafted,
+      bone: m.info.type === ModifierType.Desecrated,
+      known: hit != null,
+    };
+  });
+}
+
+const EL_AT: Record<Element, number> = {
+  cold: 1,
+  chaos: 2,
+  lightning: 3,
+  fire: 4,
+};
+
+/** Your build's score, the same as fitOf, made quick enough to ask a million times */
+export function fitWorth(
+  cfg: Pick<GloamConfig, "weights" | "useCaps">,
+  base: Partial<Record<Element, number>>,
+  fixed: ScoredMod[],
+) {
+  const vec = (lines: ScoredMod[]): Vec => {
+    const v: Vec = [0, 0, 0, 0, 0];
+    for (const m of lines) {
+      if (m.els.length) for (const el of m.els) v[EL_AT[el]] += m.value;
+      else if (m.key) v[0] += (cfg.weights[m.key] ?? 0) * m.quality;
+    }
+    return v;
+  };
+  const per = ELEMENTS.map((el) => ({
+    at: EL_AT[el],
+    each: (cfg.weights[RES_KEY[el]] ?? 0) / RES_TOP[el],
+    room:
+      cfg.useCaps && base[el] != null
+        ? Math.max(0, RES_CAP - base[el]!)
+        : Infinity,
+  }));
+  const start = vec(fixed);
+  const worth = (mods: Piece[]) => {
+    let sum = start[0];
+    for (const m of mods) sum += m.v[0];
+    for (const { at, each, room } of per) {
+      if (!each) continue;
+      let gain = start[at];
+      for (const m of mods) gain += m.v[at];
+      sum += each * Math.min(gain, room);
+    }
+    return sum;
+  };
+  return { vec, worth };
+}
+
+const pullAll = (lines: ScoredMod[]) =>
+  lines.reduce((a, m) => a + m.demand * m.quality, 0);
+
+function toolsFor(
+  setAt: number,
+  all: Mod[],
+  ilvl: number,
+  vec: (lines: ScoredMod[]) => Vec,
+  priceOf: (name: string) => number | null,
+  itemClass: string,
+  weapon: boolean,
+): Tools {
+  const kind = DATA!.sets[setAt][0];
+  const piece = (m: Mod): Piece => ({
+    side: m.side,
+    group: m.group,
+    level: m.level,
+    v: vec(m.lines),
+  });
+  const pools = new Map<number, Piece[]>();
+  const named = (list: CraftData["essences"]) =>
+    list.flatMap(([name, on]) =>
+      on[kind] === undefined
+        ? []
+        : [
+            {
+              name,
+              piece: piece(toMod(DATA!.mods[on[kind]], itemClass, weapon)),
+            },
+          ],
+    );
+  return {
+    pool(floor) {
+      if (!pools.has(floor))
+        pools.set(floor, poolFor(all, ilvl, floor).map(piece));
+      return pools.get(floor)!;
+    },
+    essences: named(DATA!.essences),
+    swaps: ilvl >= 72 ? named(DATA!.swap) : [],
+    ...gearOf(kind, weapon),
+    priceOf: (name) => (name === "Exalted Orb" ? 1 : (priceOf(name) ?? null)),
+  };
+}
+
+const RUNS = 300;
+
 /**
- * null for things you don't craft on, and when the item text doesn't name its
- * prefixes and suffixes.
+ * Plays every way out, then the best few again with more runs, so a lucky streak
+ * doesn't choose.
  */
+function pickWay(
+  ways: Way[],
+  tryOut: (w: Way, runs: number) => Outcome,
+  net: (o: Outcome) => number,
+) {
+  const rough = ways
+    .map((way) => ({ way, net: net(tryOut(way, RUNS)) }))
+    .sort((a, b) => b.net - a.net);
+  return rough
+    .slice(0, 12)
+    .map(({ way }) => {
+      const o = tryOut(way, RUNS * 10);
+      return { way, ...o, net: net(o) };
+    })
+    .sort((a, b) => b.net - a.net);
+}
+type Tried = ReturnType<typeof pickWay>[number];
+
+const planOf = ({ way, chance, worse, cost, most }: Tried): CraftPlan => ({
+  steps: way.steps,
+  chance,
+  worse,
+  cost,
+  most,
+});
+/** One for each other idea, not the same one with one orb more */
+function otherWays(tried: Tried[]): OtherWay[] {
+  const idea = (t: Tried) =>
+    t.way.steps
+      .map((s) =>
+        s.use.replace(
+          /^(Greater|Perfect|Lesser|Gnawed|Preserved|Ancient) /,
+          "",
+        ),
+      )
+      .filter((u) => !/Transmutation|Augmentation/.test(u))
+      .join();
+  const seen = new Set(tried.slice(0, 1).map(idea));
+  return tried
+    .slice(1)
+    .filter((t) => t.chance >= 0.03 && !seen.has(idea(t)) && seen.add(idea(t)))
+    .slice(0, 3)
+    .map((t) => ({ ...planOf(t), net: t.net }));
+}
+
+/** Your resistances without the piece in that slot */
+function resWithout(cfg: GloamConfig, worn: { mods: ScoredMod[] } | undefined) {
+  const base: Partial<Record<Element, number>> = {};
+  for (const el of ELEMENTS) {
+    const r = cfg.res[el];
+    if (r != null) base[el] = r - (worn ? resOf(worn.mods, el) : 0);
+  }
+  return base;
+}
+
+/** null for things you don't craft on */
+function setOf(item: ParsedItem): number | null {
+  if (!DATA || item.isUnidentified || !item.itemLevel) return null;
+  if (
+    item.rarity !== ItemRarity.Normal &&
+    item.rarity !== ItemRarity.Magic &&
+    item.rarity !== ItemRarity.Rare
+  )
+    return null;
+  // the item text has to name its prefixes and suffixes
+  if (item.rarity !== ItemRarity.Normal && !affixes(item).length) return null;
+  const at = DATA.bases[item.info.refName];
+  // which mods a jewel can get is not in the tables
+  return at == null || DATA.sets[at][0] === "Jewel" ? null : at;
+}
+const startOf = (
+  item: ParsedItem,
+  now: OnItem[],
+  vec: (lines: ScoredMod[]) => Vec,
+): Start => ({
+  rarity:
+    item.rarity === ItemRarity.Rare
+      ? "rare"
+      : item.rarity === ItemRarity.Magic
+        ? "magic"
+        : "normal",
+  itemLevel: item.itemLevel!,
+  unsure: now.some((m) => !m.known),
+  mods: now.map((m) => ({
+    side: m.side,
+    group: m.group,
+    level: m.level,
+    v: vec(m.lines),
+    locked: m.locked,
+    crafted: m.crafted,
+    bone: m.bone,
+  })),
+});
+/** What can still land. On a full item an orb first makes room, so all of it. */
+function canLand(all: Mod[], ilvl: number, now: OnItem[]) {
+  const open = (side: Side) => now.filter((m) => m.side === side).length < 3;
+  const full = !open("p") && !open("s");
+  return poolFor(all, ilvl, 0).filter(
+    (m) => (full || open(m.side)) && !now.some((o) => idOf(o) === idOf(m)),
+  );
+}
+
+/** null for things you don't craft on, and for items you can't wear */
 export function adviseCraft(
   item: ParsedItem,
   fit: FitResult,
@@ -226,62 +438,43 @@ export function adviseCraft(
   /** what it could be listed for now, in exalted */
   worth: number | null,
 ): CraftAdvice | null {
-  if (!DATA || item.isUnidentified || !item.itemLevel) return null;
-  const rarity = item.rarity;
-  if (
-    rarity !== ItemRarity.Normal &&
-    rarity !== ItemRarity.Magic &&
-    rarity !== ItemRarity.Rare
-  )
-    return null;
-  const setAt = DATA.bases[item.info.refName];
-  if (setAt === undefined) return null;
+  const setAt = setOf(item);
+  // the price card already says what to do with items for other builds
+  if (setAt == null || !fit.usable) return null;
   const no = (
     why: string,
     title = "Leave it",
     kind: "no" | "stop" = "no",
-  ): CraftAdvice => ({ kind, title, why, plan: null, wanted: [], stop: [] });
-
-  const now = affixes(item);
-  if (rarity !== ItemRarity.Normal && !now.length) return null;
-  // the price card already says what to do with items for other builds
-  if (!fit.usable) return null;
+  ): CraftAdvice => ({
+    kind,
+    title,
+    why,
+    plan: null,
+    others: [],
+    wanted: [],
+    stop: [],
+  });
   const blocked = untouchable(item);
   if (blocked) return no(blocked);
 
-  const { kind, itemClass, weapon, all, start } = standing(item, setAt);
-  const ilvl = item.itemLevel;
-
-  // ---- what is on it now
-  const lines = scoreMods(item);
-  // each mod's own lines, so a swap can take one away again
-  const own = now.map((m) => ({
-    side: (m.info.generation === "prefix" ? "p" : "s") as Side,
-    group:
-      all.find(
-        (a) =>
-          a.name === m.info.name &&
-          a.side === (m.info.generation === "prefix" ? "p" : "s"),
-      )?.group ?? "",
-    lines: scoreMods({ ...item, newMods: [m] } as ParsedItem),
-  }));
+  const itemClass = classOf(item);
+  const weapon = item.category != null && WEAPON.has(item.category);
+  const all = landing(setAt, itemClass, weapon);
+  const ilvl = item.itemLevel!;
+  const now = onItem(item, all);
+  const own = new Set(affixes(item));
   const fixed = scoreMods({
     ...item,
-    newMods: item.newMods.filter((m) => !now.includes(m)),
+    newMods: item.newMods.filter((m) => !own.has(m)),
   } as ParsedItem);
 
   // ---- when is it good enough
   const worn = cfg.worn
     .filter((w) => w.slot === fit.slot)
     .find((w) => w.name === fit.wornName);
-  const base: Partial<Record<Element, number>> = {};
-  for (const el of ELEMENTS) {
-    const r = cfg.res[el];
-    if (r != null) base[el] = r - (worn ? resOf(worn.mods, el) : 0);
-  }
-  const score = (mods: ScoredMod[]) =>
-    fitOf(mods, cfg.weights, base, cfg.useCaps);
-  const before = score(lines);
+  const { vec, worth: score } = fitWorth(cfg, resWithout(cfg, worn), fixed);
+  const start = startOf(item, now, vec);
+  const before = Math.round(score(start.mods) * 10) / 10;
   const beat =
     fit.wornScore != null
       ? Math.max(fit.wornScore * 1.1, fit.wornScore + 0.5)
@@ -298,196 +491,48 @@ export function adviseCraft(
       "stop",
     );
   }
-
-  const cap = rarity === ItemRarity.Rare ? 3 : 1;
-  const open = { p: Math.max(0, 3 - start.p), s: Math.max(0, 3 - start.s) };
-  const lands = poolFor(all, ilvl, 0).filter(
-    (m) => open[m.side] > 0 && !start.groups.has(`${m.side}|${m.group}`),
+  const full = now.length >= 6;
+  const wanted = wantedFrom(
+    canLand(all, ilvl, now),
+    (m) => score([...start.mods, { v: vec(m) } as Piece]) - before,
   );
-  const wanted = wantedFrom(lands, (m) => score([...lines, ...m]) - before);
 
-  // ---- the plans
-  const price = (name: string) =>
-    name === "Exalted Orb" ? 1 : (priceOf(name) ?? null);
-  const pools = new Map<number, Mod[]>();
-  const pool = (floor: number) => {
-    if (!pools.has(floor)) pools.set(floor, poolFor(all, ilvl, floor));
-    return pools.get(floor)!;
-  };
-  const plans: Array<{ steps: Step[]; actions: Action[] }> = [];
-  /** left out when a price is missing: a plan with a hidden cost is no plan */
-  const plan = (parts: Array<[string, number, (p: number) => Action]>) => {
-    const used = parts.filter(([, n]) => n > 0);
-    const costs = used.map(([name]) => price(name));
-    if (!used.length || costs.some((c) => c == null)) return;
-    plans.push({
-      steps: used.map(([use, upTo]) => ({ use, upTo })),
-      actions: used.flatMap(([, n, make], i) =>
-        Array.from({ length: n }, () => make(costs[i]!)),
-      ),
-    });
-  };
-  const add =
-    (floor: number, max: number, min = false) =>
-    (p: number): Action => ({
-      do: "add",
-      pool: pool(floor),
-      cap: max,
-      price: p,
-      min,
-    });
-
-  if (rarity === ItemRarity.Rare) {
-    const free = open.p + open.s;
-    if (free) {
-      for (const g of GRADES) {
-        for (let n = 1; n <= free; n += 1) {
-          plan([[called(g, "Exalted Orb"), n, add(FLOOR.big[g], 3)]]);
-        }
-      }
-    } else {
-      for (const g of GRADES) {
-        plan([
-          [
-            called(g, "Chaos Orb"),
-            1,
-            (p) => ({ do: "swap", pool: pool(FLOOR.big[g]), price: p }),
-          ],
-        ]);
-      }
-    }
-  } else {
-    // the cheap steps to a magic item with both mods
-    const first: Array<[string, number, (p: number) => Action]> = [
-      [
-        "Orb of Transmutation",
-        rarity === ItemRarity.Normal ? 1 : 0,
-        add(0, 1, true),
-      ],
-      [
-        "Orb of Augmentation",
-        start.p + start.s >= 2 ? 0 : 1,
-        add(0, cap, true),
-      ],
-    ];
-    const essences = DATA.essences.flatMap(([name, on]) => {
-      const raw = on[kind] === undefined ? null : DATA!.mods[on[kind]];
-      if (!raw) return [];
-      const mod = toMod(raw, itemClass, weapon);
-      return score([...lines, ...mod.lines]) - before >= 0.5
-        ? [{ name, mod }]
-        : [];
-    });
-    for (const g of GRADES) {
-      for (const n of [0, 1, 2, 3]) {
-        const then: Array<[string, number, (p: number) => Action]> = [
-          [called(g, "Exalted Orb"), n, add(FLOOR.big[g], 3)],
-        ];
-        plan([
-          ...first,
-          [called(g, "Regal Orb"), 1, add(FLOOR.big[g], 3, true)],
-          ...then,
-        ]);
-        for (const { name, mod } of essences) {
-          if (start.groups.has(`${mod.side}|${mod.group}`)) continue;
-          plan([
-            ...first,
-            [name, 1, (p) => ({ do: "set", mod, price: p })],
-            ...then,
-          ]);
-        }
-      }
-    }
-  }
-
-  // ---- play each one out
-  const play = (actions: Action[], runs: number) => {
-    const rnd = random(7);
-    let won = 0;
-    let lost = 0;
-    let spent = 0;
-    for (let run = 0; run < runs; run += 1) {
-      const mods = own.slice();
-      let value = before;
-      const flat = () => [...fixed, ...mods.flatMap((m) => m.lines)];
-      const roll = (from: Mod[], max: number) => {
-        const p = mods.filter((m) => m.side === "p").length;
-        const s = mods.length - p;
-        const can = from.filter(
-          (m) =>
-            (m.side === "p" ? p : s) < max &&
-            !mods.some((o) => o.side === m.side && o.group === m.group),
-        );
-        const got = can[Math.floor(rnd() * can.length)];
-        if (got) mods.push(got);
-        return Boolean(got);
-      };
-      for (const a of actions) {
-        // magic items go on to rare: only a rare can be judged finished
-        if (value >= goal && !(a.do === "add" && a.min) && a.do !== "set")
-          break;
-        if (a.do === "swap") {
-          mods.splice(Math.floor(rnd() * mods.length), 1);
-          roll(a.pool, 3);
-        } else if (a.do === "set") {
-          if (mods.some((m) => m.group === a.mod.group)) continue;
-          mods.push(a.mod);
-        } else if (!roll(a.pool, a.cap)) break;
-        spent += a.price;
-        value = score(flat());
-      }
-      if (value >= goal) won += 1;
-      else if (value < before - 0.3) lost += 1;
-    }
-    return {
-      chance: won / runs,
-      worse: lost / runs,
-      cost: spent / runs,
-      most: actions.reduce((s, a) => s + a.price, 0),
-    };
-  };
-  const net = (p: Omit<CraftPlan, "steps">) =>
-    p.chance * prize - p.cost - p.worse * keep;
-  let best: (CraftPlan & { actions: Action[] }) | null = null;
-  let hope = 0;
-  for (const p of plans) {
-    const result = play(p.actions, RUNS);
-    hope = Math.max(hope, result.chance);
-    if (result.most > cfg.budgetEx) continue;
-    const next = { ...result, steps: p.steps, actions: p.actions };
-    if (!best || net(next) > net(best)) best = next;
-  }
-
-  if (!plans.length) {
+  const tools = toolsFor(setAt, all, ilvl, vec, priceOf, itemClass, weapon);
+  const ways = waysFrom(start, tools, score);
+  if (!ways.length) {
     return no("Orb prices aren't loaded yet, so the cost is unknown.", "Wait");
   }
-  const full = rarity === ItemRarity.Rare && open.p + open.s === 0;
-  // play the pick out again with more runs, so a lucky streak doesn't choose it
-  const sure = best && { ...best, ...play(best.actions, RUNS * 5) };
-  if (!sure || net(sure) <= 0 || sure.chance < 0.05) {
+  const inBudget = ways.filter((w) => w.most <= cfg.budgetEx);
+  const tried = pickWay(
+    inBudget,
+    (w, runs) => play(w, start, score, goal, runs),
+    (o) => o.chance * prize - o.cost - o.worse * keep,
+  );
+  const sure = tried[0];
+  if (!sure || sure.net <= 0 || sure.chance < 0.05) {
+    const hope = Math.max(0, ...tried.map((t) => t.chance));
     return {
       kind: "stop",
       title: fit.upgrade ? "Stop, use it as it is" : "Not worth it",
       wanted: [],
       stop: [],
+      others: [],
       plan: null,
       why: fit.upgrade
         ? full
-          ? "It is good enough to wear and it is full. A Chaos Orb would swap out a random mod."
+          ? "It is good enough to wear and it is full. Anything that swaps a mod risks more than it is likely to add."
           : "It is good enough to wear, and more orbs cost more than they are likely to add."
-        : full
-          ? "All six mods are taken. A Chaos Orb swaps out a random one, and that rarely saves it."
-          : !wanted.length
-            ? "Nothing you need fits in the open spots."
-            : hope < 0.05
-              ? "Even good luck would rarely make it an upgrade."
-              : `The best try works ${roughly(hope)} times. A finished piece within your budget is the better buy.`,
+        : !wanted.length
+          ? "Nothing you need fits on it."
+          : hope < 0.05
+            ? "Even good luck would rarely make it an upgrade."
+            : `The best way works ${roughly(hope)} times. A finished piece within your budget is the better buy.`,
     };
   }
 
   const stop = [
     `its fit reaches ${Math.round(goal * 10) / 10} (now ${before})`,
-    full ? "you used this one orb" : "the orbs above are used up",
+    "the steps above are used up",
   ];
   if (sure.worse >= 0.05) stop.push("it got worse: don't chase it");
   return {
@@ -496,14 +541,9 @@ export function adviseCraft(
     why: fit.upgrade
       ? "It is good enough to wear already. This could make it better."
       : "",
-    plan: {
-      steps: sure.steps,
-      chance: sure.chance,
-      worse: sure.worse,
-      cost: sure.cost,
-      most: sure.most,
-    },
-    wanted: full ? [] : wanted,
+    plan: planOf(sure),
+    others: otherWays(tried),
+    wanted,
     stop,
   };
 }
@@ -548,101 +588,209 @@ export const SELLS = 2.5;
 const pull = (lines: ScoredMod[]) =>
   Math.max(0, ...lines.map((m) => m.demand * m.quality));
 
-export interface SaleCraft {
-  steps: Step[];
-  /** 0-1, how often at least one of the mods below lands */
-  chance: number;
-  /** what the orbs cost if you use them all, in exalted */
-  most: number;
+export interface SaleCraft extends CraftPlan {
+  /** the gain is clear, not a rounding error on a guess; null without a price */
+  pays: boolean | null;
   /** what a finished one must sell for before this pays, in exalted */
   breakEven: number;
+  /**
+   * What one that lands should sell for, going by how the listings price what is
+   * on them. Null without listings: then only the search can tell.
+   */
+  after: number | null;
+  /** on average, after the orbs and the tries that fail */
+  profit: number | null;
+  others: OtherWay[];
   wanted: Wanted[];
   /** the good mods it has already */
   has: ScoredMod[];
 }
 
-/**
- * Finishing an item to sell it: two good mods already, room for another.
- * What a finished one sells for is not known here, so it gives the price where
- * it starts to pay instead of a yes or no.
- */
+/** Under this a buyer doesn't care that the mod is there */
+const WEAK = 1.5;
+/** An extra good mod on a guess counts for less than on a listing */
+const HOPE = 0.7;
+/** Past this many points no listing backs the guess up any more */
+const FAR = 9;
+
+/** Finishing an item to sell it on: two good mods already, room for better */
 export function craftToSell(
   item: ParsedItem,
   priceOf: (name: string) => number | null,
   worth: number | null,
   budget: number,
+  /** how much the price grows with each point of what is on it, from the listings */
+  slope = 0.2,
 ): SaleCraft | null {
-  if (!DATA || item.isUnidentified || !item.itemLevel || untouchable(item))
+  const setAt = setOf(item);
+  if (setAt == null || untouchable(item) || item.rarity === ItemRarity.Normal)
     return null;
-  const magic = item.rarity === ItemRarity.Magic;
-  if (!magic && item.rarity !== ItemRarity.Rare) return null;
-  const setAt = DATA.bases[item.info.refName];
-  if (setAt === undefined || !affixes(item).length) return null;
-  const has = affixes(item)
-    .map((m) => scoreMods({ ...item, newMods: [m] } as ParsedItem))
-    .filter((lines) => pull(lines) >= SELLS)
-    .map((lines) => lines[0]);
-  if (has.length < 2) return null;
-  const { all, start } = standing(item, setAt);
-  const open = { p: Math.max(0, 3 - start.p), s: Math.max(0, 3 - start.s) };
-  const free = open.p + open.s;
-  if (!free) return null;
-  const fits = (m: Mod) =>
-    open[m.side] > 0 && !start.groups.has(`${m.side}|${m.group}`);
+  const itemClass = classOf(item);
+  const weapon = item.category != null && WEAPON.has(item.category);
+  const all = landing(setAt, itemClass, weapon);
+  const now = onItem(item, all);
+  const good = now.filter((m) => pull(m.lines) >= SELLS);
+  if (good.length < 2) return null;
+  // a weak mod fills a spot and adds nothing to the price
+  const vec = (lines: ScoredMod[]): Vec => {
+    const all = pullAll(lines);
+    return [all >= WEAK ? all : 0, 0, 0, 0, 0];
+  };
+  const score = (mods: Piece[]) => mods.reduce((a, m) => a + m.v[0], 0);
+  const start = startOf(item, now, vec);
+  const before = score(start.mods);
   const wanted = wantedFrom(
-    poolFor(all, item.itemLevel, 0).filter(fits),
+    canLand(all, item.itemLevel!, now),
     (lines) => pull(lines),
     SELLS,
-    8,
+    6,
   );
   if (!wanted.length) return null;
-
-  let best: SaleCraft | null = null;
-  for (const g of GRADES) {
-    const share = (floor: number) => {
-      const pool = poolFor(all, item.itemLevel!, floor).filter(fits);
-      return pool.length
-        ? pool.filter((m) => pull(m.lines) >= SELLS).length / pool.length
-        : 0;
-    };
-    const orb = called(g, "Exalted Orb");
-    const each = orb === "Exalted Orb" ? 1 : priceOf(orb);
-    const regal = called(g, "Regal Orb");
-    const first = magic ? priceOf(regal) : 0;
-    if (each == null || first == null) continue;
-    const hit = share(FLOOR.big[g]);
-    if (!hit) continue;
-    for (let n = magic ? 0 : 1; n <= Math.min(2, free - (magic ? 1 : 0)); n++) {
-      const tries = n + (magic ? 1 : 0);
-      const most = first + n * each;
-      if (!tries || most > budget) continue;
-      const chance = 1 - (1 - hit) ** tries;
-      const breakEven = (worth ?? 0) + most / chance;
-      if (best && breakEven >= best.breakEven) continue;
-      best = {
-        steps: [
-          ...(magic ? [{ use: regal, upTo: 1 }] : []),
-          ...(n ? [{ use: orb, upTo: n }] : []),
-        ],
-        chance,
-        most,
-        breakEven,
-        wanted,
-        has,
-      };
-    }
-  }
-  return best;
+  const tools = toolsFor(
+    setAt,
+    all,
+    item.itemLevel!,
+    vec,
+    priceOf,
+    itemClass,
+    weapon,
+  );
+  const ways = waysFrom(start, tools, score).filter((w) => w.most <= budget);
+  const sells = (value: number) => {
+    const d = Math.min(FAR, value - before);
+    // half a good mod is no reason to pay more
+    const more = d >= SELLS ? d * HOPE : Math.min(0, d);
+    return (worth ?? 0) * Math.exp(slope * more);
+  };
+  const goal = before + SELLS + 0.5;
+  const breakEven = (o: Outcome) =>
+    (worth ?? 0) + (o.cost + o.worse * (worth ?? 0) * 0.5) / o.chance;
+  const tried = pickWay(
+    ways,
+    (w, runs) => play(w, start, score, goal, runs, sells),
+    (o) =>
+      worth != null
+        ? o.payoff - worth - o.cost
+        : o.chance
+          ? -breakEven(o)
+          : -Infinity,
+  );
+  const best = tried[0];
+  if (!best || best.chance < 0.05) return null;
+  return {
+    ...planOf(best),
+    breakEven: breakEven(best),
+    after: worth == null ? null : best.landed,
+    profit: worth == null ? null : best.net,
+    pays: worth == null ? null : best.net >= Math.max(1, 0.5 * best.cost),
+    others: otherWays(tried),
+    wanted,
+    has: good.map((m) => m.lines[0]),
+  };
 }
+
+export interface ScratchPlan extends CraftPlan {
+  /** bases and orbs together until one works, on average */
+  total: number;
+}
+export interface Scratch {
+  goal: number;
+  /** what you wear now scores this */
+  worn: number | null;
+  ways: ScratchPlan[];
+  wanted: Wanted[];
+}
+
+/** Names of the bases of one kind, for the picker */
+export function basesOf(kind: string): string[] {
+  if (!DATA) return [];
+  return Object.entries(DATA.bases)
+    .filter(([, at]) => DATA!.sets[at][0] === kind)
+    .map(([name]) => name)
+    .sort();
+}
+export const kindOf = (base: string): string | null => {
+  const at = DATA?.bases[base];
+  return at == null ? null : DATA!.sets[at][0];
+};
+
+/** From a white base to something better than what you wear in that slot */
+export function fromScratch(
+  base: string,
+  itemClass: string,
+  itemLevel: number,
+  slot: string,
+  cfg: GloamConfig,
+  priceOf: (name: string) => number | null,
+  /** what a white one of these costs, in exalted */
+  basePrice: number,
+): Scratch | null {
+  const setAt = DATA?.bases[base];
+  if (setAt == null) return null;
+  const kind = DATA!.sets[setAt][0];
+  const weapon = !NOT_WEAPON.test(kind);
+  const all = landing(setAt, itemClass, weapon);
+  const worn = cfg.worn.find((w) => w.slot === slot);
+  const res = resWithout(cfg, worn);
+  const { vec, worth: score } = fitWorth(cfg, res, []);
+  const now = worn ? fitOf(worn.mods, cfg.weights, res, cfg.useCaps) : null;
+  const goal = now == null ? 6 : Math.max(now * 1.1, now + 0.5, 6);
+  const start: Start = { rarity: "normal", mods: [], itemLevel };
+  const wanted = wantedFrom(
+    poolFor(all, itemLevel, 0),
+    (m) => score([{ v: vec(m) } as Piece]),
+    1,
+    6,
+  );
+  const tools = toolsFor(
+    setAt,
+    all,
+    itemLevel,
+    vec,
+    priceOf,
+    itemClass,
+    weapon,
+  );
+  const total = (o: Outcome) =>
+    o.chance ? (o.cost + basePrice) / o.chance : Infinity;
+  const tried = pickWay(
+    waysFrom(start, tools, score),
+    (w, runs) => play(w, start, score, goal, runs),
+    (o) => -total(o),
+  ).filter((t) => t.chance >= 0.01);
+  const first = tried[0];
+  return {
+    goal: Math.round(goal * 10) / 10,
+    worn: now,
+    wanted,
+    ways: first
+      ? [planOf(first), ...otherWays(tried)].map((p) => ({
+          steps: p.steps,
+          chance: p.chance,
+          worse: p.worse,
+          cost: p.cost,
+          most: p.most,
+          total: (p.cost + basePrice) / p.chance,
+        }))
+      : [],
+  };
+}
+const NOT_WEAPON =
+  /^(Amulet|Belt|Body Armour|Boots|Buckler|Focus|Gloves|Helmet|Jewel|Quiver|Ring|Shield)$/;
 
 /** One line for the price window */
 export function craftLine(a: CraftAdvice, fmtEx: (ex: number) => string) {
   if (!a.plan) return `${a.title}. ${a.why}`;
-  const steps = a.plan.steps
-    .map((s) => (s.upTo > 1 ? `up to ${s.upTo} ${s.use}s` : s.use))
-    .join(", then ");
+  const steps = sayWay(a.plan.steps);
   return `${a.title}: ${steps}. Works ${roughly(a.plan.chance)} times, costs ${fmtEx(a.plan.most)} at most.`;
 }
+
+const many = (name: string) =>
+  /(Iron|Hide|Gold)$/.test(name) ? name : `${name}s`;
+/** "Omen of Whittling with up to 2 Chaos Orbs, then ..." */
+export const sayStep = (s: Step) =>
+  `${s.upTo > 1 ? `up to ${s.upTo} ${many(s.use)}` : s.use}${s.omen ? ` with ${s.omen}` : ""}`;
+export const sayWay = (steps: Step[]) => steps.map(sayStep).join(", then ");
 
 /** "about 1 in 4": more digits would claim more than anyone knows */
 export function roughly(chance: number): string {
@@ -652,9 +800,30 @@ export function roughly(chance: number): string {
   return `about 1 in ${Math.round(1 / chance)}`;
 }
 
-/** What an orb does, and why it is the one to use here */
-export function orbDoes(name: string): string {
-  const grade = /^(Greater|Perfect) /.exec(name)?.[1];
+/** What a step does, and why it is the one to use here */
+export function stepDoes(s: Step): string {
+  return [orbDoes(s.use, s.omen), s.omen && omenDoes(s.omen)]
+    .filter(Boolean)
+    .join(" ");
+}
+
+export function omenDoes(name: string): string {
+  if (/Whittling/.test(name))
+    return "The omen makes it take the mod with the lowest level, so your good high ones are safe.";
+  const side = /Sinistral/.test(name)
+    ? "prefix"
+    : /Dextral/.test(name)
+      ? "suffix"
+      : null;
+  if (!side) return "";
+  return /Exaltation|Necromancy/.test(name)
+    ? `The omen makes it a ${side}, because that is where the mods you want are.`
+    : `The omen makes it take a ${side}, so your ${side === "prefix" ? "suffixes" : "prefixes"} are safe.`;
+}
+
+/** What an orb does. With an omen on it, what it takes away is no longer random. */
+export function orbDoes(name: string, omen?: string): string {
+  const grade = /^(Greater|Perfect) (?!Essence)/.exec(name)?.[1];
   const floor = grade
     ? ` The ${grade.toLowerCase()} kind can't roll the lowest tiers, which is what you pay extra for.`
     : "";
@@ -669,7 +838,15 @@ export function orbDoes(name: string): string {
   if (/Exalted/.test(name))
     return `Adds one random mod to an open spot. Nothing you have can be lost, so it goes before anything that swaps mods.${floor}`;
   if (/Chaos/.test(name))
-    return `Takes one random mod away and adds one. It can take the best one, so it is only used when no spot is open.${floor}`;
+    return `Takes one ${omen ? "" : "random "}mod away and adds a random one.${omen ? "" : " It can take the best one, so this only pays when most of the mods are bad."}${floor}`;
+  if (/Rib|Jawbone|Collarbone/.test(name))
+    return `Adds one hidden mod. You reveal it at the Well of Souls and pick the best of three, which beats a blind orb. An item can only get this once.${/Ancient/.test(name) ? " The ancient kind leaves out mods under level 40." : ""}`;
+  if (/(Iron|Hide|Gold)$/.test(name))
+    return `Marks a mod you choose. The Reforging Bench turns it into a random one of the same side, locked for good. An item can be reforged only once, so mark every bad mod first.${/Sanguine|Incurable|Auric/.test(name) ? " This kind only gives mods of level 35 or more." : /Sovereign|Undying|Eternal/.test(name) ? " This kind only gives mods of level 50 or more." : ""}`;
+  if (
+    /^Perfect Essence|Essence of (Hysteria|Delirium|Horror|Insanity)/.test(name)
+  )
+    return `Takes one ${omen ? "" : "random "}mod away and puts in the one it names, every time.`;
   if (/Essence/.test(name))
     return "The mod it names always lands, so this step can't miss.";
   return "";

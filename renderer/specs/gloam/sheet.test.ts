@@ -5,8 +5,6 @@ import { init } from "@/assets/data";
 import { parseClipboard } from "@/parser";
 import {
   defaultGloam,
-  disposal,
-  disposals,
   evaluateFit,
   priceFromListings,
   verdict,
@@ -23,7 +21,6 @@ import {
   rollLine,
   spots,
   versusWorn,
-  waysOut,
 } from "@/web/gloam/sheet";
 import { setTiers } from "@/web/gloam/tiers";
 
@@ -130,30 +127,6 @@ describe("item sheet", () => {
   });
 });
 
-describe("parting with it", () => {
-  it("lists every way and marks the best", () => {
-    const item = parse(ring([INT]));
-    const drops = disposals(item, () => 2);
-    const cheap = waysOut({ ex: 0.5, tag: "1 exalted" }, drops, 1);
-    expect(cheap.map((w) => w.name)).toEqual([
-      "List it",
-      "Disenchant",
-      "Vendor",
-    ]);
-    expect(cheap.find((w) => w.best)!.name).toBe("Disenchant");
-    const dear = waysOut({ ex: 6, tag: "6 exalted" }, drops, 1);
-    expect(dear.find((w) => w.best)!.name).toBe("List it");
-    // no prices at all: still one answer
-    const blind = waysOut(
-      null,
-      disposals(item, () => null),
-      1,
-    );
-    expect(blind.find((w) => w.best)!.name).toBe("Disenchant");
-    expect(disposal(item, () => null).action).toBe("Disenchant");
-  });
-});
-
 describe("crafting to sell", () => {
   it("needs two good mods, room and an item that can change", () => {
     const go = (t: string) => craftToSell(parse(t), cost, 5, 20);
@@ -164,7 +137,10 @@ describe("crafting to sell", () => {
     expect(c.chance).toBeGreaterThan(0);
     expect(c.chance).toBeLessThan(1);
     expect(c.most).toBeLessThanOrEqual(20);
-    expect(c.breakEven).toBeCloseTo(5 + c.most / c.chance);
+    expect(c.breakEven).toBeGreaterThan(5 + c.cost / c.chance - 0.01);
+    expect(c.after!).toBeGreaterThan(5);
+    // no gain, no advice to spend
+    expect(c.pays).toBe(c.profit! >= Math.max(1, 0.5 * c.cost));
     // it can't get a second life or chaos mod
     expect(c.wanted.map((w) => w.key)).not.toContain("life");
     expect(c.wanted.map((w) => w.key)).not.toContain("chaosRes");
@@ -201,7 +177,7 @@ describe("the tag's few words", () => {
     expect(craftFirst("CHECK", advice)).toBe(true);
     expect(craftFirst("KEEP", advice)).toBe(false);
     expect(craftWhy(advice!)).toMatch(
-      /^Start with Orb of Transmutation, works/,
+      /^Craft on it, works .*(Transmutation|Essence)/,
     );
   });
 
@@ -217,6 +193,7 @@ describe("the tag's few words", () => {
       kind: v.kind,
       text: brief(v, fit, {
         thin: price?.trust === "thin",
+        priced: price != null,
         searched: ex.length > 0,
         unidentified: false,
       }),

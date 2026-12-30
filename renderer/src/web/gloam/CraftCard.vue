@@ -13,32 +13,11 @@
     </p>
 
     <template v-if="advice.plan">
-      <ol class="tnum mt-2 rounded bg-gray-800 px-2 py-1">
-        <li
-          v-for="(s, i) in advice.plan.steps"
-          :key="s.use"
-          class="flex gap-2 leading-snug"
-        >
-          <span class="w-3 text-gray-500">{{ i + 1 }}</span>
-          <span class="min-w-0 flex-1 text-gray-100"
-            >{{ s.use
-            }}<span v-if="s.upTo > 1" class="text-gray-400">
-              up to {{ s.upTo }}, one at a time</span
-            ></span
-          >
-          <span class="text-gray-400">{{ each(s.use) }}</span>
-        </li>
-      </ol>
-      <why-box v-if="roomy" title="Why these orbs">
-        <p v-for="s in advice.plan.steps" :key="s.use">
-          <b class="text-gray-100">{{ s.use }}</b>. {{ orbDoes(s.use) }}
-        </p>
-        <p>
-          Several ways were played out thousands of times with today's orb
-          prices. This one gained the most after costs. It goes one orb at a
-          time because every orb after a good hit is wasted money.
-        </p>
-      </why-box>
+      <craft-steps :steps="advice.plan.steps" :roomy="roomy">
+        Every way was played out thousands of times with today's orb prices.
+        This one gained the most after costs. It goes one orb at a time because
+        every orb after a good hit is wasted money.
+      </craft-steps>
       <p class="tnum mt-1 text-gray-300">
         {{ result }}
         <b class="text-gray-100">{{ roughly(advice.plan.chance) }}</b> times.
@@ -73,6 +52,9 @@
         <span class="text-gray-200">Stop when</span>
         {{ advice.stop.join(", or ") }}. Check it again after each orb.
       </p>
+      <craft-ways v-if="roomy" :ways="advice.others" worse>
+        They cost more for the same chance, or risk more of what is good on it.
+      </craft-ways>
       <p class="mt-1 text-gray-500">
         Rough odds, and still luck: the game doesn't publish the real ones.
       </p>
@@ -84,10 +66,11 @@
 import { computed } from "vue";
 import type { ParsedItem } from "@/parser";
 import type { FitResult } from "./build";
-import { orbDoes, roughly } from "./craft";
+import { roughly } from "./craft";
+import CraftSteps from "./CraftSteps.vue";
+import CraftWays from "./CraftWays.vue";
 import { useCraft } from "./use-craft";
 import { useMoney } from "./useMoney";
-import WhyBox from "./WhyBox.vue";
 
 const props = defineProps<{
   item: ParsedItem;
@@ -98,7 +81,7 @@ const props = defineProps<{
   roomy?: boolean;
 }>();
 
-const { fmtEx, itemEx } = useMoney();
+const { fmtEx } = useMoney();
 const { craftFor } = useCraft();
 const advice = computed(() => craftFor(props.item, props.fit, props.worth));
 const result = computed(() =>
@@ -108,8 +91,4 @@ const result = computed(() =>
       ? "Ends up worth wearing"
       : "Beats what you wear",
 );
-function each(name: string) {
-  const ex = name === "Exalted Orb" ? 1 : itemEx(name);
-  return ex == null ? "" : `${fmtEx(ex)} each`;
-}
 </script>

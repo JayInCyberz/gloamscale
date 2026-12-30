@@ -1,18 +1,17 @@
-**Damage numbers checked against Path of Building's own formulas, and corrected.**
-- Two weapons now count together by the time each hit takes. A slow and a fast dagger used to come out wrong.
-- Crit damage on a weapon now grows with the crit damage your character has.
-- Skill levels and chaos damage on a weapon count too.
-- It works for every weapon you attack with, not only daggers.
+**Your items get one of three answers: List it, Keep or Skip.** Disenchant, salvage and vendor are gone. An item with good mods and nothing like it on the market is now List it.
 
-**See how it is worked out.** On the Item page, **How the damage is worked out** shows every step beside the weapons you wear: the hit, crits, attack speed and the total.
+**Prices are closer.**
+- Weapons were priced far too low, because the damage mods on other people's listings were counted twice. Fixed.
+- Prices leaned about a fifth too high on other gear. Listings that sat for most of a day now count for less, and dreamers are left out sooner.
+- Tested on made-up markets for rings, boots, amulets and daggers, not on real sales. If a price looks off, send the item and what it really goes for.
 
-**Damage has a say in the call.** A weapon with nice mods that hits softer than yours is no longer called an upgrade.
+**Crafting is rebuilt.** It now knows omens, bones, forgemarks, Perfect essences and all three grades of orbs. It plays out every way with today's prices and shows the best one, the runners-up and why.
 
-**Ask why.** Every call, price, crafting step and fix has a short reason you can open: which listings the price came from, why those orbs, why that slot first, how much less a cold hit does to you. **What the words mean** explains the terms.
+**Craft to sell** shows what a finished one should sell for and what is left per try. When that doesn't clearly pay, it says to sell the item as it is.
 
-**Better rune advice for weapons.** It works out which rune adds the most to a hit, instead of always saying Iron Rune.
+**New: Character, then Craft a piece.** From a bare base to something better than you wear: the steps, and what it costs until one works, next to the price of buying one.
 
-The damage is what the weapon gives you. What your tree and supports add to one kind of damage is not in it. Prices move fast.
+Crafting chances are rough, since the game doesn't publish them. Prices move fast.
 
 New here? Unzip the whole folder, close any older Gloamscale, then run `Gloamscale.exe`. Later versions install from inside the app.
 

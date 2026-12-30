@@ -10,7 +10,6 @@ import {
   scoreMods,
   slotWords,
 } from "./build";
-import type { WayOut } from "./sheet";
 import { wornBy } from "./sheet";
 
 type Deal = NonNullable<PanelState["deal"]>;
@@ -59,15 +58,13 @@ export function whyCall(
   label: string,
   fit: FitResult,
   deal: Deal | null,
-  ways: WayOut[],
   minSellEx: number,
   fmt: Fmt,
 ): string {
-  const other = ways
-    .filter((w) => w.name !== "List it" && w.worth)
-    .sort((a, b) => b.worth! - a.worth!)[0];
   switch (label) {
     case "Keep": {
+      if (!fit.upgrade || fit.wornScore == null)
+        return "As it is, it is unlikely to sell for much, but a mod that matters can still land on it. A good result, times the chance of getting it, is worth more than the orbs cost.";
       const than = fit.slot ? slotWords(fit.slot) : "gear";
       return [
         `It scores ${fit.score} for your build against ${fit.wornScore} for your ${than}. A swap needs at least a tenth more, or it isn't worth the bother.`,
@@ -80,32 +77,22 @@ export function whyCall(
     }
     case "List it":
       return deal
-        ? `${fmt(deal.list)} is over your minimum of ${fmt(minSellEx)}${
-            other
-              ? `, and more than the ${fmt(other.worth!)} from ${other.name === "Salvage" ? "salvaging" : "disenchanting"} it`
-              : ""
-          }. ${
+        ? `${
+            deal.list >= minSellEx
+              ? `${fmt(deal.list)} is over your minimum of ${fmt(minSellEx)}.`
+              : `The few like it ask about ${fmt(deal.list)}, but none is close, and yours has mods buyers pay for.`
+          } ${
             fit.usable && fit.wornScore != null
               ? fit.damage != null && fit.damage <= -0.05
                 ? `It isn't for you: your ${slotWords(fit.slot!)} hits harder.`
                 : `It isn't for you: ${fit.score} for your build against ${fit.wornScore} for what you wear.`
               : ""
           }`.trim()
-        : "Its mods are ones buyers look for, so don't destroy it before you know the price.";
-    case "Disenchant":
-    case "Salvage":
-    case "Vendor":
-      return `${
-        deal
-          ? `Similar ones go for ${fmt(deal.list)}, under your minimum of ${fmt(minSellEx)}. A sale at that price costs you more time than it brings.`
-          : "None of its mods is one buyers search for, so it would sit in your stash."
-      } ${
-        label === "Vendor"
-          ? "It has nothing to disenchant or salvage, so gold is all it gives."
-          : `${label === "Salvage" ? "Salvaging" : "Disenchanting"} brings the most of what is left.`
-      }`;
-    case "Craft":
-      return "As it is, it is unlikely to sell for much, but a mod that matters can still land on it. A good result, times the chance of getting it, is worth more than the orbs cost.";
+        : "Its mods are ones buyers look for, so it is worth a spot in your stash tab for sale.";
+    case "Skip":
+      return deal
+        ? `Similar ones go for ${fmt(deal.list)}, under your minimum of ${fmt(minSellEx)}. At that price it takes a stash spot from something better. You can change the minimum under Priorities.`
+        : "None of its mods is one buyers search for, it doesn't beat what you wear, and orbs are unlikely to save it.";
     case "Buy":
       return "The price is fair or lower and it beats what you wear.";
     case "Flip":

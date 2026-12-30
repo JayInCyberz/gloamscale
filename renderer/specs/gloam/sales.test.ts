@@ -71,7 +71,7 @@ describe("when to reprice", () => {
     expect(at(2, ok)).toEqual({ text: "Price is fine", act: false });
   });
   it("gives up on what can't go lower", () => {
-    expect(at(80, see([], ring(1), 0)[0]).text).toContain("Vendor");
+    expect(at(80, see([], ring(1), 0)[0]).text).toContain("Take it down");
   });
   it("tells time the way people do", () => {
     expect([0.5, 1, 30, 50].map((h) => howLong(h * H))).toEqual([

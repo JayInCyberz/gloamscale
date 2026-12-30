@@ -281,6 +281,11 @@ export const INDEX: Array<{
         to: { tab: "character", view: "fix" },
       },
       {
+        name: "Craft a piece",
+        hint: "from a bare base, next to the price of buying one",
+        to: { tab: "character", view: "craft" },
+      },
+      {
         name: "Build checklist",
         hint: "you beside the build you follow",
         to: { tab: "character", view: "build" },

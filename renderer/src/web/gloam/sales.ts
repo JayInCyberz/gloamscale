@@ -97,7 +97,7 @@ export function nudge(s: Sale, now: number, rates: Rates): Nudge {
   if (waited >= 72) {
     const to = toListPrice(s.ex * 0.85, rates);
     return to.amount === s.amount && to.currency === s.currency
-      ? { text: "Unsold 3 days. Vendor it", act: true }
+      ? { text: "Unsold 3 days. Take it down", act: true }
       : { text: `Unsold 3 days. Try ${to.amount} ${to.currency}`, act: true };
   }
   if (waited >= 24 && looked >= 24) {

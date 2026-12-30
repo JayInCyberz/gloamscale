@@ -89,7 +89,7 @@
       exalted on one upgrade</label
     >
     <label class="flex items-center gap-2"
-      >Call it vendor trash below
+      >Say Skip when it sells for less than
       <input
         v-model.number="cfg.minSellEx"
         type="number"

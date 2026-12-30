@@ -5,7 +5,6 @@ import { init } from "@/assets/data";
 import { parseClipboard } from "@/parser";
 import {
   defaultGloam,
-  disposal,
   evaluateFit,
   priceFromListings,
   scoreMods,
@@ -161,7 +160,7 @@ describe("verdict", () => {
         null,
         1,
       ).kind,
-    ).toBe("TRASH");
+    ).toBe("SKIP");
   });
 });
 
@@ -275,7 +274,8 @@ describe("a price to list at", () => {
     expect(priceFromListings(old)).toBe(null);
     const mixed = [...old, { ex: 50, seller: "new", age: 3 }];
     const p = priceFromListings(mixed)!;
-    expect(p.list).toBeCloseTo(46);
+    // a little under, for the hours it sat
+    expect(p.list).toBeCloseTo(44.3, 1);
     expect(p.count).toBe(1);
   });
   it("takes a cheap one that can be bought on the spot for real", () => {
@@ -290,8 +290,13 @@ describe("a price to list at", () => {
     const item = parse(RING);
     const fit = { ...evaluateFit(item, defaultGloam()), upgrade: false };
     const few = priceFromListings(asks(0.2, 0.3));
-    expect(verdict(item, fit, few, null, 1).kind).toBe("CHECK");
-    expect(verdict(item, fit, null, null, 1).kind).not.toBe("TRASH");
+    expect(verdict(item, fit, few, null, 1).kind).toBe("SELL");
+    expect(verdict(item, fit, null, null, 1).kind).not.toBe("SKIP");
+    // searched, and nobody has one like it
+    expect(verdict(item, fit, null, null, 1, true).kind).toBe("SELL");
+    expect(verdict(item, { ...fit, market: 5 }, null, null, 1, true).kind).toBe(
+      "SKIP",
+    );
   });
   it("does not trust a search that ignored the mods", () => {
     const eight = asks(10, 11, 12, 13, 14, 15, 16, 17);
@@ -416,16 +421,6 @@ describe("price window placement", () => {
     // a smaller scale of the same screen
     const small = { ...left, height: 600 };
     expect(placeWindow(saved, [main, small], main).height).toBe(600);
-  });
-});
-
-describe("no buyer", () => {
-  it("rare items give regal shards", () => {
-    expect(disposal(parse(RING), () => null)).toMatchObject({
-      action: "Disenchant",
-      gets: "1 Regal Shard",
-    });
-    expect(disposal(parse(RING), () => 2).worth).toBeCloseTo(0.2);
   });
 });
 
@@ -736,7 +731,7 @@ Players have 50(60-50)% less Recovery Rate of Life and Energy Shield`,
     const near = readWaystone(item, { ...mine, fire: 75 });
     expect(near.dangers[0].text).toBe("-9% maximum resistances");
   });
-  it("never calls a tablet or waystone vendor trash", () => {
+  it("never says to leave a tablet or waystone", () => {
     const item = parse(
       TABLET(
         "Breach",

@@ -272,36 +272,12 @@
             :worth="deal?.list ?? null"
             roomy
           />
-          <craft-sale :item="item" :worth="deal?.list ?? null" />
+          <craft-sale
+            :item="item"
+            :worth="deal?.list ?? null"
+            :slope="deal?.slope"
+          />
           <p v-if="!anyCraft" class="text-gray-400">{{ noCraft }}</p>
-        </section>
-
-        <section v-if="ways.length" data-test="ways">
-          <h2>If you don't keep it</h2>
-          <table class="tnum w-full">
-            <tr
-              v-for="w in ways"
-              :key="w.name"
-              :class="w.best ? 'text-gray-100' : 'text-gray-400'"
-            >
-              <td class="w-6">
-                <i v-if="w.best" class="fas fa-check text-green-400" />
-              </td>
-              <td :class="{ 'font-semibold': w.best }">{{ w.name }}</td>
-              <td>{{ w.gets }}</td>
-              <td class="text-right">
-                {{
-                  w.worth == null || w.name === "List it"
-                    ? ""
-                    : `about ${fmtEx(w.worth)}`
-                }}
-              </td>
-            </tr>
-          </table>
-          <p class="mt-1 text-gray-500">
-            Below {{ fmtEx(cfg.minSellEx) }} a listing isn't worth the stash
-            spot. Change that under Priorities.
-          </p>
         </section>
       </div>
     </div>
@@ -377,24 +353,11 @@ import type { PanelAction, PanelState } from "@ipc/panel";
 import { ItemRarity, parseClipboard } from "@/parser";
 import { AppConfig, saveConfig } from "../Config";
 import type { PriceCheckWidget } from "../overlay/interfaces";
-import {
-  disposals,
-  evaluateFit,
-  nameOf,
-  slotWords,
-  wornFrom,
-} from "../gloam/build";
+import { evaluateFit, nameOf, slotWords, wornFrom } from "../gloam/build";
 import CraftCard from "../gloam/CraftCard.vue";
 import CraftSale from "../gloam/CraftSale.vue";
 import DamageLines from "../gloam/DamageLines.vue";
-import {
-  lowRolls,
-  modRows,
-  rollLine,
-  spots,
-  versusWorn,
-  waysOut,
-} from "../gloam/sheet";
+import { lowRolls, modRows, rollLine, spots, versusWorn } from "../gloam/sheet";
 import { useCraft } from "../gloam/use-craft";
 import { fitRows, whyCall, whyPrice, WORDS } from "../gloam/why";
 import WhyBox from "../gloam/WhyBox.vue";
@@ -475,7 +438,7 @@ const anyCraft = computed(() => {
   const worth = deal.value?.list ?? null;
   return (
     craftFor(item.value!, fit.value!, worth) != null ||
-    saleFor(item.value!, worth) != null
+    saleFor(item.value!, worth, deal.value?.slope) != null
   );
 });
 const noCraft = computed(() =>
@@ -486,24 +449,12 @@ const noCraft = computed(() =>
       : "Leave it. Too little on it that a buyer or your build wants.",
 );
 
-const ways = computed(() => {
-  const i = item.value;
-  if (!i || i.stackSize || !(gear.value || i.rarity === ItemRarity.Unique))
-    return [];
-  const list = deal.value && {
-    ex: deal.value.list,
-    tag: listTag(deal.value.list),
-  };
-  return waysOut(list, disposals(i, itemEx), cfg.value.minSellEx);
-});
-
 const callReason = computed(() =>
   fit.value && props.state?.label
     ? whyCall(
         props.state.label,
         fit.value,
         deal.value,
-        ways.value,
         cfg.value.minSellEx,
         fmtEx,
       )

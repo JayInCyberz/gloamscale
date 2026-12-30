@@ -39,14 +39,15 @@ for f in sorted(glob.glob(bases_dir + "/*.lua")):
         if entry not in sets: sets.append(entry)
         bases.setdefault(name[1], sets.index(entry))
 
-essences = []
+essences, swap = [], []
 for line in open(ess_f, encoding="utf8"):
     m = re.search(r'name = "([^"]+)".*?mods = \{(.*)\}, \},?', line)
-    # the Perfect and special ones swap out a random mod, too much of a gamble here
-    if not m or not re.match(r"(Lesser |Greater )?Essence of (?!Hysteria|Delirium|Horror|Insanity|the Abyss|the Breach)", m[1]): continue
+    if not m or "the Abyss" in m[1] or "the Breach" in m[1]: continue
     on = {k: ids[v] for k, v in re.findall(r'\["([^"]+)"\] = "([^"]+)"', m[2]) if v in ids}
-    if on: essences.append([m[1], on])
+    # the Perfect and special ones go on a rare item and swap out a random mod
+    swaps = not re.match(r"(Lesser |Greater )?Essence of (?!Hysteria|Delirium|Horror|Insanity)", m[1])
+    if on: (swap if swaps else essences).append([m[1], on])
 
-json.dump({"mods": mods, "bases": bases, "sets": sets, "essences": essences},
+json.dump({"mods": mods, "bases": bases, "sets": sets, "essences": essences, "swap": swap},
           open(out, "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
-print(len(mods), "mods", len(bases), "bases", len(sets), "sets", len(essences), "essences")
+print(len(mods), "mods", len(bases), "bases", len(sets), "sets", len(essences), "essences", len(swap), "that swap")

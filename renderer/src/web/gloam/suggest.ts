@@ -441,6 +441,19 @@ function whyWeak(item: WornItem | undefined, slot: string): string {
   return `${item.name}: ${text}.`;
 }
 
+/** A search for a piece in that slot that would lift you, as `suggest` asks for it */
+export function wantIn(slot: string, cfg: GloamConfig): Want | null {
+  if (!CATEGORY[slot]) return null;
+  const item = cfg.worn.find((w) => w.slot === slot);
+  const base: Res = {};
+  for (const el of ELEMENTS) {
+    if (cfg.res[el] != null) base[el] = cfg.res[el]! - given(item, el);
+  }
+  const rolls = cheapRolls(Math.max(cfg.level, cfg.character?.level ?? 1));
+  const { mods, els } = target(slot, base, cfg.weights, rolls);
+  return wantFor(slot, els, mods, rolls);
+}
+
 function wantFor(
   slot: string,
   els: Element[],

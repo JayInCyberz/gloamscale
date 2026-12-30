@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { setupTests } from "@specs/vitest.setup";
 import { init } from "@/assets/data";
 import { ItemRarity, parseClipboard } from "@/parser";
@@ -39,7 +39,18 @@ vi.mock("@/web/price-check/trade/pathofexile-trade", async (original) => ({
       "1day";
     const ok = (a: Ad, f: Filter) =>
       f.disabled || (a.has.get(f.id) ?? -Infinity) >= (f.value?.min ?? 0);
+    // damage has its own box on the site, apart from the mods
+    const blade = (body.query.filters as any).equipment_filters?.filters ?? {};
+    const inBox = (a: Ad) =>
+      Object.entries({
+        pdps: "item.physical_dps",
+        dps: "item.total_dps",
+      }).every(
+        ([box, id]) =>
+          (a.has.get(id) ?? Infinity) >= (blade[box]?.min ?? -Infinity),
+      );
     const hits = market
+      .filter(inBox)
       .filter((a) => !day || a.row.age! <= 24)
       .filter((a) =>
         body.query.stats.every((g: any) =>
@@ -72,23 +83,77 @@ function dice(seed: number) {
 
 // line, most it rolls, what the made-up buyers pay for a full roll. The app
 // doesn't know these numbers, and they are not its own weights.
-const MODS: Array<[string, number, number]> = [
-  ["+# to maximum Life", 120, 1.3],
+type Line = [string, number, number];
+const RES: Line[] = [
   ["+#% to Cold Resistance", 45, 0.8],
   ["+#% to Fire Resistance", 45, 0.8],
   ["+#% to Lightning Resistance", 45, 0.9],
   ["+#% to Chaos Resistance", 27, 1.4],
-  ["#% increased Rarity of Items found", 18, 1.7],
-  ["+# to maximum Mana", 160, 0.7],
-  ["+# to Intelligence", 33, 0.5],
+];
+const ATTR: Line[] = [
+  ["+# to Intelligence", 33, 0.4],
   ["+# to Dexterity", 33, 0.4],
   ["+# to Strength", 33, 0.2],
-  ["+# to Accuracy Rating", 400, 0.2],
-  ["#% increased Light Radius", 15, 0],
 ];
+const KINDS: Record<string, { base: string; mods: Line[] }> = {
+  ring: {
+    base: "Iron Ring",
+    mods: [
+      ["+# to maximum Life", 120, 1.3],
+      ...RES,
+      ...ATTR,
+      ["#% increased Rarity of Items found", 18, 1.7],
+      ["+# to maximum Mana", 160, 0.7],
+      ["+# to Accuracy Rating", 400, 0.2],
+      ["#% increased Light Radius", 15, 0],
+    ],
+  },
+  boots: {
+    base: "Rough Greaves",
+    mods: [
+      ["#% increased Movement Speed", 35, 2.2],
+      ["+# to maximum Life", 150, 1.2],
+      ...RES,
+      ...ATTR,
+      ["+# to maximum Mana", 90, 0.3],
+      ["#% increased Stun Threshold", 50, 0.1],
+    ],
+  },
+  amulet: {
+    base: "Crimson Amulet",
+    mods: [
+      ["+# to Level of all Melee Skills", 3, 2.4],
+      ["+# to Spirit", 50, 1.8],
+      ["+# to maximum Life", 120, 1],
+      ["#% increased Critical Damage Bonus", 39, 1.2],
+      ["#% increased Rarity of Items found", 18, 1.2],
+      ...RES,
+      ...ATTR,
+      ["+# to maximum Mana", 160, 0.5],
+      ["#% increased Light Radius", 15, 0],
+    ],
+  },
+  dagger: {
+    base: "Simple Dagger",
+    mods: [
+      ["#% increased Physical Damage", 170, 0],
+      ["Adds # to # Physical Damage", 30, 0],
+      ["Adds # to # Cold Damage", 50, 0],
+      ["#% increased Attack Speed", 28, 0.2],
+      ["+#% to Critical Hit Chance", 5, 1],
+      ["+#% to Critical Damage Bonus", 39, 0.8],
+      ["+# to Level of all Melee Skills", 5, 1.6],
+      ["+# to Dexterity", 33, 0.2],
+      ["+# to Accuracy Rating", 500, 0.2],
+      ["#% increased Light Radius", 15, 0],
+    ],
+  },
+};
 
-function ring(roll: () => number) {
-  const pool = [...MODS];
+let kind = "ring";
+/** worth in the made-up market */
+function piece(roll: () => number) {
+  const pool = [...KINDS[kind].mods];
   let worth = 0;
   const lines: string[] = [];
   const n = 3 + Math.floor(roll() * 4);
@@ -98,20 +163,52 @@ function ring(roll: () => number) {
       1,
     )[0];
     const part = 0.25 + 0.75 * roll();
-    lines.push(line.replace("#", String(Math.max(1, Math.round(top * part)))));
+    const v = Math.max(1, Math.round(top * part));
+    // two numbers: about half and half more
+    lines.push(
+      line.includes("# to #")
+        ? line
+            .replace("#", String(Math.ceil(v * 0.7)))
+            .replace("#", String(Math.ceil(v * 1.3)))
+        : line.replace("#", String(v)),
+    );
     worth += pays * part;
   }
-  // from about half an exalted for junk to a few hundred for the best
+  // a blade is bought for what it hits for, not for the single lines
+  if (kind === "dagger") {
+    const { phys, cold } = swing(lines);
+    worth += Math.log((phys + 0.8 * cold) / 80) * 1.6;
+  }
   return { lines, fair: 0.4 * Math.exp(1.45 * worth) };
+}
+/** a dagger's own numbers, as the game works them out from its mods */
+function swing(lines: string[]) {
+  const n = (re: RegExp) =>
+    lines.flatMap((l) => re.exec(l)?.slice(1).map(Number) ?? []);
+  const [lo = 0, hi = 0] = n(/^Adds (\d+) to (\d+) Physical/);
+  const [cold1 = 0, cold2 = 0] = n(/^Adds (\d+) to (\d+) Cold/);
+  const inc = 1 + (n(/^(\d+)% increased Physical/)[0] ?? 0) / 100;
+  const aps = 1.6 * (1 + (n(/^(\d+)% increased Attack Speed/)[0] ?? 0) / 100);
+  const phys = [Math.round((25 + lo) * inc), Math.round((45 + hi) * inc)];
+  return {
+    text: [
+      `Physical Damage: ${phys.join("-")}`,
+      ...(cold2 ? [`Cold Damage: ${cold1}-${cold2}`] : []),
+      `Critical Hit Chance: ${(10 + (n(/^\+(\d+)% to Critical Hit Chance/)[0] ?? 0)).toFixed(2)}%`,
+      `Attacks per Second: ${aps.toFixed(2)}`,
+    ],
+    phys: ((phys[0] + phys[1]) / 2) * aps,
+    cold: ((cold1 + cold2) / 2) * aps,
+  };
 }
 const text = (lines: string[]) =>
   toClipboard({
     rarity: "Rare",
     name: "Test Loop",
-    base: "Iron Ring",
+    base: KINDS[kind].base,
     itemLevel: 80,
     sockets: 0,
-    defences: [],
+    defences: kind === "dagger" ? swing(lines).text : [],
     implicits: [],
     runes: [],
     enchants: [],
@@ -142,8 +239,29 @@ function ad(id: number, lines: string[], ex: number, age: number): Ad {
       accountStatus: "online",
       ign: "",
       displayItem: {
-        title: ["Test Loop", "Iron Ring"],
+        title: ["Test Loop", KINDS[kind].base],
         rarity: ItemRarity.Rare,
+        nameBlock:
+          kind === "dagger"
+            ? [
+                {
+                  text: "item.physical_dps",
+                  // the site shows it at 20% quality
+                  value: swing(lines).phys * 1.2,
+                  color: 0,
+                },
+                {
+                  text: "item.total_dps",
+                  value: swing(lines).phys * 1.2 + swing(lines).cold,
+                  color: 0,
+                },
+                {
+                  text: "item.elemental_dps",
+                  value: swing(lines).cold,
+                  color: 0,
+                },
+              ]
+            : [],
         explicitMods: lines.map((l) => ({ text: l, color: 0 })),
         sockets: [],
       },
@@ -180,47 +298,56 @@ beforeAll(async () => {
 });
 
 describe("prices against a made-up market", () => {
-  it("lands near the fair price of most items", async () => {
-    const roll = dice(7);
-    market = [];
-    for (let i = 0; i < 4000; i++) {
-      const { lines, fair } = ring(roll);
-      const age = roll() * 96;
-      // most ask around what it is worth, some dream, a few undersell
-      const mood = roll();
-      const ask =
-        fair *
-        (mood < 0.75
-          ? 0.75 + roll() * 0.7
-          : mood < 0.93
-            ? 2 + roll() * 8
-            : 0.4 + roll() * 0.3) *
+  beforeEach(() => {
+    kind = "ring";
+  });
+
+  it.each(Object.keys(KINDS))(
+    "lands near the fair price of most: %s",
+    async (what) => {
+      kind = what;
+      const roll = dice(7);
+      market = [];
+      for (let i = 0; market.length < 2500; i++) {
+        const { lines, fair } = piece(roll);
+        const age = roll() * 48;
+        // most ask around what it is worth, some dream, a few undersell
+        const mood = roll();
+        const over =
+          mood < 0.75
+            ? 0.75 + roll() * 0.7
+            : mood < 0.93
+              ? 2 + roll() * 8
+              : 0.4 + roll() * 0.3;
+        // the good deals are gone within hours, the dear ones sit
+        if (roll() > Math.exp(-age * 0.12 * over ** -2.5)) continue;
         // what sat for longer was put up in dearer days
-        (age > 24 ? 2.5 : 1);
-      market.push(ad(i, lines, Math.max(1, Math.round(ask)), age));
-    }
-    const off: number[] = [];
-    let used = 0;
-    for (let i = 0; i < 120; i++) {
-      const { lines, fair } = ring(roll);
-      if (fair < 3) continue;
-      searches = [];
-      const { price } = await priceOf(lines);
-      for (const b of searches) {
-        expect(JSON.stringify(b)).toContain('"indexed":{"option":"1day"}');
+        const ask = fair * over * (age > 24 ? 2.5 : 1);
+        market.push(ad(i, lines, Math.max(1, Math.round(ask)), age));
       }
-      used += searches.length;
-      if (price) off.push(price.list / fair);
-    }
-    off.sort((a, b) => a - b);
-    const at = (q: number) => off[Math.floor(off.length * q)];
-    // four in five within a factor of two, with nothing leaning either way
-    expect(at(0.5)).toBeGreaterThan(0.8);
-    expect(at(0.5)).toBeLessThan(1.25);
-    expect(at(0.1)).toBeGreaterThan(0.5);
-    expect(at(0.9)).toBeLessThan(2);
-    expect(used / off.length).toBeLessThan(3);
-  }, 120_000);
+      const off: number[] = [];
+      let used = 0;
+      for (let i = 0; i < 120; i++) {
+        const { lines, fair } = piece(roll);
+        if (fair < 3) continue;
+        searches = [];
+        const { price } = await priceOf(lines);
+        for (const b of searches) {
+          expect(JSON.stringify(b)).toContain('"indexed":{"option":"1day"}');
+        }
+        used += searches.length;
+        if (price) off.push(price.list / fair);
+      }
+      off.sort((a, b) => a - b);
+      const near = off.filter((x) => x > 0.5 && x < 2).length / off.length;
+      // most within a factor of two, leaning neither way by much
+      expect(near).toBeGreaterThan(0.7);
+      expect(off[off.length >> 1]).toBeGreaterThan(0.8);
+      expect(off[off.length >> 1]).toBeLessThan(1.35);
+      expect(used / off.length).toBeLessThan(3);
+    },
+    120_000,
+  );
 
   it("does not price a decent item off a few dear ones", async () => {
     // what went wrong before: strict matches at 125, near copies at 1

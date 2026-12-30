@@ -1,4 +1,4 @@
-# Gloamscale 1.24
+# Gloamscale 1.25
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -26,14 +26,14 @@ When a newer version is out, the start window and the menu say so. Click **Updat
 | Esc | Back to the game |
 
 ## In the game a glance, in the browser the details
-**In the game** Ctrl + = shows one small tag at the cursor: a call (Keep, List it, Craft, Disenchant, Salvage or Vendor), one price and a short reason. It goes when you move away.
+**In the game** Ctrl + = shows one small tag at the cursor: a call (List it, Keep or Skip), one price and a short reason. It goes when you move away.
 
 **In the browser**, on your other screen, the same press opens the full sheet by itself on the **Item** page:
 - The call and why, the price to list at, the quick sale price and how sure it is.
 - Every mod with its tier, where it rolled inside that tier, and whether it is good, average or bad to sell and for your build. Open prefixes and suffixes too.
 - **Crafting for you**: whether it is worth it, which mods to look for, which orbs in which order, the cost, the rough chance and when to stop.
-- **Crafting to sell**, when it has two good mods and room for more: which mods buyers want, and the price a finished one must reach before it pays. **What do finished ones sell for?** runs one trade search and tells you if it does.
-- **If you don't keep it**: listing, disenchanting, salvaging and the vendor side by side, with the best one marked.
+- **Crafting to sell**, when it has two good mods: which way, what a finished one should sell for, and what that leaves per try after the misses. When it doesn't clearly pay it says to sell it as it is. **What do finished ones sell for?** checks that with one trade search.
+- **Other ways, and why not**: the runners-up with their chance, cost and risk.
 - The listings it was compared with, stat by stat against the piece you wear, your recent checks and what you have on sale.
 
 **Every call has its reason.** Click **Why list it**, **Why this price**, **Why these orbs** or **Where the fit score comes from** on the sheet, or **Why this** beside a fix on the Character page. **What the words mean** explains tier, roll, increased and more, and the rest.
@@ -161,12 +161,13 @@ Price check a weapon and it shows how your damage changes if it takes the place 
 - It is an estimate. +Melee levels, and what your tree and gems do for physical or elemental damage, are not in it.
 
 ## Is it worth crafting on?
-Price check a white, magic or rare piece for a slot you use. Under the fit it now says **Craft on it?**
-- **Worth a try** lists the orbs in order, what each costs now, how often it should beat what you wear, and the most you can spend. It never plans past your upgrade budget (Priorities).
-- **Stop when** gives the point to quit: good enough, orbs used up, or worse than before. Check the item again after each orb, because the advice changes with every mod.
-- **Not worth it** or **Sell it instead** means a finished piece is the better buy.
+Price check a white, magic or rare piece. It plays out every way forward thousands of times with today's orb prices and shows the one that gains most: orbs in all three grades, essences, omens, bones from the Abyss and forgemarks.
+- You get the steps in order with the omen for each, the average and highest cost, the chance, the mods to hope for and when to stop.
+- **Why these steps, and how to do them** says what each orb and omen does and why it is the one to use.
+- It never plans past your upgrade budget (Priorities). What has no poe.ninja price is left out, since its cost is unknown.
+- The game doesn't publish how often each mod comes up. Every mod that can land counts the same here, so the chances are rough.
 
-Save what you wear first (Character, or "I wear this"), or it only compares with a middling item. The odds are rough: which mods can land comes from the game data, but nobody outside the developers knows how often each one does, so every tier counts as equally likely. It covers Transmutation, Augmentation, Regal, Exalted and Chaos Orbs, their Greater and Perfect versions, and Lesser to Greater essences. Perfect essences, omens, bones, Vaal and Fracturing Orbs are left out.
+**From a bare base:** Character, then **Craft a piece**. Pick a slot, base and item level. It shows the cheapest way to something better than you wear, and what that costs until one works, with the failed tries counted. **Find one** looks up what a finished piece that good costs, and it tells you to craft or to buy. It covers daggers, armour, rings, amulets and belts.
 
 ## What to pick up, and which Remnant reward to take
 Press **Ctrl + 0**. It takes one picture of the game, reads the names in it and puts prices beside them. The picture never leaves your PC and is not saved.
@@ -226,13 +227,15 @@ Shift + Space, then **Farm > Bosses**. Click one of 16 endgame bosses for its de
 - Where no guide states an attack's damage type, none is shown. Attacks only one guide mentions are left out, and so are campaign bosses.
 - The guides were read on 29 December 2026. The app warns you once that is over three weeks ago.
 
-## Keep, list, disenchant or vendor
+## List it, Keep or Skip
 Price check an item and press Search. The card gives the call and, when it is worth selling, a price to list at, a quick-sale price and how sure it is.
 - **Only the past 24 hours count.** Older listings are never used, not even when there is nothing else.
 - It searches for the mods buyers pay for, up to six, close copies first. With too few it searches again for looser matches, four searches at most.
 - Each listing is marked for how much of that it shares with yours, shown as **Like yours**. Close copies count most in the average, and one with more on it than yours is counted down.
 - It never asks more than a better one that is up for less. Dreamers far over the rest are left out, and so is bait: a cheap one that can't be bought on the spot.
-- "Disenchant" or "Vendor" comes only when no mod is wanted, or when enough sellers show it goes for less than your minimum. With nothing like it in 24 hours it says so and tells you to keep it.
+- One that has been up for most of a day counts for a bit less than it asks, since the fair ones are gone by then.
+- For weapons and armour the damage and defences count as on the item, not a second time through the mods behind them.
+- **List it**: it sells for your minimum or more, or it has good mods and too few like it to compare. **Keep**: it beats what you wear, or a few orbs could make it. **Skip**: buyers don't look for its mods, or similar ones go for under your minimum. Change that minimum under Priorities. Items other people sell get Buy, Flip or Pass.
 - With few or uneven listings it says so. Start at that price and drop it by a tenth each day it sits.
 - Prices step up from exalted to chaos to divine at the live poe.ninja rates. The list price is always a whole number of the biggest currency that lands within 5% of the price. From five coins up it rounds.
 - These are asking prices. Nobody outside GGG can see what items really sold for.

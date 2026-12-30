@@ -2,7 +2,7 @@
 // the mods buyers pay for, put up in the past day. Each listing then gets a
 // mark for how close it is to yours, so a near copy counts more than a cousin.
 import { ItemCategory, ItemRarity, ParsedItem } from "@/parser";
-import { WEAPON } from "@/parser/meta";
+import { ARMOUR, WEAPON } from "@/parser/meta";
 import { AppConfig } from "@/web/Config";
 import type { PriceCheckWidget } from "@/web/overlay/interfaces";
 import { createPresets } from "@/web/price-check/filters/create-presets";
@@ -61,6 +61,8 @@ const PROPERTY: Record<string, [string, number]> = {
 const COUNTS = 2.2;
 const SAYS_LITTLE = 1.2;
 const MOST = 6;
+/** Damage and defences: prices fall faster than the number does */
+const STEEP = 1.5;
 
 export function presetOf(item: ParsedItem, league: string): FilterPreset {
   const w = AppConfig<PriceCheckWidget>("price-check")!;
@@ -170,6 +172,22 @@ export function traitsOf(item: ParsedItem, stats: StatFilter[]): Trait[] {
     .slice(0, MOST);
 }
 
+/**
+ * Mods that are in the item's own damage or defence numbers already. Counted
+ * there, not a second time as a line.
+ */
+const IN_WEAPON =
+  /^(#% increased (Physical Damage|Attack Speed)|Adds # to # \w+ Damage|#%? ?(to|increased) Critical Hit Chance)$/;
+const IN_ARMOUR =
+  /^(#% increased|# to( maximum)?) (Armour|Evasion|Energy Shield)\b/;
+const inHeader = (f: StatFilter, item: ParsedItem) => {
+  if (item.category == null) return false;
+  const ref = plain(f.statRef);
+  return WEAPON.has(item.category)
+    ? !CASTER.has(item.category) && IN_WEAPON.test(ref)
+    : ARMOUR.has(item.category) && IN_ARMOUR.test(ref);
+};
+
 /** Everything an item has, by the same names, and how much a buyer cares in all */
 function wholeOf(item: ParsedItem, stats: StatFilter[]) {
   const itemClass = /^Item Class: (.+)$/m.exec(item.rawText)?.[1].trim() ?? "";
@@ -178,7 +196,7 @@ function wholeOf(item: ParsedItem, stats: StatFilter[]) {
   for (const f of stats) {
     if (!f.roll || has.has(f.tradeId[0])) continue;
     has.set(f.tradeId[0], f.roll.value);
-    if (!f.hidden && f.tag !== FilterTag.Property) {
+    if (!f.hidden && f.tag !== FilterTag.Property && !inHeader(f, item)) {
       points += pullOf(f, item, itemClass);
     }
   }
@@ -208,7 +226,12 @@ export function compareAll(
         .filter((t) => t.filter.tag === FilterTag.Property)
         .reduce(
           (a, t) =>
-            a + t.pull * (Math.min(2, (has.get(t.id) ?? 0) / t.value) - 1),
+            a +
+            t.pull *
+              STEEP *
+              Math.log(
+                Math.min(2, Math.max(0.4, (has.get(t.id) ?? 0) / t.value)),
+              ),
           0,
         );
       const more = traits.length ? points - mine + header : 0;

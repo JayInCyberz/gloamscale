@@ -13,6 +13,7 @@
       </button>
     </div>
     <build-check v-if="view === 'build'" />
+    <craft-bench v-if="view === 'craft'" />
     <div v-show="view === 'fix'" class="flex flex-col gap-5">
       <sheet-box />
       <section v-if="!hasCharacter || importing">
@@ -321,6 +322,7 @@ import { useProfiles } from "./use-profiles";
 import SheetBox from "./SheetBox.vue";
 import { goalOf, maxGemLevel, suggest, Suggestion, Want } from "./suggest";
 import BuildCheck from "./BuildCheck.vue";
+import CraftBench from "./CraftBench.vue";
 import GearPlan from "./GearPlan.vue";
 import WhyBox from "./WhyBox.vue";
 import { views } from "./nav";
@@ -330,6 +332,7 @@ import { num, useMoney } from "./useMoney";
 
 const VIEWS = [
   { id: "fix", name: "What to fix" },
+  { id: "craft", name: "Craft a piece" },
   { id: "build", name: "Build checklist" },
 ] as const;
 const view = toRef(views, "character");

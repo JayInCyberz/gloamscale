@@ -1,0 +1,163 @@
+import { readFileSync } from "node:fs";
+import { beforeAll, describe, expect, it } from "vitest";
+import { Piece, play, Start, Tools, Way, waysFrom } from "@/web/gloam/bench";
+import {
+  basesOf,
+  fitWorth,
+  fromScratch,
+  setCraftData,
+  stepDoes,
+} from "@/web/gloam/craft";
+import { defaultGloam, ELEMENTS, fitOf, ScoredMod } from "@/web/gloam/build";
+import { setTiers } from "@/web/gloam/tiers";
+
+const data = (name: string) =>
+  JSON.parse(readFileSync(`public/data/gloam/${name}.json`, "utf8"));
+beforeAll(() => {
+  setTiers(data("tiers"));
+  setCraftData(data("craft"));
+});
+
+const piece = (
+  side: "p" | "s",
+  group: string,
+  worth: number,
+  more: Partial<Piece> = {},
+): Piece => ({ side, group, level: 50, v: [worth, 0, 0, 0, 0], ...more });
+const worth = (mods: Piece[]) => mods.reduce((a, m) => a + m.v[0], 0);
+const POOL = [
+  ...[1, 2, 3, 4].map((n) => piece("p", `p${n}`, n)),
+  ...[1, 2, 3, 4].map((n) => piece("s", `s${n}`, n)),
+];
+const tools = (priceOf: (n: string) => number | null = () => 1): Tools => ({
+  pool: () => POOL,
+  essences: [],
+  swaps: [],
+  bone: "Collarbone",
+  marks: ["Vermilion Gold", "Auric Gold", "Eternal Gold"],
+  priceOf,
+});
+const rare = (mods: Piece[]): Start => ({
+  rarity: "rare",
+  itemLevel: 80,
+  mods,
+  unsure: false,
+});
+/** what the item ends up as, many times over */
+function ends(way: Way, start: Start) {
+  const seen: Piece[][] = [];
+  play(
+    way,
+    start,
+    (mods) => {
+      seen.push([...mods]);
+      return -1;
+    },
+    0,
+    200,
+  );
+  return seen.filter((m) => m.length);
+}
+
+describe("the crafting bench", () => {
+  const six = [
+    piece("p", "a", 5, { locked: true }),
+    piece("p", "b", 0.1, { level: 1 }),
+    piece("p", "c", 5),
+    piece("s", "d", 5),
+    piece("s", "e", 0.1, { level: 2 }),
+    piece("s", "f", 5),
+  ];
+  it("never touches a locked mod, and never has two of a kind", () => {
+    const start = rare(six);
+    const ways = waysFrom(start, tools(), worth);
+    expect(ways.length).toBeGreaterThan(3);
+    for (const way of ways)
+      for (const mods of ends(way, start)) {
+        expect(mods.some((m) => m.group === "a")).toBe(true);
+        expect(mods.length).toBeLessThanOrEqual(6);
+        expect(new Set(mods.map((m) => m.side + m.group)).size).toBe(
+          mods.length,
+        );
+        for (const side of ["p", "s"])
+          expect(mods.filter((m) => m.side === side).length).toBeLessThan(4);
+      }
+  });
+  it("adds only on the side an omen names", () => {
+    const start = rare([piece("p", "a", 5), piece("s", "d", 5)]);
+    const ways = waysFrom(start, tools(), worth).filter(
+      (w) =>
+        w.steps.length === 1 &&
+        /Exalted/.test(w.steps[0].use) &&
+        /Sinistral/.test(w.steps[0].omen ?? ""),
+    );
+    expect(ways.length).toBeGreaterThan(0);
+    for (const way of ways)
+      for (const mods of ends(way, start))
+        expect(mods.filter((m) => m.side === "s")).toHaveLength(1);
+  });
+  it("leaves out what has no price", () => {
+    const some = tools((n) => (/Omen|bone|Gold/.test(n) ? null : 1));
+    for (const w of waysFrom(rare(six), some, worth))
+      for (const s of w.steps) {
+        expect(s.omen).toBeUndefined();
+        expect(s.use).not.toMatch(/bone|Gold/);
+      }
+  });
+  it("says what every step does", () => {
+    for (const w of waysFrom(rare(six.slice(0, 4)), tools(), worth))
+      for (const s of w.steps) expect(stepDoes(s)).not.toBe("");
+  });
+});
+
+describe("the quick fit score", () => {
+  it("is the same as the slow one", () => {
+    const cfg = defaultGloam();
+    const base = { cold: 40, chaos: -15, lightning: 70, fire: 75 };
+    const mod = (els: ScoredMod["els"], key: string | null, value: number) =>
+      ({ text: "", key, els, value, quality: 0.6, demand: 0 }) as ScoredMod;
+    const mods = [
+      mod(["cold"], "coldRes", 44),
+      mod(["lightning"], "lightRes", 30),
+      mod([], "life", 90),
+      mod(["chaos"], "chaosRes", 22),
+    ];
+    const { vec, worth: score } = fitWorth(cfg, base, []);
+    const quick = score(mods.map((m) => ({ v: vec([m]) }) as Piece));
+    expect(ELEMENTS).toHaveLength(4);
+    expect(quick).toBeCloseTo(fitOf(mods, cfg.weights, base, true), 0);
+  });
+});
+
+describe("from a bare base", () => {
+  const PRICES: Record<string, number> = {
+    "Orb of Transmutation": 0.05,
+    "Orb of Augmentation": 0.05,
+    "Regal Orb": 0.3,
+    "Chaos Orb": 15,
+    "Orb of Alchemy": 0.3,
+  };
+  it("counts the failed tries and their bases", () => {
+    const go = (price: number) =>
+      fromScratch(
+        "Sapphire Ring",
+        "Rings",
+        80,
+        "Left ring",
+        defaultGloam(),
+        (n) => PRICES[n] ?? null,
+        price,
+      )!;
+    const cheap = go(1).ways[0];
+    expect(cheap.total).toBeCloseTo((cheap.cost + 1) / cheap.chance);
+    expect(cheap.total).toBeGreaterThan(cheap.cost + 1);
+    expect(go(30).ways[0].total).toBeGreaterThan(cheap.total);
+    // sorted by what it costs in the end
+    const { ways } = go(1);
+    expect(Math.min(...ways.map((w) => w.total))).toBe(ways[0].total);
+  });
+  it("knows the bases of a slot", () => {
+    expect(basesOf("Ring")).toContain("Sapphire Ring");
+    expect(basesOf("Dagger").length).toBeGreaterThan(3);
+  });
+});

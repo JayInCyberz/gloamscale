@@ -100,11 +100,9 @@ const {
   cancel,
 } = useLive();
 
-// "Lower to 12 chaos" names the price already; what you break up has none
+// "Lower to 12 chaos" names the price already; what you leave has none
 const price = computed(() =>
-  /\d|^(Disenchant|Salvage|Vendor)$/.test(call.value?.label ?? "")
-    ? ""
-    : big.value,
+  /\d|^Skip$/.test(call.value?.label ?? "") ? "" : big.value,
 );
 const reason = computed(() =>
   call.value ? (call.value.brief ?? call.value.why) : small.value,

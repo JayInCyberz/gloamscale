@@ -2,7 +2,6 @@
 // No Vue here, so the rules can be tested alone.
 import { ItemRarity, ParsedItem } from "@/parser";
 import {
-  Disposal,
   Element,
   ELEMENTS,
   fitOf,
@@ -100,7 +99,9 @@ export function spots(item: ParsedItem) {
   const room =
     item.rarity === ItemRarity.Rare ? 3 : item.rarity === ItemRarity.Magic;
   if (!room) return null;
-  const max = Number(room);
+  // a rare jewel holds two of each
+  const max =
+    room === 3 && /^Item Class: Jewels$/m.test(item.rawText) ? 2 : Number(room);
   const of = (side: string) =>
     item.newMods.filter((m) => m.info.generation === side).length;
   const p = of("prefix");
@@ -150,24 +151,29 @@ export function versusWorn(
 }
 const round = (n: number) => Math.round(n * 10) / 10;
 
-/** An item nobody buys, or that can't be judged, is worth a try with a few orbs first */
+/** Worth keeping after all: nobody buys it as it is, but a few orbs could change that */
 export const craftFirst = (
   kind: Verdict["kind"],
   advice: CraftAdvice | null,
 ): advice is CraftAdvice =>
-  (kind === "TRASH" || kind === "CHECK") && advice?.kind === "try";
+  (kind === "SKIP" || kind === "CHECK") && advice?.kind === "try";
 
 export const craftWhy = (a: CraftAdvice) => {
   const { steps, chance } = a.plan!;
-  const how = steps.length > 1 ? `Start with ${steps[0].use}` : steps[0].use;
-  return `${how}, works ${roughly(chance)}`;
+  const how = `${steps.length > 1 ? "Start with" : "Use"} ${steps[0].use}`;
+  return `Craft on it, works ${roughly(chance)}. ${how}`;
 };
 
 /** The one short reason on the tag */
 export function brief(
   v: Verdict,
   fit: FitResult,
-  has: { thin: boolean; searched: boolean; unidentified: boolean },
+  has: {
+    thin: boolean;
+    priced: boolean;
+    searched: boolean;
+    unidentified: boolean;
+  },
 ): string {
   switch (v.kind) {
     case "KEEP": {
@@ -177,47 +183,21 @@ export function brief(
     }
     case "SELL": {
       const why = fit.carrying.slice(0, 2).join(", ") || "Sells";
-      return has.thin ? `${why}. Few to compare` : why;
+      return !has.priced && has.searched
+        ? `${why}. None like it, you set the price`
+        : has.thin
+          ? `${why}. Few to compare`
+          : why;
     }
     case "CHECK":
-      return has.unidentified
-        ? "Identify it first"
-        : has.searched
-          ? "Nobody sells one like it"
-          : "No price for this one";
+      return has.unidentified ? "Identify it first" : "No price for this one";
+    case "SKIP":
+      return has.priced
+        ? "Sells for less than your minimum"
+        : "No mods that buyers want";
     default:
       return v.why;
   }
-}
-
-export interface WayOut {
-  name: string;
-  gets: string;
-  /** in exalted, null when unknown */
-  worth: number | null;
-  best: boolean;
-}
-
-/** Every way to part with it side by side. Listing costs a stash spot and time. */
-export function waysOut(
-  list: { ex: number; tag: string } | null,
-  others: Disposal[],
-  minSellEx: number,
-): WayOut[] {
-  const rows = [
-    {
-      name: "List it",
-      gets: list?.tag ?? "no price found",
-      worth: list?.ex ?? null,
-    },
-    ...others.map((d) => ({ name: d.action, gets: d.gets, worth: d.worth })),
-    { name: "Vendor", gets: "gold", worth: null },
-  ];
-  const drops = rows.slice(1);
-  const top = drops.reduce((a, b) => ((b.worth ?? 0) > (a.worth ?? 0) ? b : a));
-  const best =
-    list && list.ex >= minSellEx && list.ex > (top.worth ?? 0) ? rows[0] : top;
-  return rows.map((r) => ({ ...r, best: r === best }));
 }
 
 /** What the rolls add up to, for a buyer */

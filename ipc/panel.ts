@@ -27,6 +27,8 @@ export interface PanelState {
     trust: "good" | "fair" | "thin";
     listed: boolean;
     notes: string[];
+    /** how much a point of better mods adds to the price, from the listings */
+    slope?: number;
   };
   /** what the listings were compared on */
   basis: string[];

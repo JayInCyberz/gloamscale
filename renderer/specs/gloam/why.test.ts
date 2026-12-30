@@ -3,7 +3,6 @@ import type { FitResult } from "@/web/gloam/build";
 import { orbDoes } from "@/web/gloam/craft";
 import { takeLess } from "@/web/gloam/suggest";
 import { whyCall, whyPrice } from "@/web/gloam/why";
-import { waysOut } from "@/web/gloam/sheet";
 
 const fmt = (ex: number) => `${Math.round(ex * 10) / 10} ex`;
 const deal = {
@@ -35,15 +34,11 @@ describe("the reasons", () => {
     expect(held).toContain("at least as good is up for about 6 ex");
   });
   it("say why to list, and why not to keep", () => {
-    const ways = waysOut(
-      { ex: 9.2, tag: "9 ex" },
-      [{ action: "Disenchant", gets: "1 Regal Shard", worth: 0.1 }],
-      2,
-    );
-    const text = whyCall("List it", fit, deal, ways, 2, fmt);
+    const text = whyCall("List it", fit, deal, 2, fmt);
     expect(text).toContain("over your minimum of 2 ex");
-    expect(text).toContain("0.1 ex from disenchanting");
     expect(text).toContain("5 for your build against 9");
+    const skip = whyCall("Skip", fit, { ...deal, list: 0.5 }, 2, fmt);
+    expect(skip).toContain("under your minimum of 2 ex");
   });
   it("puts resistance as what hits you less", () => {
     // 98 of 100 gets through now, 84 after

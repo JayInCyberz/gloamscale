@@ -548,10 +548,12 @@ export interface PriceInfo {
   /** very cheap listings left out as likely bait or mistakes */
   skipped: number;
   notes: string[];
+  /** how much each point of better mods adds here, in log */
+  slope?: number;
 }
 
 export type VerdictKind =
-  "BUY" | "FLIP" | "KEEP" | "SELL" | "CRAFT" | "TRASH" | "PASS" | "CHECK";
+  "BUY" | "FLIP" | "KEEP" | "SELL" | "SKIP" | "PASS" | "CHECK";
 export interface Verdict {
   kind: VerdictKind;
   why: string;
@@ -585,6 +587,9 @@ function perPoint(s: Listing[], weigh: (l: Listing) => number): number {
   }
   return Math.min(0.4, Math.max(0, xy / xx));
 }
+
+/** Rule of thumb: how much too dear one is that sat for a whole day, in log */
+const SITS = 0.3;
 
 /** Half the weight lies under it */
 function middle<T>(s: T[], of: (l: T) => number, weigh: (l: T) => number) {
@@ -634,16 +639,21 @@ export function priceFromListings(
     Math.max(0.02, (l.like ?? 1) ** 4 / (1 + ((l.more ?? 0) / 4) ** 2));
   const slope = perPoint(s.slice(0, 20), weigh);
   // what each would ask if it had what yours has
-  // An extra mod on yours adds less than a missing one takes away: nobody has
-  // shown yet that a buyer pays for it.
+  // An extra mod on yours adds a little less than a missing one takes away:
+  // nobody has shown yet that a buyer pays for it. And one that is still up
+  // after most of a day asks too much, since the fair ones are gone by then.
   const level = (l: Listing) => {
     const more = l.more ?? 0;
-    return Math.log(l.ex) - slope * (more < 0 ? more / 2 : more);
+    return (
+      Math.log(l.ex) -
+      slope * (more < 0 ? more * 0.8 : more) -
+      SITS * Math.min(1, (l.age ?? 0) / FRESH)
+    );
   };
   // asks far over the rest are hopes, not prices
   if (s.length >= 4) {
     const usual = middle(s, level, weigh);
-    s = s.filter((l) => level(l) <= usual + Math.log(3));
+    s = s.filter((l) => level(l) <= usual + Math.log(2));
   }
   // the dozen that say most about yours
   s = [...s]
@@ -653,7 +663,11 @@ export function priceFromListings(
   const all = s.reduce((a, l) => a + weigh(l), 0);
   const mid = Math.max(
     s[0].ex * 0.5,
-    Math.exp(s.reduce((a, l) => a + weigh(l) * level(l), 0) / all),
+    Math.exp(
+      (s.reduce((a, l) => a + weigh(l) * level(l), 0) / all +
+        middle(s, level, weigh)) /
+        2,
+    ),
   );
   const better = s.filter((l) => l.asGood ?? true);
   // with many just as good, being second cheapest still sells
@@ -710,6 +724,7 @@ export function priceFromListings(
     trust,
     skipped,
     notes,
+    slope,
   };
 }
 
@@ -781,6 +796,8 @@ export function verdict(
   price: PriceInfo | null,
   ask: number | null,
   minSellEx: number,
+  /** the market was searched, so no price means nobody sells one like it */
+  searched = false,
 ): Verdict {
   const say = (
     kind: VerdictKind,
@@ -823,97 +840,38 @@ export function verdict(
     return say("CHECK", "Look it up to see what it sells for.");
   }
   if (forMaps && price!.list < minSellEx) {
-    return say("CHECK", "Too cheap to list. Use it yourself.");
+    return say("KEEP", "Too cheap to list. Use it yourself.");
   }
   if (price) {
     if (price.list >= minSellEx) {
       return say("SELL", "Worth putting on the market.");
     }
-    // a few poor matches are no reason to destroy a decent item
+    // a few poor matches are no reason to leave a decent item behind
     if (price.trust === "thin" && fit.market >= DECENT) {
       return say(
-        "CHECK",
-        "Good mods, but too few like it to tell. Try it at a price you like.",
+        "SELL",
+        "Good mods, but too few like it to be sure. Ask more first and lower it each day.",
       );
     }
-    return say("TRASH", "Below your minimum sell price.");
+    return say("SKIP", "Similar ones go for less than your minimum.");
   }
-  if (item.rarity !== ItemRarity.Rare && item.rarity !== ItemRarity.Magic) {
-    return say("CHECK", "No price yet. Look it up.");
+  const gear =
+    item.rarity === ItemRarity.Rare || item.rarity === ItemRarity.Magic;
+  if (searched) {
+    return !gear || fit.market >= DECENT
+      ? say(
+          "SELL",
+          "Nobody put one like it up in the past 24 hours. Ask a price you like and lower it a little each day.",
+        )
+      : say(
+          "SKIP",
+          "Nobody sells one like it, and buyers don't look for its mods.",
+        );
   }
+  if (!gear) return say("CHECK", "No price yet. Look it up.");
   if (fit.market >= 40)
     return say("SELL", "In-demand mods. Look it up for a price to list at.");
   if (fit.market < JUNK && !fit.upgrade)
-    return say("TRASH", "No mods that buyers look for.");
+    return say("SKIP", "No mods that buyers look for.");
   return say("CHECK", "Middling mods. Look it up to settle it.");
-}
-
-export interface Disposal {
-  action: "Disenchant" | "Salvage" | "Sell to a vendor";
-  gets: string;
-  /** in exalted, when prices are loaded */
-  worth: number | null;
-}
-
-const GOLD: Disposal = {
-  action: "Sell to a vendor",
-  gets: "gold",
-  worth: null,
-};
-
-/**
- * Every way to get rid of an item without a buyer. Ten shards make one orb.
- * `orbEx` gives an orb's price in exalted, or null when it is not known.
- */
-export function disposals(
-  item: ParsedItem,
-  orbEx: (name: string) => number | null,
-): Disposal[] {
-  const options: Disposal[] = [];
-  const shards = (
-    action: Disposal["action"],
-    n: number,
-    shard: string,
-    orb: string,
-  ) => {
-    const ex = orbEx(orb);
-    options.push({
-      action,
-      gets: `${n} ${shard}${n > 1 ? "s" : ""}`,
-      worth: ex == null ? null : (n * ex) / 10,
-    });
-  };
-  if (item.rarity === ItemRarity.Rare) {
-    const affixes = item.newMods.filter((m) =>
-      ["prefix", "suffix"].includes(m.info.generation ?? ""),
-    ).length;
-    shards("Disenchant", affixes >= 6 ? 2 : 1, "Regal Shard", "Regal Orb");
-  } else if (item.rarity === ItemRarity.Magic) {
-    shards("Disenchant", 1, "Transmutation Shard", "Orb of Transmutation");
-  } else if (item.rarity === ItemRarity.Unique) {
-    shards("Disenchant", 1, "Chance Shard", "Orb of Chance");
-  }
-  const sockets = item.augmentSockets?.current ?? 0;
-  if (sockets) {
-    shards("Salvage", sockets, "Artificer's Shard", "Artificer's Orb");
-  } else if (item.quality && item.augmentSockets) {
-    options.push({
-      action: "Salvage",
-      gets: "quality currency",
-      worth: null,
-    });
-  }
-  return options;
-}
-
-/** What to do with an item nobody will buy */
-export function disposal(
-  item: ParsedItem,
-  orbEx: (name: string) => number | null,
-): Disposal {
-  // without prices the first one stands
-  return disposals(item, orbEx).reduce(
-    (a, b) => (a === GOLD || (b.worth ?? 0) > (a.worth ?? 0) ? b : a),
-    GOLD,
-  );
 }

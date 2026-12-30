@@ -1,0 +1,509 @@
+// Plays crafting out: every way to go on from where an item stands, many times
+// each, with what the orbs cost today. craft.ts asks the questions, this file
+// knows what each currency does.
+//
+// Rules read on 2026-12-30 from conquestcapped.com (crafting, omens list; 12 and
+// 13 Dec 2026), dadsofexile.com/omens (21 Dec 2026) and poe2crafting.com
+// (forgemarks, bones, 1.0 changes):
+// - Sinistral omens act on prefixes, Dextral ones on suffixes
+// - Whittling makes the next Chaos Orb take the mod with the lowest level
+// - a bone adds one hidden mod, and you pick one of three at the Well of Souls;
+//   Gnawed ones stop at item level 64, Ancient ones give level 40 or higher
+// - a Forgemark turns a mod you choose into a random locked one of the same side;
+//   once per item, and never on an item that has a locked mod
+// - a Perfect Essence swaps a random mod for the one it names; an item holds one
+//   crafted mod
+// How often each mod comes up is not published, so every tier counts as equally
+// likely. The special mods only a bone can bring are not in the tables, so a bone
+// does a little better than it says here.
+
+export type Side = "p" | "s";
+
+/** what a mod is worth: the plain part, then cold, chaos, lightning and fire */
+export type Vec = [number, number, number, number, number];
+
+/** One mod an orb can add, or one that is on the item */
+export interface Piece {
+  side: Side;
+  group: string;
+  level: number;
+  v: Vec;
+  /** fractured: nothing takes it away */
+  locked?: boolean;
+  /** an essence put it there */
+  crafted?: boolean;
+  /** a bone put it there */
+  bone?: boolean;
+}
+
+export type Grade = "" | "Greater" | "Perfect";
+export const GRADES: Grade[] = ["", "Greater", "Perfect"];
+/** Lowest modifier level a Greater or Perfect orb can add */
+export const FLOOR = {
+  small: { "": 0, "Greater": 44, "Perfect": 70 },
+  big: { "": 0, "Greater": 35, "Perfect": 50 },
+};
+export const called = (grade: Grade, orb: string) =>
+  grade ? `${grade} ${orb}` : orb;
+
+export interface Step {
+  /** the orb's name as the trade site writes it */
+  use: string;
+  /** the omen to switch on before each one */
+  omen?: string;
+  /** most of them this way uses */
+  upTo: number;
+}
+
+export interface Start {
+  rarity: "normal" | "magic" | "rare";
+  mods: Piece[];
+  itemLevel: number;
+  /** some mod on it can't be found in the tables, so "the lowest" is unknown */
+  unsure?: boolean;
+}
+
+export interface Tools {
+  /** what can land with this level floor */
+  pool: (floor: number) => Piece[];
+  /** essences for a magic item */
+  essences: Array<{ name: string; piece: Piece }>;
+  /** essences that swap a mod on a rare one */
+  swaps: Array<{ name: string; piece: Piece }>;
+  /** "Rib", "Jawbone", "Collarbone", null where none fits */
+  bone: string | null;
+  /** plain, 35+ and 50+ Forgemark for this kind of item */
+  marks: [string, string, string] | null;
+  priceOf: (name: string) => number | null;
+}
+
+interface State {
+  mods: Piece[];
+  forged: boolean;
+}
+type Worth = (mods: Piece[]) => number;
+type Dice = () => number;
+interface Move {
+  price: number;
+  /** goes ahead even when the item is good enough: only a rare is finished */
+  must?: boolean;
+  /** false when it can't be done, and then it costs nothing */
+  run: (s: State, dice: Dice, worth: Worth) => boolean;
+}
+export interface Way {
+  steps: Step[];
+  moves: Move[];
+  most: number;
+}
+
+const OMEN: Record<Side, Record<"add" | "chaos" | "bone" | "swap", string>> = {
+  p: {
+    add: "Omen of Sinistral Exaltation",
+    chaos: "Omen of Sinistral Erasure",
+    bone: "Omen of Sinistral Necromancy",
+    swap: "Omen of Sinistral Crystallisation",
+  },
+  s: {
+    add: "Omen of Dextral Exaltation",
+    chaos: "Omen of Dextral Erasure",
+    bone: "Omen of Dextral Necromancy",
+    swap: "Omen of Dextral Crystallisation",
+  },
+};
+const WHITTLE = "Omen of Whittling";
+
+const countOf = (mods: Piece[], side: Side) =>
+  mods.reduce((n, m) => (m.side === side ? n + 1 : n), 0);
+
+/** A random mod that fits, or none */
+function draw(
+  pool: Piece[],
+  mods: Piece[],
+  cap: number,
+  dice: Dice,
+  side?: Side,
+): Piece | null {
+  const full = {
+    p: countOf(mods, "p") >= cap || side === "s",
+    s: countOf(mods, "s") >= cap || side === "p",
+  };
+  if (full.p && full.s) return null;
+  const ok = (m: Piece) =>
+    !full[m.side] &&
+    !mods.some((o) => o.side === m.side && o.group === m.group);
+  // most tries hit at once; look at every one only when they don't
+  for (let i = 0; i < 12 && pool.length; i += 1) {
+    const m = pool[Math.floor(dice() * pool.length)];
+    if (ok(m)) return m;
+  }
+  const can = pool.filter(ok);
+  return can.length ? can[Math.floor(dice() * can.length)] : null;
+}
+
+const add =
+  (pool: Piece[], cap: number, side?: Side): Move["run"] =>
+  (s, dice) => {
+    const m = draw(pool, s.mods, cap, dice, side);
+    if (!m) return false;
+    s.mods.push(m);
+    return true;
+  };
+
+const bone =
+  (pool: Piece[], side?: Side): Move["run"] =>
+  (s, dice, worth) => {
+    if (s.mods.some((m) => m.bone)) return false;
+    // the side is settled first, then three to pick from
+    const first = draw(pool, s.mods, 3, dice, side);
+    if (!first) return false;
+    let best = first;
+    let top = worth([...s.mods, first]);
+    for (let i = 0; i < 2; i += 1) {
+      const m = draw(pool, s.mods, 3, dice, first.side);
+      if (!m) break;
+      const w = worth([...s.mods, m]);
+      if (w > top) [best, top] = [m, w];
+    }
+    s.mods.push({ ...best, bone: true });
+    return true;
+  };
+
+function take(s: State, dice: Dice, which: Side | "lowest" | undefined) {
+  const can = s.mods.filter(
+    (m) => !m.locked && (which === "lowest" || !which || m.side === which),
+  );
+  if (!can.length) return false;
+  const out =
+    which === "lowest"
+      ? can.reduce((a, b) => (b.level < a.level ? b : a))
+      : can[Math.floor(dice() * can.length)];
+  s.mods.splice(s.mods.indexOf(out), 1);
+  return true;
+}
+
+const chaos =
+  (pool: Piece[], which?: Side | "lowest"): Move["run"] =>
+  (s, dice) => {
+    if (!take(s, dice, which)) return false;
+    const m = draw(pool, s.mods, 3, dice);
+    if (m) s.mods.push(m);
+    return true;
+  };
+
+const swap =
+  (piece: Piece, side?: Side): Move["run"] =>
+  (s, dice) => {
+    if (
+      s.mods.some((m) => m.crafted || m.group === piece.group) ||
+      // the new one needs a spot on its own side
+      (countOf(s.mods, piece.side) >= 3 && side !== piece.side)
+    )
+      return false;
+    if (!take(s, dice, side)) return false;
+    s.mods.push({ ...piece, crafted: true });
+    return true;
+  };
+
+/** Marks the mods that do least, all at once: an item is reforged only once */
+const forge =
+  (pool: Piece[], n: number): Move["run"] =>
+  (s, dice, worth) => {
+    if (s.forged || s.mods.some((m) => m.locked)) return false;
+    const all = worth(s.mods);
+    const bad = weakest(s.mods, worth, all).slice(0, n);
+    if (bad.length < n) return false;
+    for (const m of bad) {
+      s.mods.splice(s.mods.indexOf(m), 1);
+      const got = draw(pool, s.mods, 3, dice, m.side);
+      if (got) s.mods.push({ ...got, locked: true });
+    }
+    s.forged = true;
+    return true;
+  };
+
+const weakest = (mods: Piece[], worth: Worth, all: number) =>
+  mods
+    .map((m) => ({ m, gives: all - worth(mods.filter((o) => o !== m)) }))
+    .sort((a, b) => a.gives - b.gives)
+    .map((x) => x.m);
+
+/** Every way worth playing out from here */
+export function waysFrom(start: Start, tools: Tools, worth: Worth): Way[] {
+  const out: Way[] = [];
+  type Part = {
+    use: string;
+    omen?: string;
+    n: number;
+    must?: boolean;
+    run: Move["run"];
+  };
+  /** left out when a price is missing: a way with a hidden cost is no way */
+  const way = (parts: Part[]) => {
+    const used = parts.filter((p) => p.n > 0);
+    if (!used.length) return;
+    const costs = used.map((p) => {
+      const orb = tools.priceOf(p.use);
+      const omen = p.omen ? tools.priceOf(p.omen) : 0;
+      return orb == null || omen == null ? null : orb + omen;
+    });
+    if (costs.some((c) => c == null)) return;
+    out.push({
+      steps: used.map(({ use, omen, n }) => ({
+        use,
+        upTo: n,
+        ...(omen && { omen }),
+      })),
+      moves: used.flatMap((p, i) =>
+        Array.from({ length: p.n }, () => ({
+          price: costs[i]!,
+          run: p.run,
+          ...(p.must && { must: true }),
+        })),
+      ),
+      most: used.reduce((a, p, i) => a + p.n * costs[i]!, 0),
+    });
+  };
+  const now = worth(start.mods);
+  /** a side is only worth an omen when something good can still land there */
+  const sideHas = (side: Side, mods: Piece[]) =>
+    tools
+      .pool(0)
+      .some(
+        (m) =>
+          m.side === side &&
+          !mods.some((o) => o.side === side && o.group === m.group) &&
+          worth([...mods, m]) - now >= 1,
+      );
+  const sides = (mods: Piece[]) =>
+    (["p", "s"] as const).filter((x) => sideHas(x, mods));
+
+  const exalt = (g: Grade, n: number, side?: Side): Part => ({
+    use: called(g, "Exalted Orb"),
+    omen: side && OMEN[side].add,
+    n,
+    run: add(tools.pool(FLOOR.big[g]), 3, side),
+  });
+  const bones = (sidesOpen: Side[]): Part[] => {
+    if (!tools.bone || start.mods.some((m) => m.bone)) return [];
+    const kinds: Array<[string, number]> = [
+      ...(start.itemLevel <= 64 ? [["Gnawed", 0] as [string, number]] : []),
+      ["Preserved", 0],
+      ["Ancient", 40],
+    ];
+    return kinds.flatMap(([kind, floor]) =>
+      [undefined, ...sidesOpen].map((side) => ({
+        use: `${kind} ${tools.bone}`,
+        omen: side && OMEN[side].bone,
+        n: 1,
+        run: bone(tools.pool(floor), side),
+      })),
+    );
+  };
+
+  if (start.rarity === "rare") {
+    const open = {
+      p: 3 - countOf(start.mods, "p"),
+      s: 3 - countOf(start.mods, "s"),
+    };
+    const free = Math.max(0, open.p) + Math.max(0, open.s);
+    const good = sides(start.mods).filter((x) => open[x] > 0);
+    if (free) {
+      const picks = [undefined, ...good];
+      const last = bones(good);
+      for (const b of last) way([b]);
+      for (const g of GRADES) {
+        for (const side of picks) {
+          const room = side ? open[side] : free;
+          for (let n = 1; n <= room; n += 1) {
+            way([exalt(g, n, side)]);
+            if (n < free) for (const b of last) way([b, exalt(g, n, side)]);
+          }
+        }
+      }
+      // one side at a time, the emptier one first
+      if (good.length === 2) {
+        for (const g of GRADES) {
+          way([exalt(g, open.p, "p"), exalt(g, open.s, "s")]);
+        }
+      }
+    } else {
+      for (const g of GRADES) {
+        const use = called(g, "Chaos Orb");
+        const pool = tools.pool(FLOOR.big[g]);
+        for (const n of [1, 2, 3]) {
+          way([{ use, n, run: chaos(pool) }]);
+          if (!start.unsure)
+            way([{ use, omen: WHITTLE, n, run: chaos(pool, "lowest") }]);
+          for (const side of ["p", "s"] as const)
+            way([{ use, omen: OMEN[side].chaos, n, run: chaos(pool, side) }]);
+        }
+      }
+    }
+    for (const { name, piece } of tools.swaps) {
+      if (worth([...start.mods, piece]) - now < 0.5) continue;
+      for (const side of [undefined, "p", "s"] as const) {
+        way([
+          {
+            use: name,
+            omen: side && OMEN[side].swap,
+            n: 1,
+            run: swap(piece, side),
+          },
+        ]);
+      }
+    }
+    if (tools.marks && start.mods.length >= 4) {
+      GRADES.forEach((g, i) => {
+        for (const n of [1, 2]) {
+          way([
+            {
+              use: tools.marks![i],
+              // one reforge, with a mark for each mod
+              n: 1,
+              run: forge(tools.pool(FLOOR.big[g]), n),
+            },
+          ]);
+          const made = out.at(-1);
+          if (n > 1 && made?.steps[0].use === tools.marks![i]) {
+            made.steps[0].upTo = n;
+            made.moves[0].price *= n;
+            made.most *= n;
+          }
+        }
+      });
+    }
+    return out;
+  }
+
+  // ---- up to a rare first
+  const has = start.mods.length;
+  for (const small of GRADES) {
+    const pool = tools.pool(FLOOR.small[small]);
+    const first: Part[] = [
+      {
+        use: called(small, "Orb of Transmutation"),
+        n: start.rarity === "normal" ? 1 : 0,
+        must: true,
+        run: add(pool, 1),
+      },
+      {
+        use: called(small, "Orb of Augmentation"),
+        n: has >= 2 ? 0 : 1,
+        must: true,
+        run: add(pool, 1),
+      },
+    ];
+    // the dear small orbs make no difference with nothing left to add
+    if (small && has >= 2) break;
+    const good = sides(start.mods);
+    const finish = (g: Grade): Part[][] => [
+      [],
+      ...[1, 2, 3].map((n) => [exalt(g, n)]),
+      ...good.flatMap((side) => [1, 2].map((n) => [exalt(g, n, side)])),
+      ...bones(good).map((b) => [b]),
+      ...bones([])
+        .slice(-2)
+        .flatMap((b) => [1, 2].map((n) => [b, exalt(g, n)])),
+    ];
+    for (const g of GRADES) {
+      const regal: Part = {
+        use: called(g, "Regal Orb"),
+        n: 1,
+        must: true,
+        run: add(tools.pool(FLOOR.big[g]), 3),
+      };
+      for (const then of finish(g)) {
+        way([...first, regal, ...then]);
+        for (const { name, piece } of tools.essences) {
+          if (worth([...start.mods, piece]) - now < 0.5) continue;
+          if (
+            start.mods.some(
+              (m) => m.side === piece.side && m.group === piece.group,
+            )
+          )
+            continue;
+          way([
+            ...first,
+            {
+              use: name,
+              n: 1,
+              must: true,
+              run: (s) => {
+                if (s.mods.some((m) => m.group === piece.group)) return false;
+                s.mods.push({ ...piece, crafted: true });
+                return true;
+              },
+            },
+            ...then,
+          ]);
+        }
+      }
+    }
+  }
+  return out;
+}
+
+export interface Outcome {
+  /** 0-1, how often it reaches the goal */
+  chance: number;
+  /** 0-1, how often it ends worse than it started */
+  worse: number;
+  /** on average, in exalted */
+  cost: number;
+  most: number;
+  /** what `payoff` makes of the ends, on average */
+  payoff: number;
+  /** the same for the ones that reach the goal */
+  landed: number;
+}
+
+export function random(seed: number): Dice {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Plays one way out many times, stopping as soon as it is good enough */
+export function play(
+  way: Way,
+  start: Start,
+  worth: Worth,
+  goal: number,
+  runs: number,
+  payoff: (value: number) => number = () => 0,
+): Outcome {
+  const dice = random(7);
+  const before = worth(start.mods);
+  let won = 0;
+  let lost = 0;
+  let spent = 0;
+  let paid = 0;
+  let landed = 0;
+  for (let run = 0; run < runs; run += 1) {
+    const s: State = { mods: start.mods.slice(), forged: false };
+    let value = before;
+    for (const m of way.moves) {
+      if (value >= goal && !m.must) break;
+      if (!m.run(s, dice, worth)) continue;
+      spent += m.price;
+      value = worth(s.mods);
+    }
+    const pays = payoff(value);
+    paid += pays;
+    if (value >= goal) {
+      won += 1;
+      landed += pays;
+    } else if (value < before - 0.3) lost += 1;
+  }
+  return {
+    chance: won / runs,
+    worse: lost / runs,
+    cost: spent / runs,
+    most: way.most,
+    payoff: paid / runs,
+    landed: won ? landed / won : 0,
+  };
+}

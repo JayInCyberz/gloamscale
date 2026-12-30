@@ -6,7 +6,7 @@
     </div>
 
     <div
-      v-if="price && (ask == null || mine) && call.kind !== 'TRASH'"
+      v-if="price && (ask == null || mine) && call.kind !== 'SKIP'"
       :class="$style.price"
       data-test="list-price"
     >
@@ -29,14 +29,6 @@
         </p>
       </div>
     </div>
-    <p v-if="call.kind === 'TRASH'" class="mt-2 text-gray-200">
-      {{ drop.action }} it for {{ drop.gets
-      }}<template v-if="drop.worth"> (about {{ fmtEx(drop.worth) }})</template
-      ><template v-if="drop.gets !== 'gold'"
-        >, or vendor it if you need gold</template
-      >.
-    </p>
-
     <p class="tnum mt-1 text-gray-500">
       <template v-if="price">
         Others ask {{ fmtRange(price.low, price.mid) }},
@@ -127,7 +119,6 @@ import { getDetailsId } from "@/web/price-check/trends/getDetailsId";
 import type { PricingResult } from "@/web/price-check/trade/pathofexile-trade";
 import UiPopover from "@/web/ui/Popover.vue";
 import {
-  disposal,
   evaluateFit,
   priceFromAverage,
   priceFromListings,
@@ -158,8 +149,7 @@ const LABEL: Record<VerdictKind, string> = {
   FLIP: "Flip",
   KEEP: "Keep",
   SELL: "List it",
-  CRAFT: "Craft",
-  TRASH: "Vendor",
+  SKIP: "Skip",
   PASS: "Pass",
   CHECK: "Check",
 };
@@ -170,7 +160,7 @@ const TRUST: Record<PriceInfo["trust"], { text: string; color: string }> = {
   thin: { text: "Low", color: "text-red-400" },
 };
 
-const { toEx, divToEx, fmtEx, fmtRange, listTag, rates, itemEx } = useMoney();
+const { toEx, divToEx, fmtEx, fmtRange, listTag, rates } = useMoney();
 const { findPriceByQuery, dbVersion } = usePoeninja();
 
 const fit = computed(() => evaluateFit(props.item, AppConfig().gloam));
@@ -245,21 +235,12 @@ const own = computed(() =>
 // the same call as the tag
 const call = computed(() =>
   craftFirst(own.value.kind, craft.value)
-    ? { kind: "CRAFT" as const, why: `${craftWhy(craft.value)}.` }
+    ? { kind: "KEEP" as const, why: `${craftWhy(craft.value)}.` }
     : own.value,
 );
 
-const drop = computed(() => {
-  // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-  dbVersion.value;
-  return disposal(props.item, itemEx);
-});
 const label = computed(() =>
-  advice.value
-    ? advice.value.label
-    : call.value.kind === "TRASH" && drop.value.action !== "Sell to a vendor"
-      ? drop.value.action
-      : LABEL[call.value.kind],
+  advice.value ? advice.value.label : LABEL[call.value.kind],
 );
 
 // the tag and the separate window show the same listings
@@ -296,14 +277,13 @@ function wear(slot: string) {
 
   &[data-kind="BUY"],
   &[data-kind="KEEP"],
-  &[data-kind="CRAFT"],
   &[data-kind="SELL"] {
     --tone: theme("colors.green.400");
   }
   &[data-kind="FLIP"] {
     --tone: theme("colors.ember.500");
   }
-  &[data-kind="TRASH"],
+  &[data-kind="SKIP"],
   &[data-kind="PASS"] {
     --tone: theme("colors.red.400");
   }

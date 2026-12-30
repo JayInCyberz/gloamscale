@@ -13,7 +13,6 @@ import { CATEGORY_TO_TRADE_ID } from "@/web/price-check/trade/pathofexile-trade"
 import type { PriceCheckWidget } from "@/web/overlay/interfaces";
 import type { PanelState } from "@ipc/panel";
 import {
-  disposal,
   evaluateFit,
   FRESH,
   JUNK,
@@ -51,8 +50,7 @@ const LABEL = {
   FLIP: "Flip",
   KEEP: "Keep",
   SELL: "List it",
-  CRAFT: "Craft",
-  TRASH: "Vendor",
+  SKIP: "Skip",
   PASS: "Pass",
   CHECK: "",
 };
@@ -206,46 +204,23 @@ export const useLive = createGlobalState(() => {
       )
         return null;
       if (busy.value) return null;
-      if (found.value && !price.value && tag.value == null) {
-        const keepIt = fit.value.upgrade && fit.value.wornScore != null;
-        if (!keepIt) {
-          return {
-            label: "",
-            why: "Nobody put one like it up in the past 24 hours, so there is no price to go by. Don't destroy it: ask a price you like and lower it a little each day.",
-            brief: "None like it in 24 h",
-            tone: "mid",
-          };
-        }
-      }
       const v = verdict(
         i,
         fit.value,
         price.value,
         tag.value?.ex ?? null,
         AppConfig().gloam.minSellEx,
+        found.value != null,
       );
       const short = brief(v, fit.value, {
         thin: price.value?.trust === "thin",
+        priced: price.value != null,
         searched: found.value != null,
         unidentified: Boolean(i.isUnidentified),
       });
       if (craftFirst(v.kind, advice.value)) {
         const why = craftWhy(advice.value);
-        return { label: LABEL.CRAFT, why: `${why}.`, brief: why, tone: "good" };
-      }
-      if (v.kind === "TRASH") {
-        const d = disposal(i, itemEx);
-        return {
-          label: d.action === "Sell to a vendor" ? "Vendor" : d.action,
-          why: v.why,
-          brief:
-            d.gets === "gold"
-              ? "Only worth gold"
-              : d.worth
-                ? `${d.gets}, about ${fmtEx(d.worth)}`
-                : `For ${d.gets}`,
-          tone: "low",
-        };
+        return { label: LABEL.KEEP, why: `${why}.`, brief: why, tone: "good" };
       }
       if (v.kind === "CHECK") {
         return {
@@ -259,7 +234,7 @@ export const useLive = createGlobalState(() => {
         label: LABEL[v.kind],
         why: v.why,
         brief: short,
-        tone: v.kind === "PASS" ? "low" : "good",
+        tone: v.kind === "PASS" || v.kind === "SKIP" ? "low" : "good",
       };
     },
   );
@@ -530,6 +505,7 @@ export const useLive = createGlobalState(() => {
         trust: p.trust,
         listed: p.source === "listings",
         notes: p.notes,
+        slope: p.slope,
       },
       basis: found.value?.basis ?? [],
       total24: found.value?.total ?? null,
