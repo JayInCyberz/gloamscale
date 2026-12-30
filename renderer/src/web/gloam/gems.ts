@@ -28,6 +28,8 @@ export interface Buy {
   /** how much it helps, to put them in order; a rule of thumb */
   worth: number;
   dear: boolean;
+  /** a support that goes in a socket of its own */
+  socketOn?: string;
 }
 
 /** How much a skill matters, the clearing skill first */
@@ -178,10 +180,7 @@ export function gemBuys(cfg: GloamConfig, priceOf: Price): Buy[] {
   const budget = cfg.budgetEx;
   const out: Buy[] = [];
   const add = (b: Omit<Buy, "dear">) =>
-    out.push({
-      ...b,
-      dear: (b.ex ?? 0) + (b.orb?.ex ?? 0) > budget,
-    });
+    out.push({ ...b, dear: (b.ex ?? 0) > budget });
 
   // a followed build knows better than a write-up which supports it wants
   const guide = cfg.guide;
@@ -238,7 +237,6 @@ export function gemBuys(cfg: GloamConfig, priceOf: Price): Buy[] {
         )
       : written;
     const own = s.supports.map(gemTier);
-    let room = s.supports.length;
     for (const w of list) {
       if (w.needs && !has(who.skills, w.needs)) continue;
       const { family, tier } = gemTier(w.name);
@@ -254,9 +252,6 @@ export function gemBuys(cfg: GloamConfig, priceOf: Price): Buy[] {
         continue;
       const gem = SUPPORT_TIER[w.name];
       const buy = gem ? `Uncut Support Gem (Level ${gem})` : w.name;
-      const orb = !mine && ORB[room] ? ORB[room] : undefined;
-      // five supports is the most a skill can hold
-      if (!mine && room >= 5) break;
       add({
         id: `support-${s.name}-${w.name}`,
         title: mine
@@ -264,12 +259,11 @@ export function gemBuys(cfg: GloamConfig, priceOf: Price): Buy[] {
           : `${w.name} on ${s.name}`,
         buy,
         ex: priceOf(buy),
-        ...(orb && { orb: { name: orb, ex: priceOf(orb) } }),
+        ...(!mine && { socketOn: s.name }),
         what: w.what,
         why: w.why,
         worth: w.worth * share * (mine ? 0.35 : 1),
       });
-      if (!mine) room++;
     }
   }
 
@@ -301,12 +295,24 @@ export function gemBuys(cfg: GloamConfig, priceOf: Price): Buy[] {
       worth: 100,
     });
   }
-  // what helps most for its price first, then the ones you can't pay yet
+  // what helps most for its price first
   const rank = (b: Buy) =>
-    b.worth / (1 + ((b.ex ?? 0) + (b.orb?.ex ?? 0)) / Math.max(1, budget / 2));
-  return out.sort(
-    (a, b) => Number(a.dear) - Number(b.dear) || rank(b) - rank(a),
-  );
+    b.worth / (1 + (b.ex ?? 0) / Math.max(1, budget / 2));
+  out.sort((a, b) => rank(b) - rank(a));
+  // then the sockets, in the order you would fill them
+  const full: Record<string, number> = {};
+  for (const s of skills) full[s.name] = s.supports.length;
+  const kept = out.filter((b) => {
+    if (!b.socketOn) return true;
+    const n = full[b.socketOn]++;
+    // five supports is the most a skill can hold
+    if (n >= 5) return false;
+    if (ORB[n]) b.orb = { name: ORB[n], ex: priceOf(ORB[n]) };
+    b.dear = (b.ex ?? 0) + (b.orb?.ex ?? 0) > budget;
+    return true;
+  });
+  // and last the ones you can't pay yet
+  return kept.sort((a, b) => Number(a.dear) - Number(b.dear));
 }
 const mineName = (s: SkillInfo, family: string) =>
   s.supports.find((n) => gemTier(n).family === family)!;

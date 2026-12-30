@@ -78,10 +78,12 @@ describe("what to buy next", () => {
     );
   });
   it("names the orb when the two first sockets are full", () => {
-    expect(at("support-Shadow Assault-Concentrated Area")!.orb).toEqual({
-      name: "Lesser Jeweller's Orb",
-      ex: 1,
-    });
+    const orbs = buys
+      .filter((b) => b.socketOn === "Shadow Assault")
+      .map((b) => b.orb!.name);
+    // the cheaper orb belongs to the one to buy first
+    expect(orbs).toEqual(["Lesser Jeweller's Orb", "Greater Jeweller's Orb"]);
+  });
     expect(at("support-Shadow Assault-Ancestral Crescendo")!.orb!.name).toBe(
       "Greater Jeweller's Orb",
     );
