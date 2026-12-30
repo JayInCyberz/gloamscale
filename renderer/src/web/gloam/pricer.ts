@@ -19,6 +19,7 @@ import {
 } from "@/web/price-check/trade/pathofexile-trade";
 import { RATE_LIMIT_RULES } from "@/web/price-check/trade/common";
 import { RateLimiter } from "@/web/price-check/trade/RateLimiter";
+import { whiteAsks, WhiteBase, whiteBase, whiteBasis } from "./bases";
 import { scoreLine, scoreMods } from "./build";
 import { readListing } from "./shop";
 
@@ -316,6 +317,30 @@ export function requestFor(
   return createTradeRequest(filters, [...keep, ...traits.map(asked)], item);
 }
 
+/** The same base, white, on the terms buyers of bases go by */
+export function whiteRequest(
+  item: ParsedItem,
+  preset: FilterPreset,
+  ask: { quality: number; sockets: number; level: number },
+): TradeRequest {
+  const { searchRelaxed: _, ...rest } = preset.filters;
+  const least = (value: number) =>
+    value ? { value, disabled: false } : undefined;
+  return createTradeRequest(
+    {
+      ...rest,
+      rarity: { value: "normal", disabled: false },
+      itemLevel: least(ask.level),
+      quality: least(ask.quality),
+      augmentSockets: least(ask.sockets),
+      requires: undefined,
+      trade: { ...rest.trade, listed: DAY },
+    },
+    [],
+    item,
+  );
+}
+
 export interface Comparison {
   listings: PricingResult[];
   likes: Map<string, Likeness>;
@@ -388,6 +413,11 @@ export function asksFor(traits: Trait[], category?: ItemCategory): Ask[] {
 
 /** a close copy, and how many of those are enough to go by */
 const CLOSE = 0.75;
+/** one of a lower item level is a cheaper thing to a crafter */
+const whiteLike = (b: WhiteBase, l: PricingResult): Likeness => {
+  const short = b.level > 0 && Number(l.itemLevel) < b.level;
+  return { like: short ? 0.7 : 1, asGood: !short, more: 0 };
+};
 const waitFor = (rules: Iterable<RateLimiter>) =>
   RateLimiter.estimateTime(1, rules);
 const ENOUGH = 5;
@@ -450,8 +480,15 @@ export async function compareWith(
   // when the site is slow, some listings in time beat all of them too late
   const until = Date.now() + PATIENCE;
   const enough = () => sellers((l) => (l?.like ?? 0) >= CLOSE) >= ENOUGH;
+  const white = whiteBase(item);
   try {
-    if (unique && traits.length) {
+    if (white) {
+      for (const [i, ask] of whiteAsks(white).entries()) {
+        if (i >= most || (i && sellers(() => true) >= ENOUGH)) break;
+        await run(whiteRequest(item, preset, ask));
+      }
+      for (const [id, l] of seen) likes.set(id, whiteLike(white, l));
+    } else if (unique && traits.length) {
       // any copy first: most uniques cost the same whatever they rolled
       const found = await run(requestFor(item, preset, [], 1));
       if (found > 20 && sellers((l) => Boolean(l?.asGood)) < 3) {
@@ -475,12 +512,15 @@ export async function compareWith(
     // the site's limit stops a later step: go by what is there
     if (!seen.size) throw e;
     cut = true;
+    if (white) {
+      for (const [id, l] of seen) likes.set(id, whiteLike(white, l));
+    }
   }
   return {
     listings: [...seen.values()],
     likes,
     total,
-    basis: traits.map((t) => t.label),
+    basis: white ? whiteBasis(item, white) : traits.map((t) => t.label),
     cut,
   };
 }

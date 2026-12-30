@@ -1,3 +1,7 @@
+**1.41: prices for white bases**
+- **White items get a price now,** such as Heavy Belt and Utility Belt. They are compared with the same white base only.
+- **Why it sells is on the tag:** white Heavy Belts for Headhunter, white Utility Belts for Mageblood, others for their item level, quality or sockets.
+
 **1.40: prices are back after today's change on the trade site**
 - **Fixed:** "The trade site did not answer" on many items. The trade site now refuses long searches, so the app sends short ones and compares the listings on everything itself.
 - **Clearer messages:** if a search fails, you see why: refused, too slow, no connection or a break.

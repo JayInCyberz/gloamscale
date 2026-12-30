@@ -5,6 +5,7 @@ import {
   CATEGORY_TO_TRADE_ID,
   PricingResult,
 } from "@/web/price-check/trade/pathofexile-trade";
+import { whiteBase } from "./bases";
 import { FitResult, JUNK } from "./build";
 import { compareWith, Likeness } from "./pricer";
 import { isTablet, isWaystone, readTablet } from "./maps";
@@ -44,6 +45,7 @@ export function planFor(
       : "none";
   }
   // an average says little about a base item, whose level and sockets decide
+  if (whiteBase(item)?.wanted) return "search";
   if (item.rarity === ItemRarity.Normal && item.category !== ItemCategory.Gem) {
     return "none";
   }

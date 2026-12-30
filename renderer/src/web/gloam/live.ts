@@ -1,5 +1,6 @@
 // The item you checked last, with its price and what to do with it.
 // The tag at the cursor and the separate price window both show this.
+import { whitePitch } from "./bases";
 import { whyFailed } from "@/web/price-check/trade/common";
 import { computed, shallowRef, watch } from "vue";
 import { createGlobalState } from "@vueuse/core";
@@ -285,6 +286,7 @@ export const useLive = createGlobalState(() => {
         priced: price.value != null,
         searched: found.value != null,
         unidentified: Boolean(i.isUnidentified),
+        white: whitePitch(i)?.brief,
       });
       if (craftFirst(v.kind, advice.value)) {
         const why = craftWhy(advice.value);

@@ -169,6 +169,8 @@ export function brief(
   v: Verdict,
   fit: FitResult,
   has: {
+    /** why anyone buys it white */
+    white?: string;
     thin: boolean;
     priced: boolean;
     searched: boolean;
@@ -182,7 +184,7 @@ export function brief(
       return up ? `+${up.gain}% ${up.el}, beats your ${than}` : v.why;
     }
     case "SELL": {
-      const why = fit.carrying.slice(0, 2).join(", ") || "Sells";
+      const why = has.white || fit.carrying.slice(0, 2).join(", ") || "Sells";
       return !has.priced && has.searched
         ? `${why}. None like it, you set the price`
         : has.thin

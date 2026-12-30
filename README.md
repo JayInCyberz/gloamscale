@@ -1,4 +1,4 @@
-# Gloamscale 1.40
+# Gloamscale 1.41
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -110,6 +110,12 @@ Since 30 December 2026 the trade site gives every search points and refuses the 
 - If the site lowers its limit, the app tries once more with a smaller search and remembers it.
 - When something does fail, the message says what: refused, too slow, no connection or a break.
 - Weapons on a rarely sold base tend to come out a little low, because there are few like them to compare.
+
+## White bases
+Check a white (common) item like any other. It is compared only with the same base, white and uncorrupted, listed in the past 24 hours.
+- **Heavy Belt and Utility Belt** are looked up at any item level. Buyers use Orbs of Chance on them, hoping for Headhunter or Mageblood, so sell them white and untouched.
+- **Other bases** are looked up by themselves from item level 75, or with extra quality or sockets. Item level is asked for first, then any level if few are up.
+- **Lower ones** get a price when you press Look up.
 
 ## Check mode: no Ctrl needed
 Press Ctrl + = once. A bar at the top of the screen shows that check mode is on. While it is on:

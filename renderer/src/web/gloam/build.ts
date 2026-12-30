@@ -1,6 +1,7 @@
 // How an item suits the character in use.
 // The weights are a hand-made rule of thumb, not market data. Prices only ever
 // come from live listings or poe.ninja.
+import { whiteBase, whitePitch } from "./bases";
 import { ItemCategory, ItemRarity, ParsedItem } from "@/parser";
 import { ModifierType } from "@/parser/modifiers";
 import { WEAPON } from "@/parser/meta";
@@ -863,7 +864,10 @@ export function verdict(
   }
   if (price) {
     if (price.list >= minSellEx) {
-      return say("SELL", "Worth putting on the market.");
+      return say(
+        "SELL",
+        whitePitch(item)?.why ?? "Worth putting on the market.",
+      );
     }
     // a few poor matches are no reason to leave a decent item behind
     if (price.trust === "thin" && fit.market >= DECENT) {
@@ -873,6 +877,18 @@ export function verdict(
       );
     }
     return say("SKIP", "Similar ones go for less than your minimum.");
+  }
+  const white = whiteBase(item);
+  if (white) {
+    if (white.chance || white.quality || white.sockets) {
+      return say(
+        "SELL",
+        `${whitePitch(item)!.why} ${searched ? "Nobody put one up in the past 24 hours, so ask a price you like and lower it a little each day." : "Look it up for a price."}`,
+      );
+    }
+    return searched
+      ? say("SKIP", "Nobody sells this base, so nobody is looking for it.")
+      : say("CHECK", "A white base. Look it up to see if crafters want it.");
   }
   const gear =
     item.rarity === ItemRarity.Rare || item.rarity === ItemRarity.Magic;
