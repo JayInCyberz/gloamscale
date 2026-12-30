@@ -1,3 +1,11 @@
+**1.58: your real damage, for every skill**
+
+- **Read your character in once more** after this update (Character, What to fix, Update). Damage needs the whole build, which older versions didn't keep. Until then you see the estimate you had.
+- **Your damage** is a new page under Character, Upgrades. It works out every skill you have with the rules of Path of Building: tree, gems, supports, jewels, gear, damage over time and minions. Pick the enemy it counts against, and the skill all advice goes by.
+- **What one more good mod adds:** on the same page, one good roll of each mod that fits your way of playing, best first, in damage for your build.
+- **Upgrades go by it.** The item sheet, best buys, bargains, the gear plan and Gear what-if show what a piece does to your whole build, for rings and gloves as well as weapons, and for spells and minions too.
+- **Good to know:** the first answer takes a few seconds. It runs on your own PC, uses about 300 MB of memory while it works, and closes itself five minutes after the last question. Buffs you only have in a fight count as they are set in your build, so compare pieces with it rather than trust the total.
+
 **1.57: the two screen keys, after the first report from a real PC**
 
 - **Character panel (Ctrl + 9):** it reads the resistances in the box near the top, so you no longer scroll. It works on a 4K screen, and takes your level and class with it. Each number is read twice, and one that doesn't add up is left as it was. The list further down still works too.

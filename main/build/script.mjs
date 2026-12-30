@@ -31,6 +31,13 @@ const visionBuild = await esbuild.build({
   outfile: 'dist/vision.js'
 })
 
+const engineBuild = await esbuild.build({
+  entryPoints: ['src/pob/engine-worker.ts'],
+  bundle: true,
+  platform: 'node',
+  outfile: 'dist/engine.js'
+})
+
 const mainContext = await esbuild.context({
   entryPoints: ['src/main.ts'],
   bundle: true,

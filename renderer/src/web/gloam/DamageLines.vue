@@ -1,12 +1,27 @@
 <template>
   <div
-    v-if="mine"
+    v-if="mine || whole.length"
     class="tnum mt-2 border-t border-gray-700 pt-2"
     data-test="damage"
   >
-    <p v-if="!rows.length" class="leading-tight text-gray-400">
+    <template v-if="whole.length">
+      <div data-test="whole-damage">
+        <p
+          v-for="r in whole"
+          :key="r.slot"
+          class="flex justify-between gap-4 py-0.5"
+        >
+          <span class="text-gray-400"
+            >{{ r.skill }} with it as {{ slotWords(r.slot) }}</span
+          >
+          <b :class="color(r.more)">{{ signed(r.more) }}</b>
+        </p>
+      </div>
+      <p v-if="against" class="mt-1 text-ember-400">{{ against }}</p>
+    </template>
+    <p v-else-if="!rows.length" class="leading-tight text-gray-400">
       Weapon damage about
-      <b class="text-gray-100">{{ whole(steps!.perSecond) }}</b> a second.
+      <b class="text-gray-100">{{ round(steps!.perSecond) }}</b> a second.
       {{
         unread
           ? "Your saved weapons are from an older version. Import your character again to compare."
@@ -31,7 +46,15 @@
     </template>
 
     <why-box v-if="roomy" title="How the damage is worked out">
-      <table class="w-full" data-test="damage-steps">
+      <p v-if="whole.length" class="mb-2">
+        The number for your whole build comes from Path of Building's own rules:
+        tree, gems, supports, jewels and all your other gear are in it, with
+        this piece at the quality yours has.
+        <template v-if="mine"
+          >Below is the weapon by itself, to see where it comes from.</template
+        >
+      </p>
+      <table v-if="mine" class="w-full" data-test="damage-steps">
         <thead>
           <tr>
             <th></th>
@@ -57,7 +80,7 @@
           </tr>
         </tbody>
       </table>
-      <ul class="mt-2 text-gray-400">
+      <ul v-if="mine" class="mt-2 text-gray-400">
         <li>
           Physical damage is counted at 20% quality<template
             v-if="item.isCorrupted"
@@ -81,14 +104,14 @@
           step for these attacks. It counts for both hands.
         </li>
         <li v-if="item.weaponRELOAD">Reload time is not in it.</li>
-        <li>
+        <li v-if="!whole.length">
           Not in it: what your tree and supports add to one kind of damage. If
           they favour cold, the cold on a weapon is worth more to you than it
           looks here. For one big opening hit, look at the average hit.
         </li>
       </ul>
     </why-box>
-    <p v-else-if="rows.length" class="mt-1 text-gray-500">
+    <p v-else-if="rows.length && !whole.length" class="mt-1 text-gray-500">
       Estimate from the weapon alone, at 20% quality{{
         crit.known ? " and with your crit" : ""
       }}.
@@ -109,6 +132,8 @@ import {
   PER_LEVEL,
   stepsOf,
 } from "./damage";
+import { fullOf, nameOf, pickSkill, skillsOf } from "./full-damage";
+import { slotsFor } from "./build";
 import { styleOf } from "./style";
 import WhyBox from "./WhyBox.vue";
 
@@ -151,7 +176,7 @@ const perLevel =
 const all = computed(() => [mine.value!, ...rows.value.map((r) => r.worn)]);
 const levels = computed(() => all.value.some((w) => w.levels));
 
-const whole = (n: number) => String(Math.round(n));
+const round = (n: number) => String(Math.round(n));
 const num1 = (n: number) => String(Math.round(n * 10) / 10);
 const lines = computed(() => {
   const s = all.value.map((w) => ({ ...w, ...stepsOf(w, crit.value) }));
@@ -175,7 +200,7 @@ const lines = computed(() => {
     line(
       "A crit does this much more",
       (w) => w.bonus,
-      (n) => `${whole(n)}%`,
+      (n) => `${round(n)}%`,
     ),
     line("Average hit with crits", (w) => w.average, num1, true),
     line(
@@ -183,7 +208,7 @@ const lines = computed(() => {
       (w) => w.aps,
       (n) => String(Math.round(n * 100) / 100),
     ),
-    line("Damage a second", (w) => w.perSecond, whole, true),
+    line("Damage a second", (w) => w.perSecond, round, true),
     line(
       "Skill levels",
       (w) => w.levels ?? 0,
@@ -218,9 +243,29 @@ const from = (r: DamageRow) =>
     .map(([name, n]) => `${name} ${signed(n)}`)
     .join(", ");
 
+const whole = computed(() => {
+  const c = cfg.value;
+  const full = fullOf(c);
+  const skills = skillsOf(c)?.skills;
+  if (!skills) return [];
+  return slotsFor(props.item, c).flatMap((slot) => {
+    const more = full([{ slot, text: props.item.rawText }]);
+    const skill = pickSkill(
+      skills,
+      c,
+      slot.startsWith("Set II ") ? 2 : undefined,
+    );
+    return more === undefined || !skill
+      ? []
+      : [{ slot, more, skill: nameOf(skill) }];
+  });
+});
+
 const against = computed(() => {
   const f = props.fit;
-  const best = Math.max(...rows.value.map((r) => r.more));
+  if (!mine.value) return "";
+  const list = whole.value.length ? whole.value : rows.value;
+  const best = Math.max(...list.map((r) => r.more));
   if (!f || f.wornScore == null) return "";
   if (f.score > f.wornScore * 1.1 && best <= -0.05)
     return "Its mods score higher for your build, but it hits softer. For a weapon the damage decides, so it is no upgrade.";

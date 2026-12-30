@@ -71,16 +71,24 @@
         less.
       </p>
       <p>
-        <b class="text-gray-100">Damage</b> is your weapon's hits, with the flat
-        damage, attack speed, crit and melee levels of the new piece in place of
-        the old one's.
-        <template v-if="!armed">
-          Your weapons aren't saved yet, so it isn't counted.</template
+        <b class="text-gray-100">Damage</b> is
+        <template v-if="whole"
+          >that of your whole build with the new piece on, worked out with Path
+          of Building's rules: tree, gems, supports, jewels and minions
+          included.</template
+        >
+        <template v-else
+          >your weapon's hits, with the flat damage, attack speed, crit and
+          melee levels of the new piece in place of the old one's.
+          <template v-if="!armed">
+            Your weapons aren't saved yet, so it isn't counted.</template
+          ></template
         >
       </p>
       <p>
-        Both are estimates to compare pieces with. Armour, evasion, runes, the
-        base defences of a piece and special effects are left out.
+        {{ whole ? "Survival is an estimate" : "Both are estimates" }} to
+        compare pieces with. Armour, evasion, runes, the base defences of a
+        piece and special effects are left out{{ whole ? " of it" : "" }}.
       </p>
     </why-box>
   </section>
@@ -99,6 +107,7 @@ const { me, offers, bids } = useOffers();
 const divine = computed(() => rates().divine);
 const life = computed(() => me.value.stats?.Life);
 const es = computed(() => me.value.stats?.EnergyShield);
+const whole = computed(() => bids.value.some((b) => b.gain.whole));
 const armed = computed(() =>
   me.value.worn.some((w) => w.slot.startsWith("Set I ") && w.damage),
 );

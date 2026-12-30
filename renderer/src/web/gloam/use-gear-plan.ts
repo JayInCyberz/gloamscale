@@ -108,6 +108,7 @@ export function pieceOf(
     res: Object.fromEntries(
       ELEMENTS.map((el) => [el, resOf(mods, el) + (runes[el] ?? 0)]),
     ),
+    text: read.item.rawText,
     emptySockets: r.corrupted ? 0 : sockets.filter((s) => !s.item).length,
   };
 }

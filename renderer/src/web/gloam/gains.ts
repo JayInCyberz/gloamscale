@@ -4,10 +4,12 @@
 //   over the share your resistances let through, for equal parts physical, fire,
 //   cold, lightning and chaos. Chaos takes energy shield twice as fast. Armour,
 //   evasion and a piece's base defences are left out on both sides.
-// - damage is your weapon hits (damage.ts) with the flat damage, attack speed,
-//   crit and melee levels of the piece in place of what it replaces.
+// - damage is that of your whole build when Path of Building's engine can work it
+//   out (full-damage.ts). Otherwise it is your weapon hits (damage.ts) with the flat
+//   damage, attack speed, crit and melee levels of the piece in place of the old.
 import { Element, ELEMENTS, RES_CAP, ScoredMod, WornItem } from "./config";
 import { spellPower } from "./spell-damage";
+import type { Full } from "./full-damage";
 import type { PlayStyle } from "./style";
 import { CritFrom, critNow, PER_LEVEL, stepsOf, wornDamage } from "./damage";
 
@@ -17,6 +19,8 @@ export interface Gain {
   survival: number | null;
   /** worked out with more guessing, for spells */
   rough?: boolean;
+  /** the damage is that of your whole build, from full-damage.ts */
+  whole?: boolean;
 }
 
 type Res = Partial<Record<Element, number | null>>;
@@ -26,6 +30,8 @@ export interface Me {
   stats?: Record<string, number>;
   /** how you play; left out, everything is an attack */
   style?: PlayStyle;
+  /** your whole build with other pieces on, see full-damage.ts */
+  full?: Full;
 }
 /** the levels that your attacks get */
 export const levelKey = (s?: PlayStyle) =>
@@ -129,12 +135,16 @@ function damageAround(me: Me, next: ScoredMod[], old: ScoredMod[]) {
   );
 }
 
-/** `weapon`: how much more it deals, already worked out by compareWeapons */
+/**
+ * `weapon`: how much more it deals, already worked out by compareWeapons.
+ * `text`: the item as copied, for the whole build.
+ */
 export function gainOf(
   me: Me,
   slot: string,
   mods: ScoredMod[],
   weapon: number | null = null,
+  text?: string,
 ): Gain {
   const old = me.worn.find((w) => w.slot === slot)?.mods ?? [];
   const inHand = /^Set /.test(slot);
@@ -149,17 +159,19 @@ export function gainOf(
       1
     );
   };
+  const whole = text ? me.full?.([{ slot, text }]) : undefined;
+  const guess = () =>
+    // without the whole build nothing is known of your minions' damage
+    way === "minion"
+      ? null
+      : way === "spell"
+        ? spell()
+        : inHand
+          ? weapon
+          : damageAround(me, mods, old);
   return {
-    // your minions' damage isn't known, so nothing is said about it
-    damage:
-      way === "minion"
-        ? null
-        : way === "spell"
-          ? spell()
-          : inHand
-            ? weapon
-            : damageAround(me, mods, old),
-    ...(way === "spell" && { rough: true }),
+    damage: whole ?? guess(),
+    ...(whole != null ? { whole: true } : way === "spell" && { rough: true }),
     survival: survivalOf(me, {
       res: Object.fromEntries(
         ELEMENTS.map((el) => [el, resIn(mods, el) - resIn(old, el)]),

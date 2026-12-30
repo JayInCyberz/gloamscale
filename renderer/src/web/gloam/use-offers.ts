@@ -1,9 +1,9 @@
 // What your searches found so far, for every slot, by what a coin of it buys.
-import { styleOf } from "./style";
 import { computed, shallowReactive } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import { AppConfig } from "../Config";
 import { Bid, gainOf, rankBids, survivalOf } from "./gains";
+import { meOf } from "./full-damage";
 import type { ShopResult } from "./shop";
 import { suggest } from "./suggest";
 import { useGearPlan } from "./use-gear-plan";
@@ -22,12 +22,7 @@ export const useOffers = createGlobalState(() => {
   const found = shallowReactive<Record<string, Found>>({});
   const cfg = computed(() => AppConfig().gloam);
   const steps = computed(() => suggest(cfg.value));
-  const me = computed(() => ({
-    res: cfg.value.res,
-    worn: cfg.value.worn,
-    stats: cfg.value.character?.stats,
-    style: styleOf(cfg.value),
-  }));
+  const me = computed(() => meOf(cfg.value));
 
   const market = computed((): Bid[] => [
     ...steps.value.flatMap((s) =>
@@ -56,7 +51,7 @@ export const useOffers = createGlobalState(() => {
         name: p.name,
         price: p.price,
         ex: p.ex,
-        gain: gainOf(me.value, slot, p.mods),
+        gain: gainOf(me.value, slot, p.mods, null, p.text),
         link: p.link,
         about: p.lines.join(", "),
       })),

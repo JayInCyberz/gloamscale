@@ -109,7 +109,7 @@ export function whyCall(
           } ${
             fit.usable && fit.wornScore != null
               ? fit.damage != null && fit.damage <= -0.05
-                ? `It isn't for you: your ${slotWords(fit.slot!)} hits harder.`
+                ? `It isn't for you: your ${slotWords(fit.slot!)} ${fit.whole ? "gives you more damage" : "hits harder"}.`
                 : `It isn't for you: ${fit.score} for your build against ${fit.wornScore} for what you wear.`
               : ""
           }`.trim()

@@ -1,0 +1,282 @@
+<template>
+  <div class="flex flex-col gap-4" data-test="damage-view">
+    <section v-if="!cfg.character">
+      <h3 class="font-poe-sc text-lg text-gray-100">Your damage</h3>
+      <p class="text-gray-300">
+        Read in your character under
+        <button class="text-ember-400 hover:underline" @click="toFix">
+          What to fix</button
+        >, and this page shows what every skill of yours does.
+      </p>
+    </section>
+    <section v-else-if="!cfg.character.code" data-test="damage-old">
+      <h3 class="font-poe-sc text-lg text-gray-100">Your damage</h3>
+      <p class="text-gray-300">
+        Your character was read in by an older version, which didn't keep what
+        this needs. Read it in once more under
+        <button class="text-ember-400 hover:underline" @click="toFix">
+          What to fix</button
+        >.
+      </p>
+    </section>
+    <template v-else>
+      <section>
+        <div class="flex flex-wrap items-end gap-x-6 gap-y-2">
+          <h3 class="font-poe-sc text-lg text-gray-100">Your damage</h3>
+          <label class="flex items-center gap-2 text-gray-400"
+            >against
+            <select v-model="enemy" :class="$style.field" data-test="enemy">
+              <option v-for="[id, name] in ENEMIES" :key="id" :value="id">
+                {{ name }}
+              </option>
+            </select>
+          </label>
+        </div>
+        <p v-if="!opened" class="mt-1 text-gray-300" data-test="damage-wait">
+          <template v-if="engine.error">
+            This build could not be worked out, so the pages use the simpler
+            estimate for now. It is tried again in a minute.
+            <span class="block text-gray-500">{{ firstLine }}</span>
+          </template>
+          <template v-else>
+            Working it out. The first time takes some seconds.
+          </template>
+        </p>
+        <p v-else-if="!skill" class="mt-1 text-gray-300">
+          None of your skills does damage that can be worked out.
+        </p>
+        <template v-else>
+          <p class="mt-2 text-gray-400">
+            {{ nameOf(skill) }}, the skill your damage comes from
+          </p>
+          <p class="tnum text-3xl text-gray-100" data-test="damage-total">
+            {{ num(Math.round(totalOf(skill, cfg))) }}
+            <span class="text-base text-gray-400">{{ per(skill) }}</span>
+          </p>
+          <p v-if="skill.minion" class="mt-1 flex items-center gap-2">
+            <label class="text-gray-400"
+              >You have
+              <input
+                v-model.lazy.number="minions"
+                type="number"
+                min="1"
+                max="99"
+                :class="[$style.field, 'w-16']"
+                data-test="minions"
+              />
+              of them,</label
+            >
+            <span class="text-gray-300"
+              >{{ num(Math.round(skill.minion)) }} each</span
+            >
+          </p>
+          <table class="tnum mt-2" :class="$style.table">
+            <tr v-for="r in parts" :key="r.name">
+              <td class="text-gray-400">{{ r.name }}</td>
+              <td class="text-right text-gray-100">{{ r.value }}</td>
+            </tr>
+          </table>
+        </template>
+        <p v-if="opened?.unread.length" class="mt-2 text-ember-400">
+          Left out, because it could not be read:
+          {{ opened.unread.map(slotWords).join(", ") }}.
+        </p>
+      </section>
+
+      <section v-if="skill" data-test="what-adds">
+        <h3 class="font-poe-sc text-lg text-gray-100">
+          What one more good mod adds
+        </h3>
+        <table class="tnum w-full" :class="$style.table">
+          <tr v-for="l in adds" :key="l.line">
+            <td class="text-gray-100">
+              {{ l.line }}
+              <span class="block text-gray-500">{{ l.on }}</span>
+            </td>
+            <td
+              class="whitespace-nowrap text-right"
+              :class="l.more! > 0.0005 ? 'text-green-400' : 'text-gray-500'"
+            >
+              {{ l.more! > 0.0005 ? signed(l.more!) : "nothing" }}
+            </td>
+          </tr>
+        </table>
+        <p v-if="waiting" class="text-gray-400">Working it out.</p>
+      </section>
+
+      <section v-if="others.length" data-test="other-skills">
+        <h3 class="font-poe-sc text-lg text-gray-100">Your other skills</h3>
+        <table class="tnum w-full" :class="$style.table">
+          <tr v-for="s in others" :key="`${s.group}.${s.active}`">
+            <td class="text-gray-100">
+              {{ nameOf(s) }}
+              <span v-if="s.set > 1" class="text-gray-500">
+                weapon set {{ s.set }}</span
+              >
+            </td>
+            <td class="text-right">
+              <button
+                v-if="mine.has(gemOf(s)) && gemOf(s) !== gemOf(skill!)"
+                class="text-ember-400 hover:underline"
+                data-test="go-by"
+                @click="goBy(gemOf(s))"
+              >
+                Go by this one
+              </button>
+            </td>
+            <td class="whitespace-nowrap text-right text-gray-300">
+              {{ num(Math.round(totalOf(s, cfg))) }} {{ per(s) }}
+            </td>
+          </tr>
+        </table>
+        <p class="mt-1 text-gray-500">
+          Each on its own. They don't add up, because you can't use them all at
+          once. All advice in the app goes by the one at the top.
+        </p>
+      </section>
+
+      <why-box title="How this is worked out">
+        <p>
+          With the rules of Path of Building, which runs inside the app: your
+          tree, gems, supports, jewels, gear, damage over time and minions are
+          all in it. Pieces you saved after reading in your character count too.
+        </p>
+        <p>
+          It is the damage while you keep hitting. Buffs, charges and enemy
+          states count as they are set in the build you read in, so ones you
+          only have in a fight can be missing. That changes the total more than
+          it changes the comparison between two pieces.
+        </p>
+        <p>
+          The skill is the one under Priorities, How you play. To see what a
+          piece changes, use Gear what-if or check it in the game.
+        </p>
+      </why-box>
+    </template>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed } from "vue";
+import type { EngineSkill } from "@ipc/engine";
+import { AppConfig, saveConfig } from "../Config";
+import { slotWords } from "./config";
+import {
+  ENEMIES,
+  engine,
+  enemyOf,
+  lineAdds,
+  minionsOf,
+  nameOf,
+  pickSkill,
+  skillsOf,
+  totalOf,
+} from "./full-damage";
+import { signed } from "./gains";
+import { go } from "./nav";
+import { freshWeights, playOf, styleOf } from "./style";
+import { untouched } from "./kit";
+import { classNow } from "./profiles";
+import { num } from "./useMoney";
+import { linesFor } from "./what-adds";
+import WhyBox from "./WhyBox.vue";
+
+const cfg = computed(() => AppConfig().gloam);
+const opened = computed(() => skillsOf(cfg.value));
+const skill = computed(
+  () => opened.value && pickSkill(opened.value.skills, cfg.value),
+);
+const others = computed(() =>
+  (opened.value?.skills ?? [])
+    .filter((s) => s !== skill.value && totalOf(s, cfg.value) > 0)
+    .sort((a, b) => totalOf(b, cfg.value) - totalOf(a, cfg.value)),
+);
+const enemy = computed({
+  get: () => enemyOf(cfg.value),
+  set: (enemy) => {
+    cfg.value.play = { ...playOf(cfg.value), enemy };
+    saveConfig();
+  },
+});
+const minions = computed({
+  get: () => (skill.value ? minionsOf(skill.value, cfg.value) : 1),
+  set: (n) => {
+    const play = playOf(cfg.value);
+    const count = Math.min(99, Math.max(1, Math.round(Number(n)) || 1));
+    cfg.value.play = {
+      ...play,
+      minions: { ...play.minions, [nameOf(skill.value!)]: count },
+    };
+    saveConfig();
+  },
+});
+
+const mine = computed(
+  () => new Set((cfg.value.character?.skills ?? []).map((s) => s.name)),
+);
+const per = (s: EngineSkill) => (s.once ? "a use" : "a second");
+const gemOf = (s: EngineSkill) => s.gem ?? nameOf(s);
+function goBy(main: string) {
+  const c = cfg.value;
+  // the priorities follow the skill until you set them yourself
+  const was = untouched(c, classNow(c));
+  c.play = { ...playOf(c), main };
+  freshWeights(c, was);
+  saveConfig();
+}
+
+const one = (n: number) => String(Math.round(n * 10) / 10);
+const parts = computed(() => {
+  const s = skill.value!;
+  const kinds = Object.entries(s.types).sort((a, b) => b[1] - a[1]);
+  const sum = kinds.reduce((a, [, n]) => a + n, 0);
+  return [
+    s.hit && ["Average hit, crits and misses in it", num(Math.round(s.hit))],
+    s.hit && s.speed && !s.once && ["Hits a second", one(s.speed)],
+    s.hit && ["Chance to hit", `${Math.round(s.chance)}%`],
+    s.hit && s.crit && ["Crit chance", `${one(s.crit)}%`],
+    s.hit && s.crit && ["A crit does this much more", `${one(s.bonus)}%`],
+    kinds.length > 0 && [
+      "Made of",
+      kinds
+        .map(([k, n]) => `${Math.round((100 * n) / sum)}% ${k.toLowerCase()}`)
+        .join(", "),
+    ],
+    ...Object.entries(s.dots).map(([k, n]) => [
+      `${k[0].toUpperCase()}${k.slice(1)}, a second`,
+      num(Math.round(n)),
+    ]),
+  ]
+    .filter((r): r is string[] => Array.isArray(r))
+    .map(([name, value]) => ({ name, value }));
+});
+
+const tries = computed(() =>
+  skill.value
+    ? linesFor(styleOf(cfg.value)).map((l) => ({
+        ...l,
+        more: lineAdds(cfg.value, skill.value!, l.line),
+      }))
+    : [],
+);
+const adds = computed(() =>
+  tries.value
+    .filter((l) => typeof l.more === "number")
+    .sort((a, b) => b.more! - a.more!),
+);
+const waiting = computed(() => tries.value.some((l) => l.more === undefined));
+const firstLine = computed(() => engine.error.split("\n")[0].slice(0, 200));
+const toFix = () => go({ tab: "character", view: "fix" });
+</script>
+
+<style lang="postcss" module>
+.field {
+  @apply rounded border border-gray-700 bg-gray-900 px-2 py-1 text-gray-100;
+}
+.table td {
+  @apply border-t border-gray-700 py-1 pr-6 align-top;
+  &:last-child {
+    @apply pr-0;
+  }
+}
+</style>

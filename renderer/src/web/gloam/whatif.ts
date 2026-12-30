@@ -92,6 +92,8 @@ export interface Line {
 export interface WhatIf {
   /** 0.1 = 10% more; null when it can't be worked out */
   damage: number | null;
+  /** worked out for your whole build */
+  whole: boolean;
   /** with the other weapon set, when that changes or differs */
   damage2: number | null;
   survival: number | null;
@@ -143,8 +145,17 @@ export function whatIf(me: Me, swaps: Swaps, rerune: boolean): WhatIf {
     const is = power(me, after, set);
     return was && is ? is / was - 1 : null;
   };
-  const damage = ratio("I");
-  const damage2 = ratio("II");
+  // a piece saved by an older version has no text to give the engine
+  const pieces = Object.entries(swaps).map(([slot, w]) => ({
+    slot,
+    text: w ? (w.text ?? "") : null,
+    runes: rerune,
+  }));
+  const full = (set: 1 | 2) =>
+    pieces.some((p) => p.text === "") ? undefined : me.full?.(pieces, set);
+  const whole = full(1);
+  const damage = whole ?? ratio("I");
+  const damage2 = full(2) ?? ratio("II");
 
   const s = me.stats ?? {};
   const lines: Line[] = [];
@@ -191,6 +202,7 @@ export function whatIf(me: Me, swaps: Swaps, rerune: boolean): WhatIf {
   }
   return {
     damage,
+    whole: whole != null,
     damage2,
     survival: survivalOf(me, { res: dRes, life, es }),
     res,

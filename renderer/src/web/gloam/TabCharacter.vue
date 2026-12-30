@@ -2,6 +2,7 @@
   <panes v-model="views.character" :groups="PAGES.character">
     <template #goal><goal-view /></template>
     <template #whatif><what-if-view /></template>
+    <template #damage><damage-view /></template>
     <template #build><build-check /></template>
     <template #gems><gem-view /></template>
     <template #patch>
@@ -349,6 +350,7 @@ import { useClientLog } from "../client-log/client-log";
 import { Element, ELEMENTS, WornItem } from "./config";
 import { wornFrom } from "./build";
 import { baseClass, untouched } from "./kit";
+import DamageView from "./DamageView.vue";
 import { codeFrom, ninjaCharacter, PobError, readCharacter } from "./pob";
 import { classNow, titleOf } from "./profiles";
 import { freshWeights, playOf } from "./style";
@@ -450,9 +452,8 @@ async function load(text: string) {
   busy.value = true;
   error.value = "";
   try {
-    const found = await readCharacter(
-      await codeFrom(text, (url) => Host.proxy(url)),
-    );
+    const read = await codeFrom(text, (url) => Host.proxy(url));
+    const found = await readCharacter(read);
     const c = cfg.value;
     const now = classNow(c);
     const own = !untouched(c, now);
@@ -468,8 +469,16 @@ async function load(text: string) {
       className: cls,
       ...(page && !me.value.name ? { name: page.name } : {}),
     });
-    c.character = found.info;
-    c.worn = found.gear.map((g) => wornFrom(g.item, g.slot, g));
+    c.character = {
+      ...found.info,
+      code: read.trim(),
+      geared: found.gear.map((g) => g.slot),
+    };
+    c.worn = found.gear.map((g) => {
+      const worn = wornFrom(g.item, g.slot, g);
+      delete worn.text;
+      return worn;
+    });
     for (const el of ELEMENTS) {
       if (found.res[el] != null) c.res[el] = Math.round(found.res[el]!);
     }

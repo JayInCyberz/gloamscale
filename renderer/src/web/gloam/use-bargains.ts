@@ -20,11 +20,11 @@ import {
   wantOf,
 } from "./bargains";
 import { evaluateFit, priceFromListings, scoreMods } from "./build";
+import { meOf } from "./full-damage";
 import { both, Gain, gainOf } from "./gains";
 import { compareWith, DAY } from "./pricer";
 import { buildRequest, listingTypeOf, readListing } from "./shop";
 import type { Want } from "./suggest";
-import { styleOf } from "./style";
 import { room } from "./use-gear-plan";
 import { useOffers } from "./use-offers";
 import { num, useMoney } from "./useMoney";
@@ -56,6 +56,20 @@ export const useBargains = createGlobalState(() => {
   const cfg = computed(() => AppConfig().gloam);
 
   const finds = shallowRef<Find[]>([]);
+  const gainFor = (item: ParsedItem, slot: string) =>
+    gainOf(
+      meOf(cfg.value),
+      slot,
+      scoreMods(item),
+      evaluateFit(item, cfg.value, slot).damage,
+      item.rawText,
+    );
+  /** the damage of the whole build comes in after the find does */
+  const shown = computed(() =>
+    finds.value.map((f) =>
+      f.gain ? { ...f, gain: gainFor(f.item, f.slot) } : f,
+    ),
+  );
   const step = shallowRef("");
   const error = shallowRef("");
   /** what the last press went through */
@@ -107,19 +121,7 @@ export const useBargains = createGlobalState(() => {
         if (read.item.category !== want.category) return [];
         const mods = scoreMods(read.item);
         const { slot } = want;
-        const gain = slot
-          ? gainOf(
-              {
-                res: cfg.value.res,
-                worn: cfg.value.worn,
-                stats: cfg.value.character?.stats,
-                style: styleOf(cfg.value),
-              },
-              slot,
-              mods,
-              evaluateFit(read.item, cfg.value, slot).damage,
-            )
-          : null;
+        const gain = slot ? gainFor(read.item, slot) : null;
         // for you: what a coin of it buys; to sell: what buyers want on it
         const rank = gain
           ? both(gain) / Math.max(ask, 0.5)
@@ -245,5 +247,5 @@ export const useBargains = createGlobalState(() => {
     error.value = "";
     left.value = 0;
   }
-  return { left, reset, finds, step, error, did, wants, look, stop };
+  return { left, reset, finds: shown, step, error, did, wants, look, stop };
 });
