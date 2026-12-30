@@ -10,8 +10,6 @@ export interface HostConfig {
   windowTitle: string;
   language: string;
   readClientLog: boolean;
-  libraryAlpha: boolean;
-  libraryOutputPath: string | null;
   initialDelay: number;
   hideOverlayOnBlur: boolean;
   check: CheckMode | null;
@@ -38,10 +36,6 @@ export interface ShortcutAction {
         type: "copy-item";
         focusOverlay?: boolean;
         target: string;
-      }
-    | {
-        type: "ocr-text";
-        target: "heist-gems";
       }
     | {
         type: "trigger-event";
@@ -107,10 +101,8 @@ export type IpcEvent =
   | IpcItemText
   | IpcScreenRead
   | IpcSheetRead
-  | IpcOcrText
   | IpcConfigChanged
   | IpcUserAction
-  | IpcWriteToFile
   | IpcNotice
   | IpcCheckMode
   | IpcPanelState
@@ -226,16 +218,6 @@ type IpcItemText = Event<
   }
 >;
 
-type IpcOcrText = Event<
-  "MAIN->CLIENT::ocr-text",
-  {
-    target: string;
-    pressTime: number;
-    ocrTime: number;
-    paragraphs: string[];
-  }
->;
-
 /** Something with a name on it. Places are shares of the game window, 0 to 1. */
 export interface ScreenLabel {
   x0: number;
@@ -328,25 +310,6 @@ type IpcUserAction = Event<
       /** one line for the game's chat, on one press of the player */
       action: "chat";
       text: string;
-    }
->;
-
-type IpcWriteToFile = Event<
-  "CLIENT->MAIN::write-data",
-  | {
-      action: "log-item";
-      text: string;
-    }
-  | {
-      action: "session";
-      start: boolean;
-      name?: string;
-      header?: string;
-    }
-  | {
-      action: "client-log-event";
-      data: ClientLogEvent;
-      close: boolean;
     }
 >;
 

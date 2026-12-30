@@ -102,9 +102,7 @@ import SettingsDebug from "./debug.vue";
 import SettingsMaps from "../map-check/settings-maps.vue";
 import SettingsStashSearch from "../stash-search/stash-search-editor.vue";
 import SettingsStopwatch from "../stopwatch/settings-stopwatch.vue";
-import SettingsItemSearch from "../item-search/settings-item-search.vue";
 import SettingsLeveling from "../leveling/settings-leveling.vue";
-import SettingsLibrary from "../library/settings-library.vue";
 import { disableWidget, enableWidget, findWidget } from "./utils";
 
 function quit() {
@@ -204,23 +202,6 @@ export default defineComponent({
       },
     );
 
-    watch(
-      () =>
-        configClone.value?.enableAlphas &&
-        configClone.value?.alphas.includes("library"),
-      (curr) => {
-        if (curr === undefined) return;
-        const library = findWidget("library", configClone.value!);
-        if (!library) return;
-
-        if (curr) {
-          enableWidget(library);
-        } else {
-          disableWidget(library);
-        }
-      },
-    );
-
     const menuItems = computed(() =>
       flatJoin(
         menuByType(configWidget.value?.wmType).map((group) =>
@@ -294,10 +275,6 @@ function menuByType(type?: string) {
       return [[SettingsItemcheck, SettingsMaps]];
     case "price-check":
       return [[SettingsPricecheck]];
-    case "item-search":
-      return [[SettingsItemSearch]];
-    case "library":
-      return [[SettingsLibrary]];
     default:
       return [
         [SettingsHotkeys],

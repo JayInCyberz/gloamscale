@@ -5,47 +5,41 @@
       :placeholder="t('widget.title')"
       v-model="title"
     />
-    <dnd-container
-      tag="div"
-      class="flex flex-col gap-y-2"
-      v-model="entries"
-      item-key="id"
-      handle="[data-qa=drag-handle]"
-      :animation="200"
-      :force-fallback="true"
-    >
-      <template #item="{ element: entry }">
-        <div
-          class="grid gap-0.5"
-          style="grid-template-columns: auto 1fr auto auto"
+    <div class="flex flex-col gap-y-2">
+      <div
+        v-for="(entry, i) in entries"
+        :key="entry.id"
+        class="grid gap-0.5"
+        style="grid-template-columns: auto 1fr auto auto"
+      >
+        <button
+          class="h-6 w-6 rounded-l bg-gray-700 leading-none"
+          title="Move up"
+          :disabled="!i"
+          @click="moveUp(i)"
         >
-          <button
-            class="h-6 w-6 cursor-move rounded-l bg-gray-700 leading-none"
-            data-qa="drag-handle"
-          >
-            <i class="fas fa-grip-vertical text-gray-400" />
-          </button>
-          <input
-            v-model="entry.text"
-            :placeholder="t('stash_search.search_text')"
-            class="col-span-2 px-1 leading-6"
-            :class="entry.text.length > 250 ? 'bg-red-800' : 'bg-gray-900'"
-          />
-          <button
-            class="h-6 w-6 rounded-r bg-gray-700 leading-none"
-            @click="removeEntry(entry.id)"
-          >
-            <i class="fas fa-times text-gray-400" />
-          </button>
-          <input
-            v-model="entry.name"
-            :placeholder="t('stash_search.friendly_name')"
-            class="col-start-2 rounded bg-gray-900 px-1 leading-6"
-          />
-          <hotkey-input v-model="entry.hotkey" />
-        </div>
-      </template>
-    </dnd-container>
+          <i class="fas fa-arrow-up text-gray-400" />
+        </button>
+        <input
+          v-model="entry.text"
+          :placeholder="t('stash_search.search_text')"
+          class="col-span-2 px-1 leading-6"
+          :class="entry.text.length > 250 ? 'bg-red-800' : 'bg-gray-900'"
+        />
+        <button
+          class="h-6 w-6 rounded-r bg-gray-700 leading-none"
+          @click="removeEntry(entry.id)"
+        >
+          <i class="fas fa-times text-gray-400" />
+        </button>
+        <input
+          v-model="entry.name"
+          :placeholder="t('stash_search.friendly_name')"
+          class="col-start-2 rounded bg-gray-900 px-1 leading-6"
+        />
+        <hotkey-input v-model="entry.hotkey" />
+      </div>
+    </div>
     <button class="btn mt-2" style="min-width: 6rem" @click="addEntry">
       {{ t("Add") }}
     </button>
@@ -55,14 +49,13 @@
 <script lang="ts">
 import { defineComponent } from "vue";
 import { useI18n } from "vue-i18n";
-import DndContainer from "vuedraggable";
 import HotkeyInput from "../settings/HotkeyInput.vue";
 import { configProp, configModelValue } from "../settings/utils.js";
 import type { StashSearchWidget } from "./widget.js";
 
 export default defineComponent({
   name: "stash_search.name",
-  components: { DndContainer, HotkeyInput },
+  components: { HotkeyInput },
   props: configProp<StashSearchWidget>(),
   setup(props) {
     const { t } = useI18n();
@@ -71,6 +64,10 @@ export default defineComponent({
       t,
       title: configModelValue(() => props.configWidget, "wmTitle"),
       entries: configModelValue(() => props.configWidget, "entries"),
+      moveUp(i: number) {
+        const { entries } = props.configWidget;
+        entries.splice(i - 1, 0, ...entries.splice(i, 1));
+      },
       removeEntry(id: number) {
         props.configWidget.entries = props.configWidget.entries.filter(
           (_) => _.id !== id,

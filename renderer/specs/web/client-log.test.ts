@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { setupTests } from "@specs/vitest.setup";
 import { init } from "@/assets/data";
-import { useClientLog } from "@/web/client-log/client-log";
+import { logRules, useClientLog } from "@/web/client-log/client-log";
 import fs from "fs";
-import { Host } from "@/web/background/IPC";
-import {
+import type {
+  ClientLogEvent,
   AfkEvent,
   AltTabEvent,
   GameVersionEvent,
@@ -17,6 +17,8 @@ import {
   SkillPointEvent,
 } from "@ipc/types";
 import path from "path";
+
+const parsed = vi.fn((_event: ClientLogEvent) => {});
 
 const log1 = `
 2025/09/11 18:21:43 167690796 f0c29dd2 [INFO Client 438888] Doodad hash: 1705339803
@@ -750,6 +752,8 @@ const logStartThroughRedVale = `
 
 describe("clientLog", () => {
   beforeEach(async () => {
+    parsed.mockClear();
+    logRules.parsed = parsed;
     vi.clearAllMocks();
     setupTests();
     await init("en");
@@ -765,7 +769,7 @@ describe("clientLog", () => {
         handleLine(line);
       }).not.toThrow();
     }
-    expect(Host.sendEvent).toHaveBeenCalled();
+    expect(parsed).toHaveBeenCalled();
   });
 
   it("should parse second log", () => {
@@ -776,7 +780,7 @@ describe("clientLog", () => {
         handleLine(line);
       }).not.toThrow();
     }
-    expect(Host.sendEvent).toHaveBeenCalled();
+    expect(parsed).toHaveBeenCalled();
   });
 
   it("Should parse full campaign client log", () => {
@@ -789,7 +793,7 @@ describe("clientLog", () => {
       handleLine(line);
     }
 
-    expect(Host.sendEvent).toHaveBeenCalled();
+    expect(parsed).toHaveBeenCalled();
   });
 
   it("Timestamp should be correct format", () => {
@@ -798,18 +802,10 @@ describe("clientLog", () => {
     for (const line of log1.split("\n")) {
       handleLine(line);
     }
-    vi.mocked(Host.sendEvent).mock.calls.forEach((call) => {
+    parsed.mock.calls.forEach((call) => {
       const arg = call[0];
-      expect(arg.name).toBe("CLIENT->MAIN::write-data");
 
-      if (
-        arg.name !== "CLIENT->MAIN::write-data" ||
-        arg.payload.action !== "client-log-event"
-      ) {
-        return;
-      }
-
-      const d = new Date(arg.payload.data.ts);
+      const d = new Date(arg.ts);
 
       expect(d.getUTCFullYear()).toBe(2025);
       expect(d.getUTCMonth()).toBe(8); // because zero indexed for some reason
@@ -827,14 +823,7 @@ describe("clientLog", () => {
       handleLine(line);
     }
 
-    const calls = vi
-      .mocked(Host.sendEvent)
-      .mock.calls.filter(
-        (c) =>
-          c[0].name === "CLIENT->MAIN::write-data" &&
-          c[0].payload.action === "client-log-event" &&
-          c[0].payload.data.type === "game-start",
-      );
+    const calls = parsed.mock.calls.filter((c) => c[0].type === "game-start");
     expect(calls.length).toBe(count);
   });
 
@@ -848,14 +837,7 @@ describe("clientLog", () => {
       handleLine(line);
     }
 
-    const calls = vi
-      .mocked(Host.sendEvent)
-      .mock.calls.filter(
-        (c) =>
-          c[0].name === "CLIENT->MAIN::write-data" &&
-          c[0].payload.action === "client-log-event" &&
-          c[0].payload.data.type === "load-zone",
-      );
+    const calls = parsed.mock.calls.filter((c) => c[0].type === "load-zone");
     expect(calls.length).toBe(count);
   });
 
@@ -869,17 +851,10 @@ describe("clientLog", () => {
       handleLine(line);
     }
 
-    const calls = vi
-      .mocked(Host.sendEvent)
-      .mock.calls.filter(
-        (c) =>
-          c[0].name === "CLIENT->MAIN::write-data" &&
-          c[0].payload.action === "client-log-event" &&
-          c[0].payload.data.type === "level-up",
-      );
+    const calls = parsed.mock.calls.filter((c) => c[0].type === "level-up");
     expect(calls.length).toBe(count);
     calls.forEach((call) => {
-      const arg = call[0].payload as unknown as { data: LevelUpEvent };
+      const arg = { data: call[0] as LevelUpEvent };
       expect(arg.data.charName.toLowerCase()).toContain("kvan");
     });
   });
@@ -894,17 +869,10 @@ describe("clientLog", () => {
       handleLine(line);
     }
 
-    const calls = vi
-      .mocked(Host.sendEvent)
-      .mock.calls.filter(
-        (c) =>
-          c[0].name === "CLIENT->MAIN::write-data" &&
-          c[0].payload.action === "client-log-event" &&
-          c[0].payload.data.type === "game-version",
-      );
+    const calls = parsed.mock.calls.filter((c) => c[0].type === "game-version");
     expect(calls.length).toBe(count);
     calls.forEach((call) => {
-      const arg = call[0].payload as unknown as { data: GameVersionEvent };
+      const arg = { data: call[0] as GameVersionEvent };
       expect(arg.data.version.toLowerCase()).toBe("4.4.0j");
     });
   });
@@ -919,18 +887,11 @@ describe("clientLog", () => {
       handleLine(line);
     }
 
-    const calls = vi
-      .mocked(Host.sendEvent)
-      .mock.calls.filter(
-        (c) =>
-          c[0].name === "CLIENT->MAIN::write-data" &&
-          c[0].payload.action === "client-log-event" &&
-          c[0].payload.data.type === "alt-tab",
-      );
+    const calls = parsed.mock.calls.filter((c) => c[0].type === "alt-tab");
     expect(calls.length).toBe(count);
     let lastWas = true;
     calls.forEach((call) => {
-      const arg = call[0].payload as unknown as { data: AltTabEvent };
+      const arg = { data: call[0] as AltTabEvent };
       expect(arg.data.gameFocused).toBe(!lastWas);
       lastWas = arg.data.gameFocused;
     });
@@ -958,18 +919,11 @@ describe("clientLog", () => {
       handleLine(line);
     }
 
-    const calls = vi
-      .mocked(Host.sendEvent)
-      .mock.calls.filter(
-        (c) =>
-          c[0].name === "CLIENT->MAIN::write-data" &&
-          c[0].payload.action === "client-log-event" &&
-          c[0].payload.data.type === "npc",
-      );
+    const calls = parsed.mock.calls.filter((c) => c[0].type === "npc");
     expect(calls.length).toBe(count);
     const npcCounts: Record<string, number> = {};
     calls.forEach((call) => {
-      const arg = call[0].payload as unknown as { data: NpcEvent };
+      const arg = { data: call[0] as NpcEvent };
       npcCounts[arg.data.npcName] = (npcCounts[arg.data.npcName] ?? 0) + 1;
     });
     expect(npcCounts).toEqual(expectedCounts);
@@ -985,17 +939,10 @@ describe("clientLog", () => {
       handleLine(line);
     }
 
-    const calls = vi
-      .mocked(Host.sendEvent)
-      .mock.calls.filter(
-        (c) =>
-          c[0].name === "CLIENT->MAIN::write-data" &&
-          c[0].payload.action === "client-log-event" &&
-          c[0].payload.data.type === "player-death",
-      );
+    const calls = parsed.mock.calls.filter((c) => c[0].type === "player-death");
     expect(calls.length).toBe(count);
     calls.forEach((call) => {
-      const arg = call[0].payload as unknown as { data: PlayerDeathEvent };
+      const arg = { data: call[0] as PlayerDeathEvent };
       expect(arg.data.charName.toLowerCase()).toContain("kvan");
     });
   });
@@ -1012,19 +959,14 @@ describe("clientLog", () => {
         handleLine(line);
       }
 
-      const calls = vi
-        .mocked(Host.sendEvent)
-        .mock.calls.filter(
-          (c) =>
-            c[0].name === "CLIENT->MAIN::write-data" &&
-            c[0].payload.action === "client-log-event" &&
-            c[0].payload.data.type === "passive-tree",
-        );
+      const calls = parsed.mock.calls.filter(
+        (c) => c[0].type === "passive-tree",
+      );
       expect(calls.length).toBe(count);
       let added = 0;
       let removed = 0;
       calls.forEach((call) => {
-        const arg = call[0].payload as unknown as { data: PassiveTreeEvent };
+        const arg = { data: call[0] as PassiveTreeEvent };
         expect(arg.data.nodeId.match(/\d/)).toBeTruthy();
         if (arg.data.allocate) {
           added++;
@@ -1047,17 +989,12 @@ describe("clientLog", () => {
       handleLine(line);
     }
 
-    const calls = vi
-      .mocked(Host.sendEvent)
-      .mock.calls.filter(
-        (c) =>
-          c[0].name === "CLIENT->MAIN::write-data" &&
-          c[0].payload.action === "client-log-event" &&
-          c[0].payload.data.type === "permanent-bonus",
-      );
+    const calls = parsed.mock.calls.filter(
+      (c) => c[0].type === "permanent-bonus",
+    );
     expect(calls.length).toBe(count);
     calls.forEach((call) => {
-      const arg = call[0].payload as unknown as { data: PermanentBonusEvent };
+      const arg = { data: call[0] as PermanentBonusEvent };
       expect(arg.data.charName.toLowerCase()).toContain("kvan");
       expect(arg.data.permanentBonus.match(/\d/)).toBeTruthy();
     });
@@ -1073,17 +1010,10 @@ describe("clientLog", () => {
       handleLine(line);
     }
 
-    const calls = vi
-      .mocked(Host.sendEvent)
-      .mock.calls.filter(
-        (c) =>
-          c[0].name === "CLIENT->MAIN::write-data" &&
-          c[0].payload.action === "client-log-event" &&
-          c[0].payload.data.type === "skill-point",
-      );
+    const calls = parsed.mock.calls.filter((c) => c[0].type === "skill-point");
     expect(calls.length).toBe(count);
     calls.forEach((call) => {
-      const arg = call[0].payload as unknown as { data: SkillPointEvent };
+      const arg = { data: call[0] as SkillPointEvent };
       expect(arg.data.points).toBe(2);
       expect(arg.data.pointType).toBeOneOf(["passive", "weapon-set"]);
     });
@@ -1099,19 +1029,12 @@ describe("clientLog", () => {
       handleLine(line);
     }
 
-    const calls = vi
-      .mocked(Host.sendEvent)
-      .mock.calls.filter(
-        (c) =>
-          c[0].name === "CLIENT->MAIN::write-data" &&
-          c[0].payload.action === "client-log-event" &&
-          c[0].payload.data.type === "map-nav",
-      );
+    const calls = parsed.mock.calls.filter((c) => c[0].type === "map-nav");
     expect(calls.length).toBe(count);
     let nullCount = 0;
     let unknownCount = 0;
     calls.forEach((call) => {
-      const arg = call[0].payload as unknown as { data: MapNavEvent };
+      const arg = { data: call[0] as MapNavEvent };
       const mapName = arg.data.mapName;
       if (mapName === "(null)") {
         nullCount++;
@@ -1133,22 +1056,11 @@ describe("clientLog", () => {
       handleLine(line);
     }
 
-    const calls = vi
-      .mocked(Host.sendEvent)
-      .mock.calls.filter(
-        (c) =>
-          c[0].name === "CLIENT->MAIN::write-data" &&
-          c[0].payload.action === "client-log-event" &&
-          c[0].payload.data.type === "afk",
-      );
+    const calls = parsed.mock.calls.filter((c) => c[0].type === "afk");
     expect(calls.length).toBe(count);
     if (count >= 2) {
-      expect(
-        (calls[0][0].payload as unknown as { data: AfkEvent }).data.isAfk,
-      ).toBe(true);
-      expect(
-        (calls[1][0].payload as unknown as { data: AfkEvent }).data.isAfk,
-      ).toBe(false);
+      expect((calls[0][0] as AfkEvent).isAfk).toBe(true);
+      expect((calls[1][0] as AfkEvent).isAfk).toBe(false);
     }
   });
 });

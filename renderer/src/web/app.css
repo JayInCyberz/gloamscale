@@ -1,5 +1,5 @@
-@import url("@fortawesome/fontawesome-free/css/all.min.css");
-@import url("animate.css/animate.css");
+@import url("@fortawesome/fontawesome-free/css/fontawesome.min.css");
+@import url("@fortawesome/fontawesome-free/css/solid.min.css");
 @import url("../assets/font.css");
 @import url("../assets/themes.css");
 @tailwind base;
@@ -238,4 +238,18 @@ div[data-tippy-root] .tippy-box[data-theme~="light"] > .tippy-arrow::before {
   transform-origin-x: 50%;
   transform-origin-y: 0px;
   transform-origin-z: initial;
+}
+
+/* the only moves the app makes */
+.animate__animated {
+  animation: gs-fade 1s both;
+}
+.animate__fadeOut,
+.animate__backOutDown {
+  animation-direction: reverse;
+}
+@keyframes gs-fade {
+  from {
+    opacity: 0;
+  }
 }

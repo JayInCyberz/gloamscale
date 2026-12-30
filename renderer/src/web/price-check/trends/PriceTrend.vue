@@ -80,33 +80,20 @@
             </div>
           </div>
           <div v-if="priceData.change" class="h-8 w-12">
-            <vue-apexcharts
-              type="area"
-              :options="{
-                chart: {
-                  sparkline: { enabled: true },
-                  animations: { enabled: false },
-                },
-                stroke: {
-                  curve: 'smooth',
-                  width: 1,
-                  colors: ['#a0aec0' /* gray.500 */],
-                },
-                fill: { colors: ['#4a5568' /* gray.700 */], type: 'solid' },
-                tooltip: { enabled: false },
-                plotOptions: { area: { fillTo: 'end' } },
-                yaxis: {
-                  show: false,
-                  min: priceData.change.graph.drawMin,
-                  max: priceData.change.graph.drawMax,
-                },
-              }"
-              :series="[
-                {
-                  data: priceData.change.graph.points,
-                },
-              ]"
-            />
+            <svg
+              viewBox="0 0 48 32"
+              class="h-full w-full"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <polygon :points="area" class="fill-gray-700" />
+              <polyline
+                :points="line"
+                fill="none"
+                class="stroke-gray-500"
+                stroke-width="1"
+              />
+            </svg>
           </div>
         </div>
         <div v-if="priceData.volume" class="flex flex-row items-center">
@@ -145,7 +132,6 @@ import {
 } from "@/web/background/Prices";
 import { isValuableBasetype, getDetailsId } from "./getDetailsId";
 import ItemQuickPrice from "@/web/ui/ItemQuickPrice.vue";
-import VueApexcharts from "vue3-apexcharts";
 import { ParsedItem } from "@/parser";
 import { artificialSlowdown } from "../trade/artificial-slowdown";
 import { ItemFilters } from "../filters/interfaces";
@@ -159,7 +145,6 @@ const slowdown = artificialSlowdown(800);
 export default defineComponent({
   components: {
     ItemQuickPrice,
-    VueApexcharts,
     UiItemImg,
     CoreCurrencyImg,
   },
@@ -238,8 +223,23 @@ export default defineComponent({
       return data;
     });
 
+    /** the week's line, in a box of 48 by 32 */
+    const line = computed(() => {
+      const g = priceData.value?.change?.graph;
+      if (!g) return "";
+      return g.points
+        .map((p, i) => {
+          const x = (48 * i) / (g.points.length - 1);
+          const y = 32 - (32 * (p - g.drawMin)) / (g.drawMax - g.drawMin);
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        })
+        .join(" ");
+    });
+
     return {
       t,
+      line,
+      area: computed(() => `0,32 ${line.value} 48,32`),
       priceData,
       openNinja() {
         window.open(priceData.value!.url);

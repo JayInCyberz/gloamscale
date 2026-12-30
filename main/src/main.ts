@@ -24,7 +24,6 @@ import { PhoneServer } from "./phone/PhoneServer";
 import { addPhoneRoute } from "./phone/route";
 import { StartWindow } from "./StartWindow";
 import { addStatusRoutes, status } from "./status";
-import { FileWriter } from "./host-files/FileWriter";
 
 // Own folder, so it never shares settings or the single-instance lock with
 // Exiled Exchange 2 or an older Gloamscale.
@@ -91,8 +90,7 @@ let tray: AppTray;
     appUpdater.addRoutes(server);
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const _httpProxy = new HttpProxy(server, logger);
-    const fileWriter = new FileWriter(eventPipe, logger);
-    const gameLogWatcher = new GameLogWatcher(eventPipe, logger, fileWriter);
+    const gameLogWatcher = new GameLogWatcher(eventPipe, logger);
 
     startWindow = new StartWindow();
     addStatusRoutes(server, logger, startWindow, poeWindow, gameLogWatcher);
@@ -121,7 +119,7 @@ let tray: AppTray;
           tray.onPanel = () => panel.open();
           // eslint-disable-next-line no-new
           new OverlayVisibility(eventPipe, overlay, gameConfig);
-          const ocrWorker = await OcrWorker.create();
+          const ocrWorker = new OcrWorker();
           addSheetRoute(server, ocrWorker);
           const shortcuts = await Shortcuts.create(
             logger,
@@ -155,7 +153,6 @@ let tray: AppTray;
                 cfg.shortcuts,
                 cfg.logKeys,
                 cfg.restoreClipboard,
-                cfg.language,
                 cfg.check,
               );
               shortcuts.updateDelay(cfg.initialDelay);
@@ -166,7 +163,6 @@ let tray: AppTray;
                   ?.shortcut ?? "";
               status.overlayKey = cfg.overlayKey;
               tray.overlayKey = cfg.overlayKey;
-              fileWriter.restart(cfg.libraryAlpha, cfg.libraryOutputPath);
             },
           );
           uIOhook.start();

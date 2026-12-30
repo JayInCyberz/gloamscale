@@ -1,5 +1,4 @@
 import type { RateLimiter } from "./RateLimiter";
-import hash from "object-hash";
 
 const CACHE_TTL = 300;
 
@@ -8,12 +7,12 @@ export class Cache {
   private currency = "";
 
   get<T = unknown>(key: unknown): T | undefined {
-    const _key = hash.sha1(JSON.parse(JSON.stringify(key)));
+    const _key = JSON.stringify(key);
     return this.cached.get(_key) as T | undefined;
   }
 
   set<T = unknown>(key: unknown, value: T, ttl: number): void {
-    const _key = hash.sha1(JSON.parse(JSON.stringify(key)));
+    const _key = JSON.stringify(key);
     this.cached.set(_key, value);
 
     setTimeout(() => {

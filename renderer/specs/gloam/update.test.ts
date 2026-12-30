@@ -5,6 +5,7 @@ import { crc32, deflateRawSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { isNewer, isRepo, readRelease } from "../../../main/src/update/release";
 import { canWrite, swapIn } from "../../../main/src/update/swap";
+import { stageSmall } from "../../../main/src/update/stage";
 import { unzip } from "../../../main/src/update/unzip";
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "gloam-"));
@@ -88,6 +89,57 @@ describe("finding a release", () => {
       ),
     ).toBeNull();
     expect(readRelease({ message: "Not Found" }, REPO)).toBeNull();
+  });
+});
+
+describe("the small update", () => {
+  const url = (n: string) =>
+    `https://github.com/${REPO}/releases/download/v1.9.0/${n}`;
+  const both = () => {
+    const r = release();
+    const name = "Gloamscale-1.9.0-update-40.10.6.zip";
+    r.assets.push({
+      ...r.assets[0],
+      name,
+      size: 5,
+      browser_download_url: url(name),
+    });
+    return r;
+  };
+  it("is taken only on the Electron it was made for", () => {
+    expect(readRelease(both(), REPO, "40.10.6")?.small?.size).toBe(5);
+    const other = readRelease(both(), REPO, "41.0.0");
+    expect(other?.small).toBeUndefined();
+    expect(other?.size).toBe(10);
+  });
+  const app = (parts: unknown) =>
+    zip({
+      "G-1/package.json": JSON.stringify({ parts }),
+      "G-1/main.js": "new",
+    });
+  it("puts the new files into the parts you have, and nothing else", async () => {
+    const install = fill({
+      "exe": "exe",
+      "locales/en.pak": "en",
+      "resources/app/main.js": "old",
+      "resources/app/gone.js": "old",
+      "photo.jpg": "mine",
+    });
+    const to = path.join(tmp(), "app");
+    await stageSmall(app(["exe", "locales", "resources"]), install, to);
+    expect(read(to, "exe")).toBe("exe");
+    expect(read(to, "locales/en.pak")).toBe("en");
+    expect(read(to, "resources/app/main.js")).toBe("new");
+    expect(fs.existsSync(path.join(to, "resources/app/gone.js"))).toBe(false);
+    expect(fs.existsSync(path.join(to, "photo.jpg"))).toBe(false);
+    expect(read(install, "resources/app/main.js")).toBe("old");
+  });
+  it("gives up when a part is missing or lies outside", async () => {
+    const install = fill({ exe: "exe" });
+    for (const parts of [["exe", "gone.dll"], ["../x"], [".."], [], undefined])
+      await expect(
+        stageSmall(app(parts), install, path.join(tmp(), "app")),
+      ).rejects.toThrow();
   });
 });
 

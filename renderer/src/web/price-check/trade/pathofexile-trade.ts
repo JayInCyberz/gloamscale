@@ -8,7 +8,7 @@ import {
   FilterTag,
 } from "../filters/interfaces";
 import { setProperty as propSet } from "dot-prop";
-import { DateTime } from "luxon";
+import { shortAgo } from "./ago";
 import { Host } from "@/web/background/IPC";
 import {
   Account,
@@ -1477,10 +1477,7 @@ export async function requestResults(
             // sort in descending order
             .toSorted((a, b) => a!.length - b!.length)[0]?.length,
       age: (Date.now() - Date.parse(result.listing.indexed)) / 36e5,
-      relativeDate:
-        DateTime.fromISO(result.listing.indexed).toRelative({
-          style: "short",
-        }) ?? "",
+      relativeDate: shortAgo(result.listing.indexed),
       priceAmount: result.listing.price?.amount ?? 0,
       priceCurrency: result.listing.price?.currency ?? "no price",
       priceCurrencyRank,

@@ -16,7 +16,6 @@ const PROXY_HOSTS = [
   { host: "poe.ninja", official: false },
   // GGG's documented public Currency Exchange feed
   { host: "web.poecdn.com", official: true },
-  { host: "www.poeprices.info", official: false },
   // Path of Building share links, only opened when you paste one
   { host: "pobb.in", official: false },
   { host: "api.pob.codes", official: false },

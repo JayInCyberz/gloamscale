@@ -7,8 +7,6 @@
       :listings="listings"
       :mods-matched="modsMatched"
     />
-    <!-- <price-prediction v-if="showPredictedPrice" class="mb-4" :item="item" /> -->
-    <!-- <price-trend v-else :item="item" :filters="itemFilters" /> -->
     <price-trend :item="item" :filters="itemFilters" />
     <filters-block
       ref="filtersComponent"
@@ -58,7 +56,6 @@
         >
       </i18n-t>
     </div>
-    <tip v-else-if="showTip" :selected="showTip" />
 
     <item-check-links
       v-if="showItemCheck"
@@ -89,26 +86,22 @@ import { apiToSatisfySearch, getTradeEndpoint } from "./trade/common";
 import PriceTrend from "./trends/PriceTrend.vue";
 import FiltersBlock from "./filters/FiltersBlock.vue";
 import { createPresets } from "./filters/create-presets";
-import PricePrediction from "./price-prediction/PricePrediction.vue";
 import StackValue from "./stack-value/StackValue.vue";
 import FilterName from "./filters/FilterName.vue";
-import Tip from "../help/Tip.vue";
 import {
   CATEGORY_TO_TRADE_ID,
   createTradeRequest,
 } from "./trade/pathofexile-trade";
-import { AppConfig, TipsFrequency } from "@/web/Config";
+import { AppConfig } from "@/web/Config";
 import { FilterPreset } from "./filters/interfaces";
 import { PriceCheckWidget } from "../overlay/interfaces";
 import { useLeagues } from "@/web/background/Leagues";
-import { randomTip, TIP_FREQUENCY_MAP } from "../help/tips";
 import BuildFitCard from "@/web/gloam/BuildFitCard.vue";
 import MapCard from "@/web/gloam/MapCard.vue";
 import type { PricingResult } from "./trade/pathofexile-trade";
 import ItemCheckLinks from "../item-check/ItemCheckLinks.vue";
 
 let _showSupportLinksCounter = 0;
-let _showTipCounter = 15;
 
 export default defineComponent({
   name: "CheckedItem",
@@ -116,7 +109,6 @@ export default defineComponent({
   components: {
     BuildFitCard,
     MapCard,
-    PricePrediction,
     TradeListing,
     TradeBulk,
     TradeLinks,
@@ -124,7 +116,6 @@ export default defineComponent({
     FiltersBlock,
     FilterName,
     StackValue,
-    Tip,
     ItemCheckLinks,
   },
   props: {
@@ -294,7 +285,6 @@ export default defineComponent({
     });
 
     const showSupportLinks = ref(false);
-    const showTip = ref(0);
     watch(
       () => [props.item, doSearch.value],
       ([cItem, cInteracted], [pItem]) => {
@@ -306,22 +296,6 @@ export default defineComponent({
           _showSupportLinksCounter = 0;
         } else {
           showSupportLinks.value = false;
-          if (
-            AppConfig().tipsFrequency !== TipsFrequency.Never &&
-            (AppConfig().tipsFrequency === TipsFrequency.Always ||
-              _showTipCounter >=
-                TIP_FREQUENCY_MAP[AppConfig().tipsFrequency]) &&
-            !cInteracted
-          ) {
-            _showTipCounter = 0;
-            showTip.value = randomTip();
-          } else {
-            showTip.value = 0;
-            if (cItem !== pItem) {
-              _showTipCounter += 1;
-            }
-          }
-
           if (cItem !== pItem) {
             _showSupportLinksCounter += 1;
           }
@@ -349,7 +323,6 @@ export default defineComponent({
       tradeAPI,
       tradeService,
       filtersComponent,
-      showTip,
       noUniqueSelection,
       showSupportLinks,
       presets: computed(() =>

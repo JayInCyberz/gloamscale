@@ -7,10 +7,19 @@ import fs from "original-fs";
 import type { UpdateInfo } from "../../ipc/types";
 import type { Logger } from "./RemoteLogger";
 import type { ServerEvents } from "./server";
-import { isNewer, isRepo, readRelease, Release } from "./update/release";
+import {
+  type Download,
+  isNewer,
+  isRepo,
+  readRelease,
+  type Release,
+} from "./update/release";
+import { stageSmall } from "./update/stage";
 import { canWrite, swapIn, waitForExit } from "./update/swap";
 import { unzip } from "./update/unzip";
 
+/** parts of Electron that earlier versions came with and nothing here uses */
+const GONE = ["dxcompiler.dll", "dxil.dll"];
 const HOURS = 6;
 const install = path.dirname(process.execPath);
 const flag = (name: string) =>
@@ -42,6 +51,12 @@ export async function finishUpdate(): Promise<boolean> {
     if (!fs.existsSync(exe)) throw new Error("The old version is gone");
     await waitForExit(Number(flag("old-pid")));
     await swapIn(install, target);
+    for (const name of GONE) {
+      if (fs.existsSync(path.join(install, name))) continue;
+      await fs.promises
+        .rm(path.join(target, name), { force: true })
+        .catch(() => {});
+    }
   } catch (e) {
     result = (e as Error).message;
   }
@@ -121,7 +136,11 @@ export class AppUpdater {
       // no release yet
       if (res.status === 404) return this.set({ state: "none" });
       if (!res.ok) throw new Error(`GitHub answered ${res.status}`);
-      const found = readRelease(await res.json(), this.repo);
+      const found = readRelease(
+        await res.json(),
+        this.repo,
+        process.versions.electron,
+      );
       if (this.busy) return;
       if (found && isNewer(found.version, app.getVersion())) {
         this.release = found;
@@ -140,7 +159,7 @@ export class AppUpdater {
     this.set({
       state: "ready",
       version: r.version,
-      mb: Math.round(r.size / 1e6),
+      mb: Math.max(1, Math.round((r.small ?? r).size / 1e6)),
       notes: r.notes,
     });
   }
@@ -159,10 +178,26 @@ export class AppUpdater {
       await this.clean();
       await fs.promises.mkdir(this.folder, { recursive: true });
       const zip = path.join(this.folder, "new.zip");
-      await this.download(r, zip);
-      this.set({ state: "installing", version: r.version });
       const staged = path.join(this.folder, "app");
-      await unzip(zip, staged);
+      let done = false;
+      if (r.small) {
+        try {
+          await this.download(r.version, r.small, zip);
+          this.set({ state: "installing", version: r.version });
+          await stageSmall(zip, install, staged);
+          done = true;
+        } catch (e) {
+          this.logger.write(
+            `warn [update] small one: ${(e as Error).message}. Taking all of it.`,
+          );
+          await fs.promises.rm(staged, { recursive: true, force: true });
+        }
+      }
+      if (!done) {
+        await this.download(r.version, r, zip);
+        this.set({ state: "installing", version: r.version });
+        await unzip(zip, staged);
+      }
       await fs.promises.rm(zip, { force: true });
       const exe = path.join(staged, path.basename(process.execPath));
       if (!fs.existsSync(exe)) throw new Error("The download has no app in it");
@@ -178,8 +213,8 @@ export class AppUpdater {
     }
   }
 
-  private async download(r: Release, to: string) {
-    this.set({ state: "downloading", version: r.version, percent: 0 });
+  private async download(version: string, r: Download, to: string) {
+    this.set({ state: "downloading", version, percent: 0 });
     const res = await net.fetch(r.url);
     if (!res.ok || !res.body) throw new Error(`GitHub answered ${res.status}`);
     const hash = createHash("sha256");
@@ -198,7 +233,7 @@ export class AppUpdater {
         const percent = Math.floor((100 * got) / r.size);
         if (percent >= shown + 2) {
           shown = percent;
-          this.set({ state: "downloading", version: r.version, percent });
+          this.set({ state: "downloading", version, percent });
         }
       }
     } finally {

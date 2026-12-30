@@ -28,7 +28,7 @@ It never reads the game's memory, changes game files other than writing its own 
 - GGG doesn't approve or check apps like this one. Use it at your own risk. Without a key press or a click, no trade search is made.
 
 ## Updates
-When a newer version is out, the start window and the menu say so. Click **Update**: it downloads, restarts and is done in about a minute. Your settings stay, because they live outside the app folder.
+When a newer version is out, the start window and the menu say so. Click **Update**: it downloads, restarts and is done in about a minute. Most updates are about 6 MB, because only the app's own part is replaced. When the engine it runs on (Electron) changes too, or the small one doesn't fit, it takes the full download. Your settings stay, because they live outside the app folder.
 - It asks GitHub for the newest version when it starts and every 6 hours. Nothing is downloaded until you click.
 - The download is checked against the release before it is used. If anything goes wrong the old version is put back.
 - "Windows does not allow changes in its folder" means it sits somewhere protected, such as Program Files. Move the folder to your Documents or Desktop.
@@ -43,7 +43,7 @@ Every key can be changed: Settings, Hotkeys, click a key and press the new one. 
 | Ctrl + K | Search everything, in the game and on the browser page |
 | Ctrl + 9 | Reads your open character panel and updates your resistances and level |
 | Ctrl + Alt + D on an item | The full card over the game, stays open, for when you have one screen |
-| Shift + Space | Menu: Character, XP, Farm, Market, Regex, Priorities, Settings, item search |
+| Shift + Space | Menu: Character, XP, Farm, Market, Regex, Priorities, Settings |
 | Esc | Back to the game |
 
 ## In the game a glance, in the browser the details
@@ -230,7 +230,7 @@ Market > **Alerts**. Pick a currency, rune or unique, whether it should fall or 
 - Prices are poe.ninja averages, looked up about every half hour while Gloamscale runs. It doesn't search the trade site by itself, so rares can't be watched.
 
 ## Price trends: sell now or hold
-**Market > Trends** shows what you have and starred first, then the week's biggest moves. Each has **Sell now**, **Hold**, **Either way** or **Can't say**; click a row for the chart and the reason. It follows the past seven days on poe.ninja, and a trend can turn at any time. Rares have none, because no two are the same.
+**Market > Prices** lists the most traded currencies; tick **Only starred** for the ones you follow. **Market > Trends** shows what you have and starred first, then the week's biggest moves. Each has **Sell now**, **Hold**, **Either way** or **Can't say**; click a row for the chart and the reason. It follows the past seven days on poe.ninja, and a trend can turn at any time. Rares have none, because no two are the same.
 
 ## Crafting log: does it pay?
 **Character > Craft a piece > Crafting log.** Start a craft, press an orb each time you use one, and say how it ended: sold, kept, or came to nothing. Prices are locked in when you press. After five finished crafts it says whether crafting pays for you. The app can't see which orbs you use, so it only knows what you press.

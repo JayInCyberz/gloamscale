@@ -66,4 +66,4 @@ jobs:
         with:
           name: windows
       # stops here when this version is out already
-      - run: gh release create "v$VERSION" "Gloamscale-$VERSION-windows.zip" --target "$GITHUB_SHA" --title "Gloamscale $VERSION" --notes-file NOTES.md --latest
+      - run: gh release create "v$VERSION" "Gloamscale-$VERSION-windows.zip" "Gloamscale-$VERSION-update-"*.zip --target "$GITHUB_SHA" --title "Gloamscale $VERSION" --notes-file NOTES.md --latest

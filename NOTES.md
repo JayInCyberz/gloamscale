@@ -1,3 +1,10 @@
+**1.42: lighter**
+- **Updates of about 6 MB** from the next version on, instead of the whole 138 MB. If a small one doesn't fit or arrives damaged, it takes the full download by itself.
+- **Smaller:** the download is 121 MB, and takes about 285 MB unpacked instead of 345.
+- **Less memory and processor use while you play:** closing the status window now really closes it, and the text reader for Ctrl + 0 and Ctrl + 9 leaves memory three minutes after you last used it.
+- **Fewer double screens:** Starred is now a tick box in Market > Prices, and item search is part of Ctrl + K.
+- **Gone:** leftovers for the first Path of Exile (Delve grid, Heist gems, poeprices), image strips, the item logger, and game languages other than English, which Gloamscale's own pages never had.
+
 **1.41: prices for white bases**
 - **White items get a price now,** such as Heavy Belt and Utility Belt. They are compared with the same white base only.
 - **Why it sells is on the tag:** white Heavy Belts for Headhunter, white Utility Belts for Mageblood, others for their item level, quality or sockets.
@@ -70,13 +77,6 @@
 - **A trade whisper opens a small window:** who, what, the price and where it is in your stash. It warns when the offer is lower than your price.
 - **One press, one line:** Invite, Trade, "ty", "one sec", Kick or Hideout. Hold Ctrl and click, or give each its own key in Settings, Hotkeys. Nothing is sent by itself.
 - Turn it on under Market, then Buyers. It reads the game's log file, so it asks first.
-
-**1.26: safer to share**
-- **It no longer stalls when the trade site says wait.** You get your own last price for that item, marked with its age, and it tries again by itself after a short break.
-- **How sure a price is** now shows beside it, with the number of sellers. Groups of cheap listings nobody can buy, a sign of price fixing, are left out.
-- **League switcher** at the top of the main window and the browser page.
-- **Every key can be changed** in Settings, Hotkeys. It warns when one is set twice or belongs to the game.
-- **Alt-Tab is safe:** no window pulls you back to the game, and no key stays held down.
 
 **Before you use it:** live trade listings use trade site calls that GGG doesn't document or allow for apps, as Exiled Exchange 2 does, so there is some risk to your account. The README says what the app reads, what it sends and what stays on your PC.
 

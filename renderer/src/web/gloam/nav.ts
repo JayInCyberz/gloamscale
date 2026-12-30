@@ -14,7 +14,6 @@ export const views = reactive({
     | "flips"
     | "prices"
     | "movers"
-    | "watch"
     | "alerts"
     | "checked"
     | "buyers",

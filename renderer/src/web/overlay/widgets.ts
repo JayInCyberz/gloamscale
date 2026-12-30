@@ -48,7 +48,6 @@ export interface PriceCheckWidget extends Widget {
   lockedInitialSearch: boolean;
   activateStockFilter: boolean;
   showCursor: boolean;
-  requestPricePrediction: boolean;
   builtinBrowser: boolean;
   defaultAllSelected: boolean;
   itemHoverTooltip: "off" | "keybind" | "always";
@@ -68,18 +67,6 @@ export interface StopwatchWidget extends Widget {
   anchor: Anchor;
   toggleKey: string | null;
   resetKey: string | null;
-}
-
-export interface DelveGridWidget extends Widget {
-  toggleKey: string | null;
-}
-
-export interface ImageStripWidget extends Widget {
-  anchor: Anchor;
-  images: Array<{
-    id: number;
-    url: string;
-  }>;
 }
 
 export interface NotepadWidget extends Widget {

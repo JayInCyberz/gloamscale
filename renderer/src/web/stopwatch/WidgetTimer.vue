@@ -41,7 +41,6 @@ import {
 import { useI18n } from "vue-i18n";
 import Widget from "../overlay/Widget.vue";
 import { MainProcess } from "@/web/background/IPC";
-import { Duration } from "luxon";
 import {
   WidgetManager,
   StopwatchWidget,
@@ -104,17 +103,9 @@ export default defineComponent({
     });
 
     const formatted = computed(() => {
-      const dur = Duration.fromMillis(millis.value).shiftTo(
-        "hours",
-        "minutes",
-        "seconds",
-      );
-
-      return {
-        h: String(dur.hours).padStart(2, "0"),
-        m: String(dur.minutes).padStart(2, "0"),
-        s: String(Math.floor(dur.seconds)).padStart(2, "0"),
-      };
+      const sec = Math.floor(millis.value / 1000);
+      const two = (n: number) => String(Math.floor(n)).padStart(2, "0");
+      return { h: two(sec / 3600), m: two((sec / 60) % 60), s: two(sec % 60) };
     });
 
     function start() {

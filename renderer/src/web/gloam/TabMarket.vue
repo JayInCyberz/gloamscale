@@ -145,19 +145,25 @@
           saving
         }}</span>
       </p>
-      <input
-        v-model="query"
-        class="rounded border border-gray-700 bg-gray-900 px-2 py-1"
-        placeholder="Find a currency"
-      />
+      <div class="flex items-center gap-4">
+        <input
+          v-model="query"
+          class="flex-1 rounded border border-gray-700 bg-gray-900 px-2 py-1"
+          placeholder="Find a currency"
+        />
+        <label v-if="view === 'prices'" class="flex items-center gap-2">
+          <input v-model="onlyStarred" type="checkbox" data-test="starred" />
+          Only starred
+        </label>
+      </div>
       <p v-if="!rows.length" class="text-gray-400">
         {{
           loading()
             ? "Loading prices…"
             : query
               ? "Nothing by that name."
-              : view === "watch"
-                ? "Star something in Prices to keep it here."
+              : starredOnly
+                ? "Star something in the list to keep it here."
                 : "No prices loaded. Check your connection, then Refresh."
         }}
       </p>
@@ -291,7 +297,6 @@ const VIEWS = (
     { id: "flips", name: "Flips" },
     { id: "prices", name: "Prices" },
     { id: "movers", name: "Trends" },
-    { id: "watch", name: "Starred" },
     { id: "alerts", name: "Alerts" },
     { id: "checked", name: "Checked" },
     // in a browser that list stands beside the tabs
@@ -366,10 +371,14 @@ const counts = computed(() => {
   return out;
 });
 const mineOf = (name: string) => counts.value.get(name) ?? 0;
+const onlyStarred = shallowRef(false);
+const starredOnly = computed(
+  () => view.value === "prices" && onlyStarred.value,
+);
 const rows = computed(() => {
   const q = query.value.trim().toLowerCase();
   const list = all.value.filter((r) => !q || r.name.toLowerCase().includes(q));
-  if (view.value === "watch") return list.filter((r) => starred(r.name));
+  if (starredOnly.value) return list.filter((r) => starred(r.name));
   if (view.value === "movers") {
     // under half a divine a day the percentage is noise
     const own = (r: (typeof list)[number]) =>

@@ -16,6 +16,8 @@ export const logRules = {
     true,
   isNew: () => true,
   died: (_name: string, _at: number) => {},
+  /** every line that means something */
+  parsed: (_event: ClientLogEvent) => {},
   /** every line, with when it was written */
   heard: (_text: string, _at: number) => {},
 };
@@ -48,17 +50,7 @@ export const useClientLog = createGlobalState(() => {
     }
     currentDateTime = data.ts;
 
-    if (data.type !== ClientLogInfoType.Log && !Host.isBrowserTab) {
-      // skip everything we dont care about
-      Host.sendEvent({
-        name: "CLIENT->MAIN::write-data",
-        payload: {
-          action: "client-log-event",
-          data,
-          close: false,
-        },
-      });
-    }
+    if (data.type !== ClientLogInfoType.Log) logRules.parsed(data);
   }
 
   function updateRefsFromData(data: ClientLogEvent) {

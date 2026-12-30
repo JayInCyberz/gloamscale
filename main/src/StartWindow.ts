@@ -9,12 +9,13 @@ import { placeWindow, type Rect } from "./windowing/place";
  * problem looks like "nothing happens".
  */
 export class StartWindow {
-  private window: BrowserWindow;
-  private quitting = false;
+  /** only while you see it: closed, it gives its memory back */
+  private window?: BrowserWindow;
+  private port = 0;
   private file = path.join(app.getPath("userData"), "start-window.json");
 
-  constructor() {
-    this.window = new BrowserWindow({
+  private open() {
+    const window = new BrowserWindow({
       width: 500,
       height: 640,
       show: false,
@@ -26,28 +27,28 @@ export class StartWindow {
       webPreferences: { spellcheck: false },
       icon: path.join(__dirname, process.env.STATIC!, "icon.png"),
     });
-    app.on("before-quit", () => {
-      this.quitting = true;
+    this.window = window;
+    window.on("moved", () => this.remember());
+    window.on("close", () => this.remember());
+    window.on("closed", () => {
+      if (this.window === window) this.window = undefined;
     });
-    this.window.on("moved", () => this.remember());
-    this.window.on("close", (e) => {
-      this.remember();
-      if (this.quitting) return;
-      e.preventDefault();
-      this.window.hide();
-    });
-    this.window.webContents.setWindowOpenHandler(({ url }) => {
+    window.webContents.setWindowOpenHandler(({ url }) => {
       shell.openExternal(url);
       return { action: "deny" };
     });
+    this.restore(window);
+    window.once("ready-to-show", () => this.show());
+    window.loadURL(`http://localhost:${this.port}/start.html`);
   }
 
   private remember() {
+    if (!this.window) return;
     fs.writeFile(this.file, JSON.stringify(this.window.getBounds()), () => {});
   }
 
   /** where you left it, if that screen is still there */
-  private restore() {
+  private restore(window: BrowserWindow) {
     try {
       const saved = JSON.parse(fs.readFileSync(this.file, "utf8")) as Rect;
       const main = screen.getPrimaryDisplay().workArea;
@@ -56,23 +57,27 @@ export class StartWindow {
         screen.getAllDisplays().map((d) => d.workArea),
         main,
       );
-      if (at.x === saved.x && at.y === saved.y) this.window.setBounds(at);
+      if (at.x === saved.x && at.y === saved.y) window.setBounds(at);
     } catch {}
   }
 
   load(port: number) {
-    this.restore();
-    this.window.once("ready-to-show", () => this.show());
-    this.window.loadURL(`http://localhost:${port}/start.html`);
+    this.port = port;
+    this.open();
   }
 
   show() {
+    // asked for before the page's address is known: it opens by itself then
+    if (!this.window) {
+      if (this.port) this.open();
+      return;
+    }
     if (this.window.isMinimized()) this.window.restore();
     this.window.show();
     this.window.focus();
   }
 
   hide() {
-    this.window.hide();
+    this.window?.close();
   }
 }

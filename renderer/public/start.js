@@ -46,9 +46,12 @@ async function tick() {
   $("foot").textContent = `Version ${s.version}. Closing this window keeps it running in the tray. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.`;
 }
 const HEAD = { "x-gloamscale": "1" };
+/** while it downloads or installs, its progress is worth a look every second */
+let updating = false;
 async function update() {
   const u = await (await fetch("/update")).json().catch(() => null);
   if (!u) return;
+  updating = u.state === "downloading" || u.state === "installing";
   const [text, button] = {
     ready: () => [`Version ${u.version} is out (${u.mb} MB).`, "Update"],
     downloading: () => [`Downloading ${u.version}: ${u.percent}%`, ""],
@@ -69,7 +72,6 @@ $("update").addEventListener("click", async (e) => {
   update().catch(() => {});
 });
 update().catch(() => {});
-setInterval(() => update().catch(() => {}), 1000);
 document.body.addEventListener("click", async (e) => {
   if (e.target.id === "see") {
     const { text } = await (await fetch("/status/report")).json();
@@ -85,4 +87,14 @@ document.body.addEventListener("click", async (e) => {
   }
 });
 tick();
-setInterval(tick, 1000);
+let turn = 0;
+setInterval(() => {
+  // minimized, nobody reads it
+  if (document.hidden) return;
+  turn += 1;
+  if (turn % 2 === 0) tick();
+  if (updating || turn % 5 === 0) update().catch(() => {});
+}, 1000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) tick();
+});

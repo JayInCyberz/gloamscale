@@ -362,14 +362,12 @@ export class Shortcuts {
     actions: ShortcutAction[],
     logKeys: boolean,
     restoreClipboard: boolean,
-    language: string,
     check: CheckMode | null,
   ) {
     this.check = check;
     if (!check) this.setCheck(false);
     this.logKeys = logKeys;
     this.clipboard.updateOptions(restoreClipboard);
-    this.ocrWorker.updateOptions(language);
 
     const allShortcuts = new Set([
       "Ctrl + C",
@@ -479,33 +477,6 @@ export class Shortcuts {
               name: "MAIN->CLIENT::widget-action",
               payload: { target: "gloam-find" },
             });
-          } else if (
-            entry.action.type === "ocr-text" &&
-            entry.action.target === "heist-gems"
-          ) {
-            if (process.platform !== "win32") return;
-
-            const { action } = entry;
-            const pressTime = Date.now();
-            const imageData = this.poeWindow.screenshot();
-            this.ocrWorker
-              .findHeistGems({
-                width: this.poeWindow.bounds.width,
-                height: this.poeWindow.bounds.height,
-                data: imageData,
-              })
-              .then((result) => {
-                this.server.sendEventTo("last-active", {
-                  name: "MAIN->CLIENT::ocr-text",
-                  payload: {
-                    target: action.target,
-                    pressTime,
-                    ocrTime: result.elapsed,
-                    paragraphs: result.recognized.map((p) => p.text),
-                  },
-                });
-              })
-              .catch(() => {});
           }
         },
       );
