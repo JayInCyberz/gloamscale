@@ -22,7 +22,7 @@ import {
   sum,
   usualCost,
 } from "@/web/gloam/ledger";
-import { hovered, juiceNote, makeBook } from "@/web/gloam/ground";
+import { hovered, makeBook } from "@/web/gloam/rewards";
 import { defaultGloam } from "@/web/gloam/config";
 import { evaluateFit } from "@/web/gloam/build";
 import { planFor } from "@/web/gloam/quick";
@@ -248,12 +248,6 @@ Can be used in a Map Device, allowing you to enter a Map. Waystones can only be 
     expect(body).toContain('"map_tier":{"min":15');
     expect(body).toContain('"min":37');
     expect(body).toContain('"min":59');
-  });
-  it("says on the ground what their names can say", () => {
-    expect(juiceNote("Waystone (Tier 15)", 15)!.text).toContain("your maps");
-    expect(juiceNote("Waystone (Tier 9)", 15)).toBe(null);
-    expect(juiceNote("Breach Tablet", 15)!.text).toContain("price check");
-    expect(juiceNote("Heavy Belt", 15)).toBe(null);
   });
 });
 

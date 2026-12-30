@@ -79,6 +79,8 @@
       }}
     </p>
 
+    <wrong-price :state="state" />
+
     <div class="flex flex-wrap items-start gap-x-8">
       <why-box
         v-if="callReason"
@@ -97,6 +99,24 @@
         </p>
       </why-box>
     </div>
+
+    <section v-if="wide" class="mt-4" data-test="wide">
+      <h2>
+        {{
+          wide.wide === "week"
+            ? "Nobody put one up today. These are older"
+            : "Nothing close is up. The nearest beside yours"
+        }}
+      </h2>
+      <p class="mb-2 text-gray-400">
+        {{
+          wide.wide === "week"
+            ? "They are from the past week and only for comparison. Their prices are not counted, because prices move too fast."
+            : "So the search went wider, for this item only. Take the price as a rough start."
+        }}
+      </p>
+      <versus-table :versus="wide" />
+    </section>
 
     <div :class="$style.columns">
       <div>
@@ -249,9 +269,18 @@
             Compared on {{ state.basis.join(", ") }}.
           </p>
           <p v-if="state.total24 != null" class="tnum mb-1 text-gray-400">
-            {{ state.total24.toLocaleString("en-US") }} put up in the past 24
-            hours. These are the cheapest.
+            {{ state.total24.toLocaleString("en-US") }} put up in the past
+            {{ wide?.wide === "week" ? "week" : "24 hours" }}. These are the
+            cheapest.
           </p>
+          <why-box
+            v-if="state.versus && !wide"
+            title="Side by side with yours"
+            :open="!state.rows.some((r) => (r.like ?? 0) >= 0.75)"
+            data-test="side-by-side"
+          >
+            <versus-table :versus="state.versus" />
+          </why-box>
           <table class="tnum w-full">
             <tr v-if="state.rows.some((r) => r.like != null)">
               <th>Asks</th>
@@ -414,6 +443,8 @@ import { lowRolls, modRows, rollLine, spots, versusWorn } from "../gloam/sheet";
 import { useCraft } from "../gloam/use-craft";
 import { fitRows, whyCall, whyPrice, WORDS } from "../gloam/why";
 import WhyBox from "../gloam/WhyBox.vue";
+import VersusTable from "../gloam/VersusTable.vue";
+import WrongPrice from "../gloam/WrongPrice.vue";
 import { num, useMoney } from "../gloam/useMoney";
 
 const props = defineProps<{ state?: PanelState }>();
@@ -457,6 +488,10 @@ function tryIt() {
   go({ tab: "character", view: "whatif" });
 }
 const deal = computed(() => props.state?.deal ?? null);
+/** nothing close was up, so the differences matter most */
+const wide = computed(() =>
+  props.state?.versus?.wide ? props.state.versus : null,
+);
 const about = computed(() =>
   [
     item.value?.rarity === ItemRarity.Rare

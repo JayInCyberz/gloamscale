@@ -295,7 +295,7 @@ const checkKey = computed(() =>
 const clashes = computed(() =>
   clashing([
     { name: "Price check", key: checkKey.value },
-    { name: "Prices on screen", key: screen.value },
+    { name: "Rewards and favours", key: screen.value },
     { name: "Character panel", key: sheet.value },
     { name: "Search everything", key: find.value },
     { name: "Menu", key: menu.value },

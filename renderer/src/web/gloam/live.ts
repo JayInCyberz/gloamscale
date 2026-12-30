@@ -58,6 +58,7 @@ import { useSales } from "./use-sales";
 import { howLong } from "./sales";
 import { kindOf, withLesson } from "./learn";
 import { useTree } from "./use-tree";
+import { versus } from "./versus";
 
 const LABEL = {
   BUY: "Buy",
@@ -133,11 +134,22 @@ export const useLive = createGlobalState(() => {
   const sales = useSales();
   const price = computed(() => {
     const plain =
-      found.value && priceFromListings(others.value, found.value.modsMatched);
+      found.value &&
+      priceFromListings(
+        others.value,
+        found.value.modsMatched,
+        Boolean(found.value.wide),
+      );
     const live = plain && withLesson(plain, sales.lesson(kindOf(item.value!)));
     if (live && found.value?.cut) {
       live.notes.push(
         "The trade site was slow or wanted a break, so not every search went out. Refresh in a minute.",
+      );
+    }
+    if (live && found.value?.wide) {
+      live.trust = "thin";
+      live.notes.unshift(
+        "Nothing close was up in the past 24 hours, so this comes from a wider search.",
       );
     }
     if (live && found.value?.stale) {
@@ -203,6 +215,9 @@ export const useLive = createGlobalState(() => {
         ? `24 h average ${fmtEx(p.mid)}, from ${fmtEx(p.low)}, ${p.count} sellers`
         : `One seller asks ${fmtEx(p.low)}`;
     }
+    if (found.value?.wide === "week") {
+      return "Nobody put one like it up in the past 24 hours. Older ones are on the sheet";
+    }
     if (found.value) return "Nobody put one like it up in the past 24 hours.";
     return "";
   });
@@ -211,7 +226,9 @@ export const useLive = createGlobalState(() => {
   const sure = computed(() => {
     const p = price.value;
     if (!p || p.source === "poe.ninja") return "";
-    const word = { good: "sure", fair: "fairly sure", thin: "rough" }[p.trust];
+    const word = found.value?.wide
+      ? "rough, wider search"
+      : { good: "sure", fair: "fairly sure", thin: "rough" }[p.trust];
     return p.count
       ? `${word}, ${p.count} seller${p.count === 1 ? "" : "s"}`
       : word;
@@ -283,6 +300,7 @@ export const useLive = createGlobalState(() => {
       );
       const short = brief(v, fit.value, {
         thin: price.value?.trust === "thin",
+        wide: Boolean(found.value?.wide),
         priced: price.value != null,
         searched: found.value != null,
         unidentified: Boolean(i.isUnidentified),
@@ -412,8 +430,8 @@ export const useLive = createGlobalState(() => {
     lastPrice.value = next && priceFromPast(next);
   }
 
-  /** `again`: the same press, sent once more after the site's break */
-  function search(wait = 0, again = false) {
+  /** `tries`: the same press goes on after the site's break, a few times */
+  function search(wait = 0, tries = 0) {
     clearTimeout(timer);
     const now = item.value;
     const league = leagues.selectedId.value;
@@ -430,14 +448,14 @@ export const useLive = createGlobalState(() => {
         const pause = Number(
           /Retry after (\d+)/.exec((err as Error).message)?.[1] ?? 0,
         );
-        const retry = pause > 0 && pause <= 90 && !again;
+        const retry = pause > 0 && pause <= 90 && tries < 3;
         error.value =
           whyFailed(err) + (retry ? " Then it is looked up by itself." : "");
         if (!pause) console.warn("[Price]", err);
         found.value ??= stale(now);
         if (retry) {
           setTimeout(() => {
-            if (at === turn && !busy.value) search(0, true);
+            if (at === turn && !busy.value) search(0, tries + 1);
           }, pause * 1000);
         }
       } finally {
@@ -588,6 +606,20 @@ export const useLive = createGlobalState(() => {
     advice.value ? craftLine(advice.value, fmtEx) : "",
   );
 
+  /** yours beside the nearest listings, for the sheet */
+  const compared = computed(() =>
+    panelOpen.value && item.value && found.value
+      ? versus(
+          item.value,
+          rivals(found.value.listings, mine.value ? tag.value : null),
+          found.value.likes,
+          found.value.wide,
+          toEx,
+          fmtEx,
+        )
+      : null,
+  );
+
   const state = computed((): PanelState | null => {
     if (!panelOpen.value) return null;
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
@@ -632,6 +664,7 @@ export const useLive = createGlobalState(() => {
       },
       basis: found.value?.basis ?? [],
       total24: found.value?.total ?? null,
+      versus: compared.value,
       tone: tone.value,
       label: call.value?.label ?? "",
       why: call.value?.why ?? "",

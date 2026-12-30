@@ -225,16 +225,13 @@ export interface ScreenLabel {
   x1: number;
   y1: number;
   text: string;
-  /** colours of a label on the ground */
-  ink?: [number, number, number];
-  back?: [number, number, number];
   /** the runes of a Remnant recipe; the passed one works on later Remnants too */
   runes?: Array<{ name: string; passed: boolean }>;
 }
 
 export interface ScreenRead {
-  /** hover: no names on screen but the tooltip of the item under the cursor */
-  kind: "ground" | "remnant" | "hover";
+  /** hover: the tooltip of the item under the cursor. none: neither that nor a list */
+  kind: "remnant" | "hover" | "none";
   labels: ScreenLabel[];
   /** hover: the number under the item, its cost in Tribute at a Ritual */
   cost?: number | null;

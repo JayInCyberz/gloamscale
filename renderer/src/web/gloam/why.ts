@@ -18,7 +18,8 @@ type Fmt = (ex: number) => string;
 /** How the price came about, step by step */
 export function whyPrice(
   deal: Deal,
-  state: Pick<PanelState, "basis" | "total24" | "rows">,
+  state: Pick<PanelState, "basis" | "total24" | "rows"> &
+    Partial<Pick<PanelState, "versus">>,
   fmt: Fmt,
 ): string[] {
   if (!deal.listed) {
@@ -32,6 +33,11 @@ export function whyPrice(
     ];
   }
   const out: string[] = [];
+  if (state.versus?.wide) {
+    out.push(
+      "Nothing close to yours was put up in the past 24 hours. So the search was made wider, down to about half of what yours has, and yours is priced by how much better or worse it is than each of those.",
+    );
+  }
   if (state.basis.length) {
     out.push(
       `What buyers pay for on this item: ${state.basis.join(", ")}. The trade site only takes short searches, so each one asked for a few of these, and every listing was then compared on all of them.`,

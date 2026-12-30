@@ -38,7 +38,7 @@ Every key can be changed: Settings, Hotkeys, click a key and press the new one. 
 
 | Key | What it does |
 |---|---|
-| Ctrl + 0 | Prices beside the drops on screen, or beside a Remnant's rewards |
+| Ctrl + 0 | Which reward pays most at an Expedition Remnant, and what a Ritual favour is worth |
 | Ctrl + = on an item | Small tag at the cursor, full sheet on the browser page. Also starts check mode |
 | Ctrl + K | Search everything, in the game and on the browser page |
 | Ctrl + 9 | Reads your open character panel and updates your resistances and level |
@@ -336,16 +336,9 @@ Price check a white, magic or rare piece. It plays out every way forward thousan
 
 **From a bare base:** Character, then **Craft a piece**. Pick a slot, base and item level. It shows the cheapest way to something better than you wear, and what that costs until one works, with the failed tries counted. **Find one** looks up what a finished piece that good costs, and it tells you to craft or to buy. It covers daggers, armour, rings, amulets and belts.
 
-## What to pick up, and which Remnant reward to take
-Press **Ctrl + 0**. It takes one picture of the game, reads the names in it and puts prices beside them. The picture never leaves your PC and is not saved.
+## Which Remnant reward to take
+Press **Ctrl + 0** at a Remnant in an Expedition. It takes one picture of the game, reads the rewards in it and puts prices beside them. The picture never leaves your PC and is not saved. Nothing on the floor is priced: your loot filter marks what sells while you run.
 
-**On the ground**
-- Every drop with a market price gets one, stacks included, and the dearest is marked. Prices stay for five seconds, since the drops move with you. Press again for a new look.
-- Waystones of your tier or higher and tablets are marked too. Their price depends on their lines, so price check them.
-- A name on the ground doesn't say what a rare item rolled, so rares get no price. Pick them up and price check them.
-- A unique's base can be several uniques. Then it shows the dearest: "up to 40 chaos".
-
-**At a Remnant in an Expedition**
 - Click the Remnant, open its list of Runeshape Combinations, then press Ctrl + 0. Each reward shows its price for the whole stack, and the one that pays most is marked.
 - Monsters get the effects of the runes you use. A red note warns when a rune is dangerous for your resistances, and a safer reward is marked if there is one. Keep your resistances up to date under Priorities.
 - The rune in the gold frame also works on the Remnants after it. The note says what it passes on.
@@ -397,7 +390,9 @@ Shift + Space, then **Farm > Bosses**. Click one of 16 endgame bosses for its de
 
 ## List it, Keep or Skip
 Price check an item and press Search. The card gives the call and, when it is worth selling, a price to list at, a quick-sale price and how sure it is.
-- **Only the past 24 hours count.** Older listings are never used, not even when there is nothing else.
+- **Only the past 24 hours count.** Older listings never set a price, not even when there is nothing else.
+- **When nothing like yours is up,** and only then, the same press looks wider: up to three more searches, for ones with about 60% of what yours has, then for older ones of the past week, which are shown but not priced by. The sheet puts yours beside the nearest, number by number, with what the weaker and the better ones ask. Such a price is marked as rough.
+- **Price is wrong** on the sheet keeps the item, the price, the listings used and what you say it sells for. **Show and copy** puts all of them in one text, without the sellers. Nothing is sent by itself.
 - It searches for the mods buyers pay for, up to six, close copies first. With too few it searches again for looser matches, four searches at most.
 - Each listing is marked for how much of that it shares with yours, shown as **Like yours**. Close copies count most in the average, and one with more on it than yours is counted down.
 - It never asks more than a better one that is up for less. Dreamers far over the rest are left out, and so is bait: a cheap one that can't be bought on the spot.

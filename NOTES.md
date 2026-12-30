@@ -1,3 +1,9 @@
+**1.43: nothing like it listed? See the nearest**
+- **A wider search, only when the normal one finds nothing.** It looks for weaker ones of the past 24 hours, and if there are none, older ones to compare with. Older ones never set the price.
+- **Yours beside theirs:** the browser sheet shows the nearest listings number by number, how much more or less yours has, and what the weaker and the better ones ask.
+- **"Price is wrong"** on the sheet: say what the item really sells for. It saves the item, the price and the listings used, so you can copy them all at once and paste them in the chat.
+- **Gone:** prices on items on the floor. Ctrl + 0 is now for Expedition rewards and Ritual favours only.
+
 **1.42: lighter**
 - **Updates of about 6 MB** from the next version on, instead of the whole 138 MB. If a small one doesn't fit or arrives damaged, it takes the full download by itself.
 - **Smaller:** the download is 121 MB, and takes about 285 MB unpacked instead of 345.

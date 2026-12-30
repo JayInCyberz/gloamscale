@@ -42,6 +42,22 @@ export interface PanelState {
   basis: string[];
   /** how many like it were put up in the past day */
   total24: number | null;
+  /** yours beside the nearest listings */
+  versus: null | {
+    /** nothing close was up: weaker ones of the past day, or only older ones */
+    wide: "" | "mods" | "week";
+    cols: Array<{ price: string; age: string; old: boolean; side: string }>;
+    rows: Array<{
+      name: string;
+      mine: string;
+      cells: Array<{
+        text: string;
+        off: string;
+        side: "ahead" | "behind" | "even";
+      }>;
+    }>;
+    say: string;
+  };
   /** how the price moved since an earlier day or hour */
   trend: string;
   /** whether to craft on it, one line */

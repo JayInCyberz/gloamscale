@@ -580,8 +580,11 @@ export const FRESH = 24;
  * How much the asking price grows with what is on the item, read off the
  * listings themselves. A few listings can't say, so it leans on a usual value.
  */
-function perPoint(s: Listing[], weigh: (l: Listing) => number): number {
-  const usual = 0.2;
+function perPoint(
+  s: Listing[],
+  weigh: (l: Listing) => number,
+  usual: number,
+): number {
   const sure = 25;
   const all = s.reduce((a, l) => a + weigh(l), 0);
   const x = s.reduce((a, l) => a + weigh(l) * (l.more ?? 0), 0) / all;
@@ -618,6 +621,11 @@ export function priceFromListings(
   listings: Listing[],
   /** how many of the item's own mods the search asked for; null when it does not matter */
   modsMatched: number | null = null,
+  /**
+   * None is close, so the gap to yours decides. Measured on made-up markets,
+   * each point then counts more, or good items come out too cheap.
+   */
+  far = false,
 ): PriceInfo | null {
   const bySeller = new Map<string, Listing>();
   const worth = (l: Listing) => l.ex / Math.max(0.3, l.like ?? 1);
@@ -656,7 +664,7 @@ export function priceFromListings(
   // close in what counts, and not much better or worse in the rest
   const weigh = (l: Listing) =>
     Math.max(0.02, (l.like ?? 1) ** 4 / (1 + ((l.more ?? 0) / 4) ** 2));
-  const slope = perPoint(s.slice(0, 20), weigh);
+  const slope = perPoint(s.slice(0, 20), weigh, far ? 0.27 : 0.2);
   // what each would ask if it had what yours has
   // An extra mod on yours adds a little less than a missing one takes away:
   // nobody has shown yet that a buyer pays for it. And one that is still up
@@ -665,7 +673,7 @@ export function priceFromListings(
     const more = l.more ?? 0;
     return (
       Math.log(l.ex) -
-      slope * (more < 0 ? more * 0.8 : more) -
+      slope * (more < 0 ? more * (far ? 0.9 : 0.8) : more) -
       SITS * Math.min(1, (l.age ?? 0) / FRESH)
     );
   };

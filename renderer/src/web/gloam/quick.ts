@@ -7,7 +7,7 @@ import {
 } from "@/web/price-check/trade/pathofexile-trade";
 import { whiteBase } from "./bases";
 import { FitResult, JUNK } from "./build";
-import { compareWith, Likeness } from "./pricer";
+import { compareWith, Likeness, Wide } from "./pricer";
 import { isTablet, isWaystone, readTablet } from "./maps";
 
 /** How long the tag must stay open before a trade search goes out */
@@ -70,6 +70,7 @@ export interface Found {
   /** what they were compared on */
   basis?: string[];
   cut?: boolean;
+  wide?: Wide;
   /** from an earlier check, because the site could not be asked now */
   stale?: boolean;
 }
@@ -93,10 +94,11 @@ export function stale(item: ParsedItem, now = Date.now()): Found | null {
 /** another league, other prices */
 export const forgetFound = () => found.clear();
 
-/** Up to four searches, close copies first. Most items need one. */
+/** Up to four searches, close copies first. Most items need one. Up to three
+ * wider ones follow, but only when nothing like it is up. */
 export async function look(item: ParsedItem, league: string): Promise<Found> {
   const out = {
-    ...(await compareWith(item, league)),
+    ...(await compareWith(item, league, 4, true)),
     modsMatched: null,
     at: Date.now(),
   };

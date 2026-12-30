@@ -88,6 +88,10 @@
           </li>
         </ul>
       </section>
+      <section v-if="cfg.wrong.length">
+        <h3 class="font-poe-sc text-lg text-gray-100">Wrong prices</h3>
+        <wrong-price />
+      </section>
     </template>
   </div>
 </template>
@@ -123,6 +127,7 @@ import {
   verdict,
 } from "./health";
 import { useMoney } from "./useMoney";
+import WrongPrice from "./WrongPrice.vue";
 
 const ICON: Record<State, string> = {
   ok: "fa-check text-green-400",
@@ -230,7 +235,7 @@ const rows = computed<Row[]>(() => {
     clashes: clashing([
       { name: "Price check", key: check },
       { name: "Menu", key: AppConfig().overlayKey },
-      { name: "Prices on screen", key: screenKey },
+      { name: "Rewards and favours", key: screenKey },
       { name: "Character panel", key: sheetKey },
       { name: "Search everything", key: cfg.value.findKey },
       { name: "Invite", key: trade.inviteKey },

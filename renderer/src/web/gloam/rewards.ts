@@ -1,5 +1,5 @@
-// What the names read off the screen are worth: drops on the ground, and the
-// rewards of an Expedition Remnant with the runes they need.
+// What the names read off the screen are worth: the rewards of an Expedition
+// Remnant with the runes they need, and the item under the cursor.
 import type { ScreenLabel, ScreenRead } from "../../../../ipc/types";
 import type { Element, GloamConfig } from "./config";
 import { goalOf } from "./suggest";
@@ -97,8 +97,6 @@ export interface PriceTag {
   name: string;
   /** in exalted, for the whole stack; null = nothing to go by */
   ex: number | null;
-  /** worded instead of a price */
-  text?: string;
   stack: number;
   tone: Tone;
   notes: RuneNote[];
@@ -126,90 +124,40 @@ export function hovered(read: ScreenRead, book: Book) {
 export interface Answer {
   kind: ScreenRead["kind"];
   tags: PriceTag[];
-  /** labels read, priced or not */
+  /** names read, priced or not */
   read: number;
   /** a safer reward, when the best one is dangerous for you */
   safer: PriceTag | null;
 }
 
-type Colour = [number, number, number];
-/** The game's orange, as text or as the label's own colour */
-const isUnique = (l: ScreenLabel) =>
-  [l.ink, l.back].some((c) => c != null && near(c, [188, 96, 37]));
-const near = (a: Colour, b: Colour) =>
-  a.every((v, i) => Math.abs(v - b[i]) <= 32);
-
-export function priceScreen(
+/** The rewards of a Remnant, the one that pays most marked */
+export function priceRewards(
   read: ScreenRead,
   book: Book,
   minSellEx: number,
   res: GloamConfig["res"],
-  /** the highest waystone tier you run */
-  tier = 0,
 ): Answer {
-  const remnant = read.kind === "remnant";
-  const tags = read.labels.flatMap((l): PriceTag[] => {
+  const tags = read.labels.map((l): PriceTag => {
     const { stack, name } = splitStack(l.text);
     const hit = findName(name, book);
-    const at = { x: l.x1, y: (l.y0 + l.y1) / 2, stack };
-    const notes = remnant ? runeNotes(l.runes ?? [], res) : [];
-    if (hit?.ex != null) {
-      const ex = hit.ex * stack;
-      const tone = ex >= minSellEx ? "good" : "low";
-      return [{ ...at, name: hit.name, ex, tone, notes }];
-    }
-    if (remnant) {
-      return [{ ...at, name: hit?.name ?? name, ex: null, tone: "low", notes }];
-    }
-    const juice = hit && !isUnique(l) ? juiceNote(hit.name, tier) : null;
-    if (juice) {
-      return [{ ...at, name: hit!.name, ex: null, notes, ...juice }];
-    }
-    const uniques =
-      hit && isUnique(l) ? book.uniques.get(plain(hit.name)) : null;
-    if (!uniques?.length) return [];
-    const [top] = uniques;
-    return [
-      {
-        ...at,
-        name: top.name,
-        ex: top.ex,
-        text: uniques.length > 1 ? "up to" : undefined,
-        tone: top.ex >= minSellEx ? "good" : "low",
-        notes,
-      },
-    ];
+    const ex = hit?.ex == null ? null : hit.ex * stack;
+    return {
+      x: l.x1,
+      y: (l.y0 + l.y1) / 2,
+      stack,
+      name: hit?.name ?? name,
+      ex,
+      tone: ex != null && ex >= minSellEx ? "good" : "low",
+      notes: runeNotes(l.runes ?? [], res),
+    };
   });
-
   const ranked = tags.filter((t) => t.ex != null).sort((a, b) => b.ex! - a.ex!);
   const [top] = ranked;
-  if (top && (remnant || top.ex! >= minSellEx) && ranked.length > 1) {
-    top.tone = "best";
-  }
+  if (ranked.length > 1) top.tone = "best";
   const risky = (t: PriceTag) => t.notes.some((n) => n.risk);
   const safer =
-    remnant && top && risky(top)
-      ? (ranked.find((t) => !risky(t)) ?? null)
-      : null;
-  return { kind: read.kind, tags, read: read.labels.length, safer };
-}
-
-/** Waystones and tablets: a name alone has no price, but it says this much */
-export function juiceNote(
-  name: string,
-  tier: number,
-): { text: string; tone: Tone } | null {
-  const t = Number(/^Waystone \(Tier (\d+)\)$/.exec(name)?.[1]);
-  if (t) {
-    if (!tier || t < tier) return null;
-    return {
-      text: t > tier ? `tier ${t}, above your maps` : `tier ${t}, your maps`,
-      tone: "good",
-    };
-  }
-  return / Tablet$/.test(name) || name === "Tablet"
-    ? { text: "its lines decide, price check it", tone: "good" }
-    : null;
+    top && risky(top) ? (ranked.find((t) => !risky(t)) ?? null) : null;
+  return { kind: read.kind, tags, read: tags.length, safer };
 }
 
 export interface RuneNote {

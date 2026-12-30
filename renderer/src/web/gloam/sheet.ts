@@ -172,6 +172,8 @@ export function brief(
     /** why anyone buys it white */
     white?: string;
     thin: boolean;
+    /** nothing close was up, so weaker ones set the price */
+    wide?: boolean;
     priced: boolean;
     searched: boolean;
     unidentified: boolean;
@@ -187,9 +189,11 @@ export function brief(
       const why = has.white || fit.carrying.slice(0, 2).join(", ") || "Sells";
       return !has.priced && has.searched
         ? `${why}. None like it, you set the price`
-        : has.thin
-          ? `${why}. Few to compare`
-          : why;
+        : has.wide
+          ? `${why}. None just like it`
+          : has.thin
+            ? `${why}. Few to compare`
+            : why;
     }
     case "CHECK":
       return has.unidentified ? "Identify it first" : "No price for this one";

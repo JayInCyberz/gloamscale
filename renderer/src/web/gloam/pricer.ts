@@ -51,7 +51,7 @@ const CASTER = new Set([
   ItemCategory.Sceptre,
   ItemCategory.Focus,
 ]);
-const PROPERTY: Record<string, [string, number]> = {
+export const PROPERTY: Record<string, [string, number]> = {
   "item.total_dps": ["DPS", 8],
   "item.physical_dps": ["Physical DPS", 8],
   "item.elemental_dps": ["Elemental DPS", 8],
@@ -189,9 +189,9 @@ const IN_WEAPON =
   /^(#% increased (Physical Damage|Attack Speed)|Adds # to # \w+ Damage|#%? ?(to|increased) Critical Hit Chance)$/;
 const IN_ARMOUR =
   /^(#% increased|# to( maximum)?) (Armour|Evasion|Energy Shield)\b/;
-const inHeader = (f: StatFilter, item: ParsedItem) => {
+export const inHeader = (statRef: string, item: ParsedItem) => {
   if (item.category == null) return false;
-  const ref = plain(f.statRef);
+  const ref = plain(statRef);
   return WEAPON.has(item.category)
     ? !CASTER.has(item.category) && IN_WEAPON.test(ref)
     : ARMOUR.has(item.category) && IN_ARMOUR.test(ref);
@@ -205,11 +205,28 @@ function wholeOf(item: ParsedItem, stats: StatFilter[]) {
   for (const f of stats) {
     if (!f.roll || has.has(f.tradeId[0])) continue;
     has.set(f.tradeId[0], f.roll.value);
-    if (!f.hidden && f.tag !== FilterTag.Property && !inHeader(f, item)) {
+    if (
+      !f.hidden &&
+      f.tag !== FilterTag.Property &&
+      !inHeader(f.statRef, item)
+    ) {
       points += pullOf(f, item, itemClass);
     }
   }
   return { has, points };
+}
+
+/** Somebody's listing: what it has, by the names the site uses */
+export function theirs(l: PricingResult, category: ItemCategory | undefined) {
+  const read = readListing(l, true);
+  if (!read || read.item.category !== category) return null;
+  const { has, points } = wholeOf(read.item, presetOf(read.item, "").stats);
+  // the site's own numbers, with quality and runes, as in the search
+  for (const p of l.displayItem?.nameBlock ?? []) {
+    const n = Number(p.value);
+    if (n) has.set(p.text, n);
+  }
+  return { item: read.item, has, points };
 }
 
 export function compareAll(
@@ -217,24 +234,22 @@ export function compareAll(
   preset: FilterPreset,
   traits: Trait[],
   listings: PricingResult[],
+  /** the search asked for far less than yours has */
+  wide = false,
 ): Map<string, Likeness> {
   const mine = wholeOf(item, preset.stats).points;
   const out = new Map<string, Likeness>();
   // the search itself asked for these numbers, and only they count
   if (item.category === ItemCategory.Map) {
-    for (const l of listings) out.set(l.id, { like: 1, asGood: true, more: 0 });
+    const like = wide ? 0.5 : 1;
+    for (const l of listings) out.set(l.id, { like, asGood: !wide, more: 0 });
     return out;
   }
   for (const l of listings) {
     try {
-      const read = readListing(l, true);
-      if (!read || read.item.category !== item.category) continue;
-      const { has, points } = wholeOf(read.item, presetOf(read.item, "").stats);
-      // the site's own numbers, with quality and runes, as in the search
-      for (const p of l.displayItem?.nameBlock ?? []) {
-        const n = Number(p.value);
-        if (n) has.set(p.text, n);
-      }
+      const read = theirs(l, item.category);
+      if (!read) continue;
+      const { has, points } = read;
       // damage and defences count by how far they are from yours
       const header = traits
         .filter((t) => t.filter.tag === FilterTag.Property)
@@ -349,7 +364,14 @@ export interface Comparison {
   basis: string[];
   /** the site wanted a break before the last search */
   cut: boolean;
+  wide?: Wide;
 }
+
+/**
+ * Nothing close was up in the past day, so the search went wider. mods: weaker
+ * ones of the past day. week: only older ones, to look at but not to price by.
+ */
+export type Wide = "mods" | "week";
 
 /** the same base, the same kind of item, or anything */
 type Among = "base" | "kind" | "all";
@@ -411,6 +433,27 @@ export function asksFor(traits: Trait[], category?: ItemCategory): Ask[] {
   ];
 }
 
+/** From somewhat weaker ones to anything of the past week. In person counts too. */
+export function wideAsks(
+  traits: Trait[],
+  category?: ItemCategory,
+): Array<Ask & { listed: string }> {
+  const among = category === ItemCategory.Map ? "base" : "kind";
+  // damage and defences first, then the best mods
+  const one = traits.length ? traits.slice(0, 2).map((t) => [t]) : [[]];
+  return [
+    ...one.map((t) => ({ traits: t, share: 0.6, among, listed: DAY }) as const),
+    { traits: one[0], share: 0.6, among, listed: "1week" },
+  ];
+}
+const widened = (body: TradeRequest, listed: string): TradeRequest => {
+  const out = structuredClone(body);
+  out.query.status = { option: "available" };
+  const asked = out.query.filters.trade_filters;
+  if (asked?.filters.indexed) asked.filters.indexed.option = listed;
+  return out;
+};
+
 /** a close copy, and how many of those are enough to go by */
 const CLOSE = 0.75;
 /** one of a lower item level is a cheaper thing to a crafter */
@@ -421,6 +464,10 @@ const whiteLike = (b: WhiteBase, l: PricingResult): Likeness => {
 const waitFor = (rules: Iterable<RateLimiter>) =>
   RateLimiter.estimateTime(1, rules);
 const ENOUGH = 5;
+/** to see what weaker or older ones ask, a few will do */
+const SOME = 3;
+/** what the wider search may take on top, in ms */
+const MORE_PATIENCE = 7000;
 /** for one item, in ms. Live search gives up a little later. */
 const PATIENCE = 14_000;
 
@@ -430,6 +477,8 @@ export async function compareWith(
   league: string,
   /** searches at most */
   most = 4,
+  /** look further when nothing like it is up */
+  widen = false,
 ): Promise<Comparison> {
   const preset = presetOf(item, league);
   const isMap = item.category === ItemCategory.Map;
@@ -442,6 +491,7 @@ export async function compareWith(
   const likes = new Map<string, Likeness>();
   let total = 0;
   let cut = false;
+  let wide: Wide | undefined;
   const unique = item.rarity === ItemRarity.Unique;
 
   const run = async (body: TradeRequest) => {
@@ -459,7 +509,7 @@ export async function compareWith(
       const page = await requestResults(list.id, ids, {
         accountName: AppConfig().accountName,
       });
-      const read = compareAll(item, preset, traits, page);
+      const read = compareAll(item, preset, traits, page, Boolean(wide));
       for (const l of page) {
         const like = read.get(l.id);
         // another kind of item, or one the app can't read
@@ -478,7 +528,7 @@ export async function compareWith(
     ).size;
 
   // when the site is slow, some listings in time beat all of them too late
-  const until = Date.now() + PATIENCE;
+  let until = Date.now() + PATIENCE;
   const enough = () => sellers((l) => (l?.like ?? 0) >= CLOSE) >= ENOUGH;
   const white = whiteBase(item);
   try {
@@ -508,6 +558,27 @@ export async function compareWith(
         if (traits.length ? enough() : sellers(() => true) >= ENOUGH) break;
       }
     }
+    if (widen && !sellers(() => true)) {
+      until = Math.max(until, Date.now() + MORE_PATIENCE);
+      wide = "mods";
+      for (const ask of wideAsks(traits, item.category ?? undefined)) {
+        if (sellers(() => true) >= (ask.listed === DAY ? SOME : 1)) break;
+        const wait = waitFor(RATE_LIMIT_RULES.SEARCH);
+        if (Date.now() + wait > until) {
+          // live.ts asks again by itself, and what was asked is remembered
+          throw new Error(`Retry after ${Math.ceil(wait / 1000)} seconds`);
+        }
+        const body = white
+          ? whiteRequest(item, preset, { quality: 0, sockets: 0, level: 0 })
+          : requestFor(item, preset, ask.traits, ask.share, ask.among);
+        total = await run(widened(body, ask.listed));
+        if (ask.listed !== DAY && seen.size) wide = "week";
+      }
+      if (white) {
+        for (const [id, l] of seen) likes.set(id, whiteLike(white, l));
+      }
+      if (!sellers(() => true)) wide = undefined;
+    }
   } catch (e) {
     // the site's limit stops a later step: go by what is there
     if (!seen.size) throw e;
@@ -522,5 +593,6 @@ export async function compareWith(
     total,
     basis: white ? whiteBasis(item, white) : traits.map((t) => t.label),
     cut,
+    wide,
   };
 }

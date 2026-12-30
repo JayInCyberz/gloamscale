@@ -1,5 +1,5 @@
 <template>
-  <details :class="$style.why" data-test="why">
+  <details :open="open" :class="$style.why" data-test="why">
     <summary>{{ title }}</summary>
     <div class="mt-1 leading-snug text-gray-300"><slot /></div>
   </details>
@@ -7,7 +7,7 @@
 
 <script setup lang="ts">
 /** A reason that stays out of the way until you want it */
-defineProps<{ title: string }>();
+defineProps<{ title: string; open?: boolean }>();
 </script>
 
 <style lang="postcss" module>

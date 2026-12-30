@@ -1,17 +1,17 @@
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { ReadLine } from "../../../main/src/vision/tess";
-import { createReader } from "../../../main/src/vision/tess";
+import { createReader, openTess } from "../../../main/src/vision/tess";
 import { readScreen } from "../../../main/src/vision/read-screen";
 import type { ScreenLabel } from "../../../ipc/types";
 import { picture } from "./png";
 import {
   findName,
   makeBook,
-  priceScreen,
+  priceRewards,
   runeNotes,
   splitStack,
-} from "@/web/gloam/ground";
+} from "@/web/gloam/rewards";
 
 const runes = (l: ScreenLabel) =>
   l.runes!.map((r) => r.name + (r.passed ? "*" : "")).join(" ");
@@ -65,39 +65,23 @@ describe("reading the screen", () => {
     ]);
   }, 30_000);
 
-  it("reads drops and prices them", () => {
-    const got = readScreen(picture("drops.png"), read);
-    expect(got.kind).toBe("ground");
-    const book = makeBook(
-      ["Sapphire Ring", "Heavy Belt", "Waystone (Tier 15)"],
-      [
-        { name: "Exalted Orb", ex: 1 },
-        { name: "Divine Orb", ex: 300 },
-        { name: "Regal Orb", ex: 0.1 },
-        { name: "Greater Regal Orb", ex: 3 },
-        { name: "Orb of Annulment", ex: 100 },
-        { name: "Vaal Orb", ex: 0.05 },
-        { name: "Uncut Skill Gem (Level 18)", ex: 1 },
-        { name: "Uncut Skill Gem (Level 19)", ex: 20 },
-      ],
-      [
-        { name: "Headhunter", base: "Heavy Belt", ex: 9000 },
-        { name: "Meginord's Girdle", base: "Heavy Belt", ex: 2 },
-      ],
+  it("leaves drops on the floor alone, also under the cursor", async () => {
+    const { line, page } = await openTess(
+      path.join(__dirname, "../../../main/ocr"),
     );
-    const { tags } = priceScreen(got, book, 1, NONE);
-    expect(
-      tags.map((t) => [t.text ?? "", t.name, Number(t.ex!.toFixed(2)), t.tone]),
-    ).toEqual([
-      ["", "Exalted Orb", 3, "good"],
-      ["", "Divine Orb", 300, "good"],
-      ["", "Greater Regal Orb", 3, "good"],
-      ["", "Orb of Annulment", 100, "good"],
-      ["up to", "Headhunter", 9000, "best"],
-      ["", "Vaal Orb", 0.6, "low"],
-      ["", "Uncut Skill Gem (Level 19)", 20, "good"],
-    ]);
-  }, 30_000);
+    const img = picture("drops.png");
+    expect(readScreen(img, line).kind).toBe("none");
+    for (const at of [
+      { x: 0.5, y: 0.5 },
+      { x: 0.3, y: 0.3 },
+      { x: 0.6, y: 0.7 },
+    ]) {
+      expect(readScreen(img, line, { page, at })).toEqual({
+        kind: "none",
+        labels: [],
+      });
+    }
+  }, 60_000);
 });
 
 const NONE = { fire: null, cold: null, lightning: null, chaos: null };
@@ -149,7 +133,7 @@ describe("naming and pricing what was read", () => {
   });
 
   it("marks the reward that pays most, and a safer one", () => {
-    const got = priceScreen(
+    const got = priceRewards(
       {
         kind: "remnant",
         labels: [

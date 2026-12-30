@@ -12,20 +12,12 @@
         }"
       >
         <b class="tnum">
-          <template v-if="t.ex == null">{{
-            t.text ?? "no market price"
-          }}</template>
-          <template v-else>{{ t.text }} {{ fmtEx(t.ex) }}</template>
+          {{ t.ex == null ? "no market price" : fmtEx(t.ex) }}
         </b>
         <span v-if="t.stack > 1 && t.ex != null" class="tnum text-gray-400">
           {{ fmtEx(t.ex / t.stack) }} each
         </span>
-        <span v-if="t.text && t.ex != null" class="text-gray-400">{{
-          t.name
-        }}</span>
-        <span v-if="t.tone === 'best'" :class="$style.best">{{
-          answer.kind === "remnant" ? "pays most" : "best"
-        }}</span>
+        <span v-if="t.tone === 'best'" :class="$style.best">pays most</span>
         <span v-if="t === answer.safer" :class="$style.safe">safer pick</span>
         <span
           v-for="n in t.notes.slice(0, 2)"
@@ -79,17 +71,15 @@ import {
   type Book,
   hovered,
   makeBook,
-  priceScreen,
-} from "./ground";
-import { bestTier } from "./farms";
+  priceRewards,
+} from "./rewards";
 import { useLedger } from "./use-ledger";
 import { useMoney } from "./useMoney";
 
 const { listPriced, queuePricesFetch, dbVersion } = usePoeninja();
 const { divToEx, fmtEx } = useMoney();
 
-/** Drops move with you, the Remnant list stays where it is */
-const STAY = { ground: 5000, remnant: 20_000, hover: 9000 };
+const STAY = { remnant: 20_000, hover: 9000, none: 5000 };
 const CALL = {
   Take: "text-green-400",
   Defer: "text-ember-400",
@@ -144,12 +134,10 @@ const line = computed(() => {
       ? null
       : "None of these rewards has a market price.";
   }
-  if (!a.read) {
-    return "No item names found. Show the names of drops first. In a window, hold the cursor on an item.";
-  }
-  return a.tags.length
-    ? null
-    : "Nothing here has a market price. Rares show theirs once you pick them up and check them.";
+  if (a.read) return null;
+  return a.kind === "hover"
+    ? "Can't tell which item that is. Try again."
+    : "Nothing to compare here. Open a Remnant's list of rewards, or hold the cursor on a Ritual favour.";
 });
 
 function clear() {
@@ -196,13 +184,7 @@ MainProcess.onEvent("MAIN->CLIENT::screen-read", (e) => {
     if (e.kind === "hover") {
       hover(e);
     } else {
-      answer.value = priceScreen(
-        e,
-        theBook(),
-        cfg.minSellEx,
-        cfg.res,
-        bestTier(cfg),
-      );
+      answer.value = priceRewards(e, theBook(), cfg.minSellEx, cfg.res);
     }
   }
   if (e.state === "done" && Host.isElectron) {

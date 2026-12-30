@@ -4,6 +4,7 @@ import { emptyPurse, type Goal, type Pace, type Purse } from "./goals";
 import type { Craft } from "./craft-log";
 import type { Death } from "./deaths";
 import type { Recap } from "./recap";
+import type { Wrong } from "./wrong";
 import type { Theme } from "./themes";
 import { emptyLedger, type Ledger } from "./ledger";
 
@@ -278,7 +279,7 @@ export interface GloamConfig {
   farmTier: number | null;
   /** small price tag at the cursor */
   quickKey: string | null;
-  /** prices beside the names on screen: drops, or the rewards of a Remnant */
+  /** prices beside the rewards of a Remnant, or for the Ritual favour under the cursor */
   screenKey: string | null;
   /** the price check key also starts check mode: one press per item, no Ctrl */
   checkMode: boolean;
@@ -297,6 +298,8 @@ export interface GloamConfig {
   paces: Pace[];
   /** what each session came to, newest first */
   recaps: Recap[];
+  /** prices you said are wrong, until you copy them */
+  wrong: Wrong[];
   crafts: Craft[];
   /** newest first, of every character */
   deaths: Death[];
@@ -390,6 +393,7 @@ export const defaultGloam = (): GloamConfig => ({
   purse: emptyPurse(),
   paces: [],
   recaps: [],
+  wrong: [],
   crafts: [],
   deaths: [],
   checkAt: null,

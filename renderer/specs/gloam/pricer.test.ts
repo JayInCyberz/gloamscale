@@ -7,11 +7,15 @@ import { AppConfig } from "@/web/Config";
 import { priceFromListings } from "@/web/gloam/build";
 import {
   asksFor,
+  compareAll,
   compareWith,
   presetOf,
   requestFor,
   traitsOf,
 } from "@/web/gloam/pricer";
+import { nameLine, versus } from "@/web/gloam/versus";
+import { addWrong, makeWrong, wrongText } from "@/web/gloam/wrong";
+import type { PanelState } from "@ipc/panel";
 import { toClipboard } from "@/web/gloam/pob";
 import { setTiers } from "@/web/gloam/tiers";
 import {
@@ -47,7 +51,9 @@ vi.mock("@/web/price-check/trade/pathofexile-trade", async (original) => ({
     const only = (body.query.filters as any).type_filters?.filters.category;
     const day =
       (body.query.filters as any).trade_filters?.filters.indexed?.option ===
-      "1day";
+      "1day"
+        ? 24
+        : 168;
     const ok = (a: Ad, f: Filter) =>
       f.disabled || (a.has.get(f.id) ?? -Infinity) >= (f.value?.min ?? 0);
     // damage has its own box on the site, apart from the mods
@@ -64,7 +70,7 @@ vi.mock("@/web/price-check/trade/pathofexile-trade", async (original) => ({
       .filter(inBox)
       .filter((a) => !body.query.type || (a.same && a.kind === kind))
       .filter((a) => !only || a.kind === kind)
-      .filter((a) => !day || a.row.age! <= 24)
+      .filter((a) => a.row.age! <= day)
       .filter((a) =>
         (body.query.stats ?? []).every((g: any) =>
           g.type === "count"
@@ -286,9 +292,9 @@ function ad(id: number, lines: string[], ex: number, age: number): Ad {
   };
 }
 
-const priceOf = async (lines: string[]) => {
+const priceOf = async (lines: string[], widen = false) => {
   const item = parseClipboard(text(lines))._unsafeUnwrap();
-  const got = await compareWith(item, "L");
+  const got = await compareWith(item, "L", 4, widen);
   return {
     got,
     price: priceFromListings(
@@ -299,6 +305,8 @@ const priceOf = async (lines: string[]) => {
         instant: l.isInstantBuyout,
         ...got.likes.get(l.id),
       })),
+      null,
+      Boolean(got.wide),
     ),
   };
 };
@@ -417,5 +425,154 @@ describe("prices against a made-up market", () => {
     });
     expect(sent.length).toBeLessThanOrEqual(4);
     expect(new Set(sent).size).toBe(sent.length);
+  });
+});
+
+describe("when nothing like it is up", () => {
+  const thin = (what: string, roll: () => number) => {
+    kind = what;
+    market = [];
+    for (let j = 0; j < 12; j++) {
+      const { lines, fair } = piece(roll);
+      const ask = Math.max(1, Math.round(fair * (0.75 + roll() * 0.7)));
+      market.push(ad(j, lines, ask, roll() * 48));
+    }
+  };
+
+  it.each(Object.keys(KINDS))(
+    "still gets near with weaker ones: %s",
+    async (what) => {
+      const roll = dice(11);
+      const off: number[] = [];
+      for (let i = 0; i < 300; i++) {
+        thin(what, roll);
+        const { lines, fair } = piece(roll);
+        if (fair < 3) continue;
+        searches = [];
+        const { price, got } = await priceOf(lines, true);
+        if (!got.wide) continue;
+        expect(searches.length).toBeLessThanOrEqual(7);
+        // older ones are shown, but nothing is priced by them
+        if (got.wide === "week") expect(price).toBeNull();
+        else off.push(price!.list / fair);
+      }
+      off.sort((a, b) => a - b);
+      expect(off.length).toBeGreaterThan(5);
+      expect(off[off.length >> 1]).toBeGreaterThan(0.5);
+      expect(off[off.length >> 1]).toBeLessThan(2);
+    },
+    120_000,
+  );
+
+  const mine = [
+    "+115 to maximum Life",
+    "+42% to Cold Resistance",
+    "+25% to Chaos Resistance",
+  ];
+  const weaker = ["+75 to maximum Life", "+29% to Cold Resistance"];
+
+  it("goes wider only then, and only when asked to", async () => {
+    kind = "ring";
+    market = [ad(1, weaker, 5, 3), ad(2, weaker, 6, 4), ad(3, weaker, 7, 6)];
+    searches = [];
+    expect((await priceOf(mine)).got.wide).toBeUndefined();
+    const before = searches.length;
+    const { got, price } = await priceOf(mine, true);
+    expect(got.wide).toBe("mods");
+    expect(got.listings.length).toBe(3);
+    expect(price!.list).toBeGreaterThan(7);
+    expect(searches.length - before).toBe(before + 1);
+
+    // one good match is up: no reason to look further
+    market.push(ad(4, mine, 40, 2));
+    searches = [];
+    expect((await priceOf(mine, true)).got.wide).toBeUndefined();
+    expect(searches.length).toBe(before);
+  });
+
+  it("shows older ones without pricing by them", async () => {
+    kind = "ring";
+    market = [ad(1, weaker, 5, 70)];
+    const { got, price } = await priceOf(mine, true);
+    expect(got.wide).toBe("week");
+    expect(got.listings.length).toBe(1);
+    expect(price).toBeNull();
+    market = [];
+    expect((await priceOf(mine, true)).got.wide).toBeUndefined();
+  });
+
+  it("puts yours beside the nearest, line by line", async () => {
+    kind = "ring";
+    const better = [
+      "+119 to maximum Life",
+      "+45% to Cold Resistance",
+      "+27% to Chaos Resistance",
+      "+44% to Fire Resistance",
+    ];
+    const item = parseClipboard(text(mine))._unsafeUnwrap();
+    const preset = presetOf(item, "L");
+    const list = [ad(1, weaker, 5, 3), ad(2, better, 80, 4)].map((a) => a.row);
+    const likes = compareAll(item, preset, traitsOf(item, preset.stats), list);
+    const got = versus(
+      item,
+      list,
+      likes,
+      "mods",
+      (n) => n,
+      (n) => `${n} ex`,
+    )!;
+    expect(got.cols.map((c) => [c.price, c.side])).toEqual([
+      ["5 ex", "weaker"],
+      ["80 ex", "better"],
+    ]);
+    const row = (name: string) => got.rows.find((r) => r.name === name)!;
+    expect(row("Chaos Resistance")).toEqual({
+      name: "Chaos Resistance",
+      mine: "25%",
+      cells: [
+        { text: "none", off: "+25", side: "ahead" },
+        { text: "27%", off: "−2", side: "behind" },
+      ],
+    });
+    expect(row("Fire Resistance").mine).toBe("none");
+    expect(row("Maximum Life").cells[0].off).toBe("+40");
+    expect(got.say).toBe(
+      "1 weaker asks 5 ex, 1 better asks 80 ex. Yours belongs in between.",
+    );
+  });
+
+  it("names lines the way people do", () => {
+    expect(nameLine("#% increased Movement Speed")).toEqual({
+      name: "Movement Speed",
+      unit: "%",
+    });
+    expect(nameLine("Adds # to # Cold Damage").name).toBe("Added Cold Damage");
+    expect(nameLine("# to Level of all Melee Skills").name).toBe(
+      "Level of all Melee Skills",
+    );
+  });
+
+  it("collects a wrong price without the sellers", () => {
+    const state = {
+      item: { text: "Item Class: Rings\nRarity: Rare" },
+      label: "List it",
+      price: "3 chaos",
+      range: "24 h average 40 ex",
+      deal: { trust: "thin" },
+      basis: ["cold res"],
+      versus: { wide: "mods" },
+      rows: [
+        { price: "12 ex", age: "3h", like: 0.8, better: false, mine: false },
+        { price: "9 ex", age: "1h", like: 1, better: true, mine: true },
+      ].map((r) => ({ ...r, seller: "Someone#1234", same: "", old: false })),
+    } as unknown as PanelState;
+    const one = makeWrong(state, "30 chaos", "L", 0);
+    const text = wrongText(addWrong([one], one), "1.43.0", []);
+    expect(text).toContain("Sells for: 30 chaos");
+    expect(text).toContain("Listings: 12 ex, 3h, 80% alike\n".trim());
+    expect(text).toContain("Wider search: mods");
+    expect(text).toContain("wrong prices: 1");
+    expect(text).not.toContain("Someone");
+    expect(text).not.toContain("9 ex");
   });
 });

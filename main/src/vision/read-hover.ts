@@ -110,7 +110,12 @@ export function costUnder(
   cy: number,
   tall: number,
 ): number | null {
+  // a pile on the floor, not a cost
+  const gold = words.filter((w) => /^gold$/i.test(w.text));
   const near = words
+    .filter(
+      (w) => !gold.some((g) => g.y0 < w.y1 && g.y1 > w.y0 && g.x0 >= w.x1),
+    )
     .filter(
       (w) => /^\d{1,3}([,.]?\d{3})*$/.test(w.text) || /^\d+$/.test(w.text),
     )

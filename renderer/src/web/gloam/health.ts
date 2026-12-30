@@ -211,7 +211,7 @@ export function checkUp(h: Health, p: PageFacts, now: number): Row[] {
   look(
     "screen",
     p.keys.screen,
-    "Prices on screen",
+    "Rewards and favours",
     `Hold the cursor on a currency in your stash and press ${p.keys.screen}.`,
     h.screen,
     () => {
