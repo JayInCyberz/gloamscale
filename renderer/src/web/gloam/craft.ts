@@ -9,6 +9,7 @@ import { ItemRarity, ParsedItem } from "@/parser";
 import { ModifierType } from "@/parser/modifiers";
 import { WEAPON } from "@/parser/meta";
 import {
+  Branch,
   Outcome,
   Piece,
   play,
@@ -16,6 +17,7 @@ import {
   Start,
   Step,
   Tools,
+  trace,
   Vec,
   Way,
   waysFrom,
@@ -88,6 +90,24 @@ export interface OtherWay extends CraftPlan {
   net: number;
 }
 
+/** The branches of a way: what to do after each step */
+export interface Route {
+  /** for you to wear, to sell on, or from a bare base */
+  kind: "wear" | "sell" | "new";
+  /** one for each step */
+  branches: Branch[];
+  /** what it is worth to begin with, in the same points as `Branch.from` */
+  before: number;
+  /** when every step has missed: the way that then pays most often */
+  after: {
+    /** 0-1, how often it does; the other times you stop */
+    often: number;
+    plan: CraftPlan;
+  } | null;
+  /** the same steps without the omens, to see what those buy */
+  plain: CraftPlan | null;
+}
+
 /** a mod worth hoping for, at the best tier the item can get */
 export interface Wanted {
   label: string;
@@ -102,6 +122,7 @@ export interface CraftAdvice {
   title: string;
   why: string;
   plan: CraftPlan | null;
+  route: Route | null;
   others: OtherWay[];
   /** the mods worth hoping for that can still land, best first */
   wanted: Wanted[];
@@ -321,6 +342,9 @@ function toolsFor(
 }
 
 const RUNS = 300;
+const hasOmen = (steps: Step[]) => steps.some((s) => s.omen);
+const hasBone = (steps: Step[]) =>
+  steps.some((s) => /(Rib|Jawbone|Collarbone)$/.test(s.use));
 
 /**
  * Plays every way out, then the best few again with more runs, so a lucky streak
@@ -334,8 +358,14 @@ function pickWay(
   const rough = ways
     .map((way) => ({ way, net: net(tryOut(way, RUNS)) }))
     .sort((a, b) => b.net - a.net);
-  return rough
-    .slice(0, 12)
+  // the best with an omen and with a bone always get their odds worked out, so
+  // you can see them even when something plain wins
+  const top = rough.slice(0, 12);
+  for (const special of [hasOmen, hasBone]) {
+    const best = rough.find((t) => special(t.way.steps));
+    if (best && !top.includes(best)) top.push(best);
+  }
+  return top
     .map(({ way }) => {
       const o = tryOut(way, RUNS * 10);
       return { way, ...o, net: net(o) };
@@ -355,20 +385,103 @@ const planOf = ({ way, chance, worse, cost, most }: Tried): CraftPlan => ({
 function otherWays(tried: Tried[]): OtherWay[] {
   const idea = (t: Tried) =>
     t.way.steps
-      .map((s) =>
-        s.use.replace(
-          /^(Greater|Perfect|Lesser|Gnawed|Preserved|Ancient) /,
-          "",
-        ),
+      .map(
+        (s) =>
+          s.use.replace(
+            /^(Greater|Perfect|Lesser|Gnawed|Preserved|Ancient) /,
+            "",
+          ) + (s.omen ? "+" : ""),
       )
       .filter((u) => !/Transmutation|Augmentation/.test(u))
       .join();
   const seen = new Set(tried.slice(0, 1).map(idea));
-  return tried
+  const all = tried
     .slice(1)
-    .filter((t) => t.chance >= 0.03 && !seen.has(idea(t)) && seen.add(idea(t)))
-    .slice(0, 3)
-    .map((t) => ({ ...planOf(t), net: t.net }));
+    .filter((t) => t.chance >= 0.01 && !seen.has(idea(t)) && seen.add(idea(t)));
+  const some = all.filter((t) => t.chance >= 0.03).slice(0, 3);
+  const pick = tried[0]?.way.steps ?? [];
+  for (const special of [hasOmen, hasBone]) {
+    const has = (t: Tried) => special(t.way.steps);
+    const best = all.find(has);
+    if (best && !special(pick) && !some.some(has)) some.push(best);
+  }
+  return some.map((t) => ({ ...planOf(t), net: t.net }));
+}
+
+/** What to do after each step of the pick */
+function routeOf(
+  kind: Route["kind"],
+  pick: Tried,
+  ways: Way[],
+  start: Start,
+  tools: Tools,
+  score: (mods: Piece[]) => number,
+  goal: number,
+  /** what reaching the goal is worth, in exalted */
+  prize: number,
+  /** what may still be spent once every step has missed */
+  left: number,
+  /** what the way comes to, from an item that is worth `value` now */
+  net: (o: Outcome, value: number) => number,
+  payoff?: (value: number) => number,
+): Route {
+  const { branches, missed } = trace(pick.way, start, score, goal, 4000, prize);
+  // from what a miss leaves behind, look for the best way all over again
+  const again = missed.flatMap((mods) => {
+    const from: Start = { ...start, rarity: "rare", mods };
+    const value = score(mods);
+    const best = waysFrom(from, tools, score)
+      .filter((w) => w.most <= left)
+      .map((way) => ({
+        way,
+        net: net(play(way, from, score, goal, 60, payoff), value),
+      }))
+      .sort((a, b) => b.net - a.net)
+      .slice(0, 4)
+      .map(({ way }) => {
+        const o = play(way, from, score, goal, 600, payoff);
+        return { way, ...o, net: net(o, value) };
+      })
+      .sort((a, b) => b.net - a.net)[0];
+    return best && best.net > 0 && best.chance >= 0.05 ? [best] : [];
+  });
+  const groups = new Map<string, Tried[]>();
+  for (const t of again) {
+    const id = sayWay(t.way.steps);
+    groups.set(id, [...(groups.get(id) ?? []), t]);
+  }
+  const most = [...groups.values()].sort((a, b) => b.length - a.length)[0];
+  const mean = (f: (t: Tried) => number) =>
+    most.reduce((a, t) => a + f(t), 0) / most.length;
+  const same = hasOmen(pick.way.steps)
+    ? ways.find(
+        (w) =>
+          w.steps.length === pick.way.steps.length &&
+          w.steps.every((s, i) => {
+            const o = pick.way.steps[i];
+            return !s.omen && s.use === o.use && s.upTo === o.upTo;
+          }),
+      )
+    : null;
+  const bare = same && play(same, start, score, goal, RUNS * 10, payoff);
+  return {
+    kind,
+    branches,
+    before: score(start.mods),
+    after: most
+      ? {
+          often: most.length / missed.length,
+          plan: {
+            steps: most[0].way.steps,
+            chance: mean((t) => t.chance),
+            worse: mean((t) => t.worse),
+            cost: mean((t) => t.cost),
+            most: mean((t) => t.most),
+          },
+        }
+      : null,
+    plain: bare && same ? planOf({ way: same, ...bare, net: 0 }) : null,
+  };
 }
 
 /** Your resistances without the piece in that slot */
@@ -450,6 +563,7 @@ export function adviseCraft(
     title,
     why,
     plan: null,
+    route: null,
     others: [],
     wanted: [],
     stop: [],
@@ -517,6 +631,7 @@ export function adviseCraft(
       wanted: [],
       stop: [],
       others: [],
+      route: null,
       plan: null,
       why: fit.upgrade
         ? full
@@ -542,6 +657,18 @@ export function adviseCraft(
       ? "It is good enough to wear already. This could make it better."
       : "",
     plan: planOf(sure),
+    route: routeOf(
+      "wear",
+      sure,
+      ways,
+      start,
+      tools,
+      score,
+      goal,
+      prize,
+      cfg.budgetEx - sure.cost,
+      (o) => o.chance * prize - o.cost,
+    ),
     others: otherWays(tried),
     wanted,
     stop,
@@ -600,6 +727,7 @@ export interface SaleCraft extends CraftPlan {
   after: number | null;
   /** on average, after the orbs and the tries that fail */
   profit: number | null;
+  route: Route;
   others: OtherWay[];
   wanted: Wanted[];
   /** the good mods it has already */
@@ -677,8 +805,29 @@ export function craftToSell(
   );
   const best = tried[0];
   if (!best || best.chance < 0.05) return null;
+  // without a price, one that lands has to pay for the tries that don't
+  const prize =
+    worth == null
+      ? (1.5 * best.cost) / best.chance
+      : Math.max(0, best.landed - worth);
   return {
     ...planOf(best),
+    route: routeOf(
+      "sell",
+      best,
+      ways,
+      start,
+      tools,
+      score,
+      goal,
+      prize,
+      budget - best.cost,
+      (o, value) =>
+        worth == null
+          ? o.chance * prize - o.cost
+          : o.payoff - sells(value) - o.cost,
+      sells,
+    ),
     breakEven: breakEven(best),
     after: worth == null ? null : best.landed,
     profit: worth == null ? null : best.net,
@@ -699,6 +848,7 @@ export interface Scratch {
   worn: number | null;
   ways: ScratchPlan[];
   wanted: Wanted[];
+  route: Route | null;
 }
 
 /** Names of the bases of one kind, for the picker */
@@ -753,8 +903,9 @@ export function fromScratch(
   );
   const total = (o: Outcome) =>
     o.chance ? (o.cost + basePrice) / o.chance : Infinity;
+  const ways = waysFrom(start, tools, score);
   const tried = pickWay(
-    waysFrom(start, tools, score),
+    ways,
     (w, runs) => play(w, start, score, goal, runs),
     (o) => -total(o),
   ).filter((t) => t.chance >= 0.01);
@@ -763,6 +914,21 @@ export function fromScratch(
     goal: Math.round(goal * 10) / 10,
     worn: now,
     wanted,
+    // giving up means a new base, so reaching the goal saves you that
+    route: first
+      ? routeOf(
+          "new",
+          first,
+          ways,
+          start,
+          tools,
+          score,
+          goal,
+          total(first),
+          total(first),
+          (o) => o.chance * total(first) - o.cost,
+        )
+      : null,
     ways: first
       ? [planOf(first), ...otherWays(tried)].map((p) => ({
           steps: p.steps,
@@ -798,6 +964,58 @@ export function roughly(chance: number): string {
   if (chance >= 0.62) return `about ${Math.round(chance * 10)} in 10`;
   if (chance >= 0.4) return "about 1 in 2";
   return `about 1 in ${Math.round(1 / chance)}`;
+}
+
+/** What to do when a step misses: go on, go on only with a good one, or stop */
+export function onMiss(
+  r: Route,
+  i: number,
+  fmtEx: (ex: number) => string,
+): string {
+  const quit = {
+    wear: "stop and check it: list it, keep it or skip it",
+    sell: "stop and list it for what a new check says",
+    new: "start over on a new base",
+  }[r.kind];
+  const b = r.branches[i];
+  if (i === r.branches.length - 1) {
+    if (!r.after) return cap(`${quit}. More orbs cost more than they gain.`);
+    const { often, plan } = r.after;
+    const next = `${sayWay(plan.steps)}. That works ${roughly(plan.chance)} times and costs ${fmtEx(plan.cost)} on average`;
+    return often > 0.9
+      ? `Try ${next}.`
+      : `${cap(roughly(often))} times it still pays to try ${next}. A new check tells you. Otherwise ${quit}.`;
+  }
+  if (!b.goOn) return cap(`${quit}. Going on costs more than it can gain.`);
+  const then = `From there it works ${roughly(b.later)} times.`;
+  if (b.from == null) return `Go on with step ${i + 2}. ${then}`;
+  return `Go on with step ${i + 2} only if ${needs(r, b.from)}, ${roughly(b.goOn)} times. ${then} Otherwise ${quit}.`;
+}
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+function needs(r: Route, from: number) {
+  if (r.kind !== "sell") {
+    if (r.before < 0.1 && from < 0.5) return "a mod you can use landed";
+    return `its fit is ${Math.floor(from * 10) / 10} or more`;
+  }
+  return from > r.before + 0.5
+    ? "it got a mod from the list below"
+    : from > r.before - 1
+      ? "it still has its good mods"
+      : "it kept most of its good mods";
+}
+
+/** What the omens of a way buy, against the same steps without them */
+export function omenLine(
+  plan: CraftPlan,
+  plain: CraftPlan,
+  fmtEx: (ex: number) => string,
+): string {
+  const extra = Math.max(0, plan.cost - plain.cost);
+  const worse =
+    plain.worse - plan.worse >= 0.05
+      ? ` Without it the item gets worse ${roughly(plain.worse)} times, with it ${plan.worse < 0.05 ? "hardly ever" : roughly(plan.worse)}.`
+      : "";
+  return `With the omen it works ${roughly(plan.chance)} times, without it ${roughly(plain.chance)}. The omen adds ${fmtEx(extra)} to the cost.${worse}`;
 }
 
 /** What a step does, and why it is the one to use here */
@@ -840,7 +1058,7 @@ export function orbDoes(name: string, omen?: string): string {
   if (/Chaos/.test(name))
     return `Takes one ${omen ? "" : "random "}mod away and adds a random one.${omen ? "" : " It can take the best one, so this only pays when most of the mods are bad."}${floor}`;
   if (/Rib|Jawbone|Collarbone/.test(name))
-    return `Adds one hidden mod. You reveal it at the Well of Souls and pick the best of three, which beats a blind orb. An item can only get this once.${/Ancient/.test(name) ? " The ancient kind leaves out mods under level 40." : ""}`;
+    return `Adds one hidden mod. You reveal it at the Well of Souls and pick the best of three, which beats a blind orb. It can also bring special mods that only bones have, and those are not in the odds here. An item can only get this once.${/Ancient/.test(name) ? " The ancient kind leaves out mods under level 40." : ""}`;
   if (/(Iron|Hide|Gold)$/.test(name))
     return `Marks a mod you choose. The Reforging Bench turns it into a random one of the same side, locked for good. An item can be reforged only once, so mark every bad mod first.${/Sanguine|Incurable|Auric/.test(name) ? " This kind only gives mods of level 35 or more." : /Sovereign|Undying|Eternal/.test(name) ? " This kind only gives mods of level 50 or more." : ""}`;
   if (

@@ -19,10 +19,15 @@
       </tr>
     </table>
     <p class="mt-1 text-gray-400"><slot /></p>
+    <p v-if="unpriced" class="mt-1 text-gray-400">
+      Ways with {{ unpriced }} are left out: poe.ninja has no price for them
+      right now.
+    </p>
   </why-box>
 </template>
 
 <script setup lang="ts">
+import { computed } from "vue";
 import { CraftPlan, roughly, sayWay } from "./craft";
 import { useMoney } from "./useMoney";
 import WhyBox from "./WhyBox.vue";
@@ -34,7 +39,15 @@ defineProps<{
   last?: string;
   worse?: boolean;
 }>();
-const { fmtEx } = useMoney();
+const { fmtEx, itemEx } = useMoney();
+const unpriced = computed(() =>
+  [
+    itemEx("Omen of Sinistral Exaltation") == null && "omens",
+    itemEx("Preserved Rib") == null && "bones (desecration)",
+  ]
+    .filter(Boolean)
+    .join(" and "),
+);
 const amount = (ex: number | undefined) =>
   ex == null ? "" : ex < 0 ? `−${fmtEx(-ex)}` : fmtEx(ex);
 </script>

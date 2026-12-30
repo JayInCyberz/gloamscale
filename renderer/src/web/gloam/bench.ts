@@ -84,6 +84,8 @@ interface State {
 type Worth = (mods: Piece[]) => number;
 type Dice = () => number;
 interface Move {
+  /** the step it belongs to */
+  at: number;
   price: number;
   /** goes ahead even when the item is good enough: only a rare is finished */
   must?: boolean;
@@ -255,6 +257,7 @@ export function waysFrom(start: Start, tools: Tools, worth: Worth): Way[] {
       })),
       moves: used.flatMap((p, i) =>
         Array.from({ length: p.n }, () => ({
+          at: i,
           price: costs[i]!,
           run: p.run,
           ...(p.must && { must: true }),
@@ -505,5 +508,110 @@ export function play(
     most: way.most,
     payoff: paid / runs,
     landed: won ? landed / won : 0,
+  };
+}
+
+/** What to do after a step, when it lands and when it misses */
+export interface Branch {
+  /** 0-1, how often this step gets it to the goal, when you come to it */
+  lands: number;
+  /** what the step costs when you come to it, on average */
+  cost: number;
+  /** 0-1, how often a miss still leaves an item to go on with. 0 on the last step */
+  goOn: number;
+  /** what it has to be worth by then to go on; null when any will do */
+  from: number | null;
+  /** 0-1, how often going on still gets there */
+  later: number;
+  /** the item isn't rare yet, so the next step follows whatever lands */
+  early?: boolean;
+}
+export interface Traced {
+  branches: Branch[];
+  /** how items look that missed every step, a few of them */
+  missed: Piece[][];
+}
+
+/**
+ * Plays the way out again and asks after each step: go on or give up? Going on
+ * has to be worth more than it costs from there, with what is on the item then.
+ */
+export function trace(
+  way: Way,
+  start: Start,
+  worth: Worth,
+  goal: number,
+  runs: number,
+  /** what an item at the goal is worth to you, in exalted */
+  prize: number,
+): Traced {
+  const dice = random(11);
+  const n = way.steps.length;
+  type Visit = { value: number; won: boolean; after: number; cost: number };
+  const seen: Visit[][] = Array.from({ length: n }, () => []);
+  const missed: Piece[][] = [];
+  for (let run = 0; run < runs; run += 1) {
+    const s: State = { mods: start.mods.slice(), forged: false };
+    let value = worth(s.mods);
+    let spent = 0;
+    const mine: Array<{ at: number; value: number; from: number; to: number }> =
+      [];
+    for (const m of way.moves) {
+      if (value >= goal && !m.must) break;
+      const from = spent;
+      if (m.run(s, dice, worth)) {
+        spent += m.price;
+        value = worth(s.mods);
+      }
+      const last = mine.at(-1);
+      if (last?.at === m.at) Object.assign(last, { value, to: spent });
+      else mine.push({ at: m.at, value, from, to: spent });
+    }
+    const won = value >= goal;
+    for (const v of mine)
+      seen[v.at].push({
+        value: v.value,
+        won,
+        after: spent - v.to,
+        cost: v.to - v.from,
+      });
+    if (!won && missed.length < 8) missed.push(s.mods);
+  }
+  return {
+    missed,
+    branches: seen.map((visits, i) => {
+      const all = visits.length || 1;
+      const misses = visits
+        .filter((v) => v.value < goal)
+        .sort((a, b) => b.value - a.value);
+      const out: Branch = {
+        lands: 1 - misses.length / all,
+        cost: visits.reduce((a, v) => a + v.cost, 0) / all,
+        goOn: 0,
+        from: null,
+        later: 0,
+      };
+      if (way.moves.some((m) => m.at > i && m.must)) out.early = true;
+      if (!visits.length) out.lands = 0;
+      if (i === n - 1 || !misses.length) return out;
+      // the best place to draw the line between going on and giving up
+      let sum = 0;
+      let wins = 0;
+      let best = 0;
+      misses.forEach((v, k) => {
+        sum += (v.won ? prize : 0) - v.after;
+        wins += v.won ? 1 : 0;
+        // equal ones go the same way
+        if (misses[k + 1] && misses[k + 1].value > v.value - 1e-6) return;
+        // a handful of runs proves nothing
+        if (k + 1 < Math.min(30, misses.length) || sum <= best) return;
+        best = sum;
+        out.goOn = (k + 1) / misses.length;
+        out.from = k + 1 < misses.length ? v.value : null;
+        out.later = wins / (k + 1);
+      });
+      if (out.goOn > 0.97) out.from = null;
+      return out;
+    }),
   };
 }

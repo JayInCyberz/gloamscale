@@ -12,7 +12,8 @@ import {
 } from "@/web/price-check/trade/pathofexile-trade";
 import { getTradeEndpoint } from "@/web/price-check/trade/common";
 import type { PriceCheckWidget } from "@/web/overlay/interfaces";
-import { evaluateFit, FitResult } from "./build";
+import { evaluateFit, FitResult, scoreMods } from "./build";
+import { Gain, gainOf } from "./gains";
 import { toClipboard } from "./pob";
 import type { CharacterInfo, GloamConfig } from "./config";
 import type { Want, WantedStat } from "./suggest";
@@ -125,6 +126,8 @@ export interface Offer {
   mods: string[];
   fit: FitResult;
   gain: number;
+  /** how much more damage and survival it is, about */
+  brings: Gain;
 }
 export interface ShopResult {
   total: number;
@@ -212,6 +215,12 @@ export function offerOf(
     listed: r.relativeDate,
     mods: read.lines,
     fit,
+    brings: gainOf(
+      { res: cfg.res, worn: cfg.worn, stats: cfg.character?.stats },
+      slot,
+      scoreMods(read.item),
+      fit.damage,
+    ),
     gain: Math.round((fit.score - (fit.wornScore ?? 0)) * 10) / 10,
   };
 }

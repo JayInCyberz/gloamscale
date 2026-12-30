@@ -1,4 +1,4 @@
-# Gloamscale 1.28
+# Gloamscale 1.29
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -112,6 +112,13 @@ The app and the browser page open on **Home**. It lists what needs you, most pre
 - Gloamscale looks at it once a day and on **Check now**. When it changed, it lists what: gear, skills, supports and passives. You choose **Follow the new version** or keep yours.
 - A page that hides its Path of Building link can't be followed. The app says so. Paste the code itself instead.
 
+## Most for your money
+Character, **What to fix**. Everything the gear plan and **Find one** turn up is ranked by the damage and survival it adds for each exalted, or for each divine once it costs one.
+- **Survival** is how much raw damage it takes to kill you: life and energy shield over what your resistances let through, for equal parts physical, fire, cold, lightning and chaos. Read in your character to have your life in it.
+- **Damage** is your weapon's hits with the new piece's flat damage, attack speed, crit and melee levels in place of the old one's.
+- A piece that costs you 5% or more of either is left out of the ranking.
+- They are estimates to compare pieces with. Armour, evasion, runes, base defences and special effects are not in them.
+
 ## Cheapest gear plan
 Character tab. It finds the cheapest mix of new pieces and runes that brings cold to 75% and chaos to 30%, without letting fire or lightning fall below 75%, or below where they are now if that is lower.
 - Runes come first: it shows at once what your free sockets can do, at poe.ninja prices.
@@ -219,6 +226,8 @@ Price check a weapon and it shows how your damage changes if it takes the place 
 ## Is it worth crafting on?
 Price check a white, magic or rare piece. It plays out every way forward thousands of times with today's orb prices and shows the one that gains most: orbs in all three grades, essences, omens, bones from the Abyss and forgemarks.
 - You get the steps in order with the omen for each, the average and highest cost, the chance, the mods to hope for and when to stop.
+- **Every step says what to do next.** How often it lands, and what to do when it misses: go on, go on only from a certain fit, start over, or stop. After the last miss it looks for the best way on from there and gives that way's odds and cost.
+- **Omens and bones (desecration) show their odds** even when a plain orb is the better buy, under "Other ways, and why not". When the pick uses an omen, it says how often it would work without it. Special mods that only bones bring are not in the odds.
 - **Why these steps, and how to do them** says what each orb and omen does and why it is the one to use.
 - It never plans past your upgrade budget (Priorities). What has no poe.ninja price is left out, since its cost is unknown.
 - The game doesn't publish how often each mod comes up. Every mod that can land counts the same here, so the chances are rough.

@@ -13,7 +13,12 @@
     </p>
 
     <template v-if="advice.plan">
-      <craft-steps :steps="advice.plan.steps" :roomy="roomy">
+      <craft-steps
+        :steps="advice.plan.steps"
+        :roomy="roomy"
+        :route="advice.route"
+        :plan="advice.plan"
+      >
         Every way was played out thousands of times with today's orb prices.
         This one gained the most after costs. It goes one orb at a time because
         every orb after a good hit is wasted money.

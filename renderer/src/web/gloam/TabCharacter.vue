@@ -108,6 +108,7 @@
         </section>
 
         <gear-plan />
+        <best-buys :steps="plan" :found="found" />
 
         <section>
           <div class="mb-1 flex items-baseline gap-3">
@@ -165,7 +166,7 @@
                     </p>
                     <ul v-else class="tnum mt-1">
                       <li
-                        v-for="o in found[s.id].result!.offers.slice(0, 4)"
+                        v-for="o in topOffers(found[s.id].result!)"
                         :key="o.id"
                         :class="$style.offer"
                         data-test="offer"
@@ -177,11 +178,20 @@
                           o.mods.join(", ")
                         }}</span>
                         <span
-                          class="shrink-0"
+                          class="w-56 shrink-0 text-right"
                           :class="
-                            o.gain > 0 ? 'text-green-400' : 'text-gray-500'
+                            both(o.brings) > 0
+                              ? 'text-green-400'
+                              : 'text-gray-500'
                           "
-                          >fit {{ o.gain > 0 ? "+" : "" }}{{ o.gain }}</span
+                          >{{ sayGain(o.brings)
+                          }}<span
+                            v-if="both(o.brings) > 0 && exOf(o)"
+                            class="block text-gray-400"
+                            >{{
+                              sayRate(o.brings, exOf(o)!, rates().divine)
+                            }}</span
+                          ></span
                         >
                       </li>
                     </ul>
@@ -321,13 +331,15 @@ import { classNow, titleOf } from "./profiles";
 import { useProfiles } from "./use-profiles";
 import SheetBox from "./SheetBox.vue";
 import { goalOf, maxGemLevel, suggest, Suggestion, Want } from "./suggest";
+import BestBuys from "./BestBuys.vue";
 import BuildCheck from "./BuildCheck.vue";
 import CraftBench from "./CraftBench.vue";
 import GearPlan from "./GearPlan.vue";
 import WhyBox from "./WhyBox.vue";
 import { views } from "./nav";
 import { useGearPlan } from "./use-gear-plan";
-import { shop, ShopResult } from "./shop";
+import { both, sayGain, sayRate } from "./gains";
+import { Offer, shop, ShopResult } from "./shop";
 import { num, useMoney } from "./useMoney";
 
 const VIEWS = [
@@ -351,7 +363,18 @@ const heading = computed(() =>
     : "Your character",
 );
 const plan = computed(() => suggest(cfg.value));
-const { fmtEx, itemEx } = useMoney();
+const { fmtEx, itemEx, toEx, rates } = useMoney();
+const exOf = (o: Offer) => toEx(o.priceAmount, o.priceCurrency);
+/** the best for the money, and the best fit whatever it costs */
+function topOffers({ offers }: ShopResult): Offer[] {
+  const rate = (o: Offer) => both(o.brings) / Math.max(exOf(o) ?? 1e9, 0.5);
+  const [first] = offers;
+  const rest = offers
+    .filter((o) => o !== first)
+    .sort((a, b) => rate(b) - rate(a))
+    .slice(0, 3);
+  return [first, ...rest].sort((a, b) => rate(b) - rate(a));
+}
 
 const ORDER = [
   "Set I main hand",

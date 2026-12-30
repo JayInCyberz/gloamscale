@@ -22,7 +22,12 @@
       }}</span>
     </p>
     <template v-if="craft.pays !== false">
-      <craft-steps :steps="craft.steps" roomy>
+      <craft-steps
+        :steps="craft.steps"
+        roomy
+        :route="craft.route"
+        :plan="craft"
+      >
         A failed try costs you the orbs, so the one that lands has to pay for
         the others too. It is only worth it above {{ fmtEx(craft.breakEven) }}.
       </craft-steps>

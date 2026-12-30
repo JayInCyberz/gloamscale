@@ -1,0 +1,213 @@
+// What a piece brings in damage and in survival, and what that costs per exalted.
+// Estimates to compare pieces with, not what the game would show:
+// - survival is how much raw damage it takes to kill you: life and energy shield
+//   over the share your resistances let through, for equal parts physical, fire,
+//   cold, lightning and chaos. Chaos takes energy shield twice as fast. Armour,
+//   evasion and a piece's base defences are left out on both sides.
+// - damage is your weapon hits (damage.ts) with the flat damage, attack speed,
+//   crit and melee levels of the piece in place of what it replaces.
+import { Element, ELEMENTS, RES_CAP, ScoredMod, WornItem } from "./config";
+import { CritFrom, critNow, PER_LEVEL, stepsOf, wornDamage } from "./damage";
+
+export interface Gain {
+  /** 0.05 = 5% more; null when it can't be worked out */
+  damage: number | null;
+  survival: number | null;
+}
+
+type Res = Partial<Record<Element, number | null>>;
+export interface Me {
+  res: Res;
+  worn: WornItem[];
+  stats?: Record<string, number>;
+}
+
+/** mods that count the same wherever they are */
+const ES = /to maximum Energy Shield$/i;
+const sum = (mods: ScoredMod[], key: string) =>
+  mods.reduce((a, m) => (m.key === key ? a + m.value : a), 0);
+const resIn = (mods: ScoredMod[], el: Element) =>
+  mods.reduce((a, m) => (m.els.includes(el) ? a + m.value : a), 0);
+const esIn = (mods: ScoredMod[]) =>
+  mods.reduce((a, m) => (ES.test(m.text) ? a + m.value : a), 0);
+/** 1 strength is 2 life */
+const lifeIn = (mods: ScoredMod[]) =>
+  sum(mods, "life") + 2 * (sum(mods, "str") + sum(mods, "allAttr"));
+
+/** Raw damage it takes to kill you, equal parts of the five kinds */
+export function toKill(life: number, es: number, res: Res): number {
+  const lets = (el: Element) => 1 - Math.min(RES_CAP, res[el] ?? 0) / 100;
+  const pool = life + es;
+  // one life means Chaos Inoculation, and that can't be hurt by chaos
+  const immune = life <= 1 && es > 0;
+  let taken = 1 / pool;
+  for (const el of ELEMENTS) {
+    if (immune && el === "chaos") continue;
+    taken += lets(el) / (el === "chaos" ? life + es / 2 : pool);
+  }
+  return 5 / taken;
+}
+
+/** More survival with these resistances, life and shield added; 0.1 = 10% */
+export function survivalOf(
+  me: Me,
+  add: { res: Res; life?: number; es?: number },
+): number | null {
+  // one unknown resistance would skew all of it
+  if (ELEMENTS.some((el) => me.res[el] == null)) return null;
+  const life = me.stats?.Life;
+  const es = me.stats?.EnergyShield ?? 0;
+  const after = Object.fromEntries(
+    ELEMENTS.map((el) => [el, me.res[el]! + (add.res[el] ?? 0)]),
+  );
+  // without your life only the resistances can be compared
+  const now = toKill(life ?? 1, life ? es : 0, me.res);
+  const then = life
+    ? toKill(
+        Math.max(1, life + (add.life ?? 0)),
+        Math.max(0, es + (add.es ?? 0)),
+        after,
+      )
+    : toKill(1, 0, after);
+  return then / now - 1;
+}
+
+const FLAT = ["flatPhys", "flatLight", "flatFire", "flatCold"];
+const flatIn = (mods: ScoredMod[]) =>
+  FLAT.reduce((a, key) => a + sum(mods, key), 0);
+
+/** More damage from a ring, gloves or anything else that is not the weapon */
+function damageAround(me: Me, next: ScoredMod[], old: ScoredMod[]) {
+  const held = me.worn.flatMap((w) => {
+    const d = w.slot.startsWith("Set I ") ? wornDamage(w) : null;
+    return d?.aps
+      ? [{ d, dagger: /Dagger/i.test(w.category ?? "Dagger") }]
+      : [];
+  });
+  if (!held.length) return null;
+  const around = me.worn.flatMap((w) =>
+    /^Set /.test(w.slot) || w.damage ? [] : [w.mods],
+  );
+  const all = (f: (mods: ScoredMod[]) => number) =>
+    around.reduce((a, mods) => a + f(mods), 0);
+  const change = (f: (mods: ScoredMod[]) => number) => f(next) - f(old);
+  const key = (k: string) => (mods: ScoredMod[]) => sum(mods, k);
+
+  const crit = critNow(me.stats, me.worn);
+  const flat = all(flatIn);
+  const speed = 1 + all(key("attackSpeed")) / 100;
+  // "increased" from everywhere adds up, so more of it goes on top of the total
+  const crits: CritFrom = {
+    ...crit,
+    scale: Math.max(0, crit.scale + change(key("critChance")) / 100),
+    boost: Math.max(0, crit.boost + change(key("critDamage")) / 100),
+  };
+  let now = 0;
+  let then = 0;
+  for (const { d } of held) {
+    const a = stepsOf(d, crit);
+    const b = stepsOf(d, crits);
+    now += (a.hit + flat) * a.crits;
+    then += (b.hit + flat + change(flatIn)) * b.crits;
+  }
+  if (!now) return null;
+  const level = held[0].dagger ? PER_LEVEL.dagger : PER_LEVEL.other;
+  return (
+    (then / now) *
+      ((speed + change(key("attackSpeed")) / 100) / speed) *
+      (1 + level) ** change(key("meleeLevel")) -
+    1
+  );
+}
+
+/** `weapon`: how much more it deals, already worked out by compareWeapons */
+export function gainOf(
+  me: Me,
+  slot: string,
+  mods: ScoredMod[],
+  weapon: number | null = null,
+): Gain {
+  const old = me.worn.find((w) => w.slot === slot)?.mods ?? [];
+  const inHand = /^Set /.test(slot);
+  return {
+    damage: inHand ? weapon : damageAround(me, mods, old),
+    survival: survivalOf(me, {
+      res: Object.fromEntries(
+        ELEMENTS.map((el) => [el, resIn(mods, el) - resIn(old, el)]),
+      ),
+      life: lifeIn(mods) - lifeIn(old),
+      es: esIn(mods) - esIn(old),
+    }),
+  };
+}
+
+/** Damage and survival count the same */
+export const both = (g: Gain) => (g.damage ?? 0) + (g.survival ?? 0);
+
+/** What the money buys: percent per exalted, or per divine once it costs one */
+export function perCoin(gain: number, ex: number, divine: number | null) {
+  const inDivine = divine != null && ex >= divine;
+  // an offer for next to nothing isn't endlessly good
+  const each = Math.max(ex, 0.5) / (inDivine ? divine : 1);
+  return { each: gain / each, coin: inDivine ? "divine" : "exalted" };
+}
+
+export interface Bid {
+  id: string;
+  slot: string;
+  name: string;
+  price: string;
+  ex: number;
+  gain: Gain;
+  link?: string;
+  /** the mods, or what to do with it */
+  about: string;
+}
+
+/**
+ * Best for the money first. One per slot, the two rings apart, and nothing that
+ * makes you clearly weaker on one side.
+ */
+export function rankBids(bids: Bid[], most = 6): Bid[] {
+  const good = bids.filter(
+    (b) =>
+      both(b.gain) >= 0.01 &&
+      (b.gain.damage ?? 0) > -0.05 &&
+      (b.gain.survival ?? 0) > -0.05,
+  );
+  const rate = (b: Bid) => both(b.gain) / Math.max(b.ex, 0.5);
+  const slots = new Set<string>();
+  const used = new Set<string>();
+  return good
+    .sort((a, b) => rate(b) - rate(a))
+    .filter((b) => {
+      if (slots.has(b.slot) || used.has(b.id)) return false;
+      slots.add(b.slot);
+      used.add(b.id);
+      return true;
+    })
+    .slice(0, most);
+}
+
+const signed = (x: number) => {
+  const n =
+    Math.abs(x) < 0.0995 ? Math.round(x * 1000) / 10 : Math.round(x * 100);
+  return `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n)}%`;
+};
+/** "+4% damage, +7% survival" */
+export function sayGain(g: Gain): string {
+  const parts = [
+    g.damage != null && Math.abs(g.damage) >= 0.0005
+      ? `${signed(g.damage)} damage`
+      : "",
+    g.survival != null && Math.abs(g.survival) >= 0.0005
+      ? `${signed(g.survival)} survival`
+      : "",
+  ].filter(Boolean);
+  return parts.join(", ") || "no change in damage or survival";
+}
+/** "2.4% per exalted" */
+export function sayRate(g: Gain, ex: number, divine: number | null): string {
+  const { each, coin } = perCoin(both(g) * 100, ex, divine);
+  return `${each >= 10 ? Math.round(each) : Math.round(each * 10) / 10}% per ${coin}`;
+}

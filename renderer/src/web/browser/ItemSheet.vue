@@ -171,6 +171,13 @@
                 .join(", ")
             }}.
           </p>
+          <p v-if="brings" class="tnum mt-1 text-gray-300" data-test="brings">
+            All of it together: {{ sayGain(brings)
+            }}<template v-if="dear && both(brings) > 0"
+              >. At {{ fmtEx(dear) }} that is
+              {{ sayRate(brings, dear, itemEx("Divine Orb")) }}</template
+            >.
+          </p>
           <damage-lines :key="text" :item="item" :fit="fit" roomy />
           <why-box v-if="scored.length" title="Where the fit score comes from">
             <table class="tnum w-full" data-test="fit-rows">
@@ -353,7 +360,14 @@ import type { PanelAction, PanelState } from "@ipc/panel";
 import { ItemRarity, parseClipboard } from "@/parser";
 import { AppConfig, saveConfig } from "../Config";
 import type { PriceCheckWidget } from "../overlay/interfaces";
-import { evaluateFit, nameOf, slotWords, wornFrom } from "../gloam/build";
+import {
+  evaluateFit,
+  nameOf,
+  scoreMods,
+  slotWords,
+  wornFrom,
+} from "../gloam/build";
+import { both, gainOf, sayGain, sayRate } from "../gloam/gains";
 import CraftCard from "../gloam/CraftCard.vue";
 import CraftSale from "../gloam/CraftSale.vue";
 import DamageLines from "../gloam/DamageLines.vue";
@@ -404,6 +418,19 @@ const about = computed(() =>
 );
 
 const fit = computed(() => item.value && evaluateFit(item.value, cfg.value));
+/** what it does for you next to what you wear there */
+const brings = computed(() => {
+  const f = fit.value;
+  if (!item.value || !f?.usable || !f.wornName || !f.slot) return null;
+  const { res, worn, character } = cfg.value;
+  return gainOf(
+    { res, worn, stats: character?.stats },
+    f.slot,
+    scoreMods(item.value),
+    f.damage,
+  );
+});
+const dear = computed(() => (deal.value?.listed ? deal.value.list : null));
 const rows = computed(() =>
   item.value && fit.value ? modRows(item.value, cfg.value, fit.value) : [],
 );

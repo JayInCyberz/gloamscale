@@ -97,10 +97,14 @@
 
         <section v-if="best">
           <h3>How to craft it</h3>
-          <craft-steps :steps="best.steps" roomy>
-            Check it with {{ startKey }} after each step. Stop once it says
-            Keep. If it can no longer get there, start over on a new base before
-            you spend the dear orbs.
+          <craft-steps
+            :steps="best.steps"
+            roomy
+            :route="plan.route"
+            :plan="best"
+          >
+            Check it with {{ startKey }} after each step to see its fit.
+            Starting over before the dear orbs is what keeps this cheap.
           </craft-steps>
           <craft-ways
             :ways="plan.ways.slice(1).map((w) => ({ ...w, end: w.total }))"

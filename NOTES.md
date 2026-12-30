@@ -1,3 +1,8 @@
+**1.29: crafting with a plan B, and upgrades by value**
+- **Every crafting step says what to do next:** how often it lands, and when it misses whether to go on, start over or stop, with the odds and cost of the way on.
+- **Omens and desecration** always show their odds and cost, also when a plain orb is the better buy.
+- **Most for your money** (Character, What to fix): offers ranked by the damage and survival they add per exalted or divine.
+
 **1.28: what you earn**
 - **Stash value** (Market): count a tab with one press per stack. Currency follows the market from then on.
 - **Profit per hour** (Farm): loot less waystones, tablets and other costs.
