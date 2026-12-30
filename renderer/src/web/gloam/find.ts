@@ -62,6 +62,7 @@ export interface FindInput {
     value: string;
     line: string;
     to: Place;
+    show?: string;
   }>;
   fmtEx: (ex: number) => string;
 }
@@ -144,6 +145,7 @@ export function collect(s: FindInput): Hit[] {
       also: "",
       weight: 0.6,
       to: m.to,
+      ...(m.show && { show: m.show }),
     });
   }
   for (const b of BOSSES) {

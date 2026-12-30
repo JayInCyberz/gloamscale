@@ -37,7 +37,7 @@ function keepList(
       let size = 0;
       for await (const chunk of req) {
         size += (chunk as Buffer).length;
-        if (size > 1e6) {
+        if (size > 4e6) {
           req.destroy();
           return;
         }

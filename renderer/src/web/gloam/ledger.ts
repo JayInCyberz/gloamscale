@@ -121,6 +121,32 @@ export function count(rows: Row[], next: Row): Row[] {
   return rows.map((r, i) => (i === same ? { ...next, ex } : r));
 }
 
+const isRow = (r: Row, row: Row) =>
+  row.live ? r.live === true && r.name === row.name : r.key === row.key;
+/** Typed in: more of a thing that is there already joins its stack */
+export function put(rows: Row[], next: Row): Row[] {
+  if (!next.live) return [...rows, next].slice(-MOST_ROWS);
+  const had = rows
+    .filter((r) => isRow(r, next))
+    .reduce((a, r) => a + r.count, 0);
+  return [
+    ...rows.filter((r) => !isRow(r, next)),
+    { ...next, count: next.count + had },
+  ].slice(-MOST_ROWS);
+}
+/** The number or the price of one put right; stacks of it become one */
+export function amend(
+  rows: Row[],
+  row: Row,
+  to: { count?: number; ex?: number },
+): Row[] {
+  const at = rows.findIndex((r) => isRow(r, row));
+  if (at < 0) return rows;
+  const { spot: _, ...one } = rows[at];
+  const next = { ...one, count: to.count ?? row.count, ex: to.ex ?? row.ex };
+  return rows.flatMap((r, i) => (i === at ? [next] : isRow(r, row) ? [] : [r]));
+}
+
 /** Stacks of one thing on one line, dearest first. `price` gives today's price. */
 export function sum(rows: Row[], price: (name: string) => number | null) {
   const by = new Map<string, Row & { total: number | null }>();

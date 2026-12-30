@@ -1,4 +1,5 @@
 import path from "node:path";
+import { amend, put } from "@/web/gloam/ledger";
 import { beforeAll, describe, expect, it } from "vitest";
 import { setupTests } from "@specs/vitest.setup";
 import { init } from "@/assets/data";
@@ -260,4 +261,29 @@ it("merges two windows' changes deep inside the ledger", () => {
   expect(
     mergeChanges(here, base, there, ["ledger", "session", "board"]),
   ).toEqual({ ledger: { session: { maps: 2, way: 5 }, board: { have: 9 } } });
+});
+
+describe("typed in by hand", () => {
+  const live = (count: number, x = 0) => ({
+    key: "Chaos Orb",
+    name: "Chaos Orb",
+    count,
+    ex: 12,
+    at: 1,
+    live: true as const,
+    spot: { x, y: 0 },
+  });
+  const boots = { key: "typed-1", name: "Boots", count: 1, ex: 5, at: 1 };
+  it("joins what is there already", () => {
+    const rows = put([live(10), live(5, 200), boots], live(3));
+    expect(rows.filter((r) => r.live)).toHaveLength(1);
+    expect(sum(rows, () => 12).ex).toBe(18 * 12 + 5);
+    expect(put([boots], { ...boots, key: "typed-2" })).toHaveLength(2);
+  });
+  it("puts a number right over all its stacks", () => {
+    const rows = amend([live(10), boots, live(5, 200)], live(15), { count: 7 });
+    expect(rows).toHaveLength(2);
+    expect(rows[0].count).toBe(7);
+    expect(amend([boots], live(1), { count: 7 })).toEqual([boots]);
+  });
 });

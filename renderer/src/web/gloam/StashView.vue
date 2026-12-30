@@ -36,8 +36,9 @@
       <button class="btn ml-2" @click="book.countTo = null">Done</button>
     </p>
     <p v-else-if="!tabs.length" class="text-gray-400">
-      Give a tab a name, then check each stack in it once. Later you only check
-      what changed. The game has no way for an app to read a whole tab at once.
+      Give a tab a name, then check each stack in it once, or type it in. Later
+      you only check what changed. The game has no way for an app to read a
+      whole tab at once.
     </p>
 
     <section v-for="t in tabs" :key="t.id" :class="$style.tab">
@@ -80,7 +81,17 @@
                 ><item-art :named="r.name" :size="1.5" />{{ r.name }}</span
               >
             </td>
-            <td class="text-right text-gray-300">×{{ num(r.count) }}</td>
+            <td class="text-right text-gray-300">
+              <input
+                :value="r.count"
+                type="number"
+                min="0"
+                step="1"
+                :class="$style.count"
+                :aria-label="`How many ${r.name}`"
+                @change="recountRow(t.id, r, $event)"
+              />
+            </td>
             <td class="text-right text-gray-500">
               {{ r.ex == null ? "no price" : fmtEx(r.ex) }}
             </td>
@@ -99,6 +110,7 @@
           </tr>
         </tbody>
       </table>
+      <stack-form v-if="open === t.id" class="mt-2" @add="type(t.id, $event)" />
     </section>
     <p v-if="tabs.length" class="text-gray-500">
       Currency follows the poe.ninja price. Gear keeps the price from when you
@@ -112,13 +124,15 @@ import { computed, shallowRef } from "vue";
 import ItemArt from "../ui/ItemArt.vue";
 import { AppConfig } from "../Config";
 import type { PriceCheckWidget } from "@/web/overlay/interfaces";
-import type { Row } from "./ledger";
+import { amend, put, type Row } from "./ledger";
 import { howLong } from "./sales";
+import StackForm from "./StackForm.vue";
 import { useLedger } from "./use-ledger";
 import { useSales } from "./use-sales";
 import { num, useMoney } from "./useMoney";
 
-const { book, tabs, stashEx, now, addTab, dropTab, recount } = useLedger();
+const { book, tabs, stashEx, now, addTab, dropTab, recount, keepDay } =
+  useLedger();
 const { fmtEx } = useMoney();
 const { open: listed } = useSales();
 const selling = computed(() => listed.value.reduce((a, s) => a + s.ex, 0));
@@ -134,7 +148,21 @@ const checkKey = computed(() => {
 });
 function add() {
   addTab(name.value);
+  open.value = book.value.stash.tabs.at(-1)!.id;
   name.value = "";
+}
+function rework(tab: string, how: (rows: Row[]) => Row[]) {
+  const t = book.value.stash.tabs.find((x) => x.id === tab);
+  if (!t) return;
+  t.rows = how(t.rows);
+  t.at = Date.now();
+  keepDay();
+}
+const type = (tab: string, row: Row) => rework(tab, (rows) => put(rows, row));
+function recountRow(tab: string, r: Row, e: Event) {
+  const count = Number((e.target as HTMLInputElement).value);
+  if (count > 0) rework(tab, (rows) => amend(rows, r, { count }));
+  else drop(tab, r);
 }
 function drop(tab: string, r: Row) {
   const t = book.value.stash.tabs.find((x) => x.id === tab)!;
@@ -154,6 +182,9 @@ const change = computed(() => {
 </script>
 
 <style lang="postcss" module>
+.count {
+  @apply w-20 rounded border border-gray-700 bg-gray-900 px-1 text-right text-gray-100;
+}
 .tab {
   @apply border-t border-gray-700 pt-2;
 }

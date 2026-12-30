@@ -32,10 +32,13 @@ export interface Sale {
   tried?: Array<{ over: number; hours: number; at: number }>;
   /** a gift or a mistake: nothing to learn from */
   skip?: boolean;
+  /** typed in as sold, so nobody knows how long it was up */
+  typed?: boolean;
 }
 
 const HOUR = 36e5;
-const KEEP_SOLD = 300;
+/** many months for most; the server takes 4 MB */
+const KEEP_SOLD = 3000;
 const KEEP_OPEN = 300;
 
 export type Seen = Pick<
@@ -72,6 +75,8 @@ export function see(
   ].slice(-6);
   const next: Sale = {
     ...seen,
+    ...(old?.kind && !seen.kind && { kind: old.kind }),
+    ...(old?.league && !seen.league && { league: old.league }),
     ...(seen.est == null &&
       old?.est != null && { est: old.est, thin: old.thin, kind: old.kind }),
     ...(tried.length && { tried }),
@@ -98,11 +103,205 @@ export function sell(
 ): Sale[] {
   const hit = list.find((s) => s.key === key && !s.soldAt);
   if (!hit) return list;
-  const sold = [
-    { ...hit, soldAt: now, ...(exact && { exact }) },
-    ...list.filter((s) => s.soldAt),
-  ].slice(0, KEEP_SOLD);
-  return [...list.filter((s) => !s.soldAt && s !== hit), ...sold];
+  return [
+    ...list.filter((s) => !s.soldAt && s !== hit),
+    ...newest([
+      { ...hit, soldAt: now, ...(exact && { exact }) },
+      ...list.filter((s) => s.soldAt),
+    ]),
+  ];
+}
+const newest = (sold: Sale[]) =>
+  [...sold].sort((a, b) => b.soldAt! - a.soldAt!).slice(0, KEEP_SOLD);
+const sorted = (list: Sale[]) => [
+  ...list.filter((s) => !s.soldAt),
+  ...newest(list.filter((s) => s.soldAt)),
+];
+
+/** What you type in about a listing or a sale */
+export interface Typed {
+  name: string;
+  kind: Kind;
+  amount: number;
+  currency: string;
+  ex: number;
+  /** when it went up */
+  at?: number;
+  soldAt?: number;
+}
+const is = (s: Sale, key: string, soldAt?: number) =>
+  s.key === key && s.soldAt === soldAt;
+
+/** `own` holds what the app knows about it, when it had priced it */
+export function type(
+  list: Sale[],
+  t: Typed,
+  now: number,
+  own: Pick<Sale, "league" | "est" | "thin"> & { key?: string } = {},
+): Sale[] {
+  const { key: known, est, thin, league } = own;
+  // the same item checked in the game later finds its listing again
+  const taken = list.some((s) => s.key === known && !s.soldAt);
+  const key = known && !taken ? known : `typed-${now.toString(36)}`;
+  const { name, kind, amount, currency, ex, soldAt } = t;
+  const base = {
+    key,
+    name,
+    kind,
+    amount,
+    currency,
+    ex,
+    ...(league && { league }),
+  };
+  if (soldAt) {
+    // when it went up isn't known, so it says nothing about how fast it sold
+    return sorted([
+      ...list,
+      { ...base, at: soldAt, pricedAt: soldAt, soldAt, typed: true },
+    ]);
+  }
+  const at = Math.min(t.at ?? now, now);
+  return sorted([
+    { ...base, at, pricedAt: at, seenAt: now, ...(est && { est, thin }) },
+    ...list,
+  ]);
+}
+
+/** Put right what is wrong about a listing or a sale */
+export function edit(
+  list: Sale[],
+  key: string,
+  soldAt: number | undefined,
+  t: Typed,
+  now: number,
+): Sale[] {
+  const old = list.find((s) => is(s, key, soldAt));
+  if (!old) return list;
+  const { name, kind, amount, currency, ex } = t;
+  if (!soldAt) {
+    // a new price is a new try, as when you check it in the game
+    const priced = amount !== old.amount || currency !== old.currency;
+    const from = priced
+      ? see([old], { ...old, amount, currency, ex }, now)[0]
+      : old;
+    const at = Math.min(t.at ?? from.at, now);
+    return list.map((s) =>
+      s === old
+        ? {
+            ...from,
+            name,
+            kind,
+            at,
+            pricedAt:
+              !priced && old.pricedAt === old.at
+                ? at
+                : Math.max(at, from.pricedAt),
+          }
+        : s,
+    );
+  }
+  const when = Math.min(t.soldAt ?? soldAt, now);
+  const next: Sale = { ...old, name, kind, amount, currency, ex, soldAt: when };
+  if (old.typed) next.at = next.pricedAt = when;
+  else {
+    next.at = Math.min(old.at, when);
+    next.pricedAt = Math.min(old.pricedAt, when);
+    // you said when, and that is not "just now"
+    if (when !== soldAt) delete next.exact;
+  }
+  return sorted(list.map((s) => (s === old ? next : s)));
+}
+
+export const erase = (list: Sale[], key: string, soldAt?: number) =>
+  list.filter((s) => !is(s, key, soldAt));
+/** Removed by mistake */
+export const restore = (list: Sale[], sale: Sale) =>
+  list.some((s) => is(s, sale.key, sale.soldAt))
+    ? list
+    : sorted([...list, sale]);
+
+const KINDS: Array<[RegExp, Kind]> = [
+  [/\b(waystone|tablet|logbook)s?\b/i, "map"],
+  [/\b(jewel|emerald|sapphire|ruby|diamond)s?$/i, "jewel"],
+  [/\b(ring|amulet|belt|sash|talisman|pendant|locket)s?\b/i, "jewellery"],
+  [
+    /\b(helm|helmet|cap|hood|mask|circlet|tiara|crown|greathelm|boots|shoes|sandals|greaves|sabatons|gloves|mitts|bracers|cuffs|gauntlets|robe|vest|coat|armour|plate|mail|raiment|garb|jacket|leathers)s?\b/i,
+    "armour",
+  ],
+  [
+    /\b(dagger|sword|greatsword|axe|greataxe|mace|hammer|greathammer|maul|bow|crossbow|spear|staff|quarterstaff|wand|sceptre|claw|flail|quiver|shield|buckler|targe|focus|knife|blade|shiv)s?\b/i,
+    "weapon",
+  ],
+];
+/** By the words in its name; you can pick another */
+export const guessKind = (name: string): Kind =>
+  KINDS.find(([r]) => r.test(name))?.[1] ?? "other";
+
+export interface SoldFilter {
+  text: string;
+  kind: Kind | "";
+  /** sold after this moment, 0 = ever */
+  since: number;
+  /** "" = every league */
+  league: string;
+  by: "newest" | "dearest" | "cheapest";
+}
+export const typeOf = (s: Sale): Kind => s.kind ?? guessKind(s.name);
+const plain = (t: string) => t.toLowerCase().replace(/['’]/g, "");
+export function findSold(list: Sale[], f: SoldFilter): Sale[] {
+  const words = plain(f.text).split(/\s+/).filter(Boolean);
+  const hits = list.filter(
+    (s) =>
+      s.soldAt &&
+      s.soldAt >= f.since &&
+      (!f.kind || typeOf(s) === f.kind) &&
+      (!f.league || !s.league || s.league === f.league) &&
+      words.every((w) => plain(`${s.name} ${s.currency}`).includes(w)),
+  );
+  return hits.sort((a, b) =>
+    f.by === "dearest"
+      ? b.ex - a.ex
+      : f.by === "cheapest"
+        ? a.ex - b.ex
+        : b.soldAt! - a.soldAt!,
+  );
+}
+/** What they came to, all and by type, the most money first */
+export function takings(list: Sale[]) {
+  const by = new Map<Kind, { kind: Kind; count: number; ex: number }>();
+  for (const s of list) {
+    const kind = typeOf(s);
+    const k = by.get(kind) ?? { kind, count: 0, ex: 0 };
+    k.count += 1;
+    k.ex += s.ex;
+    by.set(kind, k);
+  }
+  const kinds = [...by.values()].sort((a, b) => b.ex - a.ex);
+  return {
+    count: list.length,
+    ex: kinds.reduce((a, k) => a + k.ex, 0),
+    kinds,
+  };
+}
+/** For a spreadsheet: tabs between the columns */
+export function asTable(list: Sale[]): string {
+  const clean = (t: string) =>
+    // a cell that starts like a formula would be run as one
+    t.replace(/[\t\r\n]+/g, " ").replace(/^[=+\-@]/, "'$&");
+  return [
+    ["Sold", "Item", "Type", "Price", "Currency", "In exalted", "League"],
+    ...list.map((s) => [
+      new Date(s.soldAt!).toISOString().slice(0, 10),
+      clean(s.name),
+      typeOf(s),
+      String(s.amount),
+      s.currency,
+      String(Math.round(s.ex * 100) / 100),
+      clean(s.league ?? ""),
+    ]),
+  ]
+    .map((r) => r.join("\t"))
+    .join("\n");
 }
 
 /** Marked by mistake: back on sale. */

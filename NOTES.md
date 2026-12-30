@@ -1,3 +1,9 @@
+**1.53: type it in, and search what you sold**
+- **Market, Sell, Sold is new:** everything you sold, to search by name, type and date, with the total and the average. It keeps 3,000 sales, where it kept 300. You can copy the list into a spreadsheet, and Ctrl + K finds sold items too.
+- **Add a listing or a sale by hand,** with its price and day. **Edit** puts a listing or sale right, and Undo brings back what you removed.
+- **Loot, stash stacks, minutes and craft costs** can be typed in and changed. Currency gets its price by itself.
+- **Your level, resistances and waystone tier** can be changed right on Home.
+
 **1.52: tonight's plan**
 - **At the top of Home, say how long you have and what for:** currency, XP or an upgrade. You get a short list of what to sell, buy and run, with minutes that fit your time.
 - **It uses what the app already knows:** listings to reprice, what you checked, stash currency that is losing value, the farms your tier, resistances and budget allow, and upgrades you can pay for.

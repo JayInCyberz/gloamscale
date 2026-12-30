@@ -1,30 +1,60 @@
 <template>
   <p v-if="!open.length && !sold.length" class="text-gray-400">
     Check one of your listings in the game and it is kept here with its price
-    and age. For something you just priced, press "Listed" under Checked.
+    and age. For something you just priced, press "Listed" under Checked. Or
+    type one in.
+  </p>
+  <div class="flex flex-wrap gap-2">
+    <button
+      v-if="!adding"
+      class="btn"
+      data-test="list-add"
+      @click="adding = 'listing'"
+    >
+      Add a listing
+    </button>
+    <button v-if="!adding" class="btn" @click="adding = 'sale'">
+      Add a sale
+    </button>
+  </div>
+  <sale-form
+    v-if="adding"
+    :key="adding"
+    :sold="adding === 'sale'"
+    @done="adding = ''"
+  />
+  <p v-if="gone" class="text-gray-300">
+    Removed {{ gone.name }}.
+    <button class="btn ml-1" @click="back">Undo</button>
   </p>
   <template v-if="open.length">
     <table class="tnum w-full" data-test="selling">
       <tbody>
         <tr v-for="s in open" :key="s.key" :class="$style.row">
-          <td>{{ s.name }}</td>
-          <td class="text-gray-100">{{ num(s.amount) }} {{ s.currency }}</td>
-          <td class="text-gray-400" :title="`Listed ${day(s.at)}`">
-            {{ howLong(now - s.pricedAt) }}
+          <td v-if="editing === s.key" colspan="5">
+            <sale-form :sale="s" @done="editing = ''" />
           </td>
-          <td :class="s.nudge.act ? 'text-ember-400' : 'text-gray-500'">
-            {{ s.nudge.text }}
-          </td>
-          <td class="whitespace-nowrap text-right">
-            <button class="btn" @click="markSold(s.key)">Sold</button>
-            <button
-              title="Not on sale any more"
-              class="ml-2 text-gray-600 hover:text-gray-200"
-              @click="remove(s.key)"
-            >
-              <i class="fas fa-times" />
-            </button>
-          </td>
+          <template v-else>
+            <td>{{ s.name }}</td>
+            <td class="text-gray-100">{{ num(s.amount) }} {{ s.currency }}</td>
+            <td class="text-gray-400" :title="`Listed ${day(s.at)}`">
+              {{ howLong(now - s.pricedAt) }}
+            </td>
+            <td :class="s.nudge.act ? 'text-ember-400' : 'text-gray-500'">
+              {{ s.nudge.text }}
+            </td>
+            <td class="whitespace-nowrap text-right">
+              <button class="btn" @click="markSold(s.key)">Sold</button>
+              <button class="btn ml-1" @click="editing = s.key">Edit</button>
+              <button
+                title="Not on sale any more"
+                class="ml-2 text-gray-600 hover:text-gray-200"
+                @click="takeDown(s)"
+              >
+                <i class="fas fa-times" />
+              </button>
+            </td>
+          </template>
         </tr>
       </tbody>
     </table>
@@ -33,8 +63,8 @@
     </p>
     <p class="text-gray-500">
       The game doesn't say when something sells, so press Sold yourself. After
-      changing a price in the game, check the item again. "Try" after 3 days is
-      a rule of thumb: 15% lower.
+      changing a price in the game, check the item again or press Edit. "Try"
+      after 3 days is a rule of thumb: 15% lower.
     </p>
   </template>
 
@@ -88,81 +118,39 @@
     </why-box>
   </section>
 
-  <template v-if="sold.length">
-    <h3 class="mt-2 text-gray-400">
-      Sold
-      <span class="tnum text-gray-200"
-        >{{ fmtEx(day1.ex) }} in 24 hours, {{ fmtEx(week.ex) }} in 7 days</span
-      >
-    </h3>
-    <table class="tnum w-full" data-test="sold">
-      <tbody>
-        <tr
-          v-for="s in sold.slice(0, 30)"
-          :key="s.key + s.soldAt"
-          :class="$style.row"
-        >
-          <td>{{ s.name }}</td>
-          <td class="whitespace-nowrap text-gray-100">
-            <input
-              :value="s.amount"
-              type="number"
-              min="0"
-              step="any"
-              class="w-20 rounded border border-gray-700 bg-gray-900 px-1 text-gray-100"
-              title="What you got for it. Change it if you took less."
-              aria-label="What you got for it"
-              @change="paid(s, $event)"
-            />
-            {{ s.currency }}
-          </td>
-          <td class="text-gray-400">
-            {{ s.est ? `App said ${listTag(s.est)}` : "" }}
-          </td>
-          <td class="text-gray-400">
-            {{ day(s.soldAt!) }},
-            {{ s.exact ? "took" : "within" }}
-            {{ howLong(s.soldAt! - s.at) }}
-          </td>
-          <td class="whitespace-nowrap text-right">
-            <button
-              v-if="s.est"
-              class="mr-3 text-gray-400 underline hover:text-gray-100"
-              title="A gift or a favour says nothing about prices"
-              @click="mendSold(s.key, s.soldAt!, { skip: !s.skip })"
-            >
-              {{ s.skip ? "Not counted" : "Don't count" }}
-            </button>
-            <button class="btn" @click="undo(s.key, s.soldAt!)">Undo</button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </template>
+  <p v-if="sold.length" class="tnum text-gray-300">
+    Sold for {{ fmtEx(day1.ex) }} in 24 hours, {{ fmtEx(week.ex) }} in 7 days.
+    <button class="btn ml-1" @click="go({ tab: 'market', view: 'sold' })">
+      All {{ sold.length }} sold
+    </button>
+  </p>
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, shallowRef } from "vue";
 import { AppConfig, saveConfig } from "../Config";
 import { ENOUGH, Kind, KIND, percent } from "./learn";
+import { go } from "./nav";
+import SaleForm from "./SaleForm.vue";
 import { howLong, Sale, soldSince } from "./sales";
 import WhyBox from "./WhyBox.vue";
 import { useSales } from "./use-sales";
 import { num, useMoney } from "./useMoney";
 
-const {
-  open,
-  sold,
-  now,
-  list,
-  lore,
-  lesson,
-  markSold,
-  mendSold,
-  undo,
-  remove,
-} = useSales();
-const { fmtEx, listTag } = useMoney();
+const { open, sold, now, list, lore, lesson, markSold, erase, restore } =
+  useSales();
+const { fmtEx } = useMoney();
+const adding = shallowRef<"" | "listing" | "sale">("");
+const editing = shallowRef("");
+const gone = shallowRef<Sale | null>(null);
+function takeDown(s: Sale) {
+  gone.value = s;
+  erase(s);
+}
+function back() {
+  if (gone.value) restore(gone.value);
+  gone.value = null;
+}
 const cfg = computed(() => AppConfig().gloam);
 const count = computed(() => lore.value.all.sold + lore.value.all.sat);
 const kinds = computed(() =>
@@ -180,10 +168,6 @@ const kinds = computed(() =>
     ];
   }),
 );
-function paid(s: Sale, e: Event) {
-  const amount = Number((e.target as HTMLInputElement).value);
-  if (amount > 0) mendSold(s.key, s.soldAt!, { amount });
-}
 const total = computed(() => open.value.reduce((sum, s) => sum + s.ex, 0));
 const day1 = computed(() => soldSince(list.value, now.value - 864e5));
 const week = computed(() => soldSince(list.value, now.value - 7 * 864e5));

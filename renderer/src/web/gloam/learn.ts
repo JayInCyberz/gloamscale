@@ -60,6 +60,8 @@ export interface Lesson {
 
 const HOUR = 36e5;
 const DAY = 24 * HOUR;
+/** by then a lesson counts next to nothing */
+const OLD = 90 * DAY;
 /** How fast things go at the right price: half of them within a day */
 const PACE = Math.LN2 / 24;
 /** 35% dearer sells at a third of the speed */
@@ -151,7 +153,8 @@ const sums = (list: Lesson[]) => ({
 const factorOf = (bias: number) =>
   Math.round(100 * Math.min(MOST, Math.max(LEAST, Math.exp(bias)))) / 100;
 
-export function learn(lessons: Lesson[], now: number): Lore {
+export function learn(all: Lesson[], now: number): Lore {
+  const lessons = all.filter((l) => now - l.at < OLD);
   const kinds = {} as Lore["kinds"];
   for (const kind of Object.keys(KIND) as Kind[]) {
     const mine = lessons.filter((l) => l.kind === kind);

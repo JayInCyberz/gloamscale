@@ -19,6 +19,43 @@
               {{ cfg.res[el] == null ? "?" : `${cfg.res[el]}%` }}</span
             ></span
           >
+          <button class="btn" data-test="stats-edit" @click="typing = !typing">
+            {{ typing ? "Done" : "Edit" }}
+          </button>
+        </div>
+        <div v-if="typing" class="mb-2 flex flex-wrap gap-3 text-gray-400">
+          <label
+            >Level
+            <input
+              :value="cfg.level"
+              type="number"
+              min="1"
+              max="100"
+              :class="$style.num"
+              data-test="stats-level"
+              @change="setLevel(typed($event))"
+          /></label>
+          <label v-for="el in ELEMENTS" :key="el"
+            >{{ el }} %
+            <input
+              :value="cfg.res[el] ?? ''"
+              type="number"
+              placeholder="?"
+              :class="$style.num"
+              :data-test="`stats-${el}`"
+              @change="setRes(el, typed($event))"
+          /></label>
+          <label
+            >highest waystone tier
+            <input
+              :value="cfg.farmTier ?? ''"
+              type="number"
+              min="0"
+              max="16"
+              :placeholder="String(tier)"
+              :class="$style.num"
+              @change="setTier(typed($event))"
+          /></label>
         </div>
         <ol>
           <li v-for="r in rows" :key="r.id">
@@ -65,10 +102,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, watch } from "vue";
-import { AppConfig } from "../Config";
+import { computed, shallowRef, watch } from "vue";
+import { AppConfig, saveConfig } from "../Config";
+import { useClientLog } from "../client-log/client-log";
 import { pickFor, planFor, TREES } from "./atlas";
-import { ELEMENTS } from "./config";
+import { Element, ELEMENTS } from "./config";
 import { bestTier, rankFarms } from "./farms";
 import { compareBuild } from "./guide";
 import { homeRows, INDEX } from "./home";
@@ -90,6 +128,31 @@ const { toEx, fmtEx } = useMoney();
 const { asked } = useProfiles();
 const { steps: goals } = useGoals();
 const { open: sales, now } = useSales();
+
+// ---- typed in, for when nothing reads them for you
+const typing = shallowRef(false);
+const { setPlayerLevel } = useClientLog();
+const typed = (e: Event) => {
+  const t = (e.target as HTMLInputElement).value.trim();
+  const n = Math.round(Number(t));
+  return t === "" || !Number.isFinite(n) ? null : n;
+};
+const within = (n: number, low: number, high: number) =>
+  Math.max(low, Math.min(high, n));
+function setLevel(n: number | null) {
+  if (n == null) return;
+  cfg.value.level = within(n, 1, 100);
+  setPlayerLevel(cfg.value.level);
+  saveConfig();
+}
+function setRes(el: Element, n: number | null) {
+  cfg.value.res[el] = n == null ? null : within(n, -200, 90);
+  saveConfig();
+}
+function setTier(n: number | null) {
+  cfg.value.farmTier = n == null ? null : within(n, 0, 16);
+  saveConfig();
+}
 
 // the map is big, so it loads only when there is a build to follow
 const tree = useTree();
@@ -180,6 +243,10 @@ const rows = computed(() =>
 </script>
 
 <style lang="postcss" module>
+.num {
+  width: 4.5rem;
+  @apply rounded border border-gray-700 bg-gray-900 px-2 py-0.5 text-center text-gray-100;
+}
 .row {
   @apply flex w-full items-center gap-3 border-t border-gray-700 px-1 py-2 text-left;
   &:hover {

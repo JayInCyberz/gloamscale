@@ -1,11 +1,22 @@
 import { describe, expect, it } from "vitest";
+import { lessonsOf } from "@/web/gloam/learn";
 import {
+  asTable,
   drop,
+  edit,
+  erase,
+  findSold,
+  guessKind,
   howLong,
   nudge,
+  restore,
+  Sale,
   see,
   sell,
   soldSince,
+  takings,
+  type,
+  Typed,
   unsell,
 } from "@/web/gloam/sales";
 
@@ -80,5 +91,113 @@ describe("when to reprice", () => {
       "30 hours",
       "2 days",
     ]);
+  });
+});
+
+describe("typed in by hand", () => {
+  const D = 24 * H;
+  const now = 100 * D;
+  const typed = (more: Partial<Typed> = {}): Typed => ({
+    name: "Sapphire Ring",
+    kind: "jewellery",
+    amount: 5,
+    currency: "exalted",
+    ex: 5,
+    ...more,
+  });
+  it("a sale goes where its day is, and teaches nothing", () => {
+    let l = sell(see([], ring(20), now - 3 * D), "ring", now - 2 * D);
+    l = type(l, typed({ soldAt: now - 5 * D }), now, { est: 50, thin: false });
+    l = type(l, typed({ soldAt: now - D }), now + 1);
+    expect(l.map((s) => s.soldAt)).toEqual([now - D, now - 2 * D, now - 5 * D]);
+    expect(l[0].key).not.toBe(l[2].key);
+    expect(lessonsOf(l)).toEqual([]);
+  });
+  it("a listing the app priced teaches once it sold, another doesn't", () => {
+    const plain = type([], typed({ at: now - D }), now);
+    expect(lessonsOf(sell(plain, plain[0].key, now))).toEqual([]);
+    const known = type([], typed({ at: now - D }), now, { key: "k", est: 6 });
+    expect(known[0]).toMatchObject({ key: "k", at: now - D });
+    expect(lessonsOf(sell(known, "k", now))).toHaveLength(1);
+  });
+  it("a new price starts the clock again, a new name doesn't", () => {
+    let l = type([], typed({ at: now - 2 * D }), now, { key: "k", est: 6 });
+    l = edit(
+      l,
+      "k",
+      undefined,
+      typed({ name: "Blue Ring", at: now - 2 * D }),
+      now,
+    );
+    expect(l[0]).toMatchObject({ name: "Blue Ring", pricedAt: now - 2 * D });
+    l = edit(
+      l,
+      "k",
+      undefined,
+      typed({ amount: 4, ex: 4, at: now - 2 * D }),
+      now,
+    );
+    expect(l[0]).toMatchObject({ amount: 4, pricedAt: now, at: now - 2 * D });
+    expect(l[0].tried).toHaveLength(1);
+  });
+  it("puts a sale right, and never sells before it was listed", () => {
+    let l = sell(see([], ring(20), now - 3 * D), "ring", now, true);
+    l = edit(l, "ring", now, typed({ soldAt: now - 5 * D }), now);
+    expect(l[0].at).toBeLessThanOrEqual(l[0].soldAt!);
+    expect(l[0].exact).toBeUndefined();
+    expect(l[0].amount).toBe(5);
+  });
+  it("removes and brings back", () => {
+    const l = type([], typed({ soldAt: now }), now);
+    const none = erase(l, l[0].key, now);
+    expect(none).toEqual([]);
+    expect(restore(none, l[0])).toEqual(l);
+    expect(restore(l, l[0])).toEqual(l);
+  });
+  it("finds sales by name, type, day and price", () => {
+    let l: Sale[] = [];
+    const add = (name: string, ex: number, days: number, league?: string) =>
+      (l = type(
+        l,
+        typed({ name, kind: guessKind(name), ex, soldAt: now - days * D }),
+        now + l.length,
+        { league },
+      ));
+    add("Doom Loop, Sapphire Ring", 20, 1, "A");
+    add("Ventor's Gamble", 90, 3, "A");
+    add("Heavy Belt", 21, 10, "B");
+    add("Obsidian Dagger", 5, 40);
+    const all = {
+      text: "",
+      kind: "" as const,
+      since: 0,
+      league: "",
+      by: "newest" as const,
+    };
+    const names = (f: object) =>
+      findSold(l, { ...all, ...f }).map((s) => s.name);
+    expect(names({ text: "sapph loop" })).toEqual(["Doom Loop, Sapphire Ring"]);
+    expect(names({ text: "ventors" })).toEqual(["Ventor's Gamble"]);
+    expect(names({ kind: "jewellery" })).toHaveLength(2);
+    expect(names({ since: now - 7 * D })).toHaveLength(2);
+    expect(names({ league: "A" })).toHaveLength(3);
+    expect(names({ by: "dearest" })[0]).toBe("Ventor's Gamble");
+    expect(names({ by: "cheapest" })[0]).toBe("Obsidian Dagger");
+    const sum = takings(findSold(l, all));
+    expect(sum).toMatchObject({ count: 4, ex: 136 });
+    expect(sum.kinds.reduce((a, k) => a + k.count, 0)).toBe(4);
+  });
+  it("copies a table that a spreadsheet can't run", () => {
+    const l = type([], typed({ name: "=1+1\tx", soldAt: now }), now);
+    const [head, row] = asTable(l).split("\n");
+    expect(row.split("\t")).toHaveLength(head.split("\t").length);
+    expect(row).toContain("'=1+1 x");
+  });
+  it("guesses the type from the name", () => {
+    expect(guessKind("Quill Rain Shortbow Quiver")).toBe("weapon");
+    expect(guessKind("Time-Lost Sapphire")).toBe("jewel");
+    expect(guessKind("Sapphire Ring")).toBe("jewellery");
+    expect(guessKind("Waystone (Tier 15)")).toBe("map");
+    expect(guessKind("Divine Orb")).toBe("other");
   });
 });

@@ -80,6 +80,17 @@
           Add a tablet
         </button>
         <label :class="$style.line"
+          ><span class="flex-1">Time spent</span>
+          <input
+            :value="Math.round(outcome.ms / 6e4)"
+            type="number"
+            min="0"
+            data-test="minutes"
+            @change="setTime"
+          />
+          min</label
+        >
+        <label :class="$style.line"
           ><span class="flex-1">Maps run</span>
           <input v-model.number="s.maps" type="number" min="0"
         /></label>
@@ -124,16 +135,22 @@
         <p v-if="!loot.list.length" class="text-gray-400">
           While this runs, every item you check in the game is added here. A
           waystone or tablet you check can be set as your cost per map with one
-          press.
+          press. Or type it in.
         </p>
         <table v-else class="tnum w-full">
           <tbody>
             <tr v-for="r in loot.list" :key="r.key">
               <td class="py-0.5">
+                <input
+                  :value="r.count"
+                  type="number"
+                  min="0"
+                  step="1"
+                  :class="$style.count"
+                  :aria-label="`How many ${r.name}`"
+                  @change="recount(r, $event)"
+                />
                 {{ r.name }}
-                <span v-if="r.count > 1" class="text-gray-500"
-                  >×{{ r.count }}</span
-                >
               </td>
               <td class="text-right text-gray-100">
                 {{ r.total == null ? "no price" : fmtEx(r.total) }}
@@ -153,11 +170,13 @@
             </tr>
           </tbody>
         </table>
+        <stack-form @add="s.loot = put(s.loot, $event)" />
       </section>
     </div>
     <p class="text-gray-500">
       Loot counts at asking prices, not at what it sold for. Things you don't
-      check, such as gold, are not in it.
+      check or type in are not in it. For a session you didn't time, fill in the
+      minutes, maps and loot, then press Finish.
     </p>
     <recap-view />
   </div>
@@ -166,8 +185,9 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { AppConfig } from "../Config";
-import { perMap, type Row } from "./ledger";
+import { amend, perMap, put, type Row } from "./ledger";
 import RecapView from "./RecapView.vue";
+import StackForm from "./StackForm.vue";
 import { useLedger } from "./use-ledger";
 import { useMoney } from "./useMoney";
 
@@ -182,6 +202,18 @@ const clock = computed(() => {
   return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
 });
 
+/** more or less than the clock says, while it runs too */
+function setTime(e: Event) {
+  const min = Number((e.target as HTMLInputElement).value);
+  if (!(min >= 0)) return;
+  s.value.ran = min * 6e4;
+  if (s.value.since) s.value.since = Date.now();
+}
+function recount(r: Row, e: Event) {
+  const count = Number((e.target as HTMLInputElement).value);
+  if (count > 0) s.value.loot = amend(s.value.loot, r, { count });
+  else drop(r);
+}
 const juice = (r: Row) => r.juice != null;
 function spend(r: Row) {
   drop(r);
@@ -202,6 +234,9 @@ function drop(r: Row) {
 </script>
 
 <style lang="postcss" module>
+.count {
+  @apply mr-1 w-14 rounded border border-gray-700 bg-gray-900 py-0.5 text-center text-gray-100;
+}
 .line {
   @apply flex items-center gap-2 text-gray-300;
   input {

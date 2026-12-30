@@ -132,6 +132,8 @@ The = key only stops reaching the game while the bar is showing. A left click wo
 ## Home: what to do next
 The app and the browser page open on **Home**. It lists what needs you, most pressing first: price alerts that went off, listings to reprice, your next upgrade, your next passive points, campaign resistance you may have missed, and where to farm. Click a line to go there. Below it, every feature is listed by what you want to do.
 
+**Edit** beside "Do next" takes your level, resistances and highest waystone tier, for when nothing reads them for you.
+
 **Tonight's plan** sits on top of Home. Say how long you have and whether you want currency, XP or an upgrade, and it lists what to sell, buy and run, with minutes that fit. Tick a step off when it's done. The income is a guess until you time a session with **Start the clock**; then it uses your own numbers. The plan clears itself after 12 hours.
 
 Character, Market and Farm have four pages each. In a wide browser window a page shows two things side by side, such as what to fix and your upgrade goals; in a small window and in the game you switch between them. Ctrl + K finds every one by name.
@@ -246,13 +248,13 @@ Market > Prices > **Alerts**. Pick a currency, rune or unique, whether it should
 **Character > Craft > Crafting log.** Start a craft, press an orb each time you use one, and say how it ended: sold, kept, or came to nothing. Prices are locked in when you press. After five finished crafts it says whether crafting pays for you. The app can't see which orbs you use, so it only knows what you press.
 
 ## What your stash is worth
-Market > **Stash**. Name a tab, press **Count this tab**, then check each stack in the game once: Ctrl + = to start, then = or middle click. The bar at the top of the game shows the running total.
+Market > **Stash**. Name a tab, press **Count this tab**, then check each stack in the game once: Ctrl + = to start, then = or middle click. The bar at the top of the game shows the running total. Or open the tab here and type the stacks in; every number can be changed.
 - Currency follows the poe.ninja price from then on, so you only check a stack again when it changed. Gear keeps the price from its check.
 - It adds what you have on sale and says how the total moved over the last days.
 - An app can't read a whole tab at once: GGG has no such access for this game, and one press may read one item.
 
 ## Profit per hour
-Farm > **Profit per hour**. Press **Start**, and every item you check counts as loot until you pause.
+Farm > **Profit per hour**. Press **Start**, and every item you check counts as loot until you pause. Loot, minutes and maps can also be typed in, for a session you didn't time.
 - Set what a map costs you: the waystone, and up to three tablets with their uses. Check one in the game and press **I use this** to fill it in.
 - Maps count by themselves when "read client log" is on. Net profit is loot less maps, tablets and anything else you paid.
 - Loot counts at asking prices. Gold and what you don't check are not in it.
@@ -290,15 +292,18 @@ Check one of your own listings. If the copied text holds its price tag, you get 
 Every listing of yours that you check is kept under **Market > Sell > Selling**, and in the price window, with its price and how long it has been up. The ones to act on come first:
 - "Lower to" or "Raise to" is what the last check found, and counts for a day.
 - After a day it asks you to check the price again. After 3 days unsold it suggests 15% less, which is a rule of thumb.
-- The game doesn't tell anyone when something sells, so press **Sold** yourself. That adds it to your sales for 24 hours and 7 days. **Undo** puts it back.
+- The game doesn't tell anyone when something sells, so press **Sold** yourself. That moves it to **Market > Sell > Sold**.
+- **Add a listing** and **Add a sale** take what you type: name, type, price and day. **Edit** puts any of them right, and something removed by mistake comes back with **Undo**.
 - Just priced something you checked? Press **Listed** beside it under Market > Sell > Checked if you used the suggested price, or check it once more in the game.
+
+**Market > Sell > Sold** keeps your last 3,000 sales. Search them by name, pick a type and a time, and sort by day or price; the total and the average follow. **Copy these as a table** pastes into a spreadsheet. Ctrl + K finds a sold item too. These are your own sales: the game shows nobody what other players sold.
 
 ### Prices that learn from your sales
 The app aims at a price that sells within about a day. What you sell shows how close that was, and the next prices are corrected with it.
 - It starts after three listings. Sold in an hour means the price was too low. Unsold for days means too high, so checking your listings now and then helps as much as pressing **Sold**.
 - Each kind of item learns for itself: weapons, armour, jewellery, jewels, waystones and tablets. A kind you sold little of leans a bit on the others.
 - One sale proves little, so it starts small, and it stays between 40% less and 50% more. It never asks more than something better is up for.
-- The table under Market > Sell > Selling shows what it learned, beside what the app said and what you got. Took less for something? Change the number. A gift or a favour? Press **Don't count**.
+- Market > Sell > Selling shows what it learned, and Sold what the app said beside what you got. Took less for something? Press **Edit**. A gift or a favour? Press **Don't learn from it**. A sale you add by hand counts in the totals but teaches nothing, because the app can't know how long the item was up.
 - The item sheet says when your sales moved a price, and why. Untick **Correct my prices with it** to go without.
 - It all stays on your PC, in `sales.json`, and starts fresh with each league.
 

@@ -372,6 +372,12 @@ export const INDEX: Array<{
         to: { tab: "market", view: "selling" },
       },
       {
+        name: "Sold items",
+        hint: "search what you sold, or add a sale",
+        also: "sales history sold type in enter",
+        to: { tab: "market", view: "sold" },
+      },
+      {
         name: "Stash value",
         hint: "count a tab, one press per stack",
         to: { tab: "market", view: "stash" },

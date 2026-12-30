@@ -6,6 +6,7 @@
       </button>
     </template>
     <template #selling><selling-view /></template>
+    <template #sold><sold-view /></template>
     <template #buyers><trade-view /></template>
     <template #checked><checked-view /></template>
     <template #stash><stash-view /></template>
@@ -29,6 +30,7 @@ import { PAGES, views } from "./nav";
 import Panes from "./Panes.vue";
 import PriceList from "./PriceList.vue";
 import SellingView from "./SellingView.vue";
+import SoldView from "./SoldView.vue";
 import StashView from "./StashView.vue";
 import TradeView from "./TradeView.vue";
 import { useAlerts } from "./use-alerts";

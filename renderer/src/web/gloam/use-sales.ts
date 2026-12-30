@@ -1,6 +1,20 @@
 import { computed, shallowRef } from "vue";
 import { createGlobalState } from "@vueuse/core";
-import { drop, mend, nudge, Sale, see, Seen, sell, unsell } from "./sales";
+import {
+  drop,
+  edit,
+  erase,
+  mend,
+  nudge,
+  restore,
+  Sale,
+  see,
+  Seen,
+  sell,
+  type,
+  Typed,
+  unsell,
+} from "./sales";
 import { learn, lessonFor, lessonsOf, Kind, Lore } from "./learn";
 import { AppConfig } from "@/web/Config";
 import { useLeagues } from "@/web/background/Leagues";
@@ -102,5 +116,14 @@ export const useSales = createGlobalState(() => {
     undo: (key: string, soldAt: number) =>
       change((l) => unsell(l, key, soldAt)),
     remove: (key: string) => change((l) => drop(l, key)),
+    /** typed in by hand */
+    write: (t: Typed, own?: Parameters<typeof type>[3]) =>
+      change((l, at) =>
+        type(l, t, at, { league: leagues.selectedId.value, ...own }),
+      ),
+    correct: (key: string, soldAt: number | undefined, t: Typed) =>
+      change((l, at) => edit(l, key, soldAt, t, at)),
+    erase: (s: Sale) => change((l) => erase(l, s.key, s.soldAt)),
+    restore: (s: Sale) => change((l) => restore(l, s)),
   };
 });

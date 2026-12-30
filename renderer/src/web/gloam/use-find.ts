@@ -12,7 +12,7 @@ export const useFind = createGlobalState(() => {
   const { listPriced, listExchange, dbVersion } = usePoeninja();
   const { toEx, divToEx, fmtEx, itemEx } = useMoney();
   const { tabs } = useLedger();
-  const { open: sales } = useSales();
+  const { open: sales, sold } = useSales();
   /** collected only while somebody looks */
   const looking = shallowRef(false);
   const query = shallowRef("");
@@ -64,6 +64,14 @@ export const useFind = createGlobalState(() => {
             value: `${num(s.amount)} ${s.currency}`,
             line: s.nudge.text ? `On sale. ${s.nudge.text}.` : "On sale.",
             to: { tab: "market", view: "selling" } as const,
+          })),
+          ...sold.value.slice(0, 500).map((s) => ({
+            id: `sold:${s.key}:${s.soldAt}`,
+            name: s.name,
+            value: `${num(s.amount)} ${s.currency}`,
+            line: `You sold it on ${new Date(s.soldAt!).toLocaleDateString([], { day: "numeric", month: "short" })}.`,
+            to: { tab: "market", view: "sold" } as const,
+            show: s.name,
           })),
           ...tabs.value.flatMap((t) =>
             t.list.map((r) => ({

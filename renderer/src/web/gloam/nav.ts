@@ -17,6 +17,7 @@ export const views = reactive({
   market: "flips" as
     | "bargains"
     | "selling"
+    | "sold"
     | "stash"
     | "flips"
     | "prices"
@@ -89,6 +90,7 @@ export const PAGES = {
       name: "Sell",
       panes: [
         { id: "selling", name: "Selling" },
+        { id: "sold", name: "Sold" },
         { id: "checked", name: "Checked" },
         { id: "buyers", name: "Buyers" },
       ],
@@ -121,7 +123,13 @@ export const labelOf = (to: Place): string =>
     : "";
 
 /** What a page should open with: a name to look for, a boss or a farm */
-export const wanted = reactive({ price: "", boss: "", farm: "" });
+export const wanted = reactive({
+  price: "",
+  boss: "",
+  farm: "",
+  sold: "",
+  asked: 0,
+});
 export type Place =
   | { tab: "farm"; view: (typeof views)["farm"] }
   | { tab: "market"; view: (typeof views)["market"] }
@@ -157,6 +165,8 @@ export function show(to: Place, what?: string) {
     if (to.view === "prices") wanted.price = what;
     if (to.view === "bosses") wanted.boss = what;
     if (to.view === "where") wanted.farm = what;
+    if (to.view === "sold") wanted.sold = what;
+    wanted.asked += 1;
   }
   go(to);
 }

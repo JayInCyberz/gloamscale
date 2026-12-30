@@ -218,6 +218,7 @@ export const useLedger = createGlobalState(() => {
     addTab,
     dropTab,
     recount,
+    keepDay,
     start,
     pause,
     reset,

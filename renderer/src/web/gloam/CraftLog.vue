@@ -72,13 +72,41 @@
       <p class="mt-1 text-gray-400">
         Press an orb each time you use one. Its price now is what counts.
       </p>
+      <p
+        class="tnum mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-gray-400"
+      >
+        <label
+          >The item cost
+          <input
+            :value="c.start"
+            type="number"
+            min="0"
+            step="any"
+            class="w-20 text-right"
+            :class="$style.input"
+            @change="setStart(c, $event)"
+          />
+          ex</label
+        >
+        <label
+          >One press counts
+          <input
+            v-model.number="each"
+            type="number"
+            min="1"
+            max="100"
+            class="w-16 text-right"
+            :class="$style.input"
+            data-test="craft-each"
+        /></label>
+      </p>
       <div class="mt-1 flex flex-wrap gap-2">
         <button
           v-for="o in orbsOf(c)"
           :key="o"
           class="btn flex items-center gap-1"
           :title="priceTitle(o)"
-          @click="press(c, o, 1)"
+          @click="press(c, o, many)"
         >
           <item-art :named="o" :size="1.25" />{{ short(o)
           }}<b v-if="countOf(c, o)" class="tnum text-ember-400"
@@ -304,13 +332,26 @@ function change(c: Craft, to: Partial<Craft>) {
   );
   saveConfig();
 }
-const press = (c: Craft, o: string, by: 1 | -1) =>
-  change(c, { used: use(c.used, o, by, priceOf(o)) });
+const each = shallowRef<number | "">(1);
+/** typed in after the fact: twenty at once */
+const many = computed(() =>
+  Math.max(1, Math.min(100, Math.round(Number(each.value)) || 1)),
+);
+function press(c: Craft, o: string, by: number) {
+  let { used } = c;
+  for (let i = 0; i < Math.abs(by); i++)
+    used = use(used, o, by > 0 ? 1 : -1, priceOf(o));
+  change(c, { used });
+}
+function setStart(c: Craft, e: Event) {
+  const n = Number((e.target as HTMLInputElement).value);
+  if (n >= 0) change(c, { start: n });
+}
 function addOther(c: Craft) {
   const want = other.value.trim().toLowerCase();
   const hit = names.value.find((n) => n.toLowerCase() === want);
   if (!hit) return;
-  press(c, hit, 1);
+  press(c, hit, many.value);
   other.value = "";
 }
 

@@ -103,13 +103,19 @@ import UiToggle from "@/web/ui/UiToggle.vue";
 import { AppConfig } from "../Config";
 import { useClientLog } from "../client-log/client-log";
 import type { XpWidget } from "../leveling/widget";
+import { bestTier } from "./farms";
 import { advise, xpShare } from "./xp";
 import { CAMPAIGN } from "./campaign";
 
 const cfg = computed(() => AppConfig().gloam);
 const { playerLevel: level, areaLevel, setPlayerLevel } = useClientLog();
 const readLog = computed(() => AppConfig().readClientLog);
-const xp = computed(() => advise(level.value, cfg.value.farmTier ?? 16));
+const xp = computed(() =>
+  advise(
+    level.value,
+    bestTier({ level: level.value, farmTier: cfg.value.farmTier }) || 16,
+  ),
+);
 const here = computed(() => xpShare(level.value, areaLevel.value));
 const pct = (n: number) => `${Math.floor(n * 100)}%`;
 
