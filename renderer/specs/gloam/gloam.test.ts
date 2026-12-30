@@ -48,6 +48,8 @@ import {
   laneOf,
   mark,
   nearRes,
+  bestNear,
+  nearPoints,
   openTree,
   planTree,
   RawTree,
@@ -895,6 +897,31 @@ describe("passive tree", () => {
     weights: defaultGloam().weights,
     res: { cold: 2, chaos: -15, lightning: 75, fire: 75 },
   };
+  it("finds points close by, each with a way that hangs together", () => {
+    const mine = spec(from(steps1));
+    const found = nearPoints(data, mine, 5);
+    expect(found.length).toBeGreaterThan(5);
+    for (const { goal, path } of found) {
+      expect(path.length).toBeLessThanOrEqual(5);
+      expect(path.at(-1)).toBe(goal);
+      expect(path.some((id) => mine.nodes.includes(id))).toBe(false);
+      const own = new Set(mine.nodes);
+      for (const id of path) {
+        expect(data.next.get(id)!.some((to) => own.has(to))).toBe(true);
+        own.add(id);
+      }
+    }
+  });
+  it("puts the best for each point first and names a way once", () => {
+    const best = bestNear([
+      { goal: 3, path: [1, 2, 3], more: 0.09 },
+      { goal: 2, path: [1, 2], more: 0.08 },
+      { goal: 9, path: [8, 9], more: 0.02 },
+      { goal: 7, path: [7], more: 0 },
+    ]);
+    expect(best.map((b) => b.goal)).toEqual([2, 9]);
+  });
+
   const joined = (have: number[], path: Array<{ id: number }>) => {
     const own = new Set(have);
     return path.every(({ id }) => {

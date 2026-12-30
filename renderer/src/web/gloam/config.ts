@@ -65,6 +65,8 @@ export interface PlayConfig {
   /** which enemy your damage is counted against; missing means a pinnacle boss */
   enemy?: "None" | "Boss" | "Pinnacle";
   /** how many minions of a skill you have, when you said so */
+  /** the tree goes by your priorities instead of by damage */
+  treeBy?: "priorities";
   minions?: Record<string, number>;
   /** the priorities the app filled in last, to tell them from yours */
   auto?: Record<string, number>;

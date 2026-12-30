@@ -7,6 +7,7 @@ import { type Engine, openEngine, xmlOf } from "../../../main/src/pob/engine";
 import type { EngineSkill } from "../../../ipc/engine";
 import { linesFor } from "@/web/gloam/what-adds";
 import type { PlayStyle } from "@/web/gloam/style";
+import { openTree, type RawTree, startOf } from "@/web/gloam/tree";
 
 const read = (f: string) =>
   fs.readFileSync(path.join(__dirname, f), "utf8").trim();
@@ -49,7 +50,7 @@ describe("the damage engine", () => {
     const [none, off, good, dead] = pob.ask({
       do: "compare",
       ...at,
-      sets: [
+      list: [
         [],
         [{ slot: "Set I main hand", text: null }],
         [
@@ -65,7 +66,7 @@ describe("the damage engine", () => {
     expect(off).toBeLessThan(-0.05);
     expect(good).toBeGreaterThan(dead + 0.05);
     // and nothing sticks: the build is as it was
-    expect(pob.ask({ do: "compare", ...at, sets: [[]] })).toEqual([0]);
+    expect(pob.ask({ do: "compare", ...at, list: [[]] })).toEqual([0]);
   });
 
   it("works a skill out with the second weapons in hand", () => {
@@ -77,7 +78,7 @@ describe("the damage engine", () => {
         do: "compare",
         ...at,
         set,
-        sets: [
+        list: [
           [
             {
               slot: "Left ring",
@@ -108,7 +109,7 @@ describe("the damage engine", () => {
         do: "lines",
         group: s.group,
         active: s.active,
-        lines: linesFor(st).map((l) => l.line),
+        list: linesFor(st).map((l) => l.line),
       });
     const spark = ask(named(skills, "Spark"), style("spell"));
     expect(spark.every((n) => typeof n === "number" && n > 0)).toBe(true);
@@ -126,8 +127,112 @@ describe("the damage engine", () => {
         do: "lines",
         group: named(skills, "Spark").group,
         active: named(skills, "Spark").active,
-        lines: ["Makes the moon wobble"],
+        list: ["Makes the moon wobble"],
       }),
     ).toEqual([false]);
+  });
+
+  describe("gems and passive points", () => {
+    const data = openTree(
+      JSON.parse(read("../../public/data/gloam/passive-tree.json")) as RawTree,
+    );
+    const bare = xmlOf(read("pob-import.txt"));
+    // the 60 points around the start, the last ten for weapon set I
+    const near = [startOf(data, "Shadow")!];
+    for (const id of near) {
+      if (near.length > 70) break;
+      for (const to of data.next.get(id) ?? []) {
+        const n = data.nodes.get(to)!;
+        if (!near.includes(to) && !n.ascendancy && n.kind !== "s")
+          near.push(to);
+      }
+    }
+    const ids = near.slice(1, 61);
+    const tree = ids.map((id, i): [number, number] => [id, i < 50 ? 0 : 1]);
+    const full = bare
+      .replace(/nodes="5162,44683"/, `nodes="5162,44683,${ids.join(",")}"`)
+      .replace(
+        /(<Spec [^>]*>)/,
+        `$1<WeaponSet1 nodes="${ids.slice(50).join(",")}"/>`,
+      );
+    const start = (
+      xml: string,
+      points?: Array<[number, number]>,
+      cls = 4,
+    ): EngineSkill =>
+      named(
+        pob.ask({
+          do: "open",
+          xml,
+          worn: [],
+          enemy: "Pinnacle",
+          tree: points,
+          class: cls,
+        }).skills,
+        "Shadow Assault",
+      );
+    const BASE = 241.7247305302;
+
+    it("changes them as the real Path of Building does", () => {
+      const s = start(full);
+      expect(s.own).toBeCloseTo(BASE, 6);
+      expect(s.supports).toEqual(["Rapid Attacks I", "Lightning Attunement"]);
+      const at = { group: s.group, active: s.active };
+      const gems = pob.ask({
+        do: "gems",
+        ...at,
+        list: [
+          { on: "Rapid Attacks II" },
+          { off: "Rapid Attacks I" },
+          { on: "Shadow Assault", level: 19 },
+          { on: "No such gem" },
+          { off: "Not in there" },
+        ],
+      });
+      // damage of the same build with the change made in it
+      expect(gems.slice(0, 3)).toEqual(
+        [250.4198647219, 215.639327955, 256.4167695312].map((n) =>
+          expect.closeTo(n / BASE - 1, 8),
+        ),
+      );
+      expect(gems.slice(3)).toEqual([false, false]);
+      const [less, none] = pob.ask({
+        do: "points",
+        ...at,
+        list: [{ off: [47, 48, 52].map((i) => ids[i]) }, {}],
+      });
+      expect(less).toBeCloseTo(214.0103139254 / BASE - 1, 8);
+      expect(none).toBe(0);
+    });
+
+    it("goes by your tree when it moved on since the import", () => {
+      expect(start(bare, tree).own).toBeCloseTo(BASE, 6);
+      expect(start(full, tree).own).toBeCloseTo(BASE, 6);
+      // a tree of another class is left alone
+      expect(start(bare, tree, 2).own).toBeCloseTo(105.4468758669, 6);
+      const s = start(bare);
+      const [on] = pob.ask({
+        do: "points",
+        group: s.group,
+        active: s.active,
+        list: [{ on: tree }],
+      }) as number[];
+      expect(s.own * (1 + on)).toBeCloseTo(BASE, 6);
+    });
+
+    it("tries every support that fits and leaves the build as it was", () => {
+      const s = start(bare);
+      const at = { group: s.group, active: s.active };
+      const [list] = pob.ask({ do: "supports", ...at, list: [null] });
+      const conc = list.find((x) => x.name === "Concentrated Area")!;
+      expect(conc.more).toBeGreaterThan(0.2);
+      expect(list.map((x) => x.name)).not.toContain("Rapid Attacks I");
+      expect(list.find((x) => x.name === "Garukhan's Resolve")).toMatchObject({
+        lineage: true,
+      });
+      expect(
+        pob.ask({ do: "gems", ...at, list: [{ on: "Concentrated Area" }, {}] }),
+      ).toEqual([conc.more, 0]);
+    });
   });
 });

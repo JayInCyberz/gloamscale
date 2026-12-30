@@ -51,6 +51,8 @@ interface Support {
   why: string;
   /** a skill you need first */
   needs?: string;
+  /** what it adds in a socket of its own, when that was worked out */
+  more?: number;
 }
 const RAPID: Support = {
   name: "Rapid Attacks II",
@@ -177,7 +179,50 @@ function merged(skills: SkillInfo[]): SkillInfo[] {
 /** a level of a dash, a curse or a buff, next to a level of damage. A guess. */
 const OTHER = 0.02;
 
-export function gemBuys(cfg: GloamConfig, priceOf: Price): Buy[] {
+/** What the damage engine knows of a gem; all undefined until it has answered */
+export interface GemGains {
+  /** `of`: whose damage it is, when the skill does none itself */
+  adds: (
+    skill: string,
+    swap: { on: string; off?: string; level?: number },
+  ) => { more: number; of?: string } | undefined;
+  /** supports the skill doesn't have, the most damage first */
+  best: (skill: string) => SupportGain[] | undefined;
+}
+export interface SupportGain {
+  name: string;
+  more: number;
+  lineage?: boolean;
+}
+const percent = (n: number) => `${pretty(Math.abs(n) * 100)}%`;
+const pretty = (n: number) =>
+  n < 10 ? Math.round(n * 10) / 10 : Math.round(n);
+/** less than this doesn't count as a change */
+const SOME = 0.005;
+/** The supports you can get, one tier of each: the lowest of those that do as much */
+export function worthHaving(list: SupportGain[]): SupportGain[] {
+  const seen = new Set<string>();
+  return list.filter((s) => {
+    const { family } = gemTier(s.name);
+    if (s.more <= SOME || seen.has(family)) return false;
+    if (!s.lineage && !SUPPORT_TIER[s.name]) return false;
+    seen.add(family);
+    return true;
+  });
+}
+/** the ones of a kind cost more than the rest of a build, so they are no advice */
+const cuttable = (list: SupportGain[]) =>
+  worthHaving(list).filter((s) => !s.lineage);
+export const textOf = (name: string) =>
+  SUPPORT_ROWS.find(([n]) => n === name)?.[1] ?? "";
+export const buyOf = (name: string) =>
+  SUPPORT_TIER[name] ? `Uncut Support Gem (Level ${SUPPORT_TIER[name]})` : name;
+
+export function gemBuys(
+  cfg: GloamConfig,
+  priceOf: Price,
+  real?: GemGains,
+): Buy[] {
   const who = cfg.character;
   if (!who?.skills.length) return [];
   const eclipse = isEclipse(cfg);
@@ -214,15 +259,19 @@ export function gemBuys(cfg: GloamConfig, priceOf: Price): Buy[] {
       const grows = eclipse ? PER_LEVEL.dagger : (factsOf(s.name)?.grows ?? 0);
       // what the game gives no number for still gets better with levels
       const damage = (1 + (grows || OTHER)) ** up - 1;
+      const known = real?.adds(s.name, { on: s.name, level: to.n });
+      const sure = known && known.more > SOME;
       const hits = eclipse ? share >= 0.35 : grows > 0;
       add({
         id: `level-${s.name}`,
         title: `${s.name} to level ${to.n}`,
         buy: uncut(to.n),
         ex: to.ex,
-        what: hits
-          ? `About ${Math.round(damage * 100)}% more damage from it. It is level ${s.level} now.`
-          : `It is level ${s.level} now.`,
+        what: sure
+          ? `${percent(known.more)} more damage from ${known.of ?? "it"}. It is level ${s.level} now.`
+          : hits
+            ? `About ${Math.round(damage * 100)}% more damage from it. It is level ${s.level} now.`
+            : `It is level ${s.level} now.`,
         why:
           to.n < to.can
             ? `You can use level ${to.can}, but that one costs more than your budget.`
@@ -233,27 +282,40 @@ export function gemBuys(cfg: GloamConfig, priceOf: Price): Buy[] {
                 : !eclipse && s.name === main
                   ? "Your damage comes from this one, so it goes first."
                   : `Level ${to.can} is the highest your character level allows.`,
-        worth: damage * 100 * share,
+        worth: sure
+          ? known.more * 100 * (known.of ? 1 : share)
+          : damage * 100 * share,
       });
     }
 
     const followed = goals.find((g) => g.name === s.name);
     const written = eclipse ? (SUPPORTS[s.name] ?? []) : [];
-    const list: Support[] = followed
-      ? followed.supports.map(
-          (name, i) =>
-            written.find(
-              (w) => gemTier(w.name).family === gemTier(name).family,
-            ) ?? {
-              name,
-              worth: Math.max(4, 10 - i),
-              what: "",
-              why: "The build you follow has it on this skill.",
-            },
-        )
-      : eclipse
-        ? written
-        : suggested(s, s.name === main, level);
+    const list: Support[] = [
+      ...(followed
+        ? followed.supports.map(
+            (name, i) =>
+              written.find(
+                (w) => gemTier(w.name).family === gemTier(name).family,
+              ) ?? {
+                name,
+                worth: Math.max(4, 10 - i),
+                what: "",
+                why: "The build you follow has it on this skill.",
+              },
+          )
+        : eclipse
+          ? written
+          : (byDamage(s, s.name === main, real) ??
+            suggested(s, s.name === main, level))),
+    ];
+    // what the engine finds best for your main skill, on top of what is written up
+    if (s.name === main && (followed || eclipse)) {
+      for (const x of cuttable(real?.best(s.name) ?? []).slice(0, 3)) {
+        const { family } = gemTier(x.name);
+        if (list.some((w) => gemTier(w.name).family === family)) continue;
+        list.push(mostDamage(x));
+      }
+    }
     const own = s.supports.map(gemTier);
     for (const w of list) {
       if (w.needs && !has(who.skills, w.needs)) continue;
@@ -268,8 +330,17 @@ export function gemBuys(cfg: GloamConfig, priceOf: Price): Buy[] {
         own.some((o) => o.family === "Crescendo")
       )
         continue;
-      const gem = SUPPORT_TIER[w.name];
-      const buy = gem ? `Uncut Support Gem (Level ${gem})` : w.name;
+      const known =
+        w.more != null && !mine
+          ? { more: w.more, of: undefined }
+          : real?.adds(s.name, {
+              on: w.name,
+              off: mine && mineName(s, family),
+            });
+      const more = known && Math.abs(known.more) > SOME ? known.more : 0;
+      // the guides' own words say when to skip one, and here is when
+      if (more < 0 && !followed) continue;
+      const buy = buyOf(w.name);
       add({
         id: `support-${s.name}-${w.name}`,
         title: mine
@@ -278,9 +349,16 @@ export function gemBuys(cfg: GloamConfig, priceOf: Price): Buy[] {
         buy,
         ex: priceOf(buy),
         socketOn: mine ? undefined : s.name,
-        what: w.what,
+        what: more
+          ? `${percent(more)} ${more > 0 ? "more" : "less"} damage${known?.of ? ` from ${known.of}` : ""}. ${w.what}`.trim()
+          : w.what,
         why: w.why,
-        worth: w.worth * share * (mine ? 0.35 : 1),
+        worth:
+          more > 0
+            ? more * 100 * (known?.of ? 1 : share)
+            : more < 0
+              ? 0.5
+              : w.worth * share * (mine ? 0.35 : 1),
       });
     }
   }
@@ -331,6 +409,20 @@ export function gemBuys(cfg: GloamConfig, priceOf: Price): Buy[] {
   });
   // and last the ones you can't pay yet
   return kept.sort((a, b) => Number(a.dear) - Number(b.dear));
+}
+const mostDamage = (x: SupportGain): Support => ({
+  name: x.name,
+  worth: x.more * 100,
+  more: x.more,
+  what: textOf(x.name),
+  why: "One of those that add the most damage to your build. Read what it does first: some need a certain way to play.",
+});
+/** The supports that add the most, for as many sockets as a skill should have */
+function byDamage(s: SkillInfo, isMain: boolean, real?: GemGains) {
+  const best = real?.best(s.name);
+  if (!best) return null;
+  const room = (isMain ? 4 : 2) - s.supports.length;
+  return cuttable(best).slice(0, Math.max(0, room)).map(mostDamage);
 }
 /**
  * What the game itself suggests for a skill, when no build is followed. Only as

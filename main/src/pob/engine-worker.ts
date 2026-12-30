@@ -18,15 +18,14 @@ const WorkerBody = {
     const key = JSON.stringify(a.build);
     if (open?.key !== key) {
       open = undefined;
-      const { code, worn, enemy } = a.build;
+      const { code, ...rest } = a.build;
       const xml = xmlOf(code);
-      open = { key, opened: ask({ do: "open", xml, worn, enemy }) };
+      open = { key, opened: ask({ do: "open", xml, ...rest }) };
     }
     return {
       ok: true,
       opened: open.opened,
-      ...(a.compare && { compared: ask({ do: "compare", ...a.compare }) }),
-      ...(a.lines && { lines: ask({ do: "lines", ...a.lines }) }),
+      ...(a.ask && { said: ask(a.ask) }),
     };
   },
 };
