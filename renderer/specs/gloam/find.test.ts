@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { amountOf, collect, convert, prepare, search } from "@/web/gloam/find";
+import { INDEX } from "@/web/gloam/home";
+import { labelOf } from "@/web/gloam/nav";
 import { CRAFT_ITEMS, TERMS, whatDoes } from "@/web/gloam/glossary";
 
 const price = (name: string, ex: number, volume = 1, unique = false) => ({
@@ -120,4 +122,43 @@ describe("glossary", () => {
     expect(whatDoes("Omen of the Blessed")).toBe("");
     expect(whatDoes("Greater Chaos Orb")).toMatch(/random/);
   });
+});
+
+it("still finds every page by the name its button had", () => {
+  const old: Array<[string, string]> = [
+    ["what to fix", "fix"],
+    ["gear what-if", "whatif"],
+    ["gems and jewels", "gems"],
+    ["how to play", "play"],
+    ["deaths", "deaths"],
+    ["upgrade goals", "goal"],
+    ["craft a piece", "craft"],
+    ["crafting log", "log"],
+    ["build checklist", "build"],
+    ["selling", "selling"],
+    ["stash", "stash"],
+    ["buyers", "buyers"],
+    ["bargains", "bargains"],
+    ["flips", "flips"],
+    ["prices", "prices"],
+    ["trends", "movers"],
+    ["alerts", "alerts"],
+    ["checked", "selling"],
+    ["where to farm", "where"],
+    ["atlas tree", "atlas"],
+    ["tablets", "tablets"],
+    ["bosses", "bosses"],
+    ["ritual", "ritual"],
+    ["profit per hour", "pace"],
+  ];
+  const lost = old.filter(([name, view]) => {
+    const pages = search(ready, name).filter((h) => h.kind === "Page");
+    return !pages.some((h) => h.to && "view" in h.to && h.to.view === view);
+  });
+  expect(lost).toEqual([]);
+});
+it("has a button for every page the app can open", () => {
+  for (const g of INDEX)
+    for (const l of g.links)
+      if ("view" in l.to) expect(labelOf(l.to)).not.toBe("");
 });

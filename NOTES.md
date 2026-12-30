@@ -1,3 +1,9 @@
+**1.51: fewer tabs, and wide screens put to use**
+- **Character, Market and Farm have 4 pages each,** where they had 8, 9 and 6. Things you use together are in one place: what to fix, upgrade goals and the gear what-if; prices, trends and alerts; flips and bargains.
+- **On a wide window two of them stand side by side,** so you see your fixes next to your goals, or prices next to trends. In a small window and in the game you switch between them.
+- **Home, Loot, XP and Priorities** use two columns on a wide window too.
+- **Nothing is gone.** Ctrl + K still finds every page by its old name.
+
 **1.50: fewer searches for unusual items**
 - **When nothing like your item is up, the app goes wider sooner.** It takes 5 trade searches at most, where it took up to 7, so you run into the trade site's breaks less often.
 - **Common items** need slightly fewer too. In tests on made-up markets the prices came out just as close, and a bit closer where little is listed.

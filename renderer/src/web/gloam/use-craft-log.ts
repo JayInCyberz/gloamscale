@@ -19,5 +19,5 @@ export function startCraft(
     ...cfg.crafts,
   ].slice(0, KEEP);
   saveConfig();
-  views.craft = "log";
+  views.character = "log";
 }

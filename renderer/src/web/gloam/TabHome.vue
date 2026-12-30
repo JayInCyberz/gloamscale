@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col gap-5">
+  <div class="page-cols flex flex-col gap-5">
     <section>
       <div class="mb-1 flex flex-wrap items-baseline gap-x-4">
         <h3 class="font-poe-sc text-lg text-gray-100">Do next</h3>
@@ -174,6 +174,9 @@ const rows = computed(() =>
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
   @apply gap-4 border-t border-gray-700 pt-4;
+  @container page (min-width: 1200px) {
+    @apply border-t-0 pt-0;
+  }
 }
 .link {
   @apply -mx-1 block w-full rounded px-1 py-1 text-left leading-tight;

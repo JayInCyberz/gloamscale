@@ -1,336 +1,336 @@
 <template>
-  <div class="flex flex-col gap-4">
-    <div class="flex gap-2" role="tablist">
-      <button
-        v-for="v in VIEWS"
-        :key="v.id"
-        role="tab"
-        :aria-selected="view === v.id"
-        :class="[$style.view, { [$style.on]: view === v.id }]"
-        @click="view = v.id"
-      >
-        {{ v.name }}
-      </button>
-    </div>
-    <build-check v-if="view === 'build'" />
-    <craft-bench v-if="view === 'craft'" />
-    <what-if-view v-if="view === 'whatif'" />
-    <gem-view v-if="view === 'gems'" />
-    <coach-view v-if="view === 'play'" />
-    <death-view v-if="view === 'deaths'" />
-    <goal-view v-if="view === 'goal'" />
-    <div v-show="view === 'fix'" class="flex flex-col gap-5">
-      <sheet-box />
-      <section v-if="!hasCharacter || importing">
-        <h3 class="font-poe-sc mb-1 text-lg text-gray-100">
-          Bring in your character
-        </h3>
-        <p class="mb-1 text-gray-400">
-          Paste a link to your character on poe.ninja, and later one press
-          refreshes it. It shows up there once you sign in at
-          <button
-            class="text-ember-400 hover:underline"
-            @click="open('https://poe.ninja/account')"
-          >
-            poe.ninja/account</button
-          >.
-        </p>
-        <p class="mb-2 text-gray-400">
-          Or use Path of Building (PoE2): open Import/Export Build, import your
-          character, press Generate, Copy, and paste the code.
-        </p>
-        <textarea
-          v-model="code"
-          rows="3"
-          spellcheck="false"
-          :class="$style.code"
-          placeholder="poe.ninja character link, Path of Building code or share link"
-          data-test="pob"
-        />
-        <div class="mt-1 flex items-center gap-2">
-          <button
-            class="btn"
-            :disabled="busy || !code.trim()"
-            data-test="pob-read"
-            @click="load(code)"
-          >
-            {{ busy ? "Reading…" : "Read my character" }}
-          </button>
-          <button v-if="hasCharacter" class="btn" @click="importing = false">
-            Cancel
-          </button>
-        </div>
-        <p v-if="error" class="mt-1 text-red-400">{{ error }}</p>
-        <p v-if="!hasCharacter" class="mt-2 text-gray-500">
-          No Path of Building? Price check each piece you wear and press "I wear
-          this".
-        </p>
-      </section>
-
-      <template v-if="hasCharacter">
-        <section>
-          <div class="mb-2 flex items-baseline gap-3">
-            <h3 class="font-poe-sc text-lg text-gray-100">{{ heading }}</h3>
-            <span v-if="who" class="text-gray-500"
-              >read {{ ago(who.importedAt) }}</span
-            >
-            <div class="flex-1" />
+  <panes v-model="views.character" :groups="PAGES.character">
+    <template #goal><goal-view /></template>
+    <template #whatif><what-if-view /></template>
+    <template #build><build-check /></template>
+    <template #gems><gem-view /></template>
+    <template #craft><craft-bench /></template>
+    <template #log><craft-log /></template>
+    <template #play><coach-view /></template>
+    <template #deaths><death-view /></template>
+    <template #fix>
+      <div class="flex flex-col gap-5">
+        <sheet-box />
+        <section v-if="!hasCharacter || importing">
+          <h3 class="font-poe-sc mb-1 text-lg text-gray-100">
+            Bring in your character
+          </h3>
+          <p class="mb-1 text-gray-400">
+            Paste a link to your character on poe.ninja, and later one press
+            refreshes it. It shows up there once you sign in at
             <button
-              v-if="cfg.myLink && !importing"
-              class="btn"
-              :disabled="busy"
-              title="Refresh it on poe.ninja/account first: this reads what is there"
-              data-test="my-refresh"
-              @click="load(cfg.myLink)"
+              class="text-ember-400 hover:underline"
+              @click="open('https://poe.ninja/account')"
             >
-              {{ busy ? "Reading…" : "Refresh from poe.ninja" }}
+              poe.ninja/account</button
+            >.
+          </p>
+          <p class="mb-2 text-gray-400">
+            Or use Path of Building (PoE2): open Import/Export Build, import
+            your character, press Generate, Copy, and paste the code.
+          </p>
+          <textarea
+            v-model="code"
+            rows="3"
+            spellcheck="false"
+            :class="$style.code"
+            placeholder="poe.ninja character link, Path of Building code or share link"
+            data-test="pob"
+          />
+          <div class="mt-1 flex items-center gap-2">
+            <button
+              class="btn"
+              :disabled="busy || !code.trim()"
+              data-test="pob-read"
+              @click="load(code)"
+            >
+              {{ busy ? "Reading…" : "Read my character" }}
             </button>
-            <button v-if="!importing" class="btn" @click="importing = true">
-              Update
+            <button v-if="hasCharacter" class="btn" @click="importing = false">
+              Cancel
             </button>
           </div>
-          <div class="grid grid-cols-4 gap-3">
-            <div v-for="el in ELEMENTS" :key="el">
-              <p class="flex items-baseline justify-between">
-                <span class="capitalize text-gray-400">{{ el }}</span>
-                <span
-                  class="tnum text-lg leading-none"
-                  :class="short(el) ? 'text-red-400' : 'text-gray-100'"
-                  >{{ cfg.res[el] == null ? "?" : `${cfg.res[el]}%` }}</span
-                >
-              </p>
-              <div :class="$style.bar">
-                <span :class="$style[el]" :style="{ width: `${width(el)}%` }" />
+          <p v-if="error" class="mt-1 text-red-400">{{ error }}</p>
+          <p v-if="!hasCharacter" class="mt-2 text-gray-500">
+            No Path of Building? Price check each piece you wear and press "I
+            wear this".
+          </p>
+        </section>
+
+        <template v-if="hasCharacter">
+          <section>
+            <div class="mb-2 flex items-baseline gap-3">
+              <h3 class="font-poe-sc text-lg text-gray-100">{{ heading }}</h3>
+              <span v-if="who" class="text-gray-500"
+                >read {{ ago(who.importedAt) }}</span
+              >
+              <div class="flex-1" />
+              <button
+                v-if="cfg.myLink && !importing"
+                class="btn"
+                :disabled="busy"
+                title="Refresh it on poe.ninja/account first: this reads what is there"
+                data-test="my-refresh"
+                @click="load(cfg.myLink)"
+              >
+                {{ busy ? "Reading…" : "Refresh from poe.ninja" }}
+              </button>
+              <button v-if="!importing" class="btn" @click="importing = true">
+                Update
+              </button>
+            </div>
+            <div class="grid grid-cols-4 gap-3">
+              <div v-for="el in ELEMENTS" :key="el">
+                <p class="flex items-baseline justify-between">
+                  <span class="capitalize text-gray-400">{{ el }}</span>
+                  <span
+                    class="tnum text-lg leading-none"
+                    :class="short(el) ? 'text-red-400' : 'text-gray-100'"
+                    >{{ cfg.res[el] == null ? "?" : `${cfg.res[el]}%` }}</span
+                  >
+                </p>
+                <div :class="$style.bar">
+                  <span
+                    :class="$style[el]"
+                    :style="{ width: `${width(el)}%` }"
+                  />
+                </div>
               </div>
             </div>
-          </div>
-          <p v-if="error && !importing" class="mt-2 text-red-400">
-            {{ error }}
-          </p>
-          <p v-if="who?.unread.length" class="mt-2 text-red-400">
-            Could not read: {{ who.unread.join(", ") }}.
-          </p>
-        </section>
+            <p v-if="error && !importing" class="mt-2 text-red-400">
+              {{ error }}
+            </p>
+            <p v-if="who?.unread.length" class="mt-2 text-red-400">
+              Could not read: {{ who.unread.join(", ") }}.
+            </p>
+          </section>
 
-        <gear-plan />
-        <best-buys />
+          <gear-plan />
+          <best-buys />
 
-        <section>
-          <div class="mb-1 flex items-baseline gap-3">
-            <h3 class="font-poe-sc text-lg text-gray-100">Fix these first</h3>
-            <span class="tnum text-gray-500"
-              >up to {{ cfg.budgetEx }} exalted a piece</span
-            >
-          </div>
-          <p v-if="!plan.length" class="text-gray-400">
-            Nothing stands out. Your resistances are on target and no slot is
-            far behind.
-          </p>
-          <p v-if="plan.length" class="mb-1 text-gray-400">
-            Free and cheap fixes come first, then the piece that helps most,
-            then skills. Each step counts on the ones above being done.
-          </p>
-          <ol v-if="plan.length">
-            <li
-              v-for="(s, i) in plan"
-              :key="s.id"
-              :class="$style.step"
-              data-test="step"
-            >
-              <span :class="$style.num" class="tnum">{{ i + 1 }}</span>
-              <div class="min-w-0 flex-1">
-                <p class="text-gray-100">{{ s.title }}</p>
-                <p class="text-gray-400">{{ s.why }}</p>
-                <why-box v-if="s.because" title="Why this">{{
-                  s.because
-                }}</why-box>
-                <p v-if="s.want" class="text-gray-400">
-                  Look for {{ wantText(s.want) }}.
-                </p>
-                <p v-if="s.gains.length" class="tnum flex flex-wrap gap-x-3">
-                  <span v-for="g in s.gains" :key="g.el">
-                    <span class="capitalize text-gray-400">{{ g.el }}</span>
-                    {{ g.from }}% to
-                    <b
-                      :class="g.to > g.from ? 'text-green-400' : 'text-red-400'"
-                      >{{ g.to }}%</b
-                    >
-                  </span>
-                </p>
-                <template v-if="s.want && found[s.id]">
-                  <p v-if="found[s.id].error" class="text-red-400">
-                    {{ found[s.id].error }}
+          <section>
+            <div class="mb-1 flex items-baseline gap-3">
+              <h3 class="font-poe-sc text-lg text-gray-100">Fix these first</h3>
+              <span class="tnum text-gray-500"
+                >up to {{ cfg.budgetEx }} exalted a piece</span
+              >
+            </div>
+            <p v-if="!plan.length" class="text-gray-400">
+              Nothing stands out. Your resistances are on target and no slot is
+              far behind.
+            </p>
+            <p v-if="plan.length" class="mb-1 text-gray-400">
+              Free and cheap fixes come first, then the piece that helps most,
+              then skills. Each step counts on the ones above being done.
+            </p>
+            <ol v-if="plan.length">
+              <li
+                v-for="(s, i) in plan"
+                :key="s.id"
+                :class="$style.step"
+                data-test="step"
+              >
+                <span :class="$style.num" class="tnum">{{ i + 1 }}</span>
+                <div class="min-w-0 flex-1">
+                  <p class="text-gray-100">{{ s.title }}</p>
+                  <p class="text-gray-400">{{ s.why }}</p>
+                  <why-box v-if="s.because" title="Why this">{{
+                    s.because
+                  }}</why-box>
+                  <p v-if="s.want" class="text-gray-400">
+                    Look for {{ wantText(s.want) }}.
                   </p>
-                  <template v-else-if="found[s.id].result">
-                    <p
-                      v-if="!found[s.id].result!.offers.length"
-                      class="text-gray-300"
-                    >
-                      Nothing under {{ cfg.budgetEx }} exalted right now. Raise
-                      the limit under Priorities.
-                    </p>
-                    <ul v-else class="tnum mt-1">
-                      <li
-                        v-for="o in topOffers(found[s.id].result!)"
-                        :key="o.id"
-                        :class="$style.offer"
-                        data-test="offer"
+                  <p v-if="s.gains.length" class="tnum flex flex-wrap gap-x-3">
+                    <span v-for="g in s.gains" :key="g.el">
+                      <span class="capitalize text-gray-400">{{ g.el }}</span>
+                      {{ g.from }}% to
+                      <b
+                        :class="
+                          g.to > g.from ? 'text-green-400' : 'text-red-400'
+                        "
+                        >{{ g.to }}%</b
                       >
-                        <span class="w-20 shrink-0 text-gray-100"
-                          >{{ num(o.priceAmount) }} {{ o.priceCurrency }}</span
+                    </span>
+                  </p>
+                  <template v-if="s.want && found[s.id]">
+                    <p v-if="found[s.id].error" class="text-red-400">
+                      {{ found[s.id].error }}
+                    </p>
+                    <template v-else-if="found[s.id].result">
+                      <p
+                        v-if="!found[s.id].result!.offers.length"
+                        class="text-gray-300"
+                      >
+                        Nothing under {{ cfg.budgetEx }} exalted right now.
+                        Raise the limit under Priorities.
+                      </p>
+                      <ul v-else class="tnum mt-1">
+                        <li
+                          v-for="o in topOffers(found[s.id].result!)"
+                          :key="o.id"
+                          :class="$style.offer"
+                          data-test="offer"
                         >
-                        <span class="min-w-0 flex-1 text-gray-400">{{
-                          o.mods.join(", ")
-                        }}</span>
-                        <span
-                          class="w-56 shrink-0 text-right"
-                          :class="
-                            both(o.brings) > 0
-                              ? 'text-green-400'
-                              : 'text-gray-500'
-                          "
-                          >{{ sayGain(o.brings)
-                          }}<span
-                            v-if="both(o.brings) > 0 && exOf(o)"
-                            class="block text-gray-400"
-                            >{{
-                              sayRate(o.brings, exOf(o)!, rates().divine)
-                            }}</span
-                          ></span
-                        >
-                      </li>
-                    </ul>
-                    <button
-                      class="btn mt-1"
-                      @click="open(found[s.id].result!.link)"
-                    >
-                      See all {{ found[s.id].result!.total }} on the trade site
-                      <i class="fas fa-external-link-alt text-xs" />
-                    </button>
+                          <span class="w-20 shrink-0 text-gray-100"
+                            >{{ num(o.priceAmount) }}
+                            {{ o.priceCurrency }}</span
+                          >
+                          <span class="min-w-0 flex-1 text-gray-400">{{
+                            o.mods.join(", ")
+                          }}</span>
+                          <span
+                            class="w-56 shrink-0 text-right"
+                            :class="
+                              both(o.brings) > 0
+                                ? 'text-green-400'
+                                : 'text-gray-500'
+                            "
+                            >{{ sayGain(o.brings)
+                            }}<span
+                              v-if="both(o.brings) > 0 && exOf(o)"
+                              class="block text-gray-400"
+                              >{{
+                                sayRate(o.brings, exOf(o)!, rates().divine)
+                              }}</span
+                            ></span
+                          >
+                        </li>
+                      </ul>
+                      <button
+                        class="btn mt-1"
+                        @click="open(found[s.id].result!.link)"
+                      >
+                        See all {{ found[s.id].result!.total }} on the trade
+                        site
+                        <i class="fas fa-external-link-alt text-xs" />
+                      </button>
+                    </template>
                   </template>
-                </template>
-              </div>
-              <span
-                v-if="s.buy && itemEx(s.buy)"
-                class="tnum shrink-0 text-gray-400"
-                >about {{ fmtEx(itemEx(s.buy)!) }}</span
-              >
-              <button
-                v-if="s.want"
-                class="btn shrink-0 self-start"
-                :disabled="searching"
-                data-test="find"
-                @click="find(s)"
-              >
-                {{ found[s.id]?.busy ? "Looking…" : "Find one" }}
-              </button>
-            </li>
-          </ol>
-          <p
-            v-if="plan.some((s) => s.group === 'gear')"
-            class="mt-1 text-gray-500"
-          >
-            A cheap piece bought today can cost more tomorrow.
-          </p>
-        </section>
-
-        <section v-if="cfg.worn.length">
-          <h3 class="font-poe-sc mb-1 text-lg text-gray-100">Your gear</h3>
-          <ul>
-            <li
-              v-for="w in gear"
-              :key="w.slot"
-              class="border-t border-gray-700 py-1"
-              data-test="gear"
-            >
-              <div class="flex items-center gap-3">
-                <item-art
-                  :named="w.rarity === 'Unique' ? w.name : w.base"
-                  :glyph="glyphOfSlot(w.slot)"
-                  :rarity="w.rarity"
-                  :size="2.25"
-                />
-                <span class="w-24 shrink-0 text-gray-400">{{ w.slot }}</span>
-                <span class="min-w-0 flex-1 text-gray-100"
-                  >{{ w.name }}
-                  <span
-                    v-if="w.base && w.base !== w.name"
-                    class="text-gray-500"
-                    >{{ w.base }}</span
-                  ></span
+                </div>
+                <span
+                  v-if="s.buy && itemEx(s.buy)"
+                  class="tnum shrink-0 text-gray-400"
+                  >about {{ fmtEx(itemEx(s.buy)!) }}</span
                 >
                 <button
-                  class="text-gray-500 hover:text-red-400"
-                  @click="drop(w.slot)"
+                  v-if="s.want"
+                  class="btn shrink-0 self-start"
+                  :disabled="searching"
+                  data-test="find"
+                  @click="find(s)"
                 >
-                  Remove
+                  {{ found[s.id]?.busy ? "Looking…" : "Find one" }}
                 </button>
-              </div>
-              <ul v-if="w.mods.length" class="ml-32 pl-3">
-                <li v-for="(m, i) in w.mods" :key="i" class="flex gap-2">
-                  <span class="flex-1 text-gray-300">{{ m.text }}</span>
-                  <span
-                    v-if="m.tier"
-                    class="tnum"
-                    :class="
-                      m.quality >= 0.75
-                        ? 'text-green-400'
-                        : m.quality < 0.4
-                          ? 'text-red-400'
-                          : 'text-gray-400'
-                    "
-                    title="Share of the best roll this item type can have"
-                    >T{{ m.tier }}, {{ Math.round(m.quality * 100) }}%</span
-                  >
-                </li>
-              </ul>
-              <p v-if="roomIn(w)" class="ml-32 pl-3 text-gray-500">
-                {{ roomIn(w) }}
-              </p>
-            </li>
-          </ul>
-          <p class="mt-1 text-gray-500">
-            T1 is the best tier. The percentage is how close the roll is to the
-            best one that item type can have.
-          </p>
-        </section>
-
-        <section v-if="who?.skills.length">
-          <h3 class="font-poe-sc mb-1 text-lg text-gray-100">Your skills</h3>
-          <ul>
-            <li
-              v-for="(s, i) in who.skills"
-              :key="i"
-              class="flex gap-3 border-t border-gray-700 py-1"
-              data-test="skill"
+              </li>
+            </ol>
+            <p
+              v-if="plan.some((s) => s.group === 'gear')"
+              class="mt-1 text-gray-500"
             >
-              <span class="w-32 shrink-0 text-gray-100">{{ s.name }}</span>
-              <span
-                class="tnum w-32 shrink-0"
-                :class="
-                  maxGemLevel(who.level) - s.level >= 2
-                    ? 'text-red-400'
-                    : 'text-gray-400'
-                "
-                >level {{ s.level
-                }}<template v-if="s.level < maxGemLevel(who.level)">
-                  of {{ maxGemLevel(who.level) }}</template
-                ><template v-if="s.quality">, {{ s.quality }}%</template></span
+              A cheap piece bought today can cost more tomorrow.
+            </p>
+          </section>
+
+          <section v-if="cfg.worn.length">
+            <h3 class="font-poe-sc mb-1 text-lg text-gray-100">Your gear</h3>
+            <ul>
+              <li
+                v-for="w in gear"
+                :key="w.slot"
+                class="border-t border-gray-700 py-1"
+                data-test="gear"
               >
-              <span class="min-w-0 flex-1 text-gray-400">{{
-                s.supports.join(", ") || "no supports"
-              }}</span>
-            </li>
-          </ul>
-        </section>
-      </template>
-    </div>
-  </div>
+                <div class="flex items-center gap-3">
+                  <item-art
+                    :named="w.rarity === 'Unique' ? w.name : w.base"
+                    :glyph="glyphOfSlot(w.slot)"
+                    :rarity="w.rarity"
+                    :size="2.25"
+                  />
+                  <span class="w-24 shrink-0 text-gray-400">{{ w.slot }}</span>
+                  <span class="min-w-0 flex-1 text-gray-100"
+                    >{{ w.name }}
+                    <span
+                      v-if="w.base && w.base !== w.name"
+                      class="text-gray-500"
+                      >{{ w.base }}</span
+                    ></span
+                  >
+                  <button
+                    class="text-gray-500 hover:text-red-400"
+                    @click="drop(w.slot)"
+                  >
+                    Remove
+                  </button>
+                </div>
+                <ul v-if="w.mods.length" class="ml-32 pl-3">
+                  <li v-for="(m, i) in w.mods" :key="i" class="flex gap-2">
+                    <span class="flex-1 text-gray-300">{{ m.text }}</span>
+                    <span
+                      v-if="m.tier"
+                      class="tnum"
+                      :class="
+                        m.quality >= 0.75
+                          ? 'text-green-400'
+                          : m.quality < 0.4
+                            ? 'text-red-400'
+                            : 'text-gray-400'
+                      "
+                      title="Share of the best roll this item type can have"
+                      >T{{ m.tier }}, {{ Math.round(m.quality * 100) }}%</span
+                    >
+                  </li>
+                </ul>
+                <p v-if="roomIn(w)" class="ml-32 pl-3 text-gray-500">
+                  {{ roomIn(w) }}
+                </p>
+              </li>
+            </ul>
+            <p class="mt-1 text-gray-500">
+              T1 is the best tier. The percentage is how close the roll is to
+              the best one that item type can have.
+            </p>
+          </section>
+
+          <section v-if="who?.skills.length">
+            <h3 class="font-poe-sc mb-1 text-lg text-gray-100">Your skills</h3>
+            <ul>
+              <li
+                v-for="(s, i) in who.skills"
+                :key="i"
+                class="flex gap-3 border-t border-gray-700 py-1"
+                data-test="skill"
+              >
+                <span class="w-32 shrink-0 text-gray-100">{{ s.name }}</span>
+                <span
+                  class="tnum w-32 shrink-0"
+                  :class="
+                    maxGemLevel(who.level) - s.level >= 2
+                      ? 'text-red-400'
+                      : 'text-gray-400'
+                  "
+                  >level {{ s.level
+                  }}<template v-if="s.level < maxGemLevel(who.level)">
+                    of {{ maxGemLevel(who.level) }}</template
+                  ><template v-if="s.quality"
+                    >, {{ s.quality }}%</template
+                  ></span
+                >
+                <span class="min-w-0 flex-1 text-gray-400">{{
+                  s.supports.join(", ") || "no supports"
+                }}</span>
+              </li>
+            </ul>
+          </section>
+        </template>
+      </div>
+    </template>
+  </panes>
 </template>
 
 <script setup lang="ts">
 import { whyFailed } from "@/web/price-check/trade/common";
-import { computed, shallowRef, toRef, watch } from "vue";
+import { computed, shallowRef, watch } from "vue";
 import ItemArt from "../ui/ItemArt.vue";
 import { glyphOfSlot } from "../ui/art";
 import { AppConfig, saveConfig } from "../Config";
@@ -348,9 +348,11 @@ import { goalOf, maxGemLevel, Suggestion, Want } from "./suggest";
 import BestBuys from "./BestBuys.vue";
 import BuildCheck from "./BuildCheck.vue";
 import CraftBench from "./CraftBench.vue";
+import CraftLog from "./CraftLog.vue";
 import GearPlan from "./GearPlan.vue";
 import WhyBox from "./WhyBox.vue";
-import { views } from "./nav";
+import { PAGES, views } from "./nav";
+import Panes from "./Panes.vue";
 import { useGearPlan } from "./use-gear-plan";
 import { useOffers } from "./use-offers";
 import WhatIfView from "./WhatIfView.vue";
@@ -362,17 +364,6 @@ import { both, sayGain, sayRate } from "./gains";
 import { Offer, shop, ShopResult } from "./shop";
 import { num, useMoney } from "./useMoney";
 
-const VIEWS = [
-  { id: "fix", name: "What to fix" },
-  { id: "whatif", name: "Gear what-if" },
-  { id: "gems", name: "Gems and jewels" },
-  { id: "play", name: "How to play" },
-  { id: "deaths", name: "Deaths" },
-  { id: "goal", name: "Upgrade goals" },
-  { id: "craft", name: "Craft a piece" },
-  { id: "build", name: "Build checklist" },
-] as const;
-const view = toRef(views, "character");
 const cfg = computed(() => AppConfig().gloam);
 const who = computed(() => cfg.value.character);
 const hasCharacter = computed(
@@ -561,15 +552,6 @@ function drop(slot: string) {
 </script>
 
 <style lang="postcss" module>
-.view {
-  @apply rounded px-3 py-1.5 leading-none text-gray-400;
-  &:hover {
-    @apply text-gray-100;
-  }
-}
-.on {
-  @apply bg-gray-700 text-gray-100;
-}
 .code {
   @apply w-full rounded border border-gray-700 bg-gray-900 px-2 py-1 text-sm;
   resize: vertical;

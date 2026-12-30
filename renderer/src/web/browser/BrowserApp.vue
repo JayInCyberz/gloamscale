@@ -238,9 +238,10 @@ fetch("/status/log")
   min-width: 0;
 }
 .body {
+  container: page / inline-size;
   @apply min-w-0 flex-1 overflow-y-auto p-4;
   > * {
-    max-width: 64rem;
+    max-width: 120rem;
   }
 }
 </style>

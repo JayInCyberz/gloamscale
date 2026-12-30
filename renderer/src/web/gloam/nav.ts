@@ -4,8 +4,15 @@ import { AppConfig } from "../Config";
 
 export const views = reactive({
   character: "fix" as
-    "fix" | "whatif" | "gems" | "play" | "deaths" | "goal" | "craft" | "build",
-  craft: "plan" as "plan" | "log",
+    | "fix"
+    | "whatif"
+    | "gems"
+    | "play"
+    | "deaths"
+    | "goal"
+    | "craft"
+    | "log"
+    | "build",
   farm: "where" as "where" | "atlas" | "tablets" | "bosses" | "pace" | "ritual",
   market: "flips" as
     | "bargains"
@@ -18,6 +25,101 @@ export const views = reactive({
     | "checked"
     | "buyers",
 });
+export interface PaneGroup {
+  name: string;
+  /** the first is the main one; on a wide window the others stand beside it */
+  panes: Array<{ id: string; name: string; badge?: number }>;
+}
+/** The pages of the big tabs, those you use together in one place */
+export const PAGES = {
+  character: [
+    {
+      name: "Upgrades",
+      panes: [
+        { id: "fix", name: "What to fix" },
+        { id: "goal", name: "Upgrade goals" },
+        { id: "whatif", name: "Gear what-if" },
+      ],
+    },
+    {
+      name: "Build",
+      panes: [
+        { id: "build", name: "Build checklist" },
+        { id: "gems", name: "Gems and jewels" },
+      ],
+    },
+    {
+      name: "Craft",
+      panes: [
+        { id: "craft", name: "Craft a piece" },
+        { id: "log", name: "Crafting log" },
+      ],
+    },
+    {
+      name: "Play",
+      panes: [
+        { id: "play", name: "How to play" },
+        { id: "deaths", name: "Deaths" },
+      ],
+    },
+  ],
+  farm: [
+    {
+      name: "Where to farm",
+      panes: [
+        { id: "where", name: "Farms" },
+        { id: "tablets", name: "Tablets" },
+      ],
+    },
+    { name: "Atlas tree", panes: [{ id: "atlas", name: "Atlas tree" }] },
+    {
+      name: "Bosses and Ritual",
+      panes: [
+        { id: "bosses", name: "Bosses" },
+        { id: "ritual", name: "Ritual" },
+      ],
+    },
+    {
+      name: "Profit per hour",
+      panes: [{ id: "pace", name: "Profit per hour" }],
+    },
+  ],
+  market: [
+    {
+      name: "Sell",
+      panes: [
+        { id: "selling", name: "Selling" },
+        { id: "checked", name: "Checked" },
+        { id: "buyers", name: "Buyers" },
+      ],
+    },
+    {
+      name: "Prices",
+      panes: [
+        { id: "prices", name: "Prices" },
+        { id: "movers", name: "Trends" },
+        { id: "alerts", name: "Alerts" },
+      ],
+    },
+    {
+      name: "Deals",
+      panes: [
+        { id: "flips", name: "Flips" },
+        { id: "bargains", name: "Bargains" },
+      ],
+    },
+    { name: "Stash", panes: [{ id: "stash", name: "Stash" }] },
+  ],
+} satisfies Record<string, PaneGroup[]>;
+/** what a page was or is called on its own button, for the search */
+export const labelOf = (to: Place): string =>
+  "view" in to
+    ? (PAGES[to.tab]
+        .flatMap((g) => g.panes.map((p) => ({ ...p, group: g.name })))
+        .filter((p) => p.id === to.view)
+        .map((p) => `${p.group} ${p.name}`)[0] ?? "")
+    : "";
+
 /** What a page should open with: a name to look for, a boss or a farm */
 export const wanted = reactive({ price: "", boss: "", farm: "" });
 export type Place =
@@ -26,7 +128,6 @@ export type Place =
   | {
       tab: "character";
       view: (typeof views)["character"];
-      part?: (typeof views)["craft"];
     }
   | {
       tab:
@@ -44,7 +145,6 @@ export type Place =
 export function go(to: Place) {
   if (to.tab === "character") {
     views.character = to.view;
-    if (to.view === "craft" && to.part) views.craft = to.part;
   }
   if (to.tab === "farm") views.farm = to.view;
   if (to.tab === "market") views.market = to.view;

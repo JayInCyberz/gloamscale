@@ -132,8 +132,10 @@ The = key only stops reaching the game while the bar is showing. A left click wo
 ## Home: what to do next
 The app and the browser page open on **Home**. It lists what needs you, most pressing first: price alerts that went off, listings to reprice, your next upgrade, your next passive points, campaign resistance you may have missed, and where to farm. Click a line to go there. Below it, every feature is listed by what you want to do.
 
+Character, Market and Farm have four pages each. In a wide browser window a page shows two things side by side, such as what to fix and your upgrade goals; in a small window and in the game you switch between them. Ctrl + K finds every one by name.
+
 ## Build checklist
-**Character > Build checklist** puts your skills, supports and gear beside SiahZ's build and lists what is missing or different, most important first. Read in your character, then press **Load SiahZ's build**, or paste any Path of Building (PoE2) code.
+**Character > Build > Build checklist** puts your skills, supports and gear beside SiahZ's build and lists what is missing or different, most important first. Read in your character, then press **Load SiahZ's build**, or paste any Path of Building (PoE2) code.
 
 - If the build can't be loaded, the app says so and keeps what you had. Press **Open the page**, copy the code in your browser and paste it.
 - Guides often hold several stages. Pick yours at the top.
@@ -152,37 +154,37 @@ Character, **What to fix**. Everything the gear plan and **Find one** turn up is
 - They are estimates to compare pieces with. Armour, evasion, runes, base defences and special effects are not in them.
 
 ## Bargains: underpriced items on a button press
-**Market > Bargains.** Choose **Flip** and a kind of item, or **Wear** for what your gear needs most, set the most you want to spend, and press **Look for bargains**.
+**Market > Deals > Bargains.** Choose **Flip** and a kind of item, or **Wear** for what your gear needs most, set the most you want to spend, and press **Look for bargains**.
 - It reads the cheapest offers, compares the three best with what other sellers ask for the same stats in the past 24 hours, and says **Underpriced**, **Fair price**, **Too dear** or **Can't say**, with the reason.
 - "Underpriced" needs enough similar offers and a margin that survives a quick sale. Most presses find none, and that is normal.
 - It searches only when you press, and waits when the trade site's limit is near. Asking prices are not sales, so check an item with your price key before you resell it.
 
 ## How to play your build
-**Character > How to play** gives the skill order in maps and on bosses side by side, when to use the second weapon set, and what usually goes wrong, each with its reason.
+**Character > Play > How to play** gives the skill order in maps and on bosses side by side, when to use the second weapon set, and what usually goes wrong, each with its reason.
 - It is written for the Eclipse Assassin with daggers, from six guides that are linked on the page. For another build it says so and only lists which weapon set your skills use.
 - With your character read in, it marks the skills you don't have yet. With Winter's Bite in set II the boss order changes to match.
 
 ## Gems and jewels: what to buy next
-**Character > Gems and jewels** lists gem levels and supports worth buying, with the price and the reason. What helps most for its price comes first, what is over your budget last.
+**Character > Build > Gems and jewels** lists gem levels and supports worth buying, with the price and the reason. What helps most for its price comes first, what is over your budget last.
 - Supports come from the build you follow, or for the Eclipse Assassin from guides linked on the page. For other builds it only lists gem levels.
 - When a skill may have no free socket, it adds the price of the Jeweller's Orb.
 - It counts your jewel sockets, finds the empty ones, and names the jewel to replace first. **Find one** searches the trade site once, for a jewel with rolls you can use.
 - The order is a rule of thumb. Check the attributes a gem asks for before you buy it.
 
 ## Deaths: what keeps killing you
-**Character > Deaths.** After you die, press the bar chart button beside "Resurrect at Checkpoint" to open the game's Death Summary, then press **Ctrl + 9** or paste a screenshot of it on the page.
+**Character > Play > Deaths.** After you die, press the bar chart button beside "Resurrect at Checkpoint" to open the game's Death Summary, then press **Ctrl + 9** or paste a screenshot of it on the page.
 - It keeps the damage by type, how long it took and how many hits, names the type that does the most over your last ten deaths, and gives the cheapest fix it knows a price for.
 - The game's log says that you died and where, never what killed you. The app doesn't guess: it comes from the summary, or you pick the type yourself.
 - With "read client log" on, each death is noted by itself with the map.
 
 ## Gear what-if: several swaps at once
-**Character > Gear what-if** is a copy of your character. Paste items, or pick from what your searches found, for as many slots as you like. Damage, survival, resistances, attributes and the total price change together.
+**Character > Upgrades > Gear what-if** is a copy of your character. Paste items, or pick from what your searches found, for as many slots as you like. Damage, survival, resistances, attributes and the total price change together.
 - It warns when an attribute drops under what your gear needs or a resistance falls.
 - Your saved gear stays as it is. On a checked item, **Try it with other swaps** brings it here.
 - Damage and survival are estimates to compare with, not what the game shows.
 
 ## Upgrade goals: what to save for
-**Character > Upgrade goals** shows how close you are to your next upgrade, what is left to earn, and about how many hours of farming that takes.
+**Character > Upgrades > Upgrade goals** shows how close you are to your next upgrade, what is left to earn, and about how many hours of farming that takes.
 
 - **Pick a goal** with "Save up for it": beside the offers under What to fix, on an item you checked, or in the search. Or type a name and a price.
 - **What you have** is the currency in your counted stash tabs plus what you type in. What you could still sell is shown apart, because it only counts once it sells.
@@ -232,14 +234,14 @@ The browser page shows them at the top of every tab: 1 divine in chaos and in ex
 - They are poe.ninja averages, looked up about every half hour. The exchange in the game has the live rate. For sums, press Ctrl + K and type "250 ex" or "3 div in chaos".
 
 ## Price alerts
-Market > **Alerts**. Pick a currency, rune or unique, whether it should fall or rise, and your price. When it gets there a message shows over the game for 12 seconds, and in the browser page. The alert stays marked in the list until you press Watch again or remove it.
+Market > Prices > **Alerts**. Pick a currency, rune or unique, whether it should fall or rise, and your price. When it gets there a message shows over the game for 12 seconds, and in the browser page. The alert stays marked in the list until you press Watch again or remove it.
 - Prices are poe.ninja averages, looked up about every half hour while Gloamscale runs. It doesn't search the trade site by itself, so rares can't be watched.
 
 ## Price trends: sell now or hold
-**Market > Prices** lists the most traded currencies; tick **Only starred** for the ones you follow. **Market > Trends** shows what you have and starred first, then the week's biggest moves. Each has **Sell now**, **Hold**, **Either way** or **Can't say**; click a row for the chart and the reason. It follows the past seven days on poe.ninja, and a trend can turn at any time. Rares have none, because no two are the same.
+**Market > Prices** lists the most traded currencies; tick **Only starred** for the ones you follow. **Market > Prices > Trends** shows what you have and starred first, then the week's biggest moves. Each has **Sell now**, **Hold**, **Either way** or **Can't say**; click a row for the chart and the reason. It follows the past seven days on poe.ninja, and a trend can turn at any time. Rares have none, because no two are the same.
 
 ## Crafting log: does it pay?
-**Character > Craft a piece > Crafting log.** Start a craft, press an orb each time you use one, and say how it ended: sold, kept, or came to nothing. Prices are locked in when you press. After five finished crafts it says whether crafting pays for you. The app can't see which orbs you use, so it only knows what you press.
+**Character > Craft > Crafting log.** Start a craft, press an orb each time you use one, and say how it ended: sold, kept, or came to nothing. Prices are locked in when you press. After five finished crafts it says whether crafting pays for you. The app can't see which orbs you use, so it only knows what you press.
 
 ## What your stash is worth
 Market > **Stash**. Name a tab, press **Count this tab**, then check each stack in the game once: Ctrl + = to start, then = or middle click. The bar at the top of the game shows the running total.
@@ -263,13 +265,13 @@ Press **Finish and recap** when you stop farming (Farm > Profit per hour). You g
 
 ## Ritual: which favour to take
 The Favours window shows pictures without names, so hold the cursor on one and press **Ctrl + 0**. The app reads the tooltip's name and the Tribute under the picture, and puts it on a board, best value for the Tribute first.
-- Farm > **Ritual** has the whole board. Type your Tribute and it says what to take, what to defer and what to skip.
+- Farm > Bosses and Ritual > **Ritual** has the whole board. Type your Tribute and it says what to take, what to defer and what to skip.
 - **Add what I check** puts what you price check there too, for uniques and gear.
 - Without a number it goes by what that omen usually costs, from a guide dated 27 December 2026.
 - It was tested on drawn pictures, not on a real Favours window. If it misreads, type the number, and send me a screenshot.
 
 ## Buyers: whispers over the game
-Turn on "read client log" (Market > **Buyers** has the button). When someone whispers you from the trade site, a small window shows who, what, the price and the stash tab, column and row.
+Turn on "read client log" (Market > Sell > **Buyers** has the button). When someone whispers you from the trade site, a small window shows who, what, the price and the stash tab, column and row.
 - **Hold Ctrl and click** Invite, Trade, "ty", "one sec", Kick or Hideout. Without Ctrl your clicks go to the game, so it can't get in the way of a fight.
 - Or give each one a key under Settings, Hotkeys. They have none until you choose.
 - **One press sends one line** to the game's chat. Nothing is sent by itself, and the app can't type anything but those commands, the one that reloads your loot filter, and a whisper to that player. If you are typing in the chat, finish first: Enter sends what is there.
@@ -283,18 +285,18 @@ Check one of your own listings. If the copied text holds its price tag, you get 
 - Prices are remembered per item, so a later check says how far the price moved since.
 
 ## What you have on sale
-Every listing of yours that you check is kept under **Market > Selling**, and in the price window, with its price and how long it has been up. The ones to act on come first:
+Every listing of yours that you check is kept under **Market > Sell > Selling**, and in the price window, with its price and how long it has been up. The ones to act on come first:
 - "Lower to" or "Raise to" is what the last check found, and counts for a day.
 - After a day it asks you to check the price again. After 3 days unsold it suggests 15% less, which is a rule of thumb.
 - The game doesn't tell anyone when something sells, so press **Sold** yourself. That adds it to your sales for 24 hours and 7 days. **Undo** puts it back.
-- Just priced something you checked? Press **Listed** beside it under Market > Checked if you used the suggested price, or check it once more in the game.
+- Just priced something you checked? Press **Listed** beside it under Market > Sell > Checked if you used the suggested price, or check it once more in the game.
 
 ### Prices that learn from your sales
 The app aims at a price that sells within about a day. What you sell shows how close that was, and the next prices are corrected with it.
 - It starts after three listings. Sold in an hour means the price was too low. Unsold for days means too high, so checking your listings now and then helps as much as pressing **Sold**.
 - Each kind of item learns for itself: weapons, armour, jewellery, jewels, waystones and tablets. A kind you sold little of leans a bit on the others.
 - One sale proves little, so it starts small, and it stays between 40% less and 50% more. It never asks more than something better is up for.
-- The table under Market > Selling shows what it learned, beside what the app said and what you got. Took less for something? Change the number. A gift or a favour? Press **Don't count**.
+- The table under Market > Sell > Selling shows what it learned, beside what the app said and what you got. Took less for something? Change the number. A gift or a favour? Press **Don't count**.
 - The item sheet says when your sales moved a price, and why. Untick **Correct my prices with it** to go without.
 - It all stays on your PC, in `sales.json`, and starts fresh with each league.
 
@@ -396,7 +398,7 @@ Shift + Space, then **Farm > Atlas tree**. Pick the farm you run and it lists th
 - The tree comes from the game's own data, version 1.0.1.2.2. The order follows guides dated 22 to 29 December 2026, linked with their dates at the bottom. Points no guide ranks come nearest first, which is a rule of thumb. The app warns you once the guides are over three weeks old.
 
 ## Boss cheat sheets
-Shift + Space, then **Farm > Bosses**. Click one of 16 endgame bosses for its deadly attacks, their damage types and what to do. If a resistance the boss uses is low on your character, the sheet says so first.
+Shift + Space, then **Farm > Bosses and Ritual**. Click one of 16 endgame bosses for its deadly attacks, their damage types and what to do. If a resistance the boss uses is low on your character, the sheet says so first.
 
 - An attack is listed only when two guides describe it, at least one of them updated since 1.0. Every sheet links its guides with their dates.
 - Where no guide states an attack's damage type, none is shown. Attacks only one guide mentions are left out, and so are campaign bosses.

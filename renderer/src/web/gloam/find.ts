@@ -7,7 +7,7 @@ import type { FarmPick } from "./farms";
 import { CRAFT_ITEMS, TERMS, whatDoes } from "./glossary";
 import { INDEX } from "./home";
 import { CHEAP_UNIQUES, TYPES } from "./maps";
-import type { Place } from "./nav";
+import { labelOf, type Place } from "./nav";
 
 export type Kind =
   | "Price"
@@ -247,7 +247,7 @@ export function collect(s: FindInput): Hit[] {
         name: l.name,
         value: "",
         lines: [`${l.hint[0].toUpperCase()}${l.hint.slice(1)}.`],
-        also: `${g.name} ${l.hint} ${"view" in l.to ? l.to.view : l.to.tab}`,
+        also: `${g.name} ${l.hint} ${"view" in l.to ? l.to.view : l.to.tab} ${labelOf(l.to)} ${l.also ?? ""}`,
         weight: 0.8,
         to: l.to,
       });

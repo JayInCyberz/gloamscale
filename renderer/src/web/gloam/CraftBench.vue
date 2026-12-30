@@ -1,20 +1,6 @@
 <template>
   <div class="flex flex-col gap-4" data-test="bench">
-    <div class="flex gap-1" role="radiogroup" aria-label="Crafting">
-      <button
-        v-for="p in PARTS"
-        :key="p.id"
-        role="radio"
-        :aria-checked="part === p.id"
-        :class="[$style.pick, { [$style.on]: part === p.id }]"
-        :data-test="`part-${p.id}`"
-        @click="part = p.id"
-      >
-        {{ p.name }}
-      </button>
-    </div>
-    <craft-log v-if="part === 'log'" />
-    <p v-else-if="!bench.ready.value" class="text-gray-400">
+    <p v-if="!bench.ready.value" class="text-gray-400">
       Loading the crafting tables.
     </p>
     <template v-else>
@@ -175,8 +161,6 @@ import { useLeagues } from "../background/Leagues";
 import type { PriceCheckWidget } from "../overlay/interfaces";
 import { slotWords } from "./build";
 import { roughly } from "./craft";
-import CraftLog from "./CraftLog.vue";
-import { views } from "./nav";
 import { startCraft } from "./use-craft-log";
 import CraftSteps from "./CraftSteps.vue";
 import CraftWays from "./CraftWays.vue";
@@ -184,12 +168,6 @@ import { Offer, shop } from "./shop";
 import { suggest, wantIn } from "./suggest";
 import { useCraft } from "./use-craft";
 import { num, useMoney } from "./useMoney";
-
-const PARTS = [
-  { id: "plan", name: "Plan a craft" },
-  { id: "log", name: "Crafting log" },
-] as const;
-const part = toRef(views, "craft");
 
 /** From a white base to something you would wear, next to the price of buying it */
 const KINDS: Record<string, [kind: string, itemClass: string]> = {

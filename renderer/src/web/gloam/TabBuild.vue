@@ -1,36 +1,60 @@
 <template>
-  <div class="flex flex-col gap-5">
-    <section>
-      <h3 class="font-poe-sc mb-2 text-lg text-gray-100">Your resistances</h3>
-      <div class="grid grid-cols-4 gap-3">
-        <label v-for="el in ELEMENTS" :key="el" class="flex flex-col gap-1">
-          <span class="capitalize text-gray-400">{{ el }}</span>
-          <span class="flex items-center gap-1">
-            <input
-              type="number"
-              class="tnum w-full rounded border border-gray-700 bg-gray-900 px-2 py-1 text-lg"
-              :value="cfg.res[el] ?? ''"
-              placeholder="?"
-              @change="setRes(el, ($event.target as HTMLInputElement).value)"
-            />%
-          </span>
-          <span class="h-1 rounded bg-gray-900"
-            ><span
-              class="block h-1 rounded"
-              :class="
-                (cfg.res[el] ?? 0) >= RES_CAP ? 'bg-green-400' : 'bg-ember-500'
-              "
-              :style="{
-                width: `${Math.max(0, Math.min(100, ((cfg.res[el] ?? 0) / RES_CAP) * 100))}%`,
-              }"
-          /></span>
-        </label>
-      </div>
-      <ui-toggle v-model="cfg.useCaps" class="mt-2"
-        >Ignore resistance past {{ RES_CAP }}%</ui-toggle
-      >
-    </section>
+  <div class="page-cols flex flex-col gap-5">
+    <div class="flex flex-col gap-5">
+      <section>
+        <h3 class="font-poe-sc mb-2 text-lg text-gray-100">Your resistances</h3>
+        <div class="grid grid-cols-4 gap-3">
+          <label v-for="el in ELEMENTS" :key="el" class="flex flex-col gap-1">
+            <span class="capitalize text-gray-400">{{ el }}</span>
+            <span class="flex items-center gap-1">
+              <input
+                type="number"
+                class="tnum w-full rounded border border-gray-700 bg-gray-900 px-2 py-1 text-lg"
+                :value="cfg.res[el] ?? ''"
+                placeholder="?"
+                @change="setRes(el, ($event.target as HTMLInputElement).value)"
+              />%
+            </span>
+            <span class="h-1 rounded bg-gray-900"
+              ><span
+                class="block h-1 rounded"
+                :class="
+                  (cfg.res[el] ?? 0) >= RES_CAP
+                    ? 'bg-green-400'
+                    : 'bg-ember-500'
+                "
+                :style="{
+                  width: `${Math.max(0, Math.min(100, ((cfg.res[el] ?? 0) / RES_CAP) * 100))}%`,
+                }"
+            /></span>
+          </label>
+        </div>
+        <ui-toggle v-model="cfg.useCaps" class="mt-2"
+          >Ignore resistance past {{ RES_CAP }}%</ui-toggle
+        >
+      </section>
 
+      <label class="flex items-center gap-2"
+        >Spend at most
+        <input
+          v-model.number="cfg.budgetEx"
+          type="number"
+          min="1"
+          class="tnum w-16 rounded border border-gray-700 bg-gray-900 px-2 text-center"
+        />
+        exalted on one upgrade</label
+      >
+      <label class="flex items-center gap-2"
+        >Say Skip when it sells for less than
+        <input
+          v-model.number="cfg.minSellEx"
+          type="number"
+          min="0"
+          class="tnum w-16 rounded border border-gray-700 bg-gray-900 px-2 text-center"
+        />
+        exalted</label
+      >
+    </div>
     <section>
       <div class="mb-1 flex items-baseline gap-3">
         <h3 class="font-poe-sc text-lg text-gray-100">What matters to you</h3>
@@ -77,27 +101,6 @@
         Set them from the build I follow
       </button>
     </section>
-
-    <label class="flex items-center gap-2"
-      >Spend at most
-      <input
-        v-model.number="cfg.budgetEx"
-        type="number"
-        min="1"
-        class="tnum w-16 rounded border border-gray-700 bg-gray-900 px-2 text-center"
-      />
-      exalted on one upgrade</label
-    >
-    <label class="flex items-center gap-2"
-      >Say Skip when it sells for less than
-      <input
-        v-model.number="cfg.minSellEx"
-        type="number"
-        min="0"
-        class="tnum w-16 rounded border border-gray-700 bg-gray-900 px-2 text-center"
-      />
-      exalted</label
-    >
   </div>
 </template>
 

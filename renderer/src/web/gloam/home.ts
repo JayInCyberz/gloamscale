@@ -300,7 +300,7 @@ const more = (n: number, what: string, end = "s") =>
 /** Everything the app can do, by what you want to do */
 export const INDEX: Array<{
   name: string;
-  links: Array<{ name: string; hint: string; to: Place }>;
+  links: Array<{ name: string; hint: string; to: Place; also?: string }>;
 }> = [
   {
     name: "Your character",
@@ -343,7 +343,7 @@ export const INDEX: Array<{
       {
         name: "Crafting log",
         hint: "what you spent and what it sold for",
-        to: { tab: "character", view: "craft", part: "log" },
+        to: { tab: "character", view: "log" },
       },
       {
         name: "Build checklist",
@@ -368,6 +368,7 @@ export const INDEX: Array<{
       {
         name: "Your listings",
         hint: "what to reprice",
+        also: "checked listed",
         to: { tab: "market", view: "selling" },
       },
       {
@@ -424,6 +425,11 @@ export const INDEX: Array<{
         name: "Tablets",
         hint: "which lines to keep",
         to: { tab: "farm", view: "tablets" },
+      },
+      {
+        name: "Ritual favours",
+        hint: "which one to take or defer",
+        to: { tab: "farm", view: "ritual" },
       },
       {
         name: "Profit per hour",

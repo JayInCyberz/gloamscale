@@ -1,65 +1,67 @@
 <template>
-  <div class="flex flex-col gap-4">
-    <div class="flex items-center gap-4">
-      <label class="flex flex-col gap-1 text-gray-400">
-        Your level
-        <span class="flex">
-          <button class="btn rounded-r-none px-3" @click="set(level - 1)">
-            −
-          </button>
-          <input
-            type="number"
-            min="1"
-            max="100"
-            class="tnum w-14 border-y border-gray-700 bg-gray-900 py-1 text-center text-lg text-gray-100"
-            :value="level"
-            @change="set(+($event.target as HTMLInputElement).value)"
-          />
-          <button class="btn rounded-l-none px-3" @click="set(level + 1)">
-            +
-          </button>
-        </span>
-      </label>
-      <div class="flex-1">
-        <p class="text-xl leading-tight text-gray-100" data-test="xp-advice">
-          {{ xp.text }}
-        </p>
-        <p class="text-gray-400">
-          Full XP in areas of level {{ xp.low }} to {{ xp.high }}.
-        </p>
-      </div>
-    </div>
-
-    <div>
-      <div :class="$style.tiers">
-        <div
-          v-for="t in xp.tiers"
-          :key="t.tier"
-          :class="[$style.tier, { [$style.full]: t.share === 1 }]"
-          :title="`Tier ${t.tier}, area level ${t.area}: ${pct(t.share)} XP`"
-        >
-          <span :class="$style.track"
-            ><span :style="{ height: pct(t.share) }"
-          /></span>
-          <span class="tnum">{{ t.tier }}</span>
+  <div class="page-cols flex flex-col gap-4">
+    <div class="flex flex-col gap-4">
+      <div class="flex items-center gap-4">
+        <label class="flex flex-col gap-1 text-gray-400">
+          Your level
+          <span class="flex">
+            <button class="btn rounded-r-none px-3" @click="set(level - 1)">
+              −
+            </button>
+            <input
+              type="number"
+              min="1"
+              max="100"
+              class="tnum w-14 border-y border-gray-700 bg-gray-900 py-1 text-center text-lg text-gray-100"
+              :value="level"
+              @change="set(+($event.target as HTMLInputElement).value)"
+            />
+            <button class="btn rounded-l-none px-3" @click="set(level + 1)">
+              +
+            </button>
+          </span>
+        </label>
+        <div class="flex-1">
+          <p class="text-xl leading-tight text-gray-100" data-test="xp-advice">
+            {{ xp.text }}
+          </p>
+          <p class="text-gray-400">
+            Full XP in areas of level {{ xp.low }} to {{ xp.high }}.
+          </p>
         </div>
       </div>
-      <p class="mt-1 text-gray-500">
-        Share of XP you keep per waystone tier. {{ xp.why }}
-      </p>
-    </div>
 
-    <p v-if="readLog && areaLevel > 1" class="tnum">
-      You are in a level {{ areaLevel }} area:
-      <b :class="here === 1 ? 'text-green-400' : 'text-red-400'"
-        >{{ pct(here) }} XP</b
-      >.
-    </p>
-    <p v-else-if="!readLog" class="text-gray-500">
-      To follow your level and area automatically, turn on "read client log"
-      under Leveling in Settings.
-    </p>
-    <ui-toggle v-model="pill">Small XP bar while playing</ui-toggle>
+      <div>
+        <div :class="$style.tiers">
+          <div
+            v-for="t in xp.tiers"
+            :key="t.tier"
+            :class="[$style.tier, { [$style.full]: t.share === 1 }]"
+            :title="`Tier ${t.tier}, area level ${t.area}: ${pct(t.share)} XP`"
+          >
+            <span :class="$style.track"
+              ><span :style="{ height: pct(t.share) }"
+            /></span>
+            <span class="tnum">{{ t.tier }}</span>
+          </div>
+        </div>
+        <p class="mt-1 text-gray-500">
+          Share of XP you keep per waystone tier. {{ xp.why }}
+        </p>
+      </div>
+
+      <p v-if="readLog && areaLevel > 1" class="tnum">
+        You are in a level {{ areaLevel }} area:
+        <b :class="here === 1 ? 'text-green-400' : 'text-red-400'"
+          >{{ pct(here) }} XP</b
+        >.
+      </p>
+      <p v-else-if="!readLog" class="text-gray-500">
+        To follow your level and area automatically, turn on "read client log"
+        under Leveling in Settings.
+      </p>
+      <ui-toggle v-model="pill">Small XP bar while playing</ui-toggle>
+    </div>
 
     <section>
       <div class="mb-1 flex items-baseline gap-3">

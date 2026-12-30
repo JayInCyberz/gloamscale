@@ -1,150 +1,154 @@
 <template>
-  <div class="flex flex-col gap-4">
-    <section class="flex items-start gap-6">
-      <div>
-        <label class="flex items-center gap-2 text-gray-100">
-          Only light up what can be worth
-          <input
-            type="number"
-            min="0"
-            step="1"
-            :value="minEx"
-            :class="$style.min"
-            class="tnum"
-            data-test="loot-min"
-            @change="
-              set({
-                minEx: Math.max(
-                  0,
-                  Math.round(
-                    Number(($event.target as HTMLInputElement).value) || 0,
+  <div class="page-cols flex flex-col gap-4">
+    <div class="flex flex-col gap-4">
+      <section class="flex items-start gap-6">
+        <div>
+          <label class="flex items-center gap-2 text-gray-100">
+            Only light up what can be worth
+            <input
+              type="number"
+              min="0"
+              step="1"
+              :value="minEx"
+              :class="$style.min"
+              class="tnum"
+              data-test="loot-min"
+              @change="
+                set({
+                  minEx: Math.max(
+                    0,
+                    Math.round(
+                      Number(($event.target as HTMLInputElement).value) || 0,
+                    ),
                   ),
-                ),
-              })
-            "
-          />
-          exalted or more
-        </label>
-        <p class="mb-4 mt-1 max-w-md leading-snug text-gray-400">
-          <template v-if="minEx"
-            >Useful orbs, runes and other stackables under it stay in small
-            text, without sound or beam. Tablets and uniques always show, cheap
-            uniques small and silent. White Heavy and Utility Belts always light
-            up. Scrolls of Wisdom, shards and cheap gear are gone. In maps, gear
-            shows only with the best chance to get there.</template
-          >
-          <template v-else
-            >Off. NeverSink's filter decides about gear and junk.</template
-          >
-        </p>
-        <p class="mb-1 text-gray-400">
-          {{ minEx ? "Everything else, and the campaign" : "Drops to show" }}
-        </p>
-        <div :class="$style.pick" role="group" aria-label="Drops to show">
-          <button
-            v-for="(b, i) in BASES"
-            :key="b.file"
-            :aria-pressed="strict === i"
-            :class="{ [$style.on]: strict === i }"
-            @click="set({ strict: i })"
-          >
-            {{ b.name }}
-          </button>
+                })
+              "
+            />
+            exalted or more
+          </label>
+          <p class="mb-4 mt-1 max-w-md leading-snug text-gray-400">
+            <template v-if="minEx"
+              >Useful orbs, runes and other stackables under it stay in small
+              text, without sound or beam. Tablets and uniques always show,
+              cheap uniques small and silent. White Heavy and Utility Belts
+              always light up. Scrolls of Wisdom, shards and cheap gear are
+              gone. In maps, gear shows only with the best chance to get
+              there.</template
+            >
+            <template v-else
+              >Off. NeverSink's filter decides about gear and junk.</template
+            >
+          </p>
+          <p class="mb-1 text-gray-400">
+            {{ minEx ? "Everything else, and the campaign" : "Drops to show" }}
+          </p>
+          <div :class="$style.pick" role="group" aria-label="Drops to show">
+            <button
+              v-for="(b, i) in BASES"
+              :key="b.file"
+              :aria-pressed="strict === i"
+              :class="{ [$style.on]: strict === i }"
+              @click="set({ strict: i })"
+            >
+              {{ b.name }}
+            </button>
+          </div>
+          <label class="mt-3 flex items-center gap-2">
+            <input
+              type="checkbox"
+              :checked="loot.gear"
+              @change="set({ gear: !loot.gear })"
+            />
+            Highlight rares your build can wear
+          </label>
+          <p v-if="loot.gear" class="mt-1 leading-snug text-gray-400">
+            {{ weapons.join(", ") }}, {{ yours }} pieces{{ ringText }}.
+          </p>
+          <label class="mt-3 flex items-center gap-2">
+            <input
+              type="checkbox"
+              :checked="own"
+              data-test="loot-own"
+              @change="set({ own: !own })"
+            />
+            Strict: only my class and what sells
+          </label>
+          <p v-if="own" class="mt-1 max-w-md leading-snug text-gray-400">
+            Hides
+            {{ theirs ? `pieces with ${theirs} and` : "" }}
+            weapons other than {{ list(weapons).toLowerCase() }} unless they
+            could sell.
+          </p>
         </div>
-        <label class="mt-3 flex items-center gap-2">
-          <input
-            type="checkbox"
-            :checked="loot.gear"
-            @change="set({ gear: !loot.gear })"
-          />
-          Highlight rares your build can wear
-        </label>
-        <p v-if="loot.gear" class="mt-1 leading-snug text-gray-400">
-          {{ weapons.join(", ") }}, {{ yours }} pieces{{ ringText }}.
-        </p>
-        <label class="mt-3 flex items-center gap-2">
-          <input
-            type="checkbox"
-            :checked="own"
-            data-test="loot-own"
-            @change="set({ own: !own })"
-          />
-          Strict: only my class and what sells
-        </label>
-        <p v-if="own" class="mt-1 max-w-md leading-snug text-gray-400">
-          Hides
-          {{ theirs ? `pieces with ${theirs} and` : "" }}
-          weapons other than {{ list(weapons).toLowerCase() }} unless they could
-          sell.
-        </p>
-      </div>
-      <div class="flex-1" />
-      <div class="w-80">
-        <p class="mb-1 text-gray-400">
-          For
-          <b class="text-gray-100">{{ me }}</b>, {{ cls }}, level {{ level }}
-        </p>
-        <filter-save />
-        <label class="mt-2 flex items-start gap-2 leading-snug">
-          <input
-            type="checkbox"
-            :checked="cfg.autoLoot"
-            data-test="loot-auto"
-            @change="setAuto(!cfg.autoLoot)"
-          />
-          Write it again by itself when I switch character, gain 5 levels, set a
-          price, or drops change value
-        </label>
-      </div>
-    </section>
+        <div class="flex-1" />
+        <div class="w-80">
+          <p class="mb-1 text-gray-400">
+            For
+            <b class="text-gray-100">{{ me }}</b>, {{ cls }}, level {{ level }}
+          </p>
+          <filter-save />
+          <label class="mt-2 flex items-start gap-2 leading-snug">
+            <input
+              type="checkbox"
+              :checked="cfg.autoLoot"
+              data-test="loot-auto"
+              @change="setAuto(!cfg.autoLoot)"
+            />
+            Write it again by itself when I switch character, gain 5 levels, set
+            a price, or drops change value
+          </label>
+        </div>
+      </section>
 
-    <your-prices />
+      <your-prices />
+    </div>
+    <div class="flex flex-col gap-4">
+      <section v-if="!ready" class="text-gray-400">
+        Prices have not loaded yet. Check your connection and the league in
+        Settings.
+      </section>
+      <section v-for="(t, i) in groups" v-else :key="t.name">
+        <h3 class="mb-1 flex items-baseline gap-2">
+          <span class="font-poe-sc text-lg text-gray-100">{{ t.name }}</span>
+          <span class="tnum text-gray-500">{{ t.drops.length }}</span>
+        </h3>
+        <p v-if="!t.drops.length" class="text-gray-500">None right now.</p>
+        <ul class="flex flex-wrap gap-1">
+          <li
+            v-for="d in t.drops.slice(0, open === i ? undefined : 10)"
+            :key="d.name"
+            class="tnum rounded-sm border px-1.5 leading-snug"
+            :style="{
+              color: t.text,
+              background: t.back,
+              borderColor: t.edge,
+            }"
+          >
+            {{ d.name }} <b>{{ fmtEx(d.ex) }}</b>
+          </li>
+          <li v-if="t.drops.length > 10">
+            <button class="btn" @click="open = open === i ? null : i">
+              {{ open === i ? "Fewer" : `${t.drops.length - 10} more` }}
+            </button>
+          </li>
+        </ul>
+      </section>
 
-    <section v-if="!ready" class="text-gray-400">
-      Prices have not loaded yet. Check your connection and the league in
-      Settings.
-    </section>
-    <section v-for="(t, i) in groups" v-else :key="t.name">
-      <h3 class="mb-1 flex items-baseline gap-2">
-        <span class="font-poe-sc text-lg text-gray-100">{{ t.name }}</span>
-        <span class="tnum text-gray-500">{{ t.drops.length }}</span>
-      </h3>
-      <p v-if="!t.drops.length" class="text-gray-500">None right now.</p>
-      <ul class="flex flex-wrap gap-1">
-        <li
-          v-for="d in t.drops.slice(0, open === i ? undefined : 10)"
-          :key="d.name"
-          class="tnum rounded-sm border px-1.5 leading-snug"
-          :style="{
-            color: t.text,
-            background: t.back,
-            borderColor: t.edge,
-          }"
+      <p class="leading-snug text-gray-500">
+        <template v-if="minEx"
+          >A filter can't tell what an unidentified item rolled, or which unique
+          it is. So gear shows by its hidden tier: 4 or 5 of 5 on the best
+          bases, 5 on others you can wear. A unique lights up when the dearest
+          one on its base gets there. Save again every day or two, prices move
+          fast.</template
         >
-          {{ d.name }} <b>{{ fmtEx(d.ex) }}</b>
-        </li>
-        <li v-if="t.drops.length > 10">
-          <button class="btn" @click="open = open === i ? null : i">
-            {{ open === i ? "Fewer" : `${t.drops.length - 10} more` }}
-          </button>
-        </li>
-      </ul>
-    </section>
-
-    <p class="leading-snug text-gray-500">
-      <template v-if="minEx"
-        >A filter can't tell what an unidentified item rolled, or which unique
-        it is. So gear shows by its hidden tier: 4 or 5 of 5 on the best bases,
-        5 on others you can wear. A unique lights up when the dearest one on its
-        base gets there. Save again every day or two, prices move
-        fast.</template
-      >
-      <template v-else
-        >Every other drop follows NeverSink's filter, and drops neither knows
-        stay visible. A filter can't tell what an unidentified item rolled, so
-        check what it shows you.</template
-      >
-    </p>
+        <template v-else
+          >Every other drop follows NeverSink's filter, and drops neither knows
+          stay visible. A filter can't tell what an unidentified item rolled, so
+          check what it shows you.</template
+        >
+      </p>
+    </div>
   </div>
 </template>
 

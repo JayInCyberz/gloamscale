@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col gap-3">
+  <div class="flex max-w-5xl flex-col gap-3">
     <div class="flex items-center gap-2">
       <button
         v-for="k in KINDS"

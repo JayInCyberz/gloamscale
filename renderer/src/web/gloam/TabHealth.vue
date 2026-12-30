@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col gap-5" data-test="health">
+  <div class="flex max-w-5xl flex-col gap-5" data-test="health">
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
       <h2
         class="flex-1 text-xl leading-tight"
