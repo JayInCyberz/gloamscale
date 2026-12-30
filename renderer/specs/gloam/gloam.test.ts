@@ -1545,7 +1545,18 @@ describe("loot filter", () => {
         at({ Rarity: "Unique", BaseType, Class: "Belts" });
       expect(unique("Glass Shank").title).toContain("1 divine");
       expect(unique("Heavy Belt").title).toContain("Unique: 1 divine");
-      expect(unique("Rawhide Belt").show).toBe(false);
+      // cheap ones stay for Orbs of Chance, without a sound
+      expect(unique("Rawhide Belt").show).toBe(true);
+      expect(unique("Rawhide Belt").title).toContain("to disenchant");
+      const named = read(base(3)).flatMap((b) =>
+        b.rules.some(([w, , v]) => w === "Rarity" && v.join() === "Unique")
+          ? b.rules.flatMap(([w, , v]) => (w === "BaseType" ? v : []))
+          : [],
+      );
+      expect(named.length).toBeGreaterThan(300);
+      for (const n of named) {
+        if (!unique(n).show) throw new Error(`${n} is hidden`);
+      }
       // no price at all: NeverSink's word counts
       expect(unique("Conqueror Plate").title).toContain("$tier->t2");
     });

@@ -360,7 +360,7 @@ Gloamscale and save. After a later save the reload button is enough.
 - Color, size and sound go up with the price: your number, then about a tenth of a divine, a third, 1 divine and 5 divine.
 - Useful orbs, runes and other stackables under your number stay in small text, without sound or beam. A stack worth it as a whole lights up. Scrolls of Wisdom, shards and things that sell for under a tenth of an exalted are hidden, the last ones only in stacks under five.
 - Tablets always show. Waystones more than one tier under the highest you set in Farm are hidden.
-- A unique shows when the dearest one on its base reaches your number, one step lower if it can be a cheaper one too.
+- Uniques always show. One lights up when the dearest on its base reaches your number, one step lower if it can be a cheaper one too. The others are small and silent, for disenchanting toward an Orb of Chance.
 - Unidentified gear has no price. It shows by the game's hidden tier: 4 or 5 of 5 on the best bases, 5 on others you can wear. This is a rule of thumb, not a price.
 - White Heavy and Utility Belts follow your last price check on them for three days. Never checked, they show at the lowest step.
 - Teal marks rares your build can wear, and rings with a resistance you lack.

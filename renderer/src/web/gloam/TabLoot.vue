@@ -28,9 +28,10 @@
         <p class="mb-4 mt-1 max-w-md leading-snug text-gray-400">
           <template v-if="minEx"
             >Useful orbs, runes and other stackables under it stay in small
-            text, without sound or beam. Tablets always show. Scrolls of Wisdom,
-            shards and cheap gear are gone. In maps, gear shows only with the
-            best chance to get there.</template
+            text, without sound or beam. Tablets and uniques always show, cheap
+            uniques small and silent. Scrolls of Wisdom, shards and cheap gear
+            are gone. In maps, gear shows only with the best chance to get
+            there.</template
           >
           <template v-else
             >Off. NeverSink's filter decides about gear and junk.</template
@@ -131,7 +132,7 @@
       <template v-if="minEx"
         >A filter can't tell what an unidentified item rolled, or which unique
         it is. So gear shows by its hidden tier: 4 or 5 of 5 on the best bases,
-        5 on others you can wear. A unique shows when the dearest one on its
+        5 on others you can wear. A unique lights up when the dearest one on its
         base gets there. Save again every day or two, prices move
         fast.</template
       >

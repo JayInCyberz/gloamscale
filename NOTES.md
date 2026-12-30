@@ -1,8 +1,8 @@
 **1.44: a loot filter without the trash**
 - **In maps, only what can be worth 10 exalted lights up.** Change the number in the Loot tab, or set it to 0 to switch it off.
 - **Color and sound follow the price:** five steps from 10 exalted to 5 divine, each with its own color and sound, bigger and louder on the way up.
-- **Useful things stay, quietly:** orbs, runes and other stackables under your price show in small text without sound or beam. A stack that is worth it as a whole lights up. Tablets always show.
-- **Gone:** Scrolls of Wisdom everywhere; in maps also shards, runes and the like that sell for next to nothing, uniques that are all cheap, and gear with little chance.
+- **Useful things stay, quietly:** orbs, runes and other stackables under your price show in small text without sound or beam. A stack that is worth it as a whole lights up. Tablets always show, and so does every unique: cheap ones small and silent, to disenchant for Orbs of Chance.
+- **Gone:** Scrolls of Wisdom everywhere; in maps also shards, runes and the like that sell for next to nothing, and gear with little chance.
 - **Unidentified gear** has no price yet, so it shows by the game's hidden tier: 4 or 5 of 5 on the best bases, 5 on others you can wear.
 - **White Heavy and Utility Belts** follow the price of your last check on them, for three days.
 - **To get it:** Save filter in the Loot tab, then the reload button in the game.

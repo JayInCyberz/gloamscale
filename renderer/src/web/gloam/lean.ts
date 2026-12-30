@@ -148,6 +148,13 @@ const MINE = [
   "PlayEffect Cyan",
   "MinimapIcon 1 Cyan Diamond",
 ];
+/** a unique's own color, but small and silent */
+const CHEAP = [
+  "SetFontSize 36",
+  "SetTextColor 205 125 70 255",
+  "SetBorderColor 120 70 38 255",
+  "SetBackgroundColor 24 16 12 200",
+];
 const TABLET = [
   "SetFontSize 40",
   "SetTextColor 225 200 255 255",
@@ -232,7 +239,8 @@ export function leanBlocks(
   loud.forEach((t, i) =>
     named("Show", `Unique: ${t.name}`, at[i], ["Rarity Unique"], t.style),
   );
-  named("Hide", "Unique: worth less", cheap, ["Rarity Unique", MAPS], GONE);
+  // never hidden: they still disenchant toward an Orb of Chance
+  named("Show", "Unique: to disenchant", cheap, ["Rarity Unique"], CHEAP);
 
   // ---- things with a market price
   loud.forEach((t, i) =>
