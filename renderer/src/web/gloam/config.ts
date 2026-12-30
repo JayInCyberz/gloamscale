@@ -6,6 +6,7 @@ import type { Death } from "./deaths";
 import type { Recap } from "./recap";
 import type { Wrong } from "./wrong";
 import type { OwnPrice } from "./own";
+import type { Plan } from "./plan";
 import type { Theme } from "./themes";
 import { emptyLedger, type Ledger } from "./ledger";
 
@@ -318,6 +319,8 @@ export interface GloamConfig {
   wrong: Wrong[];
   /** prices you set yourself, newest first; they win until you clear them */
   ownPrices: OwnPrice[];
+  /** what you have time for tonight */
+  plan: Plan | null;
   crafts: Craft[];
   /** newest first, of every character */
   deaths: Death[];
@@ -416,6 +419,7 @@ export const defaultGloam = (): GloamConfig => ({
   basePrices: {},
   wrong: [],
   ownPrices: [],
+  plan: null,
   crafts: [],
   deaths: [],
   checkAt: null,

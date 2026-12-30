@@ -193,7 +193,7 @@ function addAlert() {
     return;
   }
   add(alert);
-  said.value = `Added. A message shows over the game when 1 ${r.from} ${alert.when} to ${num(alert.amount)} ${r.to}. See Market, Alerts.`;
+  said.value = `Added. A message shows over the game when 1 ${r.from} ${alert.when} to ${num(alert.amount)} ${r.to}. See Market, Prices, Alerts.`;
 }
 </script>
 

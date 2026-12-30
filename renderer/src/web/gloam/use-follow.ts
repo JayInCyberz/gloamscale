@@ -22,7 +22,7 @@ export function keepFollow() {
         const news = AppConfig().gloam.follow?.news;
         say(
           `${f.name} changed the build`,
-          `${news?.lines[0] ?? ""}. See Character, Build checklist.`,
+          `${news?.lines[0] ?? ""}. See Character, Build, Build checklist.`,
           "fa-user",
           9000,
         );

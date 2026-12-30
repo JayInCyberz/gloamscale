@@ -132,6 +132,8 @@ The = key only stops reaching the game while the bar is showing. A left click wo
 ## Home: what to do next
 The app and the browser page open on **Home**. It lists what needs you, most pressing first: price alerts that went off, listings to reprice, your next upgrade, your next passive points, campaign resistance you may have missed, and where to farm. Click a line to go there. Below it, every feature is listed by what you want to do.
 
+**Tonight's plan** sits on top of Home. Say how long you have and whether you want currency, XP or an upgrade, and it lists what to sell, buy and run, with minutes that fit. Tick a step off when it's done. The income is a guess until you time a session with **Start the clock**; then it uses your own numbers. The plan clears itself after 12 hours.
+
 Character, Market and Farm have four pages each. In a wide browser window a page shows two things side by side, such as what to fix and your upgrade goals; in a small window and in the game you switch between them. Ctrl + K finds every one by name.
 
 ## Build checklist

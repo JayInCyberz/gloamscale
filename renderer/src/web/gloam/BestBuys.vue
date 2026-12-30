@@ -40,10 +40,7 @@
             {{ has(b.name, b.slot) ? "Saving up" : "Save up for it" }}
           </button>
         </td>
-        <td
-          class="whitespace-nowrap text-right"
-          :class="i ? 'text-gray-300' : 'text-green-400'"
-        >
+        <td class="text-right" :class="i ? 'text-gray-300' : 'text-green-400'">
           {{ sayRate(b.gain, b.ex, divine) }}
         </td>
       </tr>

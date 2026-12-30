@@ -239,6 +239,18 @@ export function collect(s: FindInput): Hit[] {
       weight: 0.7,
     });
   }
+  out.push({
+    id: "page:Tonight's plan",
+    kind: "Page",
+    name: "Tonight's plan",
+    value: "",
+    lines: [
+      "What to sell, buy and run in the time you have. At the top of Home.",
+    ],
+    also: "plan time hours evening session what to do next today",
+    weight: 0.8,
+    to: { tab: "home" },
+  });
   for (const g of INDEX) {
     for (const l of g.links) {
       out.push({

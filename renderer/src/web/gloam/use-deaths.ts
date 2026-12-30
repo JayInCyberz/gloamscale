@@ -82,14 +82,14 @@ export const useDeaths = createGlobalState(() => {
     if (!sure) {
       return {
         title: "Death saved, but its numbers weren't clear",
-        text: "Pick what hit you under Character, Deaths.",
+        text: "Pick what hit you under Character, Play, Deaths.",
       };
     }
     const kind = mainKind(mine.value[0])!;
     const fix = fixFor(kind);
     return {
       title: `${kind[0].toUpperCase()}${kind.slice(1)} did the most damage`,
-      text: `${fix.title}. More under Character, Deaths.`,
+      text: `${fix.title}. More under Character, Play, Deaths.`,
     };
   }
 

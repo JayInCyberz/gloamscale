@@ -261,7 +261,7 @@ export function checkUp(h: Health, p: PageFacts, now: number): Row[] {
       "popup",
       "off",
       "Whisper popup",
-      "Turned off under Market, Buyers.",
+      "Turned off under Market, Sell, Buyers.",
     );
   } else {
     const said = p.answers.popup;

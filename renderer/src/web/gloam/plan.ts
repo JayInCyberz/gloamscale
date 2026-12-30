@@ -1,0 +1,317 @@
+// A short list for tonight: what to sell, buy and run in the time you have.
+// No Vue here, so it can be tested alone. The minutes are a rule of thumb.
+import type { FarmPick } from "./farms";
+import type { Bid } from "./gains";
+import { both, sayGain } from "./gains";
+import type { Pace, Rate, Step } from "./goals";
+import { sayHours } from "./goals";
+import type { Place } from "./nav";
+import type { Suggestion } from "./suggest";
+import type { XpAdvice } from "./xp";
+
+export const AIMS = [
+  { id: "money", name: "Currency" },
+  { id: "xp", name: "XP" },
+  { id: "upgrade", name: "An upgrade" },
+] as const;
+export type Aim = (typeof AIMS)[number]["id"];
+export const TIMES = [30, 60, 120, 240] as const;
+
+export interface Plan {
+  aim: Aim;
+  mins: number;
+  at: number;
+  /** ids of the steps you ticked */
+  done: string[];
+}
+const LASTS = 12 * 36e5;
+/** last night's plan is over */
+export const isOn = (p: Plan | null | undefined, now: number): p is Plan =>
+  p != null && now - p.at < LASTS;
+
+export interface PlanStep {
+  id: "sell" | "buy" | "run" | "after";
+  verb: "Sell" | "Buy" | "Fix" | "Run" | "Then";
+  title: string;
+  why: string;
+  mins: number;
+  to: Place;
+}
+
+export interface PlanInput {
+  aim: Aim;
+  mins: number;
+  level: number;
+  /** highest waystone tier, 0 = no maps yet */
+  tier: number;
+  /** best one first */
+  farms: FarmPick[];
+  xp: XpAdvice;
+  /** resistances too low for hard maps */
+  weak: string[];
+  /** your listings that need a new price */
+  due: Array<{ name: string; nudge: { text: string } }>;
+  /** what you checked and would sell, in exalted */
+  checked: { count: number; ex: number };
+  /** currency in your counted tabs that is losing value */
+  falling: Array<{ name: string; ex: number }>;
+  /** what your searches found, best for the money first */
+  bids: Bid[];
+  /** the next piece or gem to look for */
+  next: Suggestion | null;
+  goal: Step | null;
+  /** money you have, in exalted; 0 is also "you never said" */
+  have: number;
+  rate: Rate;
+  paces: Pace[];
+  now: number;
+  divine: number | null;
+  fmtEx: (ex: number) => string;
+  fmtRange: (low: number, high: number) => string;
+}
+export interface Tonight {
+  steps: PlanStep[];
+  /** what to expect from it, one or two sentences */
+  expect: string;
+}
+
+const GUESS = 6;
+/** less than this isn't worth a stop */
+const WORTH = 5;
+const RECENT = 14 * 864e5;
+const five = (n: number) => Math.max(5, Math.round(n / 5) * 5);
+const count = (n: number, what: string) => `${n} ${what}${n === 1 ? "" : "s"}`;
+
+/** minutes a map takes you, from your timed sessions */
+export function mapPace(paces: Pace[], now: number) {
+  const own = paces.filter((p) => p.maps > 0 && now - p.at < RECENT);
+  const maps = own.reduce((a, p) => a + p.maps, 0);
+  return maps >= 3
+    ? { mins: own.reduce((a, p) => a + p.ms, 0) / 6e4 / maps, own: true }
+    : { mins: GUESS, own: false };
+}
+
+/** What this farm brings in so many minutes; null when nobody knows */
+function income(s: PlanInput, pick: FarmPick | undefined, mins: number) {
+  const h = mins / 60;
+  if (s.rate.from === "you") {
+    return { low: s.rate.perHour * h, high: s.rate.perHour * h, own: true };
+  }
+  if (!pick?.farm.rate || !s.divine) return null;
+  // your own numbers say it doesn't pay, so a guide's would only mislead
+  if (s.rate.from === "none" && s.rate.why === "loss") return null;
+  // the same tenth to a third of a strong player's income as under goals.ts
+  const ex = pick.farm.rate * s.divine * h;
+  return { low: ex / 10, high: ex / 3, own: false };
+}
+
+export function planTonight(s: PlanInput): Tonight {
+  const steps: PlanStep[] = [];
+
+  // ---- money that is lying about comes first: it can sell while you play
+  const sell: string[] = [];
+  let sellMins = 0;
+  let to: Place = { tab: "market", view: "selling" };
+  if (s.falling.length) {
+    to = { tab: "market", view: "movers" };
+    const names = s.falling.slice(0, 2).map((f) => f.name);
+    const rest = s.falling.length - names.length;
+    sell.unshift(
+      `${names.join(rest ? ", " : " and ")}${rest ? ` and ${rest} more` : ""} lost value over the past days, about ${s.fmtEx(s.falling.reduce((a, f) => a + f.ex, 0))} in your counted tabs.`,
+    );
+    sellMins += 3;
+  }
+  if (s.checked.count && s.checked.ex >= WORTH) {
+    to = { tab: "market", view: "checked" };
+    sell.unshift(
+      `${count(s.checked.count, "item")} you checked would sell for about ${s.fmtEx(s.checked.ex)}. List what you haven't yet.`,
+    );
+    sellMins += Math.min(10, s.checked.count);
+  }
+  if (s.due.length) {
+    to = { tab: "market", view: "selling" };
+    sell.unshift(
+      s.due.length === 1
+        ? `${s.due[0].name}: ${lower(s.due[0].nudge.text)}.`
+        : `${s.due.length} listings need a look, ${s.due[0].name} first.`,
+    );
+    sellMins += Math.min(10, s.due.length * 2);
+  }
+  if (sell.length) {
+    steps.push({
+      id: "sell",
+      verb: "Sell",
+      title: s.due.length
+        ? s.due.length === 1
+          ? "Reprice your listing"
+          : `Reprice ${s.due.length} listings`
+        : s.checked.count && s.checked.ex >= WORTH
+          ? "List what you checked"
+          : `Sell your ${s.falling[0].name}`,
+      why: `${sell.join(" ")} Do it first, so it can sell while you play.`,
+      mins: five(Math.min(sellMins, s.mins * 0.2)),
+      to,
+    });
+  }
+
+  const wrap = s.mins >= 60 ? 10 : 5;
+  const left = () => s.mins - wrap - steps.reduce((a, x) => a + x.mins, 0);
+
+  // ---- where to
+  const open = s.tier ? s.farms.filter((f) => !f.blockers.length) : [];
+  /** a short evening has to earn back what the farm costs to set up */
+  const pays = (f: FarmPick) => {
+    const got = income({ ...s, rate: NONE }, f, left() - 5);
+    return got != null && (f.startEx ?? 0) <= got.high;
+  };
+  const farm = open.find(pays) ?? open.find((f) => f.farm.rate) ?? open[0];
+
+  const { goal } = s;
+  const ready = goal?.ex != null && goal.left <= 0;
+  const buy = (():
+    (Omit<PlanStep, "id" | "verb" | "mins"> & { verb?: "Fix" }) | null => {
+    // tonight is for the upgrade, or it is already paid for
+    if (s.aim === "upgrade" && ready) {
+      return {
+        title: goal.goal.name,
+        why: `You have the ${s.fmtEx(goal.ex!)} for it. Check that it is still for sale at that price first.`,
+        to: { tab: "character", view: "goal" },
+      };
+    }
+    if (s.aim !== "money") {
+      const bid = [...s.bids]
+        .filter((b) => b.ex <= s.have)
+        .filter((b) => s.aim === "upgrade" || (b.gain.survival ?? 0) >= 0.01)
+        .sort((a, b) =>
+          s.aim === "xp"
+            ? (b.gain.survival ?? 0) - (a.gain.survival ?? 0)
+            : both(b.gain) - both(a.gain),
+        )[0];
+      if (bid) {
+        return {
+          title: bid.name,
+          why:
+            `${bid.slot}, ${s.fmtEx(bid.ex)}: ${sayGain(bid.gain)}.` +
+            (s.aim === "xp"
+              ? " A death costs XP, so staying alive comes first."
+              : " The most you can get for the money you have."),
+          to: { tab: "character", view: "fix" },
+        };
+      }
+      if (s.next) {
+        return {
+          ...(!s.next.want && !s.next.buy && { verb: "Fix" as const }),
+          title: s.next.title,
+          why:
+            s.next.why +
+            (s.next.want
+              ? " Press Find offers there, and this list picks the best one you can pay for."
+              : ""),
+          to: { tab: "character", view: "fix" },
+        };
+      }
+    }
+    if (s.aim !== "xp" && farm && (farm.startEx ?? 0) > 0) {
+      return {
+        title: `Supplies for ${farm.farm.name}`,
+        why: `About ${s.fmtEx(farm.startEx!)} to start: ${farm.farm.startNote}.`,
+        to: { tab: "farm", view: "where" },
+      };
+    }
+    return null;
+  })();
+  if (buy) steps.push({ id: "buy", verb: "Buy", mins: 5, ...buy });
+
+  // ---- the evening itself
+  const mins = Math.max(10, left());
+  const pace = mapPace(s.paces, s.now);
+  const maps = Math.max(1, Math.round(mins / pace.mins));
+  const many = `about ${count(maps, "map")}${pace.own ? " at your pace" : `, if one takes you ${GUESS} minutes`}`;
+  const money = s.tier ? income(s, farm, mins) : null;
+  if (!s.tier) {
+    steps.push({
+      id: "run",
+      verb: "Run",
+      title: s.xp.text,
+      why: s.xp.why,
+      mins,
+      to: { tab: "xp" },
+    });
+  } else if (s.aim === "xp" || !farm) {
+    steps.push({
+      id: "run",
+      verb: "Run",
+      title: s.xp.text,
+      why:
+        s.aim === "xp" || !s.farms[0]
+          ? `${cap(many)}. ${s.xp.why}`
+          : `${cap(many)}. ${s.farms[0].farm.name} still needs ${s.farms[0].blockers.join(" and ")}.`,
+      mins,
+      to: { tab: "xp" },
+    });
+  } else {
+    steps.push({
+      id: "run",
+      verb: "Run",
+      title: farm.farm.name,
+      why: [
+        farm.farm.tier ? `${cap(many)}.` : "",
+        farm.farm.steps[0] ?? "",
+        farm.farm.tablets,
+      ]
+        .filter(Boolean)
+        .join(" "),
+      mins,
+      to: { tab: "farm", view: "where" },
+    });
+  }
+
+  steps.push({
+    id: "after",
+    verb: "Then",
+    title: "Price what dropped and list it",
+    why: "What is up tonight can sell before you play again.",
+    mins: wrap,
+    to: { tab: "market", view: "checked" },
+  });
+
+  return { steps, expect: expectOf(s, money) };
+}
+const NONE: Rate = { from: "none", why: "nothing" };
+
+function expectOf(
+  s: PlanInput,
+  money: { low: number; high: number; own: boolean } | null,
+): string {
+  if (!money || s.aim === "xp") {
+    return s.aim === "xp" && s.tier
+      ? `Skip a boss or a mod you can't handle, because a death costs XP.${
+          s.weak.length
+            ? ` Your ${list(s.weak)} resistance is low, so go a tier or two down if you keep dying.`
+            : ""
+        }`
+      : "";
+  }
+  const said = money.own
+    ? `Expect about ${s.fmtEx(money.low)}, going by your own sessions.`
+    : `Expect somewhere from ${s.fmtRange(money.low, money.high)}. That is a guess from what strong players report, so time this one.`;
+  const { goal } = s;
+  if (!goal || goal.ex == null || goal.left <= 0) return said;
+  const after = goal.left - money.low;
+  if (after <= 0) return `${said} That pays for ${goal.goal.name}.`;
+  const most = goal.left - money.high;
+  return `${said} ${goal.goal.name} is ${s.fmtEx(goal.left)} away${
+    most <= 0
+      ? ", so a good night pays for it"
+      : goal.hours
+        ? `, ${sayHours(goal.hours)} of farming`
+        : ""
+  }.`;
+}
+
+const list = (w: string[]) =>
+  w.length < 2 ? w.join("") : `${w.slice(0, -1).join(", ")} and ${w.at(-1)}`;
+const cap = (t: string) => t && t[0].toUpperCase() + t.slice(1);
+const lower = (t: string) => t && t[0].toLowerCase() + t.slice(1);
+export const sayMins = (m: number) =>
+  m < 60 || m % 60 ? `${m} min` : `${m / 60} hour${m === 60 ? "" : "s"}`;

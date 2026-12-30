@@ -1,3 +1,9 @@
+**1.52: tonight's plan**
+- **At the top of Home, say how long you have and what for:** currency, XP or an upgrade. You get a short list of what to sell, buy and run, with minutes that fit your time.
+- **It uses what the app already knows:** listings to reprice, what you checked, stash currency that is losing value, the farms your tier, resistances and budget allow, and upgrades you can pay for.
+- **Start the clock** times your maps. After that the plan goes by your own pace and income instead of a guess.
+- **The XP advice** no longer names a waystone tier above the one you can run.
+
 **1.51: fewer tabs, and wide screens put to use**
 - **Character, Market and Farm have 4 pages each,** where they had 8, 9 and 6. Things you use together are in one place: what to fix, upgrade goals and the gear what-if; prices, trends and alerts; flips and bargains.
 - **On a wide window two of them stand side by side,** so you see your fixes next to your goals, or prices next to trends. In a small window and in the game you switch between them.

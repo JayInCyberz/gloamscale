@@ -1,46 +1,51 @@
 <template>
   <div class="page-cols flex flex-col gap-5">
-    <section>
-      <div class="mb-1 flex flex-wrap items-baseline gap-x-4">
-        <h3 class="font-poe-sc text-lg text-gray-100">Do next</h3>
-        <span class="tnum text-gray-400"
-          >Level {{ cfg.level }}
-          <span
-            v-for="el in ELEMENTS"
-            :key="el"
-            class="ml-3 whitespace-nowrap"
-            :class="{
-              'text-red-400': cfg.res[el] != null && cfg.res[el]! < goalOf(el),
-            }"
-            >{{ el }} {{ cfg.res[el] == null ? "?" : `${cfg.res[el]}%` }}</span
-          ></span
-        >
-      </div>
-      <ol>
-        <li v-for="r in rows" :key="r.id">
-          <button :class="$style.row" :data-row="r.id" @click="go(r.to)">
+    <div class="flex flex-col gap-5">
+      <tonight-plan :farms="farms" :xp="xp" />
+      <section>
+        <div class="mb-1 flex flex-wrap items-baseline gap-x-4">
+          <h3 class="font-poe-sc text-lg text-gray-100">Do next</h3>
+          <span class="tnum text-gray-400"
+            >Level {{ cfg.level }}
             <span
-              class="w-20 shrink-0"
-              :class="r.now ? 'text-ember-400' : 'text-gray-500'"
-              >{{ r.about }}</span
-            >
-            <span class="min-w-0 flex-1">
-              <span class="tnum block text-base leading-snug text-gray-100">{{
-                r.title
-              }}</span>
-              <span class="tnum block leading-snug text-gray-400">{{
-                r.why
-              }}</span>
-            </span>
-            <i class="fas fa-chevron-right text-xs text-gray-600" />
-          </button>
-        </li>
-      </ol>
-      <p v-if="treeFailed" class="mt-1 text-red-400">
-        The passive tree did not load, so your next points are missing here.
-        <button class="btn" @click="tree.open()">Try again</button>
-      </p>
-    </section>
+              v-for="el in ELEMENTS"
+              :key="el"
+              class="ml-3 whitespace-nowrap"
+              :class="{
+                'text-red-400':
+                  cfg.res[el] != null && cfg.res[el]! < goalOf(el),
+              }"
+              >{{ el }}
+              {{ cfg.res[el] == null ? "?" : `${cfg.res[el]}%` }}</span
+            ></span
+          >
+        </div>
+        <ol>
+          <li v-for="r in rows" :key="r.id">
+            <button :class="$style.row" :data-row="r.id" @click="go(r.to)">
+              <span
+                class="w-20 shrink-0"
+                :class="r.now ? 'text-ember-400' : 'text-gray-500'"
+                >{{ r.about }}</span
+              >
+              <span class="min-w-0 flex-1">
+                <span class="tnum block text-base leading-snug text-gray-100">{{
+                  r.title
+                }}</span>
+                <span class="tnum block leading-snug text-gray-400">{{
+                  r.why
+                }}</span>
+              </span>
+              <i class="fas fa-chevron-right text-xs text-gray-600" />
+            </button>
+          </li>
+        </ol>
+        <p v-if="treeFailed" class="mt-1 text-red-400">
+          The passive tree did not load, so your next points are missing here.
+          <button class="btn" @click="tree.open()">Try again</button>
+        </p>
+      </section>
+    </div>
 
     <section :class="$style.index">
       <div v-for="g in INDEX" :key="g.name">
@@ -68,6 +73,8 @@ import { bestTier, rankFarms } from "./farms";
 import { compareBuild } from "./guide";
 import { homeRows, INDEX } from "./home";
 import { go } from "./nav";
+import { isOn } from "./plan";
+import TonightPlan from "./TonightPlan.vue";
 import { goalOf, suggest } from "./suggest";
 import { inOrder } from "./tree";
 import { useProfiles } from "./use-profiles";
@@ -139,6 +146,20 @@ const atlasNext = computed(() => {
   }
   return null;
 });
+const farms = computed(() =>
+  rankFarms({
+    tier: tier.value,
+    res: cfg.value.res,
+    budgetEx: cfg.value.budgetEx || 0,
+    toEx,
+  }),
+);
+const xp = computed(() => advise(cfg.value.level, tier.value || 16));
+/** the plan above has these already */
+const inPlan = (id: string) =>
+  id === "sales" ||
+  id === "farm" ||
+  (id === "upgrade" && cfg.value.plan?.aim !== "money");
 const rows = computed(() =>
   homeRows({
     cfg: cfg.value,
@@ -150,16 +171,11 @@ const rows = computed(() =>
     build: compareBuild(cfg.value)?.todo ?? [],
     tier: tier.value,
     atlas: atlasNext.value,
-    farms: rankFarms({
-      tier: tier.value,
-      res: cfg.value.res,
-      budgetEx: cfg.value.budgetEx || 0,
-      toEx,
-    }),
-    xp: advise(cfg.value.level, cfg.value.farmTier ?? 16).text,
+    farms: farms.value,
+    xp: xp.value.text,
     fmtEx,
     goal: goals.value[0],
-  }),
+  }).filter((r) => !isOn(cfg.value.plan, now.value) || !inPlan(r.id)),
 );
 </script>
 
