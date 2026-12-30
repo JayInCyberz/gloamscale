@@ -109,10 +109,7 @@ export const useLoot = createGlobalState(() => {
       own.value,
       minEx.value,
       minEx.value
-        ? [
-            cfg.value.farmTier,
-            whites().map((w) => w.ex == null || w.ex >= minEx.value),
-          ]
+        ? [cfg.value.farmTier, whites().map((w) => w.ex)]
         : cfg.value.minSellEx,
       own.value && [weapons.value, not.value],
       strict.value,

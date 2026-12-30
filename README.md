@@ -368,7 +368,7 @@ Gloamscale and save. After a later save the reload button is enough.
 - Tablets always show. Waystones more than one tier under the highest you set in Farm are hidden.
 - Uniques always show. One lights up when the dearest on its base reaches your number, one step lower if it can be a cheaper one too. The others are small and silent, for disenchanting toward an Orb of Chance.
 - Unidentified gear has no price. It shows by the game's hidden tier: 4 or 5 of 5 on the best bases, 5 on others you can wear. This is a rule of thumb, not a price.
-- White Heavy and Utility Belts follow your last price check on them for three days. Never checked, they show at the lowest step.
+- White Heavy and Utility Belts always light up with a sound, in the campaign too. They count as 20 exalted until you price check one; that price then sets their step for three days, and a low one never hides them.
 - The labels are like parchment, and the lighter and hotter the label, the more it is worth: purple or red ink on parchment, then amber, brown and nearly black. A green edge marks rares your build can wear and rings with a resistance you lack. A blue edge means only identifying can tell. Gems are teal, cheap uniques faded.
 - **Strict: only my class and what sells** is on from the start. It hides weapons you and your build don't hold and pieces with armour, unless NeverSink's filter plays a sound for them, which it does for bases and rolls that can sell. Untick it to see everything again, then save.
 - Everything else, and the campaign, follows NeverSink's filter. You choose how much that hides.

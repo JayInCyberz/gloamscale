@@ -17,7 +17,7 @@ export interface Lean {
   /** what one must be worth to light up, in exalted */
   minEx: number;
   uniques: UniqueBase[];
-  /** white belts and the like, by your last check; null = never checked */
+  /** white belts and the like, by your last check; null = not checked lately */
   whites: Array<{ base: string; ex: number | null }>;
   gems: GemPrice[];
   /** the highest waystone tier you run */
@@ -32,6 +32,8 @@ export interface Lean {
   rings: string[];
 }
 
+/** What a white base for Orbs of Chance goes for until you check one (Dec 30, 2026) */
+const WHITE_EX = 20;
 /** Under this one alone isn't worth the click, in exalted. Rule of thumb. */
 const TRASH = 0.1;
 /** not worth it in stacks either */
@@ -298,13 +300,16 @@ export function leanBlocks(
 
   // ---- gear: a name doesn't say what it rolled, so only the best chances
   for (const w of lean.whites) {
-    const i = w.ex == null ? last : tierOf(w.ex);
+    // always worth the click, also after a check that came back low
+    const i = tierOf(w.ex ?? WHITE_EX);
     named(
-      i === -1 ? "Hide" : "Show",
-      w.ex == null ? "White: not checked yet" : "White: by your last check",
+      "Show",
+      w.ex == null
+        ? "White: sells for Orbs of Chance"
+        : "White: by your last check",
       [w.base],
       ["Corrupted False", "Rarity Normal"],
-      i === -1 ? GONE : loud[i].style,
+      loud[i === -1 ? last : i].style,
     );
   }
   for (const [type, tier] of EXOTIC) {

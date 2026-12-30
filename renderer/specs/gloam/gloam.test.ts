@@ -1076,6 +1076,7 @@ describe("loot filter", () => {
     rules: Array<[string, string, string[]]>;
     goesOn: boolean;
     size: number;
+    sound?: boolean;
   }
   const CHECKS =
     /^(Class|BaseType|Rarity|ItemLevel|AreaLevel|UnidentifiedItemTier|Base(Armour|Evasion|EnergyShield)|StackSize|Quality|Sockets|WaystoneTier|GemLevel|Corrupted|TwiceCorrupted|Mirrored|Identified|AnyEnchantment|HasExplicitMod|HasVaalUniqueMod|IsVaalUnique|AlwaysShow|Width|Height)$/;
@@ -1102,6 +1103,7 @@ describe("loot filter", () => {
       if (word === "Continue") block.goesOn = true;
       else if (LOOKS.test(word)) {
         if (word === "SetFontSize") block.size = Number(rest[0]);
+        if (word === "PlayAlertSound") block.sound = true;
       } else if (CHECKS.test(word)) {
         const m = /^(>=|<=|==|=|>|<)?\d*\s*(.*)$/.exec(
           rest.join(" ").replace(/^(>=|<=|==|=|>|<)(\d* ")/, "$1 $2"),
@@ -1595,7 +1597,7 @@ describe("loot filter", () => {
       ).toContain("last check");
       expect(
         at({ Class: "Belts", BaseType: "Utility Belt", Rarity: "Normal" }).show,
-      ).toBe(false);
+      ).toBe(true);
       expect(
         at({ Class: "Boots", BaseType: "Daggerfoot Shoes", Rarity: "Normal" })
           .show,
@@ -1604,6 +1606,63 @@ describe("loot filter", () => {
       expect(rare(1, { Class: "New Things", BaseType: "Thing" }).show).toBe(
         true,
       );
+    });
+    it("always lights up white Heavy and Utility Belts, whatever is chosen", () => {
+      for (const i of [0, 1, 2, 3])
+        for (const minEx of [0, 10, 40])
+          for (const level of [10, 80])
+            for (const ex of [null, 0.5, 25, 400]) {
+              const steps = tiersFor(rates, minEx || 1)!;
+              const filter = read(
+                makeFilter(
+                  base(i),
+                  rankDrops(rows, 300, steps),
+                  steps,
+                  {
+                    level,
+                    gear: true,
+                    own: true,
+                    short: ["cold"],
+                    lean: minEx
+                      ? {
+                          minEx,
+                          tier: 15,
+                          trash: trashIn(rows, 300),
+                          gems: [],
+                          uniques: [],
+                          whites: ["Heavy Belt", "Utility Belt"].map((b) => ({
+                            base: b,
+                            ex,
+                          })),
+                        }
+                      : null,
+                  },
+                  new Date(0),
+                ),
+              );
+              for (const BaseType of ["Heavy Belt", "Utility Belt"])
+                for (const AreaLevel of [1, 30, 64, 65, 82]) {
+                  const b = at(
+                    {
+                      Class: "Belts",
+                      BaseType,
+                      Rarity: "Normal",
+                      Identified: "True",
+                      AreaLevel,
+                      ItemLevel: AreaLevel,
+                    },
+                    filter,
+                  );
+                  expect([b.show, b.sound, b.title]).toEqual([
+                    true,
+                    true,
+                    b.title,
+                  ]);
+                  if (minEx === 10 && ex == null) {
+                    expect(b.title).toContain("Orbs of Chance");
+                  }
+                }
+            }
     });
     it("leaves the campaign's gear alone", () => {
       const blocks = lean(40, 0);

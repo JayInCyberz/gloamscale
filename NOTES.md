@@ -1,3 +1,7 @@
+**1.47: white belts always light up**
+- **White Heavy Belts and Utility Belts always show with a sound and a beam,** at every level and setting. They count as 20 exalted until you price check one, and then follow that price for three days. A low check no longer hides them.
+- **To get it:** Save filter in the Loot tab, then the reload button in the game.
+
 **1.46: loot labels that are easier to read**
 - **A new look for everything on the floor,** like parchment: the lighter and hotter the label, the more it is worth. Purple ink is 5 divine or more, red 1 divine, then amber, brown and nearly black for your own number.
 - **Green edge:** rares your build can wear and rings with a resistance you lack.

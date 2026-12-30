@@ -29,9 +29,9 @@
           <template v-if="minEx"
             >Useful orbs, runes and other stackables under it stay in small
             text, without sound or beam. Tablets and uniques always show, cheap
-            uniques small and silent. Scrolls of Wisdom, shards and cheap gear
-            are gone. In maps, gear shows only with the best chance to get
-            there.</template
+            uniques small and silent. White Heavy and Utility Belts always light
+            up. Scrolls of Wisdom, shards and cheap gear are gone. In maps, gear
+            shows only with the best chance to get there.</template
           >
           <template v-else
             >Off. NeverSink's filter decides about gear and junk.</template
