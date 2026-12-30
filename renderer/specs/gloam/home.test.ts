@@ -115,6 +115,7 @@ describe("home", () => {
             group: "cheap",
             title: "Put a Glacial Rune in your boots",
             why: "",
+            because: "",
             gains: [{ el: "cold", from: 2, to: 14 }],
           },
           {
@@ -122,6 +123,7 @@ describe("home", () => {
             group: "gear",
             title: "Replace your belt",
             why: "",
+            because: "",
             gains: [],
           },
         ],

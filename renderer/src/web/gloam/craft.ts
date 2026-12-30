@@ -651,3 +651,26 @@ export function roughly(chance: number): string {
   if (chance >= 0.4) return "about 1 in 2";
   return `about 1 in ${Math.round(1 / chance)}`;
 }
+
+/** What an orb does, and why it is the one to use here */
+export function orbDoes(name: string): string {
+  const grade = /^(Greater|Perfect) /.exec(name)?.[1];
+  const floor = grade
+    ? ` The ${grade.toLowerCase()} kind can't roll the lowest tiers, which is what you pay extra for.`
+    : "";
+  if (/Transmutation/.test(name))
+    return `Makes a normal item magic, with one random mod. The cheapest way to see if something good lands.${floor}`;
+  if (/Augmentation/.test(name))
+    return `Adds a second mod to a magic item. It never removes the first one.${floor}`;
+  if (/Regal/.test(name))
+    return `Makes a magic item rare and adds a mod. Both mods it has stay.${floor}`;
+  if (/Alchemy/.test(name))
+    return "Makes a normal item rare with four random mods.";
+  if (/Exalted/.test(name))
+    return `Adds one random mod to an open spot. Nothing you have can be lost, so it goes before anything that swaps mods.${floor}`;
+  if (/Chaos/.test(name))
+    return `Takes one random mod away and adds one. It can take the best one, so it is only used when no spot is open.${floor}`;
+  if (/Essence/.test(name))
+    return "The mod it names always lands, so this step can't miss.";
+  return "";
+}

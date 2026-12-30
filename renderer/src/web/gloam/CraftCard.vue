@@ -29,6 +29,16 @@
           <span class="text-gray-400">{{ each(s.use) }}</span>
         </li>
       </ol>
+      <why-box v-if="roomy" title="Why these orbs">
+        <p v-for="s in advice.plan.steps" :key="s.use">
+          <b class="text-gray-100">{{ s.use }}</b>. {{ orbDoes(s.use) }}
+        </p>
+        <p>
+          Several ways were played out thousands of times with today's orb
+          prices. This one gained the most after costs. It goes one orb at a
+          time because every orb after a good hit is wasted money.
+        </p>
+      </why-box>
       <p class="tnum mt-1 text-gray-300">
         {{ result }}
         <b class="text-gray-100">{{ roughly(advice.plan.chance) }}</b> times.
@@ -74,9 +84,10 @@
 import { computed } from "vue";
 import type { ParsedItem } from "@/parser";
 import type { FitResult } from "./build";
-import { roughly } from "./craft";
+import { orbDoes, roughly } from "./craft";
 import { useCraft } from "./use-craft";
 import { useMoney } from "./useMoney";
+import WhyBox from "./WhyBox.vue";
 
 const props = defineProps<{
   item: ParsedItem;

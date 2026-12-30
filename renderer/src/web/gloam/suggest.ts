@@ -8,6 +8,7 @@ import {
   ScoredMod,
   WornItem,
 } from "./config";
+import { runesFor, wornDamage } from "./damage";
 import { fitOf, resOf, RES_KEY, RES_TOP, STAT_LABELS } from "./build";
 
 /** the build's guide aims for 30 to 40%, so chaos past this is not chased */
@@ -34,6 +35,8 @@ export interface Suggestion {
   group: "cheap" | "gear" | "skill";
   title: string;
   why: string;
+  /** why it helps, and why this way and not another */
+  because: string;
   gains: Array<{ el: Element; from: number; to: number }>;
   want?: Want;
   /** things to look up a price for: "Glacial Rune" */
@@ -138,6 +141,8 @@ function plan(cfg: GloamConfig, replaced: Set<string> | null): Suggestion[] {
           group: "cheap",
           title: `Get ${short} more ${name}`,
           why: `Something you use needs ${Math.round(need)} and you have ${Math.round(have)}, so it is switched off. Attribute nodes on the passive tree fix it fastest.`,
+          because:
+            "Below its requirement an item or gem gives you nothing at all, so this comes before any upgrade.",
           gains: [],
         });
       }
@@ -168,6 +173,7 @@ function plan(cfg: GloamConfig, replaced: Set<string> | null): Suggestion[] {
         why: isEmpty
           ? "The socket is empty."
           : "An Artificer's Orb adds the socket.",
+        because: `${needFirst(el, from)} ${takeLess(el, from, from + gain)} A rune costs far less than a new piece, and this one stays.`,
         gains: [{ el, from, to: from + gain }],
         buy: name,
       });
@@ -177,16 +183,36 @@ function plan(cfg: GloamConfig, replaced: Set<string> | null): Suggestion[] {
     const empty = worn.get(slot)?.sockets?.empty;
     if (!empty || replaced!.has(slot)) continue;
     runed.add(slot);
+    const item = worn.get(slot)!;
+    const damage = wornDamage(item);
+    const pct = item.mods.reduce(
+      (a, m) => (m.key === "physPct" ? a + m.value : a),
+      0,
+    );
+    const by = damage ? runesFor(damage, pct) : null;
+    const best = by?.[0] ?? { rune: "Iron Rune", adds: 0, of: "physical" };
+    const iron = by?.find((r) => r.rune === "Iron Rune");
+    const hit = damage && damage.phys + damage.ele + (damage.chaos ?? 0);
     out.push({
       id: `rune-${slot}`,
       group: "cheap",
-      title: `Put an Iron Rune in your ${inText(slot)}`,
-      why:
-        empty > 1
-          ? `${empty} sockets are empty. It adds physical damage.`
-          : "The socket is empty. It adds physical damage.",
+      title: `Put ${/^[AEIOU]/.test(best.rune) ? "an" : "a"} ${best.rune} in your ${inText(slot)}`,
+      why: `${empty > 1 ? `${empty} sockets are empty.` : "The socket is empty."} It adds ${best.of} damage${
+        hit && best.adds
+          ? `, about ${Math.round(best.adds)} a hit on top of ${Math.round(hit)}`
+          : ""
+      }.`,
+      because: !iron
+        ? "An empty socket on a weapon is damage you already paid for."
+        : best.rune === "Iron Rune"
+          ? "Its 16% increased physical damage beats what a cold, fire or lightning rune adds, because this weapon has a lot of physical damage."
+          : `An Iron Rune would add only about ${Math.round(iron.adds)}: its 16% joins the physical bonus the weapon has already, and counts from the bare weapon.${
+              best.of === "lightning"
+                ? " If you want more freeze, take a Glacial Rune, about 8 cold."
+                : ""
+            }`,
       gains: [],
-      buy: "Iron Rune",
+      buy: best.rune,
     });
   }
 
@@ -238,6 +264,7 @@ function plan(cfg: GloamConfig, replaced: Set<string> | null): Suggestion[] {
         ? `Replace your ${inText(slot)}`
         : `Fill your empty ${inText(slot)} slot`,
       why: whyWeak(item, slot),
+      because: whyThisSlot(gains, n, CATEGORY[slot] === ItemCategory.Dagger),
       gains,
       want: wantFor(slot, els, mods, rolls),
     });
@@ -255,6 +282,8 @@ function plan(cfg: GloamConfig, replaced: Set<string> | null): Suggestion[] {
         group: "skill",
         title: `Raise ${s.name} to level ${can}`,
         why: `It is level ${s.level}. Use a higher uncut gem on it, and check its attribute requirement first.`,
+        because:
+          "An attack gem deals about 5% more with each level, on top of everything else you have.",
         gains: [],
       });
     }
@@ -264,6 +293,8 @@ function plan(cfg: GloamConfig, replaced: Set<string> | null): Suggestion[] {
         group: "skill",
         title: `Add a support to ${s.name}`,
         why: `It has ${s.supports.length || "none"}. Every skill gem starts with 2 support sockets.`,
+        because:
+          "A support works on top of your gear and tree, so filling an empty socket is often the cheapest boost there is.",
         gains: [],
       });
     }
@@ -274,6 +305,7 @@ function plan(cfg: GloamConfig, replaced: Set<string> | null): Suggestion[] {
         group: "skill",
         title: `Use your ${Math.round(idle)} spare Spirit`,
         why: "It is enough for another persistent buff.",
+        because: "Spirit does nothing by itself. It only pays for buffs.",
         gains: [],
       });
     }
@@ -292,6 +324,8 @@ function plan(cfg: GloamConfig, replaced: Set<string> | null): Suggestion[] {
       group: "cheap",
       title: "Bring gear you will keep to 20% quality",
       why: `Below 20%: ${rough.map(inText).join(", ")}. Scraps for armour, whetstones for weapons.`,
+      because:
+        "Quality multiplies the piece's own numbers, mods included: 20% on a weapon is 20% more of its physical damage. It is last because new gear would waste it.",
       gains: [],
     });
   }
@@ -337,6 +371,41 @@ function target(
   if (slot === "Boots")
     mods.push(mod("moveSpeed", rolls.speed, rolls.speed / 35));
   return { mods, els };
+}
+
+/** "cold hits do 14% less to you" says more than "+14% cold resistance" */
+export function takeLess(el: Element, from: number, to: number): string {
+  const cap = (n: number) => Math.min(RES_CAP, n);
+  const less = 1 - (100 - cap(to)) / (100 - cap(from));
+  return less >= 0.01
+    ? `From ${from}% to ${cap(to)}%, ${el} hits do about ${Math.round(less * 100)}% less to you.`
+    : "";
+}
+
+const needFirst = (el: Element, from: number) =>
+  `${el[0].toUpperCase() + el.slice(1)} is what you need most at this point: ${goalOf(el) - from} short of ${goalOf(el)}%, and high on your priorities.`;
+
+function whyThisSlot(
+  gains: Suggestion["gains"],
+  nth: number,
+  weapon: boolean,
+): string {
+  const order = nth
+    ? "It is the next biggest step once the ones above are done."
+    : "Of all your slots, a cheap piece here helps the most.";
+  if (weapon)
+    return `${order} Your weapon's own numbers are the base every attack starts from.`;
+  const up = gains
+    .filter((g) => g.to > g.from)
+    .sort((a, b) => b.to - b.from - (a.to - a.from))[0];
+  const down = gains.find((g) => g.to < g.from && g.to < goalOf(g.el));
+  return [
+    order,
+    up && takeLess(up.el, up.from, up.to),
+    down && `You lose some ${down.el}, which counts less with your priorities.`,
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
 
 function whyWeak(item: WornItem | undefined, slot: string): string {

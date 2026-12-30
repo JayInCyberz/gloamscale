@@ -4,7 +4,7 @@
 import { ItemCategory, ItemRarity, ParsedItem } from "@/parser";
 import { ModifierType } from "@/parser/modifiers";
 import { WEAPON } from "@/parser/meta";
-import { damageOf } from "./damage";
+import { compareWeapons, critNow, damageOf } from "./damage";
 import { KITS } from "./kit";
 import { classNow } from "./profiles";
 import { topRoll } from "./tiers";
@@ -301,12 +301,25 @@ export const resOf = (mods: ScoredMod[], el: Element) =>
   mods.reduce((sum, m) => (m.els.includes(el) ? sum + m.value : sum), 0);
 
 /** `base` is the resistance without the item in that slot. Resistance past 75% counts for nothing. */
-export function fitOf(
+export const fitOf = (...on: Parameters<typeof fitParts>) =>
+  round1(fitParts(...on).reduce((a, p) => a + p.points, 0));
+
+export interface FitPart {
+  mod: ScoredMod;
+  /** how much the build wants it, 0 to 5 */
+  weight: number;
+  points: number;
+  /** some of the resistance goes past the cap */
+  wasted: boolean;
+}
+
+/** The same, mod by mod */
+export function fitParts(
   mods: ScoredMod[],
   weights: Record<string, number>,
   base: Partial<Record<Element, number>>,
   useCaps: boolean,
-) {
+): FitPart[] {
   const used = {} as Record<Element, number>;
   for (const el of ELEMENTS) {
     const gain = resOf(mods, el);
@@ -316,18 +329,25 @@ export function fitOf(
         ? 1
         : clamp((RES_CAP - from) / gain);
   }
-  let total = 0;
-  for (const m of mods) {
+  return mods.flatMap((m) => {
     if (m.els.length) {
-      for (const el of m.els) {
-        total +=
-          (weights[RES_KEY[el]] ?? 0) * (m.value / RES_TOP[el]) * used[el];
-      }
-    } else if (m.key) {
-      total += (weights[m.key] ?? 0) * m.quality;
+      const points = m.els.map(
+        (el) =>
+          (weights[RES_KEY[el]] ?? 0) * (m.value / RES_TOP[el]) * used[el],
+      );
+      return [
+        {
+          mod: m,
+          weight: Math.max(...m.els.map((el) => weights[RES_KEY[el]] ?? 0)),
+          points: points.reduce((a, p) => a + p, 0),
+          wasted: m.els.some((el) => used[el] < 1),
+        },
+      ];
     }
-  }
-  return round1(total);
+    if (!m.key) return [];
+    const weight = weights[m.key] ?? 0;
+    return [{ mod: m, weight, points: weight * m.quality, wasted: false }];
+  });
 }
 
 export interface FitResult {
@@ -338,6 +358,8 @@ export interface FitResult {
   wornScore: number | null;
   wornName: string | null;
   upgrade: boolean;
+  /** what you would deal next to now, 0.1 = 10% more; null without two weapons to compare */
+  damage: number | null;
   res: Array<{ el: Element; now: number; after: number; gain: number }>;
   /** 0-100, how sought-after the mods are in general */
   market: number;
@@ -449,6 +471,18 @@ export function evaluateFit(
         );
         return gain ? [{ el, now, after: now + gain, gain }] : [];
       });
+  const mine = usable && weakest ? damageOf(item) : null;
+  const damage = mine
+    ? (compareWeapons(
+        mine,
+        item.category,
+        cfg.worn,
+        critNow(cfg.character?.stats, cfg.worn),
+      ).find((r) => r.slot === weakest.slot)?.more ?? null)
+    : null;
+  const better = weakest
+    ? score > weakest.fit * 1.1 && score > weakest.fit + 0.5
+    : score >= 6;
   const ranked = [...mods].sort(
     (a, b) => b.demand * b.quality - a.demand * a.quality,
   );
@@ -459,11 +493,15 @@ export function evaluateFit(
     score,
     wornScore: weakest?.fit ?? null,
     wornName: weakest?.name ?? null,
+    // mods can look better on a weapon that hits softer, so its damage has a say
     upgrade:
       usable &&
-      (weakest
-        ? score > weakest.fit * 1.1 && score > weakest.fit + 0.5
-        : score >= 6),
+      (damage == null
+        ? better
+        : damage <= -0.05
+          ? false
+          : better || (damage >= 0.08 && score >= weakest.fit * 0.85)),
+    damage,
     res,
     market: Math.min(
       100,
@@ -772,13 +810,17 @@ export function verdict(
   if (fit.upgrade && fit.wornScore != null && ask == null) {
     return say(
       "KEEP",
-      `Better than your ${slotWords(fit.slot!)} (${fit.wornName}).`,
+      `Better than your ${slotWords(fit.slot!)} (${fit.wornName})${
+        fit.damage != null && fit.damage >= 0.02
+          ? `, about ${Math.round(fit.damage * 100)}% more weapon damage`
+          : ""
+      }.`,
     );
   }
   const forMaps =
     item.category === ItemCategory.Tablet || item.category === ItemCategory.Map;
   if (forMaps && !price) {
-    return say("CHECK", "Press Search to see what it sells for.");
+    return say("CHECK", "Look it up to see what it sells for.");
   }
   if (forMaps && price!.list < minSellEx) {
     return say("CHECK", "Too cheap to list. Use it yourself.");
@@ -797,13 +839,13 @@ export function verdict(
     return say("TRASH", "Below your minimum sell price.");
   }
   if (item.rarity !== ItemRarity.Rare && item.rarity !== ItemRarity.Magic) {
-    return say("CHECK", "No price yet. Press Search.");
+    return say("CHECK", "No price yet. Look it up.");
   }
   if (fit.market >= 40)
-    return say("SELL", "In-demand mods. Press Search for a price to list at.");
+    return say("SELL", "In-demand mods. Look it up for a price to list at.");
   if (fit.market < JUNK && !fit.upgrade)
     return say("TRASH", "No mods that buyers look for.");
-  return say("CHECK", "Middling mods. Press Search to settle it.");
+  return say("CHECK", "Middling mods. Look it up to settle it.");
 }
 
 export interface Disposal {

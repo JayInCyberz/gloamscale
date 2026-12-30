@@ -250,7 +250,7 @@ export const useLive = createGlobalState(() => {
       if (v.kind === "CHECK") {
         return {
           label: "",
-          why: `No price for this one. ${fullKey.value} shows the details.`,
+          why: v.why,
           brief: short,
           tone: "mid",
         };

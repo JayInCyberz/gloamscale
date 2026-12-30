@@ -34,7 +34,7 @@ export interface ModRow {
 }
 
 /** The piece it is compared with, and your resistances without it */
-function wornBy(fit: FitResult, cfg: GloamConfig) {
+export function wornBy(fit: FitResult, cfg: GloamConfig) {
   const worn = cfg.worn.find(
     (w) => w.slot === fit.slot && w.name === fit.wornName,
   );

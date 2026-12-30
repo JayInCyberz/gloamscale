@@ -59,6 +59,25 @@
       }}
     </p>
 
+    <div class="flex flex-wrap items-start gap-x-8">
+      <why-box
+        v-if="callReason"
+        :title="`Why ${state.label.toLowerCase()}`"
+        data-test="why-call"
+        >{{ callReason }}</why-box
+      >
+      <why-box v-if="deal" title="Why this price" data-test="why-price">
+        <ol>
+          <li v-for="line in priceReason" :key="line">{{ line }}</li>
+        </ol>
+      </why-box>
+      <why-box title="What the words mean">
+        <p v-for="[word, means] in WORDS" :key="word">
+          <b class="text-gray-100">{{ word }}</b>. {{ means }}
+        </p>
+      </why-box>
+    </div>
+
     <div :class="$style.columns">
       <div>
         <section v-if="rows.length">
@@ -152,7 +171,23 @@
                 .join(", ")
             }}.
           </p>
-          <damage-lines :item="item" />
+          <damage-lines :key="text" :item="item" :fit="fit" roomy />
+          <why-box v-if="scored.length" title="Where the fit score comes from">
+            <table class="tnum w-full" data-test="fit-rows">
+              <tr v-for="(r, i) in scored" :key="i">
+                <td class="text-gray-100">{{ r.text }}</td>
+                <td class="text-gray-400">{{ r.note }}</td>
+                <td class="whitespace-nowrap text-right text-gray-400">
+                  wanted {{ r.weight }} of 5
+                </td>
+                <td class="text-right">{{ r.points }}</td>
+              </tr>
+            </table>
+            <p class="mt-1 text-gray-400">
+              Points are the roll, 0 to 1, times how much your build wants it.
+              Change what it wants under Priorities.
+            </p>
+          </why-box>
           <p class="mt-2 flex flex-wrap items-center gap-2 text-gray-400">
             I wear this as
             <button
@@ -361,6 +396,8 @@ import {
   waysOut,
 } from "../gloam/sheet";
 import { useCraft } from "../gloam/use-craft";
+import { fitRows, whyCall, whyPrice, WORDS } from "../gloam/why";
+import WhyBox from "../gloam/WhyBox.vue";
 import { num, useMoney } from "../gloam/useMoney";
 
 const props = defineProps<{ state?: PanelState }>();
@@ -459,6 +496,27 @@ const ways = computed(() => {
   };
   return waysOut(list, disposals(i, itemEx), cfg.value.minSellEx);
 });
+
+const callReason = computed(() =>
+  fit.value && props.state?.label
+    ? whyCall(
+        props.state.label,
+        fit.value,
+        deal.value,
+        ways.value,
+        cfg.value.minSellEx,
+        fmtEx,
+      )
+    : "",
+);
+const priceReason = computed(() =>
+  deal.value ? whyPrice(deal.value, props.state!, fmtEx) : [],
+);
+const scored = computed(() =>
+  item.value && fit.value?.usable
+    ? fitRows(item.value, cfg.value, fit.value)
+    : [],
+);
 
 const saved = shallowRef(false);
 watch(text, () => {

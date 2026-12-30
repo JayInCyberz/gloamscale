@@ -1,4 +1,4 @@
-# Gloamscale 1.23
+# Gloamscale 1.24
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -35,6 +35,8 @@ When a newer version is out, the start window and the menu say so. Click **Updat
 - **Crafting to sell**, when it has two good mods and room for more: which mods buyers want, and the price a finished one must reach before it pays. **What do finished ones sell for?** runs one trade search and tells you if it does.
 - **If you don't keep it**: listing, disenchanting, salvaging and the vendor side by side, with the best one marked.
 - The listings it was compared with, stat by stat against the piece you wear, your recent checks and what you have on sale.
+
+**Every call has its reason.** Click **Why list it**, **Why this price**, **Why these orbs** or **Where the fit score comes from** on the sheet, or **Why this** beside a fix on the Character page. **What the words mean** explains tier, roll, increased and more, and the rest.
 
 The page opens in your browser when Gloamscale starts, unless one is open already or you are in the game. Drag it to your other screen once. Chances are estimates: the game doesn't publish how often each mod comes up.
 
@@ -152,9 +154,9 @@ Shift + Space, then Tree.
 Values come from your Priorities. They are a rule of thumb, not a damage simulation. Your character
 does not update by itself: import again, or use Took it.
 
-## How much more damage is that dagger?
-Price check a dagger and it shows the difference in weapon damage to each dagger you wear, and for both hands of that weapon set together. It counts physical and elemental damage, attack speed, crit chance and crit damage, with every dagger at 20% quality.
-- Save your daggers first: import your character, or press "I wear this". Daggers saved by an older version need that once more.
+## How much more damage is that weapon?
+Price check a weapon and it shows how your damage changes if it takes the place of the one you wear, both hands counted. It counts physical, elemental and chaos damage, attack speed, crit chance, crit damage and skill levels, at 20% quality. The rules follow Path of Building. **How the damage is worked out** on the browser page shows every step.
+- Save your weapons first: import your character, or press "I wear this". Weapons other than daggers saved before 1.24 need that once more.
 - After a character import it uses your own crit chance and crit damage. Without one it only knows the weapon's.
 - It is an estimate. +Melee levels, and what your tree and gems do for physical or elemental damage, are not in it.
 

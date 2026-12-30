@@ -119,7 +119,11 @@
             Nothing stands out. Your resistances are on target and no slot is
             far behind.
           </p>
-          <ol v-else>
+          <p v-if="plan.length" class="mb-1 text-gray-400">
+            Free and cheap fixes come first, then the piece that helps most,
+            then skills. Each step counts on the ones above being done.
+          </p>
+          <ol v-if="plan.length">
             <li
               v-for="(s, i) in plan"
               :key="s.id"
@@ -130,6 +134,9 @@
               <div class="min-w-0 flex-1">
                 <p class="text-gray-100">{{ s.title }}</p>
                 <p class="text-gray-400">{{ s.why }}</p>
+                <why-box v-if="s.because" title="Why this">{{
+                  s.because
+                }}</why-box>
                 <p v-if="s.want" class="text-gray-400">
                   Look for {{ wantText(s.want) }}.
                 </p>
@@ -207,8 +214,7 @@
             v-if="plan.some((s) => s.group === 'gear')"
             class="mt-1 text-gray-500"
           >
-            Gear steps count on the ones above them. A cheap piece bought today
-            can cost more tomorrow.
+            A cheap piece bought today can cost more tomorrow.
           </p>
         </section>
 
@@ -316,6 +322,7 @@ import SheetBox from "./SheetBox.vue";
 import { goalOf, maxGemLevel, suggest, Suggestion, Want } from "./suggest";
 import BuildCheck from "./BuildCheck.vue";
 import GearPlan from "./GearPlan.vue";
+import WhyBox from "./WhyBox.vue";
 import { views } from "./nav";
 import { useGearPlan } from "./use-gear-plan";
 import { shop, ShopResult } from "./shop";

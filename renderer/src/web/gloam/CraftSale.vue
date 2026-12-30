@@ -20,6 +20,18 @@
       <b class="text-gray-100">{{ fmtEx(craft.breakEven) }}</b>. Stop as soon as
       one of them lands and check it again.
     </p>
+    <why-box title="Why that price">
+      <p v-for="s in craft.steps" :key="s.use">
+        <b class="text-gray-100">{{ s.use }}</b>. {{ orbDoes(s.use) }}
+      </p>
+      <p>
+        A failed try costs you the orbs, so the one that lands has to pay for
+        the others too: {{ fmtEx(craft.most) }} in orbs that works
+        {{ roughly(craft.chance) }} {{ craft.chance >= 0.95 ? "" : "times" }},
+        on top of what the item sells for as it is. It assumes a failed one
+        still sells for that.
+      </p>
+    </why-box>
     <div v-if="body" class="mt-2 flex items-center gap-3">
       <button class="btn" :disabled="busy" @click="search">
         {{ busy ? "Looking up" : "What do finished ones sell for?" }}
@@ -35,11 +47,12 @@
 import { computed, shallowRef, watch } from "vue";
 import type { ParsedItem } from "@/parser";
 import { useLeagues } from "@/web/background/Leagues";
-import { roughly } from "./craft";
+import { orbDoes, roughly } from "./craft";
 import { finishedRequest, priceFinished } from "./finished";
 import { listingTypeOf } from "./shop";
 import { useCraft } from "./use-craft";
 import { useMoney } from "./useMoney";
+import WhyBox from "./WhyBox.vue";
 
 const props = defineProps<{ item: ParsedItem; worth: number | null }>();
 

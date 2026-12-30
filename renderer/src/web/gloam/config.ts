@@ -47,13 +47,15 @@ export interface WornItem {
   rarity?: string;
   quality?: number;
   corrupted?: boolean;
-  /** daggers only, since version 1.11: see damage.ts */
+  /** weapons only, since version 1.11: see damage.ts */
   damage?: {
     phys: number;
     ele: number;
     aps: number;
     crit: number;
     bonus: number;
+    chaos?: number;
+    levels?: number;
   } | null;
   /** resistance from its runes, since version 1.13; they are lost with the piece */
   runes?: Partial<Record<Element, number>>;

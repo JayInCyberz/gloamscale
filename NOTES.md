@@ -1,12 +1,18 @@
-**Prices closer to the real market.** The old search often asked for only one or two of an item's mods, and a few dear listings could pull the price far up. Now it searches for the mods buyers pay for, uses only listings from the past 24 hours, and counts close copies most. It never asks more than a better one that is up for less.
+**Damage numbers checked against Path of Building's own formulas, and corrected.**
+- Two weapons now count together by the time each hit takes. A slow and a fast dagger used to come out wrong.
+- Crit damage on a weapon now grows with the crit damage your character has.
+- Skill levels and chaos damage on a weapon count too.
+- It works for every weapon you attack with, not only daggers.
 
-**You can see why.** The sheet in the browser says what the item was compared on, how many were put up in the past 24 hours, and how much each listing is like yours.
+**See how it is worked out.** On the Item page, **How the damage is worked out** shows every step beside the weapons you wear: the hit, crits, attack speed and the total.
 
-**No more "disenchant" on decent items.** That call now needs an item with no wanted mod, or enough sellers showing it goes for less than your minimum. When nothing like it was listed today, it says so.
+**Damage has a say in the call.** A weapon with nice mods that hits softer than yours is no longer called an upgrade.
 
-**Check mode is only the small tag now.** The - key and Ctrl + - no longer open the full card over the game. If you want it, Ctrl + Alt + D still does.
+**Ask why.** Every call, price, crafting step and fix has a short reason you can open: which listings the price came from, why those orbs, why that slot first, how much less a cold hit does to you. **What the words mean** explains the terms.
 
-These are asking prices, since nobody outside GGG can see sales. Prices move fast.
+**Better rune advice for weapons.** It works out which rune adds the most to a hit, instead of always saying Iron Rune.
+
+The damage is what the weapon gives you. What your tree and supports add to one kind of damage is not in it. Prices move fast.
 
 New here? Unzip the whole folder, close any older Gloamscale, then run `Gloamscale.exe`. Later versions install from inside the app.
 
