@@ -165,6 +165,7 @@ function save() {
     const c = known.value;
     write(t, {
       ...(c && !props.sold && { key: hash(c.key) }),
+      ...(c && { mods: c.mods }),
       ...(c?.est && { est: c.est, thin: c.thin }),
     });
   }

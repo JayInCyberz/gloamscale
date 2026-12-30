@@ -6,6 +6,10 @@ import type { Kind } from "./learn";
 export interface Sale {
   key: string;
   name: string;
+  /** its main mods, as written on it */
+  mods?: string[];
+  /** saved before 1.56 on Windows: the name got lost, this is only the base */
+  bare?: true;
   /** the price tag, as typed in the game */
   amount: number;
   currency: string;
@@ -45,6 +49,7 @@ export type Seen = Pick<
   Sale,
   | "key"
   | "name"
+  | "mods"
   | "amount"
   | "currency"
   | "ex"
@@ -53,6 +58,24 @@ export type Seen = Pick<
   | "kind"
   | "league"
 >;
+
+/** Listings saved as "Bladed Shoes, Bladed Shoes" lost their own name */
+export const tidy = (list: Sale[]): Sale[] =>
+  list.map((s) => {
+    const base = /^(.+), \1$/.exec(s.name)?.[1];
+    return base ? { ...s, name: base, bare: true as const } : s;
+  });
+/** "29 Dec, 14:30" */
+export const whenOf = (at: number) =>
+  new Date(at).toLocaleString([], {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+export const sayNameless = (n: number) =>
+  `${n} of these ${n > 1 ? "were" : "was"} saved without ${n > 1 ? "their names" : "its name"}, a fault now fixed. Check ${n > 1 ? "each" : "it"} once in the game and the name and mods fill in.`;
 
 /** An item of yours with a price tag was looked at */
 export function see(
@@ -137,9 +160,9 @@ export function type(
   list: Sale[],
   t: Typed,
   now: number,
-  own: Pick<Sale, "league" | "est" | "thin"> & { key?: string } = {},
+  own: Pick<Sale, "league" | "est" | "thin" | "mods"> & { key?: string } = {},
 ): Sale[] {
-  const { key: known, est, thin, league } = own;
+  const { key: known, est, thin, league, mods } = own;
   // the same item checked in the game later finds its listing again
   const taken = list.some((s) => s.key === known && !s.soldAt);
   const key = known && !taken ? known : `typed-${now.toString(36)}`;
@@ -152,6 +175,7 @@ export function type(
     currency,
     ex,
     ...(league && { league }),
+    ...(mods?.length && { mods }),
   };
   if (soldAt) {
     // when it went up isn't known, so it says nothing about how fast it sold
@@ -175,9 +199,11 @@ export function edit(
   t: Typed,
   now: number,
 ): Sale[] {
-  const old = list.find((s) => is(s, key, soldAt));
-  if (!old) return list;
+  const found = list.find((s) => is(s, key, soldAt));
+  if (!found) return list;
   const { name, kind, amount, currency, ex } = t;
+  const { bare, ...rest } = found;
+  const old: Sale = bare && name === found.name ? found : rest;
   if (!soldAt) {
     // a new price is a new try, as when you check it in the game
     const priced = amount !== old.amount || currency !== old.currency;
@@ -186,7 +212,7 @@ export function edit(
       : old;
     const at = Math.min(t.at ?? from.at, now);
     return list.map((s) =>
-      s === old
+      s === found
         ? {
             ...from,
             name,
@@ -209,7 +235,7 @@ export function edit(
     // you said when, and that is not "just now"
     if (when !== soldAt) delete next.exact;
   }
-  return sorted(list.map((s) => (s === old ? next : s)));
+  return sorted(list.map((s) => (s === found ? next : s)));
 }
 
 export const erase = (list: Sale[], key: string, soldAt?: number) =>
@@ -256,7 +282,9 @@ export function findSold(list: Sale[], f: SoldFilter): Sale[] {
       s.soldAt >= f.since &&
       (!f.kind || typeOf(s) === f.kind) &&
       (!f.league || !s.league || s.league === f.league) &&
-      words.every((w) => plain(`${s.name} ${s.currency}`).includes(w)),
+      words.every((w) =>
+        plain(`${s.name} ${s.currency} ${s.mods?.join(" ") ?? ""}`).includes(w),
+      ),
   );
   return hits.sort((a, b) =>
     f.by === "dearest"
@@ -289,7 +317,16 @@ export function asTable(list: Sale[]): string {
     // a cell that starts like a formula would be run as one
     t.replace(/[\t\r\n]+/g, " ").replace(/^[=+\-@]/, "'$&");
   return [
-    ["Sold", "Item", "Type", "Price", "Currency", "In exalted", "League"],
+    [
+      "Sold",
+      "Item",
+      "Type",
+      "Price",
+      "Currency",
+      "In exalted",
+      "League",
+      "Mods",
+    ],
     ...list.map((s) => [
       new Date(s.soldAt!).toISOString().slice(0, 10),
       clean(s.name),
@@ -298,6 +335,7 @@ export function asTable(list: Sale[]): string {
       s.currency,
       String(Math.round(s.ex * 100) / 100),
       clean(s.league ?? ""),
+      clean(s.mods?.join("; ") ?? ""),
     ]),
   ]
     .map((r) => r.join("\t"))

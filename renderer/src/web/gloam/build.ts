@@ -471,8 +471,30 @@ export function runeRes(item: ParsedItem): WornItem["runes"] {
 
 export function nameOf(item: ParsedItem) {
   if (item.rarity !== ItemRarity.Rare) return item.info.name;
-  return /^Rarity: .+\n(.+)$/m.exec(item.rawText)?.[1].trim() ?? item.info.name;
+  return firstLine(item) ?? item.info.name;
 }
+/** the line under the rarity. Copied on Windows, lines end in \r\n. */
+const firstLine = (item: ParsedItem) =>
+  /^Rarity: .+\r?\n(.+)$/m.exec(item.rawText)?.[1].trim();
+
+/** The whole name, for lists: two items of the same base must not look alike */
+export function titleOf(item: ParsedItem): string {
+  const { info } = item;
+  const base = info.unique || !info.name ? info.refName : info.name;
+  if (item.rarity === ItemRarity.Magic) return firstLine(item) ?? base;
+  if (item.rarity !== ItemRarity.Rare) return base;
+  const name = nameOf(item);
+  if (name !== base) return `${name}, ${base}`;
+  return item.isUnidentified ? `${base}, unidentified` : base;
+}
+/** The mods that say most about it, as written on the item */
+export const mainMods = (item: ParsedItem): string[] =>
+  item.rarity === ItemRarity.Rare || item.rarity === ItemRarity.Magic
+    ? scoreMods(item)
+        .sort((a, b) => b.demand * b.quality - a.demand * a.quality)
+        .slice(0, 4)
+        .map((m) => m.text)
+    : [];
 
 /** Only the game's advanced copy names every prefix and suffix */
 export function openAffixes(item: ParsedItem): WornItem["open"] {

@@ -167,7 +167,15 @@
         <h2 class="px-3 pb-1 pt-3 text-gray-400">On sale</h2>
         <div v-for="s in state.selling" :key="s.key" :class="$style.sale">
           <span class="min-w-0 flex-1">
-            <span class="block truncate">{{ s.name }}</span>
+            <span class="block truncate text-gray-100">{{ s.name }}</span>
+            <span
+              v-if="s.bare || s.mods"
+              class="block truncate leading-tight text-gray-400"
+              :title="s.mods"
+              >{{
+                s.bare ? `No name saved, first seen ${s.since}` : s.mods
+              }}</span
+            >
             <span
               class="block leading-tight"
               :class="s.act ? 'text-ember-400' : 'text-gray-500'"

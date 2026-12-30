@@ -24,7 +24,11 @@
       <div class="min-w-0 flex-1">
         <p :class="$style.name" class="font-poe-sc text-xl leading-tight">
           {{
-            item.rarity === ItemRarity.Rare ? nameOf(item) : state.item!.name
+            item.rarity === ItemRarity.Rare
+              ? nameOf(item)
+              : item.rarity === ItemRarity.Magic
+                ? titleOf(item)
+                : state.item!.name
           }}
         </p>
         <p class="mb-1 text-gray-400">{{ about }}</p>
@@ -396,20 +400,34 @@
         :class="[$style.pick, { [$style.current]: c.current }]"
         @click="emit('act', { do: 'pick', key: c.key })"
       >
-        <span class="min-w-0 flex-1 truncate">{{ c.name }}</span>
+        <span class="min-w-0 flex-1 truncate"
+          >{{ c.name }}
+          <span class="block truncate text-gray-500">{{ c.mods }}</span></span
+        >
         <span class="text-gray-400">{{ c.call }}</span>
         <span class="tnum w-24 text-right text-gray-100">{{ c.price }}</span>
       </button>
     </section>
     <section v-if="state.selling.length" data-test="selling">
       <h2>On sale</h2>
+      <p v-if="nameless" class="mb-1 text-ember-400" data-test="nameless">
+        {{ sayNameless(nameless) }}
+      </p>
       <div
         v-for="s in state.selling"
         :key="s.key"
         class="flex items-center gap-3 border-t border-gray-700 py-1"
       >
         <span class="min-w-0 flex-1">
-          <span class="block truncate">{{ s.name }}</span>
+          <span class="block truncate text-gray-100">{{ s.name }}</span>
+          <span
+            v-if="s.bare || s.mods"
+            class="block truncate leading-tight text-gray-400"
+            :title="s.mods"
+            >{{
+              s.bare ? `No name saved, first seen ${s.since}` : s.mods
+            }}</span
+          >
           <span
             class="block leading-tight"
             :class="s.act ? 'text-ember-400' : 'text-gray-500'"
@@ -454,6 +472,7 @@ import type { PriceCheckWidget } from "../overlay/interfaces";
 import {
   evaluateFit,
   nameOf,
+  titleOf,
   scoreMods,
   slotWords,
   wornFrom,
@@ -465,6 +484,7 @@ import { go } from "../gloam/nav";
 import { sayHours } from "../gloam/goals";
 import { tagFromNote } from "../gloam/reprice";
 import { useWhatIf } from "../gloam/use-whatif";
+import { sayNameless } from "../gloam/sales";
 import { startCraft } from "../gloam/use-craft-log";
 import { useGoals } from "../gloam/use-goals";
 import CraftCard from "../gloam/CraftCard.vue";
@@ -510,7 +530,7 @@ const item = computed(() => {
 });
 function logCraft() {
   startCraft({
-    name: item.value!.info.name,
+    name: titleOf(item.value!),
     start: Math.round((dear.value ?? 0) * 10) / 10,
   });
   go({ tab: "character", view: "craft" });
@@ -529,9 +549,13 @@ const ownable = computed(() =>
 const wide = computed(() =>
   props.state?.versus?.wide ? props.state.versus : null,
 );
+const nameless = computed(
+  () => props.state?.selling.filter((s) => s.bare).length ?? 0,
+);
 const about = computed(() =>
   [
-    item.value?.rarity === ItemRarity.Rare
+    item.value?.rarity === ItemRarity.Rare ||
+    item.value?.rarity === ItemRarity.Magic
       ? props.state?.item?.name
       : props.state?.item?.base,
     item.value?.itemLevel && `item level ${item.value.itemLevel}`,
@@ -638,7 +662,11 @@ const target = computed(() => {
     (deal.value && !listed);
   if (!ex || !wanted) return null;
   const name =
-    i.rarity === ItemRarity.Rare ? nameOf(i) : props.state!.item!.name;
+    i.rarity === ItemRarity.Rare
+      ? nameOf(i)
+      : i.rarity === ItemRarity.Magic
+        ? titleOf(i)
+        : props.state!.item!.name;
   return { name, ex, live: !tag && !listed && itemEx(name) ? name : undefined };
 });
 const away = computed(() => {

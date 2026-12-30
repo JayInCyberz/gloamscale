@@ -14,9 +14,14 @@
                   :category="c.item.category"
                   :rarity="c.item.rarity"
                   :size="1.75"
-                />{{ c.name }}
-                <span v-if="c.count > 1" class="text-gray-500"
-                  >×{{ c.count }}</span
+                /><span class="min-w-0"
+                  >{{ c.name }}
+                  <span v-if="c.count > 1" class="text-gray-500"
+                    >×{{ c.count }}</span
+                  >
+                  <span v-if="c.mods.length" class="block text-gray-500">{{
+                    c.mods.join(", ")
+                  }}</span></span
                 >
               </span>
             </td>
@@ -76,6 +81,7 @@ function listIt(c: Checked) {
   saw({
     key: hash(c.key),
     name: c.name,
+    mods: c.mods,
     amount,
     currency,
     ex: c.ex!,

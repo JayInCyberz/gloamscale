@@ -13,8 +13,10 @@ import {
   Sale,
   see,
   sell,
+  sayNameless,
   soldSince,
   takings,
+  tidy,
   type,
   Typed,
   unsell,
@@ -28,6 +30,43 @@ const ring = (amount: number, currency = "exalted", key = "ring") => ({
   amount,
   currency,
   ex: amount * (currency === "chaos" ? 14.5 : 1),
+});
+
+describe("listings that lost their name", () => {
+  const old = (name: string) => see([], { ...ring(1), name }, 0);
+  it("show the base once and say so", () => {
+    expect(tidy(old("Bladed Shoes, Bladed Shoes"))[0]).toMatchObject({
+      name: "Bladed Shoes",
+      bare: true,
+    });
+    for (const name of ["Gale Fang, Cinquedea", "Charmed Shoes"]) {
+      const [s] = tidy(old(name));
+      expect(s.name).toBe(name);
+      expect(s.bare).toBeUndefined();
+    }
+    expect(sayNameless(31)).toMatch(/^31 of these were/);
+  });
+  it("get it back with the next check, and keep their day", () => {
+    const list = tidy(old("Bladed Shoes, Bladed Shoes"));
+    const seen = {
+      ...ring(1),
+      name: "Storm Stride, Bladed Shoes",
+      mods: ["25% increased Movement Speed"],
+    };
+    const [s] = see(list, seen, 9 * H);
+    expect(s).toMatchObject({ name: seen.name, mods: seen.mods, at: 0 });
+    expect(s.bare).toBeUndefined();
+  });
+  it("take a name you type", () => {
+    const list = tidy(old("Bladed Shoes, Bladed Shoes"));
+    const t = { ...ring(1), kind: "armour" as const };
+    expect(
+      edit(list, "ring", undefined, { ...t, name: "Storm Stride" }, H)[0].bare,
+    ).toBeUndefined();
+    expect(
+      edit(list, "ring", undefined, { ...t, name: "Bladed Shoes" }, H)[0].bare,
+    ).toBe(true);
+  });
 });
 
 describe("what you have on sale", () => {

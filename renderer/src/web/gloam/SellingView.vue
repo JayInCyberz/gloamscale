@@ -28,6 +28,9 @@
     <button class="btn ml-1" @click="back">Undo</button>
   </p>
   <template v-if="open.length">
+    <p v-if="nameless" class="text-ember-400" data-test="nameless">
+      {{ sayNameless(nameless) }}
+    </p>
     <table class="tnum w-full" data-test="selling">
       <tbody>
         <tr v-for="s in open" :key="s.key" :class="$style.row">
@@ -35,7 +38,14 @@
             <sale-form :sale="s" @done="editing = ''" />
           </td>
           <template v-else>
-            <td>{{ s.name }}</td>
+            <td>
+              <span class="text-gray-100">{{ s.name }}</span>
+              <span class="block text-gray-500">{{
+                s.bare
+                  ? `No name saved, first seen ${whenOf(s.at)}`
+                  : s.mods?.join(", ")
+              }}</span>
+            </td>
             <td class="text-gray-100">{{ num(s.amount) }} {{ s.currency }}</td>
             <td class="text-gray-400" :title="`Listed ${day(s.at)}`">
               {{ howLong(now - s.pricedAt) }}
@@ -132,7 +142,7 @@ import { AppConfig, saveConfig } from "../Config";
 import { ENOUGH, Kind, KIND, percent } from "./learn";
 import { go } from "./nav";
 import SaleForm from "./SaleForm.vue";
-import { howLong, Sale, soldSince } from "./sales";
+import { howLong, Sale, sayNameless, soldSince, whenOf } from "./sales";
 import WhyBox from "./WhyBox.vue";
 import { useSales } from "./use-sales";
 import { num, useMoney } from "./useMoney";
@@ -140,6 +150,7 @@ import { num, useMoney } from "./useMoney";
 const { open, sold, now, list, lore, lesson, markSold, erase, restore } =
   useSales();
 const { fmtEx } = useMoney();
+const nameless = computed(() => open.value.filter((s) => s.bare).length);
 const adding = shallowRef<"" | "listing" | "sale">("");
 const editing = shallowRef("");
 const gone = shallowRef<Sale | null>(null);
