@@ -24,14 +24,14 @@ export interface Me {
 
 /** mods that count the same wherever they are */
 const ES = /to maximum Energy Shield$/i;
-const sum = (mods: ScoredMod[], key: string) =>
+export const sum = (mods: ScoredMod[], key: string) =>
   mods.reduce((a, m) => (m.key === key ? a + m.value : a), 0);
-const resIn = (mods: ScoredMod[], el: Element) =>
+export const resIn = (mods: ScoredMod[], el: Element) =>
   mods.reduce((a, m) => (m.els.includes(el) ? a + m.value : a), 0);
-const esIn = (mods: ScoredMod[]) =>
+export const esIn = (mods: ScoredMod[]) =>
   mods.reduce((a, m) => (ES.test(m.text) ? a + m.value : a), 0);
 /** 1 strength is 2 life */
-const lifeIn = (mods: ScoredMod[]) =>
+export const lifeIn = (mods: ScoredMod[]) =>
   sum(mods, "life") + 2 * (sum(mods, "str") + sum(mods, "allAttr"));
 
 /** Raw damage it takes to kill you, equal parts of the five kinds */
@@ -73,7 +73,7 @@ export function survivalOf(
 }
 
 const FLAT = ["flatPhys", "flatLight", "flatFire", "flatCold"];
-const flatIn = (mods: ScoredMod[]) =>
+export const flatIn = (mods: ScoredMod[]) =>
   FLAT.reduce((a, key) => a + sum(mods, key), 0);
 
 /** More damage from a ring, gloves or anything else that is not the weapon */
@@ -189,7 +189,7 @@ export function rankBids(bids: Bid[], most = 6): Bid[] {
     .slice(0, most);
 }
 
-const signed = (x: number) => {
+export const signed = (x: number) => {
   const n =
     Math.abs(x) < 0.0995 ? Math.round(x * 1000) / 10 : Math.round(x * 100);
   return `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n)}%`;

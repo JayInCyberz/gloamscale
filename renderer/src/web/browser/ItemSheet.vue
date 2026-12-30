@@ -226,6 +226,9 @@
               {{ slot }}
             </button>
             <span v-if="saved" class="text-green-400">Saved.</span>
+            <button class="btn" data-test="whatif" @click="tryIt">
+              Try it with other swaps
+            </button>
           </p>
         </section>
 
@@ -393,6 +396,7 @@ import { toneOf } from "../ui/art";
 import { go } from "../gloam/nav";
 import { sayHours } from "../gloam/goals";
 import { tagFromNote } from "../gloam/reprice";
+import { useWhatIf } from "../gloam/use-whatif";
 import { useGoals } from "../gloam/use-goals";
 import CraftCard from "../gloam/CraftCard.vue";
 import CraftSale from "../gloam/CraftSale.vue";
@@ -430,6 +434,12 @@ const item = computed(() => {
   const parsed = text.value ? parseClipboard(text.value) : null;
   return parsed?.isOk() ? parsed.value : null;
 });
+const { tryOn } = useWhatIf();
+function tryIt() {
+  const ex = dear.value;
+  tryOn(text.value, ex ?? null, ex ? fmtEx(ex) : "");
+  go({ tab: "character", view: "whatif" });
+}
 const deal = computed(() => props.state?.deal ?? null);
 const about = computed(() =>
   [

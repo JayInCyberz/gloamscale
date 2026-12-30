@@ -357,6 +357,8 @@ const ENOUGH = 5;
 export async function compareWith(
   item: ParsedItem,
   league: string,
+  /** searches at most */
+  most = 4,
 ): Promise<Comparison> {
   const preset = presetOf(item, league);
   const isMap = item.category === ItemCategory.Map;
@@ -407,10 +409,11 @@ export async function compareWith(
           requestFor(item, preset, traits, s.share, s.miss),
         );
         if (!i) first = found;
-        if (sellers(() => true) >= ENOUGH) break;
+        if (sellers(() => true) >= ENOUGH || i + 1 >= most) break;
       }
       // plenty, but the cheapest all lack something yours has
       if (
+        most > 2 &&
         first > 20 &&
         traits.length &&
         sellers((l) => Boolean(l?.asGood)) < 3

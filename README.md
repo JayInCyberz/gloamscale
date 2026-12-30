@@ -1,4 +1,4 @@
-# Gloamscale 1.36
+# Gloamscale 1.37
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -136,6 +136,18 @@ Character, **What to fix**. Everything the gear plan and **Find one** turn up is
 - **Damage** is your weapon's hits with the new piece's flat damage, attack speed, crit and melee levels in place of the old one's.
 - A piece that costs you 5% or more of either is left out of the ranking.
 - They are estimates to compare pieces with. Armour, evasion, runes, base defences and special effects are not in them.
+
+## Bargains: underpriced items on a button press
+**Market > Bargains.** Choose **Flip** and a kind of item, or **Wear** for what your gear needs most, set the most you want to spend, and press **Look for bargains**.
+- It reads the cheapest offers, compares the three best with what other sellers ask for the same stats in the past 24 hours, and says **Underpriced**, **Fair price**, **Too dear** or **Can't say**, with the reason.
+- "Underpriced" needs enough similar offers and a margin that survives a quick sale. Most presses find none, and that is normal.
+- It searches only when you press, and waits when the trade site's limit is near. Asking prices are not sales, so check an item with your price key before you resell it.
+
+## Gear what-if: several swaps at once
+**Character > Gear what-if** is a copy of your character. Paste items, or pick from what your searches found, for as many slots as you like. Damage, survival, resistances, attributes and the total price change together.
+- It warns when an attribute drops under what your gear needs or a resistance falls.
+- Your saved gear stays as it is. On a checked item, **Try it with other swaps** brings it here.
+- Damage and survival are estimates to compare with, not what the game shows.
 
 ## Upgrade goals: what to save for
 **Character > Upgrade goals** shows how close you are to your next upgrade, what is left to earn, and about how many hours of farming that takes.

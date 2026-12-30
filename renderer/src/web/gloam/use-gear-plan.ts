@@ -111,6 +111,20 @@ export function pieceOf(
   };
 }
 
+/** Until the site allows one more search and its listings, or `on` says to stop */
+export async function room(on = () => true) {
+  while (on()) {
+    const ms = Math.max(
+      RateLimiter.estimateTime(1, RATE_LIMIT_RULES.SEARCH),
+      RateLimiter.estimateTime(1, RATE_LIMIT_RULES.FETCH),
+    );
+    if (ms <= 0) return;
+    await new Promise((resolve) =>
+      setTimeout(resolve, Math.min(ms + 50, 1000)),
+    );
+  }
+}
+
 export const useGearPlan = createGlobalState(() => {
   const leagues = useLeagues();
   const { toEx, itemEx } = useMoney();
@@ -145,18 +159,6 @@ export const useGearPlan = createGlobalState(() => {
       priceOf: itemEx,
     });
   });
-
-  /** until the site allows one more search and its listings */
-  async function room() {
-    for (;;) {
-      const ms = Math.max(
-        RateLimiter.estimateTime(1, RATE_LIMIT_RULES.SEARCH),
-        RateLimiter.estimateTime(1, RATE_LIMIT_RULES.FETCH),
-      );
-      if (ms <= 0) return;
-      await new Promise((resolve) => setTimeout(resolve, ms + 50));
-    }
-  }
 
   async function search() {
     const league = leagues.selectedId.value;

@@ -3,9 +3,10 @@ import { reactive } from "vue";
 import { AppConfig } from "../Config";
 
 export const views = reactive({
-  character: "fix" as "fix" | "goal" | "craft" | "build",
+  character: "fix" as "fix" | "whatif" | "goal" | "craft" | "build",
   farm: "where" as "where" | "atlas" | "tablets" | "bosses" | "pace" | "ritual",
   market: "flips" as
+    | "bargains"
     | "selling"
     | "stash"
     | "flips"

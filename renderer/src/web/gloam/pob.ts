@@ -196,6 +196,50 @@ export function toClipboard(it: PlainItem): string | null {
   );
 }
 
+const BREAK = "--------";
+const TAGGED = / \((implicit|rune|enchant|desecrated|fractured|crafted)\)$/;
+/**
+ * A plain Ctrl + C copy, or the trade site's, leaves out which line is what kind
+ * of mod, and the parser then sees none. This puts the headings back.
+ */
+export function withHeadings(text: string): string {
+  const clean = text.replace(/\r\n/g, "\n").trim();
+  if (/^\{ /m.test(clean)) return clean;
+  const itemClass = /^Item Class: (.+)$/m.exec(clean)?.[1];
+  const rarity = /^Rarity: (.+)$/m.exec(clean)?.[1];
+  if (!itemClass || !/^(Magic|Rare|Unique)$/.test(rarity ?? "")) return clean;
+  const parts = clean.split(`\n${BREAK}\n`).map((p) => p.split("\n"));
+  const level = parts.findIndex((p) => p.some((l) => /^Item Level: /.test(l)));
+  if (level === -1) return clean;
+  // the first block after the item level that isn't runes or implicits
+  const own = parts.findIndex(
+    (p, i) =>
+      i > level &&
+      !p.every((l) => /\((implicit|rune|enchant)\)$/.test(l)) &&
+      !/^(Corrupted|Unidentified|Mirrored|Note: .*|Grants Skill: .*)$/.test(
+        p[0],
+      ),
+  );
+  return parts
+    .map((p, i) =>
+      i <= level
+        ? p
+        : p.flatMap((line) => {
+            if (line.endsWith(" (implicit)"))
+              return ["{ Implicit Modifier }", line];
+            if (i !== own) return [line];
+            if (rarity === "Unique") return ["{ Unique Modifier }", line];
+            const place = placeLine(itemClass, line.replace(TAGGED, ""));
+            const side = place?.kind === "s" ? "Suffix" : "Prefix";
+            const tier = place ? ` (Tier: ${place.tier})` : "";
+            return [`{ ${side} Modifier ""${tier} }`, line];
+          }),
+    )
+    .map((p) => p.join("\n"))
+    .join(`\n${BREAK}\n`)
+    .concat("\n");
+}
+
 /** "{range:0.5}+(20-30)% to Cold Resistance" becomes "+25% to Cold Resistance" */
 export function settleRolls(line: string): string {
   const range = Number(/\{range:([\d.]+)/.exec(line)?.[1] ?? 0.5);

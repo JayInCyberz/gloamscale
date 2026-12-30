@@ -1,3 +1,8 @@
+**1.37: bargains and gear what-if**
+- **Market > Bargains:** press once and it looks for underpriced items to flip or to wear, within your budget, and says why. It never searches on its own.
+- **Character > Gear what-if:** swap several pieces on a copy of your character and see damage, survival, resistances and the total price together before you buy.
+- **Pasted items** from a plain Ctrl + C or the trade site are now read too in the what-if.
+
 **1.36: session recap**
 - **Finish and recap** (Farm > Profit per hour) turns a farming session into a card: profit, profit per hour, maps, best three drops and XP.
 - **Save it as a picture**, or copy it. It never names your character. Your last 30 sessions stay in the list.

@@ -1,6 +1,6 @@
 // Trade searches for a suggested upgrade. Only ever run on a button press.
 import { pseudoStatByRef, resolveFirstStatRef } from "@/assets/data";
-import { ItemRarity, parseClipboard } from "@/parser";
+import { ItemRarity, parseClipboard, type ParsedItem } from "@/parser";
 import { magicBasetype } from "@/parser/magic-name";
 import { AppConfig } from "@/web/Config";
 import {
@@ -124,6 +124,7 @@ export interface Offer {
   seller: string;
   listed: string;
   mods: string[];
+  item: ParsedItem;
   fit: FitResult;
   gain: number;
   /** how much more damage and survival it is, about */
@@ -214,6 +215,7 @@ export function offerOf(
     seller: r.ign || r.accountName,
     listed: r.relativeDate,
     mods: read.lines,
+    item: read.item,
     fit,
     brings: gainOf(
       { res: cfg.res, worn: cfg.worn, stats: cfg.character?.stats },

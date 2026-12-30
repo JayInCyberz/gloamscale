@@ -14,6 +14,7 @@
     </div>
     <build-check v-if="view === 'build'" />
     <craft-bench v-if="view === 'craft'" />
+    <what-if-view v-if="view === 'whatif'" />
     <goal-view v-if="view === 'goal'" />
     <div v-show="view === 'fix'" class="flex flex-col gap-5">
       <sheet-box />
@@ -348,6 +349,7 @@ import WhyBox from "./WhyBox.vue";
 import { views } from "./nav";
 import { useGearPlan } from "./use-gear-plan";
 import { useOffers } from "./use-offers";
+import WhatIfView from "./WhatIfView.vue";
 import GoalView from "./GoalView.vue";
 import { both, sayGain, sayRate } from "./gains";
 import { Offer, shop, ShopResult } from "./shop";
@@ -355,6 +357,7 @@ import { num, useMoney } from "./useMoney";
 
 const VIEWS = [
   { id: "fix", name: "What to fix" },
+  { id: "whatif", name: "Gear what-if" },
   { id: "goal", name: "Upgrade goals" },
   { id: "craft", name: "Craft a piece" },
   { id: "build", name: "Build checklist" },

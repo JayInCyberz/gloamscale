@@ -311,6 +311,11 @@ export const INDEX: Array<{
         to: { tab: "character", view: "fix" },
       },
       {
+        name: "Gear what-if",
+        hint: "swap several pieces on a copy and see what changes",
+        to: { tab: "character", view: "whatif" },
+      },
+      {
         name: "Upgrade goals",
         hint: "what to save for, and how long it takes",
         to: { tab: "character", view: "goal" },
@@ -354,6 +359,11 @@ export const INDEX: Array<{
         name: "Buyers",
         hint: "whispers over the game, answered with one press",
         to: { tab: "market", view: "buyers" },
+      },
+      {
+        name: "Bargains",
+        hint: "underpriced items to flip or wear",
+        to: { tab: "market", view: "bargains" },
       },
       {
         name: "Flips",
