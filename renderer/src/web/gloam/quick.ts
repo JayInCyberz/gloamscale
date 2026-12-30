@@ -24,12 +24,16 @@ export function planFor(
   /** already on sale, so its price matters whatever its mods */
   onSale = false,
 ): Plan {
-  if (item.isUnidentified || isWaystone(item)) return "none";
+  if (item.isUnidentified) return "none";
+  // lower tiers are cheap enough to find on the ground
+  if (isWaystone(item)) {
+    return (item.mapTier ?? 0) >= 15 || onSale ? "search" : "none";
+  }
   if (onSale && CATEGORY_TO_TRADE_ID.has(item.category!) && !hasAverage) {
     return "search";
   }
   if (isTablet(item)) {
-    return readTablet(item).tone === "good" || item.rarity === ItemRarity.Unique
+    return readTablet(item).tone !== "low" || item.rarity === ItemRarity.Unique
       ? "search"
       : "none";
   }

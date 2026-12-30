@@ -218,10 +218,11 @@ export class Shortcuts {
       });
     try {
       // the prices from the last press must not be in the picture
+      const at = this.poeWindow.cursor();
       tell({ state: "looking" });
       await new Promise((done) => setTimeout(done, 90));
       const image = await this.poeWindow.picture();
-      tell({ state: "done", ...(await this.ocrWorker.readScreen(image)) });
+      tell({ state: "done", ...(await this.ocrWorker.readScreen(image, at)) });
     } catch (e) {
       const why = e instanceof Error ? e.message : String(e);
       this.logger.write(`error [Screen] ${why}`);

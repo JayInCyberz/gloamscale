@@ -311,6 +311,11 @@ export const INDEX: Array<{
         to: { tab: "market", view: "selling" },
       },
       {
+        name: "Stash value",
+        hint: "count a tab, one press per stack",
+        to: { tab: "market", view: "stash" },
+      },
+      {
         name: "Buyers",
         hint: "whispers over the game, answered with one press",
         to: { tab: "market", view: "buyers" },

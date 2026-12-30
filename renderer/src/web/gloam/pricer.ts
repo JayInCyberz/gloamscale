@@ -56,6 +56,12 @@ const PROPERTY: Record<string, [string, number]> = {
   "item.evasion_rating": ["Evasion", 4],
   "item.energy_shield": ["Energy shield", 5],
   "item.spirit": ["Spirit", 7],
+  // what a waystone does for the loot
+  "item.map_item_rarity": ["Item rarity", 4],
+  "item.map_pack_size": ["Pack size", 4],
+  "item.map_rare_monsters": ["Rare monsters", 4],
+  "item.map_magic_monsters": ["Monster effectiveness", 3],
+  "item.map_drop_chance": ["Waystone drop chance", 3],
 };
 /** Rule of thumb: a trait under this says little about the price */
 const COUNTS = 2.2;
@@ -211,6 +217,11 @@ export function compareAll(
 ): Map<string, Likeness> {
   const mine = wholeOf(item, preset.stats).points;
   const out = new Map<string, Likeness>();
+  // the search itself asked for these numbers, and only they count
+  if (item.category === ItemCategory.Map) {
+    for (const l of listings) out.set(l.id, { like: 1, asGood: true, more: 0 });
+    return out;
+  }
   for (const l of listings) {
     try {
       const read = readListing(l, true);
@@ -348,8 +359,9 @@ export async function compareWith(
   league: string,
 ): Promise<Comparison> {
   const preset = presetOf(item, league);
+  const isMap = item.category === ItemCategory.Map;
   const exact =
-    preset.id === "filters.preset_exact" ||
+    (preset.id === "filters.preset_exact" && !isMap) ||
     item.rarity === ItemRarity.Normal ||
     item.isUnidentified;
   const traits = exact ? [] : traitsOf(item, preset.stats);

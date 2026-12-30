@@ -800,7 +800,7 @@ Removes a random modifier from an item
     expect(plan(orb, false)).toBe("none");
     expect(parse(orb).stackSize?.value).toBe(3);
   });
-  it("searches wanted tablets and never waystones", () => {
+  it("searches wanted tablets and high waystones", () => {
     const omen = TABLET(
       "Ritual",
       "Adds Ritual Altars to a Map",
@@ -812,6 +812,16 @@ Ritual Favours in Map have 63(35-70)% increased chance to be Omens`,
       plan(
         WAYSTONE(`{ Prefix Modifier "Tough" (Tier: 1) }
 20(20-25)% more Monster Life`),
+      ),
+    ).toBe("search");
+    expect(
+      plan(
+        WAYSTONE(
+          `{ Prefix Modifier "Tough" (Tier: 1) }
+20(20-25)% more Monster Life`,
+          0,
+          12,
+        ),
       ),
     ).toBe("none");
   });

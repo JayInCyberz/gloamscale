@@ -4,9 +4,10 @@ import { AppConfig } from "../Config";
 
 export const views = reactive({
   character: "fix" as "fix" | "craft" | "build",
-  farm: "where" as "where" | "atlas" | "tablets" | "bosses" | "pace",
+  farm: "where" as "where" | "atlas" | "tablets" | "bosses" | "pace" | "ritual",
   market: "flips" as
     | "selling"
+    | "stash"
     | "flips"
     | "prices"
     | "movers"

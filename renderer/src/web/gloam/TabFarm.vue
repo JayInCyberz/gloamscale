@@ -234,47 +234,8 @@
 
     <BossSheets v-if="view === 'bosses'" />
 
-    <section v-show="view === 'pace'" class="flex flex-col gap-3">
-      <p v-if="!readLog" class="text-gray-500">
-        Turn on "read client log" under Leveling in Settings and the app counts
-        your maps from the game's log file.
-      </p>
-      <div v-else class="tnum flex items-center gap-5" data-test="pace">
-        <span
-          ><b class="text-lg text-gray-100">{{ runs.maps }}</b> maps</span
-        >
-        <span
-          ><b class="text-lg text-gray-100">{{ speed ? num(speed) : "–" }}</b>
-          an hour</span
-        >
-        <span
-          ><b class="text-lg text-gray-100">{{ runs.deaths }}</b> death{{
-            runs.deaths === 1 ? "" : "s"
-          }}</span
-        >
-        <label
-          >Loot so far
-          <input
-            v-model.number="loot"
-            type="number"
-            min="0"
-            class="w-20 rounded border border-gray-700 bg-gray-900 text-center text-gray-100"
-          />
-          ex</label
-        >
-        <span v-if="perHour" class="text-green-400"
-          >{{ fmtEx(perHour) }} an hour</span
-        >
-        <div class="flex-1" />
-        <button class="text-gray-500 hover:text-gray-200" @click="reset">
-          Reset
-        </button>
-      </div>
-      <p v-if="readLog" class="text-gray-500">
-        Counts a map when you enter it. The one you are in is left out of the
-        hourly figure. A break of 45 minutes starts a new count.
-      </p>
-    </section>
+    <session-view v-if="view === 'pace'" />
+    <ritual-view v-if="view === 'ritual'" />
   </div>
 </template>
 
@@ -282,6 +243,8 @@
 import { computed, ref, toRef } from "vue";
 import { AppConfig } from "../Config";
 import AtlasView from "./AtlasView.vue";
+import RitualView from "./RitualView.vue";
+import SessionView from "./SessionView.vue";
 import BossSheets from "./BossSheets.vue";
 import { ELEMENTS } from "./config";
 import {
@@ -297,11 +260,9 @@ import {
 import { CHEAP_UNIQUES, LINES, TabletLine, TYPES } from "./maps";
 import { views } from "./nav";
 import { kind } from "./regex";
-import { pace, resetRuns, runs } from "./run-log";
 import { num, useMoney } from "./useMoney";
 
 const cfg = computed(() => AppConfig().gloam);
-const readLog = computed(() => AppConfig().readClientLog);
 const { toEx, fmtEx } = useMoney();
 const stale = isStale();
 
@@ -339,7 +300,8 @@ const VIEWS = [
   { id: "atlas", name: "Atlas tree" },
   { id: "tablets", name: "Tablets" },
   { id: "bosses", name: "Bosses" },
-  { id: "pace", name: "Your pace" },
+  { id: "ritual", name: "Ritual" },
+  { id: "pace", name: "Profit per hour" },
 ] as const;
 const view = toRef(views, "farm");
 function toAtlas(farm: string) {
@@ -356,18 +318,6 @@ const linesFor = (type: string) => LINES.filter((x) => x.type === type);
 const shared = LINES.filter((x) => x.type === "Any" && x.grade === 2);
 const show = (x: TabletLine) =>
   x.label.toLowerCase() + (x.range ? ` (${x.range.join(" to ")}%)` : "");
-
-const speed = computed(() => pace(runs.value));
-const loot = ref<number>(0);
-const perHour = computed(() =>
-  speed.value && loot.value > 0
-    ? (loot.value * speed.value) / (runs.value.maps - 1)
-    : 0,
-);
-function reset() {
-  resetRuns();
-  loot.value = 0;
-}
 </script>
 
 <style lang="postcss" module>

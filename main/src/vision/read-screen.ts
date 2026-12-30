@@ -5,7 +5,8 @@ import { findLabels, labelText } from "./labels";
 import { crop, ocrPrep, resize, type RgbaImage } from "./picture";
 import { findList, type Row } from "./remnant-rows";
 import { readRunes, type RowRunes } from "./runes";
-import type { ReadLine } from "./tess";
+import { readHover, type Point } from "./read-hover";
+import type { ReadLine, ReadPage } from "./tess";
 
 /** Bigger pictures are made smaller first: it reads as well, and faster */
 const TALL = 1440;
@@ -28,7 +29,21 @@ export function fromBgra(
   return { width, height, data };
 }
 
-export function readScreen(full: RgbaImage, read: ReadLine): ScreenRead {
+/** Words that only an open tooltip has */
+const TOOLTIP =
+  /stack size|item level|right click|requires|uses remaining|limited to/i;
+
+/** A name, not the scraps found in a window's frame */
+const isName = (text: string) => {
+  const letters = text.replace(/[^A-Za-z]/g, "").length;
+  return letters >= 5 && letters >= text.length * 0.7;
+};
+
+export function readScreen(
+  full: RgbaImage,
+  read: ReadLine,
+  hover?: { page: ReadPage; at: Point | null },
+): ScreenRead {
   const k = rescale(full.height);
   const img =
     k === 1
@@ -39,6 +54,15 @@ export function readScreen(full: RgbaImage, read: ReadLine): ScreenRead {
   // other plain boxes can pass for a list, but they hold no names
   const isList = panel.filter((l) => l.runes?.length).length > 0;
   const labels = isList ? panel : readGround(img, read);
+  // a tooltip's title can pass for a label, so with few names look closer
+  const names = labels.filter((l) => isName(l.text)).length;
+  if (hover?.at && !isList && names <= 2) {
+    const got = readHover(full, hover.at, hover.page);
+    const tooltip = got.labels.some((l) => TOOLTIP.test(l.text));
+    if (got.labels.length && (!names || tooltip || got.cost != null)) {
+      return { kind: "hover", ...got };
+    }
+  }
   return {
     kind: isList ? "remnant" : "ground",
     labels: labels.map((l) => ({

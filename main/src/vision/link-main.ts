@@ -37,10 +37,11 @@ export class OcrWorker {
   }
 
   /** One picture of the game, read once */
-  async readScreen(image: ImageData) {
+  async readScreen(image: ImageData, at: { x: number; y: number } | null) {
     return await this.api.readScreen(
       Comlink.transfer(image, [image.data.buffer]),
       this.files(),
+      at,
     );
   }
 

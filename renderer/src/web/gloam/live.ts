@@ -23,6 +23,7 @@ import {
   scoreMods,
   verdict,
 } from "./build";
+import { useLedger } from "./use-ledger";
 import { isTablet, isWaystone, readTablet, readWaystone } from "./maps";
 import {
   DWELL_MS,
@@ -240,6 +241,16 @@ export const useLive = createGlobalState(() => {
       if (isWaystone(i)) {
         const w = readWaystone(i, AppConfig().gloam.res);
         const worst = w.dangers.slice(0, 2).map((d) => d.text);
+        const p = price.value;
+        if (p && w.tone === "low" && p.list >= AppConfig().gloam.minSellEx) {
+          const why = `Too risky for you: ${worst.join(", ")}`;
+          return {
+            label: LABEL.SELL,
+            why: `${why}.`,
+            brief: why,
+            tone: "good",
+          };
+        }
         return {
           label: w.title,
           why: worst.length ? `${worst.join(", ")}.` : w.why,
@@ -324,6 +335,10 @@ export const useLive = createGlobalState(() => {
   });
 
   // ---- the list of checked items
+  const ledger = useLedger();
+  /** where the cursor was, to tell two equal stacks apart */
+  let spot: { x: number; y: number } | undefined;
+  let counted = "";
   watch([item, price, call, busy], () => {
     const i = item.value;
     if (!i || busy.value || error.value) return;
@@ -333,6 +348,11 @@ export const useLive = createGlobalState(() => {
       call.value?.label || (price.value ? "Average price" : "Check"),
       call.value?.tone === "low" ? null : price.value,
     );
+    // a changed setting works the call out again; that is no new check
+    const seen = `${checkedAt.value}|${price.value?.list}`;
+    if (seen === counted) return;
+    counted = seen;
+    ledger.count(i, title.value, price.value, spot);
   });
 
   // ---- your own listings
@@ -451,6 +471,7 @@ export const useLive = createGlobalState(() => {
   MainProcess.onEvent("MAIN->CLIENT::item-text", (e) => {
     if (e.target !== "gloam-quick" && e.target !== "price-check") return;
     const parsed = parseClipboard(e.clipboard);
+    spot = e.position;
     show(parsed.isOk() ? parsed.value : null);
     queuePricesFetch();
     if (!item.value || found.value) return;

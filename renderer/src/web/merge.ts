@@ -10,7 +10,7 @@ export function mergeChanges<T extends object>(
   local: T,
   base: T | null,
   incoming: T,
-  /** keys that are compared one level deeper */
+  /** keys whose contents are compared one by one, at any depth */
   deeper: string[] = [],
 ): T {
   if (!base) return incoming;
@@ -21,7 +21,12 @@ export function mergeChanges<T extends object>(
     if (isDeepEqual(now[key], was[key])) continue;
     out[key] =
       deeper.includes(key) && out[key] && was[key] && now[key]
-        ? mergeChanges(out[key] as Plain, was[key] as Plain, now[key] as Plain)
+        ? mergeChanges(
+            out[key] as Plain,
+            was[key] as Plain,
+            now[key] as Plain,
+            deeper,
+          )
         : now[key];
   }
   return out as T;

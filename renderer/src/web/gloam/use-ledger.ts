@@ -1,0 +1,181 @@
+import { computed, shallowRef, watch } from "vue";
+import { createGlobalState } from "@vueuse/core";
+import type { ParsedItem } from "@/parser";
+import { usePoeninja } from "@/web/background/Prices";
+import { AppConfig, saveConfig } from "../Config";
+import type { PriceInfo } from "./build";
+import {
+  count as countIn,
+  emptySession,
+  Favour,
+  noteDay,
+  rank,
+  result,
+  Row,
+  sum,
+} from "./ledger";
+import { isTablet, isWaystone, readTablet } from "./maps";
+import { itemKey } from "./quick";
+import { runs } from "./run-log";
+import { useMoney } from "./useMoney";
+
+const id = () => Math.random().toString(36).slice(2, 8);
+const today = () => new Date().toLocaleDateString("en-CA");
+
+export const useLedger = createGlobalState(() => {
+  const { itemEx } = useMoney();
+  const { dbVersion } = usePoeninja();
+  const book = computed(() => AppConfig().gloam.ledger);
+  const now = shallowRef(Date.now());
+  setInterval(() => (now.value = Date.now()), 10_000);
+
+  const tabs = computed(() => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    dbVersion.value;
+    return book.value.stash.tabs.map((t) => ({ ...t, ...sum(t.rows, itemEx) }));
+  });
+  const stashEx = computed(() => tabs.value.reduce((a, t) => a + t.ex, 0));
+  const loot = computed(() => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    dbVersion.value;
+    return sum(book.value.session.loot, itemEx);
+  });
+  const outcome = computed(() =>
+    result(book.value.session, loot.value.ex, now.value),
+  );
+  const favours = computed(() =>
+    rank(book.value.board, AppConfig().gloam.minSellEx),
+  );
+
+  /** Called for every item you check; it goes where you said, or nowhere */
+  function count(
+    item: ParsedItem,
+    name: string,
+    price: PriceInfo | null,
+    spot?: Row["spot"],
+  ) {
+    const l = book.value;
+    const to = l.countTo;
+    if (!to) return;
+    const live = price?.source === "poe.ninja" && itemEx(name) != null;
+    const row: Row = {
+      key: live ? name : itemKey(item).slice(0, 600),
+      name,
+      count: item.stackSize?.value ?? 1,
+      ex: price?.list ?? null,
+      at: Date.now(),
+      ...(live && { live: true as const }),
+      ...(spot && { spot: { x: spot.x, y: spot.y } }),
+    };
+    if (to.to === "tab") {
+      const tab = l.stash.tabs.find((t) => t.id === to.id);
+      if (!tab) return;
+      tab.rows = countIn(tab.rows, row);
+      tab.at = row.at;
+      keepDay();
+    } else if (to.to === "loot") {
+      if (isWaystone(item)) row.juice = "waystone";
+      if (isTablet(item)) row.juice = String(readTablet(item).uses || 10);
+      l.session.loot = countIn(l.session.loot, row);
+    } else addFavour({ ...row, tribute: null });
+    saveConfig();
+  }
+
+  function addFavour(f: Omit<Favour, "key"> & { key?: string }) {
+    const { name, count, ex, tribute, at } = f;
+    const b = book.value.board;
+    const key = f.key ?? name;
+    const old = b.rows.find((r) => r.key === key || r.name === name);
+    if (old) {
+      Object.assign(old, {
+        count,
+        at,
+        ex: ex ?? old.ex,
+        tribute: tribute ?? old.tribute,
+      });
+    } else
+      b.rows = [...b.rows, { key, name, count, ex, tribute, at }].slice(-30);
+  }
+
+  function keepDay() {
+    const { stash } = book.value;
+    stash.days = noteDay(
+      stash.days,
+      today(),
+      Math.round(stashEx.value * 10) / 10,
+    );
+  }
+
+  // ---- stash
+  function addTab(name: string) {
+    const tab = {
+      id: id(),
+      name: name.trim() || "Tab",
+      at: Date.now(),
+      rows: [],
+    };
+    book.value.stash.tabs.push(tab);
+    book.value.countTo = { to: "tab", id: tab.id };
+  }
+  function dropTab(tabId: string) {
+    const l = book.value;
+    l.stash.tabs = l.stash.tabs.filter((t) => t.id !== tabId);
+    if (l.countTo?.to === "tab" && l.countTo.id === tabId) l.countTo = null;
+    keepDay();
+  }
+  /** forget what was in it and count it afresh */
+  function recount(tabId: string) {
+    const tab = book.value.stash.tabs.find((t) => t.id === tabId);
+    if (!tab) return;
+    tab.rows = [];
+    book.value.countTo = { to: "tab", id: tabId };
+  }
+
+  // ---- session
+  function start() {
+    const l = book.value;
+    l.session.since ??= Date.now();
+    l.countTo = { to: "loot" };
+  }
+  function pause() {
+    const { session } = book.value;
+    if (session.since) session.ran += Date.now() - session.since;
+    session.since = null;
+    if (book.value.countTo?.to === "loot") book.value.countTo = null;
+  }
+  /** the waystone and tablets you run mostly stay the same */
+  function reset() {
+    const { way, tablets } = book.value.session;
+    pause();
+    book.value.session = { ...emptySession(), way, tablets };
+  }
+  /** only the overlay counts maps, or two open windows would count each twice */
+  function countMaps() {
+    watch(runs, (r, was) => {
+      const { session } = book.value;
+      if (!session.since || !r.seen || r.seen === was.seen) return;
+      if (r.last < session.since) return;
+      session.maps += 1;
+      saveConfig();
+    });
+  }
+
+  return {
+    book,
+    now,
+    tabs,
+    stashEx,
+    loot,
+    outcome,
+    favours,
+    count,
+    addFavour,
+    addTab,
+    dropTab,
+    recount,
+    start,
+    pause,
+    reset,
+    countMaps,
+  };
+});

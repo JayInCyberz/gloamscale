@@ -1,0 +1,155 @@
+<template>
+  <div class="flex flex-col gap-4" data-test="stash">
+    <div class="flex flex-wrap items-baseline gap-x-8 gap-y-2">
+      <p>
+        <span class="text-gray-400">Stash</span>
+        <b class="tnum ml-2 text-2xl text-gray-100" data-test="stash-total">{{
+          fmtEx(stashEx)
+        }}</b>
+      </p>
+      <p>
+        <span class="text-gray-400">On sale</span>
+        <b class="tnum ml-2 text-lg text-gray-200">{{ fmtEx(selling) }}</b>
+      </p>
+      <p>
+        <span class="text-gray-400">Together</span>
+        <b class="tnum ml-2 text-lg text-gray-200">{{
+          fmtEx(stashEx + selling)
+        }}</b>
+      </p>
+      <p v-if="change" class="tnum text-gray-400">{{ change }}</p>
+    </div>
+
+    <form class="flex items-center gap-2" @submit.prevent="add">
+      <input
+        v-model="name"
+        placeholder="Name of the tab, such as Currency"
+        maxlength="30"
+        class="w-72 rounded border border-gray-700 bg-gray-900 px-2 py-1"
+      />
+      <button class="btn">Count this tab</button>
+    </form>
+    <p v-if="target" class="rounded bg-ember-900 p-2 text-gray-100">
+      Counting <b>{{ target.name }}</b>. In the game open that tab, press
+      {{ checkKey }} once, then <b>=</b> or middle click on each stack. The bar
+      at the top of the game shows the running total.
+      <button class="btn ml-2" @click="book.countTo = null">Done</button>
+    </p>
+    <p v-else-if="!tabs.length" class="text-gray-400">
+      Give a tab a name, then check each stack in it once. Later you only check
+      what changed. The game has no way for an app to read a whole tab at once.
+    </p>
+
+    <section v-for="t in tabs" :key="t.id" :class="$style.tab">
+      <div class="flex items-baseline gap-3">
+        <button
+          class="flex-1 text-left"
+          :aria-expanded="open === t.id"
+          @click="open = open === t.id ? '' : t.id"
+        >
+          <i
+            class="fas fa-fw mr-1 text-gray-500"
+            :class="open === t.id ? 'fa-chevron-down' : 'fa-chevron-right'"
+          /><b class="text-gray-100">{{ t.name }}</b>
+          <span class="tnum ml-2 text-gray-500"
+            >{{ t.list.length }} kinds, counted
+            {{ howLong(now - t.at) }} ago</span
+          >
+        </button>
+        <span v-if="t.unpriced" class="tnum text-gray-500"
+          >{{ t.unpriced }} without a price</span
+        >
+        <b class="tnum text-lg text-gray-100">{{ fmtEx(t.ex) }}</b>
+        <button class="btn" @click="book.countTo = { to: 'tab', id: t.id }">
+          Update
+        </button>
+        <button class="btn" @click="recount(t.id)">Start over</button>
+        <button
+          title="Remove this tab"
+          class="text-gray-600 hover:text-gray-200"
+          @click="dropTab(t.id)"
+        >
+          <i class="fas fa-times" />
+        </button>
+      </div>
+      <table v-if="open === t.id" class="tnum mt-2 w-full">
+        <tbody>
+          <tr v-for="r in t.list" :key="r.key">
+            <td class="py-0.5">{{ r.name }}</td>
+            <td class="text-right text-gray-300">×{{ num(r.count) }}</td>
+            <td class="text-right text-gray-500">
+              {{ r.ex == null ? "no price" : fmtEx(r.ex) }}
+            </td>
+            <td class="w-28 text-right text-gray-100">
+              {{ r.total == null ? "" : fmtEx(r.total) }}
+            </td>
+            <td class="w-8 text-right">
+              <button
+                title="Not there any more"
+                class="text-gray-600 hover:text-gray-200"
+                @click="drop(t.id, r)"
+              >
+                <i class="fas fa-times" />
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <p v-if="tabs.length" class="text-gray-500">
+      Currency follows the poe.ninja price. Gear keeps the price from when you
+      checked it. These are asking prices, so expect a bit less.
+    </p>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, shallowRef } from "vue";
+import { AppConfig } from "../Config";
+import type { PriceCheckWidget } from "@/web/overlay/interfaces";
+import type { Row } from "./ledger";
+import { howLong } from "./sales";
+import { useLedger } from "./use-ledger";
+import { useSales } from "./use-sales";
+import { num, useMoney } from "./useMoney";
+
+const { book, tabs, stashEx, now, addTab, dropTab, recount } = useLedger();
+const { fmtEx } = useMoney();
+const { open: listed } = useSales();
+const selling = computed(() => listed.value.reduce((a, s) => a + s.ex, 0));
+const name = shallowRef("");
+const open = shallowRef("");
+const target = computed(() => {
+  const to = book.value.countTo;
+  return to?.to === "tab" ? tabs.value.find((t) => t.id === to.id) : undefined;
+});
+const checkKey = computed(() => {
+  const w = AppConfig<PriceCheckWidget>("price-check")!;
+  return `${w.hotkeyHold} + ${w.hotkey === "Equal" ? "=" : w.hotkey}`;
+});
+function add() {
+  addTab(name.value);
+  name.value = "";
+}
+function drop(tab: string, r: Row) {
+  const t = book.value.stash.tabs.find((x) => x.id === tab)!;
+  t.rows = t.rows.filter((x) => (r.live ? x.name !== r.name : x.key !== r.key));
+}
+const change = computed(() => {
+  const { days } = book.value.stash;
+  if (days.length < 2) return "";
+  const from = days.at(-Math.min(days.length, 8))!;
+  const diff = stashEx.value - from.ex;
+  const day = new Date(`${from.day}T12:00`).toLocaleDateString([], {
+    day: "numeric",
+    month: "short",
+  });
+  return `${diff < 0 ? "Down" : "Up"} ${fmtEx(Math.abs(diff))} since ${day}`;
+});
+</script>
+
+<style lang="postcss" module>
+.tab {
+  @apply border-t border-gray-700 pt-2;
+}
+</style>

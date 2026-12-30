@@ -248,8 +248,11 @@ export interface ScreenLabel {
 }
 
 export interface ScreenRead {
-  kind: "ground" | "remnant";
+  /** hover: no names on screen but the tooltip of the item under the cursor */
+  kind: "ground" | "remnant" | "hover";
   labels: ScreenLabel[];
+  /** hover: the number under the item, its cost in Tribute at a Ritual */
+  cost?: number | null;
 }
 
 type IpcScreenRead = Event<

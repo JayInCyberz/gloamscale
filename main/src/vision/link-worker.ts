@@ -22,10 +22,18 @@ const WorkerBody = {
     _changeLangPromise = Bindings.changeLanguage(lang, binDir);
     await _changeLangPromise;
   },
-  async readScreen(image: ImageData, dir: string) {
+  /** `at`: the cursor, when it is over the game */
+  async readScreen(
+    image: ImageData,
+    dir: string,
+    at: { x: number; y: number } | null,
+  ) {
     _reader ??= openTess(dir);
-    const { line } = await _reader;
-    return readScreen(fromBgra(image.data, image.width, image.height), line);
+    const { line, page } = await _reader;
+    return readScreen(fromBgra(image.data, image.width, image.height), line, {
+      page,
+      at,
+    });
   },
   /** `game`: the whole screen, not a picture someone cut out */
   async readSheet(image: ImageData, dir: string, game: boolean) {

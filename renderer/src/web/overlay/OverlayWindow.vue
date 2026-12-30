@@ -80,6 +80,7 @@ import { AppConfig, saveConfig, pushHostConfig } from "@/web/Config";
 import LoadingAnimation from "./LoadingAnimation.vue";
 import NoticeToast from "../gloam/NoticeToast.vue";
 import TradePopup from "../gloam/TradePopup.vue";
+import { useLedger } from "../gloam/use-ledger";
 import { useTrade } from "../gloam/use-trade";
 import AlertToast from "../gloam/AlertToast.vue";
 import ScreenPrices from "../gloam/ScreenPrices.vue";
@@ -120,6 +121,7 @@ export default defineComponent({
     const { showing: alertShowing, watchPrices } = useAlerts();
     watchPrices();
     const trade = useTrade();
+    useLedger().countMaps();
     logRules.heard = trade.heard;
     keepFilter();
     keepFollow();

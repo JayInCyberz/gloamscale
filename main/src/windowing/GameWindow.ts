@@ -55,6 +55,16 @@ export class GameWindow extends EventEmitter {
     return OverlayController.screenshot();
   }
 
+  /** The cursor inside the game window, 0 to 1, or null when it is elsewhere */
+  cursor() {
+    const dip = screen.getCursorScreenPoint();
+    // the window's own numbers are in real pixels
+    const p = process.platform === "win32" ? screen.dipToScreenPoint(dip) : dip;
+    const { x, y, width, height } = this.bounds;
+    const at = { x: (p.x - x) / width, y: (p.y - y) / height };
+    return at.x > 0 && at.x < 1 && at.y > 0 && at.y < 1 ? at : null;
+  }
+
   /** What the game window shows right now, as BGRA */
   async picture() {
     if (process.platform === "win32") {

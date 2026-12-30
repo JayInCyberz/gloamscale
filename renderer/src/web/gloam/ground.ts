@@ -104,6 +104,25 @@ export interface PriceTag {
   notes: RuneNote[];
 }
 
+function uniqueNamed(text: string, book: Book) {
+  const key = plain(text);
+  for (const list of book.uniques.values()) {
+    const hit = list.find((u) => plain(u.name) === key);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+/** The item under the cursor: the topmost line that is a name */
+export function hovered(read: ScreenRead, book: Book) {
+  for (const l of read.labels) {
+    const { stack, name } = splitStack(l.text);
+    const hit = uniqueNamed(name, book) ?? findName(name, book);
+    if (hit) return { ...hit, stack, cost: read.cost ?? null, label: l };
+  }
+  return null;
+}
+
 export interface Answer {
   kind: ScreenRead["kind"];
   tags: PriceTag[];
@@ -125,6 +144,8 @@ export function priceScreen(
   book: Book,
   minSellEx: number,
   res: GloamConfig["res"],
+  /** the highest waystone tier you run */
+  tier = 0,
 ): Answer {
   const remnant = read.kind === "remnant";
   const tags = read.labels.flatMap((l): PriceTag[] => {
@@ -139,6 +160,10 @@ export function priceScreen(
     }
     if (remnant) {
       return [{ ...at, name: hit?.name ?? name, ex: null, tone: "low", notes }];
+    }
+    const juice = hit && !isUnique(l) ? juiceNote(hit.name, tier) : null;
+    if (juice) {
+      return [{ ...at, name: hit!.name, ex: null, notes, ...juice }];
     }
     const uniques =
       hit && isUnique(l) ? book.uniques.get(plain(hit.name)) : null;
@@ -167,6 +192,24 @@ export function priceScreen(
       ? (ranked.find((t) => !risky(t)) ?? null)
       : null;
   return { kind: read.kind, tags, read: read.labels.length, safer };
+}
+
+/** Waystones and tablets: a name alone has no price, but it says this much */
+export function juiceNote(
+  name: string,
+  tier: number,
+): { text: string; tone: Tone } | null {
+  const t = Number(/^Waystone \(Tier (\d+)\)$/.exec(name)?.[1]);
+  if (t) {
+    if (!tier || t < tier) return null;
+    return {
+      text: t > tier ? `tier ${t}, above your maps` : `tier ${t}, your maps`,
+      tone: "good",
+    };
+  }
+  return / Tablet$/.test(name) || name === "Tablet"
+    ? { text: "its lines decide, price check it", tone: "good" }
+    : null;
 }
 
 export interface RuneNote {

@@ -1,4 +1,7 @@
-// Settings of the Gloamscale panels. No imports, so the config can load early.
+// Settings of the Gloamscale panels. Imports nothing that needs the config, so
+// it can load early.
+import { emptyLedger, type Ledger } from "./ledger";
+
 export const ELEMENTS = ["cold", "chaos", "lightning", "fire"] as const;
 export type Element = (typeof ELEMENTS)[number];
 export const RES_CAP = 75;
@@ -233,6 +236,7 @@ export interface TradeConfig {
 }
 
 export interface GloamConfig {
+  ledger: Ledger;
   trade: TradeConfig;
   res: Record<Element, number | null>;
   useCaps: boolean;
@@ -308,6 +312,7 @@ export interface GloamConfig {
 }
 
 export const defaultGloam = (): GloamConfig => ({
+  ledger: emptyLedger(),
   trade: {
     popup: true,
     others: false,

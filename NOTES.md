@@ -1,3 +1,9 @@
+**1.28: what you earn**
+- **Stash value** (Market): count a tab with one press per stack. Currency follows the market from then on.
+- **Profit per hour** (Farm): loot less waystones, tablets and other costs.
+- **Ritual board** (Farm): hold the cursor on a favour and press Ctrl + 0. It ranks them by value for the Tribute: take, defer or skip.
+- **Waystones** from tier 15 get a live price, and Ctrl + 0 marks waystones and tablets on the ground.
+
 **1.27: buyers over the game**
 - **A trade whisper opens a small window:** who, what, the price and where it is in your stash. It warns when the offer is lower than your price.
 - **One press, one line:** Invite, Trade, "ty", "one sec", Kick or Hideout. Hold Ctrl and click, or give each its own key in Settings, Hotkeys. Nothing is sent by itself.

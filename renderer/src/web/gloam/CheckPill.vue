@@ -5,7 +5,10 @@
     <span v-for="k in keys" :key="k.key" class="text-gray-400"
       ><kbd :class="$style.key">{{ k.key }}</kbd> {{ k.does }}</span
     >
-    <span v-if="checked.length" class="tnum text-gray-200">
+    <b v-if="into" class="tnum text-green-400" data-test="counting">{{
+      into
+    }}</b>
+    <span v-else-if="checked.length" class="tnum text-gray-200">
       {{ checked.length }} checked<template v-if="worth.count"
         >, {{ worth.count }} to sell for about {{ fmtEx(worth.ex) }}</template
       >
@@ -17,6 +20,7 @@
 import { computed } from "vue";
 import { AppConfig, getConfigForHost } from "@/web/Config";
 import { checked, worth } from "./checked";
+import { useLedger } from "./use-ledger";
 import { useLive } from "./live";
 import { useMoney } from "./useMoney";
 
@@ -29,6 +33,18 @@ const covers = computed(() =>
   ),
 );
 const on = computed(() => checkMode.value && !covers.value);
+
+const { book, tabs, loot, favours } = useLedger();
+const into = computed(() => {
+  const to = book.value.countTo;
+  if (!to) return "";
+  if (to.to === "loot") {
+    return `Counting loot: ${fmtEx(loot.value.ex)}`;
+  }
+  if (to.to === "ritual") return `Ritual board: ${favours.value.length}`;
+  const t = tabs.value.find((x) => x.id === to.id);
+  return t ? `Counting ${t.name}: ${t.list.length}, ${fmtEx(t.ex)}` : "";
+});
 
 const SIGN: Record<string, string> = { Equal: "=", Minus: "-" };
 const BUTTON: Record<number, string> = {

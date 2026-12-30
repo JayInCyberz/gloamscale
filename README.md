@@ -1,4 +1,4 @@
-# Gloamscale 1.27
+# Gloamscale 1.28
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -143,6 +143,25 @@ Open it with the arrow button in the menu (Shift + Space) or at the top of a pri
 Market > **Alerts**. Pick a currency, rune or unique, whether it should fall or rise, and your price. When it gets there a message shows over the game for 12 seconds, and in the browser page. The alert stays marked in the list until you press Watch again or remove it.
 - Prices are poe.ninja averages, looked up about every half hour while Gloamscale runs. It doesn't search the trade site by itself, so rares can't be watched.
 
+## What your stash is worth
+Market > **Stash**. Name a tab, press **Count this tab**, then check each stack in the game once: Ctrl + = to start, then = or middle click. The bar at the top of the game shows the running total.
+- Currency follows the poe.ninja price from then on, so you only check a stack again when it changed. Gear keeps the price from its check.
+- It adds what you have on sale and says how the total moved over the last days.
+- An app can't read a whole tab at once: GGG has no such access for this game, and one press may read one item.
+
+## Profit per hour
+Farm > **Profit per hour**. Press **Start**, and every item you check counts as loot until you pause.
+- Set what a map costs you: the waystone, and up to three tablets with their uses. Check one in the game and press **I use this** to fill it in.
+- Maps count by themselves when "read client log" is on. Net profit is loot less maps, tablets and anything else you paid.
+- Loot counts at asking prices. Gold and what you don't check are not in it.
+
+## Ritual: which favour to take
+The Favours window shows pictures without names, so hold the cursor on one and press **Ctrl + 0**. The app reads the tooltip's name and the Tribute under the picture, and puts it on a board, best value for the Tribute first.
+- Farm > **Ritual** has the whole board. Type your Tribute and it says what to take, what to defer and what to skip.
+- **Add what I check** puts what you price check there too, for uniques and gear.
+- Without a number it goes by what that omen usually costs, from a guide dated 27 December 2026.
+- It was tested on drawn pictures, not on a real Favours window. If it misreads, type the number, and send me a screenshot.
+
 ## Buyers: whispers over the game
 Turn on "read client log" (Market > **Buyers** has the button). When someone whispers you from the trade site, a small window shows who, what, the price and the stash tab, column and row.
 - **Hold Ctrl and click** Invite, Trade, "ty", "one sec", Kick or Hideout. Without Ctrl your clicks go to the game, so it can't get in the way of a fight.
@@ -211,6 +230,7 @@ Press **Ctrl + 0**. It takes one picture of the game, reads the names in it and 
 
 **On the ground**
 - Every drop with a market price gets one, stacks included, and the dearest is marked. Prices stay for five seconds, since the drops move with you. Press again for a new look.
+- Waystones of your tier or higher and tablets are marked too. Their price depends on their lines, so price check them.
 - A name on the ground doesn't say what a rare item rolled, so rares get no price. Pick them up and price check them.
 - A unique's base can be several uniques. Then it shows the dearest: "up to 40 chaos".
 
@@ -245,8 +265,8 @@ A filter can't see what an unidentified item rolled, or which unique is on a bas
 Shift + Space, then **Farm**. Set your highest waystone tier and check your resistances and budget.
 - **Where to farm** splits farms into what you can do now and what to work toward, with cost, danger, tablets and steps. Every farm links its sources and shows how old they are.
 - **Tablets** says what each type is for. Click one for the lines worth having. "Search my stash" builds the search text for the game's search box.
-- **Your pace** counts maps, deaths and loot an hour from the game's log file, once you turn on "read client log" in Settings.
-- Price check a waystone to see if it is safe for your resistances, or a tablet to see if it is worth selling.
+- **Profit per hour** counts maps and loot from the game's log file, once you turn on "read client log" in Settings.
+- Price check a waystone to see if it is safe for your resistances. Tier 15 and up also get a live price, compared on item rarity, pack size, rare monsters and drop chance. Tablets get one when a line is worth something.
 
 The farm list was read from 1.0 guides on 29 December 2026 and does not update itself. The app warns you once it is over three weeks old. Income figures are what other players reported.
 

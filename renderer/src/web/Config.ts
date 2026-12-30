@@ -88,7 +88,13 @@ export async function initConfig() {
   Host.onEvent("MAIN->CLIENT::config-changed", (e) => {
     const incoming = JSON.parse(e.contents) as Config;
     const local = JSON.parse(JSON.stringify(_config.value)) as Config;
-    const merged = mergeChanges(local, _shared, incoming, ["gloam"]);
+    const merged = mergeChanges(local, _shared, incoming, [
+      "gloam",
+      "ledger",
+      "stash",
+      "session",
+      "board",
+    ]);
     // the tab you look at is a matter of each window
     if (Host.isBrowserTab) merged.gloam.tab = local.gloam.tab;
     _lastSavedConfig = incoming;

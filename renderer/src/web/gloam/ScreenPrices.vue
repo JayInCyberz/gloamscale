@@ -12,13 +12,17 @@
         }"
       >
         <b class="tnum">
-          <template v-if="t.ex == null">no market price</template>
+          <template v-if="t.ex == null">{{
+            t.text ?? "no market price"
+          }}</template>
           <template v-else>{{ t.text }} {{ fmtEx(t.ex) }}</template>
         </b>
         <span v-if="t.stack > 1 && t.ex != null" class="tnum text-gray-400">
           {{ fmtEx(t.ex / t.stack) }} each
         </span>
-        <span v-if="t.text" class="text-gray-400">{{ t.name }}</span>
+        <span v-if="t.text && t.ex != null" class="text-gray-400">{{
+          t.name
+        }}</span>
         <span v-if="t.tone === 'best'" :class="$style.best">{{
           answer.kind === "remnant" ? "pays most" : "best"
         }}</span>
@@ -34,6 +38,26 @@
         </span>
       </div>
     </template>
+    <div v-if="board" :class="$style.board" data-test="board">
+      <p class="text-gray-400">
+        Ritual board{{
+          book.board.have == null ? "" : `, ${book.board.have} Tribute`
+        }}
+      </p>
+      <p
+        v-for="f in favours.slice(0, 7)"
+        :key="f.key"
+        class="tnum flex gap-3"
+        :class="f.key === newest ? 'text-gray-100' : 'text-gray-300'"
+      >
+        <b class="w-12" :class="CALL[f.call]">{{ f.call }}</b>
+        <span class="flex-1">{{ f.name }}</span>
+        <span>{{ f.total == null ? "no price" : fmtEx(f.total) }}</span>
+        <span class="w-24 text-right text-gray-500">{{
+          f.tribute == null ? "" : `${f.tribute} Tribute`
+        }}</span>
+      </p>
+    </div>
     <p v-if="line" :class="$style.line" role="status">{{ line }}</p>
   </div>
 </template>
@@ -46,28 +70,47 @@ import {
   GEM_NS_NAMES,
   UNIQUE_NS_NAMES,
 } from "@/assets/data";
-import { AppConfig } from "@/web/Config";
+import type { ScreenRead } from "@ipc/types";
+import { AppConfig, saveConfig } from "@/web/Config";
 import { MainProcess } from "@/web/background/IPC";
 import { usePoeninja } from "@/web/background/Prices";
-import { type Answer, type Book, makeBook, priceScreen } from "./ground";
+import {
+  type Answer,
+  type Book,
+  hovered,
+  makeBook,
+  priceScreen,
+} from "./ground";
+import { bestTier } from "./farms";
+import { useLedger } from "./use-ledger";
 import { useMoney } from "./useMoney";
 
 const { listPriced, queuePricesFetch, dbVersion } = usePoeninja();
 const { divToEx, fmtEx } = useMoney();
 
 /** Drops move with you, the Remnant list stays where it is */
-const STAY = { ground: 5000, remnant: 20_000 };
+const STAY = { ground: 5000, remnant: 20_000, hover: 9000 };
+const CALL = {
+  Take: "text-green-400",
+  Defer: "text-ember-400",
+  Skip: "text-gray-500",
+  Check: "text-gray-300",
+};
+const { book, favours, addFavour } = useLedger();
+/** show the board, and which line is new on it */
+const board = shallowRef(false);
+const newest = shallowRef("");
 
 const state = shallowRef<"looking" | "failed" | "done" | null>(null);
 const answer = shallowRef<Answer | null>(null);
 let timer: ReturnType<typeof setTimeout> | undefined;
-let book: { of: number; at: number; made: Book } | undefined;
+let names: { of: number; at: number; made: Book } | undefined;
 
 function theBook(): Book {
   const now = Date.now();
   // prices are kept, but not for so long that they go stale
-  if (book?.of === dbVersion.value && now - book.at < 30 * 6e4) {
-    return book.made;
+  if (names?.of === dbVersion.value && now - names.at < 30 * 6e4) {
+    return names.made;
   }
   const rows = listPriced().flatMap((r) => {
     const ex = divToEx(r.value);
@@ -82,7 +125,7 @@ function theBook(): Book {
       return base ? [{ name: r.name, base, ex: r.ex }] : [];
     }),
   );
-  book = { of: dbVersion.value, at: now, made };
+  names = { of: dbVersion.value, at: now, made };
   return made;
 }
 
@@ -90,7 +133,10 @@ const line = computed(() => {
   if (state.value === "failed") return "Couldn't read the screen. Try again.";
   const a = answer.value;
   if (!a) return null;
-  if (!book?.made || ![...book.made.names.values()].some((n) => n.ex != null)) {
+  if (
+    !names?.made ||
+    ![...names.made.names.values()].some((n) => n.ex != null)
+  ) {
     return "No prices loaded yet. Try again in a moment.";
   }
   if (a.kind === "remnant") {
@@ -98,7 +144,9 @@ const line = computed(() => {
       ? null
       : "None of these rewards has a market price.";
   }
-  if (!a.read) return "No item names found. Show them first, then press again.";
+  if (!a.read) {
+    return "No item names found. Show the names of drops first. In a window, hold the cursor on an item.";
+  }
   return a.tags.length
     ? null
     : "Nothing here has a market price. Rares show theirs once you pick them up and check them.";
@@ -108,6 +156,33 @@ function clear() {
   clearTimeout(timer);
   state.value = null;
   answer.value = null;
+  board.value = false;
+}
+
+/** A window with pictures: the one under the cursor, and the board it is on */
+function hover(e: ScreenRead) {
+  const hit = hovered(e, theBook());
+  answer.value = { kind: "hover", tags: [], read: hit ? 1 : 0, safer: null };
+  if (!hit) return;
+  const { name, ex, stack, cost, label: l } = hit;
+  answer.value.tags.push({
+    x: l.x1,
+    y: (l.y0 + l.y1) / 2,
+    name,
+    ex: ex == null ? null : ex * stack,
+    stack,
+    tone: "good",
+    notes: [],
+  });
+  const ritual =
+    cost != null ||
+    name.startsWith("Omen of ") ||
+    book.value.countTo?.to === "ritual";
+  if (!ritual) return;
+  addFavour({ name, count: stack, ex, tribute: cost, at: Date.now() });
+  newest.value = name;
+  board.value = true;
+  saveConfig();
 }
 
 MainProcess.onEvent("MAIN->CLIENT::screen-read", (e) => {
@@ -118,7 +193,17 @@ MainProcess.onEvent("MAIN->CLIENT::screen-read", (e) => {
   }
   if (e.state === "done") {
     const cfg = AppConfig().gloam;
-    answer.value = priceScreen(e, theBook(), cfg.minSellEx, cfg.res);
+    if (e.kind === "hover") {
+      hover(e);
+    } else {
+      answer.value = priceScreen(
+        e,
+        theBook(),
+        cfg.minSellEx,
+        cfg.res,
+        bestTier(cfg),
+      );
+    }
   }
   state.value = e.state;
   timer = setTimeout(clear, e.state === "done" ? STAY[e.kind] : 4000);
@@ -148,6 +233,14 @@ MainProcess.onEvent("MAIN->CLIENT::screen-read", (e) => {
   &[data-tone="best"] {
     @apply border-green-400;
   }
+}
+.board {
+  position: absolute;
+  left: 50%;
+  bottom: 22%;
+  transform: translateX(-50%);
+  width: 30rem;
+  @apply flex flex-col rounded border border-ember-600 bg-gray-900 px-4 py-2;
 }
 .best,
 .safe {
