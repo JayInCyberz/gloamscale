@@ -74,7 +74,7 @@
           </table>
           <p class="mt-2 text-gray-500">
             {{
-              offered
+              offered.length
                 ? "The lists hold what you pasted and what your searches found."
                 : "The lists fill up with what you paste here and what you find under What to fix or Bargains."
             }}

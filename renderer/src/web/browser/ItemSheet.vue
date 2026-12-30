@@ -308,6 +308,14 @@
             :slope="deal?.slope"
           />
           <p v-if="!anyCraft" class="text-gray-400">{{ noCraft }}</p>
+          <button
+            v-else
+            class="btn mt-2"
+            title="Keeps count of the orbs and what came of it"
+            @click="logCraft"
+          >
+            Log a craft on this
+          </button>
         </section>
       </div>
     </div>
@@ -397,6 +405,7 @@ import { go } from "../gloam/nav";
 import { sayHours } from "../gloam/goals";
 import { tagFromNote } from "../gloam/reprice";
 import { useWhatIf } from "../gloam/use-whatif";
+import { startCraft } from "../gloam/use-craft-log";
 import { useGoals } from "../gloam/use-goals";
 import CraftCard from "../gloam/CraftCard.vue";
 import CraftSale from "../gloam/CraftSale.vue";
@@ -434,6 +443,13 @@ const item = computed(() => {
   const parsed = text.value ? parseClipboard(text.value) : null;
   return parsed?.isOk() ? parsed.value : null;
 });
+function logCraft() {
+  startCraft({
+    name: item.value!.info.name,
+    start: Math.round((dear.value ?? 0) * 10) / 10,
+  });
+  go({ tab: "character", view: "craft" });
+}
 const { tryOn } = useWhatIf();
 function tryIt() {
   const ex = dear.value;

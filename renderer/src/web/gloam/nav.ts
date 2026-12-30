@@ -3,7 +3,9 @@ import { reactive } from "vue";
 import { AppConfig } from "../Config";
 
 export const views = reactive({
-  character: "fix" as "fix" | "whatif" | "goal" | "craft" | "build",
+  character: "fix" as
+    "fix" | "whatif" | "play" | "deaths" | "goal" | "craft" | "build",
+  craft: "plan" as "plan" | "log",
   farm: "where" as "where" | "atlas" | "tablets" | "bosses" | "pace" | "ritual",
   market: "flips" as
     | "bargains"
@@ -22,7 +24,11 @@ export const wanted = reactive({ price: "", boss: "", farm: "" });
 export type Place =
   | { tab: "farm"; view: (typeof views)["farm"] }
   | { tab: "market"; view: (typeof views)["market"] }
-  | { tab: "character"; view: (typeof views)["character"] }
+  | {
+      tab: "character";
+      view: (typeof views)["character"];
+      part?: (typeof views)["craft"];
+    }
   | {
       tab:
         | "home"
@@ -36,7 +42,10 @@ export type Place =
     };
 
 export function go(to: Place) {
-  if (to.tab === "character") views.character = to.view;
+  if (to.tab === "character") {
+    views.character = to.view;
+    if (to.view === "craft" && to.part) views.craft = to.part;
+  }
   if (to.tab === "farm") views.farm = to.view;
   if (to.tab === "market") views.market = to.view;
   AppConfig().gloam.tab = to.tab;

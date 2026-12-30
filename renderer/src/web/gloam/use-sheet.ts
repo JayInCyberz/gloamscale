@@ -2,6 +2,9 @@
 // or from a picture pasted on the page.
 import { shallowRef } from "vue";
 import { createGlobalState } from "@vueuse/core";
+import { readSummary } from "./deaths";
+import { views } from "./nav";
+import { useDeaths } from "./use-deaths";
 import type { SheetText } from "@ipc/types";
 import { AppConfig, saveConfig } from "../Config";
 import { Host } from "../background/IPC";
@@ -33,6 +36,12 @@ export const useSheet = createGlobalState(() => {
 
   /** Gives back what to say about it; throws with what went wrong */
   function take(seen: SheetText): { title: string; text: string } {
+    const death = readSummary(seen);
+    if (death) {
+      const said = useDeaths().fromScreen(death);
+      views.character = "deaths";
+      return said;
+    }
     const read = readSheet(seen);
     const cfg = AppConfig().gloam;
     const found = Object.keys(read.res).length;
@@ -40,7 +49,7 @@ export const useSheet = createGlobalState(() => {
       throw new Error(
         read.panel
           ? "The resistances are out of sight. Scroll the character panel down to Resistances and try again."
-          : "No character panel found. Open it, scroll to Resistances and try again.",
+          : "No character panel or Death Summary found. Open one of them and try again.",
       );
     }
     rightCharacter(read);
@@ -99,7 +108,7 @@ export const useSheet = createGlobalState(() => {
   function listen() {
     Host.onEvent("MAIN->CLIENT::sheet-read", (e) => {
       if (e.state === "looking") {
-        say("Reading the character panel", "This takes a few seconds.");
+        say("Reading the panel", "This takes a few seconds.");
       } else if (e.state === "failed") {
         say("Couldn't read the screen", "Try again in a moment.");
       } else {

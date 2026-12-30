@@ -16,6 +16,7 @@ import {
 } from "./ledger";
 import { logRules } from "../client-log/client-log";
 import { active, classNow } from "./profiles";
+import { useDeaths } from "./use-deaths";
 import { keepRecap, recapOf } from "./recap";
 import { keepPace } from "./goals";
 import { isTablet, isWaystone, readTablet } from "./maps";
@@ -187,6 +188,7 @@ export const useLedger = createGlobalState(() => {
   /** only the overlay counts maps, or two open windows would count each twice */
   function countMaps() {
     logRules.died = (name, at) => {
+      useDeaths().fromLog(name, at);
       const { session } = book.value;
       if (!session.since || at < session.since) return;
       // others in your party die too

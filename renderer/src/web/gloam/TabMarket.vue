@@ -138,6 +138,13 @@
     </template>
 
     <template v-else>
+      <p v-if="view === 'movers'" class="text-gray-400">
+        What you have or starred comes first, then the biggest moves of the
+        week. Click a row for its chart and the reason.
+        <span v-if="saving" class="block text-gray-100" data-test="saving">{{
+          saving
+        }}</span>
+      </p>
       <input
         v-model="query"
         class="rounded border border-gray-700 bg-gray-900 px-2 py-1"
@@ -162,53 +169,89 @@
             <th class="text-right font-normal">Price</th>
             <th class="w-20 pl-4 font-normal">7 days</th>
             <th class="text-right font-normal">Change</th>
+            <th class="w-28 pl-4 font-normal">Sell or hold</th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="r in rows" :key="r.name" :class="$style.row">
-            <td class="w-6">
-              <button
-                :title="starred(r.name) ? 'Unstar' : 'Star'"
-                :class="starred(r.name) ? 'text-ember-500' : 'text-gray-700'"
-                @click="star(r.name)"
-              >
-                <i class="fas fa-star" />
-              </button>
-            </td>
-            <td>
-              <span class="flex items-center gap-2"
-                ><item-art :named="r.name" :size="1.75" />{{ r.name }}</span
-              >
-            </td>
-            <td class="text-right text-gray-100">{{ priceOf(r.value) }}</td>
-            <td class="pl-4">
-              <svg viewBox="0 0 60 16" class="h-4 w-16" aria-hidden="true">
-                <polyline
-                  :points="spark(r.points)"
-                  fill="none"
-                  stroke="rgb(var(--g-500))"
-                  stroke-width="1.5"
-                />
-              </svg>
-            </td>
-            <td
-              class="text-right"
-              :class="
-                r.change > 0
-                  ? 'text-green-400'
-                  : r.change < 0
-                    ? 'text-red-400'
-                    : 'text-gray-500'
-              "
+          <template v-for="r in rows" :key="r.name">
+            <tr
+              :class="[$style.row, $style.press]"
+              :aria-expanded="openRow === r.name"
+              data-test="price-row"
+              @click="openRow = openRow === r.name ? '' : r.name"
             >
-              {{ r.change > 0 ? "+" : r.change < 0 ? "−" : ""
-              }}{{ Math.round(Math.abs(r.change)) }}%
-            </td>
-          </tr>
+              <td class="w-6">
+                <button
+                  :title="starred(r.name) ? 'Unstar' : 'Star'"
+                  :class="starred(r.name) ? 'text-ember-500' : 'text-gray-700'"
+                  @click.stop="star(r.name)"
+                >
+                  <i class="fas fa-star" />
+                </button>
+              </td>
+              <td>
+                <span class="flex items-center gap-2"
+                  ><item-art :named="r.name" :size="1.75" />{{ r.name }}</span
+                >
+              </td>
+              <td class="text-right text-gray-100">{{ priceOf(r.value) }}</td>
+              <td class="pl-4">
+                <svg viewBox="0 0 60 16" class="h-4 w-16" aria-hidden="true">
+                  <polyline
+                    :points="spark(r.points)"
+                    fill="none"
+                    stroke="rgb(var(--g-500))"
+                    stroke-width="1.5"
+                  />
+                </svg>
+              </td>
+              <td
+                class="text-right"
+                :class="
+                  r.change > 0
+                    ? 'text-green-400'
+                    : r.change < 0
+                      ? 'text-red-400'
+                      : 'text-gray-500'
+                "
+              >
+                {{ r.change > 0 ? "+" : r.change < 0 ? "−" : ""
+                }}{{ Math.round(Math.abs(r.change)) }}%
+              </td>
+              <td class="whitespace-nowrap pl-4" :class="TREND[r.trend.call]">
+                {{ COIN.has(r.name) ? "" : r.trend.say }}
+              </td>
+            </tr>
+            <tr v-if="openRow === r.name" data-test="trend">
+              <td></td>
+              <td colspan="5" class="pb-4 pt-1">
+                <p
+                  v-if="r.name === 'Exalted Orb' && saving"
+                  class="mb-2 text-gray-100"
+                >
+                  {{ saving }}
+                </p>
+                <p v-else-if="!COIN.has(r.name)" class="mb-2 text-gray-100">
+                  {{ r.trend.why }}
+                </p>
+                <p v-if="mineOf(r.name)" class="mb-2 text-gray-300">
+                  Your stash count has {{ num(mineOf(r.name)) }} of it, about
+                  {{ priceOf(r.value * mineOf(r.name)) }}.
+                </p>
+                <trend-chart
+                  v-if="r.points.filter((p) => p != null).length > 1"
+                  :name="r.name"
+                  :points="r.points"
+                />
+              </td>
+            </tr>
+          </template>
         </tbody>
       </table>
       <p class="text-gray-500">
-        poe.ninja, refreshed about every half hour. Prices move fast.
+        poe.ninja, refreshed about every half hour. "Hold" and "sell now" follow
+        the past week, and a trend can turn at any time. Rares have no trend,
+        because no two are the same.
       </p>
     </template>
   </div>
@@ -224,6 +267,9 @@ import { useLeagues } from "../background/Leagues";
 import { loadFlips } from "./flips";
 import { views, wanted } from "./nav";
 import { Checked, checked, forget, worth } from "./checked";
+import { savings, THIN, trendOf } from "./trends";
+import TrendChart from "./TrendChart.vue";
+import { useLedger } from "./use-ledger";
 import { hash } from "./history";
 import { toListPrice } from "./build";
 import StashView from "./StashView.vue";
@@ -244,7 +290,7 @@ const VIEWS = (
     { id: "bargains", name: "Bargains" },
     { id: "flips", name: "Flips" },
     { id: "prices", name: "Prices" },
-    { id: "movers", name: "Movers" },
+    { id: "movers", name: "Trends" },
     { id: "watch", name: "Starred" },
     { id: "alerts", name: "Alerts" },
     { id: "checked", name: "Checked" },
@@ -292,17 +338,55 @@ function listIt(c: Checked) {
   });
 }
 
-const all = computed(() => (dbVersion.value ? listExchange() : []));
+const all = computed(() =>
+  (dbVersion.value ? listExchange() : []).map((r) => ({
+    ...r,
+    trend: trendOf(r.points, r.volume),
+  })),
+);
+/** you pay with these, so there is nothing to sell or hold */
+const COIN = new Set(["Divine Orb", "Exalted Orb"]);
+const openRow = shallowRef("");
+const TREND = {
+  sell: "text-red-400",
+  hold: "text-green-400",
+  either: "text-gray-300",
+  unsure: "text-gray-500",
+};
+const saving = computed(() => {
+  const ex = all.value.find((r) => r.name === "Exalted Orb");
+  return ex ? savings(ex.trend) : null;
+});
+const { tabs } = useLedger();
+const counts = computed(() => {
+  const out = new Map<string, number>();
+  for (const t of tabs.value)
+    for (const r of t.list)
+      if (r.live) out.set(r.name, (out.get(r.name) ?? 0) + r.count);
+  return out;
+});
+const mineOf = (name: string) => counts.value.get(name) ?? 0;
 const rows = computed(() => {
   const q = query.value.trim().toLowerCase();
   const list = all.value.filter((r) => !q || r.name.toLowerCase().includes(q));
   if (view.value === "watch") return list.filter((r) => starred(r.name));
   if (view.value === "movers") {
     // under half a divine a day the percentage is noise
-    return list
-      .filter((r) => r.volume >= 0.5 && Math.abs(r.change) < 1000)
+    const own = (r: (typeof list)[number]) =>
+      mineOf(r.name) > 0 || starred(r.name);
+    const big = list
+      .filter((r) => !own(r) && r.volume >= THIN && Math.abs(r.change) < 1000)
       .sort((a, b) => Math.abs(b.change) - Math.abs(a.change))
       .slice(0, 25);
+    return [
+      ...list
+        .filter(own)
+        .sort(
+          (a, b) =>
+            b.value * (mineOf(b.name) || 1) - a.value * (mineOf(a.name) || 1),
+        ),
+      ...big,
+    ];
   }
   return list.sort((a, b) => b.volume - a.volume).slice(0, 40);
 });
@@ -368,6 +452,12 @@ watch(
 </script>
 
 <style lang="postcss" module>
+.press {
+  cursor: pointer;
+  &:hover {
+    @apply bg-gray-900;
+  }
+}
 .view {
   @apply rounded px-3 py-1.5 leading-none text-gray-400;
   &:hover {

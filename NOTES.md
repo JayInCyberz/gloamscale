@@ -1,3 +1,9 @@
+**1.38: how to play, deaths, trends, crafting log**
+- **Character > How to play:** your skill order in maps and on bosses, when to swap weapon sets, and the usual mistakes.
+- **Character > Deaths:** open the game's Death Summary after you die and press Ctrl + 9. It finds what keeps killing you and the cheapest fix.
+- **Market > Trends:** sell now or hold, with a seven-day chart and the reason.
+- **Character > Craft a piece > Crafting log:** count orbs and results, and see whether crafting really pays.
+
 **1.37: bargains and gear what-if**
 - **Market > Bargains:** press once and it looks for underpriced items to flip or to wear, within your budget, and says why. It never searches on its own.
 - **Character > Gear what-if:** swap several pieces on a copy of your character and see damage, survival, resistances and the total price together before you buy.

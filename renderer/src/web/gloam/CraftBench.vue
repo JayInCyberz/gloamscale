@@ -1,6 +1,20 @@
 <template>
   <div class="flex flex-col gap-4" data-test="bench">
-    <p v-if="!bench.ready.value" class="text-gray-400">
+    <div class="flex gap-1" role="radiogroup" aria-label="Crafting">
+      <button
+        v-for="p in PARTS"
+        :key="p.id"
+        role="radio"
+        :aria-checked="part === p.id"
+        :class="[$style.pick, { [$style.on]: part === p.id }]"
+        :data-test="`part-${p.id}`"
+        @click="part = p.id"
+      >
+        {{ p.name }}
+      </button>
+    </div>
+    <craft-log v-if="part === 'log'" />
+    <p v-else-if="!bench.ready.value" class="text-gray-400">
       Loading the crafting tables.
     </p>
     <template v-else>
@@ -96,7 +110,18 @@
         </p>
 
         <section v-if="best">
-          <h3>How to craft it</h3>
+          <h3 class="flex items-center gap-3">
+            How to craft it
+            <button
+              class="btn"
+              data-test="craft-start"
+              @click="
+                startCraft({ name: base, start: price, planned: best.total })
+              "
+            >
+              I'm crafting this, count what it costs
+            </button>
+          </h3>
           <craft-steps
             :steps="best.steps"
             roomy
@@ -143,18 +168,27 @@
 </template>
 
 <script setup lang="ts">
-import { computed, shallowRef, watch } from "vue";
+import { computed, shallowRef, toRef, watch } from "vue";
 import { AppConfig } from "../Config";
 import { useLeagues } from "../background/Leagues";
 import type { PriceCheckWidget } from "../overlay/interfaces";
 import { slotWords } from "./build";
 import { roughly } from "./craft";
+import CraftLog from "./CraftLog.vue";
+import { views } from "./nav";
+import { startCraft } from "./use-craft-log";
 import CraftSteps from "./CraftSteps.vue";
 import CraftWays from "./CraftWays.vue";
 import { Offer, shop } from "./shop";
 import { suggest, wantIn } from "./suggest";
 import { useCraft } from "./use-craft";
 import { num, useMoney } from "./useMoney";
+
+const PARTS = [
+  { id: "plan", name: "Plan a craft" },
+  { id: "log", name: "Crafting log" },
+] as const;
+const part = toRef(views, "craft");
 
 /** From a white base to something you would wear, next to the price of buying it */
 const KINDS: Record<string, [kind: string, itemClass: string]> = {
@@ -304,6 +338,15 @@ const answer = computed(() => {
 </script>
 
 <style lang="postcss" module>
+.pick {
+  @apply rounded border border-gray-700 px-3 py-1 text-gray-400;
+  &:hover {
+    @apply text-gray-100;
+  }
+}
+.on {
+  @apply border-ember-500 bg-gray-700 text-gray-100;
+}
 .field {
   @apply flex flex-col text-gray-400;
 

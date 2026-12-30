@@ -1,0 +1,153 @@
+<template>
+  <div class="flex flex-col gap-5" data-test="coach">
+    <template v-if="coach">
+      <p class="text-gray-400">
+        Eclipse Assassin with daggers.
+        {{
+          who
+            ? "Skills you don't have yet are marked."
+            : "Read in your character and it marks what you still miss."
+        }}
+      </p>
+      <div :class="$style.cols">
+        <section v-for="p in plays" :key="p.name" :data-test="p.test">
+          <h3 class="font-poe-sc text-lg text-gray-100">{{ p.name }}</h3>
+          <ol>
+            <li v-for="(s, i) in p.steps" :key="i" :class="$style.step">
+              <span class="tnum" :class="$style.num">{{ i + 1 }}</span>
+              <div>
+                <p>
+                  <b :class="s.missing ? 'text-gray-400' : 'text-gray-100'">{{
+                    s.skill
+                  }}</b>
+                </p>
+                <p class="text-gray-300">{{ s.do }}</p>
+                <p class="text-gray-500">{{ s.why }}</p>
+                <p v-if="s.missing" class="text-red-400">
+                  You don't have it yet. {{ s.missing }}
+                </p>
+              </div>
+            </li>
+          </ol>
+        </section>
+      </div>
+
+      <section>
+        <h3 class="font-poe-sc text-lg text-gray-100">Maps and bosses apart</h3>
+        <table class="mt-1 w-full" :class="$style.table">
+          <tr>
+            <th></th>
+            <th>Maps</th>
+            <th>Bosses</th>
+          </tr>
+          <tr v-for="d in coach.differ" :key="d.what">
+            <td class="text-gray-400">{{ d.what }}</td>
+            <td class="text-gray-100">{{ d.maps }}</td>
+            <td class="text-gray-100">{{ d.bosses }}</td>
+          </tr>
+        </table>
+        <button class="btn mt-2" @click="go({ tab: 'farm', view: 'bosses' })">
+          What each boss does
+        </button>
+      </section>
+
+      <div :class="$style.cols">
+        <section data-test="coach-swap">
+          <h3 class="font-poe-sc text-lg text-gray-100">Weapon sets</h3>
+          <p class="text-gray-100">{{ coach.swap.title }}</p>
+          <p v-for="l in coach.swap.lines" :key="l" class="text-gray-400">
+            {{ l }}
+          </p>
+        </section>
+        <section>
+          <h3 class="font-poe-sc text-lg text-gray-100">What goes wrong</h3>
+          <p v-for="m in coach.mistakes" :key="m.text" class="mb-1">
+            <span class="text-gray-100">{{ m.text }}.</span>
+            {{ " " }}<span class="text-gray-400">{{ m.why }}</span>
+          </p>
+        </section>
+      </div>
+
+      <p class="text-gray-500">
+        From guides read on 30 December 2026:
+        <template v-for="(s, i) in SOURCES" :key="s.url"
+          ><template v-if="i">, </template
+          ><button class="underline hover:text-gray-100" @click="open(s.url)">
+            {{ s.name }}
+          </button></template
+        >. A patch can change this.
+      </p>
+    </template>
+
+    <template v-else>
+      <p class="text-gray-100">
+        There is no play order here for your build yet.
+        <span class="block text-gray-400"
+          >Only the Eclipse Assassin with daggers is written up. Rather than
+          guess, here is what your character says.</span
+        >
+      </p>
+      <section v-if="who?.skills.length">
+        <h3 class="font-poe-sc text-lg text-gray-100">Weapon sets</h3>
+        <table class="mt-1 w-full" :class="$style.table">
+          <tr v-for="r in mySets" :key="r.name">
+            <td class="w-40 text-gray-400">{{ r.name }}</td>
+            <td class="text-gray-100">{{ r.skills.join(", ") }}</td>
+          </tr>
+        </table>
+      </section>
+      <button
+        class="btn self-start"
+        @click="go({ tab: 'character', view: 'build' })"
+      >
+        Follow a build
+      </button>
+    </template>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed } from "vue";
+import { AppConfig } from "../Config";
+import { COACH_SOURCES, coachFor, setsOf } from "./coach";
+import { go } from "./nav";
+
+const SOURCES = Object.values(COACH_SOURCES);
+const cfg = computed(() => AppConfig().gloam);
+const who = computed(() => cfg.value.character);
+const coach = computed(() => coachFor(cfg.value));
+const plays = computed(() => [
+  { name: "In maps", steps: coach.value!.maps, test: "coach-maps" },
+  { name: "On bosses", steps: coach.value!.bosses, test: "coach-bosses" },
+]);
+const mySets = computed(() => {
+  const s = setsOf(who.value?.skills ?? []);
+  return [
+    { name: "Set I only", skills: s.one },
+    { name: "Set II only", skills: s.two },
+    { name: "Either set", skills: s.both },
+  ].filter((r) => r.skills.length);
+});
+const open = (link: string) => window.open(link);
+</script>
+
+<style lang="postcss" module>
+.cols {
+  @apply grid items-start gap-x-10 gap-y-5;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+}
+.step {
+  @apply flex gap-3 border-t border-gray-700 py-2 leading-snug;
+}
+.num {
+  @apply w-5 shrink-0 text-right text-lg leading-tight text-ember-400;
+}
+.table {
+  th {
+    @apply pr-4 text-left font-normal text-gray-500;
+  }
+  td {
+    @apply border-t border-gray-700 py-1 pr-4 align-top;
+  }
+}
+</style>

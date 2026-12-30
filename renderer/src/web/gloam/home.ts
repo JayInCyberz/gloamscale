@@ -316,6 +316,16 @@ export const INDEX: Array<{
         to: { tab: "character", view: "whatif" },
       },
       {
+        name: "How to play your build",
+        hint: "skill order in maps and on bosses, weapon swaps",
+        to: { tab: "character", view: "play" },
+      },
+      {
+        name: "Deaths",
+        hint: "what keeps killing you, and the cheapest fix",
+        to: { tab: "character", view: "deaths" },
+      },
+      {
         name: "Upgrade goals",
         hint: "what to save for, and how long it takes",
         to: { tab: "character", view: "goal" },
@@ -324,6 +334,11 @@ export const INDEX: Array<{
         name: "Craft a piece",
         hint: "from a bare base, next to the price of buying one",
         to: { tab: "character", view: "craft" },
+      },
+      {
+        name: "Crafting log",
+        hint: "what you spent and what it sold for",
+        to: { tab: "character", view: "craft", part: "log" },
       },
       {
         name: "Build checklist",
@@ -359,6 +374,11 @@ export const INDEX: Array<{
         name: "Buyers",
         hint: "whispers over the game, answered with one press",
         to: { tab: "market", view: "buyers" },
+      },
+      {
+        name: "Price trends",
+        hint: "sell now or hold, with a chart",
+        to: { tab: "market", view: "movers" },
       },
       {
         name: "Bargains",

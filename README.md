@@ -1,4 +1,4 @@
-# Gloamscale 1.37
+# Gloamscale 1.38
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -143,6 +143,17 @@ Character, **What to fix**. Everything the gear plan and **Find one** turn up is
 - "Underpriced" needs enough similar offers and a margin that survives a quick sale. Most presses find none, and that is normal.
 - It searches only when you press, and waits when the trade site's limit is near. Asking prices are not sales, so check an item with your price key before you resell it.
 
+## How to play your build
+**Character > How to play** gives the skill order in maps and on bosses side by side, when to use the second weapon set, and what usually goes wrong, each with its reason.
+- It is written for the Eclipse Assassin with daggers, from six guides that are linked on the page. For another build it says so and only lists which weapon set your skills use.
+- With your character read in, it marks the skills you don't have yet. With Winter's Bite in set II the boss order changes to match.
+
+## Deaths: what keeps killing you
+**Character > Deaths.** After you die, press the bar chart button beside "Resurrect at Checkpoint" to open the game's Death Summary, then press **Ctrl + 9** or paste a screenshot of it on the page.
+- It keeps the damage by type, how long it took and how many hits, names the type that does the most over your last ten deaths, and gives the cheapest fix it knows a price for.
+- The game's log says that you died and where, never what killed you. The app doesn't guess: it comes from the summary, or you pick the type yourself.
+- With "read client log" on, each death is noted by itself with the map.
+
 ## Gear what-if: several swaps at once
 **Character > Gear what-if** is a copy of your character. Paste items, or pick from what your searches found, for as many slots as you like. Damage, survival, resistances, attributes and the total price change together.
 - It warns when an attribute drops under what your gear needs or a resistance falls.
@@ -187,6 +198,12 @@ Open it with the arrow button in the menu (Shift + Space) or at the top of a pri
 ## Price alerts
 Market > **Alerts**. Pick a currency, rune or unique, whether it should fall or rise, and your price. When it gets there a message shows over the game for 12 seconds, and in the browser page. The alert stays marked in the list until you press Watch again or remove it.
 - Prices are poe.ninja averages, looked up about every half hour while Gloamscale runs. It doesn't search the trade site by itself, so rares can't be watched.
+
+## Price trends: sell now or hold
+**Market > Trends** shows what you have and starred first, then the week's biggest moves. Each has **Sell now**, **Hold**, **Either way** or **Can't say**; click a row for the chart and the reason. It follows the past seven days on poe.ninja, and a trend can turn at any time. Rares have none, because no two are the same.
+
+## Crafting log: does it pay?
+**Character > Craft a piece > Crafting log.** Start a craft, press an orb each time you use one, and say how it ended: sold, kept, or came to nothing. Prices are locked in when you press. After five finished crafts it says whether crafting pays for you. The app can't see which orbs you use, so it only knows what you press.
 
 ## What your stash is worth
 Market > **Stash**. Name a tab, press **Count this tab**, then check each stack in the game once: Ctrl + = to start, then = or middle click. The bar at the top of the game shows the running total.

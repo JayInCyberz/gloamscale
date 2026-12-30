@@ -10,7 +10,16 @@ const INK = { channel: "max", lo: 50, hi: 210 } as const;
 const TALL = 2160;
 
 const useful = (words: SheetWord[]) =>
-  words.some((w) => /^resist/i.test(w.text));
+  words.some((w) => /^resist/i.test(w.text)) || isDeath(words);
+/** "Death Summary", or "Taken 592 Damage In 0.4 Seconds" */
+const isDeath = (words: SheetWord[]) => {
+  const has = (re: RegExp) => words.some((w) => re.test(w.text));
+  return (
+    has(/^damage$/i) &&
+    ((has(/^death$/i) && has(/^summary$/i)) ||
+      (has(/^taken$/i) && has(/^sec/i)))
+  );
+};
 
 export function readSheet(
   img: RgbaImage,
@@ -35,6 +44,9 @@ export function readSheet(
   for (const { part, k } of tries) {
     const clean = ocrPrep(grow(part, k), INK);
     const words = page(clean);
+    // that one opens in the middle, so half the screen may cut it off
+    if (part !== img && isDeath(words)) continue;
+    if (isDeath(words)) return { words, rows: headline(clean, words, line) };
     if (useful(words)) {
       const rows = again(clean, words, line);
       if (rows.length < 4) {
@@ -53,6 +65,24 @@ const grow = (img: RgbaImage, k: number) =>
   Math.abs(k - 1) < 0.05
     ? img
     : resize(img, Math.round(img.width * k), Math.round(img.height * k));
+
+/** "Taken 592 Damage In 0.4 Seconds" once more: small numbers get lost on a page */
+function headline(img: RgbaImage, words: SheetWord[], line: ReadLine) {
+  const secs = words.find((w) => /^sec/i.test(w.text));
+  if (!secs) return [];
+  const row = words.filter(
+    (w) =>
+      (w.y0 + w.y1) / 2 > secs.y0 &&
+      (w.y0 + w.y1) / 2 < secs.y1 &&
+      w.x0 <= secs.x0,
+  );
+  const tall = secs.y1 - secs.y0;
+  const x0 = Math.max(0, Math.round(Math.min(...row.map((w) => w.x0)) - tall));
+  const x1 = Math.min(img.width, Math.round(secs.x1 + tall));
+  const y0 = Math.max(0, Math.round(secs.y0 - tall / 2));
+  const y1 = Math.min(img.height, Math.round(secs.y1 + tall / 2));
+  return [line(crop(img, x0, y0, x1 - x0, y1 - y0))];
+}
 
 /** A row on its own is read in another way, so what one misses the other may see */
 function again(img: RgbaImage, words: SheetWord[], line: ReadLine): string[] {

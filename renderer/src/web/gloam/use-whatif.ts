@@ -259,6 +259,6 @@ export const useWhatIf = createGlobalState(() => {
     pick,
     tryOn,
     clear,
-    offered: computed(() => all.value.length),
+    offered: all,
   };
 });
