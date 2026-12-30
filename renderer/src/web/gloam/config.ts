@@ -1,5 +1,6 @@
 // Settings of the Gloamscale panels. Imports nothing that needs the config, so
 // it can load early.
+import { emptyPurse, type Goal, type Pace, type Purse } from "./goals";
 import type { Theme } from "./themes";
 import { emptyLedger, type Ledger } from "./ledger";
 
@@ -187,6 +188,7 @@ export const PER_CHAR = [
   "follow",
   "myLink",
   "loot",
+  "goals",
 ] as const;
 export type Defaults = Pick<GloamConfig, (typeof PER_CHAR)[number]>;
 export interface SavedChar {
@@ -275,6 +277,11 @@ export interface GloamConfig {
   art: boolean;
   /** how solid the overlay is, 0.3 to 1 */
   opacity: number;
+  /** what this character saves for, the first one first */
+  goals: Goal[];
+  purse: Purse;
+  /** finished farming sessions, oldest first */
+  paces: Pace[];
   /** where you dragged them, in % of the screen; null = their usual place */
   checkAt: { x: number; y: number } | null;
   settingsAt: { x: number; y: number } | null;
@@ -361,6 +368,9 @@ export const defaultGloam = (): GloamConfig => ({
   theme: "eclipse",
   art: true,
   opacity: 1,
+  goals: [],
+  purse: emptyPurse(),
+  paces: [],
   checkAt: null,
   settingsAt: null,
   tagsAreMine: true,

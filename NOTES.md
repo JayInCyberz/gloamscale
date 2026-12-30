@@ -1,3 +1,8 @@
+**1.35: upgrade goals**
+- **Character > Upgrade goals:** pick what to save for and see how close you are, what is left to earn and about how many hours of farming that takes. It is on Home too.
+- **"Save up for it"** sits beside the offers under What to fix, on a checked item, and in the search.
+- **Your own pace:** time a farming session of 20 minutes or more, and the hours use your number instead of a guess.
+
 **1.34: search everything**
 - **Ctrl + K** finds any price, boss, farm, crafting word, campaign bonus or page, in the game and in the browser. The answer shows right there, Enter opens the page.
 - **Sums too:** type `250 ex` or `3 div in chaos`.

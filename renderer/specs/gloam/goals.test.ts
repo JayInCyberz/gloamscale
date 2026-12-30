@@ -1,0 +1,132 @@
+import { describe, expect, it } from "vitest";
+import {
+  Goal,
+  isOld,
+  keepPace,
+  move,
+  progress,
+  rateOf,
+  sayHours,
+  sayStep,
+} from "@/web/gloam/goals";
+
+const H = 36e5;
+const NOW = 1e12;
+const goal = (id: string, amount: number, more: Partial<Goal> = {}): Goal => ({
+  id,
+  name: id,
+  about: "",
+  amount,
+  coin: "exalted",
+  at: NOW,
+  ...more,
+});
+const ex = (g: Goal) => g.amount;
+const you = { from: "you" as const, perHour: 50, ms: H };
+const say = (n: number) => `${n} ex`;
+
+describe("money goes to the goals in order", () => {
+  it("fills the first, then the next", () => {
+    const [a, b, c] = progress(
+      [goal("a", 100), goal("b", 100), goal("c", 50)],
+      150,
+      ex,
+      you,
+    );
+    expect([a.left, b.left, c.left]).toEqual([0, 50, 50]);
+    expect([a.share, b.share, c.share]).toEqual([1, 0.5, 0]);
+    // the wait for c has b's in it
+    expect([a.hours!.to, b.hours!.to, c.hours!.to]).toEqual([0, 1, 2]);
+  });
+  it("skips one with no known price and keeps the money", () => {
+    const [a, b] = progress(
+      [goal("a", 1), goal("b", 100)],
+      60,
+      (g) => (g.id === "a" ? null : 100),
+      you,
+    );
+    expect(a).toMatchObject({ ex: null, hours: null });
+    expect(b.left).toBe(40);
+  });
+  it("never goes below nothing", () => {
+    expect(progress([goal("a", 10)], -5, ex, you)[0].left).toBe(10);
+  });
+  it("gives no hours without a pace", () => {
+    const none = { from: "none" as const, why: "nothing" as const };
+    expect(progress([goal("a", 10)], 0, ex, none)[0].hours).toBeNull();
+    expect(progress([goal("a", 10)], 10, ex, none)[0].hours!.to).toBe(0);
+  });
+});
+
+describe("how fast you earn", () => {
+  const farm = { name: "Breach", exPerHour: 100 };
+  const pace = (ms: number, net: number, at = NOW) => ({
+    at,
+    ms,
+    net,
+    maps: 1,
+  });
+  it("weighs your sessions by their length", () => {
+    expect(rateOf([pace(H, 100), pace(3 * H, 20)], farm, NOW)).toEqual({
+      from: "you",
+      perHour: 30,
+      ms: 4 * H,
+    });
+  });
+  it("wants 20 minutes before it believes them", () => {
+    expect(rateOf([pace(H / 4, 500)], farm, NOW)).toEqual({
+      from: "farm",
+      name: "Breach",
+      slow: 10,
+      good: 100 * (1 / 3),
+    });
+  });
+  it("forgets sessions older than two weeks", () => {
+    expect(rateOf([pace(H, 9, NOW - 400 * H)], farm, NOW).from).toBe("farm");
+  });
+  it("says so when you lose money", () => {
+    expect(rateOf([pace(H, -10)], farm, NOW)).toEqual({
+      from: "none",
+      why: "loss",
+    });
+    expect(rateOf([], null, NOW)).toEqual({ from: "none", why: "nothing" });
+  });
+  it("keeps the last 30 and drops the very short", () => {
+    let list = keepPace([], pace(6e4, 1));
+    expect(list).toEqual([]);
+    for (let i = 0; i < 40; i++) list = keepPace(list, pace(H, i));
+    expect(list).toHaveLength(30);
+    expect(list.at(-1)!.net).toBe(39);
+  });
+});
+
+describe("words", () => {
+  it("rounds hours the way you'd say them", () => {
+    const at = (from: number, to = from) => sayHours({ from, to });
+    expect(at(0.3)).toBe("less than an hour");
+    expect(at(1.1)).toBe("about 1 hour");
+    expect(at(2.4)).toBe("about 2.5 hours");
+    expect(at(0.4, 2)).toBe("up to 2 hours");
+    expect(at(9.7, 24.6)).toBe("roughly 10 to 25 hours");
+    expect(at(300)).toBe("more than 200 hours");
+  });
+  it("sums a goal up", () => {
+    const [s] = progress([goal("a", 100)], 50, ex, you);
+    expect(sayStep(s, say)).toBe(
+      "50 ex to go of 100 ex, about 1 hour of farming.",
+    );
+    expect(sayStep({ ...s, left: 0 }, say)).toBe("You can pay for it now.");
+  });
+  it("calls a typed price old after two days, never a live one", () => {
+    expect(isOld(goal("a", 1), NOW + 49 * H)).toBe(true);
+    expect(isOld(goal("a", 1), NOW + 47 * H)).toBe(false);
+    expect(isOld(goal("a", 1, { live: "a" }), NOW + 99 * H)).toBe(false);
+  });
+});
+
+it("moves a goal and stays inside the list", () => {
+  const list = [goal("a", 1), goal("b", 1)];
+  expect(move(list, "b", -1).map((g) => g.id)).toEqual(["b", "a"]);
+  expect(move(list, "a", -1)).toBe(list);
+  expect(move(list, "zz", 1)).toBe(list);
+});

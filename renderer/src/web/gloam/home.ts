@@ -3,6 +3,7 @@
 import { fullName } from "./alerts";
 import { CAMPAIGN } from "./campaign";
 import { ELEMENTS, GloamConfig } from "./config";
+import { sayStep, type Step } from "./goals";
 import type { FarmPick } from "./farms";
 import type { Check } from "./guide";
 import type { Place } from "./nav";
@@ -40,6 +41,8 @@ export interface HomeInput {
   /** a name in the game's log that no character has */
   asked?: Seen | null;
   fmtEx: (ex: number) => string;
+  /** what you save for, with where you stand */
+  goal?: Step | null;
 }
 
 const DAY = 864e5;
@@ -77,6 +80,22 @@ export function homeRows(s: HomeInput): Row[] {
           : ""),
       to: { tab: "market", view: "selling" },
       now: true,
+    });
+  }
+
+  if (s.goal?.ex != null) {
+    const ready = s.goal.left <= 0;
+    out.push({
+      id: "goal",
+      about: "Goal",
+      title: ready
+        ? `You can pay for ${s.goal.goal.name}`
+        : `${s.goal.goal.name}, ${Math.floor(s.goal.share * 100)}% there`,
+      why: ready
+        ? "Check that it is still for sale at that price first."
+        : sayStep(s.goal, s.fmtEx),
+      to: { tab: "character", view: "goal" },
+      now: ready,
     });
   }
 
@@ -290,6 +309,11 @@ export const INDEX: Array<{
         name: "Gear and skill fixes",
         hint: "what to change first",
         to: { tab: "character", view: "fix" },
+      },
+      {
+        name: "Upgrade goals",
+        hint: "what to save for, and how long it takes",
+        to: { tab: "character", view: "goal" },
       },
       {
         name: "Craft a piece",

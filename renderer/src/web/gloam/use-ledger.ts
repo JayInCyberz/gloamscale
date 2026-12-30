@@ -14,6 +14,7 @@ import {
   Row,
   sum,
 } from "./ledger";
+import { keepPace } from "./goals";
 import { isTablet, isWaystone, readTablet } from "./maps";
 import { itemKey } from "./quick";
 import { runs } from "./run-log";
@@ -145,8 +146,14 @@ export const useLedger = createGlobalState(() => {
   }
   /** the waystone and tablets you run mostly stay the same */
   function reset() {
-    const { way, tablets } = book.value.session;
+    const { way, tablets, maps } = book.value.session;
     pause();
+    const { ms, net } = result(book.value.session, loot.value.ex, Date.now());
+    const cfg = AppConfig().gloam;
+    // no loot counted says nothing about what you earn
+    if (loot.value.ex > 0) {
+      cfg.paces = keepPace(cfg.paces, { at: Date.now(), ms, net, maps });
+    }
     book.value.session = { ...emptySession(), way, tablets };
   }
   /** only the overlay counts maps, or two open windows would count each twice */

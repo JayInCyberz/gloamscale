@@ -35,6 +35,10 @@ export interface Hit {
   /** an item's English name, for its picture */
   art?: string;
   to?: Place;
+  /** its price in exalted, when you could save up for it */
+  ex?: number;
+  /** poe.ninja's name for it, when that price can be followed */
+  live?: string;
   /** what the page should show: a boss, a farm or a name to look for */
   show?: string;
 }
@@ -106,7 +110,9 @@ export function collect(s: FindInput): Hit[] {
       also: ALSO[p.name] ?? "",
       weight: 0.3 + 0.7 * Math.sqrt((p.volume ?? 0) / most),
       art: p.name,
+      ex: p.ex,
       ...(!p.unique && {
+        live: p.name,
         to: { tab: "market", view: "prices" } as const,
         show: p.name,
       }),

@@ -14,6 +14,7 @@
     </div>
     <build-check v-if="view === 'build'" />
     <craft-bench v-if="view === 'craft'" />
+    <goal-view v-if="view === 'goal'" />
     <div v-show="view === 'fix'" class="flex flex-col gap-5">
       <sheet-box />
       <section v-if="!hasCharacter || importing">
@@ -108,7 +109,7 @@
         </section>
 
         <gear-plan />
-        <best-buys :steps="plan" :found="found" />
+        <best-buys />
 
         <section>
           <div class="mb-1 flex items-baseline gap-3">
@@ -324,7 +325,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, shallowReactive, shallowRef, toRef, watch } from "vue";
+import { computed, shallowRef, toRef, watch } from "vue";
 import ItemArt from "../ui/ItemArt.vue";
 import { glyphOfSlot } from "../ui/art";
 import { AppConfig, saveConfig } from "../Config";
@@ -338,7 +339,7 @@ import { codeFrom, ninjaCharacter, PobError, readCharacter } from "./pob";
 import { classNow, titleOf } from "./profiles";
 import { useProfiles } from "./use-profiles";
 import SheetBox from "./SheetBox.vue";
-import { goalOf, maxGemLevel, suggest, Suggestion, Want } from "./suggest";
+import { goalOf, maxGemLevel, Suggestion, Want } from "./suggest";
 import BestBuys from "./BestBuys.vue";
 import BuildCheck from "./BuildCheck.vue";
 import CraftBench from "./CraftBench.vue";
@@ -346,12 +347,15 @@ import GearPlan from "./GearPlan.vue";
 import WhyBox from "./WhyBox.vue";
 import { views } from "./nav";
 import { useGearPlan } from "./use-gear-plan";
+import { useOffers } from "./use-offers";
+import GoalView from "./GoalView.vue";
 import { both, sayGain, sayRate } from "./gains";
 import { Offer, shop, ShopResult } from "./shop";
 import { num, useMoney } from "./useMoney";
 
 const VIEWS = [
   { id: "fix", name: "What to fix" },
+  { id: "goal", name: "Upgrade goals" },
   { id: "craft", name: "Craft a piece" },
   { id: "build", name: "Build checklist" },
 ] as const;
@@ -370,7 +374,7 @@ const heading = computed(() =>
       }`
     : "Your character",
 );
-const plan = computed(() => suggest(cfg.value));
+const { found: results, steps: plan, forget } = useOffers();
 const { fmtEx, itemEx, toEx, rates } = useMoney();
 const exOf = (o: Offer) => toEx(o.priceAmount, o.priceCurrency);
 /** the best for the money, and the best fit whatever it costs */
@@ -418,7 +422,7 @@ const { me, edit } = useProfiles();
 watch(
   () => cfg.value.charId,
   () => {
-    for (const id in results) delete results[id];
+    forget();
     resetPlan();
     importing.value = false;
     error.value = "";
@@ -456,7 +460,7 @@ async function load(text: string) {
     c.level = found.info.level;
     setPlayerLevel(found.info.level);
     saveConfig();
-    for (const id in results) delete results[id];
+    forget();
     resetPlan();
     code.value = "";
     importing.value = false;
@@ -472,12 +476,6 @@ async function load(text: string) {
 }
 
 // ------------------------------------------------------------- searches
-interface Found {
-  busy: boolean;
-  error?: string;
-  result?: ShopResult;
-}
-const results = shallowReactive<Record<string, Found>>({});
 const found = results;
 const searching = computed(() => Object.values(results).some((r) => r.busy));
 const leagues = useLeagues();

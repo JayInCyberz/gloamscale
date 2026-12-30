@@ -32,6 +32,13 @@
           >
             Trade site
           </button>
+          <button
+            class="block w-full text-right text-gray-400 underline hover:text-gray-100"
+            data-test="save-up"
+            @click="save(b)"
+          >
+            {{ has(b.name, b.slot) ? "Saving up" : "Save up for it" }}
+          </button>
         </td>
         <td
           class="whitespace-nowrap text-right"
@@ -84,29 +91,14 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { AppConfig } from "../Config";
-import { Bid, gainOf, rankBids, sayGain, sayRate, survivalOf } from "./gains";
-import type { ShopResult } from "./shop";
-import type { Suggestion } from "./suggest";
-import { useGearPlan } from "./use-gear-plan";
+import { Bid, sayGain, sayRate } from "./gains";
+import { useGoals } from "./use-goals";
+import { useOffers } from "./use-offers";
 import { num, useMoney } from "./useMoney";
 import WhyBox from "./WhyBox.vue";
 
-/** Everything found so far, whatever the slot, by what a coin of it buys */
-const props = defineProps<{
-  steps: Suggestion[];
-  /** offers by step */
-  found: Record<string, { result?: ShopResult }>;
-}>();
-
-const { toEx, itemEx, fmtEx, rates } = useMoney();
-const { pieces } = useGearPlan();
-const cfg = computed(() => AppConfig().gloam);
-const me = computed(() => ({
-  res: cfg.value.res,
-  worn: cfg.value.worn,
-  stats: cfg.value.character?.stats,
-}));
+const { rates } = useMoney();
+const { me, offers, bids } = useOffers();
 const divine = computed(() => rates().divine);
 const life = computed(() => me.value.stats?.Life);
 const es = computed(() => me.value.stats?.EnergyShield);
@@ -114,63 +106,16 @@ const armed = computed(() =>
   me.value.worn.some((w) => w.slot.startsWith("Set I ") && w.damage),
 );
 
-const market = computed((): Bid[] => [
-  ...props.steps.flatMap((s) =>
-    (props.found[s.id]?.result?.offers ?? []).flatMap((o) => {
-      const ex = toEx(o.priceAmount, o.priceCurrency);
-      return ex == null || !s.want
-        ? []
-        : [
-            {
-              id: o.id,
-              slot: s.want.slot,
-              name: o.name,
-              price: `${num(o.priceAmount)} ${o.priceCurrency}`,
-              ex,
-              gain: o.brings,
-              link: props.found[s.id].result!.link,
-              about: o.mods.join(", "),
-            },
-          ];
-    }),
-  ),
-  ...Object.entries(pieces.value).flatMap(([slot, list]) =>
-    list.map((p) => ({
-      id: p.id,
-      slot,
-      name: p.name,
-      price: p.price,
-      ex: p.ex,
-      gain: gainOf(me.value, slot, p.mods),
-      link: p.link,
-      about: p.lines.join(", "),
-    })),
-  ),
-]);
-const runes = computed((): Bid[] =>
-  props.steps.flatMap((s) => {
-    const ex = s.buy && itemEx(s.buy);
-    if (!ex || !s.gains.length) return [];
-    const survival = survivalOf(me.value, {
-      res: Object.fromEntries(s.gains.map((g) => [g.el, g.to - g.from])),
-    });
-    // "rune-Boots-0"
-    const slot = s.id.split("-")[1] ?? "";
-    return [
-      {
-        id: s.id,
-        slot: `${slot} rune`,
-        name: s.buy!,
-        price: fmtEx(ex),
-        ex,
-        gain: { damage: null, survival },
-        about: "",
-      },
-    ];
-  }),
-);
-const offers = computed(() => market.value.length);
-const bids = computed(() => rankBids([...market.value, ...runes.value]));
+const { add, has } = useGoals();
+function save(b: Bid) {
+  add({
+    name: b.name,
+    about: b.slot,
+    ex: b.ex,
+    link: b.link,
+    ...(b.slot.endsWith(" rune") && { live: b.name, art: b.name }),
+  });
+}
 const open = (link: string) => window.open(link);
 </script>
 

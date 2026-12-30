@@ -38,6 +38,16 @@
         </p>
         <p class="text-base leading-snug text-gray-200">{{ state.why }}</p>
         <p v-if="state.error" class="text-red-400">{{ state.error }}</p>
+        <p
+          v-if="target"
+          class="tnum mt-1 flex flex-wrap items-center gap-2 text-gray-400"
+        >
+          Not yours yet?
+          <button class="btn" data-test="save-up" @click="saveUp">
+            {{ has(target.name) ? "Saving up for it" : "Save up for it" }}
+          </button>
+          {{ away }}
+        </p>
       </div>
       <dl v-if="deal" class="tnum flex gap-8">
         <div>
@@ -380,6 +390,10 @@ import {
 import { both, gainOf, sayGain, sayRate } from "../gloam/gains";
 import ItemArt from "../ui/ItemArt.vue";
 import { toneOf } from "../ui/art";
+import { go } from "../gloam/nav";
+import { sayHours } from "../gloam/goals";
+import { tagFromNote } from "../gloam/reprice";
+import { useGoals } from "../gloam/use-goals";
 import CraftCard from "../gloam/CraftCard.vue";
 import CraftSale from "../gloam/CraftSale.vue";
 import DamageLines from "../gloam/DamageLines.vue";
@@ -403,7 +417,7 @@ const RATE = {
   bad: "text-red-400",
 };
 
-const { fmtEx, listTag, itemEx } = useMoney();
+const { fmtEx, listTag, itemEx, toEx } = useMoney();
 const { craftFor, saleFor } = useCraft();
 const cfg = computed(() => AppConfig().gloam);
 const startKey = computed(() => {
@@ -507,6 +521,45 @@ const scored = computed(() =>
     ? fitRows(item.value, cfg.value, fit.value)
     : [],
 );
+
+// ---- somebody else's, and worth having: something to save for
+const { add, has, hoursFor } = useGoals();
+const target = computed(() => {
+  const i = item.value;
+  if (!i || cfg.value.goals == null) return null;
+  const tag = tagFromNote(i.note, toEx);
+  if (tag && cfg.value.tagsAreMine && props.state?.rows.some((r) => r.mine))
+    return null;
+  const listed = deal.value?.listed;
+  const ex = tag?.ex ?? (listed ? deal.value!.list : deal.value?.mid);
+  const wanted =
+    tag ||
+    i.rarity === ItemRarity.Unique ||
+    fit.value?.upgrade ||
+    (deal.value && !listed);
+  if (!ex || !wanted) return null;
+  const name =
+    i.rarity === ItemRarity.Rare ? nameOf(i) : props.state!.item!.name;
+  return { name, ex, live: !tag && !listed && itemEx(name) ? name : undefined };
+});
+const away = computed(() => {
+  if (!target.value) return "";
+  const s = hoursFor(target.value.ex);
+  if (s.left <= 0) return "You have the money for it.";
+  return s.hours ? `${fmtEx(s.left)} away, ${sayHours(s.hours)}.` : "";
+});
+function saveUp() {
+  const { name, ex, live } = target.value!;
+  add({
+    name,
+    about: "",
+    ex,
+    live,
+    art: item.value!.info.refName,
+    rarity: item.value!.rarity,
+  });
+  go({ tab: "character", view: "goal" });
+}
 
 const saved = shallowRef(false);
 watch(text, () => {

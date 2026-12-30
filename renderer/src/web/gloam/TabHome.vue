@@ -73,6 +73,7 @@ import { inOrder } from "./tree";
 import { useProfiles } from "./use-profiles";
 import { useMoney } from "./useMoney";
 import { useSales } from "./use-sales";
+import { useGoals } from "./use-goals";
 import { useAtlas } from "./use-atlas";
 import { useTree } from "./use-tree";
 import { advise } from "./xp";
@@ -80,6 +81,7 @@ import { advise } from "./xp";
 const cfg = computed(() => AppConfig().gloam);
 const { toEx, fmtEx } = useMoney();
 const { asked } = useProfiles();
+const { steps: goals } = useGoals();
 const { open: sales, now } = useSales();
 
 // the map is big, so it loads only when there is a build to follow
@@ -156,6 +158,7 @@ const rows = computed(() =>
     }),
     xp: advise(cfg.value.level).text,
     fmtEx,
+    goal: goals.value[0],
   }),
 );
 </script>

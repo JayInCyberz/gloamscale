@@ -62,9 +62,19 @@
         >
           {{ line }}
         </p>
-        <button v-if="now.to" class="btn mt-3" @click="open(now)">
-          Open the page
-        </button>
+        <p class="mt-3 flex flex-wrap gap-2">
+          <button v-if="now.to" class="btn" @click="open(now)">
+            Open the page
+          </button>
+          <button
+            v-if="now.ex"
+            class="btn"
+            data-test="find-save"
+            @click="save(now)"
+          >
+            {{ has(now.name) ? "Saving up for it" : "Save up for it" }}
+          </button>
+        </p>
       </section>
     </div>
     <p v-else-if="query.trim()" class="px-4 py-3 text-gray-300">
@@ -99,6 +109,7 @@ import {
 import ItemArt from "../ui/ItemArt.vue";
 import type { Hit, Kind } from "./find";
 import { go, show } from "./nav";
+import { useGoals } from "./use-goals";
 import { useFind } from "./use-find";
 
 const emit = defineEmits<{ (e: "close"): void; (e: "opened"): void }>();
@@ -137,6 +148,12 @@ function focus() {
 }
 defineExpose({ focus });
 
+const { add, has } = useGoals();
+function save(h: Hit) {
+  add({ name: h.name, about: "", ex: h.ex!, live: h.live, art: h.art });
+  show({ tab: "character", view: "goal" });
+  emit("opened");
+}
 function open(h: Hit) {
   if (!h.to) return;
   show(h.to, h.show);

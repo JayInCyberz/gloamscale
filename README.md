@@ -1,4 +1,4 @@
-# Gloamscale 1.34
+# Gloamscale 1.35
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -136,6 +136,14 @@ Character, **What to fix**. Everything the gear plan and **Find one** turn up is
 - **Damage** is your weapon's hits with the new piece's flat damage, attack speed, crit and melee levels in place of the old one's.
 - A piece that costs you 5% or more of either is left out of the ranking.
 - They are estimates to compare pieces with. Armour, evasion, runes, base defences and special effects are not in them.
+
+## Upgrade goals: what to save for
+**Character > Upgrade goals** shows how close you are to your next upgrade, what is left to earn, and about how many hours of farming that takes.
+
+- **Pick a goal** with "Save up for it": beside the offers under What to fix, on an item you checked, or in the search. Or type a name and a price.
+- **What you have** is the currency in your counted stash tabs plus what you type in. What you could still sell is shown apart, because it only counts once it sells.
+- **The hours** come from your own timed sessions of the past two weeks (Farm > Profit per hour). Until you have 20 minutes of those, it uses a tenth to a third of what strong players report for your best farm. That is a rule of thumb, and the page says so.
+- Runes, currency and uniques follow the price on poe.ninja. Other pieces keep the price from the day you set them, so look them up again before you pay.
 
 ## Cheapest gear plan
 Character tab. It finds the cheapest mix of new pieces and runes that brings cold to 75% and chaos to 30%, without letting fire or lightning fall below 75%, or below where they are now if that is lower.
