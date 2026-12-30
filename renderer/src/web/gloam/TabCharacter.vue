@@ -329,6 +329,7 @@
 </template>
 
 <script setup lang="ts">
+import { whyFailed } from "@/web/price-check/trade/common";
 import { computed, shallowRef, toRef, watch } from "vue";
 import ItemArt from "../ui/ItemArt.vue";
 import { glyphOfSlot } from "../ui/art";
@@ -510,7 +511,7 @@ async function find(s: Suggestion) {
   } catch (e) {
     results[s.id] = {
       busy: false,
-      error: `The trade site did not answer: ${(e as Error).message}`,
+      error: whyFailed(e),
     };
   }
 }

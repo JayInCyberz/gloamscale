@@ -11,18 +11,22 @@ import { setProperty as propSet } from "dot-prop";
 import { DateTime } from "luxon";
 import { Host } from "@/web/background/IPC";
 import {
-  TradeResponse,
   Account,
   getTradeEndpoint,
   adjustRateLimits,
   RATE_LIMIT_RULES,
   heedBreak,
   preventQueueCreation,
+  readAnswer,
+  TOO_COMPLEX,
 } from "./common";
+import { checkFor, fitSearch, pointsOf, USUAL_LIMIT } from "./complexity";
+import { useMoney } from "@/web/gloam/useMoney";
 import {
   pseudoStatByRef,
   CLIENT_STRINGS as _$,
   resolveFirstStatRef,
+  ITEM_BY_REF,
 } from "@/assets/data";
 import { RateLimiter } from "./RateLimiter";
 import { ModifierType } from "@/parser/modifiers";
@@ -390,6 +394,8 @@ export interface SearchResult {
   result: string[];
   total: number;
   inexact?: boolean;
+  /** what the trade site's limit left no room for, by its own names */
+  left?: string[];
 }
 
 interface TradeModMetadata {
@@ -1295,49 +1301,85 @@ export function createTradeRequest(
 
 const cache = new Cache();
 
+/** lower once the site has refused something that should have fit */
+let pointLimit = USUAL_LIMIT;
+/** by search id: what still has to be checked on its listings */
+const checks = new Map<string, ReturnType<typeof checkFor>>();
+
+/** Never asks for more than the trade site takes; see complexity.ts */
 export async function requestTradeResultList(
-  body: TradeRequest,
+  full: TradeRequest,
   leagueId: string,
 ): Promise<SearchResult> {
-  let data = cache.get<SearchResult>([body, leagueId]);
+  let data = cache.get<SearchResult>([full, leagueId]);
 
   if (!data) {
-    preventQueueCreation([
-      { count: 1, limiters: RATE_LIMIT_RULES.SEARCH },
-      { count: 1, limiters: RATE_LIMIT_RULES.FETCH },
-    ]);
-
-    await RateLimiter.waitMulti(RATE_LIMIT_RULES.SEARCH);
-
-    const response = await Host.proxy(
-      `${getTradeEndpoint()}/api/trade2/search/${leagueId}`,
-      {
-        method: "POST",
-        headers: {
-          "Accept": "application/json",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(body),
-      },
-    );
-    adjustRateLimits(RATE_LIMIT_RULES.SEARCH, response.headers);
-    heedBreak(response);
-
-    const _data = (await response.json()) as TradeResponse<SearchResult>;
-    if (_data.error) {
-      throw new Error(_data.error.message);
-    } else {
-      data = _data;
+    let fitted = fitSearch(full, pointLimit);
+    try {
+      data = await sendSearch(fitted.body, leagueId);
+    } catch (e) {
+      if (!TOO_COMPLEX.test((e as Error).message)) throw e;
+      const points = pointsOf(fitted.body);
+      const smaller = fitSearch(full, points - 15);
+      if (pointsOf(smaller.body) >= points) throw e;
+      pointLimit = points - 15;
+      fitted = smaller;
+      data = await sendSearch(fitted.body, leagueId);
+    }
+    if (fitted.left.length) {
+      data = { ...data, left: fitted.left };
+      if (checks.size >= 100) checks.delete(checks.keys().next().value!);
+      checks.set(
+        data.id,
+        checkFor(
+          full,
+          fitted.left,
+          (n, c) => useMoney().toEx(n, c),
+          (base) =>
+            CATEGORY_TO_TRADE_ID.get(
+              ITEM_BY_REF("ITEM", base)?.[0]?.craftable
+                ?.category as ItemCategory,
+            ),
+        ),
+      );
     }
 
     cache.set<SearchResult>(
-      [body, leagueId],
+      [full, leagueId],
       data,
       Cache.deriveTtl(...RATE_LIMIT_RULES.SEARCH, ...RATE_LIMIT_RULES.FETCH),
     );
   }
 
   return data;
+}
+
+async function sendSearch(
+  body: TradeRequest,
+  leagueId: string,
+): Promise<SearchResult> {
+  preventQueueCreation([
+    { count: 1, limiters: RATE_LIMIT_RULES.SEARCH },
+    { count: 1, limiters: RATE_LIMIT_RULES.FETCH },
+  ]);
+
+  await RateLimiter.waitMulti(RATE_LIMIT_RULES.SEARCH);
+
+  const response = await Host.proxy(
+    `${getTradeEndpoint()}/api/trade2/search/${leagueId}`,
+    {
+      method: "POST",
+      headers: {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+    },
+  );
+  adjustRateLimits(RATE_LIMIT_RULES.SEARCH, response.headers);
+  heedBreak(response);
+
+  return readAnswer<SearchResult>(response);
 }
 
 export async function requestResults(
@@ -1361,14 +1403,10 @@ export async function requestResults(
     adjustRateLimits(RATE_LIMIT_RULES.FETCH, response.headers);
     heedBreak(response);
 
-    const _data = (await response.json()) as TradeResponse<{
-      result: Array<FetchResult | null>;
-    }>;
-    if (_data.error) {
-      throw new Error(_data.error.message);
-    } else {
-      data = _data.result.filter((res) => res != null);
-    }
+    const _data = await readAnswer<{ result: Array<FetchResult | null> }>(
+      response,
+    );
+    data = _data.result.filter((res) => res != null);
 
     cache.set<FetchResult[]>(
       resultIds,
@@ -1376,6 +1414,9 @@ export async function requestResults(
       Cache.deriveTtl(...RATE_LIMIT_RULES.SEARCH, ...RATE_LIMIT_RULES.FETCH),
     );
   }
+
+  const check = checks.get(queryId);
+  if (check) data = data.filter((r) => check(r as Parameters<typeof check>[0]));
 
   return data.map<PricingResult>((result) => {
     let displayItem: DisplayItem | undefined;

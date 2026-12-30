@@ -4,6 +4,7 @@ import { WEAPON } from "@/parser/meta";
 import { AppConfig } from "@/web/Config";
 import {
   CATEGORY_TO_TRADE_ID,
+  PricingResult,
   createTradeRequest,
   requestResults,
   requestTradeResultList,
@@ -76,9 +77,17 @@ export async function priceFinished(
 ): Promise<PriceInfo | null> {
   const list = await requestTradeResultList(body, league);
   if (!list.result.length) return null;
-  const found = await requestResults(list.id, list.result.slice(0, 10), {
-    accountName: AppConfig().accountName,
-  });
+  const found: PricingResult[] = [];
+  // the search can bring back other kinds of items, which are sorted out here
+  for (const at of [0, 10, 20]) {
+    const ids = list.result.slice(at, at + 10);
+    if (!ids.length || found.length >= 8) break;
+    found.push(
+      ...(await requestResults(list.id, ids, {
+        accountName: AppConfig().accountName,
+      })),
+    );
+  }
   return priceFromListings(
     found.flatMap((l) => {
       const ex = toEx(l.priceAmount, l.priceCurrency);

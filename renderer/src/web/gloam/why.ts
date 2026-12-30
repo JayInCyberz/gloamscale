@@ -34,7 +34,7 @@ export function whyPrice(
   const out: string[] = [];
   if (state.basis.length) {
     out.push(
-      `The search asked for what buyers pay for on this item: ${state.basis.join(", ")}. The weak mods are left out, or almost nothing would match.`,
+      `What buyers pay for on this item: ${state.basis.join(", ")}. The trade site only takes short searches, so each one asked for a few of these, and every listing was then compared on all of them.`,
     );
   }
   out.push(

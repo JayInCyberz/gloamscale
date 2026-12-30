@@ -1,3 +1,4 @@
+import { whyFailed } from "@/web/price-check/trade/common";
 // The searches behind the bargain finder. They run only when you press the
 // button, one after the other, and wait whenever the site's limit is near.
 import { computed, shallowRef } from "vue";
@@ -222,7 +223,7 @@ export const useBargains = createGlobalState(() => {
       }
     } catch (e) {
       if (mine === run) {
-        error.value = `The trade site stopped answering: ${(e as Error).message}. ${finds.value.length ? "What it found so far is below." : "Try again in a minute."}`;
+        error.value = `${whyFailed(e)} ${finds.value.length ? "What it found so far is below." : "Try again in a minute."}`;
       }
     } finally {
       if (mine === run) {

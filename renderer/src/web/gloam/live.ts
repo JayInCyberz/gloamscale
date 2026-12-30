@@ -1,5 +1,6 @@
 // The item you checked last, with its price and what to do with it.
 // The tag at the cursor and the separate price window both show this.
+import { whyFailed } from "@/web/price-check/trade/common";
 import { computed, shallowRef, watch } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import { ItemRarity, parseClipboard, ParsedItem } from "@/parser";
@@ -135,7 +136,7 @@ export const useLive = createGlobalState(() => {
     const live = plain && withLesson(plain, sales.lesson(kindOf(item.value!)));
     if (live && found.value?.cut) {
       live.notes.push(
-        "The trade site wanted a break, so not every search went out. Refresh in a minute.",
+        "The trade site was slow or wanted a break, so not every search went out. Refresh in a minute.",
       );
     }
     if (live && found.value?.stale) {
@@ -428,9 +429,9 @@ export const useLive = createGlobalState(() => {
           /Retry after (\d+)/.exec((err as Error).message)?.[1] ?? 0,
         );
         const retry = pause > 0 && pause <= 90 && !again;
-        error.value = pause
-          ? `The trade site wants a ${pause} s break.${retry ? " Then it is looked up by itself." : ""}`
-          : "The trade site did not answer.";
+        error.value =
+          whyFailed(err) + (retry ? " Then it is looked up by itself." : "");
+        if (!pause) console.warn("[Price]", err);
         found.value ??= stale(now);
         if (retry) {
           setTimeout(() => {
@@ -750,7 +751,7 @@ const ago = (at: number) => {
 /** A request that hangs must not keep the tag waiting */
 const inTime = <T>(work: Promise<T>) =>
   new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error("No answer")), 15_000);
+    const timer = setTimeout(() => reject(new Error("No answer")), 25_000);
     work.then(resolve, reject).finally(() => clearTimeout(timer));
   });
 

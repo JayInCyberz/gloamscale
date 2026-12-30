@@ -1,3 +1,8 @@
+**1.40: prices are back after today's change on the trade site**
+- **Fixed:** "The trade site did not answer" on many items. The trade site now refuses long searches, so the app sends short ones and compares the listings on everything itself.
+- **Clearer messages:** if a search fails, you see why: refused, too slow, no connection or a break.
+- **Slow answers count too:** what was found before the time runs out is used instead of thrown away.
+
 **1.39: gems, jewels and your phone**
 - **Character > Gems and jewels:** which gem level, support or jewel to buy next, with the price and the reason. One press finds jewels with rolls you can use.
 - **Phone:** the item you just checked and your listings, on your phone at home. Off until you turn it on, only for phones you pair, and they can look but not touch.

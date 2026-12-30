@@ -1,0 +1,24 @@
+Item Class: Boots
+Rarity: Rare
+Pain Spark
+Bound Sandals
+--------
+Quality: +6% (augmented)
+Energy Shield: 127 (augmented)
+--------
+Requires: Level 65, 86 Int
+--------
+Item Level: 74
+--------
+{ Prefix Modifier "Aqua" (Tier: 4) — Mana }
++70(65-79) to maximum Mana
+{ Prefix Modifier "Dauntless" (Tier: 3) — Energy Shield }
+76(68-79)% increased Energy Shield
+{ Prefix Modifier "Cheetah's" (Tier: 2) — Speed }
+30% increased Movement Speed
+{ Suffix Modifier "of Expulsion" (Tier: 3) — Chaos, Resistance }
++18(16-19)% to Chaos Resistance
+{ Suffix Modifier "of Archaeology" (Tier: 1) }
+16(15-18)% increased Rarity of Items found
+{ Suffix Modifier "of the Sage" (Tier: 3) — Attribute }
++25(25-27) to Intelligence

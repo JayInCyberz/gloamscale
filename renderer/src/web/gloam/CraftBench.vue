@@ -168,6 +168,7 @@
 </template>
 
 <script setup lang="ts">
+import { whyFailed } from "@/web/price-check/trade/common";
 import { computed, shallowRef, toRef, watch } from "vue";
 import { AppConfig } from "../Config";
 import { useLeagues } from "../background/Leagues";
@@ -312,10 +313,7 @@ async function find() {
     }
   } catch (e) {
     if (at !== turn) return;
-    const pause = /Retry after (\d+)/.exec((e as Error).message)?.[1];
-    said.value = pause
-      ? `The trade site wants a ${pause} s break.`
-      : "The trade site did not answer.";
+    said.value = whyFailed(e);
   } finally {
     if (at === turn) busy.value = false;
   }

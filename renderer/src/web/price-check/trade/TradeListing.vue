@@ -11,6 +11,9 @@
       <trade-links v-if="list" :get-link="makeTradeLink" />
     </div>
 
+    <p v-if="leftOut" class="mb-2 px-2 text-sm leading-tight text-gray-400">
+      {{ leftOut }}
+    </p>
     <div class="layout-column overflow-y-auto overflow-x-hidden">
       <table class="table-stripped w-full">
         <thead>
@@ -136,6 +139,7 @@ import { useI18nNs } from "@/web/i18n";
 import UiPopover from "@/web/ui/Popover.vue";
 import UiErrorBox from "@/web/ui/UiErrorBox.vue";
 import { createTradeRequest } from "./pathofexile-trade";
+import { QUIET } from "./complexity";
 import { getTradeEndpoint } from "./common";
 import { AppConfig } from "@/web/Config";
 import { PriceCheckWidget } from "@/web/overlay/interfaces";
@@ -151,6 +155,20 @@ import { GEM, GRANTS_REAL_SKILL } from "@/parser/meta";
 import ItemSumPrice from "@/web/ui/ItemSumPrice.vue";
 import ExtractionValue from "./ExtractionValue.vue";
 
+/** the item's own numbers have other names in a search */
+const BOXES: Record<string, string> = {
+  "item.armour": "ar",
+  "item.evasion_rating": "ev",
+  "item.energy_shield": "es",
+  "item.runic_ward": "ward",
+  "item.block": "block",
+  "item.total_dps": "dps",
+  "item.physical_dps": "pdps",
+  "item.elemental_dps": "edps",
+  "item.crit": "crit",
+  "item.aps": "aps",
+  "item.spirit": "spirit",
+};
 const slowdown = artificialSlowdown(900);
 
 const SHOW_RESULTS = 20;
@@ -239,6 +257,23 @@ export default defineComponent({
     return {
       t,
       list: searchResult,
+      leftOut: computed(() => {
+        const names = (searchResult.value?.left ?? [])
+          .filter((id) => !QUIET.has(id))
+          .map((id) => {
+            const stat = props.stats.find((s) =>
+              s.tradeId.some(
+                (t) => t === id || id.startsWith(`${t}|`) || BOXES[t] === id,
+              ),
+            );
+            return stat
+              ? stat.text.replace("#", String(stat.roll?.min || "#"))
+              : id.replace(/_/g, " ");
+          });
+        return names.length
+          ? `The trade site only takes short searches, so these were left out: ${[...new Set(names)].join(", ")}. Untick others to make room.`
+          : "";
+      }),
       groupedResults: computed(() => {
         if (!slowdown.isReady.value) {
           return Array<undefined>(SHOW_RESULTS);

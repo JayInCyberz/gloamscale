@@ -17,6 +17,8 @@ import {
   requestResults,
   requestTradeResultList,
 } from "@/web/price-check/trade/pathofexile-trade";
+import { RATE_LIMIT_RULES } from "@/web/price-check/trade/common";
+import { RateLimiter } from "@/web/price-check/trade/RateLimiter";
 import { scoreLine, scoreMods } from "./build";
 import { readListing } from "./shop";
 
@@ -225,7 +227,7 @@ export function compareAll(
   for (const l of listings) {
     try {
       const read = readListing(l, true);
-      if (!read) continue;
+      if (!read || read.item.category !== item.category) continue;
       const { has, points } = wholeOf(read.item, presetOf(read.item, "").stats);
       // the site's own numbers, with quality and runes, as in the search
       for (const p of l.displayItem?.nameBlock ?? []) {
@@ -269,25 +271,31 @@ export function likeness(traits: Trait[], has: Map<string, number>) {
 }
 
 /**
- * `share`: how much of each number is asked for. `miss`: how many of the
- * lesser traits a listing may lack. The strongest one is always asked for.
+ * `share`: how much of each number is asked for. The site's limit has room for
+ * one trait and the kind of item, two and the exact base, or three and nothing
+ * else. States such as corrupted are then checked on the listings.
  */
 export function requestFor(
   item: ParsedItem,
   preset: FilterPreset,
   traits: Trait[],
   share: number,
-  miss: number,
+  among: Among = "kind",
 ): TradeRequest {
   const filters = {
     ...preset.filters,
     trade: { ...preset.filters.trade, listed: DAY },
   };
   if (!traits.length) return createTradeRequest(filters, preset.stats, item);
-  if (share < 0.85) {
-    // extra sockets and quality are worth a little, not a search with no results
-    delete filters.augmentSockets;
-    delete filters.quality;
+  // extra sockets and quality are worth a little, not one of the few places
+  delete filters.augmentSockets;
+  delete filters.quality;
+  if (filters.searchRelaxed && filters.searchExact.baseType) {
+    if (among === "base") {
+      filters.searchRelaxed = { ...filters.searchRelaxed, disabled: true };
+    }
+    // of the wrong kind is sorted out by reading what comes back
+    if (among === "all") filters.searchRelaxed = { disabled: false };
   }
   const floor = (v: number) => {
     const n = v * share;
@@ -299,35 +307,13 @@ export function requestFor(
     hidden: undefined,
     roll: { ...t.filter.roll!, min: floor(t.value), max: undefined },
   });
-  const must: Trait[] = [];
-  const any: Trait[] = [];
-  traits.forEach((t, i) => {
-    // numbers from the item's own header can't be in an "at least so many of" group
-    const header = t.filter.tag === FilterTag.Property;
-    if (!i || header || !miss || t.filter.tradeId.length > 1) must.push(t);
-    else any.push(t);
-  });
   const keep = preset.stats.filter(
     (f) =>
       !f.disabled &&
       (f.tag === FilterTag.Variant || f.not) &&
       !traits.some((t) => t.filter === f),
   );
-  const body = createTradeRequest(filters, [...keep, ...must.map(asked)], item);
-  const need = any.length - miss;
-  if (need > 0) {
-    body.query.stats.push({
-      type: "count",
-      value: { min: need },
-      filters: any.map((t) => ({
-        id: t.id,
-        value: t.filter.roll!.tradeInvert
-          ? { max: -floor(t.value) }
-          : { min: floor(t.value) },
-      })),
-    } as TradeRequest["query"]["stats"][number]);
-  }
-  return body;
+  return createTradeRequest(filters, [...keep, ...traits.map(asked)], item);
 }
 
 export interface Comparison {
@@ -340,20 +326,75 @@ export interface Comparison {
   cut: boolean;
 }
 
-/** From close copies to looser ones. It stops as soon as there is enough to go by. */
-export function stepsFor(
-  traits: Trait[],
-): Array<{ share: number; miss: number }> {
-  const n = traits.length;
-  if (!n) return [{ share: 1, miss: 0 }];
-  const steps = [{ share: 0.85, miss: n >= 4 ? 1 : 0 }];
-  steps.push({ share: 0.72, miss: n >= 5 ? 2 : n >= 3 ? 1 : 0 });
-  if (n >= 2) steps.push({ share: 0.6, miss: Math.max(1, Math.ceil(n / 2)) });
-  return steps;
+/** the same base, the same kind of item, or anything */
+type Among = "base" | "kind" | "all";
+export interface Ask {
+  traits: Trait[];
+  share: number;
+  among: Among;
+}
+const SPEED = /^#% increased Movement Speed$/;
+
+/**
+ * No single search has room for all that counts, so each asks for something
+ * else, and the listings are compared on everything afterwards. This order did
+ * best on made-up markets with common and with rare bases (pricer.test.ts).
+ */
+export function asksFor(traits: Trait[], category?: ItemCategory): Ask[] {
+  const ask = (t: Trait[], share: number, among: Among): Ask[] =>
+    t.length ? [{ traits: t, share, among }] : [];
+  if (!traits.length) return [{ traits, share: 1, among: "kind" }];
+  const own = traits.filter((t) => t.filter.tag === FilterTag.Property);
+  const mods = traits.filter((t) => t.filter.tag !== FilterTag.Property);
+  // the tier is in the name of the base
+  if (category === ItemCategory.Map) {
+    return [
+      ...ask(traits.slice(0, 4), 0.85, "base"),
+      ...ask(traits.slice(0, 2), 0.72, "base"),
+      ...ask(traits.slice(0, 1), 0.6, "base"),
+    ];
+  }
+  if (own.some((t) => t.id.endsWith("_dps"))) {
+    return [
+      ...ask(own.slice(0, 3), 0.8, "base"),
+      ...(mods.length > 1 ? ask(mods.slice(0, 2), 0.75, "base") : []),
+      // the kind leaves the base open, so ask for more to skip the junk
+      ...ask(own.slice(0, 1), 1.1, "kind"),
+      ...ask(mods.slice(0, 1), 0.93, "kind"),
+    ];
+  }
+  if (mods.length < 2) {
+    return [
+      ...ask(own.slice(0, 2), 0.85, "kind"),
+      ...ask(mods, 0.85, "kind"),
+      ...ask(own.slice(0, 2), 0.72, "base"),
+      ...ask(mods, 0.72, "base"),
+    ];
+  }
+  const same = ask(mods.slice(0, 2), 0.75, "base");
+  const three = ask(mods.slice(0, 3), 0.75, "all");
+  // only boots have movement speed, so nothing of another kind comes back
+  const boots = mods
+    .slice(0, 3)
+    .some((t) => SPEED.test(plain(t.filter.statRef)));
+  return [
+    ...(boots ? [...three, ...same] : [...same, ...three]),
+    ...ask(mods.slice(0, 1), 0.93, "kind"),
+    ...(own.length
+      ? ask(own.slice(0, 2), 0.85, "kind")
+      : ask(mods.slice(1, 2), 0.93, "kind")),
+  ];
 }
 
+/** a close copy, and how many of those are enough to go by */
+const CLOSE = 0.75;
+const waitFor = (rules: Iterable<RateLimiter>) =>
+  RateLimiter.estimateTime(1, rules);
 const ENOUGH = 5;
+/** for one item, in ms. Live search gives up a little later. */
+const PATIENCE = 14_000;
 
+/** From close copies to looser ones. It stops as soon as there is enough to go by. */
 export async function compareWith(
   item: ParsedItem,
   league: string,
@@ -371,19 +412,31 @@ export async function compareWith(
   const likes = new Map<string, Likeness>();
   let total = 0;
   let cut = false;
+  const unique = item.rarity === ItemRarity.Unique;
 
   const run = async (body: TradeRequest) => {
     const list = await requestTradeResultList(body, league);
     total = Math.max(total, list.total);
-    for (const at of [0, 10]) {
+    // the cheapest, then a look further up where the better ones are
+    for (const at of [0, 10, 30, 60]) {
+      if (at >= 30 && (!traits.length || unique || enough())) break;
       const ids = list.result.slice(at, at + 10).filter((id) => !seen.has(id));
       if (!ids.length) continue;
+      if (seen.size && Date.now() + waitFor(RATE_LIMIT_RULES.FETCH) > until) {
+        cut = true;
+        break;
+      }
       const page = await requestResults(list.id, ids, {
         accountName: AppConfig().accountName,
       });
-      for (const l of page) seen.set(l.id, l);
-      for (const [id, like] of compareAll(item, preset, traits, page))
-        likes.set(id, like);
+      const read = compareAll(item, preset, traits, page);
+      for (const l of page) {
+        const like = read.get(l.id);
+        // another kind of item, or one the app can't read
+        if (!like && traits.length) continue;
+        seen.set(l.id, l);
+        if (like) likes.set(l.id, like);
+      }
     }
     return list.total;
   };
@@ -394,31 +447,28 @@ export async function compareWith(
         .map((l) => l.accountName),
     ).size;
 
-  const unique = item.rarity === ItemRarity.Unique;
+  // when the site is slow, some listings in time beat all of them too late
+  const until = Date.now() + PATIENCE;
+  const enough = () => sellers((l) => (l?.like ?? 0) >= CLOSE) >= ENOUGH;
   try {
     if (unique && traits.length) {
       // any copy first: most uniques cost the same whatever they rolled
-      const found = await run(requestFor(item, preset, [], 1, 0));
+      const found = await run(requestFor(item, preset, [], 1));
       if (found > 20 && sellers((l) => Boolean(l?.asGood)) < 3) {
-        await run(requestFor(item, preset, traits, 0.93, 0));
+        await run(requestFor(item, preset, traits, 0.93));
       }
     } else {
-      let first = 0;
-      for (const [i, s] of stepsFor(traits).entries()) {
-        const found = await run(
-          requestFor(item, preset, traits, s.share, s.miss),
-        );
-        if (!i) first = found;
-        if (sellers(() => true) >= ENOUGH || i + 1 >= most) break;
-      }
-      // plenty, but the cheapest all lack something yours has
-      if (
-        most > 2 &&
-        first > 20 &&
-        traits.length &&
-        sellers((l) => Boolean(l?.asGood)) < 3
-      ) {
-        await run(requestFor(item, preset, traits, 0.93, 0));
+      for (const [i, ask] of asksFor(
+        traits,
+        item.category ?? undefined,
+      ).entries()) {
+        if (i >= most) break;
+        if (seen.size && Date.now() > until) {
+          cut = true;
+          break;
+        }
+        await run(requestFor(item, preset, ask.traits, ask.share, ask.among));
+        if (traits.length ? enough() : sellers(() => true) >= ENOUGH) break;
       }
     }
   } catch (e) {

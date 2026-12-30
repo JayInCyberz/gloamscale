@@ -91,6 +91,7 @@
 </template>
 
 <script setup lang="ts">
+import { whyFailed } from "@/web/price-check/trade/common";
 import { computed, shallowRef, watch } from "vue";
 import type { ParsedItem } from "@/parser";
 import { useLeagues } from "@/web/background/Leagues";
@@ -156,10 +157,7 @@ async function search() {
       tone = pays ? "text-green-400" : "text-red-400";
     }
   } catch (e) {
-    const pause = /Retry after (\d+)/.exec((e as Error).message)?.[1];
-    text = pause
-      ? `The trade site wants a ${pause} s break.`
-      : "The trade site did not answer.";
+    text = whyFailed(e);
     tone = "text-red-400";
   }
   if (at !== turn) return;

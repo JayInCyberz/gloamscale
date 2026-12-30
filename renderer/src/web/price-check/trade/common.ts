@@ -156,6 +156,59 @@ export function heedBreak(response: Response) {
   throw new Error(`Retry after ${wait} seconds`);
 }
 
+export const TOO_COMPLEX = /too complex/i;
+
+/** The trade site turned something down, in its own words or with a bare number */
+export class SiteError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+  ) {
+    super(message);
+  }
+}
+
+/** Not every answer is data: a check for bots or a repair notice is a page. */
+export async function readAnswer<T>(response: Response): Promise<T> {
+  let data: TradeResponse<T>;
+  try {
+    data = JSON.parse(await response.text());
+  } catch {
+    throw new SiteError(`HTTP ${response.status}`, response.status);
+  }
+  if (data?.error) throw new SiteError(data.error.message, response.status);
+  if (!response.ok || !data) {
+    throw new SiteError(`HTTP ${response.status}`, response.status);
+  }
+  return data as T;
+}
+
+/** What went wrong with a search, in words that say what to do about it */
+export function whyFailed(err: unknown): string {
+  const text = err instanceof Error ? err.message : String(err);
+  const pause = /Retry after (\d+)/.exec(text)?.[1];
+  if (pause) return `The trade site wants a ${pause} s break.`;
+  if (TOO_COMPLEX.test(text)) {
+    return "The trade site refused this search as too complex, even after it was cut down.";
+  }
+  if (text === "No answer") {
+    return "The trade site took too long. Press again in a moment.";
+  }
+  if (err instanceof SiteError) {
+    if (/^HTTP 5/.test(text)) {
+      return `The trade site is having trouble (${text}). Try again in a few minutes.`;
+    }
+    if (/^HTTP/.test(text)) {
+      return `The trade site sent back a page instead of listings (${text}). Try again in a few minutes.`;
+    }
+    return `The trade site refused this search: ${text.split("\n")[0]}`;
+  }
+  if (/fetch|network/i.test(text)) {
+    return "The trade site could not be reached. Check your connection.";
+  }
+  return `The app stumbled over this item: ${text}`;
+}
+
 export function preventQueueCreation(
   targets: Array<{ count: number; limiters: Iterable<RateLimiter> }>,
 ) {

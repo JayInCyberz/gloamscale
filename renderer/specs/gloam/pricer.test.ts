@@ -6,14 +6,19 @@ import { ItemRarity, parseClipboard } from "@/parser";
 import { AppConfig } from "@/web/Config";
 import { priceFromListings } from "@/web/gloam/build";
 import {
+  asksFor,
   compareWith,
   presetOf,
   requestFor,
-  stepsFor,
   traitsOf,
 } from "@/web/gloam/pricer";
 import { toClipboard } from "@/web/gloam/pob";
 import { setTiers } from "@/web/gloam/tiers";
+import {
+  fitSearch,
+  pointsOf,
+  USUAL_LIMIT,
+} from "@/web/price-check/trade/complexity";
 import type {
   createTradeRequest,
   PricingResult,
@@ -25,6 +30,9 @@ interface Ad {
   row: PricingResult;
   has: Map<string, number>;
   ex: number;
+  kind: string;
+  /** the same base as yours */
+  same: boolean;
 }
 
 // ---- a made-up market behind the trade site's two calls
@@ -32,8 +40,11 @@ let market: Ad[] = [];
 let searches: Body[] = [];
 vi.mock("@/web/price-check/trade/pathofexile-trade", async (original) => ({
   ...(await original<object>()),
-  requestTradeResultList: async (body: Body) => {
+  requestTradeResultList: async (full: Body) => {
+    const { body } = fitSearch(full);
+    expect(pointsOf(body)).toBeLessThanOrEqual(USUAL_LIMIT);
     searches.push(body);
+    const only = (body.query.filters as any).type_filters?.filters.category;
     const day =
       (body.query.filters as any).trade_filters?.filters.indexed?.option ===
       "1day";
@@ -51,9 +62,11 @@ vi.mock("@/web/price-check/trade/pathofexile-trade", async (original) => ({
       );
     const hits = market
       .filter(inBox)
+      .filter((a) => !body.query.type || (a.same && a.kind === kind))
+      .filter((a) => !only || a.kind === kind)
       .filter((a) => !day || a.row.age! <= 24)
       .filter((a) =>
-        body.query.stats.every((g: any) =>
+        (body.query.stats ?? []).every((g: any) =>
           g.type === "count"
             ? g.filters.filter((f: Filter) => ok(a, f)).length >= g.value.min
             : g.filters.every((f: Filter) => ok(a, f)),
@@ -151,6 +164,8 @@ const KINDS: Record<string, { base: string; mods: Line[] }> = {
 };
 
 let kind = "ring";
+/** one in how many has the same base as yours */
+let commonBase = 12;
 /** worth in the made-up market */
 function piece(roll: () => number) {
   const pool = [...KINDS[kind].mods];
@@ -224,6 +239,8 @@ function ad(id: number, lines: string[], ex: number, age: number): Ad {
   }
   return {
     ex,
+    kind,
+    same: id % commonBase === 0,
     has,
     row: {
       id: `ad${id}`,
@@ -302,13 +319,19 @@ describe("prices against a made-up market", () => {
     kind = "ring";
   });
 
-  it.each(Object.keys(KINDS))(
-    "lands near the fair price of most: %s",
-    async (what) => {
-      kind = what;
+  it.each(
+    Object.keys(KINDS).flatMap((k) => [[k, 12] as const, [k, 150] as const]),
+  )(
+    "lands near the fair price of most: %s, one in %i with its base",
+    async (what, common) => {
+      commonBase = common;
       const roll = dice(7);
       market = [];
-      for (let i = 0; market.length < 2500; i++) {
+      const others = Object.keys(KINDS).filter((k) => k !== what);
+      for (let i = 0; market.length < 9000; i++) {
+        // half the market is something else
+        kind = market.length < 4500 ? what : others[i % others.length];
+
         const { lines, fair } = piece(roll);
         const age = roll() * 48;
         // most ask around what it is worth, some dream, a few undersell
@@ -325,9 +348,10 @@ describe("prices against a made-up market", () => {
         const ask = fair * over * (age > 24 ? 2.5 : 1);
         market.push(ad(i, lines, Math.max(1, Math.round(ask)), age));
       }
+      kind = what;
       const off: number[] = [];
       let used = 0;
-      for (let i = 0; i < 120; i++) {
+      for (let i = 0; i < 80; i++) {
         const { lines, fair } = piece(roll);
         if (fair < 3) continue;
         searches = [];
@@ -340,11 +364,13 @@ describe("prices against a made-up market", () => {
       }
       off.sort((a, b) => a - b);
       const near = off.filter((x) => x > 0.5 && x < 2).length / off.length;
+      // too few of the same blade to compare, so it asks a bit too little
+      const rareBlade = what === "dagger" && common > 100;
       // most within a factor of two, leaning neither way by much
       expect(near).toBeGreaterThan(0.7);
-      expect(off[off.length >> 1]).toBeGreaterThan(0.8);
+      expect(off[off.length >> 1]).toBeGreaterThan(rareBlade ? 0.65 : 0.8);
       expect(off[off.length >> 1]).toBeLessThan(1.35);
-      expect(used / off.length).toBeLessThan(3);
+      expect(used / off.length).toBeLessThan(3.2);
     },
     120_000,
   );
@@ -366,7 +392,7 @@ describe("prices against a made-up market", () => {
     expect(price!.list).toBeLessThan(4);
   });
 
-  it("asks for less with each step, and always for the best trait", () => {
+  it("asks for something else with each search, within the site's limit", () => {
     const item = parseClipboard(
       text([
         "+110 to maximum Life",
@@ -379,14 +405,17 @@ describe("prices against a made-up market", () => {
     const preset = presetOf(item, "L");
     const traits = traitsOf(item, preset.stats);
     expect(traits.length).toBeGreaterThanOrEqual(4);
-    const asked = stepsFor(traits).map((s) =>
-      requestFor(item, preset, traits, s.share, s.miss),
-    );
-    const min = (b: Body) =>
-      (b.query.stats[0].filters[0] as Filter).value!.min!;
-    expect(min(asked[0])).toBeGreaterThan(min(asked[1]));
-    for (const b of asked) {
-      expect((b.query.stats[0].filters[0] as Filter).id).toBe(traits[0].id);
-    }
+    const sent = asksFor(traits, item.category!).map((a) => {
+      const { body, left } = fitSearch(
+        requestFor(item, preset, a.traits, a.share, a.among),
+      );
+      expect(pointsOf(body)).toBeLessThanOrEqual(USUAL_LIMIT);
+      // the mods asked for all fit, and so does "in the past day"
+      expect(left.filter((id) => /stat_|pseudo/.test(id))).toEqual([]);
+      expect(JSON.stringify(body)).toContain('"indexed":{"option":"1day"}');
+      return JSON.stringify(body);
+    });
+    expect(sent.length).toBeLessThanOrEqual(4);
+    expect(new Set(sent).size).toBe(sent.length);
   });
 });

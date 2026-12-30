@@ -1,3 +1,4 @@
+import { whyFailed } from "@/web/price-check/trade/common";
 // The searches behind the gear plan. They run only when you press the button,
 // one after the other, and wait whenever the trade site's limit is near.
 import { computed, shallowRef } from "vue";
@@ -197,7 +198,7 @@ export const useGearPlan = createGlobalState(() => {
       }
     } catch (e) {
       if (mine === run) {
-        error.value = `The trade site stopped answering: ${(e as Error).message}. The plan uses what was found so far.`;
+        error.value = `${whyFailed(e)} The plan uses what was found so far.`;
       }
     } finally {
       if (mine === run) step.value = null;

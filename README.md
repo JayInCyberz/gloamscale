@@ -1,4 +1,4 @@
-# Gloamscale 1.39
+# Gloamscale 1.40
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -102,6 +102,14 @@ The site limits how often anyone may search. Gloamscale slows down before that a
 - After a short break it tries once more by itself for the item you are looking at.
 - Beside a price it says how sure it is and from how many sellers: sure, fairly sure or rough.
 - Several cheap listings that can't be bought on the spot, far under ones that can, look like price fixing and are left out. It says how many.
+
+## Why a search is short now
+Since 30 December 2026 the trade site gives every search points and refuses the ones above a limit ("Query is too complex"). That hit every price tool. Gloamscale stays under it:
+- One check sends one to four short searches, each for some of the mods buyers pay for, and compares every listing with your item on all of them.
+- What doesn't fit, such as "not corrupted" or your level, is checked on the listings that come back.
+- If the site lowers its limit, the app tries once more with a smaller search and remembers it.
+- When something does fail, the message says what: refused, too slow, no connection or a break.
+- Weapons on a rarely sold base tend to come out a little low, because there are few like them to compare.
 
 ## Check mode: no Ctrl needed
 Press Ctrl + = once. A bar at the top of the screen shows that check mode is on. While it is on:
@@ -412,7 +420,7 @@ The app says why: a message appears in the game, and the start window (click the
 - Settings are in `%APPDATA%\gloamscale-v1`.
 
 ## Credits and licence
-MIT. Exiled Exchange 2 by Kvan7, a fork of Awakened PoE Trade, Copyright (c) 2020 Alexander Drozdov. See LICENSE. Mod tiers, item names and the atlas tree from RePoE. Passive tree and crafting mods from Path of Building (PoE2), Copyright (c) 2016 David Gowor. Base loot filter by NeverSink, Copyright (c) 2026 NeverSink. Finding the Remnant list on screen is adapted from Scalpel Expedition, Copyright (c) 2026 portlek. Rune shapes and how to compare them come from poe2pricer, Copyright (c) 2026 saxe78. Test pictures of the list from Scalpel Expedition and poe2-remnant-appraiser. All MIT. Text is read by Tesseract, Apache licence 2.0, in the `ocr` folder. The pairing square is drawn by qrcode-generator, Copyright (c) 2009 Kazuhiko Arase, MIT.
+MIT. Exiled Exchange 2 by Kvan7, a fork of Awakened PoE Trade, Copyright (c) 2020 Alexander Drozdov. See LICENSE. Mod tiers, item names and the atlas tree from RePoE. Passive tree and crafting mods from Path of Building (PoE2), Copyright (c) 2016 David Gowor. Base loot filter by NeverSink, Copyright (c) 2026 NeverSink. Finding the Remnant list on screen is adapted from Scalpel Expedition, Copyright (c) 2026 portlek. Rune shapes and how to compare them come from poe2pricer, Copyright (c) 2026 saxe78. Test pictures of the list from Scalpel Expedition and poe2-remnant-appraiser. All MIT. Text is read by Tesseract, Apache licence 2.0, in the `ocr` folder. What each part of a trade search costs was measured by ExileWorth, Copyright (c) 2026 ExileWorth contributors, MIT. The pairing square is drawn by qrcode-generator, Copyright (c) 2009 Kazuhiko Arase, MIT.
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
 

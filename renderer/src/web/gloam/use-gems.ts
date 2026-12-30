@@ -1,3 +1,4 @@
+import { whyFailed } from "@/web/price-check/trade/common";
 // The trade search behind the jewel advice. One press, one search.
 import { computed, shallowReactive } from "vue";
 import { createGlobalState } from "@vueuse/core";
@@ -125,7 +126,7 @@ export const useGems = createGlobalState(() => {
           .slice(0, 5),
       };
     } catch (e) {
-      found[kind.base] = { busy: false, error: (e as Error).message };
+      found[kind.base] = { busy: false, error: whyFailed(e) };
     }
   }
   return { kinds, found, look };

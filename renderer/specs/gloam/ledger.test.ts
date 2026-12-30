@@ -244,7 +244,7 @@ Can be used in a Map Device, allowing you to enter a Map. Waystones can only be 
       "Item rarity 44",
       "Waystone drop chance 70",
     ]);
-    const body = JSON.stringify(requestFor(item, preset, traits, 0.85, 0));
+    const body = JSON.stringify(requestFor(item, preset, traits, 0.85));
     expect(body).toContain('"map_tier":{"min":15');
     expect(body).toContain('"min":37');
     expect(body).toContain('"min":59');
