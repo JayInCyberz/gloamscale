@@ -232,6 +232,7 @@ const rows = computed<Row[]>(() => {
       { name: "Menu", key: AppConfig().overlayKey },
       { name: "Prices on screen", key: screenKey },
       { name: "Character panel", key: sheetKey },
+      { name: "Search everything", key: cfg.value.findKey },
       { name: "Invite", key: trade.inviteKey },
       { name: "Trade", key: trade.tradeKey },
       { name: "Thanks", key: trade.thanksKey },

@@ -14,6 +14,14 @@
           {{ tab.name }}
         </button>
       </nav>
+      <button
+        class="btn flex items-center gap-2"
+        data-test="find-open"
+        @click="finding = true"
+      >
+        <i class="fas fa-search text-xs text-ember-500" />Search
+        <span class="text-gray-500">Ctrl + K</span>
+      </button>
       <league-picker />
       <char-picker />
       <look-picker />
@@ -22,6 +30,9 @@
       Gloamscale isn't running. Start it again and this page comes back by
       itself.
     </p>
+    <div v-if="finding" :class="$style.find" @click.self="finding = false">
+      <find-box @close="finding = false" @opened="finding = false" />
+    </div>
     <update-bar />
     <alert-toast />
     <div :class="$style.main">
@@ -55,6 +66,7 @@ import { useClientLog } from "../client-log/client-log";
 import PanelApp from "../panel/PanelApp.vue";
 import { tabsWith } from "../gloam/tabs";
 import Wordmark from "../ui/Wordmark.vue";
+import FindBox from "../gloam/FindBox.vue";
 import LookPicker from "../gloam/LookPicker.vue";
 import LeaguePicker from "../gloam/LeaguePicker.vue";
 import CharPicker from "../gloam/CharPicker.vue";
@@ -121,6 +133,15 @@ const current = computed(
   () => tabsWith(shown.value).find((t) => t.id === shown.value)?.component,
 );
 
+// search everything
+const finding = shallowRef(false);
+window.addEventListener("keydown", (e) => {
+  if (e.code === "KeyK" && (e.ctrlKey || e.metaKey) && !e.altKey) {
+    e.preventDefault();
+    finding.value = !finding.value;
+  }
+});
+
 syncLevel();
 
 // a screenshot pasted anywhere on the page is one of the character panel
@@ -180,6 +201,16 @@ fetch("/status/log")
 }
 .gone {
   @apply border-b border-gray-700 bg-gray-900 px-4 py-2 text-ember-400;
+}
+.find {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 12vh 1rem 1rem;
+  background: rgb(var(--g-900) / 0.7);
 }
 .main {
   @apply flex min-h-0 flex-1;

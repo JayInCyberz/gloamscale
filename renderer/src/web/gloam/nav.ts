@@ -16,6 +16,8 @@ export const views = reactive({
     | "checked"
     | "buyers",
 });
+/** What a page should open with: a name to look for, a boss or a farm */
+export const wanted = reactive({ price: "", boss: "", farm: "" });
 export type Place =
   | { tab: "farm"; view: (typeof views)["farm"] }
   | { tab: "market"; view: (typeof views)["market"] }
@@ -37,4 +39,14 @@ export function go(to: Place) {
   if (to.tab === "farm") views.farm = to.view;
   if (to.tab === "market") views.market = to.view;
   AppConfig().gloam.tab = to.tab;
+}
+
+/** Goes there with one thing already open */
+export function show(to: Place, what?: string) {
+  if (what && "view" in to) {
+    if (to.view === "prices") wanted.price = what;
+    if (to.view === "bosses") wanted.boss = what;
+    if (to.view === "where") wanted.farm = what;
+  }
+  go(to);
 }

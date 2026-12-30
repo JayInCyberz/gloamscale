@@ -12,6 +12,7 @@ import WidgetSettings from "../settings/SettingsWindow.vue";
 import WidgetXpTracker from "../leveling/WidgetXpTracker.vue";
 import WidgetNotepad from "../notepad/WidgetNotepad.vue";
 import WidgetHub from "../gloam/WidgetHub.vue";
+import WidgetFind from "../gloam/WidgetFind.vue";
 import QuickTag from "../gloam/QuickTag.vue";
 import WidgetLibrary from "../library/WidgetLibrary.vue";
 
@@ -29,6 +30,7 @@ export const registry = {
 registry.widgets.push(WidgetMenu as unknown as WidgetComponent);
 registry.widgets.push(WidgetSettings as unknown as WidgetComponent);
 registry.widgets.push(WidgetHub as unknown as WidgetComponent);
+registry.widgets.push(WidgetFind as unknown as WidgetComponent);
 registry.widgets.push(QuickTag as unknown as WidgetComponent);
 // Extra
 registry.widgets.push(WidgetItemSearch as unknown as WidgetComponent);

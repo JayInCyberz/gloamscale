@@ -471,6 +471,14 @@ export class Shortcuts {
             this.readScreen();
           } else if (entry.action.type === "read-sheet") {
             this.readSheet();
+          } else if (entry.action.type === "find") {
+            this.areaTracker.removeListeners();
+            this.setCheck(false);
+            this.overlay.assertOverlayActive();
+            this.server.sendEventTo("broadcast", {
+              name: "MAIN->CLIENT::widget-action",
+              payload: { target: "gloam-find" },
+            });
           } else if (
             entry.action.type === "ocr-text" &&
             entry.action.target === "heist-gems"

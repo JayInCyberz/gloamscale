@@ -47,6 +47,14 @@
         </label>
         <button
           :class="$style.out"
+          title="Search everything"
+          data-test="hub-find"
+          @click="find"
+        >
+          <i class="fas fa-search" />
+        </button>
+        <button
+          :class="$style.out"
           title="Open in browser"
           @click="openBrowser"
         >
@@ -157,6 +165,11 @@ function grab(e: PointerEvent) {
 function putBack() {
   Object.assign(props.config.anchor, { pos: "tc", x: 50, y: 15 });
   saveConfig();
+}
+
+function find() {
+  const w = AppConfig().widgets.find((x) => x.wmType === "gloam-find");
+  if (w) wm.show(w.wmId);
 }
 
 function close() {

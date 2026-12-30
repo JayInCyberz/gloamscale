@@ -308,6 +308,8 @@ export interface GloamConfig {
   notMine: string[];
   /** reads the open character panel off the screen */
   sheetKey: string | null;
+  /** search everything */
+  findKey: string | null;
   /** the last look at the character panel, so it can be undone */
   sheet: {
     at: number;
@@ -378,6 +380,7 @@ export const defaultGloam = (): GloamConfig => ({
   charId: "main",
   notMine: [],
   sheetKey: "Ctrl + 9",
+  findKey: "Ctrl + K",
   sheet: null,
   autoLoot: true,
   filterOf: null,

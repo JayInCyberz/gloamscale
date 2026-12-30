@@ -1,4 +1,4 @@
-# Gloamscale 1.33
+# Gloamscale 1.34
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -40,6 +40,7 @@ Every key can be changed: Settings, Hotkeys, click a key and press the new one. 
 |---|---|
 | Ctrl + 0 | Prices beside the drops on screen, or beside a Remnant's rewards |
 | Ctrl + = on an item | Small tag at the cursor, full sheet on the browser page. Also starts check mode |
+| Ctrl + K | Search everything, in the game and on the browser page |
 | Ctrl + 9 | Reads your open character panel and updates your resistances and level |
 | Ctrl + Alt + D on an item | The full card over the game, stays open, for when you have one screen |
 | Shift + Space | Menu: Character, XP, Farm, Market, Regex, Priorities, Settings, item search |
@@ -61,6 +62,16 @@ Every key can be changed: Settings, Hotkeys, click a key and press the new one. 
 The page opens in your browser when Gloamscale starts, unless one is open already or you are in the game. Drag it to your other screen once. Chances are estimates: the game doesn't publish how often each mod comes up.
 
 **Back to the old way:** Settings, Hotkeys, untick **Small tag in the game, full sheet in the browser**, or press the button at the bottom of the Item page. Ctrl + = then opens the full card again and Ctrl + - shows the tag.
+
+## Search everything
+Press **Ctrl + K** in the game or on the browser page and type. Two or three letters are enough, and a small typo is fine.
+- **Prices**: any currency, rune, omen or unique poe.ninja has a price for, with what a crafting item does.
+- **Sums**: `250 ex` or `3 div in chaos` gives the same amount in the other currencies.
+- **Bosses, farms, tablets and campaign bonuses**, with the attacks to watch for or the first steps.
+- **Crafting and combat words**, such as desecrate, item level or crit bonus, in plain words.
+- **Your listings and counted stash**, and every page of the app.
+
+The answer shows right there. Enter opens its page, Esc or the same key goes back to the game. It searches what the app already has, so it never asks the trade site.
 
 ## The look
 The palette button at the top right changes it, in the browser and in the game at once.

@@ -258,7 +258,7 @@ import {
   SOURCES,
 } from "./farms";
 import { CHEAP_UNIQUES, LINES, TabletLine, TYPES } from "./maps";
-import { views } from "./nav";
+import { views, wanted } from "./nav";
 import { kind } from "./regex";
 import { num, useMoney } from "./useMoney";
 
@@ -285,7 +285,8 @@ const groups = computed(() =>
     { name: "Work toward", list: picks.value.filter((p) => p.blockers.length) },
   ].filter((g) => g.list.length),
 );
-const open = ref(picks.value[0]?.farm.id ?? "");
+const open = toRef(wanted, "farm");
+open.value ||= picks.value[0]?.farm.id ?? "";
 const cost = (p: FarmPick) =>
   p.startEx == null
     ? `${p.farm.start[0]} ${p.farm.start[1]}`

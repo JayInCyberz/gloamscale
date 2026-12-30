@@ -255,6 +255,7 @@ const check = field(() => pc.value, "hotkey");
 const menu = field(() => AppConfig(), "overlayKey");
 const screen = field(() => cfg.value, "screenKey");
 const sheet = field(() => cfg.value, "sheetKey");
+const find = field(() => cfg.value, "findKey");
 const keys = [
   {
     name: "check",
@@ -276,6 +277,10 @@ const keys = [
     schema: { translationKey: "price_check.hotkey_sheet", config: sheet },
   },
   {
+    name: "find",
+    schema: { translationKey: "price_check.hotkey_find", config: find },
+  },
+  {
     name: "menu",
     schema: {
       translationKey: "price_check.hotkey_menu",
@@ -292,6 +297,7 @@ const clashes = computed(() =>
     { name: "Price check", key: checkKey.value },
     { name: "Prices on screen", key: screen.value },
     { name: "Character panel", key: sheet.value },
+    { name: "Search everything", key: find.value },
     { name: "Menu", key: menu.value },
   ]),
 );

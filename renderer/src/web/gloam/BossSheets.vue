@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col gap-4">
+  <div ref="list" class="flex flex-col gap-4">
     <p v-if="stale" class="rounded bg-ember-900 p-2 text-gray-100">
       These sheets are more than three weeks old. Check a source for patch
       changes before a run you can't afford to lose.
@@ -78,12 +78,26 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, nextTick, ref, toRef, watch } from "vue";
+import { wanted } from "./nav";
 import { AppConfig } from "../Config";
 import { BOSSES, bossesStale, gaps, GROUPS, LAUNCH, sourcesOf } from "./bosses";
 
 const stale = bossesStale();
-const open = ref("");
+const open = toRef(wanted, "boss");
+// opened from the search: bring it into view
+const list = ref<HTMLElement>();
+watch(
+  open,
+  (id) =>
+    nextTick(() =>
+      list.value
+        ?.querySelector(`[data-boss="${id}"]`)
+        ?.scrollIntoView({ block: "nearest" }),
+    ),
+  { immediate: true },
+);
+
 const groups = computed(() =>
   GROUPS.map((name) => ({
     name,

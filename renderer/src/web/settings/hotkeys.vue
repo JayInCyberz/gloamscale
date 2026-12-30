@@ -134,6 +134,10 @@ const hotkeys = computed<HotkeySchema[]>(() => {
           translationKey: "price_check.hotkey_sheet",
           config: _configModelValue(props.config.gloam, "sheetKey"),
         },
+        {
+          translationKey: "price_check.hotkey_find",
+          config: _configModelValue(props.config.gloam, "findKey"),
+        },
       ],
     },
     {

@@ -1,3 +1,8 @@
+**1.34: search everything**
+- **Ctrl + K** finds any price, boss, farm, crafting word, campaign bonus or page, in the game and in the browser. The answer shows right there, Enter opens the page.
+- **Sums too:** type `250 ex` or `3 div in chaos`.
+- Change the key in Settings, Hotkeys, or in Setup.
+
 **1.33: a new look**
 - **Dark fantasy style** everywhere: gold corners, new title font, the glow of an eclipse. Three themes under the palette button at the top right: Eclipse, Vaal, and Gloam, which is the old teal.
 - **Item pictures and rarity colors** on the cursor tag, the item sheet, the market lists and your gear.

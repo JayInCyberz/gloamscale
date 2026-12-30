@@ -931,6 +931,11 @@ export function getConfigForHost(): HostConfig {
     });
   }
 
+  const findKey = config.gloam.findKey;
+  if (findKey && !actions.some((a) => a.shortcut === findKey)) {
+    actions.push({ shortcut: findKey, action: { type: "find" } });
+  }
+
   const { trade } = config.gloam;
   const tradeKeys: Array<[string | null, ShortcutAction["action"]]> = [
     [trade.hideoutKey, { type: "chat", text: "/hideout" }],

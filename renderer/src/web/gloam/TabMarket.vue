@@ -220,7 +220,7 @@ import { Host } from "../background/IPC";
 import { usePoeninja } from "../background/Prices";
 import { useLeagues } from "../background/Leagues";
 import { loadFlips } from "./flips";
-import { views } from "./nav";
+import { views, wanted } from "./nav";
 import { Checked, checked, forget, worth } from "./checked";
 import { hash } from "./history";
 import { toListPrice } from "./build";
@@ -248,7 +248,7 @@ const VIEWS = (
   ] as const
 ).filter((v) => v.id !== "checked" || !Host.isBrowserTab);
 const view = toRef(views, "market");
-const query = ref("");
+const query = toRef(wanted, "price");
 const busy = ref(false);
 const error = ref("");
 const flips = shallowRef<Awaited<ReturnType<typeof loadFlips>>>();

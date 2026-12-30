@@ -1,0 +1,394 @@
+// One search over everything the app knows. No Vue here, so it can be tested
+// alone. The answer is in the hit itself; opening the page is a second step.
+import { BOSSES } from "./bosses";
+import { CAMPAIGN } from "./campaign";
+import type { GloamConfig } from "./config";
+import type { FarmPick } from "./farms";
+import { CRAFT_ITEMS, TERMS, whatDoes } from "./glossary";
+import { INDEX } from "./home";
+import { CHEAP_UNIQUES, TYPES } from "./maps";
+import type { Place } from "./nav";
+
+export type Kind =
+  | "Price"
+  | "Yours"
+  | "Boss"
+  | "Farm"
+  | "Craft"
+  | "Word"
+  | "Tablet"
+  | "Campaign"
+  | "Page";
+
+export interface Hit {
+  id: string;
+  kind: Kind;
+  name: string;
+  /** the short answer, at the right: a price or a number */
+  value: string;
+  /** the rest of the answer */
+  lines: string[];
+  /** other words that should find it */
+  also: string;
+  /** how much it matters among equals, 0 to 1 */
+  weight: number;
+  /** an item's English name, for its picture */
+  art?: string;
+  to?: Place;
+  /** what the page should show: a boss, a farm or a name to look for */
+  show?: string;
+}
+
+export interface FindInput {
+  cfg: Pick<GloamConfig, "campaignDone" | "res">;
+  /** in exalted */
+  prices: Array<{
+    name: string;
+    variant?: string;
+    unique: boolean;
+    ex: number;
+    /** in percent over 7 days */
+    change?: number;
+    volume?: number;
+  }>;
+  farms: FarmPick[];
+  mine: Array<{
+    id: string;
+    name: string;
+    value: string;
+    line: string;
+    to: Place;
+  }>;
+  fmtEx: (ex: number) => string;
+}
+
+const ALSO: Record<string, string> = {
+  "Divine Orb": "div divs divine",
+  "Exalted Orb": "ex exa exalt exalts",
+  "Chaos Orb": "c chaos",
+  "Orb of Annulment": "annul",
+  "Orb of Alchemy": "alch",
+  "Orb of Augmentation": "aug",
+  "Orb of Transmutation": "trans transmute",
+  "Mirror of Kalandra": "mirror",
+  "Gemcutter's Prism": "gcp",
+  "Vaal Orb": "vaal",
+  "Regal Orb": "regal",
+};
+
+export function collect(s: FindInput): Hit[] {
+  const out: Hit[] = [];
+  const seen = new Set<string>();
+  const most = Math.max(1, ...s.prices.map((p) => p.volume ?? 0));
+  for (const p of s.prices) {
+    const name = p.variant ? `${p.name}, ${p.variant}` : p.name;
+    const id = `price:${name}`;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    seen.add(p.name);
+    const does = whatDoes(p.name);
+    out.push({
+      id,
+      kind: "Price",
+      name,
+      value: s.fmtEx(p.ex),
+      lines: [
+        ...(p.change
+          ? [
+              `${p.change > 0 ? "Up" : "Down"} ${Math.round(Math.abs(p.change))}% in 7 days.`,
+            ]
+          : []),
+        ...(does ? [does] : []),
+        p.unique
+          ? "poe.ninja average for this unique. Rolls can move it a lot, so check your own one."
+          : "poe.ninja average, refreshed about every half hour. Prices move fast.",
+      ],
+      also: ALSO[p.name] ?? "",
+      weight: 0.3 + 0.7 * Math.sqrt((p.volume ?? 0) / most),
+      art: p.name,
+      ...(!p.unique && {
+        to: { tab: "market", view: "prices" } as const,
+        show: p.name,
+      }),
+    });
+  }
+  // what they do is worth knowing when their price isn't known
+  for (const name of CRAFT_ITEMS) {
+    if (seen.has(name)) continue;
+    seen.add(name);
+    out.push({
+      id: `craft:${name}`,
+      kind: "Craft",
+      name,
+      value: "",
+      lines: [whatDoes(name), "No price for it right now."].filter(Boolean),
+      also: ALSO[name] ?? "",
+      weight: 0.4,
+      art: name,
+      to: { tab: "character", view: "craft" },
+    });
+  }
+  for (const m of s.mine) {
+    out.push({
+      id: `mine:${m.id}`,
+      kind: "Yours",
+      name: m.name,
+      value: m.value,
+      lines: [m.line],
+      also: "",
+      weight: 0.6,
+      to: m.to,
+    });
+  }
+  for (const b of BOSSES) {
+    const worst = b.attacks.filter((a) => a.worst);
+    out.push({
+      id: `boss:${b.id}`,
+      kind: "Boss",
+      name: b.name,
+      value: b.types.join(", "),
+      lines: [
+        b.where,
+        ...(b.note ? [b.note] : []),
+        ...(worst.length ? worst : b.attacks)
+          .slice(0, 4)
+          .map((a) => `${a.name}: ${a.avoid}`),
+      ],
+      also: `boss ${b.group} ${b.where} ${b.attacks.map((a) => a.name).join(" ")}`,
+      weight: 0.9,
+      to: { tab: "farm", view: "bosses" },
+      show: b.id,
+    });
+  }
+  for (const f of s.farms) {
+    out.push({
+      id: `farm:${f.farm.id}`,
+      kind: "Farm",
+      name: f.farm.name,
+      value: f.farm.rate == null ? "" : `${f.farm.rate} div/h`,
+      lines: [
+        f.blockers.length
+          ? `Not yet: it needs ${f.blockers.join(" and ")}.`
+          : "You can do this one now.",
+        ...f.farm.steps.slice(0, 3),
+        "The income is what strong players reported. Expect less.",
+      ],
+      also: `farm farming money ${f.farm.tablets}`,
+      weight: f.blockers.length ? 0.5 : 0.8,
+      to: { tab: "farm", view: "where" },
+      show: f.farm.id,
+    });
+  }
+  for (const t of TYPES) {
+    out.push({
+      id: `tablet:${t.type}`,
+      kind: "Tablet",
+      name: `${t.type} Tablet`,
+      value: "",
+      lines: [`Adds ${t.adds}. ${t.use}`],
+      also: "tablet precursor",
+      weight: 0.5,
+      art: `${t.type} Tablet`,
+      to: { tab: "farm", view: "tablets" },
+    });
+  }
+  for (const [name, use] of CHEAP_UNIQUES) {
+    if (seen.has(name)) continue;
+    out.push({
+      id: `tablet:${name}`,
+      kind: "Tablet",
+      name,
+      value: "",
+      lines: [`${use}.`],
+      also: "tablet unique",
+      weight: 0.4,
+      art: name,
+      to: { tab: "farm", view: "tablets" },
+    });
+  }
+  for (const c of CAMPAIGN) {
+    const done = s.cfg.campaignDone.includes(c.id);
+    out.push({
+      id: `campaign:${c.id}`,
+      kind: "Campaign",
+      name: c.what,
+      value: c.gives,
+      lines: [
+        `Act ${c.act}, ${c.where}.`,
+        done ? "You have it." : "Not ticked off yet.",
+      ],
+      also: `campaign bonus act ${c.act} ${c.where} ${c.gives}`,
+      weight: done ? 0.2 : 0.5,
+      to: { tab: "xp" },
+    });
+  }
+  for (const t of TERMS) {
+    out.push({
+      id: `word:${t.name}`,
+      kind: "Word",
+      name: t.name,
+      value: "",
+      lines: [t.says],
+      also: t.also ?? "",
+      weight: 0.7,
+    });
+  }
+  for (const g of INDEX) {
+    for (const l of g.links) {
+      out.push({
+        id: `page:${l.name}`,
+        kind: "Page",
+        name: l.name,
+        value: "",
+        lines: [`${l.hint[0].toUpperCase()}${l.hint.slice(1)}.`],
+        also: `${g.name} ${l.hint} ${"view" in l.to ? l.to.view : l.to.tab}`,
+        weight: 0.8,
+        to: l.to,
+      });
+    }
+  }
+  return out;
+}
+
+const plain = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f'’]/g, "")
+    .replace(/[^\p{L}\p{N}%+.]+/gu, " ")
+    .trim();
+const words = (s: string) => plain(s).split(" ").filter(Boolean);
+
+/** One letter wrong, missing, extra or swapped */
+function near(a: string, b: string): boolean {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i += 1;
+  if (a.slice(i + 1) === b.slice(i + 1)) return true;
+  if (a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i))
+    return true;
+  return (
+    a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2)
+  );
+}
+
+interface Ready {
+  hit: Hit;
+  name: string;
+  names: string[];
+  also: string[];
+  text: string;
+}
+export const prepare = (hits: Hit[]): Ready[] =>
+  hits.map((hit) => ({
+    hit,
+    name: plain(hit.name),
+    names: words(hit.name),
+    also: words(hit.also),
+    text: plain(hit.lines.join(" ")),
+  }));
+
+/** 0 = no match */
+function score(r: Ready, tokens: string[], whole: string): number {
+  let sum = 0;
+  for (const t of tokens) {
+    let best = 0;
+    if (r.names.includes(t)) best = 10;
+    else if (r.also.includes(t)) best = 9;
+    else if (r.names.some((w) => w.startsWith(t))) best = 7;
+    else if (t.length >= 3 && r.name.includes(t)) best = 4;
+    else if (t.length >= 2 && r.also.some((w) => w.startsWith(t))) best = 4;
+    else if (
+      t.length >= 4 &&
+      r.names.some(
+        (w) =>
+          near(t, w) || (w.length > t.length && near(t, w.slice(0, t.length))),
+      )
+    )
+      best = 3;
+    else if (t.length >= 4 && ` ${r.text}`.includes(` ${t}`)) best = 1.5;
+    if (!best) return 0;
+    sum += best;
+  }
+  sum /= tokens.length;
+  if (r.name === whole) sum += 8;
+  // a nickname, not one of many words about it
+  else if (r.also.length < 4 && r.also.includes(whole)) sum += 6;
+  else if (r.name.startsWith(whole)) sum += 3;
+  // "chaos" means the orb before the long names that hold the word
+  sum -= Math.min(2, Math.max(0, r.names.length - tokens.length) * 0.3);
+  return sum + 2.5 * r.hit.weight;
+}
+
+export function search(ready: Ready[], query: string, most = 9): Hit[] {
+  const tokens = words(query);
+  if (!tokens.length) return [];
+  const whole = tokens.join(" ");
+  return ready
+    .map((r) => ({ hit: r.hit, at: score(r, tokens, whole) }))
+    .filter((x) => x.at > 0)
+    .sort((a, b) => b.at - a.at || a.hit.name.length - b.hit.name.length)
+    .slice(0, most)
+    .map((x) => x.hit);
+}
+
+/** "250 ex", "3.5 div in chaos", "12 annul": how many and of what */
+export function amountOf(
+  query: string,
+): { amount: number; what: string; to?: string } | null {
+  const m =
+    /^\s*(\d+(?:[.,]\d+)?)\s*(?:x\s+|×\s*)?(\D.*?)(?:\s+(?:in|to)\s+(\S+))?\s*$/i.exec(
+      query,
+    );
+  if (!m) return null;
+  const amount = Number(m[1].replace(",", "."));
+  return amount > 0 ? { amount, what: m[2], ...(m[3] && { to: m[3] }) } : null;
+}
+
+/** The sum for so many of a priced item, in every currency people use */
+export function convert(
+  asked: { amount: number; what: string; to?: string },
+  ready: Ready[],
+  exOf: (name: string) => number | null,
+  num: (n: number) => string,
+): Hit | null {
+  const priced = ready.filter((r) => r.hit.kind === "Price");
+  const [found] = search(priced, asked.what, 1);
+  const each = found && exOf(found.art!);
+  if (!each) return null;
+  const total = asked.amount * each;
+  const all = (
+    [
+      ["Divine Orb", "div"],
+      ["Chaos Orb", "chaos"],
+      ["Exalted Orb", "ex"],
+    ] as const
+  ).flatMap(([name, short]) => {
+    const ex = name === "Exalted Orb" ? 1 : exOf(name);
+    return ex && name !== found.art
+      ? [{ name, short, text: `${num(total / ex)} ${short}`, n: total / ex }]
+      : [];
+  });
+  if (!all.length) return null;
+  const wish = asked.to && search(priced, asked.to, 1)[0]?.art;
+  const first =
+    all.find((c) => c.name === wish) ??
+    // the biggest coin that still leaves a number above one
+    all.find((c) => c.n >= 1) ??
+    all.at(-1)!;
+  return {
+    id: "sum",
+    kind: "Price",
+    name: `${num(asked.amount)} × ${found.name}`,
+    value: first.text,
+    lines: [
+      `The same as ${all.map((c) => c.text).join(", or ")}.`,
+      "From poe.ninja averages. The exchange takes gold on top.",
+    ],
+    also: "",
+    weight: 1,
+    art: found.art,
+    to: found.to,
+    show: found.show,
+  };
+}

@@ -215,6 +215,7 @@ export default defineComponent({
       () => [
         AppConfig().gloam.glance,
         AppConfig().gloam.openPage,
+        AppConfig().gloam.findKey,
         AppConfig().readClientLog,
         AppConfig().gloam.trade.hideoutKey,
       ],

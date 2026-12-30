@@ -1,0 +1,98 @@
+import { computed, shallowRef } from "vue";
+import { createGlobalState } from "@vueuse/core";
+import { AppConfig } from "../Config";
+import { usePoeninja } from "../background/Prices";
+import { bestTier, rankFarms } from "./farms";
+import { amountOf, collect, convert, Hit, prepare, search } from "./find";
+import { useLedger } from "./use-ledger";
+import { useSales } from "./use-sales";
+import { num, useMoney } from "./useMoney";
+
+export const useFind = createGlobalState(() => {
+  const { listPriced, listExchange, dbVersion } = usePoeninja();
+  const { toEx, divToEx, fmtEx, itemEx } = useMoney();
+  const { tabs } = useLedger();
+  const { open: sales } = useSales();
+  /** collected only while somebody looks */
+  const looking = shallowRef(false);
+  const query = shallowRef("");
+
+  const ready = computed(() => {
+    if (!looking.value) return [];
+    const cfg = AppConfig().gloam;
+    const traded = dbVersion.value ? listExchange() : [];
+    const more = new Map(traded.map((t) => [t.name, t]));
+    const prices = [
+      ...traded.map((t) => ({
+        ns: "ITEM",
+        name: t.name,
+        value: t.value,
+        variant: undefined as string | undefined,
+      })),
+      ...(dbVersion.value ? listPriced() : []).filter(
+        (p) => p.ns === "UNIQUE" || !more.has(p.name),
+      ),
+    ].flatMap((p) => {
+      const ex = divToEx(p.value);
+      return ex == null
+        ? []
+        : [
+            {
+              name: p.name,
+              variant: p.variant,
+              unique: p.ns === "UNIQUE",
+              ex,
+              change: more.get(p.name)?.change,
+              volume: more.get(p.name)?.volume,
+            },
+          ];
+    });
+    return prepare(
+      collect({
+        cfg,
+        prices,
+        farms: rankFarms({
+          tier: bestTier(cfg),
+          res: cfg.res,
+          budgetEx: cfg.budgetEx || 0,
+          toEx,
+        }),
+        mine: [
+          ...sales.value.map((s) => ({
+            id: `sale:${s.key}`,
+            name: s.name,
+            value: `${num(s.amount)} ${s.currency}`,
+            line: s.nudge.text ? `On sale. ${s.nudge.text}.` : "On sale.",
+            to: { tab: "market", view: "selling" } as const,
+          })),
+          ...tabs.value.flatMap((t) =>
+            t.list.map((r) => ({
+              id: `stash:${t.id}:${r.key}`,
+              name: r.name,
+              value: r.total == null ? "" : fmtEx(r.total),
+              line: `${num(r.count)} in your tab ${t.name}.`,
+              to: { tab: "market", view: "stash" } as const,
+            })),
+          ),
+        ],
+        fmtEx,
+      }),
+    );
+  });
+
+  const hits = computed<Hit[]>(() => {
+    const q = query.value;
+    const asked = amountOf(q);
+    const sum =
+      asked &&
+      convert(
+        asked,
+        ready.value,
+        (n) => (n === "Exalted Orb" ? 1 : itemEx(n)),
+        num,
+      );
+    return sum ? [sum] : search(ready.value, q);
+  });
+
+  return { query, hits, looking };
+});

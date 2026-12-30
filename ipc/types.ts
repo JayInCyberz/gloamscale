@@ -54,6 +54,9 @@ export interface ShortcutAction {
         type: "read-sheet";
       }
     | {
+        type: "find";
+      }
+    | {
         type: "chat";
         text: string;
       }
