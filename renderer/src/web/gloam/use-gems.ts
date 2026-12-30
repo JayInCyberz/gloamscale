@@ -10,7 +10,7 @@ import {
   requestTradeResultList,
 } from "@/web/price-check/trade/pathofexile-trade";
 import type { GloamConfig } from "./config";
-import { JEWEL_STATS, JewelKind, jewelKinds, judgeJewel, Judged } from "./gems";
+import { JewelKind, jewelKinds, jewelStats, judgeJewel, Judged } from "./gems";
 import { buildRequest, listingTypeOf, readListing } from "./shop";
 import { ItemCategory } from "@/parser";
 import { room } from "./use-gear-plan";
@@ -42,6 +42,7 @@ export function jewelRequest(
   min: number,
   listing: string,
 ) {
+  const stats = jewelStats(cfg);
   const body = buildRequest(
     {
       slot: "",
@@ -60,7 +61,7 @@ export function jewelRequest(
       type: "count",
       value: { min },
       filters: [...kind.before, ...kind.after].map((k) => ({
-        id: JEWEL_STATS[k].ref,
+        id: stats[k].ref,
       })),
     },
   ] as unknown as typeof body.query.stats;
@@ -112,7 +113,7 @@ export const useGems = createGlobalState(() => {
             ex,
             seller: r.ign || r.accountName,
             listed: r.relativeDate,
-            judged: judgeJewel(read.lines),
+            judged: judgeJewel(read.lines, jewelStats(cfg.value)),
           },
         ];
       });

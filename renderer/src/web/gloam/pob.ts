@@ -674,9 +674,9 @@ export async function readCharacter(input: string): Promise<PobCharacter> {
   const { sets, active } = gearSetsOf(root);
   const { gear, unread } = readGear(root, sets[active]);
   const skillSets = skillSetsOf(root);
-  const skills = readSkills(skillSets.sets[skillSets.active]).flatMap(
-    (g) => g.skills,
-  );
+  const groups = readSkills(skillSets.sets[skillSets.active]);
+  const skills = groups.flatMap((g) => g.skills);
+  const mainAt = Number(build.attr.mainSocketGroup ?? 1) - 1;
 
   if (!gear.length && !skills.length) {
     throw new PobError(
@@ -709,6 +709,7 @@ export async function readCharacter(input: string): Promise<PobCharacter> {
         KEPT_STATS.filter((k) => stats[k] != null).map((k) => [k, stats[k]]),
       ),
       skills,
+      main: groups.find((g) => g.at === mainAt)?.skills.map((s) => s.name),
       unread,
       jewels: readJewels(root),
     },

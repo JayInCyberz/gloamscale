@@ -80,11 +80,44 @@
     </template>
 
     <template v-else>
-      <p class="text-gray-100">
-        There is no play order here for your build yet.
+      <template v-if="roles.length">
+        <p class="text-gray-100">
+          Your skills by the part they play.
+          <span class="block text-gray-400"
+            >Sorted by the game's own data and in its words. It is no guide: it
+            doesn't know the tricks of your build, only what each skill is
+            for.</span
+          >
+        </p>
+        <div :class="$style.cols">
+          <section v-for="r in roles" :key="r.name" data-test="role">
+            <h3 class="font-poe-sc text-lg text-gray-100">{{ r.name }}</h3>
+            <p class="text-gray-400">{{ r.how }}</p>
+            <div v-for="s in r.skills" :key="s.name" :class="$style.step">
+              <div>
+                <p>
+                  <b class="text-gray-100">{{ s.name }}</b>
+                </p>
+                <p v-if="s.text" class="text-gray-400">{{ s.text }}</p>
+                <p v-if="s.needs" class="text-red-400">
+                  You don't hold what it needs: {{ s.needs }}.
+                </p>
+              </div>
+            </div>
+          </section>
+        </div>
+        <button
+          class="btn self-start"
+          @click="go({ tab: 'farm', view: 'bosses' })"
+        >
+          What each boss does
+        </button>
+      </template>
+      <p v-else class="text-gray-100">
+        Read in your character first, so it knows your skills.
         <span class="block text-gray-400"
-          >Only the Eclipse Assassin with daggers is written up. Rather than
-          guess, here is what your character says.</span
+          >Paste your poe.ninja link or a Path of Building code under What to
+          fix.</span
         >
       </p>
       <section v-if="who?.skills.length">
@@ -111,11 +144,13 @@ import { computed } from "vue";
 import { AppConfig } from "../Config";
 import { COACH_SOURCES, coachFor, setsOf } from "./coach";
 import { go } from "./nav";
+import { rolesOf } from "./roles";
 
 const SOURCES = Object.values(COACH_SOURCES);
 const cfg = computed(() => AppConfig().gloam);
 const who = computed(() => cfg.value.character);
 const coach = computed(() => coachFor(cfg.value));
+const roles = computed(() => rolesOf(cfg.value));
 const plays = computed(() => [
   { name: "In maps", steps: coach.value!.maps, test: "coach-maps" },
   { name: "On bosses", steps: coach.value!.bosses, test: "coach-bosses" },

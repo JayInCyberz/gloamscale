@@ -1,6 +1,7 @@
 // Reads waystones and tablets the price check already parsed.
 import { ItemCategory, ParsedItem } from "@/parser";
 import { ELEMENTS, GloamConfig, RES_CAP } from "./config";
+import type { PlayStyle } from "./style";
 
 export type TabletType =
   | "Abyss"
@@ -221,17 +222,25 @@ export interface WaystoneRead {
   why: string;
 }
 
+const words = (hits: string[]) =>
+  hits.map((h) => h.toLowerCase()).join(" and ");
+
 export function readWaystone(
   item: ParsedItem,
   res: GloamConfig["res"],
+  /** how you play: some mods hurt one build and mean nothing to another */
+  style?: PlayStyle,
 ): WaystoneRead {
   const dangers: Danger[] = [];
+  const s = style;
+  const attack = !s || s.way === "attack";
+  const elemental = s?.hits.some((h) => h !== "Physical" && h !== "Chaos");
   const add = (text: string, why: string, weight: number) =>
     dangers.push({ text, why, weight });
   let toughness = 0;
   for (const { ref, value } of statsOf(item)) {
     const extra = /^Monsters deal #% of Damage as Extra (\w+)$/.exec(ref);
-    if (extra) {
+    if (extra && !(s?.ci && extra[1] === "Chaos")) {
       const el = extra[1].toLowerCase() as (typeof ELEMENTS)[number];
       const have = res[el];
       const hurt = (r: number) =>
@@ -251,7 +260,10 @@ export function readWaystone(
       );
     } else if (ref === "#% maximum Player Resistances") {
       const capped = ELEMENTS.filter(
-        (e) => res[e] != null && res[e]! > RES_CAP - value,
+        (e) =>
+          res[e] != null &&
+          res[e]! > RES_CAP - value &&
+          !(s?.ci && e === "chaos"),
       );
       if (capped.length) {
         add(
@@ -267,9 +279,23 @@ export function readWaystone(
     } else if (ref === "#% increased Monster Damage") {
       add(`${value}% more monster damage`, "All hits, all types.", value / 15);
     } else if (/^Monsters have #% increased Attack, Cast and Move/.test(ref)) {
-      add(`${value}% faster monsters`, "Dangerous up close with daggers.", 1);
+      add(
+        `${value}% faster monsters`,
+        !s || s.eclipse
+          ? "Dangerous up close with daggers."
+          : s.melee
+            ? "Dangerous up close, where you fight."
+            : "They reach you sooner, so keep your distance.",
+        1,
+      );
     } else if (ref === "Monsters have #% increased Critical Hit Chance") {
-      add("More monster crits", "Sudden big hits on a light build.", 1.5);
+      add(
+        "More monster crits",
+        s?.hard
+          ? "Sudden big hits. This is what ends hardcore characters."
+          : "Sudden big hits on a light build.",
+        s?.hard ? 2 : 1.5,
+      );
     } else if (/^Players have #% less Recovery Rate of Life/.test(ref)) {
       add(`${value}% less recovery`, "Flasks and leech heal less.", 1);
     } else if (ref === "Players gain #% reduced Flask Charges") {
@@ -277,20 +303,59 @@ export function readWaystone(
     } else if (
       /^Monsters have #% chance to (Poison|inflict Bleeding)/.test(ref)
     ) {
+      // Chaos Inoculation is immune to both
+      if (s?.ci) continue;
       add(
         ref.includes("Poison") ? "Monsters poison" : "Monsters cause bleeding",
         "Goes straight past energy shield.",
         ref.includes("Poison") && (res.chaos ?? 0) < 0 ? 1.5 : 1,
       );
+    } else if (/^#% Monster Elemental Res/.test(ref) && elemental) {
+      add(
+        `${value}% more monster resistance`,
+        `${s!.main} does ${words(s!.hits)} damage, so kills take longer.`,
+        1,
+      );
     } else if (/^#% (more Monster Life|Monster Elemental Res)/.test(ref)) {
       toughness++;
+    } else if (/reduced Extra Damage from Critical Hits/.test(ref)) {
+      if (s?.crit && s.way !== "minion")
+        add(
+          `Your crits do ${value}% less extra`,
+          "You count on them, so kills take longer.",
+          1,
+        );
+    } else if (/Players are .*Cursed with Enfeeble/.test(ref)) {
+      if (s?.way !== "minion")
+        add("Enfeeble", "You deal less, so kills take longer.", 1);
+    } else if (/^Monsters are Armoured/.test(ref)) {
+      if (attack && !elemental)
+        add("Armoured monsters", "They take less from physical hits.", 0.5);
+    } else if (/^Monsters are Evasive/.test(ref)) {
+      if (attack) add("Evasive monsters", "Some of your attacks miss.", 0.5);
+    } else if (/steal Power, Frenzy and Endurance/.test(ref)) {
+      if (s?.kinds.has("GeneratesCharges"))
+        add("They steal your charges", "One of your skills makes them.", 1);
+    } else if (/^Players are Marked for Death/.test(ref)) {
+      add(
+        "Marked for Death",
+        "Step back after each rare you kill.",
+        s?.hard ? 1.5 : 1,
+      );
+    } else if (/no damage for 3 out of every 10 seconds/.test(ref)) {
+      add(
+        "No damage for 3 of every 10 seconds",
+        "You can't kill your way out of trouble then.",
+        2,
+      );
     }
   }
   const mods = affixes(item).length;
   const revives = item.mapRevives ?? null;
   const slots = slotsAt(mods);
   if (mods >= 6 && !revives) {
-    add("No revives", "One death ends the map.", 1.5);
+    // in hardcore one death ends more than the map
+    if (!s?.hard) add("No revives", "One death ends the map.", 1.5);
   }
   dangers.sort((a, b) => b.weight - a.weight);
   const total = dangers.reduce((a, d) => a + d.weight, 0);
@@ -310,22 +375,25 @@ export function readWaystone(
       why: "The mods are hidden, so the risk is unknown.",
     };
   }
-  if (total >= 5) {
+  const sell = s?.ssf ? "Keep it for later" : "Sell it";
+  if (total >= (s?.hard ? 3.5 : 5)) {
     return {
       ...base,
       tone: "low",
       title: "Skip this one",
       why: item.isCorrupted
-        ? "Too much against you, and corrupted waystones can't be changed. Sell it or keep it for later."
-        : "Too much against you. Sell it, or change a mod with a Chaos Orb.",
+        ? `Too much against you, and corrupted waystones can't be changed. ${s?.ssf ? "Keep it for later." : "Sell it or keep it for later."}`
+        : `Too much against you. ${sell}, or change a mod with a Chaos Orb.`,
     };
   }
-  if (total >= 2.5) {
+  if (total >= (s?.hard ? 1.5 : 2.5)) {
     return {
       ...base,
       tone: "mid",
       title: "Risky for you",
-      why: "Playable if you go slowly. Don't put good tablets on it.",
+      why: s?.hard
+        ? "In hardcore this isn't worth it. Take a safer one."
+        : "Playable if you go slowly. Don't put good tablets on it.",
     };
   }
   return {

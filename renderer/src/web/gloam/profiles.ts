@@ -10,7 +10,7 @@ import {
 } from "./config";
 import { CAMPAIGN } from "./campaign";
 import { ELEMENTS } from "./config";
-import { baseClass, weightsFor } from "./kit";
+import { baseClass, untouched, weightsFor } from "./kit";
 
 const copy = <T>(x: T): T =>
   x === undefined ? x : (JSON.parse(JSON.stringify(x)) as T);
@@ -121,10 +121,8 @@ export function editChar(
   if (id !== cfg.charId) return;
   // another class starts with its own priorities, unless you set yours
   const next = classNow(cfg);
-  const untouched = Object.entries(weightsFor(now || "Shadow")).every(
-    ([k, v]) => (cfg.weights[k] ?? 0) === v,
-  );
-  if (next && next !== now && untouched) cfg.weights = weightsFor(next);
+  if (next && next !== now && untouched(cfg, now))
+    cfg.weights = weightsFor(next);
 }
 
 /** The one in use can't be removed */

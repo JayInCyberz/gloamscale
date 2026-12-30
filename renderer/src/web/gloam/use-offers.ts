@@ -1,4 +1,5 @@
 // What your searches found so far, for every slot, by what a coin of it buys.
+import { styleOf } from "./style";
 import { computed, shallowReactive } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import { AppConfig } from "../Config";
@@ -25,6 +26,7 @@ export const useOffers = createGlobalState(() => {
     res: cfg.value.res,
     worn: cfg.value.worn,
     stats: cfg.value.character?.stats,
+    style: styleOf(cfg.value),
   }));
 
   const market = computed((): Bid[] => [

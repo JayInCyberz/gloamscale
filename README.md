@@ -4,6 +4,7 @@ Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
 
 ## Start
+
 1. Close Exiled Exchange 2 and any older Gloamscale. Two apps can't share the same keys.
 2. Unzip the whole folder and run `Gloamscale.exe`. Windows may warn that the publisher is unknown, because the app isn't signed: More info, then Run anyway.
 3. A small window shows what it is waiting for. Start the game in **Windowed Fullscreen**.
@@ -11,7 +12,9 @@ Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 5. If that window says the game runs as administrator, quit and run Gloamscale as administrator too.
 
 ## What it reads, what it sends, and GGG's rules
+
 **It reads**
+
 - The item text the game puts on the clipboard, once per press of your key.
 - One picture of the game window, once per press of Ctrl + 0 or Ctrl + 9. The text is read on your PC and the picture is thrown away.
 - The game's own log file and settings file. The log only if you turn on "read client log".
@@ -23,33 +26,39 @@ It never reads the game's memory, changes game files other than writing its own 
 **It asks these sites:** the official trade site (the item's mods you search for, on your press), poe.ninja directly and through the relay of Exiled Exchange 2's author (currency prices), GGG's public exchange feed, GitHub (updates), GGG's image server (item pictures), and the build link you paste. It never asks for your password or a session cookie. If you sign in to the trade site inside the app, that sign-in stays in the app's own browser storage and goes only to that site.
 
 **The rules, as they are**
+
 - GGG's [developer page](https://www.pathofexile.com/developer/docs) lets a separate app read the screen, clipboard or log when you know about it, screen and clipboard once per key press, and do one game action per press. Gloamscale is built to that.
 - **Live trade listings are not covered.** They use the trade site's own calls, which GGG doesn't document and doesn't allow apps to rely on. Exiled Exchange 2 does the same. So there is some risk to your account, and GGG can close this at any time.
 - GGG doesn't approve or check apps like this one. Use it at your own risk. Without a key press or a click, no trade search is made.
 
 ## Updates
+
 When a newer version is out, the start window and the menu say so. Click **Update**: it downloads, restarts and is done in about a minute. Most updates are about 6 MB, because only the app's own part is replaced. When the engine it runs on (Electron) changes too, or the small one doesn't fit, it takes the full download. Your settings stay, because they live outside the app folder.
+
 - It asks GitHub for the newest version when it starts and every 6 hours. Nothing is downloaded until you click.
 - The download is checked against the release before it is used. If anything goes wrong the old version is put back.
 - "Windows does not allow changes in its folder" means it sits somewhere protected, such as Program Files. Move the folder to your Documents or Desktop.
 
 ## Keys
+
 Every key can be changed: Settings, Hotkeys, click a key and press the new one. It warns when a key is set twice or belongs to the game.
 
-| Key | What it does |
-|---|---|
-| Ctrl + 0 | Which reward pays most at an Expedition Remnant, and what a Ritual favour is worth |
-| Ctrl + = on an item | Small tag at the cursor, full sheet on the browser page. Also starts check mode |
-| Ctrl + K | Search everything, in the game and on the browser page |
-| Ctrl + 9 | Reads your open character panel and updates your resistances and level |
-| Ctrl + Alt + D on an item | The full card over the game, stays open, for when you have one screen |
-| Shift + Space | Menu: Character, XP, Farm, Market, Regex, Priorities, Settings |
-| Esc | Back to the game |
+| Key                       | What it does                                                                       |
+| ------------------------- | ---------------------------------------------------------------------------------- |
+| Ctrl + 0                  | Which reward pays most at an Expedition Remnant, and what a Ritual favour is worth |
+| Ctrl + = on an item       | Small tag at the cursor, full sheet on the browser page. Also starts check mode    |
+| Ctrl + K                  | Search everything, in the game and on the browser page                             |
+| Ctrl + 9                  | Reads your open character panel and updates your resistances and level             |
+| Ctrl + Alt + D on an item | The full card over the game, stays open, for when you have one screen              |
+| Shift + Space             | Menu: Character, XP, Farm, Market, Regex, Priorities, Settings                     |
+| Esc                       | Back to the game                                                                   |
 
 ## In the game a glance, in the browser the details
+
 **In the game** Ctrl + = shows one small tag at the cursor: a call (List it, Keep or Skip), one price and a short reason. It goes when you move away.
 
 **In the browser**, on your other screen, the same press opens the full sheet by itself on the **Item** page:
+
 - The call and why, the price to list at, the quick sale price and how sure it is.
 - Every mod with its tier, where it rolled inside that tier, and whether it is good, average or bad to sell and for your build. Open prefixes and suffixes too.
 - **Crafting for you**: whether it is worth it, which mods to look for, which orbs in which order, the cost, the rough chance and when to stop.
@@ -64,7 +73,9 @@ The page opens in your browser when Gloamscale starts, unless one is open alread
 **Back to the old way:** Settings, Hotkeys, untick **Small tag in the game, full sheet in the browser**, or press the button at the bottom of the Item page. Ctrl + = then opens the full card again and Ctrl + - shows the tag.
 
 ## Search everything
+
 Press **Ctrl + K** in the game or on the browser page and type. Two or three letters are enough, and a small typo is fine.
+
 - **Prices**: any currency, rune, omen or unique poe.ninja has a price for, with what a crafting item does.
 - **Sums**: `250 ex` or `3 div in chaos` gives the same amount in the other currencies.
 - **Bosses, farms, tablets and campaign bonuses**, with the attacks to watch for or the first steps.
@@ -74,37 +85,51 @@ Press **Ctrl + K** in the game or on the browser page and type. Two or three let
 The answer shows right there. Enter opens its page, Esc or the same key goes back to the game. It searches what the app already has, so it never asks the trade site.
 
 ## The look
+
 The palette button at the top right changes it, in the browser and in the game at once.
+
 - **Eclipse** is black and gold, **Vaal** dried blood and embers, **Gloam** the teal of earlier versions.
 - Items show their picture and their rarity color on the cursor tag, the item sheet, the market lists and your gear.
 - Pictures load from GGG's own image server while you look at them. None of them are in the app. Turn **Item pictures** off under the palette button and you get plain drawings instead, which also stand in when a picture can't load.
 
 ## Your characters
+
 Your character's name sits at the top right. Click it to switch, add, rename or remove one.
+
 - Each character keeps its own level, resistances, gear, passive tree, build to follow, priorities, upgrade budget, crafting goals and loot filter settings. Prices, sales, alerts and keys are shared.
-- A new character starts with priorities for its class. They are a rule of thumb. Once you follow a build, **Set them from the build I follow** under Priorities fits them to it.
+- A new character starts with priorities for its class. Once you read it in, they follow its skills, until you move a slider yourself. They are a rule of thumb.
+- **How you play**, under Priorities: the skill your damage comes from, self-found or trade, softcore or hardcore. Each character has its own. Every page goes by it: the item sheet, waystones, upgrades, gems, jewels, search text and the tree.
+- **Self-found** means no trade searches, and no advice to buy or sell.
+- Once you follow a build, **Set them from the build I follow** under Priorities fits them to it.
 - Turn on "read client log" in Settings and it switches by itself when the game says one of your characters gained a level. The game's log doesn't say who you log in with, so before the first level up you pick it yourself.
 - A name it doesn't know could be a party member, so it asks before it adds one.
 - The log also ticks off campaign resistance bonuses as you get them.
 
 ## Read your character panel
+
 Open your character panel in the game, scroll down to **Resistances** and press **Ctrl + 9**. Or paste a screenshot on the browser page's Character tab with Ctrl + V, or choose a picture there.
+
 - It reads the four resistances, and your level when it is in the picture. Everything that depends on them follows: price checks, fixes, the gear plan and the loot filter. **Undo** puts the old numbers back.
 - What it can't read it says, and leaves as it was. It reads English only. The picture stays on your PC and is not saved.
 - It can't see your gear. For that, use poe.ninja or Path of Building, below.
 
 ## League
+
 The league sits at the top of the main window and the browser page. Pick another and every price follows it. Prices from one league are never used in another.
 
 ## When the trade site says wait
+
 The site limits how often anyone may search. Gloamscale slows down before that and stops for as long as the site asks.
+
 - Until then you get the price from your own last check of that item, at most a day old, marked with its age. Without one you get the call from its mods and how long to wait.
 - After a short break it tries once more by itself for the item you are looking at.
 - Beside a price it says how sure it is and from how many sellers: sure, fairly sure or rough.
 - Several cheap listings that can't be bought on the spot, far under ones that can, look like price fixing and are left out. It says how many.
 
 ## Why a search is short now
+
 Since 30 December 2026 the trade site gives every search points and refuses the ones above a limit ("Query is too complex"). That hit every price tool. Gloamscale stays under it:
+
 - One check sends one to four short searches, or up to five when nothing like it is up, each for some of the mods buyers pay for, and compares every listing with your item on all of them.
 - What doesn't fit, such as "not corrupted" or your level, is checked on the listings that come back.
 - If the site lowers its limit, the app tries once more with a smaller search and remembers it.
@@ -112,17 +137,22 @@ Since 30 December 2026 the trade site gives every search points and refuses the 
 - Weapons on a rarely sold base tend to come out a little low, because there are few like them to compare.
 
 ## White bases
+
 Check a white (common) item like any other. It is compared only with the same base, white and uncorrupted, listed in the past 24 hours.
+
 - **Heavy Belt and Utility Belt** are looked up at any item level. Buyers use Orbs of Chance on them, hoping for Headhunter or Mageblood, so sell them white and untouched.
 - **Other bases** are looked up by themselves from item level 75, or with extra quality or sockets. Item level is asked for first, then any level if few are up.
 - **Lower ones** get a price when you press Look up.
 
 ## Check mode: no Ctrl needed
+
 Press Ctrl + = once. A bar at the top of the screen shows that check mode is on. While it is on:
+
 - **=** or **middle click** on an item shows the small tag at the cursor and fills the sheet in the browser.
 - **Esc** ends it, and so does Ctrl + = on an empty spot or on the same item again, or a minute without a check.
 
 The = key only stops reaching the game while the bar is showing. A left click would pick the item up, so that button is left alone. Pick another mouse button, or turn check mode off, under Settings, Hotkeys. Outside check mode you can still hold Ctrl and tap = from item to item.
+
 - Stacks show the poe.ninja average for the whole stack at once. Uniques show it until the live listings are in.
 - Rares and magic items get a live search, one to three seconds. Only a piece without any wanted mod is called without one, which saves the trade site's search limit.
 - An item you looked at in the last ten minutes comes back at once.
@@ -130,6 +160,7 @@ The = key only stops reaching the game while the bar is showing. A left click wo
 - It needs a press per item on purpose. GGG lets a tool read the screen or clipboard only once per key press.
 
 ## Home: what to do next
+
 The app and the browser page open on **Home**. It lists what needs you, most pressing first: price alerts that went off, listings to reprice, your next upgrade, your next passive points, campaign resistance you may have missed, and where to farm. Click a line to go there. Below it, every feature is listed by what you want to do.
 
 **Edit** beside "Do next" takes your level, resistances and highest waystone tier, for when nothing reads them for you.
@@ -139,6 +170,7 @@ The app and the browser page open on **Home**. It lists what needs you, most pre
 Character, Market and Farm have four pages each. In a wide browser window a page shows two things side by side, such as what to fix and your upgrade goals; in a small window and in the game you switch between them. Ctrl + K finds every one by name.
 
 ## Build checklist
+
 **Character > Build > Build checklist** puts your skills, supports and gear beside SiahZ's build and lists what is missing or different, most important first. Read in your character, then press **Load SiahZ's build**, or paste any Path of Building (PoE2) code.
 
 - If the build can't be loaded, the app says so and keeps what you had. Press **Open the page**, copy the code in your browser and paste it.
@@ -147,47 +179,61 @@ Character, Market and Farm have four pages each. In a wide browser window a page
 - Rare gear is compared by its kinds of mods, not by exact rolls. The order is a rule of thumb: main skill first, then your Priorities.
 
 **Follow a link.** Paste the link of the build you follow at the top: pobb.in, a poe.ninja character, a poebuilds.cc or Mobalytics page, or another page that holds a Path of Building link.
+
 - Gloamscale looks at it once a day and on **Check now**. When it changed, it lists what: gear, skills, supports and passives. You choose **Follow the new version** or keep yours.
 - A page that hides its Path of Building link can't be followed. The app says so. Paste the code itself instead.
 
 ## Most for your money
+
 Character, **What to fix**. Everything the gear plan and **Find one** turn up is ranked by the damage and survival it adds for each exalted, or for each divine once it costs one.
+
 - **Survival** is how much raw damage it takes to kill you: life and energy shield over what your resistances let through, for equal parts physical, fire, cold, lightning and chaos. Read in your character to have your life in it.
 - **Damage** is your weapon's hits with the new piece's flat damage, attack speed, crit and melee levels in place of the old one's.
 - A piece that costs you 5% or more of either is left out of the ranking.
 - They are estimates to compare pieces with. Armour, evasion, runes, base defences and special effects are not in them.
 
 ## Bargains: underpriced items on a button press
+
 **Market > Deals > Bargains.** Choose **Flip** and a kind of item, or **Wear** for what your gear needs most, set the most you want to spend, and press **Look for bargains**.
+
 - It reads the cheapest offers, compares the three best with what other sellers ask for the same stats in the past 24 hours, and says **Underpriced**, **Fair price**, **Too dear** or **Can't say**, with the reason.
 - "Underpriced" needs enough similar offers and a margin that survives a quick sale. Most presses find none, and that is normal.
 - It searches only when you press, and waits when the trade site's limit is near. Asking prices are not sales, so check an item with your price key before you resell it.
 
 ## How to play your build
+
 **Character > Play > How to play** gives the skill order in maps and on bosses side by side, when to use the second weapon set, and what usually goes wrong, each with its reason.
-- It is written for the Eclipse Assassin with daggers, from six guides that are linked on the page. For another build it says so and only lists which weapon set your skills use.
+
+- For the Eclipse Assassin with daggers it is written from six guides that are linked on the page. For another build it says so and sorts your skills by the part they play, in the game's own words.
 - With your character read in, it marks the skills you don't have yet. With Winter's Bite in set II the boss order changes to match.
 
 ## Gems and jewels: what to buy next
+
 **Character > Build > Gems and jewels** lists gem levels and supports worth buying, with the price and the reason. What helps most for its price comes first, what is over your budget last.
-- Supports come from the build you follow, or for the Eclipse Assassin from guides linked on the page. For other builds it only lists gem levels.
+
+- Supports come from the build you follow, or for the Eclipse Assassin from guides linked on the page. For other builds they are the ones the game itself suggests for that skill.
 - When a skill may have no free socket, it adds the price of the Jeweller's Orb.
 - It counts your jewel sockets, finds the empty ones, and names the jewel to replace first. **Find one** searches the trade site once, for a jewel with rolls you can use.
 - The order is a rule of thumb. Check the attributes a gem asks for before you buy it.
 
 ## Deaths: what keeps killing you
+
 **Character > Play > Deaths.** After you die, press the bar chart button beside "Resurrect at Checkpoint" to open the game's Death Summary, then press **Ctrl + 9** or paste a screenshot of it on the page.
+
 - It keeps the damage by type, how long it took and how many hits, names the type that does the most over your last ten deaths, and gives the cheapest fix it knows a price for.
 - The game's log says that you died and where, never what killed you. The app doesn't guess: it comes from the summary, or you pick the type yourself.
 - With "read client log" on, each death is noted by itself with the map.
 
 ## Gear what-if: several swaps at once
+
 **Character > Upgrades > Gear what-if** is a copy of your character. Paste items, or pick from what your searches found, for as many slots as you like. Damage, survival, resistances, attributes and the total price change together.
+
 - It warns when an attribute drops under what your gear needs or a resistance falls.
 - Your saved gear stays as it is. On a checked item, **Try it with other swaps** brings it here.
 - Damage and survival are estimates to compare with, not what the game shows.
 
 ## Upgrade goals: what to save for
+
 **Character > Upgrades > Upgrade goals** shows how close you are to your next upgrade, what is left to earn, and about how many hours of farming that takes.
 
 - **Pick a goal** with "Save up for it": beside the offers under What to fix, on an item you checked, or in the search. Or type a name and a price.
@@ -196,7 +242,9 @@ Character, **What to fix**. Everything the gear plan and **Find one** turn up is
 - Runes, currency and uniques follow the price on poe.ninja. Other pieces keep the price from the day you set them, so look them up again before you pay.
 
 ## Cheapest gear plan
+
 Character tab. It finds the cheapest mix of new pieces and runes that brings cold to 75% and chaos to 30%, without letting fire or lightning fall below 75%, or below where they are now if that is lower.
+
 - Runes come first: it shows at once what your free sockets can do, at poe.ninja prices.
 - **Search the market** runs one trade search per slot, one after the other, up to seven, and waits when the site's limit is near. Nothing is searched until you press it.
 - Set how much to spend in all. When half the money gets you most of the way, it offers that plan too.
@@ -204,16 +252,21 @@ Character tab. It finds the cheapest mix of new pieces and runes that brings col
 - It only sees the 10 cheapest fitting listings per slot, so a better deal can exist. Price check each piece before you pay.
 
 ## Move the windows
+
 Drag a window by its title bar. The price check, Settings, the main window, the menu (by its dots) and the start window all move, and stay where you put them. The round arrow puts the price check and Settings back. For the main window, double-click an empty part of its title bar.
 
 ## In your browser, on another screen
+
 Press the globe in the price check or the main window, or **Open in browser** in the start window or the tray menu. Move that browser window to any screen.
+
 - It follows you: check an item in the game and its sheet opens there. Every tab is there too: Character, Tree, XP, Farm, Market, Loot, Regex and Priorities. Settings stay in the overlay.
 - To keep even the small tag off the game, turn off "Show the small tag in the game" at the bottom of the Item page. They come back over the game when the browser page is closed or out of sight.
 - The address is `http://localhost:47817`, so you can bookmark it. That address works only on this PC and while Gloamscale runs. Other websites are refused: they can't read from it or control it.
 
 ## On your phone
+
 Open **Phone** from Home, or search for it. It shows the item you just checked, what you have on sale and what you checked before, on a phone on the same Wi-Fi.
+
 - **It is off until you turn it on.** While off, nothing on your network can reach Gloamscale.
 - **Pairing:** press Pair a phone and point the phone's camera at the square, or type the six numbers. A code is good for one phone and five minutes, and five wrong tries end it.
 - **What opens:** one address on your home network, port 47818, with that one page. A phone can look, never change or press anything. Settings, characters, seller and account names, whispers and copied item text are never sent. Item pictures load from GGG's image server.
@@ -222,7 +275,9 @@ Open **Phone** from Home, or search for it. It shows the item you just checked, 
 - Windows asks once whether Gloamscale may use your network. Allow private networks only.
 
 ## Prices on another screen
+
 Open it with the arrow button in the menu (Shift + Space) or at the top of a price check, or from the tray icon: Price window. Drag it by its top bar and resize it at the bottom right corner.
+
 - It shows the last item you checked: price, stats with tiers, the listings it was compared with, and everything you checked before. Click an older item to bring it back.
 - **Refresh** fetches the listings again. Nothing refreshes by itself.
 - Clicking in it leaves the keyboard with the game. The pin keeps it above other windows.
@@ -232,34 +287,45 @@ Open it with the arrow button in the menu (Shift + Space) or at the top of a pri
 **Transparency:** the slider in the menu is for everything over the game, the slider in the price window is for that window. The Settings page always stays solid.
 
 ## Currency rates
+
 The browser page shows them at the top of every tab: 1 divine in chaos and in exalted, 1 chaos in exalted, how each moved since yesterday and over the week, and when they were updated. In the game they are on the menu's Home and Market.
+
 - Click the line for the seven-day chart, the earlier rates and where savings kept their worth.
 - **Add alert** there tells you over the game when a rate gets where you want it, such as 1 divine at 18 chaos.
 - They are poe.ninja averages, looked up about every half hour. The exchange in the game has the live rate. For sums, press Ctrl + K and type "250 ex" or "3 div in chaos".
 
 ## Price alerts
+
 Market > Prices > **Alerts**. Pick a currency, rune or unique, whether it should fall or rise, and your price. When it gets there a message shows over the game for 12 seconds, and in the browser page. The alert stays marked in the list until you press Watch again or remove it.
+
 - Prices are poe.ninja averages, looked up about every half hour while Gloamscale runs. It doesn't search the trade site by itself, so rares can't be watched.
 
 ## Price trends: sell now or hold
+
 **Market > Prices** lists the most traded currencies; tick **Only starred** for the ones you follow. **Market > Prices > Trends** shows what you have and starred first, then the week's biggest moves. Each has **Sell now**, **Hold**, **Either way** or **Can't say**; click a row for the chart and the reason. It follows the past seven days on poe.ninja, and a trend can turn at any time. Rares have none, because no two are the same.
 
 ## Crafting log: does it pay?
+
 **Character > Craft > Crafting log.** Start a craft, press an orb each time you use one, and say how it ended: sold, kept, or came to nothing. Prices are locked in when you press. After five finished crafts it says whether crafting pays for you. The app can't see which orbs you use, so it only knows what you press.
 
 ## What your stash is worth
+
 Market > **Stash**. Name a tab, press **Count this tab**, then check each stack in the game once: Ctrl + = to start, then = or middle click. The bar at the top of the game shows the running total. Or open the tab here and type the stacks in; every number can be changed.
+
 - Currency follows the poe.ninja price from then on, so you only check a stack again when it changed. Gear keeps the price from its check.
 - It adds what you have on sale and says how the total moved over the last days.
 - An app can't read a whole tab at once: GGG has no such access for this game, and one press may read one item.
 
 ## Profit per hour
+
 Farm > **Profit per hour**. Press **Start**, and every item you check counts as loot until you pause. Loot, minutes and maps can also be typed in, for a session you didn't time.
+
 - Set what a map costs you: the waystone, and up to three tablets with their uses. Check one in the game and press **I use this** to fill it in.
 - Maps count by themselves when "read client log" is on. Net profit is loot less maps, tablets and anything else you paid.
 - Loot counts at asking prices. Gold and what you don't check are not in it.
 
 ## Session recap
+
 Press **Finish and recap** when you stop farming (Farm > Profit per hour). You get a card with your profit, profit per hour, maps, best three drops and XP.
 
 - **Save it** as a picture, or copy it as a picture or as text. It names your class and league, never your character.
@@ -268,14 +334,18 @@ Press **Finish and recap** when you stop farming (Farm > Profit per hour). You g
 - Your last 30 sessions stay in the list, so you can open an earlier one.
 
 ## Ritual: which favour to take
+
 The Favours window shows pictures without names, so hold the cursor on one and press **Ctrl + 0**. The app reads the tooltip's name and the Tribute under the picture, and puts it on a board, best value for the Tribute first.
+
 - Farm > Bosses and Ritual > **Ritual** has the whole board. Type your Tribute and it says what to take, what to defer and what to skip.
 - **Add what I check** puts what you price check there too, for uniques and gear.
 - Without a number it goes by what that omen usually costs, from a guide dated 27 December 2026.
 - It was tested on drawn pictures, not on a real Favours window. If it misreads, type the number, and send me a screenshot.
 
 ## Buyers: whispers over the game
+
 Turn on "read client log" (Market > Sell > **Buyers** has the button). When someone whispers you from the trade site, a small window shows who, what, the price and the stash tab, column and row.
+
 - **Hold Ctrl and click** Invite, Trade, "ty", "one sec", Kick or Hideout. Without Ctrl your clicks go to the game, so it can't get in the way of a fight.
 - Or give each one a key under Settings, Hotkeys. They have none until you choose.
 - **One press sends one line** to the game's chat. Nothing is sent by itself, and the app can't type anything but those commands, the one that reloads your loot filter, and a whisper to that player. If you are typing in the chat, finish first: Enter sends what is there.
@@ -283,13 +353,17 @@ Turn on "read client log" (Market > Sell > **Buyers** has the button). When some
 - Whispers go after ten minutes. Items in merchant tabs are bought without a whisper, so they don't show up.
 
 ## Repricing what you sell
+
 Check one of your own listings. If the copied text holds its price tag, you get "Lower to", "Raise to" or "Leave the price", and how many sellers are cheaper.
+
 - Your own listing is left out of the comparison. Fill in your account name in Settings to be exact. Without it, one listing at your exact price is taken to be yours.
 - Looking at other people's items? Untick **Items with a price tag are mine** in the price window, and you get Buy, Flip or Pass instead.
 - Prices are remembered per item, so a later check says how far the price moved since.
 
 ## What you have on sale
+
 Every listing of yours that you check is kept under **Market > Sell > Selling**, and in the price window, with its price and how long it has been up. The ones to act on come first:
+
 - "Lower to" or "Raise to" is what the last check found, and counts for a day.
 - After a day it asks you to check the price again. After 3 days unsold it suggests 15% less, which is a rule of thumb.
 - The game doesn't tell anyone when something sells, so press **Sold** yourself. That moves it to **Market > Sell > Sold**.
@@ -299,7 +373,9 @@ Every listing of yours that you check is kept under **Market > Sell > Selling**,
 **Market > Sell > Sold** keeps your last 3,000 sales. Search them by name, pick a type and a time, and sort by day or price; the total and the average follow. **Copy these as a table** pastes into a spreadsheet. Ctrl + K finds a sold item too. These are your own sales: the game shows nobody what other players sold.
 
 ### Prices that learn from your sales
+
 The app aims at a price that sells within about a day. What you sell shows how close that was, and the next prices are corrected with it.
+
 - It starts after three listings. Sold in an hour means the price was too low. Unsold for days means too high, so checking your listings now and then helps as much as pressing **Sold**.
 - Each kind of item learns for itself: weapons, armour, jewellery, jewels, waystones and tablets. A kind you sold little of leans a bit on the others.
 - One sale proves little, so it starts small, and it stays between 40% less and 50% more. It never asks more than something better is up for.
@@ -308,9 +384,11 @@ The app aims at a price that sells within about a day. What you sell shows how c
 - It all stays on your PC, in `sales.json`, and starts fresh with each league.
 
 ## Your character
+
 **With poe.ninja:** sign in once at [poe.ninja/account](https://poe.ninja/account) so it knows your characters, then paste the link of your character's page into the Character tab. After that **Refresh from poe.ninja** reads your gear, skills and passives again. poe.ninja can be an hour or two behind the game.
 
 **With Path of Building:** Shift + Space, then **Character**. This uses [Path of Building for PoE2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2), which signs in to your account on GGG's own site:
+
 1. In Path of Building open Import/Export Build and import your character: passive tree, then items and skills.
 2. Press Generate, then Copy, and paste the code into the Character tab. Do it again after you change gear.
 
@@ -331,17 +409,21 @@ Shift + Space, then Tree.
 - **Not in the build** lists points to refund, in an order that cuts nothing off.
 - The price window shows the next points as well.
 
-Values come from your Priorities. They are a rule of thumb, not a damage simulation. Your character
+Values come from your Priorities. They are a rule of thumb, not a damage simulation. A mod marked "no use" does nothing for the skills you have. Your character
 does not update by itself: import again, or use Took it.
 
 ## How much more damage is that weapon?
+
 Price check a weapon and it shows how your damage changes if it takes the place of the one you wear, both hands counted. It counts physical, elemental and chaos damage, attack speed, crit chance, crit damage and skill levels, at 20% quality. The rules follow Path of Building. **How the damage is worked out** on the browser page shows every step.
+
 - Save your weapons first: import your character, or press "I wear this". Weapons other than daggers saved before 1.24 need that once more.
 - After a character import it uses your own crit chance and crit damage. Without one it only knows the weapon's.
 - It is an estimate. +Melee levels, and what your tree and gems do for physical or elemental damage, are not in it.
 
 ## Is it worth crafting on?
+
 Price check a white, magic or rare piece. It plays out every way forward thousands of times with today's orb prices and shows the one that gains most: orbs in all three grades, essences, omens, bones from the Abyss and forgemarks.
+
 - You get the steps in order with the omen for each, the average and highest cost, the chance, the mods to hope for and when to stop.
 - **Every step says what to do next.** How often it lands, and what to do when it misses: go on, go on only from a certain fit, start over, or stop. After the last miss it looks for the best way on from there and gives that way's odds and cost.
 - **Omens and bones (desecration) show their odds** even when a plain orb is the better buy, under "Other ways, and why not". When the pick uses an omen, it says how often it would work without it. Special mods that only bones bring are not in the odds.
@@ -349,9 +431,10 @@ Price check a white, magic or rare piece. It plays out every way forward thousan
 - It never plans past your upgrade budget (Priorities). What has no poe.ninja price is left out, since its cost is unknown.
 - The game doesn't publish how often each mod comes up. Every mod that can land counts the same here, so the chances are rough.
 
-**From a bare base:** Character, then **Craft a piece**. Pick a slot, base and item level. It shows the cheapest way to something better than you wear, and what that costs until one works, with the failed tries counted. **Find one** looks up what a finished piece that good costs, and it tells you to craft or to buy. It covers daggers, armour, rings, amulets and belts.
+**From a bare base:** Character, then **Craft a piece**. Pick a slot, base and item level. It shows the cheapest way to something better than you wear, and what that costs until one works, with the failed tries counted. **Find one** looks up what a finished piece that good costs, and it tells you to craft or to buy. It covers weapons, offhands, armour, rings, amulets and belts.
 
 ## Which Remnant reward to take
+
 Press **Ctrl + 0** at a Remnant in an Expedition. It takes one picture of the game, reads the rewards in it and puts prices beside them. The picture never leaves your PC and is not saved. Nothing on the floor is priced: your loot filter marks what sells while you run.
 
 - Click the Remnant, open its list of Runeshape Combinations, then press Ctrl + 0. Each reward shows its price for the whole stack, and the one that pays most is marked.
@@ -389,7 +472,9 @@ Gloamscale and save. After a later save the reload button is enough.
 A filter can't see what an unidentified item rolled, or which unique is on a base.
 
 ## Where to farm and which tablets
+
 Shift + Space, then **Farm**. Set your highest waystone tier and check your resistances and budget.
+
 - **Where to farm** splits farms into what you can do now and what to work toward, with cost, danger, tablets and steps. Every farm links its sources and shows how old they are.
 - **Tablets** says what each type is for. Click one for the lines worth having. "Search my stash" builds the search text for the game's search box.
 - **Profit per hour** counts maps and loot from the game's log file, once you turn on "read client log" in Settings.
@@ -398,13 +483,16 @@ Shift + Space, then **Farm**. Set your highest waystone tier and check your resi
 The farm list was read from 1.0 guides on 29 December 2026 and does not update itself. The app warns you once it is over three weeks old. Income figures are what other players reported.
 
 ## Atlas tree: which point next
+
 Shift + Space, then **Farm > Atlas tree**. Pick the farm you run and it lists the next points for that farm's own tree and for the main tree, with the option to choose where a point has one.
+
 - Mark what you already have: click it on the map, and the way there is marked too. After that, tick each point as you take it. **Undo** takes back a wrong click.
 - The game gives no atlas points back, so read a point before you spend it. Options inside a point can be switched any time.
 - A few points open only after a certain boss or event. Press **Still locked for me** and the plan goes round them.
 - The tree comes from the game's own data, version 1.0.1.2.2. The order follows guides dated 22 to 29 December 2026, linked with their dates at the bottom. Points no guide ranks come nearest first, which is a rule of thumb. The app warns you once the guides are over three weeks old.
 
 ## Boss cheat sheets
+
 Shift + Space, then **Farm > Bosses and Ritual**. Click one of 16 endgame bosses for its deadly attacks, their damage types and what to do. If a resistance the boss uses is low on your character, the sheet says so first.
 
 - An attack is listed only when two guides describe it, at least one of them updated since 1.0. Every sheet links its guides with their dates.
@@ -412,7 +500,9 @@ Shift + Space, then **Farm > Bosses and Ritual**. Click one of 16 endgame bosses
 - The guides were read on 29 December 2026. The app warns you once that is over three weeks ago.
 
 ## List it, Keep or Skip
+
 Price check an item and press Search. The card gives the call and, when it is worth selling, a price to list at, a quick-sale price and how sure it is.
+
 - **Only the past 24 hours count.** Older listings never set a price, not even when there is nothing else.
 - **When nothing like yours is up,** and only then, the same press looks wider: up to three more searches, for ones with about 60% of what yours has, then for older ones of the past week, which are shown but not priced by. The sheet puts yours beside the nearest, number by number, with what the weaker and the better ones ask. Such a price is marked as rough.
 - **Price is wrong** on the sheet keeps the item, the price, the listings used and what you say it sells for. **Show and copy** puts all of them in one text, without the sellers. Nothing is sent by itself.
@@ -427,16 +517,19 @@ Price check an item and press Search. The card gives the call and, when it is wo
 - These are asking prices. Nobody outside GGG can see what items really sold for.
 
 ## Nothing shows for an item?
+
 The app says why: a message appears in the game, and the start window (click the tray icon) shows the last step that worked. Then open **Check-up**.
 
 ## Check-up: does every part work on your PC?
+
 **Check-up** in the start window or on the browser page tests each part with the game open: the window, hotkeys, price check, screen reading, whisper popup, prices, the game's log and the loot filter. Lines turn green as you try them, and a red one says what to do. Where only you can see it, it asks yes or no.
 
 **Write a report** puts the results and the app's own log in one text. You see all of it first, and nothing is sent: you copy it and paste it where you want. Character and account names, whispers, folder names and full links are taken out. If the page doesn't open, **Report** in the start window does the same.
 
 ## Good to know
+
 - Verdicts without listings are a guess from the mods. Press Search for real prices. Prices shift fast, so check the live trade site before you buy.
-- Stat weights are a starting guess: for your dual-dagger Eclipse Shadow Assassin, and one set per class for other characters. Change them under Priorities.
+- Stat weights are a starting guess: for the dual-dagger Eclipse Shadow Assassin, and from the skills you use for other characters. Change them under Priorities.
 - Flips are hourly averages from GGG's public exchange feed. Gold fees are not counted.
 - It sends two things to the game, each on a press of yours: the copy of an item, and one line of chat, to a buyer or to reload the loot filter. The original's stash scrolling and automatic search typing are removed.
 - Pages you follow, poe.ninja characters and build codes are fetched only from those sites, and nothing about you is sent but the link itself.
@@ -444,6 +537,7 @@ The app says why: a message appears in the game, and the start window (click the
 - Settings are in `%APPDATA%\gloamscale-v1`.
 
 ## After a patch
+
 Character > Build > **After a patch** compares every gem and passive in the game's data before and after the last patch, and lists the ones you or the build you follow use, with the old and the new numbers. Hotfixes count toward their patch. The browser page looks for a new version by itself every few hours, and Home tells you when something of yours changed.
 
 - Uniques, farms and orbs aren't in that data. Paste the official patch notes and it keeps only the lines that name what you use, wear, farm or save for.
@@ -451,12 +545,15 @@ Character > Build > **After a patch** compares every gem and passive in the game
 - Gems are compared at level 20. Bug fixes and changes without a number or text don't show.
 
 ## Backup
+
 Check-up > **Backup**, on the browser page. **Save a backup** puts your characters, builds, goals, prices, listings, sales, stash, crafts, deaths and settings in one file in your downloads. **Restore from a file** shows what is in it before anything changes, and **Undo** takes a restore back until you leave the page. Folders of this PC stay as they are. The file can hold your account name, so keep it to yourself.
 
 ## Credits and licence
+
 MIT. Exiled Exchange 2 by Kvan7, a fork of Awakened PoE Trade, Copyright (c) 2020 Alexander Drozdov. See LICENSE. Mod tiers, item names, the atlas tree and what a patch changed from RePoE. Passive tree and crafting mods from Path of Building (PoE2), Copyright (c) 2016 David Gowor. Base loot filter by NeverSink, Copyright (c) 2026 NeverSink. Finding the Remnant list on screen is adapted from Scalpel Expedition, Copyright (c) 2026 portlek. Rune shapes and how to compare them come from poe2pricer, Copyright (c) 2026 saxe78. Test pictures of the list from Scalpel Expedition and poe2-remnant-appraiser. All MIT. Text is read by Tesseract, Apache licence 2.0, in the `ocr` folder. What each part of a trade search costs was measured by ExileWorth, Copyright (c) 2026 ExileWorth contributors, MIT. The pairing square is drawn by qrcode-generator, Copyright (c) 2009 Kazuhiko Arase, MIT.
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
 
 ## Build from source
+
 `npm ci` in `renderer` and `main` (npm 11), `npm run build` in both, `npx vitest run` in `renderer` for the tests, then `./assemble.sh out` collects the app folder that Electron 40 runs.

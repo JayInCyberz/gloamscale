@@ -21,7 +21,9 @@ export const DEFAULT_WEIGHTS: Record<string, number> = {
   lightRes: 2,
   fireRes: 1,
   meleeLevel: 3,
+  projLevel: 0,
   skillLevel: 0,
+  minionLevel: 0,
   physPct: 3,
   flatPhys: 3,
   flatLight: 3,
@@ -46,7 +48,23 @@ export const DEFAULT_WEIGHTS: Record<string, number> = {
   accuracy: 1,
   spellDmg: 0,
   castSpeed: 0,
+  attackEle: 0,
+  extraDmg: 0,
+  typeDmg: 0,
+  minionDmg: 0,
 };
+
+/** How you play a character, as far as its gear and skills can't say it */
+export interface PlayConfig {
+  /** the skill your damage comes from; null = as the import says, or a guess */
+  main: string | null;
+  /** self-found: no trading */
+  ssf: boolean;
+  /** hardcore: one death ends it */
+  hard: boolean;
+  /** the priorities the app filled in last, to tell them from yours */
+  auto?: Record<string, number>;
+}
 
 export interface WornItem {
   slot: string;
@@ -94,6 +112,8 @@ export interface CharacterInfo {
   ascendancy: string;
   stats: Record<string, number>;
   skills: SkillInfo[];
+  /** the skills of the group its damage is worked out for; missing before 1.55 */
+  main?: string[];
   /** items the code holds that could not be read */
   unread: string[];
   /** what sits in the tree's jewel sockets; missing when read before 1.39 */
@@ -218,6 +238,7 @@ export const PER_CHAR = [
   "myLink",
   "loot",
   "goals",
+  "play",
 ] as const;
 export type Defaults = Pick<GloamConfig, (typeof PER_CHAR)[number]>;
 export interface SavedChar {
@@ -277,6 +298,7 @@ export interface GloamConfig {
   res: Record<Element, number | null>;
   useCaps: boolean;
   weights: Record<string, number>;
+  play: PlayConfig;
   worn: WornItem[];
   /** below this many exalted an item is not worth a stash slot */
   minSellEx: number;
@@ -396,6 +418,7 @@ export const defaultGloam = (): GloamConfig => ({
   res: { cold: null, chaos: null, lightning: null, fire: null },
   useCaps: true,
   weights: { ...DEFAULT_WEIGHTS },
+  play: { main: null, ssf: false, hard: false },
   worn: [],
   minSellEx: 1,
   campaignDone: [],

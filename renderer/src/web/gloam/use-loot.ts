@@ -24,6 +24,7 @@ import {
   tiersFor,
   weaponsOf,
 } from "./loot";
+import { playOf } from "./style";
 import { charRows, classNow, titleOf } from "./profiles";
 import { chanceBases } from "./bases";
 import { gemsIn, trashIn, uniqueBases, White } from "./lean";
@@ -93,7 +94,9 @@ export const useLoot = createGlobalState(() => {
   const { rates, divToEx } = useMoney();
   const mine = useOwn();
   /** what must be reached to light up; 0 leaves gear and junk to NeverSink */
-  const minEx = computed(() => loot.value.minEx ?? 10);
+  const minEx = computed(
+    () => loot.value.minEx ?? (playOf(cfg.value).ssf ? 0 : 10),
+  );
   const tiers = computed(() => {
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     dbVersion.value;

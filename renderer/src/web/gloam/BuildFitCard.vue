@@ -142,6 +142,8 @@ import { reprice, rivals, tagFromNote } from "./reprice";
 import { useMoney } from "./useMoney";
 import { ownTarget } from "./own";
 import { useOwn } from "./use-own";
+import { selfFound } from "./self-found";
+import { playOf } from "./style";
 import { useCraft } from "./use-craft";
 import { craftFirst, craftWhy } from "./sheet";
 
@@ -230,16 +232,20 @@ const craft = computed(() =>
     ? craftFor(props.item, fit.value, price.value?.list ?? null)
     : null,
 );
+const alone = computed(() =>
+  playOf(AppConfig().gloam).ssf ? selfFound(props.item, fit.value) : null,
+);
 const own = computed(() =>
   advice.value
     ? { kind: KIND[advice.value.move], why: advice.value.why }
-    : verdict(
+    : (alone.value ??
+      verdict(
         props.item,
         fit.value,
         price.value,
         ask.value,
         AppConfig().gloam.minSellEx,
-      ),
+      )),
 );
 // the same call as the tag
 const call = computed(() =>

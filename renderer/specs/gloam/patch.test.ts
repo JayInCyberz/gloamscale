@@ -116,7 +116,7 @@ describe("what changed", () => {
       "Costs 116 Mana",
       "Cooldown 4 s",
       "Use time 0.75 s",
-      "Attack damage 225% of base",
+      "Attack damage 125% of base",
       "Builds Glory",
       "Hits 3 Foes",
     ]);

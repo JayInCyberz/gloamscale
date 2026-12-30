@@ -83,7 +83,7 @@
       }}
     </p>
 
-    <div class="flex flex-wrap items-start gap-x-2">
+    <div v-if="!ssf" class="flex flex-wrap items-start gap-x-2">
       <my-price v-if="ownable" :target="ownable" />
       <wrong-price :state="state" />
     </div>
@@ -144,6 +144,12 @@
                 <td>
                   <span class="text-gray-100">{{ m.text }}</span>
                   <span class="ml-2 text-gray-500">{{ m.side }}</span>
+                  <span
+                    v-if="m.dead"
+                    class="block text-gray-500"
+                    data-test="dead-mod"
+                    >Does nothing for you: {{ m.dead }}</span
+                  >
                 </td>
                 <td>{{ m.tier ? `T${m.tier}` : "" }}</td>
                 <td>
@@ -158,7 +164,7 @@
                 </td>
                 <td :class="RATE[m.sell]">{{ m.sell }}</td>
                 <td v-if="fit.usable" :class="m.you && RATE[m.you]">
-                  {{ m.you }}
+                  {{ m.dead ? "no use" : m.you }}
                 </td>
               </tr>
             </tbody>
@@ -198,12 +204,23 @@
           </p>
           <table v-if="changes.length" class="tnum mt-1 w-full">
             <tr v-for="c in changes" :key="c.label">
-              <td class="text-gray-400">{{ c.label }}</td>
+              <td class="text-gray-400">
+                {{ c.label
+                }}<span v-if="c.dead" class="text-gray-500"
+                  >, no use to you</span
+                >
+              </td>
               <td class="text-right text-gray-400">{{ c.was }}</td>
               <td class="w-24 text-right text-gray-100">{{ c.now }}</td>
               <td
                 class="w-24 text-right"
-                :class="c.now > c.was ? 'text-green-400' : 'text-red-400'"
+                :class="
+                  c.dead
+                    ? 'text-gray-500'
+                    : c.now > c.was
+                      ? 'text-green-400'
+                      : 'text-red-400'
+                "
               >
                 {{ c.now > c.was ? "+" : "−"
                 }}{{ num(Math.abs(c.now - c.was)) }}
@@ -259,7 +276,7 @@
           </p>
         </section>
 
-        <section v-if="state.rows.length || state.canSearch">
+        <section v-if="state.rows.length || (state.canSearch && !ssf)">
           <h2 class="flex items-center gap-2">
             <span class="flex-1">{{
               state.rows.length
@@ -345,6 +362,7 @@
             roomy
           />
           <craft-sale
+            v-if="!ssf"
             :item="item"
             :worth="deal?.list ?? null"
             :slope="deal?.slope"
@@ -455,6 +473,7 @@ import DamageLines from "../gloam/DamageLines.vue";
 import { lowRolls, modRows, rollLine, spots, versusWorn } from "../gloam/sheet";
 import { useCraft } from "../gloam/use-craft";
 import { fitRows, whyCall, whyPrice, WORDS } from "../gloam/why";
+import { styleOf } from "../gloam/style";
 import WhyBox from "../gloam/WhyBox.vue";
 import VersusTable from "../gloam/VersusTable.vue";
 import WrongPrice from "../gloam/WrongPrice.vue";
@@ -529,7 +548,7 @@ const brings = computed(() => {
   if (!item.value || !f?.usable || !f.wornName || !f.slot) return null;
   const { res, worn, character } = cfg.value;
   return gainOf(
-    { res, worn, stats: character?.stats },
+    { res, worn, stats: character?.stats, style: styleOf(cfg.value) },
     f.slot,
     scoreMods(item.value),
     f.damage,
@@ -550,6 +569,7 @@ const roomLine = computed(() => {
 });
 const low = computed(() => lowRolls(rows.value));
 const divine = computed(() => itemEx("Divine Orb"));
+const ssf = computed(() => styleOf(cfg.value).ssf);
 const changes = computed(() =>
   item.value && fit.value ? versusWorn(item.value, cfg.value, fit.value) : [],
 );

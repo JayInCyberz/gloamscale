@@ -109,6 +109,7 @@ import {
   PER_LEVEL,
   stepsOf,
 } from "./damage";
+import { styleOf } from "./style";
 import WhyBox from "./WhyBox.vue";
 
 const props = defineProps<{
@@ -119,8 +120,12 @@ const props = defineProps<{
   fit?: { score: number; wornScore: number | null };
 }>();
 
-const mine = computed(() => damageOf(props.item));
 const cfg = computed(() => AppConfig().gloam);
+const mine = computed(() => {
+  const s = styleOf(cfg.value);
+  // spells and minions don't hit with your weapon
+  return s.sure && !s.attacks ? null : damageOf(props.item);
+});
 const unread = computed(() =>
   cfg.value.worn.some((w) => w.category === props.item.category && !w.damage),
 );

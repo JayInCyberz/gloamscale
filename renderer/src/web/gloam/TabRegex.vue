@@ -11,7 +11,7 @@
       </button>
       <div class="flex-1" />
       <button
-        v-for="p in PRESETS.filter((p) => p.kind === kind)"
+        v-for="p in presets.filter((p) => p.kind === kind)"
         :key="p.name"
         class="btn"
         @click="picks = p.picks.map((x) => ({ ...x }))"
@@ -87,7 +87,20 @@
 import { computed, ref } from "vue";
 import UiRadio from "@/web/ui/UiRadio.vue";
 import { MainProcess } from "@/web/background/IPC";
-import { build, GEAR, kind, LIMIT, Pick, TAB, WAY } from "./regex";
+import { AppConfig } from "../Config";
+import {
+  build,
+  gearFor,
+  kind,
+  LIMIT,
+  Pick,
+  type Preset,
+  presetsFor,
+  TAB,
+  WAY,
+} from "./regex";
+import { styleOf } from "./style";
+import { weaponsNow } from "./weapons";
 
 import { LINES } from "./maps";
 
@@ -110,37 +123,7 @@ const KINDS = [
   { id: "way", name: "Waystones" },
   { id: "tab", name: "Tablets" },
 ] as const;
-const PRESETS: Array<{ name: string; kind: string; picks: Pick[] }> = [
-  {
-    name: "Cold and chaos gear",
-    kind: "gear",
-    picks: [
-      { group: "Resistance", label: "Cold", min: 20 },
-      { group: "Resistance", label: "Chaos", min: 10 },
-      { group: "Resistance", label: "All elemental", min: 5 },
-    ],
-  },
-  {
-    name: "Good daggers",
-    kind: "gear",
-    picks: [
-      { group: "Item type", label: "Dagger" },
-      { group: "Damage for daggers", label: "% physical", min: 50 },
-      { group: "Damage for daggers", label: "Flat lightning" },
-      { group: "Damage for daggers", label: "Crit chance" },
-      { group: "Damage for daggers", label: "+Melee skills" },
-    ],
-  },
-  {
-    name: "Safe for low chaos res",
-    kind: "way",
-    picks: [
-      { group: "Hide", label: "Extra chaos damage" },
-      { group: "Hide", label: "Extra cold damage" },
-      { group: "Hide", label: "Lower max resistance" },
-      { group: "Hide", label: "Elemental Weakness" },
-    ],
-  },
+const TABLETS: Preset[] = [
   {
     name: "Worth pricing",
     kind: "tab",
@@ -156,6 +139,14 @@ const PRESETS: Array<{ name: string; kind: string; picks: Pick[] }> = [
   },
 ];
 
+const cfg = computed(() => AppConfig().gloam);
+const style = computed(() => styleOf(cfg.value));
+const presets = computed(() => [
+  ...presetsFor(cfg.value, style.value),
+  ...TABLETS,
+]);
+const gear = computed(() => gearFor(weaponsNow(cfg.value, style.value)));
+
 const join = ref<"any" | "all">("any");
 const all = ref<Record<string, Pick[]>>({
   gear: [],
@@ -168,7 +159,9 @@ const picks = computed({
     all.value[kind.value] = v;
   },
 });
-const groups = computed(() => ({ gear: GEAR, way: WAY, tab: TAB })[kind.value]);
+const groups = computed(
+  () => ({ gear: gear.value, way: WAY, tab: TAB })[kind.value],
+);
 const built = computed(() => build(groups.value, picks.value, join.value));
 
 const find = (group: string, label: string) =>

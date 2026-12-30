@@ -7,6 +7,7 @@ import { sayStep, type Step } from "./goals";
 import type { FarmPick } from "./farms";
 import type { Check } from "./guide";
 import type { Place } from "./nav";
+import { playOf } from "./style";
 import type { Seen } from "./profiles";
 import type { Sale } from "./sales";
 import { goalOf, Suggestion } from "./suggest";
@@ -50,7 +51,9 @@ export interface HomeInput {
 const DAY = 864e5;
 
 export function homeRows(s: HomeInput): Row[] {
-  const { cfg } = s;
+  // self-found: nothing to sell, buy or save up for
+  const ssf = playOf(s.cfg).ssf;
+  const cfg = ssf ? { ...s.cfg, alerts: [] } : s.cfg;
   const out: Row[] = [];
 
   const hits = cfg.alerts.filter((a) => a.hit && s.now - a.hit.at < DAY);
@@ -68,7 +71,7 @@ export function homeRows(s: HomeInput): Row[] {
     });
   }
 
-  const due = s.sales.filter((x) => x.nudge.act);
+  const due = ssf ? [] : s.sales.filter((x) => x.nudge.act);
   if (due.length) {
     const [a] = due;
     out.push({
@@ -85,7 +88,7 @@ export function homeRows(s: HomeInput): Row[] {
     });
   }
 
-  if (s.goal?.ex != null) {
+  if (!ssf && s.goal?.ex != null) {
     const ready = s.goal.left <= 0;
     out.push({
       id: "goal",
@@ -376,6 +379,12 @@ export const INDEX: Array<{
         name: "Passive tree",
         hint: "your points beside a build",
         to: { tab: "tree" },
+      },
+      {
+        name: "How you play",
+        hint: "your main skill, self-found, hardcore",
+        also: "playstyle build ssf hc solo trade minion spell attack",
+        to: { tab: "build" },
       },
       {
         name: "Resistances and priorities",

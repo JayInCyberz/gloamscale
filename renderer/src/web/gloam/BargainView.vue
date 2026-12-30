@@ -19,7 +19,7 @@
       <label v-if="mode === 'flip'">
         <span class="mb-1 block text-gray-400">Kind</span>
         <select v-model="kindId" :class="$style.field" data-test="kind">
-          <option v-for="k in KINDS" :key="k.id" :value="k.id">
+          <option v-for="k in kinds" :key="k.id" :value="k.id">
             {{ k.name }}
           </option>
         </select>
@@ -154,8 +154,10 @@
 import { computed, shallowRef, watch } from "vue";
 import ItemArt from "../ui/ItemArt.vue";
 import { AppConfig, saveConfig } from "../Config";
-import { Call, KINDS, sayKind } from "./bargains";
+import { Call, kindsFor, sayKind } from "./bargains";
 import { sayGain } from "./gains";
+import { styleOf } from "./style";
+import { weaponsNow } from "./weapons";
 import { go } from "./nav";
 import { useBargains } from "./use-bargains";
 import { useMoney } from "./useMoney";
@@ -165,10 +167,15 @@ const MODES = [
   { id: "wear", name: "Wear" },
 ] as const;
 const mode = shallowRef<"flip" | "wear">("flip");
-const kindId = shallowRef(KINDS[0].id);
-const kind = computed(() => KINDS.find((k) => k.id === kindId.value)!);
-
 const cfg = computed(() => AppConfig().gloam);
+const kinds = computed(() =>
+  kindsFor(weaponsNow(cfg.value, styleOf(cfg.value))),
+);
+const kindId = shallowRef(kinds.value[0].id);
+const kind = computed(
+  () => kinds.value.find((k) => k.id === kindId.value) ?? kinds.value[0],
+);
+
 const { fmtEx } = useMoney();
 const { finds, step, error, did, wants, left, look, stop, reset } =
   useBargains();

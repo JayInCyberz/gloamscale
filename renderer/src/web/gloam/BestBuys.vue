@@ -75,7 +75,7 @@
         damage, attack speed, crit and melee levels of the new piece in place of
         the old one's.
         <template v-if="!armed">
-          Your daggers aren't saved yet, so it isn't counted.</template
+          Your weapons aren't saved yet, so it isn't counted.</template
         >
       </p>
       <p>

@@ -60,6 +60,27 @@
         To follow your level and area automatically, turn on "read client log"
         under Leveling in Settings.
       </p>
+      <section data-test="death-cost">
+        <h3 class="font-poe-sc text-lg text-gray-100">What a death costs</h3>
+        <p v-if="hard" class="text-gray-300">
+          In hardcore one death ends it: the character moves to softcore for
+          good.
+        </p>
+        <template v-else>
+          <p class="text-gray-300">
+            {{
+              inMaps
+                ? `A tenth of level ${level}, so 10% off your XP bar. You never drop a level, so right after levelling there is nothing to lose.`
+                : "Nothing in the campaign. From area level 65 on, every waystone, it is 10% of your XP bar."
+            }}
+          </p>
+          <p v-if="inMaps" class="text-gray-400">
+            An {{ DEATH.omen }} in your inventory cuts that to 2.5% and is used
+            up<template v-if="omen">. One is about {{ fmtEx(omen) }}</template
+            >. Carry one for a risky map or when your bar is nearly full.
+          </p>
+        </template>
+      </section>
       <ui-toggle v-model="pill">Small XP bar while playing</ui-toggle>
     </div>
 
@@ -104,7 +125,9 @@ import { AppConfig } from "../Config";
 import { useClientLog } from "../client-log/client-log";
 import type { XpWidget } from "../leveling/widget";
 import { bestTier } from "./farms";
-import { advise, xpShare } from "./xp";
+import { playOf } from "./style";
+import { advise, DEATH, tierLevel, xpShare } from "./xp";
+import { useMoney } from "./useMoney";
 import { CAMPAIGN } from "./campaign";
 
 const cfg = computed(() => AppConfig().gloam);
@@ -115,6 +138,15 @@ const xp = computed(() =>
     level.value,
     bestTier({ level: level.value, farmTier: cfg.value.farmTier }) || 16,
   ),
+);
+const { itemEx, fmtEx } = useMoney();
+const hard = computed(() => playOf(cfg.value).hard);
+/** the campaign ends around here, and the log says so sooner */
+const inMaps = computed(
+  () => level.value >= tierLevel(1) - 3 || areaLevel.value >= DEATH.from,
+);
+const omen = computed(() =>
+  playOf(cfg.value).ssf ? null : itemEx(DEATH.omen),
 );
 const here = computed(() => xpShare(level.value, areaLevel.value));
 const pct = (n: number) => `${Math.floor(n * 100)}%`;

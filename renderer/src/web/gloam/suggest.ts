@@ -8,8 +8,16 @@ import {
   ScoredMod,
   WornItem,
 } from "./config";
+import {
+  factsOf,
+  type Hit,
+  type PlayStyle,
+  styleOf,
+  wrongWeapon,
+} from "./style";
+import { kindFor, roleOf, sayKindOf, wishFor } from "./weapons";
 import { runesFor, wornDamage } from "./damage";
-import { fitOf, resOf, RES_KEY, RES_TOP, STAT_LABELS } from "./build";
+import { fitOf, forYou, resOf, RES_KEY, RES_TOP, STAT_LABELS } from "./build";
 
 /** the build's guide aims for 30 to 40%, so chaos past this is not chased */
 export const CHAOS_GOAL = 30;
@@ -52,9 +60,18 @@ export const CATEGORY: Record<string, ItemCategory> = {
   "Belt": ItemCategory.Belt,
   "Left ring": ItemCategory.Ring,
   "Right ring": ItemCategory.Ring,
-  "Set I main hand": ItemCategory.Dagger,
-  "Set I off hand": ItemCategory.Dagger,
 };
+export const HANDS = ["Set I main hand", "Set I off hand"];
+const isHand = (slot: string) => HANDS.includes(slot);
+/** a hand is about damage, unless it holds a focus or a shield */
+const forDamage = (slot: string, category: string) =>
+  isHand(slot) && roleOf(category) !== "guard";
+/** What goes in a slot: in a hand it depends on you. null = nothing to say. */
+export const categoryOf = (slot: string, cfg: GloamConfig) =>
+  CATEGORY[slot] ??
+  (isHand(slot)
+    ? kindFor(slot, new Map(cfg.worn.map((w) => [w.slot, w])), styleOf(cfg))
+    : null);
 const ARMOUR = ["Helmet", "Body armour", "Gloves", "Boots"];
 
 /** character level each gem level asks for, the same for every skill gem in 1.0 */
@@ -103,6 +120,7 @@ const gearSlots = (steps: Suggestion[]) =>
 /** `replaced`: slots that will get a new piece; null means runes are not placed yet */
 function plan(cfg: GloamConfig, replaced: Set<string> | null): Suggestion[] {
   const out: Suggestion[] = [];
+  const style = styleOf(cfg);
   const { character } = cfg;
   const level = character
     ? Math.max(character.level, cfg.level)
@@ -149,6 +167,19 @@ function plan(cfg: GloamConfig, replaced: Set<string> | null): Suggestion[] {
     }
   }
 
+  // a skill that can't be used at all is worse than any weak piece
+  for (const { skill, needs } of wrongWeapon(cfg).slice(0, 2)) {
+    out.push({
+      id: `weapon-${skill}`,
+      group: "cheap",
+      title: `${skill} needs ${needs.length > 3 ? "another weapon" : `a ${needs.map((n) => sayKindOf(n).toLowerCase()).join(" or ")}`}`,
+      why: "You hold none of the kinds it works with, in either weapon set.",
+      because:
+        "The game lets you socket the gem anyway and only greys the skill out, which is easy to miss.",
+      gains: [],
+    });
+  }
+
   // 2. rune sockets on pieces that stay, most needed resistance first
   const runed = new Set<string>();
   for (const slot of replaced ? ARMOUR : []) {
@@ -182,8 +213,24 @@ function plan(cfg: GloamConfig, replaced: Set<string> | null): Suggestion[] {
   for (const slot of replaced ? ["Set I main hand", "Set I off hand"] : []) {
     const empty = worn.get(slot)?.sockets?.empty;
     if (!empty || replaced!.has(slot)) continue;
-    runed.add(slot);
     const item = worn.get(slot)!;
+    const role = roleOf(item.category ?? "Dagger");
+    if (role !== "hit" && role !== "cast") continue;
+    runed.add(slot);
+    if (role === "cast") {
+      const el = style.hits.find((h) => CAST_RUNES[h]) ?? "Lightning";
+      out.push({
+        id: `rune-${slot}`,
+        group: "cheap",
+        title: `Put a ${CAST_RUNES[el]} in your ${inText(slot)}`,
+        why: `${empty > 1 ? `${empty} sockets are empty.` : "The socket is empty."} It gives 14% of your damage again as ${el.toLowerCase()} damage.`,
+        because:
+          "On a wand or staff that is on top of everything else. An Iron Rune gives 40% increased spell damage there, which only joins the increases you have.",
+        gains: [],
+        buy: CAST_RUNES[el]!,
+      });
+      continue;
+    }
     const damage = wornDamage(item);
     const pct = item.mods.reduce(
       (a, m) => (m.key === "physPct" ? a + m.value : a),
@@ -218,7 +265,7 @@ function plan(cfg: GloamConfig, replaced: Set<string> | null): Suggestion[] {
 
   // 3. new pieces, one at a time, each counting on the ones before it
   const rolls = cheapRolls(level);
-  const left = new Set(Object.keys(CATEGORY));
+  const left = new Set([...Object.keys(CATEGORY), ...HANDS]);
   for (let n = 0; n < 4; n++) {
     let best:
       | { slot: string; delta: number; mods: ScoredMod[]; els: Element[] }
@@ -230,18 +277,16 @@ function plan(cfg: GloamConfig, replaced: Set<string> | null): Suggestion[] {
       if (runed.has(slot)) continue;
       // without an import, a missing piece only means it was never saved
       if (!item && !character) continue;
-      if (CATEGORY[slot] === ItemCategory.Dagger) {
-        const main = worn.get("Set I main hand")?.category;
-        if ((item?.category ?? main) !== ItemCategory.Dagger) continue;
-      }
+      const kind = CATEGORY[slot] ?? kindFor(slot, worn, style);
+      if (!kind) continue;
       const base: Res = {};
       for (const el of ELEMENTS) {
         if (res[el] != null) base[el] = res[el]! - given(item, el);
       }
-      const { mods, els } = target(slot, base, cfg.weights, rolls);
+      const { mods, els } = target(slot, kind, base, cfg, rolls, style);
       const delta =
         fitOf(mods, cfg.weights, base, true) -
-        (item ? fitOf(item.mods, cfg.weights, base, true) : 0);
+        (item ? fitOf(forYou(item.mods, style), cfg.weights, base, true) : 0);
       if (delta >= 1.5 && delta > (best?.delta ?? 0)) {
         best = { slot, delta, mods, els };
       }
@@ -257,6 +302,7 @@ function plan(cfg: GloamConfig, replaced: Set<string> | null): Suggestion[] {
       res[el] = to;
       return to === from ? [] : [{ el, from, to }];
     });
+    const kind = CATEGORY[slot] ?? kindFor(slot, worn, style)!;
     out.push({
       id: `gear-${slot}`,
       group: "gear",
@@ -264,9 +310,17 @@ function plan(cfg: GloamConfig, replaced: Set<string> | null): Suggestion[] {
         ? `Replace your ${inText(slot)}`
         : `Fill your empty ${inText(slot)} slot`,
       why: whyWeak(item, slot),
-      because: whyThisSlot(gains, n, CATEGORY[slot] === ItemCategory.Dagger),
+      because: whyThisSlot(
+        gains,
+        n,
+        forDamage(slot, kind)
+          ? roleOf(kind) === "hit"
+            ? "Your weapon's own numbers are the base every attack starts from."
+            : "It holds more damage mods than any other slot."
+          : "",
+      ),
       gains,
-      want: wantFor(slot, els, mods, rolls),
+      want: wantFor(slot, kind, els, rolls, style),
     });
   }
 
@@ -282,8 +336,7 @@ function plan(cfg: GloamConfig, replaced: Set<string> | null): Suggestion[] {
         group: "skill",
         title: `Raise ${s.name} to level ${can}`,
         why: `It is level ${s.level}. Use a higher uncut gem on it, and check its attribute requirement first.`,
-        because:
-          "An attack gem deals about 5% more with each level, on top of everything else you have.",
+        because: sayGrowth(s.name),
         gains: [],
       });
     }
@@ -333,6 +386,11 @@ function plan(cfg: GloamConfig, replaced: Set<string> | null): Suggestion[] {
   return out.sort((a, b) => order[a.group] - order[b.group]);
 }
 
+const CAST_RUNES: Partial<Record<Hit, string>> = {
+  Cold: "Glacial Rune",
+  Lightning: "Storm Rune",
+  Fire: "Desert Rune",
+};
 const RUNES: Record<Element, [string, number]> = {
   cold: ["Glacial Rune", 14],
   chaos: ["Soul Core of Tacati", 13],
@@ -340,21 +398,47 @@ const RUNES: Record<Element, [string, number]> = {
   fire: ["Desert Rune", 14],
 };
 
+/** What a level adds, by the game's own numbers for that gem */
+export function sayGrowth(skill: string): string {
+  const grows = factsOf(skill)?.grows;
+  return grows
+    ? `It deals about ${Math.round(grows * 100)}% more with each level, on top of everything else you have.`
+    : "A higher level makes it stronger, on top of everything else you have.";
+}
+
 function target(
   slot: string,
+  kind: ItemCategory,
   base: Res,
-  weights: Record<string, number>,
+  { weights }: GloamConfig,
   rolls: ReturnType<typeof cheapRolls>,
+  style: PlayStyle,
 ) {
-  if (CATEGORY[slot] === ItemCategory.Dagger) {
+  if (forDamage(slot, kind)) {
+    const role = roleOf(kind);
     // half-decent rolls on three mods the build asks for
     return {
       els: [] as Element[],
-      mods: [
-        mod("physPct", 90, 0.5),
-        mod("critChance", 30, 0.45),
-        mod("attackSpeed", 12, 0.45),
-      ],
+      mods:
+        role === "cast"
+          ? [
+              mod("spellDmg", 35, 0.5),
+              mod("castSpeed", 14, 0.45),
+              mod("skillLevel", 1, 0.3),
+            ]
+          : role === "lead"
+            ? [mod("minionLevel", 1, 0.3), mod("spirit", 30, 0.45)]
+            : role === "quiver"
+              ? [
+                  mod("attackSpeed", 8, 0.45),
+                  mod("critChance", 17, 0.45),
+                  mod("flatLight", 15, 0.3),
+                ]
+              : [
+                  mod("physPct", 90, 0.5),
+                  mod("critChance", 30, 0.45),
+                  mod("attackSpeed", 12, 0.45),
+                ],
     };
   }
   const roll = (el: Element) => (el === "chaos" ? rolls.chaos : rolls.ele);
@@ -367,7 +451,9 @@ function target(
     .sort((a, b) => worth(b) - worth(a))
     .slice(0, 2);
   const mods = els.map((el) => mod(RES_KEY[el], roll(el), 0.6));
-  mods.push(mod("life", rolls.life, 0.4));
+  mods.push(
+    style.ci ? mod("es", rolls.life / 2, 0.4) : mod("life", rolls.life, 0.4),
+  );
   if (slot === "Boots")
     mods.push(mod("moveSpeed", rolls.speed, rolls.speed / 35));
   return { mods, els };
@@ -388,13 +474,12 @@ const needFirst = (el: Element, from: number) =>
 function whyThisSlot(
   gains: Suggestion["gains"],
   nth: number,
-  weapon: boolean,
+  hand: string,
 ): string {
   const order = nth
     ? "It is the next biggest step once the ones above are done."
     : "Of all your slots, a cheap piece here helps the most.";
-  if (weapon)
-    return `${order} Your weapon's own numbers are the base every attack starts from.`;
+  if (hand) return `${order} ${hand}`;
   const up = gains
     .filter((g) => g.to > g.from)
     .sort((a, b) => b.to - b.from - (a.to - a.from))[0];
@@ -443,42 +528,38 @@ function whyWeak(item: WornItem | undefined, slot: string): string {
 
 /** A search for a piece in that slot that would lift you, as `suggest` asks for it */
 export function wantIn(slot: string, cfg: GloamConfig): Want | null {
-  if (!CATEGORY[slot]) return null;
+  const kind = categoryOf(slot, cfg);
+  if (!kind) return null;
+  const style = styleOf(cfg);
   const item = cfg.worn.find((w) => w.slot === slot);
   const base: Res = {};
   for (const el of ELEMENTS) {
     if (cfg.res[el] != null) base[el] = cfg.res[el]! - given(item, el);
   }
   const rolls = cheapRolls(Math.max(cfg.level, cfg.character?.level ?? 1));
-  const { mods, els } = target(slot, base, cfg.weights, rolls);
-  return wantFor(slot, els, mods, rolls);
+  const { els } = target(slot, kind, base, cfg, rolls, style);
+  return wantFor(slot, kind, els, rolls, style);
 }
 
 function wantFor(
   slot: string,
+  category: ItemCategory,
   els: Element[],
-  mods: ScoredMod[],
   rolls: ReturnType<typeof cheapRolls>,
+  style: PlayStyle,
 ): Want {
   const stat = (key: string, min: number): WantedStat => ({
     key,
     label: STAT_LABELS[key],
     min,
   });
-  const category = CATEGORY[slot];
-  if (category === ItemCategory.Dagger) {
+  if (forDamage(slot, category)) {
     return {
       slot,
       category,
       must: [],
       anyMin: 2,
-      any: [
-        stat("physPct", 70),
-        stat("critChance", 25),
-        stat("attackSpeed", 8),
-        stat("meleeLevel", 1),
-        stat("critDamage", 14),
-      ],
+      any: wishFor(category, style),
     };
   }
   // a little under the target, so that the search does not come back empty
@@ -487,7 +568,11 @@ function wantFor(
   const must = els.slice(0, 1).map((el) => stat(RES_KEY[el], min(el)));
   if (slot === "Boots") must.push(stat("moveSpeed", rolls.speed - 5));
   const any = els.slice(1).map((el) => stat(RES_KEY[el], min(el)));
-  any.push(stat("life", Math.floor(rolls.life * 0.7)));
+  any.push(
+    style.ci
+      ? stat("es", Math.floor(rolls.life / 2))
+      : stat("life", Math.floor(rolls.life * 0.7)),
+  );
   if (!must.length) must.push(any.pop()!);
   return { slot, category, must, any, anyMin: 1 };
 }

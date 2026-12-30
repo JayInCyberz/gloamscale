@@ -6,11 +6,13 @@ import {
   FitPart,
   FitResult,
   fitParts,
+  forYou,
   GloamConfig,
   scoreMods,
   slotWords,
 } from "./build";
 import { wornBy } from "./sheet";
+import { styleOf, uselessFor } from "./style";
 
 type Deal = NonNullable<PanelState["deal"]>;
 type Fmt = (ex: number) => string;
@@ -134,6 +136,7 @@ export function fitRows(
   fit: FitResult,
 ): Array<{ text: string; weight: number; points: number; note: string }> {
   const { base } = wornBy(fit, cfg);
+  const style = styleOf(cfg);
   const note = (p: FitPart) =>
     !p.weight
       ? "your build has no use for it"
@@ -142,14 +145,21 @@ export function fitRows(
         : p.mod.quality < 0.4 && !p.mod.els.length
           ? "low roll"
           : "";
-  return fitParts(scoreMods(item), cfg.weights, base, cfg.useCaps)
-    .sort((a, b) => b.points - a.points)
-    .map((p) => ({
-      text: p.mod.text,
-      weight: p.weight,
-      points: Math.round(p.points * 10) / 10,
-      note: note(p),
-    }));
+  const all = scoreMods(item);
+  return [
+    ...fitParts(forYou(all, style), cfg.weights, base, cfg.useCaps)
+      .sort((a, b) => b.points - a.points)
+      .map((p) => ({
+        text: p.mod.text,
+        weight: p.weight,
+        points: Math.round(p.points * 10) / 10,
+        note: note(p),
+      })),
+    ...all.flatMap((m) => {
+      const note = uselessFor(m.text, style);
+      return note ? [{ text: m.text, weight: 0, points: 0, note }] : [];
+    }),
+  ];
 }
 
 /** Words the sheet uses that the game does not explain where you need them */

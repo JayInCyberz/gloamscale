@@ -6,6 +6,9 @@ import type { GloamConfig, SkillInfo, WornJewel } from "./config";
 import { PER_LEVEL } from "./damage";
 import { SUPPORT_TIER } from "./gem-data";
 import { gemTier } from "./guide";
+import { rollsFor } from "./jewel-wish";
+import { SUPPORT_ROWS } from "./skill-data";
+import { deals, factsOf, mainSkill, styleOf } from "./style";
 import { maxGemLevel } from "./suggest";
 
 export const GEM_SOURCES = [
@@ -171,6 +174,9 @@ function merged(skills: SkillInfo[]): SkillInfo[] {
   return [...out.values()];
 }
 
+/** a level of a dash, a curse or a buff, next to a level of damage. A guess. */
+const OTHER = 0.02;
+
 export function gemBuys(cfg: GloamConfig, priceOf: Price): Buy[] {
   const who = cfg.character;
   if (!who?.skills.length) return [];
@@ -190,8 +196,14 @@ export function gemBuys(cfg: GloamConfig, priceOf: Price): Buy[] {
       )
     : [];
   const mains = guide?.skillSets[guide.skillPick]?.main ?? [];
-  const shareOf = (name: string) =>
-    (eclipse ? SHARE[name] : undefined) ?? (mains.includes(name) ? 1 : 0.15);
+  const main = mainSkill(cfg);
+  const shareOf = (name: string) => {
+    const known = eclipse ? SHARE[name] : undefined;
+    if (known != null) return known;
+    if (mains.includes(name) || name === main) return 1;
+    const f = factsOf(name);
+    return f && deals(f) && !f.kinds.has("Persistent") ? 0.3 : 0.15;
+  };
 
   for (const s of skills) {
     const share = shareOf(s.name);
@@ -199,8 +211,10 @@ export function gemBuys(cfg: GloamConfig, priceOf: Price): Buy[] {
     // Shroud is kept low on purpose: more levels cost more mana
     if (to && !(eclipse && s.name === "Shroud")) {
       const up = to.n - s.level;
-      const damage = (1 + PER_LEVEL.dagger) ** up - 1;
-      const hits = eclipse && share >= 0.35;
+      const grows = eclipse ? PER_LEVEL.dagger : (factsOf(s.name)?.grows ?? 0);
+      // what the game gives no number for still gets better with levels
+      const damage = (1 + (grows || OTHER)) ** up - 1;
+      const hits = eclipse ? share >= 0.35 : grows > 0;
       add({
         id: `level-${s.name}`,
         title: `${s.name} to level ${to.n}`,
@@ -216,7 +230,9 @@ export function gemBuys(cfg: GloamConfig, priceOf: Price): Buy[] {
               ? "The guides raise this one first: it clears your maps."
               : eclipse && s.name === "Shadow Assault"
                 ? "The guides raise this one second: it kills bosses."
-                : `Level ${to.can} is the highest your character level allows.`,
+                : !eclipse && s.name === main
+                  ? "Your damage comes from this one, so it goes first."
+                  : `Level ${to.can} is the highest your character level allows.`,
         worth: damage * 100 * share,
       });
     }
@@ -235,7 +251,9 @@ export function gemBuys(cfg: GloamConfig, priceOf: Price): Buy[] {
               why: "The build you follow has it on this skill.",
             },
         )
-      : written;
+      : eclipse
+        ? written
+        : suggested(s, s.name === main, level);
     const own = s.supports.map(gemTier);
     for (const w of list) {
       if (w.needs && !has(who.skills, w.needs)) continue;
@@ -313,6 +331,33 @@ export function gemBuys(cfg: GloamConfig, priceOf: Price): Buy[] {
   });
   // and last the ones you can't pay yet
   return kept.sort((a, b) => Number(a.dear) - Number(b.dear));
+}
+/**
+ * What the game itself suggests for a skill, when no build is followed. Only as
+ * many as belong in its sockets, and one tier of each.
+ */
+function suggested(s: SkillInfo, isMain: boolean, level: number): Support[] {
+  const f = factsOf(s.name);
+  if (!f) return [];
+  const own = new Set(s.supports.map((n) => gemTier(n).family));
+  const room = (isMain ? 4 : 2) - s.supports.length;
+  if (room <= 0) return [];
+  // dear tiers are no use to a low level
+  const cap = level < 30 ? 2 : level < 55 ? 3 : 5;
+  const best = new Map<string, { name: string; text: string }>();
+  for (const at of f.supports) {
+    const [name, text] = SUPPORT_ROWS[at];
+    const { family, tier } = gemTier(name);
+    if (own.has(family) || (SUPPORT_TIER[name] ?? 9) > cap) continue;
+    const old = best.get(family);
+    if (!old || gemTier(old.name).tier < tier) best.set(family, { name, text });
+  }
+  return [...best.values()].slice(0, room).map(({ name, text }, i) => ({
+    name,
+    worth: 9 - i,
+    what: text,
+    why: `The game suggests it for ${s.name}. Read what it does first: it is not picked for your build.`,
+  }));
 }
 const mineName = (s: SkillInfo, family: string) =>
   s.supports.find((n) => gemTier(n).family === family)!;
@@ -413,8 +458,61 @@ export const JEWEL_STATS: Record<string, JewelStat> = {
   ),
 };
 
+/** The rolls that count for the character in use: written for the Eclipse
+ * Assassin, picked by how you play for everyone else */
+export function jewelStats(cfg: GloamConfig): Record<string, JewelStat> {
+  if (isEclipse(cfg)) return JEWEL_STATS;
+  const rolls = rollsFor(styleOf(cfg));
+  return Object.fromEntries(
+    rolls.map((r) => [
+      r.key,
+      stat(
+        r.key,
+        r.label,
+        r.top,
+        r.weight,
+        new RegExp(`^${r.line.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`),
+      ),
+    ]),
+  );
+}
+
+/** The two jewels with the most to offer, and what to look for on them */
+function kindsByStyle(cfg: GloamConfig): JewelKind[] {
+  const s = styleOf(cfg);
+  if (!s.known) return [];
+  const rolls = rollsFor(s);
+  return (["Ruby", "Emerald", "Sapphire"] as const)
+    .map((base) => {
+      const side = (at: "p" | "s") =>
+        rolls.filter((r) => r.side === at && r.bases.includes(base));
+      const before = side("p").slice(0, 4);
+      const after = side("s").slice(0, 4);
+      const best = [...before.slice(0, 2), ...after.slice(0, 2)];
+      return {
+        base,
+        before: before.map((r) => r.key),
+        after: after.map((r) => r.key),
+        top: best.sort((a, b) => b.weight - a.weight),
+        worth: best.reduce((a, r) => a + r.weight, 0),
+      };
+    })
+    .filter((k) => k.before.length + k.after.length >= 2)
+    .sort((a, b) => b.worth - a.worth)
+    .slice(0, 2)
+    .map(({ base, before, after, top }) => ({
+      base,
+      before,
+      after,
+      why: `What helps ${s.main ?? "you"} most here: ${top
+        .slice(0, 2)
+        .map((r) => r.label.toLowerCase())
+        .join(" and ")}.`,
+    }));
+}
+
 export interface JewelKind {
-  base: "Emerald" | "Sapphire";
+  base: "Ruby" | "Emerald" | "Sapphire";
   /** keys of what it can roll and you want, two of each side */
   before: string[];
   after: string[];
@@ -422,6 +520,7 @@ export interface JewelKind {
 }
 /** What a new jewel can roll now. Older ones on sale can have more. */
 export function jewelKinds(cfg: GloamConfig): JewelKind[] {
+  if (!isEclipse(cfg)) return kindsByStyle(cfg);
   const s = cfg.character?.stats ?? {};
   const shield = (s.EnergyShield ?? 0) > (s.Life ?? 0) * 0.5;
   return [
@@ -450,13 +549,16 @@ export interface Judged {
   score: number;
 }
 const NUMBER = /[+-]?\d+(?:\.\d+)?/;
-export function judgeJewel(lines: string[]): Judged {
+export function judgeJewel(
+  lines: string[],
+  stats: Record<string, JewelStat> = JEWEL_STATS,
+): Judged {
   const helps: string[] = [];
   let score = 0;
   for (const line of lines) {
     const value = Math.abs(Number(NUMBER.exec(line)?.[0] ?? 0));
     const plain = line.replace(NUMBER, "#").trim();
-    for (const [key, s] of Object.entries(JEWEL_STATS)) {
+    for (const [key, s] of Object.entries(stats)) {
       if (!s.re.test(plain)) continue;
       helps.push(key);
       score += s.weight * Math.min(1.2, value / s.top);
@@ -479,9 +581,10 @@ export interface Sockets {
 }
 export function jewelSockets(cfg: GloamConfig, held: number[]): Sockets {
   const jewels = cfg.character?.jewels;
+  const stats = jewelStats(cfg);
   const worn = (jewels ?? []).map((j) => ({
     ...j,
-    judged: plainJewel(j) ? judgeJewel(j.lines) : null,
+    judged: plainJewel(j) ? judgeJewel(j.lines, stats) : null,
   }));
   const full = new Set(worn.map((j) => j.node));
   return {

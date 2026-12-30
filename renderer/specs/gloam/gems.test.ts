@@ -112,11 +112,15 @@ describe("what to buy next", () => {
       false,
     );
   });
-  it("only raises levels for a build nobody wrote up", () => {
+  it("goes by the game's own supports for a build nobody wrote up", () => {
     const other = who([skill("Fireball", 5)]);
     other.character!.className = "Witch";
     other.character!.ascendancy = "Infernalist";
-    expect(gemBuys(other, price).map((b) => b.id)).toEqual(["level-Fireball"]);
+    const ids = gemBuys(other, price).map((b) => b.id);
+    expect(ids).toContain("level-Fireball");
+    const rest = ids.filter((i) => i !== "level-Fireball");
+    expect(rest.length).toBeGreaterThan(0);
+    expect(rest.every((i) => i.startsWith("support-Fireball-"))).toBe(true);
   });
   it("takes supports from the build you follow", () => {
     const c = who([skill("Blade of Night", 14, ["Close Combat II"])]);

@@ -90,6 +90,7 @@
           <p class="mt-1 text-gray-400">Type them, or let the app read them:</p>
         </div>
         <sheet-box />
+        <play-box />
         <label class="flex items-start gap-2">
           <input v-model="log" type="checkbox" class="mt-1" />
           <span class="text-gray-300"
@@ -181,6 +182,7 @@ import { keyName, tryKey } from "./health";
 import { CLASSES } from "./kit";
 import { go } from "./nav";
 import { active, classNow } from "./profiles";
+import PlayBox from "./PlayBox.vue";
 import SheetBox from "./SheetBox.vue";
 import { useProfiles } from "./use-profiles";
 

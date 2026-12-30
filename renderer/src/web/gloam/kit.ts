@@ -1,7 +1,7 @@
 // What each class uses, for a character whose gear is not known yet.
 // Attributes, weapons and ascendancies: games.gg, all classes in 1.0, read on
 // 29 Dec 2026. The stat weights are a hand-made rule of thumb.
-import { DEFAULT_WEIGHTS, GuideBuild } from "./config";
+import { DEFAULT_WEIGHTS, GloamConfig, GuideBuild } from "./config";
 
 type Style = "melee" | "ranged" | "spell" | "both";
 type Defence = "armour" | "evasion" | "es";
@@ -118,7 +118,8 @@ export function weightsFor(className: string): Record<string, number> {
     lightRes: 4,
     fireRes: 4,
     meleeLevel: kit.style === "melee" ? 3 : 0,
-    skillLevel: casts ? 5 : kit.style === "ranged" ? 3 : 0,
+    projLevel: kit.style === "ranged" ? 3 : 0,
+    skillLevel: casts ? 5 : 0,
     physPct: hits ? 3 : 0,
     flatPhys: hits ? 3 : 0,
     flatLight: hits ? 2 : 0,
@@ -128,6 +129,9 @@ export function weightsFor(className: string): Record<string, number> {
     accuracy: hits ? 1 : 0,
     spellDmg: casts ? 4 : 0,
     castSpeed: casts ? 3 : 0,
+    typeDmg: casts ? 2 : 0,
+    extraDmg: 2,
+    attackEle: hits ? 1 : 0,
     mana: casts ? 2 : 0,
     critDamage: 2,
     critChance: 2,
@@ -168,3 +172,16 @@ export function weightsFromBuild(
   out.moveSpeed = Math.max(3, out.moveSpeed);
   return out;
 }
+
+export const sameWeights = (
+  a: Record<string, number>,
+  b: Record<string, number>,
+) => Object.keys(DEFAULT_WEIGHTS).every((k) => (a[k] ?? 0) === (b[k] ?? 0));
+
+/** Nobody moved a slider since the app last filled them in */
+export const untouched = (
+  cfg: Pick<GloamConfig, "weights" | "play">,
+  className: string,
+) =>
+  sameWeights(cfg.weights, weightsFor(className || "Shadow")) ||
+  (cfg.play?.auto != null && sameWeights(cfg.weights, cfg.play.auto));

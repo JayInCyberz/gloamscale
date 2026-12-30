@@ -22,7 +22,7 @@
               ? "Supports come from the build you follow."
               : eclipse
                 ? "Skills and supports the guides below use, checked against yours."
-                : "Only gem levels, because your build isn't written up here. Follow a build and it lists supports too."
+                : "Supports are the ones the game itself suggests for each skill. Follow a build and it lists that build's instead."
           }}
         </p>
         <p v-if="!buys.length" class="mt-2 text-gray-100">
@@ -106,7 +106,7 @@
             </div>
             <div class="w-60 shrink-0 text-right">
               <p v-if="!j.judged" class="text-gray-400">not judged</p>
-              <template v-else-if="eclipse">
+              <template v-else>
                 <p :class="tone(j.judged)">{{ sayHelps(j.judged) }}</p>
                 <p
                   v-if="sockets.weakest?.node === j.node && !sockets.empty"
@@ -119,12 +119,13 @@
           </li>
         </ul>
 
-        <template v-if="eclipse">
+        <template v-if="kinds.length">
           <div :class="$style.cols" class="mt-3">
             <div v-for="k in kinds" :key="k.base" :data-test="`kind-${k.base}`">
               <div class="flex items-center justify-between gap-3">
                 <h4 class="text-lg text-gray-100">{{ k.base }}</h4>
                 <button
+                  v-if="!cfg.play.ssf"
                   class="btn"
                   :disabled="found[k.base]?.busy"
                   :data-test="`look-${k.base}`"
@@ -193,16 +194,22 @@
             </div>
           </div>
           <p class="mt-3 text-gray-500">
-            New jewels no longer roll critical chance or dagger attack speed.
-            Older ones on the market can still have them, and they count here
-            when they do. The guides buy good jewels last, after gems, daggers
-            and resistances. An empty socket is the exception: any cheap one
-            with two useful rolls beats nothing.
+            <template v-if="eclipse"
+              >New jewels no longer roll critical chance or dagger attack speed.
+              Older ones on the market can still have them, and they count here
+              when they do. The guides buy good jewels last, after gems, daggers
+              and resistances.</template
+            ><template v-else
+              >Picked by the kind of damage your main skill does. Good jewels
+              come last, after gems, your weapon and resistances.</template
+            >
+            An empty socket is the exception: any cheap one with two useful
+            rolls beats nothing.
           </p>
         </template>
         <p v-else class="mt-2 text-gray-400">
-          Which jewel rolls to look for is only written up for the dagger
-          Assassin so far.
+          It doesn't know your skills, so it can't say which jewel rolls to look
+          for.
         </p>
       </section>
 
@@ -214,9 +221,10 @@
             ><button class="underline hover:text-gray-100" @click="open(s.url)">
               {{ s.name }}
             </button></template
-          >. Gem numbers and jewel rolls are Path of Building's.
+          >.
         </template>
-        Prices shift fast, so check before you buy.
+        Gem numbers and jewel rolls are Path of Building's. Prices shift fast,
+        so check before you buy.
       </p>
     </template>
     <template v-else>
@@ -241,8 +249,8 @@ import {
   emptySupports,
   GEM_SOURCES,
   gemBuys,
-  JEWEL_STATS,
   jewelSockets,
+  jewelStats,
   Judged,
 } from "./gems";
 import { go } from "./nav";
@@ -258,7 +266,7 @@ const eclipse = computed(() => isEclipse(cfg.value));
 const { itemEx, fmtEx } = useMoney();
 const { kinds, found, look } = useGems();
 const tree = useTree();
-void tree.open();
+tree.open();
 
 const all = shallowRef(false);
 const buys = computed(() => gemBuys(cfg.value, itemEx));
@@ -286,8 +294,9 @@ const saySockets = computed(() => {
 });
 
 const points = (n: number) => `${n} point${n === 1 ? "" : "s"}`;
+const stats = computed(() => jewelStats(cfg.value));
 const words = (keys: string[]) =>
-  keys.map((k) => JEWEL_STATS[k].label.toLowerCase()).join(", ");
+  keys.map((k) => stats.value[k].label.toLowerCase()).join(", ");
 const sayHelps = (j: Judged) => `${j.helps.length} of ${j.lines} rolls help`;
 const tone = (j: Judged) =>
   j.helps.length >= 3

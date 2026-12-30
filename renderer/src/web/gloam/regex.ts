@@ -1,7 +1,12 @@
 // Search strings for the game's own search box (Ctrl+F).
 // "a|b" is OR, "a" "b" is AND, "!a" is NOT. The box takes 250 characters.
 import { shallowRef } from "vue";
+import type { GloamConfig } from "./config";
+import { ELEMENTS } from "./config";
 import { LINES, TYPES } from "./maps";
+import type { PlayStyle } from "./style";
+import { goalOf } from "./suggest";
+import { roleOf, sayKindOf, WEAPON_KINDS, weaponsNow } from "./weapons";
 
 /** which searches the Regex tab shows */
 export const kind = shallowRef<"gear" | "way" | "tab">("gear");
@@ -27,8 +32,8 @@ export function atLeast(n: number) {
   const tail = (k: number) => (k ? "\\d".repeat(k) : "");
   const cls = (d: number) => (d === 9 ? "9" : d === 0 ? "\\d" : `[${d}-9]`);
   for (let i = s.length - 1; i >= 0; i--) {
-    const d = +s[i],
-      last = i === s.length - 1;
+    const d = +s[i];
+    const last = i === s.length - 1;
     if (last) parts.push(s.slice(0, i) + cls(d));
     else if (d < 9)
       parts.push(s.slice(0, i) + cls(d + 1) + tail(s.length - 1 - i));
@@ -51,6 +56,8 @@ const g = (
   })),
 });
 // {n} is replaced with the minimum you type
+const ATTACKS = "Attack damage";
+const CASTS = "Spells and minions";
 export const GEAR: Group[] = [
   g("Resistance", "any", [
     ["Cold", "\\+{n}% to cold r", 20, "%"],
@@ -59,7 +66,7 @@ export const GEAR: Group[] = [
     ["Fire", "\\+{n}% to fire r", 20, "%"],
     ["All elemental", "\\+{n}% to all el", 5, "%"],
   ]),
-  g("Damage for daggers", "any", [
+  g(ATTACKS, "any", [
     ["% physical", "{n}% increased phy", 50, "%"],
     ["Flat physical", "adds .*physical d"],
     ["Flat lightning", "adds .*lightning d"],
@@ -67,6 +74,15 @@ export const GEAR: Group[] = [
     ["Crit chance", "critical hit c"],
     ["Crit damage", "critical d"],
     ["+Melee skills", "all melee s"],
+    ["+Projectile skills", "all proj"],
+  ]),
+  g(CASTS, "any", [
+    ["Spell damage", "{n}% (more|increased) spell d", 20, "%"],
+    ["Cast speed", "{n}% increased cast", 10, "%"],
+    ["Extra damage", "of damage as extra"],
+    ["+Spell levels", "all .*spell s"],
+    ["+Minion levels", "all minion s"],
+    ["Minion damage", "minions deal"],
   ]),
   g("Defence and utility", "any", [
     ["Life", "\\+{n} to maximum l", 50],
@@ -106,6 +122,12 @@ export const WAY: Group[] = [
     ["Elemental Weakness", "elemental w"],
     ["Less recovery", "less recovery"],
     ["Fewer flask charges", "reduced flask c"],
+    ["Penetrates resistance", "penetrates"],
+    ["Faster monsters", "cast and move"],
+    ["More monster crits", "increased critical hit c"],
+    ["Your crits do less", "extra damage from c"],
+    ["Temporal Chains", "temporal"],
+    ["Marked for Death", "marked for"],
   ]),
 ];
 // one entry per line in maps.ts, so the search and the price check agree
@@ -134,11 +156,118 @@ export const TAB: Group[] = [
     ),
   ),
 ];
+/** The gear searches, with the weapons you use among the item types */
+export function gearFor(weapons: string[]): Group[] {
+  const own = weapons.flatMap((w) =>
+    w !== "Dagger" && WEAPON_KINDS[w]
+      ? [
+          {
+            label: sayKindOf(w),
+            re: `s: ${WEAPON_KINDS[w][1].toLowerCase()}`,
+            unit: "",
+          },
+        ]
+      : [],
+  );
+  return GEAR.map((x) =>
+    x.name === "Item type"
+      ? {
+          ...x,
+          items: [
+            ...own,
+            ...x.items.filter(
+              (i) => i.label !== "Dagger" || weapons.includes("Dagger"),
+            ),
+          ],
+        }
+      : x,
+  );
+}
+
+export interface Preset {
+  name: string;
+  kind: "gear" | "way" | "tab";
+  picks: Pick[];
+}
+/** Ready-made searches for the character in use */
+export function presetsFor(cfg: GloamConfig, s: PlayStyle): Preset[] {
+  const out: Preset[] = [];
+  const cap = (el: string) => el[0].toUpperCase() + el.slice(1);
+  const lacks = ELEMENTS.filter(
+    (el) =>
+      !(s.ci && el === "chaos") &&
+      cfg.res[el] != null &&
+      cfg.res[el]! < goalOf(el),
+  );
+  const need: Pick[] = lacks.map((el) => ({
+    group: "Resistance",
+    label: cap(el),
+    min: el === "chaos" ? 10 : 20,
+  }));
+  if (lacks.some((el) => el !== "chaos"))
+    need.push({ group: "Resistance", label: "All elemental", min: 5 });
+  if (need.length)
+    out.push({ name: "Resistances you lack", kind: "gear", picks: need });
+
+  for (const w of weaponsNow(cfg, s).slice(0, 2)) {
+    if (!WEAPON_KINDS[w]) continue;
+    const role = roleOf(w);
+    const picks = (group: string, labels: Array<[string, number?]>) =>
+      labels.map(([label, min]) => ({ group, label, min }));
+    out.push({
+      name: `Good ${WEAPON_KINDS[w][1].toLowerCase()}`,
+      kind: "gear",
+      picks: [
+        {
+          group: "Item type",
+          label: w === "Dagger" ? "Dagger" : sayKindOf(w),
+        },
+        ...(role === "cast"
+          ? picks(CASTS, [
+              ["Spell damage", 30],
+              ["Cast speed", 15],
+              ["Extra damage"],
+              ["+Spell levels"],
+            ])
+          : role === "lead"
+            ? [
+                ...picks(CASTS, [["+Minion levels"]]),
+                { group: "Defence and utility", label: "Spirit" },
+              ]
+            : picks(ATTACKS, [
+                ["% physical", 50],
+                ["Flat lightning"],
+                ["Crit chance"],
+                [s.melee ? "+Melee skills" : "+Projectile skills"],
+              ])),
+      ],
+    });
+  }
+
+  const hide: string[] = [];
+  for (const el of ELEMENTS) {
+    if (s.ci && el === "chaos") continue;
+    if (cfg.res[el] != null && cfg.res[el]! < 50)
+      hide.push(`Extra ${el} damage`);
+  }
+  hide.push("Lower max resistance");
+  if (lacks.some((el) => el !== "chaos")) hide.push("Elemental Weakness");
+  if (s.hard) {
+    hide.push("More monster crits", "Less recovery", "Penetrates resistance");
+  }
+  out.push({
+    name: "Safe for me",
+    kind: "way",
+    picks: hide.map((label) => ({ group: "Hide", label })),
+  });
+  return out;
+}
+
 const tiers = (n: number) => {
   const a: number[] = [];
   for (let t = Math.max(1, Math.min(16, n)); t <= 16; t++) a.push(t);
-  const one = a.filter((t) => t < 10),
-    ten = a.filter((t) => t > 9).map((t) => t - 10);
+  const one = a.filter((t) => t < 10);
+  const ten = a.filter((t) => t > 9).map((t) => t - 10);
   const c = (x: number[]) =>
     x.length > 1 ? `[${x[0]}-${x[x.length - 1]}]` : String(x[0]);
   return `tier ${one.length && ten.length ? `(${c(one)}|1${c(ten)})` : one.length ? c(one) : "1" + c(ten)}\\)`;
@@ -154,8 +283,8 @@ export function build(
   const not: string[] = [];
   const type: string[] = [];
   for (const p of picks) {
-    const gr = groups.find((x) => x.name === p.group),
-      it = gr?.items.find((x) => x.label === p.label);
+    const gr = groups.find((x) => x.name === p.group);
+    const it = gr?.items.find((x) => x.label === p.label);
     if (!gr || !it) continue;
     const re =
       gr.mode === "tier"
