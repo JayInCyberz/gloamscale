@@ -113,7 +113,9 @@ const pct = (n: number) => `${Math.floor(n * 100)}%`;
 
 function set(n: number) {
   if (Number.isFinite(n)) {
-    setPlayerLevel(Math.max(1, Math.min(100, Math.round(n))));
+    const to = Math.max(1, Math.min(100, Math.round(n)));
+    cfg.value.level = to;
+    setPlayerLevel(to);
   }
 }
 

@@ -5,9 +5,10 @@ import * as Bindings from "./wasm-bindings";
 import { HeistGemFinder } from "./HeistGemFinder";
 import { ImageData } from "./utils";
 import { fromBgra, readScreen } from "./read-screen";
-import { createReader, type ReadLine } from "./tess";
+import { readSheet } from "./read-sheet";
+import { openTess } from "./tess";
 
-let _reader: Promise<ReadLine> | undefined;
+let _reader: ReturnType<typeof openTess> | undefined;
 let _heistGems: HeistGemFinder;
 let _changeLangPromise = Promise.resolve();
 
@@ -22,9 +23,16 @@ const WorkerBody = {
     await _changeLangPromise;
   },
   async readScreen(image: ImageData, dir: string) {
-    _reader ??= createReader(dir);
-    const read = await _reader;
-    return readScreen(fromBgra(image.data, image.width, image.height), read);
+    _reader ??= openTess(dir);
+    const { line } = await _reader;
+    return readScreen(fromBgra(image.data, image.width, image.height), line);
+  },
+  /** `game`: the whole screen, not a picture someone cut out */
+  async readSheet(image: ImageData, dir: string, game: boolean) {
+    _reader ??= openTess(dir);
+    const tess = await _reader;
+    const img = fromBgra(image.data, image.width, image.height);
+    return readSheet(img, tess, game);
   },
   async findHeistGems(screenshot: ImageData) {
     await _changeLangPromise;

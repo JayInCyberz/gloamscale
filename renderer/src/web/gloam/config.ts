@@ -33,6 +33,8 @@ export const DEFAULT_WEIGHTS: Record<string, number> = {
   rarity: 0,
   mana: 0,
   accuracy: 1,
+  spellDmg: 0,
+  castSpeed: 0,
 };
 
 export interface WornItem {
@@ -149,6 +151,47 @@ export interface LootConfig {
   saved: { at: number; tiers: Record<string, number>; choices: string } | null;
 }
 
+/** Where the followed build came from, to look for changes later */
+export interface Follow {
+  link: string;
+  name: string;
+  /** the last look that worked */
+  checkedAt: number;
+  /** tells one state of the build from the next */
+  mark: string;
+  /** the build as it is now, until you take it over or not */
+  news: { at: number; lines: string[]; mark: string; code: string } | null;
+}
+
+/** What each character has of its own; everything else is shared */
+export const PER_CHAR = [
+  "res",
+  "useCaps",
+  "weights",
+  "worn",
+  "campaignDone",
+  "level",
+  "character",
+  "budgetEx",
+  "planEx",
+  "farmTier",
+  "myTree",
+  "targetTree",
+  "guide",
+  "follow",
+  "myLink",
+  "loot",
+] as const;
+export type Defaults = Pick<GloamConfig, (typeof PER_CHAR)[number]>;
+export interface SavedChar {
+  id: string;
+  /** as in the game; "" until you say it */
+  name: string;
+  className: string;
+  /** null for the one in use: its data is in the settings themselves */
+  data: Partial<Defaults> | null;
+}
+
 export interface AtlasConfig {
   /** the farm to plan for, null = the best one for you now */
   farm: string | null;
@@ -219,8 +262,29 @@ export interface GloamConfig {
   myTree: { spec: TreeSpec; at: number } | null;
   targetTree: TargetTree | null;
   guide: GuideBuild | null;
+  follow: Follow | null;
+  /** the poe.ninja page of your own character */
+  myLink: string;
   loot: LootConfig;
   atlas: AtlasConfig;
+  chars: SavedChar[];
+  charId: string;
+  /** names from the game's log that are other players */
+  notMine: string[];
+  /** reads the open character panel off the screen */
+  sheetKey: string | null;
+  /** the last look at the character panel, so it can be undone */
+  sheet: {
+    at: number;
+    char: string;
+    changes: Array<{ what: string; from: number | null; to: number }>;
+    before: { res: Record<Element, number | null>; level: number };
+    unclear: Element[];
+  } | null;
+  /** write the loot filter again for another character, or some levels later */
+  autoLoot: boolean;
+  /** who the filter in the game's folder was made for; null = none yet */
+  filterOf: { char: string; level: number } | null;
 }
 
 export const defaultGloam = (): GloamConfig => ({
@@ -253,8 +317,17 @@ export const defaultGloam = (): GloamConfig => ({
   myTree: null,
   targetTree: null,
   guide: null,
+  follow: null,
+  myLink: "",
   loot: { strict: null, gear: true, folder: "", saved: null },
   atlas: { farm: null, taken: [], shut: [] },
+  chars: [{ id: "main", name: "", className: "", data: null }],
+  charId: "main",
+  notMine: [],
+  sheetKey: "Ctrl + 9",
+  sheet: null,
+  autoLoot: true,
+  filterOf: null,
 });
 
 export interface ScoredMod {

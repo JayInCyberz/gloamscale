@@ -104,6 +104,7 @@ describe("home", () => {
       {
         character,
         level: 83,
+        res: { cold: 2, chaos: -15, lightning: 75, fire: 75 },
         guide,
         targetTree: { name: "x", importedAt: 0, specs: [], pick: 0 },
       },
@@ -178,5 +179,27 @@ describe("atlas row", () => {
       row({ atlas: { farm: null, taken: [1], shut: [] } }, { tier: 8, atlas })!
         .title,
     ).toBe("Dark Depths, Abyss tree");
+  });
+
+  it("asks for resistances nobody told it, and tells of a changed build", () => {
+    const list = rows({
+      character,
+      level: 80,
+      follow: {
+        link: "https://poe.ninja/x",
+        name: "SiahZ",
+        checkedAt: now,
+        mark: "a",
+        news: { at: now, lines: ["New skills: A", "B"], mark: "b", code: "" },
+      },
+    });
+    expect(list[0]).toMatchObject({
+      id: "news",
+      title: "SiahZ changed the build",
+      why: "New skills: A. 1 more change.",
+    });
+    expect(list.find((r) => r.id === "sheet")?.title).toBe(
+      "Tell it your lightning, fire resistance",
+    );
   });
 });

@@ -415,6 +415,7 @@
     "hotkey_glance": "Check an item: small tag at the cursor",
     "hotkey_card": "Full card over the game",
     "hotkey_screen": "Prices beside drops and Remnant rewards",
+    "hotkey_sheet": "Read the open character panel",
     "enable_browser": "Enable builtin browser",
     "use_pseudo": "Use pseudo mods (disable if you have issues with auth)",
     "builtin_browser_warning": "I am aware that future releases can potentially contain malicious code that can steal my POESESSID.",

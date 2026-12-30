@@ -81,6 +81,9 @@ import NoticeToast from "../gloam/NoticeToast.vue";
 import AlertToast from "../gloam/AlertToast.vue";
 import ScreenPrices from "../gloam/ScreenPrices.vue";
 import { useAlerts } from "../gloam/use-alerts";
+import { keepFilter } from "../gloam/use-loot";
+import { keepFollow } from "../gloam/use-follow";
+import { useSheet } from "../gloam/use-sheet";
 import { useLive } from "../gloam/live";
 import CheckPill from "../gloam/CheckPill.vue";
 // ---
@@ -112,6 +115,9 @@ export default defineComponent({
     const { checkMode } = useLive();
     const { showing: alertShowing, watchPrices } = useAlerts();
     watchPrices();
+    keepFilter();
+    keepFollow();
+    useSheet().listen();
     // Settings stay solid, so a faint overlay can always be turned up again
     const opacityOf = (w: Widget) =>
       w.wmType === "settings" ? {} : { opacity: AppConfig().gloam.opacity };
@@ -198,7 +204,11 @@ export default defineComponent({
     });
     // these can also be changed on the browser page
     watch(
-      () => [AppConfig().gloam.glance, AppConfig().gloam.openPage],
+      () => [
+        AppConfig().gloam.glance,
+        AppConfig().gloam.openPage,
+        AppConfig().readClientLog,
+      ],
       pushHostConfig,
     );
 

@@ -101,7 +101,11 @@ const gearSlots = (steps: Suggestion[]) =>
 function plan(cfg: GloamConfig, replaced: Set<string> | null): Suggestion[] {
   const out: Suggestion[] = [];
   const { character } = cfg;
-  const level = character?.level ?? (cfg.level > 1 ? cfg.level : 70);
+  const level = character
+    ? Math.max(character.level, cfg.level)
+    : cfg.level > 1
+      ? cfg.level
+      : 70;
   const worn = new Map(cfg.worn.map((w) => [w.slot, w]));
   const res: Res = {};
   for (const el of ELEMENTS) {

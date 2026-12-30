@@ -1,0 +1,281 @@
+// The loot filter of the character in use: what goes in it, and writing it.
+// The Loot tab shows it; the overlay writes it again when you switch character.
+import { computed, reactive, shallowRef, watch } from "vue";
+import { createGlobalState } from "@vueuse/core";
+import { ITEM_BY_REF } from "@/assets/data";
+import { AppConfig, saveConfig } from "../Config";
+import { Host } from "../background/IPC";
+import { usePoeninja } from "../background/Prices";
+import { ELEMENTS } from "./config";
+import { KITS } from "./kit";
+import {
+  BASES,
+  cheapDrops,
+  Defence,
+  filterDue,
+  isBase,
+  knownBases,
+  makeFilter,
+  rankDrops,
+  strictFor,
+  tiersFor,
+  weaponsOf,
+} from "./loot";
+import { charRows, classNow, titleOf } from "./profiles";
+import { goalOf } from "./suggest";
+import { useMoney } from "./useMoney";
+
+export class FilterError extends Error {
+  constructor(
+    text: string,
+    readonly askFolder = false,
+  ) {
+    super(text);
+  }
+}
+
+const ARMOUR = { ar: "armour", ev: "evasion", es: "es" } as const;
+
+/** What the class can't use, less what you or your build wear all the same */
+export function notFor(className: string, bases: string[]): Defence[] {
+  const not = KITS[className]?.not ?? KITS.Shadow.not;
+  const worn = { armour: 0, evasion: 0, es: 0 };
+  for (const base of bases) {
+    const has = ITEM_BY_REF("ITEM", base)?.[0]?.armour;
+    for (const k of ["ar", "ev", "es"] as const)
+      if (has?.[k]) worn[ARMOUR[k]]++;
+  }
+  return not.filter((d) => worn[d] < 2);
+}
+
+export const useLoot = createGlobalState(() => {
+  const cfg = computed(() => AppConfig().gloam);
+  const loot = computed(() => cfg.value.loot);
+  const level = computed(() =>
+    Math.max(cfg.value.character?.level ?? 1, cfg.value.level),
+  );
+  const strict = computed(() => loot.value.strict ?? strictFor(level.value));
+  const own = computed(() => loot.value.own !== false);
+  const cls = computed(() => classNow(cfg.value) || "Shadow");
+  const theirs = computed(
+    () => cfg.value.guide?.gearSets[cfg.value.guide.gearPick]?.gear ?? [],
+  );
+  const weapons = computed(() =>
+    weaponsOf(
+      [...cfg.value.worn, ...theirs.value].map((x) => x.category),
+      cls.value,
+    ),
+  );
+  const not = computed(() =>
+    notFor(
+      cls.value,
+      // the pieces you wear now say more than those of a build to come
+      (cfg.value.worn.length ? cfg.value.worn : theirs.value).map(
+        (x) => x.base ?? "",
+      ),
+    ),
+  );
+  const short = computed(() =>
+    ELEMENTS.filter((el) => {
+      const now = cfg.value.res[el];
+      return now != null && now < goalOf(el);
+    }),
+  );
+
+  const { listExchange, dbVersion } = usePoeninja();
+  const { rates, divToEx } = useMoney();
+  const tiers = computed(() => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    dbVersion.value;
+    return tiersFor(rates(), cfg.value.minSellEx);
+  });
+  const drops = computed(() => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    dbVersion.value;
+    const div = divToEx(1);
+    return tiers.value && div
+      ? rankDrops(listExchange(), div, tiers.value)
+      : [];
+  });
+  const ready = computed(() => tiers.value != null && drops.value.length > 0);
+
+  /** everything besides prices that changes the file */
+  const choices = computed(() =>
+    JSON.stringify([
+      own.value,
+      own.value && [weapons.value, not.value, cfg.value.minSellEx],
+      strict.value,
+      loot.value.gear,
+      loot.value.gear ? short.value : [],
+      loot.value.gear && Math.min(65, level.value),
+    ]),
+  );
+
+  const busy = shallowRef(false);
+
+  async function loadBase() {
+    const { file } = BASES[strict.value];
+    try {
+      const res = await Host.proxy(
+        `raw.githubusercontent.com/NeverSinkDev/NeverSink-Filter-for-PoE2/main/NeverSink%27s%20filter%202%20-%20${file}.filter`,
+        { signal: AbortSignal.timeout(15_000) },
+      );
+      const text = res.ok ? await res.text() : "";
+      if (isBase(text)) return text;
+    } catch (e) {
+      console.warn("Using the filter that came with the app", e);
+    }
+    const kept = await fetch(
+      `${import.meta.env.BASE_URL}data/gloam/filter/${file}.filter`,
+    );
+    const text = await kept.text();
+    if (!isBase(text)) throw new Error("base filter missing");
+    return text;
+  }
+
+  /** Writes the filter for the character in use */
+  async function save(folder = loot.value.folder) {
+    if (!ready.value || busy.value) return false;
+    busy.value = true;
+    try {
+      const who = cfg.value.charId;
+      const now = drops.value;
+      const made = {
+        at: Date.now(),
+        level: level.value,
+        choices: choices.value,
+      };
+      const needs = {
+        level: level.value,
+        gear: loot.value.gear,
+        short: short.value,
+        own: own.value,
+        weapons: weapons.value,
+        not: not.value,
+        cheap: cheapDrops(
+          listExchange(),
+          divToEx(1) ?? 0,
+          cfg.value.minSellEx / 2,
+        ),
+      };
+      const steps = tiers.value!;
+      const base = await loadBase();
+      const text = makeFilter(base, now, steps, needs, new Date());
+      const at = folder.trim();
+      const res = await fetch(
+        `/loot-filter${at ? `?folder=${encodeURIComponent(at)}` : ""}`,
+        { method: "POST", headers: { "x-gloamscale": "1" }, body: text },
+      );
+      const said = (await res.json()) as {
+        folder: string;
+        found: boolean;
+        ours: boolean;
+        error?: string;
+      };
+      if (!res.ok) {
+        throw new FilterError(
+          !said.found
+            ? `The game's folder was not found at ${said.folder}. Paste where it is.`
+            : !said.ours
+              ? "There is already a Gloamscale.filter this app did not make. Rename it first."
+              : `The file could not be saved: ${said.error ?? res.status}.`,
+          !said.found,
+        );
+      }
+      // names the game's filter list doesn't know yet are not in the file
+      const known = knownBases(base);
+      const left = now.filter((d) => !known.has(d.name));
+      if (left.length) {
+        console.warn("Not in the filter:", left.map((d) => d.name).join(", "));
+      }
+      const c = cfg.value;
+      c.filterOf = { char: who, level: made.level };
+      if (c.charId === who) {
+        Object.assign(c.loot, {
+          folder: at,
+          saved: {
+            at: made.at,
+            tiers: Object.fromEntries(now.map((d) => [d.name, d.tier])),
+            choices: made.choices,
+          },
+        });
+      }
+      saveConfig();
+      return true;
+    } finally {
+      busy.value = false;
+    }
+  }
+
+  return {
+    cfg,
+    loot,
+    level,
+    strict,
+    own,
+    cls,
+    weapons,
+    not,
+    short,
+    tiers,
+    drops,
+    ready,
+    choices,
+    busy,
+    save,
+  };
+});
+
+/** What the overlay says at the bottom of the screen for a moment */
+export const said = reactive<{
+  now: { icon: string; title: string; text: string } | null;
+}>({ now: null });
+let quiet: ReturnType<typeof setTimeout> | undefined;
+export function say(title: string, text: string, icon = "fa-user", ms = 6000) {
+  said.now = { icon, title, text };
+  clearTimeout(quiet);
+  quiet = setTimeout(() => {
+    said.now = null;
+  }, ms);
+}
+
+/** The overlay only: one window writes the file */
+export function keepFilter() {
+  const { cfg, level, ready, save, busy } = useLoot();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  // a filter saved by a version before 1.22
+  if (!cfg.value.filterOf && cfg.value.loot.saved) {
+    cfg.value.filterOf = { char: cfg.value.charId, level: level.value };
+  }
+  watch(
+    [() => cfg.value.charId, level, ready, () => cfg.value.autoLoot, busy],
+    () => {
+      clearTimeout(timer);
+      const c = cfg.value;
+      const made = c.filterOf;
+      const due = () =>
+        c.autoLoot &&
+        made != null &&
+        ready.value &&
+        !busy.value &&
+        (made.char !== cfg.value.charId || filterDue(made.level, level.value));
+      if (!due()) return;
+      timer = setTimeout(async () => {
+        if (!due()) return;
+        try {
+          if (!(await save())) return;
+          const who = titleOf(charRows(cfg.value).find((r) => r.now)!);
+          say(
+            `Loot filter written for ${who}, level ${level.value}`,
+            "In the game: Options, Game, then reload beside Item Filter.",
+            "fa-gem",
+            9000,
+          );
+        } catch (e) {
+          console.warn("The filter was not written again", e);
+        }
+      }, 1500);
+    },
+    { immediate: true },
+  );
+}

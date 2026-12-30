@@ -1,10 +1,12 @@
-// How an item suits a dual-dagger Eclipse Shadow Assassin.
+// How an item suits the character in use.
 // The weights are a hand-made rule of thumb, not market data. Prices only ever
 // come from live listings or poe.ninja.
 import { ItemCategory, ItemRarity, ParsedItem } from "@/parser";
 import { ModifierType } from "@/parser/modifiers";
 import { WEAPON } from "@/parser/meta";
 import { damageOf } from "./damage";
+import { KITS } from "./kit";
+import { classNow } from "./profiles";
 import { topRoll } from "./tiers";
 import {
   Element,
@@ -62,6 +64,8 @@ const RULES: Array<[string, string, RegExp, number, Demand]> = [
   ["allAttr", "All attributes", /^\+?# to all Attributes$/, 24, 4],
   ["rarity", "Item rarity", /Rarity of Items found/, 25, 6],
   ["mana", "Mana", /^\+?# to maximum Mana$/, 160, 2],
+  ["spellDmg", "Spell damage", /^#% increased Spell Damage$/, 100, 7],
+  ["castSpeed", "Cast speed", /^#% increased Cast Speed$/, 30, 5],
   ["accuracy", "Accuracy", /Accuracy Rating/, 500, 2],
 ];
 
@@ -113,8 +117,27 @@ const SLOTS: Partial<Record<ItemCategory, string[]>> = {
   [ItemCategory.Gloves]: ["Gloves"],
   [ItemCategory.Helmet]: ["Helmet"],
 };
-export const slotsFor = (item: ParsedItem) =>
-  (item.category && SLOTS[item.category]) || [];
+const MAIN = ["Set I main hand", "Set II main hand"];
+const OFF = ["Set I off hand", "Set II off hand"];
+const OFFHAND = /^(Quiver|Focus|Buckler|Shield|Targe|CrestShield)$/;
+/** Weapons only count when your class or your gear uses the kind */
+export function slotsFor(item: ParsedItem, cfg?: GloamConfig): string[] {
+  const { category } = item;
+  if (!category) return [];
+  const mine = cfg && classNow(cfg);
+  const kit = mine ? KITS[mine].weapons : ["Dagger"];
+  const used =
+    kit.includes(category) || cfg?.worn.some((w) => w.category === category);
+  const known = SLOTS[category];
+  if (known) return category === ItemCategory.Dagger && !used ? [] : known;
+  if (!used) return [];
+  if (OFFHAND.test(category)) return OFF;
+  // one-handers are only compared with the other hand when you dual wield them
+  const dual = cfg?.worn.some(
+    (w) => w.category === category && OFF.includes(w.slot),
+  );
+  return dual ? [...MAIN, ...OFF] : MAIN;
+}
 
 /** what a rune or an enchantment put there is not the item's own */
 export const REPLACEABLE = new Set([
@@ -339,7 +362,7 @@ export function evaluateFit(
   slot?: string,
 ): FitResult {
   const mods = scoreMods(item);
-  const slots = slot ? [slot] : slotsFor(item);
+  const slots = slot ? [slot] : slotsFor(item, cfg);
   const usable = slots.length > 0 && !item.isUnidentified;
   const without = (worn?: ScoredMod[]) => {
     const base: Partial<Record<Element, number>> = {};

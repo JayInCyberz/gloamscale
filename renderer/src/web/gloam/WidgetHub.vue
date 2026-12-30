@@ -28,6 +28,7 @@
             {{ tab.name }}
           </button>
         </nav>
+        <char-picker />
         <label
           @pointerdown.stop
           :class="$style.look"
@@ -106,6 +107,7 @@ import { AppConfig, saveConfig } from "../Config";
 import { syncLevel } from "./use-level";
 import { usePoeninja } from "../background/Prices";
 import { TABS } from "./tabs";
+import CharPicker from "./CharPicker.vue";
 import UpdateBar from "./UpdateBar.vue";
 import { startDrag } from "./drag";
 import { openBrowser, openPanel } from "./live";
@@ -161,13 +163,13 @@ function close() {
 .hub {
   width: 58rem;
   max-height: 78vh;
-  @apply flex flex-col overflow-hidden rounded border border-gray-700 bg-gray-800 text-gray-200;
+  @apply flex flex-col rounded border border-gray-700 bg-gray-800 text-gray-200;
   box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.6);
 }
 .header {
   cursor: move;
   touch-action: none;
-  @apply flex items-center gap-4 border-b border-gray-700 bg-gray-900 pl-4;
+  @apply flex items-center gap-4 rounded-t border-b border-gray-700 bg-gray-900 pl-4;
 }
 .tab {
   @apply whitespace-nowrap px-2 py-3 leading-none text-gray-500;

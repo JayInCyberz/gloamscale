@@ -22,7 +22,11 @@ import { CATEGORY, cheapRolls, Want, WantedStat } from "./suggest";
 import { num, useMoney } from "./useMoney";
 
 const levelOf = (cfg: GloamConfig) =>
-  cfg.character?.level ?? (cfg.level > 1 ? cfg.level : 70);
+  cfg.character
+    ? Math.max(cfg.character.level, cfg.level)
+    : cfg.level > 1
+      ? cfg.level
+      : 70;
 
 function spareOf(cfg: GloamConfig) {
   const s = cfg.character?.stats ?? {};

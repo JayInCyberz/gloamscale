@@ -48,8 +48,8 @@ export class Shortcuts {
     poeWindow: GameWindow,
     gameConfig: GameConfig,
     server: ServerEvents,
+    ocrWorker: OcrWorker,
   ) {
-    const ocrWorker = await OcrWorker.create();
     const shortcuts = new Shortcuts(
       logger,
       overlay,
@@ -206,6 +206,29 @@ export class Shortcuts {
     } catch (e) {
       const why = e instanceof Error ? e.message : String(e);
       this.logger.write(`error [Screen] ${why}`);
+      tell({ state: "failed", why });
+    } finally {
+      this.reading = false;
+    }
+  }
+
+  /** One press, one look at the character panel */
+  private async readSheet() {
+    if (this.reading) return;
+    this.reading = true;
+    const tell = (payload: IpcEventPayload<"MAIN->CLIENT::sheet-read">) =>
+      this.server.sendEventTo("overlay", {
+        name: "MAIN->CLIENT::sheet-read",
+        payload,
+      });
+    try {
+      const image = await this.poeWindow.picture();
+      tell({ state: "looking" });
+      const text = await this.ocrWorker.readSheet(image, true);
+      tell({ state: "done", ...text });
+    } catch (e) {
+      const why = e instanceof Error ? e.message : String(e);
+      this.logger.write(`error [Sheet] ${why}`);
       tell({ state: "failed", why });
     } finally {
       this.reading = false;
@@ -399,6 +422,8 @@ export class Shortcuts {
             );
           } else if (entry.action.type === "read-screen") {
             this.readScreen();
+          } else if (entry.action.type === "read-sheet") {
+            this.readSheet();
           } else if (
             entry.action.type === "ocr-text" &&
             entry.action.target === "heist-gems"

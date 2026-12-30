@@ -51,6 +51,9 @@ export interface ShortcutAction {
         type: "read-screen";
       }
     | {
+        type: "read-sheet";
+      }
+    | {
         type: "stash-search";
         text: string;
       }
@@ -95,6 +98,7 @@ export type IpcEvent =
   | IpcWidgetAction
   | IpcItemText
   | IpcScreenRead
+  | IpcSheetRead
   | IpcOcrText
   | IpcConfigChanged
   | IpcUserAction
@@ -242,6 +246,28 @@ type IpcScreenRead = Event<
   | { state: "looking" }
   | { state: "failed"; why: string }
   | ({ state: "done" } & ScreenRead)
+>;
+
+/** One word off a picture, where it stands in pixels */
+export interface SheetWord {
+  text: string;
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+/** What was on a picture of the character panel */
+export interface SheetText {
+  words: SheetWord[];
+  /** the rows with a resistance, each read a second time on its own */
+  rows: string[];
+}
+/** The open character panel, read once per press */
+type IpcSheetRead = Event<
+  "MAIN->CLIENT::sheet-read",
+  | { state: "looking" }
+  | { state: "failed"; why: string }
+  | ({ state: "done" } & SheetText)
 >;
 
 type IpcGameLog = Event<

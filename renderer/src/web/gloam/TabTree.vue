@@ -9,7 +9,7 @@
       <h3 class="font-poe-sc mb-1 text-lg text-gray-100">
         {{ target ? "Change trees" : "Pick a build to follow" }}
       </h3>
-      <div class="flex items-center gap-3">
+      <div v-if="shadow" class="mb-3 flex items-center gap-3">
         <button
           class="btn-main"
           :disabled="busy"
@@ -20,8 +20,9 @@
         </button>
         <span class="text-gray-400">Their code from 22 December, pobb.in</span>
       </div>
-      <p class="mb-1 mt-3 text-gray-400">
-        Or paste any Path of Building (PoE2) code or share link:
+      <p class="mb-1 text-gray-400">
+        Paste a poe.ninja character, a guide page, or a Path of Building (PoE2)
+        code or share link:
       </p>
       <textarea
         v-model="code"
@@ -297,6 +298,7 @@ import { computed, shallowRef, watch } from "vue";
 import { AppConfig, saveConfig } from "../Config";
 import type { Lane } from "./config";
 import { describe, inOrder, laneOf, ResSource, Step, TreeNode } from "./tree";
+import { classNow } from "./profiles";
 import { GUIDE, useTree } from "./use-tree";
 import TreeMap from "./TreeMap.vue";
 
@@ -322,6 +324,7 @@ const {
 } = useTree();
 open();
 const cfg = computed(() => AppConfig().gloam);
+const shadow = computed(() => ["", "Shadow"].includes(classNow(cfg.value)));
 const map = shallowRef<InstanceType<typeof TreeMap>>();
 const LANE = ["both sets", "set I", "set II", "set III"];
 

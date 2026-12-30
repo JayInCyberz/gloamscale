@@ -6,6 +6,7 @@ import { ELEMENTS, GloamConfig } from "./config";
 import type { FarmPick } from "./farms";
 import type { Check } from "./guide";
 import type { Place } from "./nav";
+import type { Seen } from "./profiles";
 import type { Sale } from "./sales";
 import { goalOf, Suggestion } from "./suggest";
 
@@ -36,6 +37,8 @@ export interface HomeInput {
   tier: number;
   /** the waystone advice of the XP tab */
   xp: string;
+  /** a name in the game's log that no character has */
+  asked?: Seen | null;
   fmtEx: (ex: number) => string;
 }
 
@@ -77,13 +80,39 @@ export function homeRows(s: HomeInput): Row[] {
     });
   }
 
+  if (s.asked) {
+    out.push({
+      id: "asked",
+      about: "Character",
+      title: `Is ${s.asked.name} yours?`,
+      why: `The game says ${s.asked.className}, level ${s.asked.level}. Answer in the menu with your character's name, at the top right.`,
+      to: { tab: "character", view: "fix" },
+      now: true,
+    });
+  }
+  const news = cfg.follow?.news;
+  if (news) {
+    out.push({
+      id: "news",
+      about: "Build",
+      title: `${cfg.follow!.name} changed the build`,
+      why:
+        `${news.lines[0]}.` +
+        (news.lines.length > 1
+          ? ` ${more(news.lines.length - 1, "change")}.`
+          : ""),
+      to: { tab: "character", view: "build" },
+      now: true,
+    });
+  }
+
   const known = cfg.character != null || cfg.worn.length > 0;
   if (!known) {
     out.push({
       id: "import",
       about: "Character",
       title: "Read in your character",
-      why: "Paste a Path of Building code once, and gear, skills and passive advice fit you.",
+      why: "Paste your poe.ninja link or a Path of Building code once, and gear, skills and passive advice fit you.",
       to: { tab: "character", view: "fix" },
     });
   } else {
@@ -107,6 +136,18 @@ export function homeRows(s: HomeInput): Row[] {
           (up.gains.length
             ? `${cap(up.gains.map((g) => `${g.el} ${g.from}% to ${g.to}%`).join(", "))}.`
             : up.why) + (then ? ` After that: ${lower(then.title)}.` : ""),
+        to: { tab: "character", view: "fix" },
+      });
+    }
+    const unknown = ELEMENTS.filter((el) => cfg.res[el] == null);
+    if (unknown.length) {
+      out.push({
+        id: "sheet",
+        about: "Character",
+        title: `Tell it your ${unknown.join(", ")} resistance`,
+        why: cfg.sheetKey
+          ? `Open the character panel in the game, scroll to Resistances and press ${cfg.sheetKey}.`
+          : "Paste a screenshot of your character panel.",
         to: { tab: "character", view: "fix" },
       });
     }
@@ -137,15 +178,15 @@ export function homeRows(s: HomeInput): Row[] {
     });
   }
 
-  if (!cfg.targetTree) {
+  if (!cfg.targetTree && !cfg.guide) {
     out.push({
       id: "tree",
       about: "Passives",
       title: "Pick a build to follow",
-      why: "Load SiahZ's tree or paste another, and your next points show up here.",
+      why: "Paste its link, and your next points show up here.",
       to: { tab: "tree" },
     });
-  } else if (s.passive && s.passive !== "done") {
+  } else if (cfg.targetTree && s.passive && s.passive !== "done") {
     out.push({
       id: "passive",
       about: "Passives",
@@ -241,7 +282,7 @@ export const INDEX: Array<{
       },
       {
         name: "Build checklist",
-        hint: "you beside SiahZ's build",
+        hint: "you beside the build you follow",
         to: { tab: "character", view: "build" },
       },
       {

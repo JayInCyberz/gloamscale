@@ -16,6 +16,7 @@
           {{ tab.name }}
         </button>
       </nav>
+      <char-picker />
     </header>
     <p v-if="!connected" :class="$style.gone" role="status">
       Gloamscale isn't running. Start it again and this page comes back by
@@ -53,7 +54,10 @@ import { usePoeninja } from "../background/Prices";
 import { useClientLog } from "../client-log/client-log";
 import PanelApp from "../panel/PanelApp.vue";
 import { TABS } from "../gloam/tabs";
+import CharPicker from "../gloam/CharPicker.vue";
 import AlertToast from "../gloam/AlertToast.vue";
+import { useSheet } from "../gloam/use-sheet";
+import { go } from "../gloam/nav";
 import { syncLevel } from "../gloam/use-level";
 import UpdateBar from "../gloam/UpdateBar.vue";
 
@@ -107,10 +111,16 @@ const current = computed(
 
 syncLevel();
 
+// a screenshot pasted anywhere on the page is one of the character panel
+const { paste } = useSheet();
+window.addEventListener("paste", (e) => {
+  if (paste(e)) go({ tab: "character", view: "fix" });
+});
+
 // your changes here reach the overlay, and the other way round
 let timer: ReturnType<typeof setTimeout>;
 watch(
-  cfg,
+  [cfg, () => AppConfig().readClientLog],
   () => {
     clearTimeout(timer);
     timer = setTimeout(saveConfig, 400);

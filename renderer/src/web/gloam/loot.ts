@@ -4,6 +4,7 @@
 import type { ExchangeRow } from "@/web/background/Prices";
 import { Element } from "./config";
 import type { Rates } from "./build";
+import { KITS } from "./kit";
 
 export const BASES = [
   { file: "0-SOFT", name: "Most" },
@@ -131,6 +132,15 @@ export function cheapDrops(
     .sort();
 }
 
+export type Defence = "armour" | "evasion" | "es";
+/** the filter's word, and what to call the pieces */
+const DEFENCES: Record<Defence, [string, string]> = {
+  evasion: ["BaseEvasion", "evasion pieces"],
+  es: ["BaseEnergyShield", "energy shield pieces"],
+  armour: ["BaseArmour", "armour pieces"],
+};
+const notIn = (n: FilterNeeds): Defence[] => n.not ?? ["armour"];
+
 export interface FilterNeeds {
   level: number;
   /** highlight rares the build wears */
@@ -139,6 +149,8 @@ export interface FilterNeeds {
   own?: boolean;
   /** weapon classes the build uses, in the filter's words */
   weapons?: string[];
+  /** pieces with this defence are not for the class; missing means armour */
+  not?: Defence[];
   /** drops that are not worth a highlight */
   cheap?: string[];
   /** resistances below their goal */
@@ -191,15 +203,14 @@ function gearBlocks(needs: FilterNeeds, known: Set<string>): string[] {
     `ItemLevel >= ${from}`,
     ...tier(2),
   ]);
-  for (const [name, has, not] of [
-    ["evasion pieces", "BaseEvasion > 0", "BaseArmour 0"],
-    ["energy shield pieces", "BaseEnergyShield > 0", "BaseArmour 0"],
-  ]) {
+  const not = notIn(needs);
+  for (const [d, [word, name]] of Object.entries(DEFENCES)) {
+    if (not.includes(d as Defence)) continue;
     block(name, [
       "Rarity Rare",
       'Class == "Body Armours" "Boots" "Gloves" "Helmets"',
-      has,
-      not,
+      `${word} > 0`,
+      ...not.map((n) => `${DEFENCES[n][0]} 0`),
       `ItemLevel >= ${from}`,
       ...good,
     ]);
@@ -231,16 +242,31 @@ const WEAPONS: Record<string, string> = {
   "Two Hand Sword": "Two Hand Swords",
   "Wand": "Wands",
 };
-/** Daggers, and whatever else you or the build you follow hold */
-export const weaponsOf = (categories: Array<string | undefined>) => [
-  ...new Set(["Daggers", ...categories.flatMap((c) => WEAPONS[c ?? ""] ?? [])]),
-];
+/** What you and the build you follow hold. A Shadow always sees daggers, another
+ * class what it usually holds, until its gear is known. */
+export function weaponsOf(
+  categories: Array<string | undefined>,
+  className = "Shadow",
+): string[] {
+  const held = categories.flatMap((c) => WEAPONS[c ?? ""] ?? []);
+  const kit = KITS[className] ?? KITS.Shadow;
+  const usual = kit.weapons.map((c) => WEAPONS[c]);
+  return [
+    ...new Set(
+      kit === KITS.Shadow || !held.length ? [...usual, ...held] : held,
+    ),
+  ];
+}
 const ARMOUR = ["Body Armours", "Boots", "Gloves", "Helmets"];
 
 /** Gear the base filter shows quietly is gear it doesn't expect to sell. In
  * front of each such rule goes the same rule for gear the build can't use, and
  * that one hides. What the base filter plays a sound for keeps its highlight. */
-export function hideOffClass(base: string, weapons: string[]): string {
+export function hideOffClass(
+  base: string,
+  weapons: string[],
+  not: Defence[] = ["armour"],
+): string {
   const off = Object.values(WEAPONS).filter((c) => !weapons.includes(c));
   return base
     .split(/(?<=\n)(?=Show\b)/)
@@ -286,15 +312,19 @@ export function hideOffClass(base: string, weapons: string[]): string {
             ].join("\n")
           : "";
       };
-      // armour needs strength; pieces with none of it are for you
-      const heavy = has("BaseArmour");
-      return (
-        hide("weapons", off) +
-        (heavy && !/>/.test(heavy)
+      // for a Shadow: armour needs strength; pieces with none of it are for you
+      const pieces = not.map((d) => {
+        const [word, name] = DEFENCES[d];
+        const rule = has(word);
+        return rule && !/>/.test(rule)
           ? ""
-          : hide("armour", ARMOUR, heavy ? [] : ["\tBaseArmour > 0"])) +
-        part
-      );
+          : hide(
+              d === "armour" ? d : name,
+              ARMOUR,
+              rule ? [] : [`\t${word} > 0`],
+            );
+      });
+      return hide("weapons", off) + pieces.join("") + part;
     })
     .join("");
 }
@@ -361,8 +391,12 @@ ${blocks.join("\n\n")}
 
 # ==================== BASE FILTER ====================
 
-${needs.own ? hideOffClass(text, weaponsIn(needs)) : text}`;
+${needs.own ? hideOffClass(text, weaponsIn(needs), notIn(needs)) : text}`;
 }
+
+/** While leveling the gear rules move with your level, but not every level is worth a reload */
+export const filterDue = (made: number, now: number) =>
+  strictFor(made) !== strictFor(now) || (now < 65 && Math.abs(now - made) >= 5);
 
 /** Drops whose highlight would change if the filter was saved again */
 export function movedSince(

@@ -396,32 +396,56 @@ export async function readTrees(input: string) {
   return found;
 }
 
-/** Takes a code or a share link, gives back the code */
-export async function codeFrom(
-  text: string,
-  get: (url: string) => Promise<Response>,
-): Promise<string> {
-  const link = rawCodeUrl(text);
-  if (!link) {
-    if (/^https?:/.test(text.trim())) {
+export interface Found {
+  code: string;
+  /** what holds the code, null when the code itself was pasted */
+  link: string | null;
+  /** other builds on the same page */
+  others: string[];
+}
+type Get = (url: string) => Promise<Response>;
+
+/** Takes a code, a share link, a poe.ninja character or a guide page */
+export async function findCode(text: string, get: Get): Promise<Found> {
+  const asked = text.trim();
+  if (!/^https?:/.test(asked)) return { code: text, link: null, others: [] };
+  let link = asked;
+  let others: string[] = [];
+  if (!rawCodeUrl(asked)) {
+    if (!isGuidePage(asked)) {
       throw new PobError(
         "That link is not one this can open. Paste the code itself.",
       );
     }
-    return text;
+    [link, ...others] = await linksOn(asked, get);
+    if (!link) {
+      throw new PobError(
+        "That page has no Path of Building link this can read. Look for one on it, or paste the code itself.",
+      );
+    }
   }
+  const ninja = ninjaCharacter(link);
   try {
-    const res = await get(link);
+    // poe.ninja hands out an old copy for an hour or two unless asked anew
+    const res = await get(
+      rawCodeUrl(link)! + (ninja ? `?v=${Date.now()}` : ""),
+    );
     if (!res.ok) throw new Error(String(res.status));
-    const code = await res.text();
+    const code = (await res.text()).trim();
     await decodePob(code);
-    return code;
+    return { code, link, others };
   } catch {
     throw new PobError(
-      "Could not open that link. Paste the code itself instead.",
+      ninja
+        ? `poe.ninja has no build for ${ninja.name}. Your own character shows up there after you sign in at poe.ninja/account and refresh it.`
+        : "Could not open that link. Paste the code itself instead.",
     );
   }
 }
+
+/** Takes a code or a share link, gives back the code */
+export const codeFrom = async (text: string, get: Get): Promise<string> =>
+  (await findCode(text, get)).code;
 
 /** a list of sets and the one in use; old codes have no set around them */
 function pickSet(all: Node[], id: string | undefined) {
@@ -646,8 +670,80 @@ const SITES: Array<[RegExp, (id: string) => string]> = [
   ],
   [/^https:\/\/poe2db\.tw\/pob\/([\w-]+)/, (id) => `poe2db.tw/pob/${id}/raw`],
 ];
+/** A character page on poe.ninja: from a profile, or from the list of builds */
+export function ninjaCharacter(text: string) {
+  const at = /^https:\/\/poe\.ninja\/poe2\/([^?#]+)/.exec(text.trim())?.[1];
+  if (!at) return null;
+  let s: string[];
+  try {
+    s = at.replace(/\/$/, "").split("/").map(decodeURIComponent);
+  } catch {
+    return null;
+  }
+  if (s.some((x) => !x || /^\.+$|[/\\]/.test(x))) return null;
+  if (s.length === 5 && s[0] === "profile" && s[3] === "character") {
+    return { account: s[1].replace("#", "-"), league: s[2], name: s[4] };
+  }
+  if (s.length === 5 && s[0] === "builds" && s[2] === "character") {
+    return { account: s[3].replace("#", "-"), league: s[1], name: s[4] };
+  }
+  return null;
+}
+
+const PAGES =
+  /^https:\/\/(www\.poebuilds\.cc\/poe2\/|poebuilds\.cc\/poe2\/|maxroll\.gg\/poe2\/(?!planner)|mobalytics\.gg\/poe-2\/)/;
+export const isGuidePage = (text: string) => PAGES.test(text.trim());
+/** Whether the build behind it can change: a share link always holds the same one */
+export const canChange = (link: string) =>
+  ninjaCharacter(link) != null || (isGuidePage(link) && !rawCodeUrl(link));
+
+async function linksOn(page: string, get: Get): Promise<string[]> {
+  let html = "";
+  try {
+    const res = await get(
+      page
+        .replace(/^https:\/\/(www\.)?poebuilds\.cc/, "www.poebuilds.cc")
+        .replace(/^https:\/\//, ""),
+    );
+    if (res.ok) html = await res.text();
+  } catch {
+    // said below
+  }
+  if (!html) {
+    throw new PobError(
+      "Could not open that page. Copy the Path of Building link from it and paste that.",
+    );
+  }
+  return linksIn(html);
+}
+/** Build links in a page, shared codes before other people's characters */
+export function linksIn(html: string): string[] {
+  const text = html.replace(/\\u002F|\\\//gi, "/").replace(/&amp;/g, "&");
+  const all = [...text.matchAll(/https:\/\/[^\s"'<>\\)\]]+/g)]
+    .map((m) => m[0].replace(/[.,;]+$/, ""))
+    .filter((u) => rawCodeUrl(u));
+  const once = [...new Set(all.map((u) => u.replace(/[?#].*$/, "")))];
+  return [
+    ...once.filter((u) => !ninjaCharacter(u)),
+    ...once.filter((u) => ninjaCharacter(u)),
+  ].slice(0, 12);
+}
+
+/** "pobb.in/abc", or the character's name */
+export const linkName = (link: string) =>
+  ninjaCharacter(link)?.name ??
+  link
+    .trim()
+    .replace(/^https?:\/\/(www\.)?/, "")
+    .replace(/[?#].*$/, "");
+
 /** The address of the raw code behind a share link, null when the text is not such a link */
 export function rawCodeUrl(text: string): string | null {
+  const c = ninjaCharacter(text);
+  if (c) {
+    const parts = [c.account, c.league, c.name].map(encodeURIComponent);
+    return `poe.ninja/poe2/pob/raw/profile/code/${parts.join("/")}`;
+  }
   for (const [re, url] of SITES) {
     const m = re.exec(text.trim());
     if (m) return url(m[1]);

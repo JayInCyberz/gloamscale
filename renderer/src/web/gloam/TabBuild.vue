@@ -61,8 +61,21 @@
         </label>
       </div>
       <p class="mt-2 text-gray-500">
-        Starting values are a guess for a dual-dagger Eclipse Shadow Assassin.
+        {{
+          cls === "Shadow"
+            ? "Starting values are a guess for a dual-dagger Eclipse Shadow Assassin."
+            : `Starting values are a guess for a ${cls}.`
+        }}
       </p>
+      <button
+        v-if="fromBuild"
+        class="btn mt-1"
+        title="The more pieces of the build have a stat, the more it counts"
+        data-test="weights-build"
+        @click="takeBuild"
+      >
+        Set them from the build I follow
+      </button>
     </section>
 
     <label class="flex items-center gap-2"
@@ -92,6 +105,8 @@
 import { computed } from "vue";
 import UiToggle from "@/web/ui/UiToggle.vue";
 import { AppConfig } from "../Config";
+import { weightsFor, weightsFromBuild } from "./kit";
+import { classNow } from "./profiles";
 import {
   DEFAULT_WEIGHTS,
   Element,
@@ -107,7 +122,14 @@ function setRes(el: Element, text: string) {
   cfg.value.res[el] = text.trim() === "" || !Number.isFinite(n) ? null : n;
 }
 function reset() {
-  cfg.value.weights = { ...DEFAULT_WEIGHTS };
+  cfg.value.weights = weightsFor(cls.value);
+}
+const cls = computed(() => classNow(cfg.value) || "Shadow");
+const fromBuild = computed(
+  () => cfg.value.guide && weightsFromBuild(cfg.value.guide),
+);
+function takeBuild() {
+  if (fromBuild.value) cfg.value.weights = fromBuild.value;
 }
 </script>
 

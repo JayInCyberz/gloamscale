@@ -14,30 +14,32 @@
 </template>
 
 <script setup lang="ts">
-import { shallowRef } from "vue";
+import { computed, shallowRef } from "vue";
 import { Host } from "@/web/background/IPC";
+import { said } from "./use-loot";
 
-const notice = shallowRef<{ icon: string; title: string; text: string }>();
+const own = shallowRef<{ icon: string; title: string; text: string }>();
+const notice = computed(() => own.value ?? said.now);
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 Host.onEvent("MAIN->CLIENT::notice", ({ kind, text }) => {
   switch (kind) {
     case "copy-failed":
-      notice.value = {
+      own.value = {
         icon: "fa-hand-pointer",
         title: "The game copied nothing",
         text: "Keep the cursor on the item until its tooltip shows, then press again.",
       };
       break;
     case "key-taken":
-      notice.value = {
+      own.value = {
         icon: "fa-keyboard",
         title: `${text} is used by another program`,
         text: "Close Exiled Exchange 2 if it is running, or pick another key in Settings.",
       };
       break;
     case "search-copied":
-      notice.value = {
+      own.value = {
         icon: "fa-clipboard",
         title: "Search copied",
         text: "Click the stash search box and press Ctrl + V.",
@@ -47,7 +49,7 @@ Host.onEvent("MAIN->CLIENT::notice", ({ kind, text }) => {
   clearTimeout(timer);
   timer = setTimeout(
     () => {
-      notice.value = undefined;
+      own.value = undefined;
     },
     kind === "key-taken" ? 9000 : 4000,
   );

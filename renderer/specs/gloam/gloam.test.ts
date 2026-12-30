@@ -30,6 +30,7 @@ import {
   BASES,
   isBase,
   knownBases,
+  filterDue,
   makeFilter,
   cheapDrops,
   weaponsOf,
@@ -1309,6 +1310,55 @@ describe("loot filter", () => {
         AreaLevel: 40,
       })!.show,
     ).toBe(false);
+  });
+  it("fits another class: a Witch keeps wands and hides daggers and armour", () => {
+    const weapons = weaponsOf([], "Witch");
+    expect(weapons).toEqual(["Wands", "Foci", "Sceptres", "Staves"]);
+    expect(weaponsOf(["Bow"], "Witch")).toEqual(["Bows"]);
+    for (const i of BASES.keys()) {
+      const blocks = read(
+        makeFilter(
+          base(i),
+          drops,
+          tiers,
+          {
+            level: 80,
+            gear: true,
+            short: [],
+            own: true,
+            weapons,
+            not: ["armour", "evasion"],
+          },
+          new Date(0),
+        ),
+      );
+      const rare = (more: Drop) =>
+        drop(blocks, {
+          Rarity: "Rare",
+          ItemLevel: 80,
+          AreaLevel: 80,
+          UnidentifiedItemTier: 1,
+          ...more,
+        })!;
+      const boots = { Class: "Boots", BaseType: "Daggerfoot Shoes" };
+      expect(rare({ Class: "Daggers", BaseType: "Glass Shank" }).show).toBe(
+        false,
+      );
+      expect(rare({ ...boots, BaseEvasion: 90 }).show).toBe(false);
+      const good = { UnidentifiedItemTier: 5 };
+      expect(rare({ ...boots, BaseEnergyShield: 40, ...good }).title).toContain(
+        "Your build: energy shield",
+      );
+      expect(
+        rare({ Class: "Wands", BaseType: "Bone Wand", ...good }).title,
+      ).toContain("Your build: wands");
+    }
+  });
+  it("is written again after 5 levels, or when the maps begin", () => {
+    expect(filterDue(20, 24)).toBe(false);
+    expect(filterDue(20, 25)).toBe(true);
+    expect(filterDue(63, 65)).toBe(true);
+    expect(filterDue(66, 90)).toBe(false);
   });
   it("calls cheap only what is traded", () => {
     expect(

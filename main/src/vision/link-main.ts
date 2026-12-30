@@ -38,16 +38,29 @@ export class OcrWorker {
 
   /** One picture of the game, read once */
   async readScreen(image: ImageData) {
+    return await this.api.readScreen(
+      Comlink.transfer(image, [image.data.buffer]),
+      this.files(),
+    );
+  }
+
+  /** The words on one picture of the character panel */
+  async readSheet(image: ImageData, game: boolean) {
+    return await this.api.readSheet(
+      Comlink.transfer(image, [image.data.buffer]),
+      this.files(),
+      game,
+    );
+  }
+
+  private files() {
     // the build keeps its files a folder up
     const dir = [
       path.join(__dirname, "ocr"),
       path.join(__dirname, "../ocr"),
     ].find((d) => fs.existsSync(d));
     if (!dir) throw new Error("The text reader's files are missing");
-    return await this.api.readScreen(
-      Comlink.transfer(image, [image.data.buffer]),
-      dir,
-    );
+    return dir;
   }
 
   async findHeistGems(image: ImageData) {

@@ -22,6 +22,9 @@ const PROXY_HOSTS = [
   { host: "api.pob.codes", official: false },
   { host: "maxroll.gg", official: false },
   { host: "poe2db.tw", official: false },
+  // guide pages with such a link on them, only when you follow one
+  { host: "www.poebuilds.cc", official: false },
+  { host: "mobalytics.gg", official: false },
   // NeverSink's loot filter, read when you save a filter
   { host: "raw.githubusercontent.com", official: false },
   // price data relay run by the author of Exiled Exchange 2

@@ -14,24 +14,31 @@
     </div>
     <build-check v-if="view === 'build'" />
     <div v-show="view === 'fix'" class="flex flex-col gap-5">
+      <sheet-box />
       <section v-if="!hasCharacter || importing">
         <h3 class="font-poe-sc mb-1 text-lg text-gray-100">
           Bring in your character
         </h3>
-        <ol class="mb-2 list-decimal pl-5 text-gray-400">
-          <li>
-            In Path of Building (PoE2), open Import/Export Build and import your
-            character: passive tree, then items and skills.
-          </li>
-          <li>Press Generate, then Copy.</li>
-          <li>Paste the code here.</li>
-        </ol>
+        <p class="mb-1 text-gray-400">
+          Paste a link to your character on poe.ninja, and later one press
+          refreshes it. It shows up there once you sign in at
+          <button
+            class="text-ember-400 hover:underline"
+            @click="open('https://poe.ninja/account')"
+          >
+            poe.ninja/account</button
+          >.
+        </p>
+        <p class="mb-2 text-gray-400">
+          Or use Path of Building (PoE2): open Import/Export Build, import your
+          character, press Generate, Copy, and paste the code.
+        </p>
         <textarea
           v-model="code"
           rows="3"
           spellcheck="false"
           :class="$style.code"
-          placeholder="Path of Building code or share link"
+          placeholder="poe.ninja character link, Path of Building code or share link"
           data-test="pob"
         />
         <div class="mt-1 flex items-center gap-2">
@@ -39,7 +46,7 @@
             class="btn"
             :disabled="busy || !code.trim()"
             data-test="pob-read"
-            @click="load"
+            @click="load(code)"
           >
             {{ busy ? "Reading…" : "Read my character" }}
           </button>
@@ -62,6 +69,16 @@
               >read {{ ago(who.importedAt) }}</span
             >
             <div class="flex-1" />
+            <button
+              v-if="cfg.myLink && !importing"
+              class="btn"
+              :disabled="busy"
+              title="Refresh it on poe.ninja/account first: this reads what is there"
+              data-test="my-refresh"
+              @click="load(cfg.myLink)"
+            >
+              {{ busy ? "Reading…" : "Refresh from poe.ninja" }}
+            </button>
             <button v-if="!importing" class="btn" @click="importing = true">
               Update
             </button>
@@ -81,6 +98,9 @@
               </div>
             </div>
           </div>
+          <p v-if="error && !importing" class="mt-2 text-red-400">
+            {{ error }}
+          </p>
           <p v-if="who?.unread.length" class="mt-2 text-red-400">
             Could not read: {{ who.unread.join(", ") }}.
           </p>
@@ -281,14 +301,18 @@
 </template>
 
 <script setup lang="ts">
-import { computed, shallowReactive, shallowRef, toRef } from "vue";
+import { computed, shallowReactive, shallowRef, toRef, watch } from "vue";
 import { AppConfig, saveConfig } from "../Config";
 import { Host } from "../background/IPC";
 import { useLeagues } from "../background/Leagues";
 import { useClientLog } from "../client-log/client-log";
 import { Element, ELEMENTS, WornItem } from "./config";
 import { wornFrom } from "./build";
-import { codeFrom, PobError, readCharacter } from "./pob";
+import { baseClass } from "./kit";
+import { codeFrom, ninjaCharacter, PobError, readCharacter } from "./pob";
+import { classNow, titleOf } from "./profiles";
+import { useProfiles } from "./use-profiles";
+import SheetBox from "./SheetBox.vue";
 import { goalOf, maxGemLevel, suggest, Suggestion, Want } from "./suggest";
 import BuildCheck from "./BuildCheck.vue";
 import GearPlan from "./GearPlan.vue";
@@ -309,7 +333,7 @@ const hasCharacter = computed(
 );
 const heading = computed(() =>
   who.value
-    ? `Level ${who.value.level} ${
+    ? `Level ${Math.max(who.value.level, cfg.value.level)} ${
         who.value.ascendancy && who.value.ascendancy !== "None"
           ? who.value.ascendancy
           : who.value.className
@@ -348,15 +372,39 @@ const busy = shallowRef(false);
 const importing = shallowRef(false);
 const { setPlayerLevel } = useClientLog();
 const { reset: resetPlan } = useGearPlan();
+const { me, edit } = useProfiles();
+// what was found for one character says nothing about the next
+watch(
+  () => cfg.value.charId,
+  () => {
+    for (const id in results) delete results[id];
+    resetPlan();
+    importing.value = false;
+    error.value = "";
+  },
+);
 
-async function load() {
+async function load(text: string) {
   busy.value = true;
   error.value = "";
   try {
     const found = await readCharacter(
-      await codeFrom(code.value, (url) => Host.proxy(url)),
+      await codeFrom(text, (url) => Host.proxy(url)),
     );
     const c = cfg.value;
+    const now = classNow(c);
+    const cls = baseClass(found.info.className);
+    if (c.character && now && cls && cls !== now) {
+      throw new PobError(
+        `This is a ${found.info.className}, and ${titleOf(me.value)} is a ${now}. Pick or add the right character at the top first. Nothing was changed.`,
+      );
+    }
+    const page = ninjaCharacter(text);
+    if (page) c.myLink = text.trim();
+    edit(c.charId, {
+      className: cls,
+      ...(page && !me.value.name ? { name: page.name } : {}),
+    });
     c.character = found.info;
     c.worn = found.gear.map((g) => wornFrom(g.item, g.slot, g));
     for (const el of ELEMENTS) {

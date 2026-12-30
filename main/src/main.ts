@@ -18,6 +18,8 @@ import { HttpProxy } from "./proxy";
 import { PanelWindow } from "./windowing/PanelWindow";
 import { addHistoryRoutes } from "./host-files/PriceHistory";
 import { addLootFilterRoutes } from "./host-files/LootFilter";
+import { addSheetRoute } from "./sheet-route";
+import { OcrWorker } from "./vision/link-main";
 import { StartWindow } from "./StartWindow";
 import { addStatusRoutes, status } from "./status";
 import { FileWriter } from "./host-files/FileWriter";
@@ -110,12 +112,15 @@ let tray: AppTray;
           tray.onPanel = () => panel.open();
           // eslint-disable-next-line no-new
           new OverlayVisibility(eventPipe, overlay, gameConfig);
+          const ocrWorker = await OcrWorker.create();
+          addSheetRoute(server, ocrWorker);
           const shortcuts = await Shortcuts.create(
             logger,
             overlay,
             poeWindow,
             gameConfig,
             eventPipe,
+            ocrWorker,
           );
           // the item sheet's page, once per start. A page left open from last
           // time comes back by itself first. Never over a game being played.

@@ -1,13 +1,22 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { gunzipSync } from "node:zlib";
+import type { SheetWord } from "../../../ipc/types";
 import type { RgbaImage } from "./picture";
 
 /** Reads one line of black text on white */
 export type ReadLine = (img: RgbaImage) => string;
 
+/** Finds and reads the words on a whole page of black text on white */
+export type ReadPage = (img: RgbaImage) => SheetWord[];
+
+export const createReader = async (dir: string): Promise<ReadLine> =>
+  (await openTess(dir)).line;
+
 /** Tesseract, from the files in `dir` */
-export async function createReader(dir: string): Promise<ReadLine> {
+export async function openTess(
+  dir: string,
+): Promise<{ line: ReadLine; page: ReadPage }> {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const load = require(path.join(dir, "tesseract-core-simd-lstm.js"));
   const tess = await load({
@@ -32,17 +41,39 @@ export async function createReader(dir: string): Promise<ReadLine> {
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'(),:-% ",
   );
 
-  return (img) => {
+  const look = (img: RgbaImage) => {
     const n = img.width * img.height;
     const head = Buffer.from(`P5\n${img.width} ${img.height}\n255\n`);
     const file = new Uint8Array(head.length + n);
     file.set(head);
     for (let i = 0; i < n; i++) file[head.length + i] = img.data[i * 4];
     tess.FS.writeFile("/input", file);
-    if (api.SetImageFile(1, 0) === 1) return "";
+    if (api.SetImageFile(1, 0) === 1) return false;
     api.Recognize(null);
+    return true;
+  };
+  const line: ReadLine = (img) => {
+    if (!look(img)) return "";
     return String(api.GetUTF8Text() ?? "")
       .replace(/\s+/g, " ")
       .trim();
   };
+  const page: ReadPage = (img) => {
+    // text anywhere, in no order
+    api.SetVariable("tessedit_pageseg_mode", "11");
+    try {
+      if (!look(img)) return [];
+      const rows = String(api.GetTSVText(0) ?? "").split("\n");
+      return rows.flatMap((row) => {
+        const c = row.split("\t");
+        const text = (c[11] ?? "").trim();
+        if (c[0] !== "5" || !text || Number(c[10]) < 20) return [];
+        const [x, y, w, h] = c.slice(6, 10).map(Number);
+        return [{ text, x0: x, y0: y, x1: x + w, y1: y + h }];
+      });
+    } finally {
+      api.SetVariable("tessedit_pageseg_mode", "7");
+    }
+  };
+  return { line, page };
 }

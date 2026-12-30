@@ -4,9 +4,13 @@ import { createGlobalState } from "@vueuse/core";
 import { AppConfig, saveConfig } from "../Config";
 import { Host } from "../background/IPC";
 import { ELEMENTS, Lane, TreeSpec } from "./config";
+import isEqual from "fast-deep-equal";
 import { wornFrom } from "./build";
+import { weightsFor, weightsFromBuild } from "./kit";
+import { classNow } from "./profiles";
 import { pieceOf } from "./guide";
-import { codeFrom, PobError, readBuild, readTrees } from "./pob";
+import { BuildState, diffBuild, markOf, sameStage } from "./build-diff";
+import { findCode, linkName, PobError, readBuild, readTrees } from "./pob";
 import { goalOf } from "./suggest";
 import {
   chain,
@@ -140,22 +144,49 @@ export const useTree = createGlobalState(() => {
     text: string,
     as: "target" | "guide" | "mine",
     name?: string,
-  ) {
-    const code = await codeFrom(text, (url) => Host.proxy(url));
+  ): Promise<string[]> {
+    const found = await findCode(text, (url) => Host.proxy(url));
     if (as !== "mine") {
-      await follow(code, as, name ?? nameOf(text));
-      return;
+      const link = found.link && text.trim();
+      const build = await buildOf(
+        found.code,
+        as,
+        name ?? (link ? linkName(link) : "Pasted build"),
+      );
+      adopt(build);
+      cfg.value.follow = link
+        ? {
+            link,
+            name: name ?? linkName(link),
+            checkedAt: Date.now(),
+            mark: markOf(build),
+            news: null,
+          }
+        : null;
+      const c = cfg.value;
+      const cls = classNow(c);
+      const own = c.guide && weightsFromBuild(c.guide);
+      // a new character's priorities are only a guess for its class until now
+      if (own && cls !== "Shadow" && isEqual(c.weights, weightsFor(cls))) {
+        c.weights = own;
+      }
+      saveConfig();
+      return found.others;
     }
-    const { specs, active } = await readTrees(code);
+    const { specs, active } = await readTrees(found.code);
     await open();
     const c = cfg.value;
     c.myTree = { spec: specs[active], at: Date.now() };
     saveConfig();
+    return [];
   }
-  const nameOf = (text: string) =>
-    /^https?:\/\/(\S+)$/.exec(text.trim())?.[1] ?? "Pasted build";
 
-  async function follow(code: string, as: "target" | "guide", name: string) {
+  /** a code as the build to follow, not taken over yet */
+  async function buildOf(
+    code: string,
+    as: "target" | "guide",
+    name: string,
+  ): Promise<BuildState> {
     const build = await readBuild(code);
     const useful = build.skillSets.length > 0 || build.gearSets.length > 0;
     if (as === "guide" && !useful) {
@@ -168,33 +199,125 @@ export const useTree = createGlobalState(() => {
       return null;
     });
     if (trees) await open();
-    const c = cfg.value;
     const importedAt = Date.now();
-    if (trees) {
-      c.targetTree = {
+    return {
+      tree: trees && {
         name,
         importedAt,
         specs: trees.specs,
         pick: trees.active,
+      },
+      guide: useful
+        ? {
+            name,
+            importedAt,
+            className: build.className,
+            ascendancy: build.ascendancy,
+            skillSets: build.skillSets,
+            skillPick: build.skillPick,
+            gearSets: build.gearSets.map((s) => ({
+              title: s.title,
+              unread: s.unread,
+              gear: s.gear.map((g) => pieceOf(wornFrom(g.item, g.slot, g))),
+            })),
+            gearPick: build.gearPick,
+            done: [],
+          }
+        : null,
+    };
+  }
+  function adopt(build: BuildState) {
+    const c = cfg.value;
+    if (build.tree) c.targetTree = build.tree;
+    c.guide = build.guide;
+  }
+
+  const looking = shallowRef(false);
+  /** Reads the followed link again. True when the build changed since. */
+  async function look(): Promise<boolean> {
+    const f = cfg.value.follow;
+    if (!f || looking.value) return false;
+    const who = cfg.value.charId;
+    looking.value = true;
+    try {
+      const { code } = await findCode(f.link, (url) => Host.proxy(url));
+      const build = await buildOf(
+        code,
+        cfg.value.guide ? "guide" : "target",
+        f.name,
+      );
+      // you may have turned to another character meanwhile
+      const c = cfg.value;
+      if (c.charId !== who || c.follow?.link !== f.link) return false;
+      const mark = markOf(build);
+      const old = { guide: c.guide, tree: c.targetTree };
+      const lines = mark === f.mark ? [] : diffBuild(old, build, notable);
+      c.follow = {
+        ...c.follow,
+        checkedAt: Date.now(),
+        news:
+          mark === f.mark
+            ? null
+            : c.follow.news?.mark === mark
+              ? c.follow.news
+              : {
+                  at: Date.now(),
+                  lines: lines.length
+                    ? lines
+                    : ["Small changes: gem levels, rolls or another stage"],
+                  mark,
+                  code,
+                },
       };
+      saveConfig();
+      return mark !== f.mark;
+    } finally {
+      looking.value = false;
     }
-    c.guide = useful
-      ? {
-          name,
-          importedAt,
-          className: build.className,
-          ascendancy: build.ascendancy,
-          skillSets: build.skillSets,
-          skillPick: build.skillPick,
-          gearSets: build.gearSets.map((s) => ({
-            title: s.title,
-            unread: s.unread,
-            gear: s.gear.map((g) => pieceOf(wornFrom(g.item, g.slot, g))),
-          })),
-          gearPick: build.gearPick,
-          done: [],
-        }
-      : null;
+  }
+  const notable = (id: number) => {
+    const n = data.value?.nodes.get(id);
+    return n && (n.kind === "n" || n.kind === "k") ? n.name : null;
+  };
+  /** Take the new state over; the stage you follow and your ticks stay */
+  async function takeNews() {
+    const f = cfg.value.follow;
+    if (!f?.news) return;
+    const { mark } = f.news;
+    const build = await buildOf(
+      f.news.code,
+      cfg.value.guide ? "guide" : "target",
+      f.name,
+    );
+    const { guide: g, targetTree: t } = cfg.value;
+    if (build.guide && g) {
+      build.guide.done = g.done;
+      build.guide.skillPick = sameStage(
+        build.guide.skillSets,
+        g.skillSets[g.skillPick]?.title,
+        build.guide.skillPick,
+      );
+      build.guide.gearPick = sameStage(
+        build.guide.gearSets,
+        g.gearSets[g.gearPick]?.title,
+        build.guide.gearPick,
+      );
+    }
+    if (build.tree && t) {
+      build.tree.pick = sameStage(
+        build.tree.specs,
+        t.specs[t.pick]?.title,
+        build.tree.pick,
+      );
+    }
+    adopt(build);
+    cfg.value.follow = { ...f, mark, news: null };
+    saveConfig();
+  }
+  /** Stay with what you have; the next change is told again */
+  function skipNews() {
+    const f = cfg.value.follow;
+    if (f?.news) cfg.value.follow = { ...f, mark: f.news.mark, news: null };
     saveConfig();
   }
 
@@ -232,6 +355,10 @@ export const useTree = createGlobalState(() => {
     pointsOf,
     whyOf,
     read,
+    look,
+    looking,
+    takeNews,
+    skipNews,
     setMine,
     take,
     PobError,

@@ -58,12 +58,14 @@ export function saveConfig(opts?: { isTemporary: boolean }) {
   }
 }
 
-/** Only Gloamscale's own settings; which windows are open is the overlay's. */
+/** Only what the page can change; which windows are open is the overlay's. */
 function saveFromBrowser(config: Config) {
   if (!_shared) return;
   const contents: Config = {
     ..._shared,
     gloam: { ...config.gloam, tab: _shared.gloam.tab },
+    // the characters' menu can switch it on there too
+    readClientLog: config.readClientLog,
   };
   const text = JSON.stringify(contents);
   if (isDeepEqual(JSON.parse(text), _shared)) return;
@@ -888,6 +890,15 @@ export function getConfigForHost(): HostConfig {
     actions.push({
       shortcut: screenKey,
       action: { type: "read-screen" },
+      keepModKeys: true,
+    });
+  }
+
+  const sheetKey = config.gloam.sheetKey;
+  if (sheetKey && !actions.some((a) => a.shortcut === sheetKey)) {
+    actions.push({
+      shortcut: sheetKey,
+      action: { type: "read-sheet" },
       keepModKeys: true,
     });
   }

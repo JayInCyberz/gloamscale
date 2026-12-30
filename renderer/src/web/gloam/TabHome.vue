@@ -70,6 +70,7 @@ import { homeRows, INDEX } from "./home";
 import { go } from "./nav";
 import { goalOf, suggest } from "./suggest";
 import { inOrder } from "./tree";
+import { useProfiles } from "./use-profiles";
 import { useMoney } from "./useMoney";
 import { useSales } from "./use-sales";
 import { useAtlas } from "./use-atlas";
@@ -78,6 +79,7 @@ import { advise } from "./xp";
 
 const cfg = computed(() => AppConfig().gloam);
 const { toEx, fmtEx } = useMoney();
+const { asked } = useProfiles();
 const { open: sales, now } = useSales();
 
 // the map is big, so it loads only when there is a build to follow
@@ -138,6 +140,7 @@ const atlasNext = computed(() => {
 const rows = computed(() =>
   homeRows({
     cfg: cfg.value,
+    asked: asked.value,
     now: now.value,
     sales: sales.value,
     upgrades: suggest(cfg.value),

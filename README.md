@@ -1,4 +1,4 @@
-# Gloamscale 1.21
+# Gloamscale 1.22
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -21,6 +21,7 @@ When a newer version is out, the start window and the menu say so. Click **Updat
 | Ctrl + 0 | Prices beside the drops on screen, or beside a Remnant's rewards |
 | Ctrl + = on an item | Small tag at the cursor, full sheet on the browser page. Also starts check mode |
 | Ctrl + - on an item | The full card over the game, for when you have one screen |
+| Ctrl + 9 | Reads your open character panel and updates your resistances and level |
 | Ctrl + Alt + D on an item | Price check that stays open |
 | Shift + Space | Menu: Character, XP, Farm, Market, Regex, Priorities, Settings, item search |
 | Esc | Back to the game |
@@ -39,6 +40,20 @@ When a newer version is out, the start window and the menu say so. Click **Updat
 The page opens in your browser when Gloamscale starts, unless one is open already or you are in the game. Drag it to your other screen once. Chances are estimates: the game doesn't publish how often each mod comes up.
 
 **Back to the old way:** Settings, Hotkeys, untick **Small tag in the game, full sheet in the browser**, or press the button at the bottom of the Item page. Ctrl + = then opens the full card again and Ctrl + - the tag.
+
+## Your characters
+Your character's name sits at the top right. Click it to switch, add, rename or remove one.
+- Each character keeps its own level, resistances, gear, passive tree, build to follow, priorities, upgrade budget, crafting goals and loot filter settings. Prices, sales, alerts and keys are shared.
+- A new character starts with priorities for its class. They are a rule of thumb. Once you follow a build, **Set them from the build I follow** under Priorities fits them to it.
+- Turn on "read client log" in Settings and it switches by itself when the game says one of your characters gained a level. The game's log doesn't say who you log in with, so before the first level up you pick it yourself.
+- A name it doesn't know could be a party member, so it asks before it adds one.
+- The log also ticks off campaign resistance bonuses as you get them.
+
+## Read your character panel
+Open your character panel in the game, scroll down to **Resistances** and press **Ctrl + 9**. Or paste a screenshot on the browser page's Character tab with Ctrl + V, or choose a picture there.
+- It reads the four resistances, and your level when it is in the picture. Everything that depends on them follows: price checks, fixes, the gear plan and the loot filter. **Undo** puts the old numbers back.
+- What it can't read it says, and leaves as it was. It reads English only. The picture stays on your PC and is not saved.
+- It can't see your gear. For that, use poe.ninja or Path of Building, below.
 
 ## Check mode: no Ctrl needed
 Press Ctrl + = once. A bar at the top of the screen shows that check mode is on. While it is on:
@@ -63,6 +78,10 @@ The app and the browser page open on **Home**. It lists what needs you, most pre
 - Guides often hold several stages. Pick yours at the top.
 - Tick what you have done. Ticks clear when you read in your character again.
 - Rare gear is compared by its kinds of mods, not by exact rolls. The order is a rule of thumb: main skill first, then your Priorities.
+
+**Follow a link.** Paste the link of the build you follow at the top: pobb.in, a poe.ninja character, a poebuilds.cc or Mobalytics page, or another page that holds a Path of Building link.
+- Gloamscale looks at it once a day and on **Check now**. When it changed, it lists what: gear, skills, supports and passives. You choose **Follow the new version** or keep yours.
+- A page that hides its Path of Building link can't be followed. The app says so. Paste the code itself instead.
 
 ## Cheapest gear plan
 Character tab. It finds the cheapest mix of new pieces and runes that brings cold to 75% and chaos to 30%, without letting fire or lightning fall below 75%, or below where they are now if that is lower.
@@ -109,7 +128,9 @@ Every listing of yours that you check is kept under **Market > Selling**, and in
 - Just priced something you checked? Press **Listed** beside it under Market > Checked if you used the suggested price, or check it once more in the game.
 
 ## Your character
-Shift + Space, then **Character**. It needs [Path of Building for PoE2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2), which signs in to your account on GGG's own site:
+**With poe.ninja:** sign in once at [poe.ninja/account](https://poe.ninja/account) so it knows your characters, then paste the link of your character's page into the Character tab. After that **Refresh from poe.ninja** reads your gear, skills and passives again. poe.ninja can be an hour or two behind the game.
+
+**With Path of Building:** Shift + Space, then **Character**. This uses [Path of Building for PoE2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2), which signs in to your account on GGG's own site:
 1. In Path of Building open Import/Export Build and import your character: passive tree, then items and skills.
 2. Press Generate, then Copy, and paste the code into the Character tab. Do it again after you change gear.
 
@@ -171,6 +192,8 @@ Documents\My Games\Path of Exile 2. No other filter is touched.
 Switch it on once in the game: Options, Game, Item Filter. Press the reload button beside the list, pick
 Gloamscale and save. After a later save the reload button is enough.
 
+- The filter fits the character you play: weapons and armour for its class, and stricter as it levels.
+- **Write it again when I switch character or gain 5 levels** is on once you have saved it. The app writes the file and says so. You still press reload in the game, because nothing outside can do that.
 - Drops are coloured by what one is worth right now: 1 divine, 5 chaos, 1 chaos, or worth listing.
 - Teal marks rares your build can wear, and rings with a resistance you lack.
 - **Strict: only my class and what sells** is on from the start. It hides weapons you and your build don't hold and pieces with armour, unless NeverSink's filter plays a sound for them, which it does for bases and rolls that can sell. Uniques, jewellery and jewels stay. Currency worth less than half of your "worth listing" price is shown plain, except in stacks of five or more. Untick it to see everything again, then save.
@@ -215,10 +238,11 @@ The app says why: a message appears in the game, and the start window (click the
 
 ## Good to know
 - Verdicts without listings are a guess from the mods. Press Search for real prices. Prices shift fast, so check the live trade site before you buy.
-- Stat weights are a starting guess for a dual-dagger Eclipse Shadow Assassin. Change them under Priorities.
+- Stat weights are a starting guess: for your dual-dagger Eclipse Shadow Assassin, and one set per class for other characters. Change them under Priorities.
 - Flips are hourly averages from GGG's public exchange feed. Gold fees are not counted.
 - Trade listings use the same undocumented trade site calls as Exiled Exchange 2. GGG's rules don't allow those officially, so there is some account risk. They are only fetched when you press a key or button.
 - The only input it sends to the game is the copy you ask for. The original's chat commands, stash scrolling and automatic search typing are removed, and so is its self-updater.
+- Pages you follow, poe.ninja characters and build codes are fetched only from those sites, and nothing about you is sent but the link itself.
 - Currency prices come from poe.ninja through the relay run by the author of Exiled Exchange 2.
 - Settings are in `%APPDATA%\gloamscale-v1`.
 

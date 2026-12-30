@@ -1,0 +1,78 @@
+// The words on the open character panel. Which of them matter is worked out
+// where they are used. No fixed positions: the panel's text is found by its words.
+import type { SheetText, SheetWord } from "../../../ipc/types";
+import { crop, ocrPrep, resize, type RgbaImage } from "./picture";
+import type { ReadLine, ReadPage } from "./tess";
+
+/** Light text on a dark panel */
+const INK = { channel: "max", lo: 50, hi: 210 } as const;
+/** A screen of this height has letters big enough to read */
+const TALL = 2160;
+
+const useful = (words: SheetWord[]) =>
+  words.some((w) => /^resist/i.test(w.text));
+
+export function readSheet(
+  img: RgbaImage,
+  { page, line }: { page: ReadPage; line: ReadLine },
+  game: boolean,
+): SheetText {
+  const tries: Array<{ part: RgbaImage; k: number }> = [];
+  if (game) {
+    // the panel opens on the left; the rest of the screen only costs time
+    const k = Math.min(2, TALL / img.height);
+    const half = Math.min(img.width, Math.round(img.height * 0.95));
+    tries.push({ part: crop(img, 0, 0, half, img.height), k });
+    tries.push({ part: img, k });
+  } else {
+    // a cut-out says nothing about the size of its letters
+    const most = Math.sqrt(12e6 / (img.width * img.height));
+    const sizes = img.height > 1300 ? [1, 1.6] : [2, 3, 1];
+    const fit = [...new Set(sizes.map((k) => Math.min(k, most)))];
+    tries.push(...fit.map((k) => ({ part: img, k })));
+  }
+  let best: SheetWord[] = [];
+  for (const { part, k } of tries) {
+    const clean = ocrPrep(grow(part, k), INK);
+    const words = page(clean);
+    if (useful(words)) {
+      const rows = again(clean, words, line);
+      if (rows.length < 4) {
+        // a line that was missed often shows at another size
+        const more = ocrPrep(grow(part, k * 1.35), INK);
+        rows.push(...again(more, page(more), line));
+      }
+      return { words, rows };
+    }
+    if (words.length > best.length) best = words;
+  }
+  return { words: best, rows: [] };
+}
+
+const grow = (img: RgbaImage, k: number) =>
+  Math.abs(k - 1) < 0.05
+    ? img
+    : resize(img, Math.round(img.width * k), Math.round(img.height * k));
+
+/** A row on its own is read in another way, so what one misses the other may see */
+function again(img: RgbaImage, words: SheetWord[], line: ReadLine): string[] {
+  return words
+    .filter((w) => /^resistance$/i.test(w.text))
+    .slice(0, 12)
+    .map((w) => {
+      const tall = w.y1 - w.y0;
+      const mid = (w.y0 + w.y1) / 2;
+      const near = words.filter(
+        (x) => (x.y0 + x.y1) / 2 > w.y0 && (x.y0 + x.y1) / 2 < w.y1,
+      );
+      // from the element's name to the end of the row, or as far as one can be
+      const x0 = Math.max(0, w.x0 - tall * 7);
+      const x1 = Math.min(
+        img.width,
+        Math.max(w.x1 + tall * 14, ...near.map((x) => x.x1)) + tall,
+      );
+      const y0 = Math.max(0, Math.round(mid - tall));
+      const y1 = Math.min(img.height, Math.round(mid + tall));
+      return line(crop(img, Math.round(x0), y0, Math.round(x1 - x0), y1 - y0));
+    });
+}

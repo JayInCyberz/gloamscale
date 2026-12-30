@@ -9,6 +9,14 @@ import {
   parseClientLogText,
 } from "./client-log-parser";
 
+/** What the characters add: whose level-up it is, and a new one's first steps */
+export const logRules = {
+  named: (_name: string, _event: ClientLogEvent) => {},
+  mine: (_event: { charName: string; charClass: string; level: number }) =>
+    true,
+  isNew: () => true,
+};
+
 const LogRegex =
   /^(?<datetime>\d{4}\/\d{2}\/\d{2} \d{2}:\d{2}:\d{2}) (?<millis>\d+) (?<source>[a-f0-9]+) \[\S+ \S+ \S+\] (?<text>.*)$/;
 
@@ -55,7 +63,7 @@ export const useClientLog = createGlobalState(() => {
     } else if (data.type === ClientLogInfoType.LoadZone) {
       // ignore town/hideout for purpose of level tracking
       if (!(data.zone.includes("town") || data.zone.includes("hideout"))) {
-        if (data.zone === "g1_1") {
+        if (data.zone === "g1_1" && logRules.isNew()) {
           // can only be on riverbank if new character
           playerLevel.value = 1;
         }
@@ -64,8 +72,12 @@ export const useClientLog = createGlobalState(() => {
         zoneName.value = data.zone;
       }
     } else if (data.type === ClientLogInfoType.LevelUp) {
-      playerLevel.value = data.level;
+      logRules.named(data.charName, data);
+      // players near you show up in the log too
+      if (logRules.mine(data)) playerLevel.value = data.level;
       lastCharacter.value = data.charName;
+    } else if (data.type === ClientLogInfoType.PermanentBonus) {
+      logRules.named(data.charName, data);
     } else if (data.type === ClientLogInfoType.GameVersion) {
       logParseVersion = getClientLogParseVersion(data.version);
     }

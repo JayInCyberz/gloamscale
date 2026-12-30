@@ -4,7 +4,7 @@
       <h3 class="font-poe-sc mb-1 text-lg text-gray-100">
         {{ guide ? "Follow another build" : "Pick a build to compare with" }}
       </h3>
-      <div class="flex items-center gap-3">
+      <div v-if="shadow" class="mb-3 flex items-center gap-3">
         <button
           class="btn-main"
           :disabled="busy"
@@ -15,8 +15,10 @@
         </button>
         <span class="text-gray-400">Their code from 22 December, pobb.in</span>
       </div>
-      <p class="mb-1 mt-3 text-gray-400">
-        Or paste any Path of Building (PoE2) code or share link:
+      <p class="mb-1 text-gray-400">
+        Paste a link and this keeps track of it: a character on poe.ninja, a
+        guide page on poebuilds.cc or maxroll, a Path of Building share link, or
+        the code itself.
       </p>
       <textarea
         v-model="code"
@@ -52,6 +54,59 @@
       <p class="mt-2 text-gray-500">
         This also sets the build your passive tree follows.
       </p>
+    </section>
+
+    <section v-if="follow && !changing" :class="$style.follow">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span class="text-gray-400">Following</span>
+        <button
+          class="truncate text-ember-400 hover:underline"
+          :title="follow.link"
+          @click="open(follow.link)"
+        >
+          {{ follow.name }}
+        </button>
+        <span class="flex-1 text-gray-400" data-test="follow-state">{{
+          followState
+        }}</span>
+        <button
+          v-if="canChange(follow.link)"
+          class="btn"
+          :disabled="looking"
+          data-test="follow-look"
+          @click="check"
+        >
+          {{ looking ? "Looking…" : "Check now" }}
+        </button>
+      </div>
+      <p v-if="lookError" class="text-red-400">{{ lookError }}</p>
+      <div v-if="follow.news" class="mt-2" data-test="follow-news">
+        <p class="text-gray-100">The build changed:</p>
+        <ul class="list-disc pl-5 text-gray-300">
+          <li v-for="l in follow.news.lines.slice(0, 12)" :key="l">{{ l }}</li>
+        </ul>
+        <p v-if="follow.news.lines.length > 12" class="text-gray-400">
+          And {{ follow.news.lines.length - 12 }} more.
+        </p>
+        <div class="mt-1 flex gap-2">
+          <button class="btn-main" data-test="follow-take" @click="takeNews">
+            Follow the new version
+          </button>
+          <button class="btn" @click="skipNews">Keep the one I have</button>
+        </div>
+      </div>
+      <div v-if="others.length" class="mt-2">
+        <span class="text-gray-400">Also on that page: </span>
+        <button
+          v-for="o in others"
+          :key="o"
+          class="btn mb-1 mr-1"
+          :disabled="busy"
+          @click="load(o)"
+        >
+          {{ linkName(o) }}
+        </button>
+      </div>
     </section>
 
     <template v-if="guide">
@@ -175,10 +230,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, shallowRef } from "vue";
+import { computed, shallowRef, watch } from "vue";
 import { AppConfig, saveConfig } from "../Config";
 import { usePoeninja } from "../background/Prices";
 import { compareBuild } from "./guide";
+import { canChange, linkName } from "./pob";
+import { classNow } from "./profiles";
 import { useMoney } from "./useMoney";
 import { GUIDE, useTree } from "./use-tree";
 
@@ -208,7 +265,41 @@ const missingPart = computed(() => {
   return "";
 });
 
-const { read, PobError } = useTree();
+const { read, look, looking, takeNews, skipNews, PobError } = useTree();
+const follow = computed(() => cfg.value.follow);
+const shadow = computed(() => ["", "Shadow"].includes(classNow(cfg.value)));
+const others = shallowRef<string[]>([]);
+const lookError = shallowRef("");
+watch(
+  () => cfg.value.charId,
+  () => {
+    others.value = [];
+    lookError.value = "";
+    changing.value = false;
+  },
+);
+const followState = computed(() => {
+  const f = follow.value!;
+  if (!canChange(f.link)) {
+    return "A share link always holds the same build, so it can't change.";
+  }
+  const at = new Date(f.checkedAt).toLocaleString([], {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  return f.news ? "" : `No change as of ${at}. Looks once a day.`;
+});
+async function check() {
+  lookError.value = "";
+  try {
+    await look();
+  } catch (e) {
+    lookError.value =
+      e instanceof PobError ? e.message : "This build could not be read.";
+  }
+}
 const code = shallowRef("");
 const changing = shallowRef(false);
 const busy = shallowRef(false);
@@ -219,7 +310,7 @@ async function load(text: string, name?: string) {
   error.value = "";
   link.value = "";
   try {
-    await read(text, "guide", name);
+    others.value = await read(text, "guide", name);
     code.value = "";
     changing.value = false;
   } catch (e) {
@@ -262,6 +353,9 @@ const priceOf = (name: string) => {
   @apply w-full rounded border border-gray-700 bg-gray-900 px-2 py-1 text-sm;
   resize: vertical;
   word-break: break-all;
+}
+.follow {
+  @apply rounded border border-gray-700 bg-gray-900 px-3 py-2 leading-snug;
 }
 .pick {
   @apply ml-1 rounded border border-gray-700 bg-gray-900 px-2 py-1 text-gray-100;
