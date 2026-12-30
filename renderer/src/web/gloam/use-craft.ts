@@ -3,7 +3,7 @@ import type { ParsedItem } from "@/parser";
 import { AppConfig } from "@/web/Config";
 import { usePoeninja } from "@/web/background/Prices";
 import type { FitResult } from "./build";
-import { adviseCraft, loadCraftData } from "./craft";
+import { adviseCraft, craftToSell, loadCraftData } from "./craft";
 import { useMoney } from "./useMoney";
 
 const ready = shallowRef(false);
@@ -24,5 +24,11 @@ export function useCraft() {
     if (!ready.value) return null;
     return adviseCraft(item, fit, AppConfig().gloam, itemEx, worth);
   }
-  return { craftFor };
+  function saleFor(item: ParsedItem, worth: number | null) {
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    dbVersion.value;
+    if (!ready.value) return null;
+    return craftToSell(item, itemEx, worth, AppConfig().gloam.budgetEx);
+  }
+  return { craftFor, saleFor };
 }

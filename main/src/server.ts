@@ -120,6 +120,10 @@ export function sendEventTo(
   }
 }
 
+/** a page of ours is open in a browser, in front or not */
+export const hasBrowserPage = () => pages > 0 || panelSocket.browsers > 0;
+let pages = 0;
+
 export interface ServerEvents {
   onEventAnyClient: typeof onEventAnyClient;
   sendEventTo: typeof sendEventTo;
@@ -183,7 +187,14 @@ export async function startServer(
 
   websocketServer.on("connection", (socket, req) => {
     lastActiveClient = socket;
-    if (req.headers["user-agent"]?.includes("Electron")) overlayClient = socket;
+    if (req.headers["user-agent"]?.includes("Electron")) {
+      overlayClient = socket;
+    } else {
+      pages += 1;
+      socket.on("close", () => {
+        pages -= 1;
+      });
+    }
     socket.on("message", (bytes) => {
       // eslint-disable-next-line @typescript-eslint/no-base-to-string
       const event = JSON.parse(bytes.toString("utf-8")) as IpcEvent;

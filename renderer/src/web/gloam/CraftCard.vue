@@ -1,7 +1,7 @@
 <template>
   <div
     v-if="advice"
-    class="mt-2 border-t border-gray-700 pt-2"
+    :class="roomy ? '' : 'mt-2 border-t border-gray-700 pt-2'"
     data-test="craft"
   >
     <p class="leading-tight">
@@ -41,7 +41,16 @@
           Save what you wear to compare it with that.</span
         >
       </p>
-      <p v-if="advice.wanted.length" class="mt-1 text-gray-400">
+      <table v-if="roomy && advice.wanted.length" class="tnum mt-1 w-full">
+        <tr v-for="w in advice.wanted" :key="w.best">
+          <td class="text-gray-100">{{ w.label }}</td>
+          <td class="text-gray-400">
+            {{ w.side === "p" ? "prefix" : "suffix" }}
+          </td>
+          <td class="text-gray-400">best {{ w.best }}</td>
+        </tr>
+      </table>
+      <p v-else-if="advice.wanted.length" class="mt-1 text-gray-400">
         Hope for
         <template v-for="(w, i) in advice.wanted" :key="w.best"
           >{{ i ? ", " : ""
@@ -74,6 +83,8 @@ const props = defineProps<{
   fit: FitResult;
   /** what it could be listed for, in exalted */
   worth: number | null;
+  /** on a page with space: say more about the mods to look for */
+  roomy?: boolean;
 }>();
 
 const { fmtEx, itemEx } = useMoney();

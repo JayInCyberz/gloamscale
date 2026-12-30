@@ -330,6 +330,8 @@
     "hotkey": "자동 숨김 모드",
     "hotkey_locked": "자동 숨김없이 열기",
     "hotkey_quick": "Small price tag at the cursor",
+    "hotkey_glance": "Check an item: small tag at the cursor",
+    "hotkey_card": "Full card over the game",
     "highlight_hint": "이 세팅이 꺼져있어도 당신의 아이템은 강조될겁니다",
     "show_seller": "판매자 표시",
     "fill_rolls": "수치를 입력하기",

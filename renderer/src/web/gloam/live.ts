@@ -38,6 +38,7 @@ import { num, useMoney } from "./useMoney";
 import { inOrder } from "./tree";
 import { craftLine } from "./craft";
 import { useCraft } from "./use-craft";
+import { brief, craftFirst, craftWhy } from "./sheet";
 import { useSales } from "./use-sales";
 import { howLong } from "./sales";
 import { useTree } from "./use-tree";
@@ -47,6 +48,7 @@ const LABEL = {
   FLIP: "Flip",
   KEEP: "Keep",
   SELL: "List it",
+  CRAFT: "Craft",
   TRASH: "Vendor",
   PASS: "Pass",
   CHECK: "",
@@ -69,6 +71,9 @@ export const useLive = createGlobalState(() => {
   const panelOnly = computed(
     () => panelOpen.value && !AppConfig().gloam.overGame,
   );
+  /** the small tag in the game, the rest on the browser page */
+  const glance = computed(() => AppConfig().gloam.glance);
+  const checkedAt = shallowRef(0);
   let turn = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -134,59 +139,96 @@ export const useLive = createGlobalState(() => {
 
   const fullKey = computed(() => {
     const w = AppConfig<PriceCheckWidget>("price-check")!;
+    if (glance.value) return AppConfig().gloam.quickKey ?? w.hotkeyLocked;
     return w.hotkey ? `${w.hotkeyHold} + ${w.hotkey}` : w.hotkeyLocked;
   });
 
-  const call = computed(() => {
-    const i = item.value;
-    if (!i || !fit.value) return null;
-    if (mine.value && (price.value || found.value)) {
-      return reprice(tag.value!, price.value, others.value, rates());
-    }
-    if (isWaystone(i)) {
-      const w = readWaystone(i, AppConfig().gloam.res);
-      const worst = w.dangers.slice(0, 2).map((d) => d.text);
+  const { craftFor } = useCraft();
+  const advice = computed(() =>
+    item.value && fit.value && (!tag.value || mine.value)
+      ? craftFor(item.value, fit.value, price.value?.list ?? null)
+      : null,
+  );
+
+  const call = computed(
+    (): null | {
+      label: string;
+      why: string;
+      tone: string;
+      /** for the tag, where every word counts */
+      brief?: string;
+    } => {
+      const i = item.value;
+      if (!i || !fit.value) return null;
+      if (mine.value && (price.value || found.value)) {
+        return reprice(tag.value!, price.value, others.value, rates());
+      }
+      if (isWaystone(i)) {
+        const w = readWaystone(i, AppConfig().gloam.res);
+        const worst = w.dangers.slice(0, 2).map((d) => d.text);
+        return {
+          label: w.title,
+          why: worst.length ? `${worst.join(", ")}.` : w.why,
+          tone: w.tone,
+        };
+      }
+      if (isTablet(i) && !price.value) {
+        const t = readTablet(i);
+        return { label: t.title, why: t.why, tone: t.tone };
+      }
+      // stacks and uniques with an average need no more than the number
+      if (
+        price.value?.source === "poe.ninja" &&
+        (!glance.value || i.rarity !== ItemRarity.Unique)
+      )
+        return null;
+      if (busy.value) return null;
+      const v = verdict(
+        i,
+        fit.value,
+        price.value,
+        tag.value?.ex ?? null,
+        AppConfig().gloam.minSellEx,
+      );
+      const short = brief(v, fit.value, {
+        thin: price.value?.trust === "thin",
+        searched: found.value != null,
+        unidentified: Boolean(i.isUnidentified),
+      });
+      if (craftFirst(v.kind, advice.value)) {
+        const why = craftWhy(advice.value);
+        return { label: LABEL.CRAFT, why: `${why}.`, brief: why, tone: "good" };
+      }
+      if (v.kind === "TRASH") {
+        const d = disposal(i, itemEx);
+        return {
+          label: d.action === "Sell to a vendor" ? "Vendor" : d.action,
+          why: v.why,
+          brief:
+            d.gets === "gold"
+              ? "Only worth gold"
+              : d.worth
+                ? `${d.gets}, about ${fmtEx(d.worth)}`
+                : `For ${d.gets}`,
+          tone: "low",
+        };
+      }
+      if (v.kind === "CHECK") {
+        return {
+          label: "",
+          why: `No price for this one. ${fullKey.value} shows the details.`,
+          brief: short,
+          tone: "mid",
+        };
+      }
       return {
-        label: w.title,
-        why: worst.length ? `${worst.join(", ")}.` : w.why,
-        tone: w.tone,
-      };
-    }
-    if (isTablet(i) && !price.value) {
-      const t = readTablet(i);
-      return { label: t.title, why: t.why, tone: t.tone };
-    }
-    // stacks and uniques with an average need no more than the number
-    if (price.value?.source === "poe.ninja") return null;
-    if (busy.value) return null;
-    const v = verdict(
-      i,
-      fit.value,
-      price.value,
-      tag.value?.ex ?? null,
-      AppConfig().gloam.minSellEx,
-    );
-    if (v.kind === "TRASH") {
-      const d = disposal(i, itemEx);
-      return {
-        label: d.action === "Sell to a vendor" ? "Vendor" : d.action,
+        label: LABEL[v.kind],
         why: v.why,
-        tone: "low",
+        brief: short,
+        tone: v.kind === "PASS" ? "low" : "good",
       };
-    }
-    if (v.kind === "CHECK") {
-      return {
-        label: "",
-        why: `No price for this one. ${fullKey.value} shows the details.`,
-        tone: "mid",
-      };
-    }
-    return {
-      label: LABEL[v.kind],
-      why: v.why,
-      tone: v.kind === "PASS" ? "low" : "good",
-    };
-  });
+    },
+  );
   const tone = computed(() => call.value?.tone ?? "mid");
 
   // ---- earlier prices
@@ -261,6 +303,7 @@ export const useLive = createGlobalState(() => {
   // ---- reading and looking up
   function show(next: ParsedItem | null) {
     turn += 1;
+    checkedAt.value = Date.now();
     clearTimeout(timer);
     item.value = next;
     unreadable.value = !next;
@@ -309,6 +352,14 @@ export const useLive = createGlobalState(() => {
       CATEGORY_TO_TRADE_ID.has(item.value.category!),
   );
 
+  /** junk and plain bases don't use up the trade site's search limit */
+  const worthALook = computed(
+    () =>
+      (item.value?.rarity === ItemRarity.Rare ||
+        item.value?.rarity === ItemRarity.Magic) &&
+      fit.value!.market >= 15,
+  );
+
   MainProcess.onEvent("MAIN->CLIENT::item-text", (e) => {
     if (e.target !== "gloam-quick" && e.target !== "price-check") return;
     const parsed = parseClipboard(e.clipboard);
@@ -316,13 +367,13 @@ export const useLive = createGlobalState(() => {
     queuePricesFetch();
     if (!item.value || found.value) return;
     // the full price check has its own search, unless only the window is in use
+    // someone reads the listings on the other screen, so fetch them there too
+    const reads = average.value == null && canSearch.value;
     const wanted =
       e.target === "gloam-quick"
-        ? plan.value === "search"
-        : panelOnly.value &&
-          !e.focusOverlay &&
-          average.value == null &&
-          canSearch.value;
+        ? plan.value === "search" ||
+          (glance.value && panelOpen.value && reads && worthALook.value)
+        : panelOnly.value && !glance.value && !e.focusOverlay && reads;
     if (wanted) search(DWELL_MS);
   });
 
@@ -399,13 +450,9 @@ export const useLive = createGlobalState(() => {
     }
   });
 
-  const { craftFor } = useCraft();
-  const craft = computed(() => {
-    if (!panelOpen.value || !item.value || !fit.value) return "";
-    if (tag.value && !mine.value) return "";
-    const advice = craftFor(item.value, fit.value, price.value?.list ?? null);
-    return advice ? craftLine(advice, fmtEx) : "";
-  });
+  const craft = computed(() =>
+    advice.value ? craftLine(advice.value, fmtEx) : "",
+  );
 
   const state = computed((): PanelState | null => {
     if (!panelOpen.value) return null;
@@ -431,6 +478,17 @@ export const useLive = createGlobalState(() => {
           : [],
       },
       unreadable: unreadable.value,
+      at: checkedAt.value,
+      deal: p && {
+        list: p.list,
+        quick: p.quick,
+        low: p.low,
+        mid: p.mid,
+        count: p.count,
+        trust: p.trust,
+        listed: p.source === "listings",
+        notes: p.notes,
+      },
       tone: tone.value,
       label: call.value?.label ?? "",
       why: call.value?.why ?? "",
@@ -461,7 +519,12 @@ export const useLive = createGlobalState(() => {
       lookedUpAt: found.value?.at ?? null,
       checked: checked.value.slice(0, 60).map((c) => ({
         key: c.key,
-        name: c.count > 1 ? `${c.name} ×${c.count}` : c.name,
+        name:
+          c.count > 1
+            ? `${c.name} ×${c.count}`
+            : c.item.rarity === ItemRarity.Rare
+              ? `${nameOf(c.item)}, ${c.name}`
+              : c.name,
         call: c.call,
         price: c.ex == null ? "" : c.listed ? listTag(c.ex) : fmtEx(c.ex),
         current: i != null && c.key === itemKey(i),
@@ -523,6 +586,7 @@ export const useLive = createGlobalState(() => {
     trend,
     fullKey,
     checkMode,
+    glance,
     panelOpen,
     panelOnly,
     cancel,

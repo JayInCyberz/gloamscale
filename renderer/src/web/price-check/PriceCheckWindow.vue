@@ -284,7 +284,9 @@ export default defineComponent({
 
     MainProcess.onEvent("MAIN->CLIENT::item-text", (e) => {
       if (e.target !== "price-check") return;
-      if (panelOnly.value && !e.focusOverlay) return;
+      // with the small tag as the usual answer, this card is asked for by its own key
+      if (panelOnly.value && !e.focusOverlay && !AppConfig().gloam.glance)
+        return;
       performance.mark("price-check-event");
 
       if (Host.isElectron && !e.focusOverlay) {

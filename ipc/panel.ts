@@ -9,12 +9,25 @@ export interface PanelState {
     res: Array<{ el: string; gain: number; after: number }>;
   };
   unreadable: boolean;
+  /** when it was checked; a new number means a new check */
+  at: number;
   tone: string;
   label: string;
   why: string;
   price: string;
   range: string;
   quick: string;
+  /** the same price in numbers, all in exalted */
+  deal: null | {
+    list: number;
+    quick: number;
+    low: number;
+    mid: number;
+    count: number;
+    trust: "good" | "fair" | "thin";
+    listed: boolean;
+    notes: string[];
+  };
   /** how the price moved since an earlier day or hour */
   trend: string;
   /** whether to craft on it, one line */

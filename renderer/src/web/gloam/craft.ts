@@ -82,13 +82,22 @@ export interface CraftPlan {
   most: number;
 }
 
+/** a mod worth hoping for, at the best tier the item can get */
+export interface Wanted {
+  label: string;
+  best: string;
+  side: Side;
+  key: string | null;
+  value: number;
+}
+
 export interface CraftAdvice {
   kind: "try" | "stop" | "no";
   title: string;
   why: string;
   plan: CraftPlan | null;
   /** the mods worth hoping for that can still land, best first */
-  wanted: Array<{ label: string; best: string; side: Side }>;
+  wanted: Wanted[];
   stop: string[];
 }
 
@@ -179,6 +188,31 @@ const untouchable = (item: ParsedItem) =>
         ? "This item can't be changed any more."
         : null;
 
+/** What can land on the item's base, and how full the item is */
+function standing(item: ParsedItem, setAt: number) {
+  const [kind, tags] = DATA!.sets[setAt];
+  const itemClass = /^Item Class: (.+)$/m.exec(item.rawText)?.[1].trim() ?? "";
+  const weapon = item.category != null && WEAPON.has(item.category);
+  const all = DATA!.mods
+    .filter((m) => canSpawn(m, tags))
+    .map((m) => toMod(m, itemClass, weapon));
+  const now = affixes(item);
+  const count = (side: string) =>
+    now.filter((m) => m.info.generation === side).length;
+  const start = {
+    p: count("prefix"),
+    s: count("suffix"),
+    groups: new Set(
+      now.flatMap((m) => {
+        const side = m.info.generation === "prefix" ? "p" : "s";
+        const hit = all.find((a) => a.name === m.info.name && a.side === side);
+        return hit ? [`${side}|${hit.group}`] : [];
+      }),
+    ),
+  };
+  return { kind, itemClass, weapon, all, start };
+}
+
 /**
  * null for things you don't craft on, and when the item text doesn't name its
  * prefixes and suffixes.
@@ -215,28 +249,11 @@ export function adviseCraft(
   const blocked = untouchable(item);
   if (blocked) return no(blocked);
 
-  const [kind, tags] = DATA.sets[setAt];
-  const itemClass = /^Item Class: (.+)$/m.exec(item.rawText)?.[1].trim() ?? "";
-  const weapon = item.category != null && WEAPON.has(item.category);
+  const { kind, itemClass, weapon, all, start } = standing(item, setAt);
   const ilvl = item.itemLevel;
-  const here = DATA.mods.filter((m) => canSpawn(m, tags));
-  const all = here.map((m) => toMod(m, itemClass, weapon));
 
   // ---- what is on it now
   const lines = scoreMods(item);
-  const count = (side: string) =>
-    now.filter((m) => m.info.generation === side).length;
-  const start = {
-    p: count("prefix"),
-    s: count("suffix"),
-    groups: new Set(
-      now.flatMap((m) => {
-        const side = m.info.generation === "prefix" ? "p" : "s";
-        const hit = all.find((a) => a.name === m.info.name && a.side === side);
-        return hit ? [`${side}|${hit.group}`] : [];
-      }),
-    ),
-  };
   // each mod's own lines, so a swap can take one away again
   const own = now.map((m) => ({
     side: (m.info.generation === "prefix" ? "p" : "s") as Side,
@@ -492,7 +509,12 @@ export function adviseCraft(
 }
 
 /** The stats that would lift the item most, each at the best tier it can reach */
-function wantedFrom(pool: Mod[], gain: (lines: ScoredMod[]) => number) {
+function wantedFrom(
+  pool: Mod[],
+  gain: (lines: ScoredMod[]) => number,
+  least = 1,
+  most = 4,
+) {
   const best = new Map<string, { m: Mod; g: number }>();
   for (const m of pool) {
     const g = gain(m.lines);
@@ -502,9 +524,9 @@ function wantedFrom(pool: Mod[], gain: (lines: ScoredMod[]) => number) {
     }
   }
   return [...best.values()]
-    .filter((b) => b.g >= 1)
+    .filter((b) => b.g >= least)
     .sort((a, b) => b.g - a.g)
-    .slice(0, 4)
+    .slice(0, most)
     .map(({ m }) => {
       const main = m.lines[0];
       return {
@@ -515,8 +537,102 @@ function wantedFrom(pool: Mod[], gain: (lines: ScoredMod[]) => number) {
             : main.text,
         best: m.lines.map((l) => l.text).join(", "),
         side: m.side,
+        key: main.key,
+        value: main.value,
       };
     });
+}
+
+/** a mod buyers look for, at a roll worth paying for */
+export const SELLS = 2.5;
+const pull = (lines: ScoredMod[]) =>
+  Math.max(0, ...lines.map((m) => m.demand * m.quality));
+
+export interface SaleCraft {
+  steps: Step[];
+  /** 0-1, how often at least one of the mods below lands */
+  chance: number;
+  /** what the orbs cost if you use them all, in exalted */
+  most: number;
+  /** what a finished one must sell for before this pays, in exalted */
+  breakEven: number;
+  wanted: Wanted[];
+  /** the good mods it has already */
+  has: ScoredMod[];
+}
+
+/**
+ * Finishing an item to sell it: two good mods already, room for another.
+ * What a finished one sells for is not known here, so it gives the price where
+ * it starts to pay instead of a yes or no.
+ */
+export function craftToSell(
+  item: ParsedItem,
+  priceOf: (name: string) => number | null,
+  worth: number | null,
+  budget: number,
+): SaleCraft | null {
+  if (!DATA || item.isUnidentified || !item.itemLevel || untouchable(item))
+    return null;
+  const magic = item.rarity === ItemRarity.Magic;
+  if (!magic && item.rarity !== ItemRarity.Rare) return null;
+  const setAt = DATA.bases[item.info.refName];
+  if (setAt === undefined || !affixes(item).length) return null;
+  const has = affixes(item)
+    .map((m) => scoreMods({ ...item, newMods: [m] } as ParsedItem))
+    .filter((lines) => pull(lines) >= SELLS)
+    .map((lines) => lines[0]);
+  if (has.length < 2) return null;
+  const { all, start } = standing(item, setAt);
+  const open = { p: Math.max(0, 3 - start.p), s: Math.max(0, 3 - start.s) };
+  const free = open.p + open.s;
+  if (!free) return null;
+  const fits = (m: Mod) =>
+    open[m.side] > 0 && !start.groups.has(`${m.side}|${m.group}`);
+  const wanted = wantedFrom(
+    poolFor(all, item.itemLevel, 0).filter(fits),
+    (lines) => pull(lines),
+    SELLS,
+    8,
+  );
+  if (!wanted.length) return null;
+
+  let best: SaleCraft | null = null;
+  for (const g of GRADES) {
+    const share = (floor: number) => {
+      const pool = poolFor(all, item.itemLevel!, floor).filter(fits);
+      return pool.length
+        ? pool.filter((m) => pull(m.lines) >= SELLS).length / pool.length
+        : 0;
+    };
+    const orb = called(g, "Exalted Orb");
+    const each = orb === "Exalted Orb" ? 1 : priceOf(orb);
+    const regal = called(g, "Regal Orb");
+    const first = magic ? priceOf(regal) : 0;
+    if (each == null || first == null) continue;
+    const hit = share(FLOOR.big[g]);
+    if (!hit) continue;
+    for (let n = magic ? 0 : 1; n <= Math.min(2, free - (magic ? 1 : 0)); n++) {
+      const tries = n + (magic ? 1 : 0);
+      const most = first + n * each;
+      if (!tries || most > budget) continue;
+      const chance = 1 - (1 - hit) ** tries;
+      const breakEven = (worth ?? 0) + most / chance;
+      if (best && breakEven >= best.breakEven) continue;
+      best = {
+        steps: [
+          ...(magic ? [{ use: regal, upTo: 1 }] : []),
+          ...(n ? [{ use: orb, upTo: n }] : []),
+        ],
+        chance,
+        most,
+        breakEven,
+        wanted,
+        has,
+      };
+    }
+  }
+  return best;
 }
 
 /** One line for the price window */

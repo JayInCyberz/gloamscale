@@ -345,6 +345,11 @@ export class Shortcuts {
         !duplicates.has(action.shortcut) ||
         action.action.type === "toggle-overlay",
     );
+    // changed from the browser page while the game has the keyboard
+    if (this.poeWindow.isActive) {
+      this.unregister();
+      this.register();
+    }
   }
 
   private register() {

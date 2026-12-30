@@ -412,6 +412,8 @@
     "hotkey": "Auto-hide Mode",
     "hotkey_locked": "Open without auto-hide",
     "hotkey_quick": "Small price tag at the cursor",
+    "hotkey_glance": "Check an item: small tag at the cursor",
+    "hotkey_card": "Full card over the game",
     "hotkey_screen": "Prices beside drops and Remnant rewards",
     "enable_browser": "Enable builtin browser",
     "use_pseudo": "Use pseudo mods (disable if you have issues with auth)",

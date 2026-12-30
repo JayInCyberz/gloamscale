@@ -1,0 +1,532 @@
+<template>
+  <div v-if="!state || (!state.item && !state.unreadable)" class="p-6">
+    <p class="text-lg text-gray-100">Check an item in the game.</p>
+    <p class="mt-1 text-gray-400">
+      Point at it and press {{ startKey }}. The game shows a small tag at the
+      cursor, and the full sheet opens here by itself.
+    </p>
+  </div>
+  <p v-else-if="!item || !fit" class="p-6 text-lg text-gray-300">
+    Can't read this item.
+  </p>
+  <div v-else :class="$style.sheet" data-test="sheet">
+    <header :class="$style.head" :data-tone="state.tone">
+      <div class="min-w-0 flex-1">
+        <p class="text-gray-300">
+          {{
+            item.rarity === ItemRarity.Rare ? nameOf(item) : state.item!.name
+          }}
+          <span class="text-gray-500">{{ about }}</span>
+        </p>
+        <p class="text-3xl font-semibold leading-tight">
+          <span v-if="state.label" :class="$style.call">{{ state.label }}</span>
+          <span v-else-if="state.busy" class="text-gray-400"
+            ><i class="fas fa-circle-notch fa-spin mr-2 text-xl" />Looking
+            up</span
+          >
+          <span v-else class="text-gray-100">{{ state.price || "Check" }}</span>
+        </p>
+        <p class="text-base leading-snug text-gray-200">{{ state.why }}</p>
+        <p v-if="state.error" class="text-red-400">{{ state.error }}</p>
+      </div>
+      <dl v-if="deal" class="tnum flex gap-8">
+        <div>
+          <dt>{{ deal.listed ? "List at" : "Average" }}</dt>
+          <dd class="text-gray-100">
+            {{ deal.listed ? listTag(deal.list) : state.price }}
+          </dd>
+        </div>
+        <div v-if="deal.listed">
+          <dt>Quick sale</dt>
+          <dd class="text-gray-300">{{ listTag(deal.quick) }}</dd>
+        </div>
+        <div>
+          <dt>How sure</dt>
+          <dd :class="TRUST[deal.trust].color">{{ TRUST[deal.trust].text }}</dd>
+        </div>
+      </dl>
+      <p v-else-if="!state.busy" class="text-gray-400">No price yet</p>
+    </header>
+    <p v-if="deal" class="tnum text-gray-400">
+      {{
+        [
+          state.range && `${state.range}.`,
+          state.trend && `${state.trend}.`,
+          ...(deal.listed ? deal.notes : []),
+        ]
+          .filter(Boolean)
+          .join(" ")
+      }}
+    </p>
+
+    <div :class="$style.columns">
+      <div>
+        <section v-if="rows.length">
+          <h2>Mods and rolls</h2>
+          <table class="tnum w-full" data-test="mods">
+            <thead>
+              <tr>
+                <th>Mod</th>
+                <th>Tier</th>
+                <th>Roll in its tier</th>
+                <th>To sell</th>
+                <th v-if="fit.usable">For you</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(m, i) in rows" :key="i">
+                <td>
+                  <span class="text-gray-100">{{ m.text }}</span>
+                  <span class="ml-2 text-gray-500">{{ m.side }}</span>
+                </td>
+                <td>{{ m.tier ? `T${m.tier}` : "" }}</td>
+                <td>
+                  <span v-if="m.range" class="flex items-center gap-2">
+                    <span :class="$style.track"
+                      ><i :style="{ left: `${m.range.at * 100}%` }"
+                    /></span>
+                    <span class="whitespace-nowrap text-gray-400"
+                      >{{ num(m.range.min) }} to {{ num(m.range.max) }}</span
+                    >
+                  </span>
+                </td>
+                <td :class="RATE[m.sell]">{{ m.sell }}</td>
+                <td v-if="fit.usable" :class="m.you && RATE[m.you]">
+                  {{ m.you }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="mt-2 text-gray-300">
+            {{ rollLine(rows) }}
+            <template v-if="room">{{ roomLine }}</template>
+          </p>
+          <p v-if="low.length && !room?.locked" class="tnum text-gray-400">
+            {{ low.map((m) => m.text).join(" and ") }} rolled low. A Divine Orb
+            rerolls every number<template v-if="divine">
+              for {{ fmtEx(divine) }}</template
+            >, so that only pays on items worth much more than one.
+          </p>
+        </section>
+
+        <section v-if="fit.usable">
+          <h2>
+            Against your
+            {{ fit.slot ? slotWords(fit.slot) : "gear" }}
+            <span v-if="fit.wornName" class="text-gray-500">{{
+              fit.wornName
+            }}</span>
+          </h2>
+          <p>
+            <b :class="fit.upgrade ? 'text-green-400' : 'text-gray-100'">{{
+              fit.upgrade ? "Upgrade for you" : "No upgrade"
+            }}</b><span class="tnum text-gray-400"
+              >, fit {{ fit.score
+              }}<template v-if="fit.wornScore != null">
+                against {{ fit.wornScore }}</template
+              ><template v-else
+                >. Read in your character, or save what you wear, to
+                compare</template
+              >.</span
+            >
+          </p>
+          <table v-if="changes.length" class="tnum mt-1 w-full">
+            <tr v-for="c in changes" :key="c.label">
+              <td class="text-gray-400">{{ c.label }}</td>
+              <td class="text-right text-gray-400">{{ c.was }}</td>
+              <td class="w-24 text-right text-gray-100">{{ c.now }}</td>
+              <td
+                class="w-24 text-right"
+                :class="c.now > c.was ? 'text-green-400' : 'text-red-400'"
+              >
+                {{ c.now > c.was ? "+" : "−"
+                }}{{ num(Math.abs(c.now - c.was)) }}
+              </td>
+            </tr>
+          </table>
+          <p v-if="fit.res.length" class="tnum mt-1 text-gray-300">
+            Your resistances after the swap:
+            {{
+              fit.res
+                .map((r) => `${r.el} ${r.now}% to ${Math.min(r.after, 75)}%`)
+                .join(", ")
+            }}.
+          </p>
+          <damage-lines :item="item" />
+          <p class="mt-2 flex flex-wrap items-center gap-2 text-gray-400">
+            I wear this as
+            <button
+              v-for="slot in fit.slots"
+              :key="slot"
+              class="btn"
+              @click="wear(slot)"
+            >
+              {{ slot }}
+            </button>
+            <span v-if="saved" class="text-green-400">Saved.</span>
+          </p>
+        </section>
+
+        <section v-if="state.rows.length || state.canSearch">
+          <h2 class="flex items-center gap-2">
+            <span class="flex-1">{{
+              state.rows.length ? "Listings like it" : "No listings loaded"
+            }}</span>
+            <button
+              class="btn"
+              :disabled="state.busy"
+              @click="emit('act', { do: 'search' })"
+            >
+              {{ state.rows.length ? "Refresh" : "Look up" }}
+            </button>
+          </h2>
+          <table class="tnum w-full">
+            <tr
+              v-for="(r, i) in state.rows"
+              :key="i"
+              :class="{ 'text-ember-400': r.mine }"
+            >
+              <td class="whitespace-nowrap">
+                {{ r.price }}
+                <span class="text-gray-500">{{ r.same }}</span>
+              </td>
+              <td class="max-w-0 truncate text-gray-500" style="width: 40%">
+                {{ r.mine ? "Yours" : r.seller }}
+              </td>
+              <td class="whitespace-nowrap text-right text-gray-400">
+                {{ r.age }}
+              </td>
+            </tr>
+          </table>
+        </section>
+      </div>
+
+      <div>
+        <section v-if="canCraft">
+          <h2>Crafting</h2>
+          <craft-card
+            v-if="fit.usable"
+            :item="item"
+            :fit="fit"
+            :worth="deal?.list ?? null"
+            roomy
+          />
+          <craft-sale :item="item" :worth="deal?.list ?? null" />
+          <p v-if="!anyCraft" class="text-gray-400">{{ noCraft }}</p>
+        </section>
+
+        <section v-if="ways.length" data-test="ways">
+          <h2>If you don't keep it</h2>
+          <table class="tnum w-full">
+            <tr
+              v-for="w in ways"
+              :key="w.name"
+              :class="w.best ? 'text-gray-100' : 'text-gray-400'"
+            >
+              <td class="w-6">
+                <i v-if="w.best" class="fas fa-check text-green-400" />
+              </td>
+              <td :class="{ 'font-semibold': w.best }">{{ w.name }}</td>
+              <td>{{ w.gets }}</td>
+              <td class="text-right">
+                {{
+                  w.worth == null || w.name === "List it"
+                    ? ""
+                    : `about ${fmtEx(w.worth)}`
+                }}
+              </td>
+            </tr>
+          </table>
+          <p class="mt-1 text-gray-500">
+            Below {{ fmtEx(cfg.minSellEx) }} a listing isn't worth the stash
+            spot. Change that under Priorities.
+          </p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div v-if="state" :class="$style.columns" class="px-6 pb-6">
+    <section v-if="state.checked.length" data-test="recent">
+      <h2 class="flex items-center gap-2">
+        <span class="flex-1"
+          >Recent checks
+          <span class="tnum text-gray-500">{{ state.total }}</span></span
+        >
+        <button class="btn" @click="emit('act', { do: 'clear' })">Clear</button>
+      </h2>
+      <button
+        v-for="c in state.checked"
+        :key="c.key"
+        :class="[$style.pick, { [$style.current]: c.current }]"
+        @click="emit('act', { do: 'pick', key: c.key })"
+      >
+        <span class="min-w-0 flex-1 truncate">{{ c.name }}</span>
+        <span class="text-gray-400">{{ c.call }}</span>
+        <span class="tnum w-24 text-right text-gray-100">{{ c.price }}</span>
+      </button>
+    </section>
+    <section v-if="state.selling.length" data-test="selling">
+      <h2>On sale</h2>
+      <div
+        v-for="s in state.selling"
+        :key="s.key"
+        class="flex items-center gap-3 border-t border-gray-700 py-1"
+      >
+        <span class="min-w-0 flex-1">
+          <span class="block truncate">{{ s.name }}</span>
+          <span
+            class="block leading-tight"
+            :class="s.act ? 'text-ember-400' : 'text-gray-500'"
+            >{{ s.advice || `Listed for ${s.age}` }}</span
+          >
+        </span>
+        <span class="tnum text-gray-100">{{ s.price }}</span>
+        <button class="btn" @click="emit('act', { do: 'sold', key: s.key })">
+          Sold
+        </button>
+      </div>
+    </section>
+  </div>
+  <footer :class="$style.foot">
+    <label
+      ><input v-model="cfg.followChecks" type="checkbox" /> Turn to this page on
+      every check</label
+    >
+    <label
+      ><input v-model="cfg.overGame" type="checkbox" /> Show the small tag in
+      the game</label
+    >
+    <label
+      ><input v-model="cfg.tagsAreMine" type="checkbox" /> Items with a price
+      tag are mine</label
+    >
+    <button class="btn" @click="cfg.glance = false">
+      Back to the full card in the game
+    </button>
+    <span v-if="state?.rates" class="tnum text-gray-500">{{
+      state.rates
+    }}</span>
+  </footer>
+</template>
+
+<script setup lang="ts">
+import { computed, shallowRef, watch } from "vue";
+import type { PanelAction, PanelState } from "@ipc/panel";
+import { ItemRarity, parseClipboard } from "@/parser";
+import { AppConfig, saveConfig } from "../Config";
+import type { PriceCheckWidget } from "../overlay/interfaces";
+import {
+  disposals,
+  evaluateFit,
+  nameOf,
+  slotWords,
+  wornFrom,
+} from "../gloam/build";
+import CraftCard from "../gloam/CraftCard.vue";
+import CraftSale from "../gloam/CraftSale.vue";
+import DamageLines from "../gloam/DamageLines.vue";
+import {
+  lowRolls,
+  modRows,
+  rollLine,
+  spots,
+  versusWorn,
+  waysOut,
+} from "../gloam/sheet";
+import { useCraft } from "../gloam/use-craft";
+import { num, useMoney } from "../gloam/useMoney";
+
+const props = defineProps<{ state?: PanelState }>();
+const emit = defineEmits<(e: "act", what: PanelAction) => void>();
+
+const TRUST = {
+  good: { text: "Good", color: "text-green-400" },
+  fair: { text: "Fair", color: "text-gray-100" },
+  thin: { text: "Low", color: "text-red-400" },
+};
+const RATE = {
+  good: "text-green-400",
+  average: "text-gray-300",
+  bad: "text-red-400",
+};
+
+const { fmtEx, listTag, itemEx } = useMoney();
+const { craftFor, saleFor } = useCraft();
+const cfg = computed(() => AppConfig().gloam);
+const startKey = computed(() => {
+  const w = AppConfig<PriceCheckWidget>("price-check")!;
+  return `${w.hotkeyHold} + ${w.hotkey === "Equal" ? "=" : w.hotkey}`;
+});
+
+const text = computed(() => props.state?.item?.text ?? "");
+const item = computed(() => {
+  const parsed = text.value ? parseClipboard(text.value) : null;
+  return parsed?.isOk() ? parsed.value : null;
+});
+const deal = computed(() => props.state?.deal ?? null);
+const about = computed(() =>
+  [
+    item.value?.rarity === ItemRarity.Rare
+      ? props.state?.item?.name
+      : props.state?.item?.base,
+    item.value?.itemLevel && `item level ${item.value.itemLevel}`,
+    item.value?.isCorrupted && "corrupted",
+  ]
+    .filter(Boolean)
+    .join(", "),
+);
+
+const fit = computed(() => item.value && evaluateFit(item.value, cfg.value));
+const rows = computed(() =>
+  item.value && fit.value ? modRows(item.value, cfg.value, fit.value) : [],
+);
+const room = computed(() => item.value && spots(item.value));
+const roomLine = computed(() => {
+  const r = room.value!;
+  const say = (n: number, what: string) => `${n} ${what}${n === 1 ? "" : "es"}`;
+  if (r.locked) return "It can't be changed any more.";
+  return r.prefixes + r.suffixes
+    ? `Room for ${[r.prefixes && say(r.prefixes, "prefix"), r.suffixes && say(r.suffixes, "suffix")].filter(Boolean).join(" and ")}.`
+    : "No room for more mods.";
+});
+const low = computed(() => lowRolls(rows.value));
+const divine = computed(() => itemEx("Divine Orb"));
+const changes = computed(() =>
+  item.value && fit.value ? versusWorn(item.value, cfg.value, fit.value) : [],
+);
+
+const gear = computed(
+  () =>
+    item.value?.rarity === ItemRarity.Rare ||
+    item.value?.rarity === ItemRarity.Magic,
+);
+const canCraft = computed(
+  () =>
+    (gear.value || item.value?.rarity === ItemRarity.Normal) &&
+    item.value?.itemLevel &&
+    !item.value.isUnidentified &&
+    !item.value.stackSize,
+);
+const anyCraft = computed(() => {
+  const worth = deal.value?.list ?? null;
+  return (
+    craftFor(item.value!, fit.value!, worth) != null ||
+    saleFor(item.value!, worth) != null
+  );
+});
+const noCraft = computed(() =>
+  room.value?.locked
+    ? "It can't be changed any more."
+    : room.value && !(room.value.prefixes + room.value.suffixes)
+      ? "It is full, so there is nothing to add."
+      : "Leave it. Too little on it that a buyer or your build wants.",
+);
+
+const ways = computed(() => {
+  const i = item.value;
+  if (!i || i.stackSize || !(gear.value || i.rarity === ItemRarity.Unique))
+    return [];
+  const list = deal.value && {
+    ex: deal.value.list,
+    tag: listTag(deal.value.list),
+  };
+  return waysOut(list, disposals(i, itemEx), cfg.value.minSellEx);
+});
+
+const saved = shallowRef(false);
+watch(text, () => {
+  saved.value = false;
+});
+function wear(slot: string) {
+  cfg.value.worn = [
+    ...cfg.value.worn.filter((w) => w.slot !== slot),
+    wornFrom(item.value!, slot),
+  ];
+  saveConfig();
+  saved.value = true;
+}
+</script>
+
+<style lang="postcss" module>
+.sheet {
+  @apply p-6 pb-2;
+
+  th {
+    @apply pb-1 pr-4 text-left font-normal text-gray-500;
+  }
+  td {
+    @apply py-1 pr-4 align-middle;
+  }
+  tr + tr td,
+  tbody tr td {
+    @apply border-t border-gray-700;
+  }
+}
+.sheet h2,
+.columns h2 {
+  @apply mb-1 text-base text-gray-300;
+}
+.head {
+  --tone: theme("colors.ember.500");
+  @apply mb-1 flex flex-wrap items-end gap-x-10 gap-y-3;
+
+  &[data-tone="good"] {
+    --tone: theme("colors.green.400");
+  }
+  &[data-tone="low"] {
+    --tone: theme("colors.red.400");
+  }
+  dt {
+    @apply text-gray-400;
+  }
+  dd {
+    @apply text-2xl leading-tight;
+  }
+}
+.call {
+  color: var(--tone);
+}
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
+  @apply mt-4 gap-x-10;
+
+  section {
+    @apply mb-6;
+  }
+}
+.track {
+  position: relative;
+  width: 5rem;
+  height: 0.25rem;
+  @apply rounded bg-gray-700;
+
+  i {
+    position: absolute;
+    top: -0.2rem;
+    width: 0.25rem;
+    height: 0.65rem;
+    margin-left: -0.125rem;
+    @apply rounded bg-gray-100;
+  }
+}
+.pick {
+  @apply flex w-full items-baseline gap-3 border-t border-gray-700 px-1 py-1 text-left;
+
+  &:hover {
+    @apply bg-gray-700;
+  }
+  &.current {
+    @apply text-ember-400;
+  }
+}
+.foot {
+  @apply flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-gray-700 px-6 py-3 text-gray-400;
+
+  input {
+    accent-color: theme("colors.ember.500");
+    vertical-align: -0.1em;
+  }
+}
+</style>

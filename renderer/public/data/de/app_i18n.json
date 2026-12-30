@@ -395,6 +395,8 @@
     "hotkey": "Modus mit automatischem Verstecken",
     "hotkey_locked": "Öffnen ohne automatisches Verstecken",
     "hotkey_quick": "Small price tag at the cursor",
+    "hotkey_glance": "Check an item: small tag at the cursor",
+    "hotkey_card": "Full card over the game",
     "enable_browser": "Integrierten Browser aktivieren",
     "use_pseudo": "Pseudo-Mods verwenden (deaktivieren, falls Probleme mit der Authentifizierung auftreten)",
     "builtin_browser_warning": "Ich bin mir bewusst, dass zukünftige Versionen potenziell schädlichen Code enthalten können, der meinen POESESSID stehlen kann.",

@@ -204,6 +204,15 @@ export interface GloamConfig {
   settingsAt: { x: number; y: number } | null;
   /** an item with a price tag is your own listing, so say how to reprice it */
   tagsAreMine: boolean;
+  /**
+   * the small tag in the game, everything else on the browser page;
+   * off = the full card over the game, as before 1.21
+   */
+  glance: boolean;
+  /** open the browser page when the app starts and none is open */
+  openPage: boolean;
+  /** the browser page turns to the item sheet on every check */
+  followChecks: boolean;
   /** with the price window open, also show prices over the game */
   overGame: boolean;
   /** your passive tree, and when it was read */
@@ -237,6 +246,9 @@ export const defaultGloam = (): GloamConfig => ({
   checkAt: null,
   settingsAt: null,
   tagsAreMine: true,
+  glance: true,
+  openPage: true,
+  followChecks: true,
   overGame: true,
   myTree: null,
   targetTree: null,

@@ -4,6 +4,18 @@
       <i class="fas fa-info-circle"></i> {{ t("settings.clear_hotkey") }}
     </div>
     <div class="mb-8 flex flex-col gap-4">
+      <div class="flex flex-col gap-2">
+        <UiCheckbox v-model="glance"
+          >Small tag in the game, full sheet in the browser</UiCheckbox
+        >
+        <p class="text-gray-500">
+          Turn it off to get the full card over the game again. The keys for the
+          tag and the card then swap back too.
+        </p>
+        <UiCheckbox v-if="glance" v-model="openPage"
+          >Open the browser page when Gloamscale starts</UiCheckbox
+        >
+      </div>
       <HotkeysGeneric :hotkeys="hotkeys" />
       <div class="flex flex-col gap-2">
         <UiCheckbox v-model="checkMode"
@@ -68,6 +80,7 @@ import HotkeysGeneric, { HotkeySchema } from "../settings/HotkeysGeneric.vue";
 
 const props = defineProps(configProp());
 
+const glance = configModelValue(() => props.config.gloam, "glance");
 const hotkeys = computed<HotkeySchema[]>(() => {
   const priceCheckWidget = findWidget<PriceCheckWidget>(
     "price-check",
@@ -82,7 +95,9 @@ const hotkeys = computed<HotkeySchema[]>(() => {
       translationKey: "price_check.name",
       items: [
         {
-          translationKey: "price_check.hotkey",
+          translationKey: glance.value
+            ? "price_check.hotkey_glance"
+            : "price_check.hotkey",
           config: {
             modKey: _configModelValue(priceCheckWidget, "hotkeyHold"),
             nonModKey: _configModelValue(priceCheckWidget, "hotkey"),
@@ -93,7 +108,9 @@ const hotkeys = computed<HotkeySchema[]>(() => {
           config: _configModelValue(priceCheckWidget, "hotkeyLocked"),
         },
         {
-          translationKey: "price_check.hotkey_quick",
+          translationKey: glance.value
+            ? "price_check.hotkey_card"
+            : "price_check.hotkey_quick",
           config: _configModelValue(props.config.gloam, "quickKey"),
         },
         {
@@ -118,6 +135,7 @@ const hotkeys = computed<HotkeySchema[]>(() => {
   ];
 });
 
+const openPage = configModelValue(() => props.config.gloam, "openPage");
 const checkMode = configModelValue(() => props.config.gloam, "checkMode");
 const checkButton = configModelValue(() => props.config.gloam, "checkButton");
 

@@ -1,10 +1,10 @@
 "use strict";
 
 import path from "node:path";
-import { app, dialog, systemPreferences } from "electron";
+import { app, dialog, shell, systemPreferences } from "electron";
 import { uIOhook } from "uiohook-napi";
 import os from "node:os";
-import { startServer, eventPipe, server } from "./server";
+import { startServer, eventPipe, hasBrowserPage, server } from "./server";
 import { Logger } from "./RemoteLogger";
 import { GameWindow } from "./windowing/GameWindow";
 import { OverlayWindow } from "./windowing/OverlayWindow";
@@ -117,9 +117,21 @@ let tray: AppTray;
             gameConfig,
             eventPipe,
           );
+          // the item sheet's page, once per start. A page left open from last
+          // time comes back by itself first. Never over a game being played.
+          let pageAsked = false;
+          const openPage = () => {
+            if (pageAsked) return;
+            pageAsked = true;
+            setTimeout(() => {
+              if (hasBrowserPage() || poeWindow.isActive) return;
+              shell.openExternal(`http://localhost:${tray.serverPort}/`);
+            }, 6000);
+          };
           eventPipe.onEventAnyClient(
             "CLIENT->MAIN::update-host-config",
             (cfg) => {
+              if (cfg.openPage) openPage();
               overlay.updateOpts(
                 cfg.overlayKey,
                 cfg.windowTitle,

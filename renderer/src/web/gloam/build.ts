@@ -116,7 +116,8 @@ const SLOTS: Partial<Record<ItemCategory, string[]>> = {
 export const slotsFor = (item: ParsedItem) =>
   (item.category && SLOTS[item.category]) || [];
 
-const REPLACEABLE = new Set([
+/** what a rune or an enchantment put there is not the item's own */
+export const REPLACEABLE = new Set([
   ModifierType.Augment,
   ModifierType.AddedAugment,
   ModifierType.Enchant,
@@ -321,7 +322,7 @@ export function nameOf(item: ParsedItem) {
 }
 
 /** Only the game's advanced copy names every prefix and suffix */
-function openAffixes(item: ParsedItem): WornItem["open"] {
+export function openAffixes(item: ParsedItem): WornItem["open"] {
   if (item.rarity !== ItemRarity.Rare || item.isCorrupted) return undefined;
   const count = (side: string) =>
     item.newMods.filter((m) => m.info.generation === side).length;
@@ -424,7 +425,7 @@ export interface PriceInfo {
 }
 
 export type VerdictKind =
-  "BUY" | "FLIP" | "KEEP" | "SELL" | "TRASH" | "PASS" | "CHECK";
+  "BUY" | "FLIP" | "KEEP" | "SELL" | "CRAFT" | "TRASH" | "PASS" | "CHECK";
 export interface Verdict {
   kind: VerdictKind;
   why: string;
@@ -653,14 +654,20 @@ export interface Disposal {
   worth: number | null;
 }
 
+const GOLD: Disposal = {
+  action: "Sell to a vendor",
+  gets: "gold",
+  worth: null,
+};
+
 /**
- * What to do with an item nobody will buy. Ten shards make one orb.
+ * Every way to get rid of an item without a buyer. Ten shards make one orb.
  * `orbEx` gives an orb's price in exalted, or null when it is not known.
  */
-export function disposal(
+export function disposals(
   item: ParsedItem,
   orbEx: (name: string) => number | null,
-): Disposal {
+): Disposal[] {
   const options: Disposal[] = [];
   const shards = (
     action: Disposal["action"],
@@ -695,11 +702,17 @@ export function disposal(
       worth: null,
     });
   }
-  if (!options.length) {
-    return { action: "Sell to a vendor", gets: "gold", worth: null };
-  }
+  return options;
+}
+
+/** What to do with an item nobody will buy */
+export function disposal(
+  item: ParsedItem,
+  orbEx: (name: string) => number | null,
+): Disposal {
   // without prices the first one stands
-  return options.reduce((a, b) =>
-    a.worth != null && b.worth != null && b.worth > a.worth ? b : a,
+  return disposals(item, orbEx).reduce(
+    (a, b) => (a === GOLD || (b.worth ?? 0) > (a.worth ?? 0) ? b : a),
+    GOLD,
   );
 }

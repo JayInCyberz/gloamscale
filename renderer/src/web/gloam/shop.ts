@@ -19,7 +19,7 @@ import type { Want, WantedStat } from "./suggest";
 
 type TradeRequest = ReturnType<typeof createTradeRequest>;
 
-const PSEUDO: Record<string, string> = {
+export const PSEUDO: Record<string, string> = {
   coldRes: "#% total to Cold Resistance",
   chaosRes: "#% total to Chaos Resistance",
   lightRes: "#% total to Lightning Resistance",
@@ -33,6 +33,7 @@ export const EXPLICIT: Record<string, string> = {
   critDamage: "#% to Critical Damage Bonus",
   attackSpeed: "#% increased Attack Speed",
   meleeLevel: "# to Level of all Melee Skills",
+  rarity: "#% increased Rarity of Items found",
 };
 
 export function tradeIdOf(key: string): string {

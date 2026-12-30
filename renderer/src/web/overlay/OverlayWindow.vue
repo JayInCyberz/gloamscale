@@ -196,6 +196,11 @@ export default defineComponent({
         pushHostConfig();
       });
     });
+    // these can also be changed on the browser page
+    watch(
+      () => [AppConfig().gloam.glance, AppConfig().gloam.openPage],
+      pushHostConfig,
+    );
 
     const size = (() => {
       const size = shallowRef({

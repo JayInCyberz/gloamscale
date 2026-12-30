@@ -739,10 +739,16 @@ export function getConfigForHost(): HostConfig {
 
   const config = AppConfig();
   const priceCheck = AppConfig("price-check") as widget.PriceCheckWidget;
+  // the price check key shows what you use most, the other key the other one
+  const { glance } = config.gloam;
   if (priceCheck.hotkey) {
     actions.push({
       shortcut: `${priceCheck.hotkeyHold} + ${priceCheck.hotkey}`,
-      action: { type: "copy-item", target: "price-check", focusOverlay: false },
+      action: {
+        type: "copy-item",
+        target: glance ? "gloam-quick" : "price-check",
+        focusOverlay: false,
+      },
       keepModKeys: true,
     });
   }
@@ -868,7 +874,11 @@ export function getConfigForHost(): HostConfig {
   if (quickKey && !actions.some((a) => a.shortcut === quickKey)) {
     actions.push({
       shortcut: quickKey,
-      action: { type: "copy-item", target: "gloam-quick", focusOverlay: false },
+      action: {
+        type: "copy-item",
+        target: glance ? "price-check" : "gloam-quick",
+        focusOverlay: false,
+      },
       keepModKeys: true,
     });
   }
@@ -897,8 +907,8 @@ export function getConfigForHost(): HostConfig {
       config.gloam.checkMode && priceCheck.hotkey
         ? {
             start: `${priceCheck.hotkeyHold} + ${priceCheck.hotkey}`,
-            fullKey: bare(priceCheck.hotkey),
-            tagKey: bare(quickKey),
+            fullKey: bare(glance ? quickKey : priceCheck.hotkey),
+            tagKey: bare(glance ? priceCheck.hotkey : quickKey),
             button: config.gloam.checkButton,
           }
         : null,
@@ -915,5 +925,6 @@ export function getConfigForHost(): HostConfig {
     libraryOutputPath: library.libraryOutputPath,
     initialDelay: priceCheck.initialDelay,
     hideOverlayOnBlur: config.hideOverlayOnBlur,
+    openPage: glance && config.gloam.openPage,
   };
 }

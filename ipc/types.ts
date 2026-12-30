@@ -15,6 +15,8 @@ export interface HostConfig {
   initialDelay: number;
   hideOverlayOnBlur: boolean;
   check: CheckMode | null;
+  /** open the browser page once after the start when none is open */
+  openPage: boolean;
 }
 
 /** One press starts it, then each item takes one press with no Ctrl held */

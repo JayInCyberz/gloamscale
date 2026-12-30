@@ -143,6 +143,8 @@ import { isTablet, isWaystone } from "./maps";
 import { useLive } from "./live";
 import { reprice, rivals, tagFromNote } from "./reprice";
 import { useMoney } from "./useMoney";
+import { useCraft } from "./use-craft";
+import { craftFirst, craftWhy } from "./sheet";
 
 const props = defineProps<{
   item: ParsedItem;
@@ -155,6 +157,7 @@ const LABEL: Record<VerdictKind, string> = {
   FLIP: "Flip",
   KEEP: "Keep",
   SELL: "List it",
+  CRAFT: "Craft",
   TRASH: "Vendor",
   PASS: "Pass",
   CHECK: "Check",
@@ -213,7 +216,13 @@ const KIND = {
   leave: "KEEP",
   unknown: "CHECK",
 } as const;
-const call = computed(() =>
+const { craftFor } = useCraft();
+const craft = computed(() =>
+  ask.value == null || mine.value
+    ? craftFor(props.item, fit.value, price.value?.list ?? null)
+    : null,
+);
+const own = computed(() =>
   advice.value
     ? { kind: KIND[advice.value.move], why: advice.value.why }
     : verdict(
@@ -223,6 +232,12 @@ const call = computed(() =>
         ask.value,
         AppConfig().gloam.minSellEx,
       ),
+);
+// the same call as the tag
+const call = computed(() =>
+  craftFirst(own.value.kind, craft.value)
+    ? { kind: "CRAFT" as const, why: `${craftWhy(craft.value)}.` }
+    : own.value,
 );
 
 const drop = computed(() => {
@@ -272,6 +287,7 @@ function wear(slot: string) {
 
   &[data-kind="BUY"],
   &[data-kind="KEEP"],
+  &[data-kind="CRAFT"],
   &[data-kind="SELL"] {
     --tone: theme("colors.green.400");
   }

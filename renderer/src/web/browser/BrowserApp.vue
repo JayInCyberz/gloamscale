@@ -24,12 +24,15 @@
     <update-bar />
     <alert-toast />
     <div :class="$style.main">
+      <main v-if="shown === 'item'" class="min-w-0 flex-1 overflow-y-auto">
+        <item-sheet :state="state" @act="act" />
+      </main>
       <panel-app
-        v-if="wide || shown === 'check'"
+        v-if="!cfg.glance && (wide || shown === 'check')"
         in-page
         :class="wide ? $style.side : $style.full"
       />
-      <main v-if="shown !== 'check'" :class="$style.body">
+      <main v-if="shown !== 'check' && shown !== 'item'" :class="$style.body">
         <keep-alive>
           <component :is="current" />
         </keep-alive>
@@ -40,6 +43,8 @@
 
 <script setup lang="ts">
 import { computed, shallowRef, watch } from "vue";
+import ItemSheet from "./ItemSheet.vue";
+import { usePanel } from "./use-panel";
 import "../app.css";
 import { AppConfig, saveConfig } from "../Config";
 import { Host } from "../background/IPC";
@@ -65,9 +70,32 @@ query.addEventListener("change", () => {
   wide.value = query.matches;
 });
 const tabs = computed(() =>
-  wide.value ? TABS : [{ id: "check", name: "Price check" }, ...TABS],
+  cfg.value.glance
+    ? [{ id: "item", name: "Item" }, ...TABS]
+    : wide.value
+      ? TABS
+      : [{ id: "check", name: "Price check" }, ...TABS],
 );
-cfg.value.tab = wide.value ? "home" : "check";
+cfg.value.tab = wide.value ? "home" : cfg.value.glance ? "item" : "check";
+
+// every check opens its sheet here, without a click
+const { state, act } = usePanel();
+watch(
+  () => state.value?.at,
+  (at, before) => {
+    if (!at || !cfg.value.glance || !cfg.value.followChecks) return;
+    // the item from before the page was opened is no reason to leave Home
+    if (before === undefined && Date.now() - at > 60_000) return;
+    cfg.value.tab = "item";
+  },
+);
+// readable in the row of browser tabs too
+watch([state, () => cfg.value.glance], ([s, glance]) => {
+  document.title =
+    glance && s?.item
+      ? `${[s.label, s.price].filter(Boolean).join(", ") || "Check"}: ${s.item.name}`
+      : "Gloamscale";
+});
 const shown = computed(() =>
   tabs.value.some((t) => t.id === cfg.value.tab)
     ? cfg.value.tab

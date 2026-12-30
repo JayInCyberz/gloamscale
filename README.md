@@ -1,4 +1,4 @@
-# Gloamscale 1.20
+# Gloamscale 1.21
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -18,20 +18,35 @@ When a newer version is out, the start window and the menu say so. Click **Updat
 ## Keys (change them in Settings)
 | Key | What it does |
 |---|---|
-| Ctrl + - on an item | Small price tag at the cursor, gone when you move away |
 | Ctrl + 0 | Prices beside the drops on screen, or beside a Remnant's rewards |
-| Ctrl + = on an item | Price check, and starts check mode |
+| Ctrl + = on an item | Small tag at the cursor, full sheet on the browser page. Also starts check mode |
+| Ctrl + - on an item | The full card over the game, for when you have one screen |
 | Ctrl + Alt + D on an item | Price check that stays open |
 | Shift + Space | Menu: Character, XP, Farm, Market, Regex, Priorities, Settings, item search |
 | Esc | Back to the game |
 
+## In the game a glance, in the browser the details
+**In the game** Ctrl + = shows one small tag at the cursor: a call (Keep, List it, Craft, Disenchant, Salvage or Vendor), one price and a short reason. It goes when you move away.
+
+**In the browser**, on your other screen, the same press opens the full sheet by itself on the **Item** page:
+- The call and why, the price to list at, the quick sale price and how sure it is.
+- Every mod with its tier, where it rolled inside that tier, and whether it is good, average or bad to sell and for your build. Open prefixes and suffixes too.
+- **Crafting for you**: whether it is worth it, which mods to look for, which orbs in which order, the cost, the rough chance and when to stop.
+- **Crafting to sell**, when it has two good mods and room for more: which mods buyers want, and the price a finished one must reach before it pays. **What do finished ones sell for?** runs one trade search and tells you if it does.
+- **If you don't keep it**: listing, disenchanting, salvaging and the vendor side by side, with the best one marked.
+- The listings it was compared with, stat by stat against the piece you wear, your recent checks and what you have on sale.
+
+The page opens in your browser when Gloamscale starts, unless one is open already or you are in the game. Drag it to your other screen once. Chances are estimates: the game doesn't publish how often each mod comes up.
+
+**Back to the old way:** Settings, Hotkeys, untick **Small tag in the game, full sheet in the browser**, or press the button at the bottom of the Item page. Ctrl + = then opens the full card again and Ctrl + - the tag.
+
 ## Check mode: no Ctrl needed
-Press Ctrl + = once. The price check opens as before and a bar at the top of the screen shows that check mode is on. While it is on:
-- **-** or **middle click** on an item shows the small price tag at the cursor.
-- **=** on an item opens the full price check. It stays open, so you can click in it without holding Ctrl. Move off it to go back to the game.
+Press Ctrl + = once. A bar at the top of the screen shows that check mode is on. While it is on:
+- **=** or **middle click** on an item shows the small tag at the cursor and fills the sheet in the browser.
+- **-** on an item opens the full card over the game. It stays open, so you can click in it without holding Ctrl. Move off it to go back to the game.
 - **Esc** ends it, and so does Ctrl + = on an empty spot or on the same item again, or a minute without a check.
 
-The - and = keys only stop reaching the game while the bar is showing. A left click would pick the item up, so that button is left alone. Pick another mouse button, or turn check mode off, under Settings, Hotkeys. Outside check mode you can still hold Ctrl and tap - from item to item.
+The - and = keys only stop reaching the game while the bar is showing. A left click would pick the item up, so that button is left alone. Pick another mouse button, or turn check mode off, under Settings, Hotkeys. Outside check mode you can still hold Ctrl and tap = from item to item.
 - Stacks and uniques show the poe.ninja average at once. Stacks show the total.
 - Rares and magic items with wanted mods get a live search, about a second. Junk gets a verdict without one, which saves the trade site's search limit.
 - An item you looked at in the last ten minutes comes back at once.
@@ -62,8 +77,8 @@ Drag a window by its title bar. The price check, Settings, the main window, the 
 
 ## In your browser, on another screen
 Press the globe in the price check or the main window, or **Open in browser** in the start window or the tray menu. Move that browser window to any screen.
-- It follows you: check an item in the game and its price, stats and listings show up there. Every tab is there too: Character, Tree, XP, Farm, Market, Loot, Regex and Priorities. Settings stay in the overlay.
-- To keep prices off the game, turn off "Also show prices over the game" at the bottom left. They come back over the game when the browser page is closed or out of sight.
+- It follows you: check an item in the game and its sheet opens there. Every tab is there too: Character, Tree, XP, Farm, Market, Loot, Regex and Priorities. Settings stay in the overlay.
+- To keep even the small tag off the game, turn off "Show the small tag in the game" at the bottom of the Item page. They come back over the game when the browser page is closed or out of sight.
 - The address is `http://localhost:47817`, so you can bookmark it. It works only on this PC and while Gloamscale runs. Other websites are refused: they can't read from it or control it.
 
 ## Prices on another screen

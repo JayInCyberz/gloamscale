@@ -393,6 +393,8 @@
     "hotkey": "Modo de auto-ocultación",
     "hotkey_locked": "Abrir sin auto-ocultación",
     "hotkey_quick": "Small price tag at the cursor",
+    "hotkey_glance": "Check an item: small tag at the cursor",
+    "hotkey_card": "Full card over the game",
     "enable_browser": "Habilitar navegador integrado",
     "use_pseudo": "Usar modificadores pseudo (desactivar si tienes problemas con la autenticación)",
     "builtin_browser_warning": "Soy consciente de que las futuras versiones pueden contener código malicioso que pueda robar mi POESESSID.",
