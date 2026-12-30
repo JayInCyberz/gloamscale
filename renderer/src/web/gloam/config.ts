@@ -1,6 +1,7 @@
 // Settings of the Gloamscale panels. Imports nothing that needs the config, so
 // it can load early.
 import { emptyPurse, type Goal, type Pace, type Purse } from "./goals";
+import type { Recap } from "./recap";
 import type { Theme } from "./themes";
 import { emptyLedger, type Ledger } from "./ledger";
 
@@ -282,6 +283,8 @@ export interface GloamConfig {
   purse: Purse;
   /** finished farming sessions, oldest first */
   paces: Pace[];
+  /** what each session came to, newest first */
+  recaps: Recap[];
   /** where you dragged them, in % of the screen; null = their usual place */
   checkAt: { x: number; y: number } | null;
   settingsAt: { x: number; y: number } | null;
@@ -371,6 +374,7 @@ export const defaultGloam = (): GloamConfig => ({
   goals: [],
   purse: emptyPurse(),
   paces: [],
+  recaps: [],
   checkAt: null,
   settingsAt: null,
   tagsAreMine: true,

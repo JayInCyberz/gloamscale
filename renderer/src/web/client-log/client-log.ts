@@ -15,6 +15,7 @@ export const logRules = {
   mine: (_event: { charName: string; charClass: string; level: number }) =>
     true,
   isNew: () => true,
+  died: (_name: string, _at: number) => {},
   /** every line, with when it was written */
   heard: (_text: string, _at: number) => {},
 };
@@ -74,6 +75,8 @@ export const useClientLog = createGlobalState(() => {
         areaLevel.value = data.areaLevel;
         zoneName.value = data.zone;
       }
+    } else if (data.type === ClientLogInfoType.PlayerDeath) {
+      logRules.died(data.charName, data.ts);
     } else if (data.type === ClientLogInfoType.LevelUp) {
       logRules.named(data.charName, data);
       // players near you show up in the log too

@@ -15,6 +15,9 @@ export interface Row {
   juice?: string;
   /** where the cursor was: a second stack of the same thing lies elsewhere */
   spot?: { x: number; y: number };
+  /** for its picture on the recap */
+  art?: string;
+  rarity?: string;
 }
 export interface StashTab {
   id: string;
@@ -45,6 +48,12 @@ export interface Session {
   /** anything else you paid */
   other: number;
   loot: Row[];
+  /** your own, from the game's log */
+  deaths?: number;
+  /** who you played when it started, and at what level */
+  began?: { charId: string; level: number } | null;
+  /** the XP bar in percent, typed in */
+  bar?: { from: number | null; to: number | null };
 }
 
 export interface Favour {
@@ -78,6 +87,9 @@ export const emptySession = (): Session => ({
   tablets: [],
   other: 0,
   loot: [],
+  deaths: 0,
+  began: null,
+  bar: { from: null, to: null },
 });
 export const emptyLedger = (): Ledger => ({
   stash: { tabs: [], days: [] },

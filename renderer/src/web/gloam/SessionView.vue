@@ -27,7 +27,7 @@
         {{ s.since ? "Pause" : outcome.ms ? "Go on" : "Start" }}
       </button>
       <button v-if="outcome.ms || s.loot.length" class="btn" @click="reset">
-        New session
+        Finish and recap
       </button>
     </div>
     <p class="tnum text-gray-300">
@@ -87,6 +87,27 @@
           ><span class="flex-1">Anything else you paid</span>
           <input v-model.number="s.other" type="number" min="0" /> ex</label
         >
+        <p v-if="s.bar" :class="$style.line">
+          <span class="flex-1">XP bar, if you want it on the recap</span>
+          <input
+            v-model.number="s.bar.from"
+            type="number"
+            min="0"
+            max="100"
+            aria-label="XP bar in percent when you started"
+            data-test="bar-from"
+          />
+          to
+          <input
+            v-model.number="s.bar.to"
+            type="number"
+            min="0"
+            max="100"
+            aria-label="XP bar in percent now"
+            data-test="bar-to"
+          />
+          %
+        </p>
         <p v-if="readLog" class="text-gray-500">
           Maps count up by themselves when you enter one while this runs.
         </p>
@@ -138,6 +159,7 @@
       Loot counts at asking prices, not at what it sold for. Things you don't
       check, such as gold, are not in it.
     </p>
+    <recap-view />
   </div>
 </template>
 
@@ -145,6 +167,7 @@
 import { computed } from "vue";
 import { AppConfig } from "../Config";
 import { perMap, type Row } from "./ledger";
+import RecapView from "./RecapView.vue";
 import { useLedger } from "./use-ledger";
 import { useMoney } from "./useMoney";
 

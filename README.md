@@ -1,4 +1,4 @@
-# Gloamscale 1.35
+# Gloamscale 1.36
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -187,6 +187,14 @@ Farm > **Profit per hour**. Press **Start**, and every item you check counts as 
 - Set what a map costs you: the waystone, and up to three tablets with their uses. Check one in the game and press **I use this** to fill it in.
 - Maps count by themselves when "read client log" is on. Net profit is loot less maps, tablets and anything else you paid.
 - Loot counts at asking prices. Gold and what you don't check are not in it.
+
+## Session recap
+Press **Finish and recap** when you stop farming (Farm > Profit per hour). You get a card with your profit, profit per hour, maps, best three drops and XP.
+
+- **Save it** as a picture, or copy it as a picture or as text. It names your class and league, never your character.
+- **XP** shows level-ups by itself. Type your XP bar at the start and at the end, and it shows parts of a level too.
+- **Deaths** count when the app reads the game's log and knows your character's name.
+- Your last 30 sessions stay in the list, so you can open an earlier one.
 
 ## Ritual: which favour to take
 The Favours window shows pictures without names, so hold the cursor on one and press **Ctrl + 0**. The app reads the tooltip's name and the Tribute under the picture, and puts it on a board, best value for the Tribute first.

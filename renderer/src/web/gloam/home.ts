@@ -391,6 +391,11 @@ export const INDEX: Array<{
         to: { tab: "farm", view: "tablets" },
       },
       {
+        name: "Profit per hour",
+        hint: "time a session, then save its recap",
+        to: { tab: "farm", view: "pace" },
+      },
+      {
         name: "Boss sheets",
         hint: "deadly attacks",
         to: { tab: "farm", view: "bosses" },

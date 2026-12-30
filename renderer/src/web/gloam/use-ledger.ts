@@ -14,6 +14,9 @@ import {
   Row,
   sum,
 } from "./ledger";
+import { logRules } from "../client-log/client-log";
+import { active, classNow } from "./profiles";
+import { keepRecap, recapOf } from "./recap";
 import { keepPace } from "./goals";
 import { isTablet, isWaystone, readTablet } from "./maps";
 import { itemKey } from "./quick";
@@ -65,6 +68,8 @@ export const useLedger = createGlobalState(() => {
       count: item.stackSize?.value ?? 1,
       ex: price?.list ?? null,
       at: Date.now(),
+      art: item.info.refName,
+      ...(item.rarity && { rarity: item.rarity }),
       ...(live && { live: true as const }),
       ...(spot && { spot: { x: spot.x, y: spot.y } }),
     };
@@ -136,6 +141,10 @@ export const useLedger = createGlobalState(() => {
   function start() {
     const l = book.value;
     l.session.since ??= Date.now();
+    const { charId, level } = AppConfig().gloam;
+    // older settings have a session without these
+    l.session.began ??= { charId, level };
+    l.session.bar ??= { from: null, to: null };
     l.countTo = { to: "loot" };
   }
   function pause() {
@@ -146,18 +155,45 @@ export const useLedger = createGlobalState(() => {
   }
   /** the waystone and tablets you run mostly stay the same */
   function reset() {
-    const { way, tablets, maps } = book.value.session;
+    const { way, tablets, maps, bar } = book.value.session;
     pause();
     const { ms, net } = result(book.value.session, loot.value.ex, Date.now());
     const cfg = AppConfig().gloam;
+    const recap = recapOf(
+      book.value.session,
+      loot.value,
+      {
+        charId: cfg.charId,
+        level: cfg.level,
+        name: active(cfg).name,
+        className: classNow(cfg),
+        league: AppConfig().leagueId ?? "",
+      },
+      Date.now(),
+    );
+    if (recap) cfg.recaps = keepRecap(cfg.recaps, recap);
     // no loot counted says nothing about what you earn
     if (loot.value.ex > 0) {
       cfg.paces = keepPace(cfg.paces, { at: Date.now(), ms, net, maps });
     }
-    book.value.session = { ...emptySession(), way, tablets };
+    // the bar goes on where it stopped
+    book.value.session = {
+      ...emptySession(),
+      way,
+      tablets,
+      bar: { from: typeof bar?.to === "number" ? bar.to : null, to: null },
+    };
   }
   /** only the overlay counts maps, or two open windows would count each twice */
   function countMaps() {
+    logRules.died = (name, at) => {
+      const { session } = book.value;
+      if (!session.since || at < session.since) return;
+      // others in your party die too
+      if (name !== active(AppConfig().gloam).name) return;
+      session.deaths = (session.deaths ?? 0) + 1;
+      saveConfig();
+    };
     watch(runs, (r, was) => {
       const { session } = book.value;
       if (!session.since || !r.seen || r.seen === was.seen) return;

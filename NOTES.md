@@ -1,3 +1,7 @@
+**1.36: session recap**
+- **Finish and recap** (Farm > Profit per hour) turns a farming session into a card: profit, profit per hour, maps, best three drops and XP.
+- **Save it as a picture**, or copy it. It never names your character. Your last 30 sessions stay in the list.
+
 **1.35: upgrade goals**
 - **Character > Upgrade goals:** pick what to save for and see how close you are, what is left to earn and about how many hours of farming that takes. It is on Home too.
 - **"Save up for it"** sits beside the offers under What to fix, on a checked item, and in the search.
