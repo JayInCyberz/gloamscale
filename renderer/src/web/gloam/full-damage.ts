@@ -5,6 +5,7 @@
 // when a build can't be worked out, the estimates in gains.ts stand in.
 import { reactive, shallowReactive } from "vue";
 import type {
+  AskSkill,
   DamageAnswer,
   DamageAsk,
   Enemy,
@@ -12,9 +13,15 @@ import type {
   EngineOpened,
   EnginePiece,
   EngineSkill,
+  EngineSupport,
+  GemSwap,
+  PointSwap,
+  SkillAsk,
 } from "@ipc/engine";
-import type { GloamConfig } from "./config";
+import type { GloamConfig, TreeSpec } from "./config";
 import type { Me } from "./gains";
+import type { GemGains } from "./gems";
+import { lanesOf } from "./tree";
 import { mainSkill, playOf, styleOf } from "./style";
 
 export const ENEMIES: Array<[Enemy, string]> = [
@@ -41,8 +48,15 @@ export function buildOf(cfg: GloamConfig): EngineBuild | null {
         .map((slot) => ({ slot, text: null })),
     ],
     enemy: enemyOf(cfg),
+    // the points you marked as taken since then count too
+    ...(cfg.myTree?.spec.nodes.length && {
+      tree: pointsOf(cfg.myTree.spec),
+      class: cfg.myTree.spec.classId,
+    }),
   };
 }
+const pointsOf = (spec: TreeSpec): Array<[number, number]> =>
+  [...lanesOf(spec)].sort((a, b) => a[0] - b[0]);
 
 /** What one or more of them does a second, with the number of minions you said */
 export function minionsOf(s: EngineSkill, cfg: GloamConfig): number {
@@ -94,12 +108,16 @@ type Job = {
   minions: number;
   /** with the second weapons */
   second?: boolean;
-} & ({ set: EnginePiece[] } | { line: string });
+  kind: SkillAsk["do"];
+  /** what is asked, one of the kind's list */
+  what: SkillAsk["list"][number];
+};
+type Known = number | null | EngineSupport[];
 
 /** by build: what its skills do */
 const builds = shallowReactive(new Map<string, EngineOpened>());
 /** by question; null when it can't be worked out */
-const answers = shallowReactive(new Map<string, number | null>());
+const answers = shallowReactive(new Map<string, Known>());
 export const engine = reactive({ busy: false, error: "" });
 
 /** a long code makes a long key, and it is looked up often */
@@ -171,7 +189,7 @@ async function work() {
       const same = (j: Job) =>
         j.skill === first.skill &&
         j.second === first.second &&
-        "set" in j === "set" in first;
+        j.kind === first.kind;
       const now = first ? jobs.filter(same).slice(0, AT_ONCE) : [];
       jobs = jobs.filter((j) => !now.includes(j));
       let said: DamageAnswer;
@@ -179,15 +197,14 @@ async function work() {
         said = await send({
           build: base.build,
           ...(first && {
-            ["set" in first ? "compare" : "lines"]: {
+            ask: {
+              do: first.kind,
               group: first.skill.group,
               active: first.skill.active,
               minions: Math.max(1, first.minions),
               ...(first.second && { set: 2 }),
-              ...("set" in first
-                ? { sets: now.map((j) => ("set" in j ? j.set : [])) }
-                : { lines: now.map((j) => ("line" in j ? j.line : "")) }),
-            },
+              list: now.map((j) => j.what),
+            } as AskSkill,
           }),
         });
       } catch (e) {
@@ -204,10 +221,10 @@ async function work() {
       }
       engine.error = "";
       builds.set(base.key, said.opened);
-      const out = said.compared ?? said.lines ?? [];
+      const out = said.said ?? [];
       now.forEach((j, i) => {
         const n = out[i];
-        answers.set(j.key, typeof n === "number" ? n : null);
+        answers.set(j.key, n === false || n === undefined ? null : n);
       });
       if (answers.size > KEPT) {
         const old = [...answers.keys()].slice(0, answers.size - KEPT);
@@ -230,6 +247,7 @@ function openedOf(
     hash(build.code),
     build.enemy,
     ...build.worn.map((w) => `${w.slot}=${hash(w.text ?? "")}`),
+    build.tree ? hash(build.tree.join(";")) : "",
   ].join("|");
   const base = { build, key };
   const opened = builds.get(key);
@@ -240,7 +258,7 @@ function openedOf(
   return { base, opened };
 }
 
-function ask(job: Job): number | null | undefined {
+function ask(job: Job): Known | undefined {
   const known = answers.get(job.key);
   if (
     known === undefined &&
@@ -260,6 +278,21 @@ function ask(job: Job): number | null | undefined {
 /** Every skill of yours and what it does, undefined while it is worked out */
 export const skillsOf = (cfg: GloamConfig) => openedOf(cfg)?.opened;
 
+/** One question about a skill of yours. undefined: not yet; null: can't be said */
+function about(
+  cfg: GloamConfig,
+  skill: EngineSkill,
+  q: Pick<Job, "kind" | "what" | "second">,
+  /** what tells it from the other questions */
+  id: string,
+) {
+  const at = openedOf(cfg);
+  if (!at?.opened) return undefined;
+  const minions = minionsOf(skill, cfg);
+  const key = `${at.base.key}|${skill.group}.${skill.active}x${minions}${q.second ? "II" : ""}|${q.kind} ${id}`;
+  return ask({ key, base: at.base, skill, minions, ...q });
+}
+
 export type Full = (pieces: EnginePiece[], set?: 1 | 2) => number | undefined;
 
 /**
@@ -269,40 +302,89 @@ export type Full = (pieces: EnginePiece[], set?: 1 | 2) => number | undefined;
  */
 export function fullOf(cfg: GloamConfig): Full {
   return (pieces, set) => {
-    const at = openedOf(cfg);
-    if (!at?.opened) return undefined;
+    const skills = skillsOf(cfg)?.skills;
+    if (!skills) return undefined;
     const second = set
       ? set === 2
       : pieces.every((p) => p.slot.startsWith("Set II "));
-    const skill = pickSkill(at.opened.skills, cfg, second ? 2 : undefined);
+    const skill = pickSkill(skills, cfg, second ? 2 : undefined);
     if (!skill) return undefined;
-    const minions = minionsOf(skill, cfg);
-    const key = [
-      at.base.key,
-      `${skill.group}.${skill.active}x${minions}${second ? "II" : ""}`,
-      ...pieces.map(
-        (p) => `${p.slot}=${hash(p.text ?? "")}${p.runes ? "r" : ""}`,
-      ),
-    ].join("|");
-    return (
-      ask({ key, base: at.base, skill, minions, second, set: pieces }) ??
-      undefined
+    const id = pieces
+      .map((p) => `${p.slot}=${hash(p.text ?? "")}${p.runes ? "r" : ""}`)
+      .join("|");
+    return num(
+      about(cfg, skill, { kind: "compare", what: pieces, second }, id),
     );
   };
 }
+const num = (n: Known | undefined) => (typeof n === "number" ? n : undefined);
 
 /** What one more mod would add; null when the engine doesn't know the line */
-export function lineAdds(
+export const lineAdds = (cfg: GloamConfig, skill: EngineSkill, line: string) =>
+  about(cfg, skill, { kind: "lines", what: line }, line) as
+    number | null | undefined;
+
+/** What another gem, or another level of one, does for a skill */
+export const gemAdds = (cfg: GloamConfig, skill: EngineSkill, swap: GemSwap) =>
+  num(
+    about(
+      cfg,
+      skill,
+      { kind: "gems", what: swap },
+      `${swap.group ?? ""}-${swap.off ?? ""}+${swap.on ?? ""}@${swap.level ?? ""}`,
+    ),
+  );
+
+/** Every support that fits a skill and that you don't have on it, best first */
+export const supportsFor = (cfg: GloamConfig, skill: EngineSkill) =>
+  about(cfg, skill, { kind: "supports", what: null }, "") as
+    EngineSupport[] | null | undefined;
+
+/** What passive points add to your damage; `second`: with the other weapons */
+export function pointsAdd(
   cfg: GloamConfig,
-  skill: EngineSkill,
-  line: string,
-): number | null | undefined {
-  const at = openedOf(cfg);
-  if (!at?.opened) return undefined;
-  const minions = minionsOf(skill, cfg);
-  const key = `${at.base.key}|${skill.group}.${skill.active}x${minions}|+${line}`;
-  return ask({ key, base: at.base, skill, minions, line });
+  swap: PointSwap,
+  second = false,
+): number | undefined {
+  const skills = skillsOf(cfg)?.skills;
+  const skill = skills && pickSkill(skills, cfg, second ? 2 : undefined);
+  if (!skill) return undefined;
+  return num(
+    about(
+      cfg,
+      skill,
+      { kind: "points", what: swap, second },
+      `${swap.on?.join(";") ?? ""}/${swap.off?.join(";") ?? ""}`,
+    ),
+  );
 }
+
+/** The skill of yours that a gem gives, the one that does damage if there are more */
+export function skillOf(cfg: GloamConfig, gem: string): EngineSkill | null {
+  const all = skillsOf(cfg)?.skills ?? [];
+  const own = all.filter((s) => (s.gem ?? nameOf(s)) === gem);
+  return own.find((s) => totalOf(s, cfg) > 0 && !s.once) ?? own[0] ?? null;
+}
+/** What the gem page asks; a buff that does no damage is judged by your main skill */
+export const gemGains = (cfg: GloamConfig): GemGains => ({
+  adds(name, swap) {
+    const skill = skillOf(cfg, name);
+    if (!skill) return undefined;
+    if (totalOf(skill, cfg) > 0) {
+      const more = gemAdds(cfg, skill, swap);
+      return more === undefined ? undefined : { more };
+    }
+    const main = pickSkill(skillsOf(cfg)!.skills, cfg);
+    if (!main) return undefined;
+    const more = gemAdds(cfg, main, { ...swap, group: skill.group });
+    return more === undefined ? undefined : { more, of: nameOf(main) };
+  },
+  best(name) {
+    const skill = skillOf(cfg, name);
+    if (!skill || !totalOf(skill, cfg)) return undefined;
+    return supportsFor(cfg, skill) ?? undefined;
+  },
+});
 
 /** You, as gains.ts and whatif.ts compare you */
 export const meOf = (cfg: GloamConfig): Me => ({

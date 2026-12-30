@@ -31,6 +31,7 @@ const skill = (name: string, more: Partial<EngineSkill>): EngineSkill => ({
   chance: 100,
   dots: {},
   types: {},
+  supports: [],
   ...more,
 });
 const skills = [
@@ -51,8 +52,7 @@ beforeEach(() => {
     return Promise.resolve<DamageAnswer>({
       ok: true,
       opened: { skills, unread: [], level: 90 },
-      compared: a.compare?.sets.map((_, i) => 0.1 * (i + 1)),
-      lines: a.lines?.lines.map((l) => (l === "odd" ? false : 0.2)),
+      said: a.ask?.list.map((l, i) => (l === "odd" ? false : 0.1 * (i + 1))),
     });
   });
 });
@@ -71,7 +71,7 @@ describe("the damage of your whole build", () => {
     await wait();
     expect(full(on("Helmet"))).toBeCloseTo(0.1);
     expect(full(on("Boots"))).toBeCloseTo(0.2);
-    expect(asked.filter((a) => a.compare)).toHaveLength(1);
+    expect(asked.filter((a) => a.ask)).toHaveLength(1);
     await wait();
     expect(asked).toHaveLength(2);
   });
@@ -81,7 +81,7 @@ describe("the damage of your whole build", () => {
     await wait();
     fullOf(cfg)(on("Set II Weapon"));
     await wait();
-    expect(asked.at(-1)!.compare!.group).toBe(2);
+    expect(asked.at(-1)!.ask!.group).toBe(2);
   });
 
   it("goes by the skill itself, not by a finishing blow of its gem", () => {

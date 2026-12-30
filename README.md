@@ -211,10 +211,11 @@ Character, **What to fix**. Everything the gear plan and **Find one** turn up is
 
 **Character > Build > Gems and jewels** lists gem levels and supports worth buying, with the price and the reason. What helps most for its price comes first, what is over your budget last.
 
-- Supports come from the build you follow, or for the Eclipse Assassin from guides linked on the page. For other builds they are the ones the game itself suggests for that skill.
+- Supports come from the build you follow, or for the Eclipse Assassin from guides linked on the page. For other builds they are the ones that add the most damage, or the ones the game itself suggests while that isn't known.
+- **Supports by damage** tries every support that fits a skill in your own build: what it adds in a free socket, and in place of the support that does the least. It counts damage only, so read what a support does before you buy it. Lineage supports are marked "one of a kind".
 - When a skill may have no free socket, it adds the price of the Jeweller's Orb.
 - It counts your jewel sockets, finds the empty ones, and names the jewel to replace first. **Find one** searches the trade site once, for a jewel with rolls you can use.
-- The order is a rule of thumb. Check the attributes a gem asks for before you buy it.
+- What a gem does besides damage is a rule of thumb. Check the attributes a gem asks for before you buy it.
 
 ## Deaths: what keeps killing you
 
@@ -402,14 +403,15 @@ Shift + Space, then Tree.
   Any other code or share link works too: paste it and press Follow this build.
 - **Your own tree** comes along when you import your character in the Character tab. You can also paste
   a code and press This is my tree, or click points on the map to mark them as yours.
-- **Take next** lists what to take, best value per point first, always joined to your tree. Click a row to see the
+- **Take next** lists what to take, most damage per point first or by your priorities, always joined to your tree. Click a row to see the
   way on the map, numbered. Press Took it once you have the points.
 - **Set I and Set II** show what counts with each weapon set. Ascendancy points have their own list.
+- **Most damage near you** shows the points within five of your tree that add the most damage for what they cost.
 - **Resistance near you** shows the cheapest cold and chaos resistance around your tree.
 - **Not in the build** lists points to refund, in an order that cuts nothing off.
 - The price window shows the next points as well.
 
-Values come from your Priorities. They are a rule of thumb, not a damage simulation. A mod marked "no use" does nothing for the skills you have. Your character
+Damage is worked out for your whole build, see **Your damage** below, and needs a character read in with 1.58 or later. Values come from your Priorities and are a rule of thumb. A mod marked "no use" does nothing for the skills you have. Your character
 does not update by itself: import again, or use Took it.
 
 ## Your damage

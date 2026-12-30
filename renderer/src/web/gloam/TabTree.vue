@@ -143,9 +143,21 @@
               }}.
             </p>
             <template v-for="list in lists" :key="list.name">
-              <h3 class="font-poe-sc mt-3 text-lg text-gray-100 first:mt-0">
-                {{ list.name }}
-              </h3>
+              <div class="mt-3 flex items-baseline gap-2 first:mt-0">
+                <h3 class="font-poe-sc flex-1 text-lg text-gray-100">
+                  {{ list.name }}
+                </h3>
+                <select
+                  v-if="list.name === 'Take next' && real"
+                  v-model="by"
+                  :class="$style.pick"
+                  aria-label="Order by"
+                  data-test="tree-by"
+                >
+                  <option value="damage">most damage first</option>
+                  <option value="priorities">by your priorities</option>
+                </select>
+              </div>
               <div
                 v-for="s in list.steps"
                 :key="keyOf(s)"
@@ -165,7 +177,15 @@
                   <template v-if="laneName(s)">{{ laneName(s) }}. </template
                   ><template v-if="whyOf(s)"
                     >{{ sentence(whyOf(s)) }}. </template
-                  ><span class="tnum text-gray-500"
+                  ><span
+                    v-if="adds(s) !== undefined"
+                    class="tnum"
+                    :class="
+                      adds(s)! > 0.0005 ? 'text-green-400' : 'text-gray-500'
+                    "
+                    data-test="tree-damage"
+                    >{{ sayDamage(adds(s)!) }}</span
+                  ><span v-else class="tnum text-gray-500"
                     >Value {{ s.rate.toFixed(1) }} a point</span
                   >
                 </p>
@@ -209,6 +229,47 @@
             </template>
           </template>
 
+          <template v-if="strong.length">
+            <h3 class="font-poe-sc mt-4 text-lg text-gray-100">
+              Most damage near you
+            </h3>
+            <p class="leading-snug text-gray-400">
+              Within five points of your tree, best for each point first.
+            </p>
+            <div
+              v-for="p in strong"
+              :key="p.goal"
+              :class="[$style.step, { [$style.lit]: lit === `hit${p.goal}` }]"
+              data-test="tree-strong"
+              @click="light(`hit${p.goal}`, p.path)"
+            >
+              <div class="flex items-baseline gap-2">
+                <b class="min-w-0 flex-1 font-semibold text-gray-100">{{
+                  about(p.goal).name
+                }}</b>
+                <span class="tnum whitespace-nowrap text-gray-300">{{
+                  pointsOf(p.path.length)
+                }}</span>
+              </div>
+              <p class="leading-snug text-gray-400">
+                <span class="tnum text-green-400">{{
+                  sayDamage(p.more)
+                }}</span>{{
+                  inBuildText({ path: p.path, inBuild: inBuild(p.path) })
+                }}
+              </p>
+              <template v-if="lit === `hit${p.goal}`">
+                <p
+                  v-for="line in about(p.goal).stats"
+                  :key="line"
+                  class="leading-snug text-gray-300"
+                >
+                  {{ line }}
+                </p>
+              </template>
+            </div>
+          </template>
+
           <template v-if="near.length && !otherClass">
             <h3 class="font-poe-sc mt-4 text-lg text-gray-100">
               Resistance near you
@@ -250,7 +311,10 @@
                   :key="id"
                   @click="light(`off${id}`, [id])"
                 >
-                  {{ about(id).name }}
+                  {{ about(id).name
+                  }}<span v-if="loss(id)" class="tnum text-red-400"
+                    >, {{ sayDamage(loss(id)!) }}</span
+                  >
                 </li>
               </ol>
               <p v-if="plan.refund.length > 8" class="text-gray-500">
@@ -284,8 +348,16 @@
             }}.
           </p>
           <p class="mt-4 leading-snug text-gray-500">
-            Values are a rule of thumb from your Priorities, not a damage
-            simulation. Click a point on the map to mark it as yours or not.
+            <template v-if="real"
+              >Damage is what {{ real }} gains from all points of a step
+              together, worked out with Path of Building's rules. Points that
+              only count in some moments can show less than they give. "Value"
+              is a rule of thumb from your Priorities.</template
+            ><template v-else
+              >Values are a rule of thumb from your Priorities, not a damage
+              simulation.</template
+            >
+            Click a point on the map to mark it as yours or not.
           </p>
         </aside>
       </div>
@@ -297,8 +369,20 @@
 import { computed, shallowRef, watch } from "vue";
 import { AppConfig, saveConfig } from "../Config";
 import type { Lane } from "./config";
-import { describe, inOrder, laneOf, ResSource, Step, TreeNode } from "./tree";
+import {
+  bestNear,
+  describe,
+  inOrder,
+  laneOf,
+  nearPoints,
+  ResSource,
+  Step,
+  TreeNode,
+} from "./tree";
+import { nameOf, pickSkill, pointsAdd, skillsOf } from "./full-damage";
+import { signed } from "./gains";
 import { classNow } from "./profiles";
+import { playOf } from "./style";
 import { GUIDE, useTree } from "./use-tree";
 import TreeMap from "./TreeMap.vue";
 
@@ -390,9 +474,70 @@ const laneTabs = computed(() => [
     .map((n) => ({ id: n as Lane, name: `Set ${"I".repeat(n)}` })),
 ]);
 const more = shallowRef(false);
+
+/** the skill the damage is about; empty while it isn't known */
+const real = computed(() => {
+  const skills = otherClass.value ? undefined : skillsOf(cfg.value)?.skills;
+  const skill = skills && pickSkill(skills, cfg.value);
+  return skill ? nameOf(skill) : "";
+});
+const by = computed({
+  get: () => playOf(cfg.value).treeBy ?? "damage",
+  set: (to) => {
+    cfg.value.play = {
+      ...playOf(cfg.value),
+      treeBy: to === "priorities" ? to : undefined,
+    };
+    saveConfig();
+  },
+});
+function adds(s: Step) {
+  if (!real.value || s.lane === 3) return undefined;
+  return pointsAdd(
+    cfg.value,
+    { on: s.path.map((p) => [p.id, p.lane]) },
+    s.lane === 2,
+  );
+}
+const sayDamage = (n: number) =>
+  Math.abs(n) > 0.0005 ? `${signed(n)} damage` : "No damage";
+/** by damage; what adds none keeps the order of your priorities behind it */
+const ranked = (list: Step[]) => {
+  if (by.value !== "damage" || !real.value) return inOrder(list);
+  const known = list.map((s) => ({ s, more: adds(s) }));
+  if (known.some((k) => k.more === undefined && k.s.lane !== 3))
+    return inOrder(list);
+  const old = new Map(list.map((s) => [s, s.value]));
+  return inOrder(
+    known.map(({ s, more }) => ({
+      ...s,
+      value: Math.max(0, more ?? 0) * 100 + old.get(s)! * 0.001,
+    })),
+  );
+};
+const around = computed(() =>
+  data.value && mine.value && real.value
+    ? nearPoints(data.value, mine.value)
+    : [],
+);
+const strong = computed(() =>
+  bestNear(
+    around.value.flatMap((p) => {
+      const more = pointsAdd(cfg.value, { on: p.path.map((id) => [id, 0]) });
+      return more === undefined ? [] : [{ ...p, more }];
+    }),
+  ),
+);
+const loss = (id: number) => {
+  const n = real.value && pointsAdd(cfg.value, { off: [id] });
+  return n && n < -0.0005 ? n : undefined;
+};
+const inBuild = (path: number[]) =>
+  path.filter((id) => target.value?.nodes.includes(id)).length;
+
 const steps = computed(() => {
   const all = plan.value?.steps ?? [];
-  return inOrder(
+  return ranked(
     all.filter(
       (s) =>
         s.lane !== "asc" &&
@@ -402,7 +547,7 @@ const steps = computed(() => {
 });
 /** these cost another kind of point, so they get their own list */
 const ascendancy = computed(() =>
-  inOrder((plan.value?.steps ?? []).filter((s) => s.lane === "asc")),
+  ranked((plan.value?.steps ?? []).filter((s) => s.lane === "asc")),
 );
 const lists = computed(() =>
   [
@@ -473,7 +618,7 @@ const gainText = (g: ResSource["gain"]) =>
       .map(([el, v]) => `${el} +${v}%`)
       .join(", "),
   );
-const inBuildText = (r: ResSource) =>
+const inBuildText = (r: Pick<ResSource, "path" | "inBuild">) =>
   !target.value
     ? ""
     : r.inBuild === r.path.length

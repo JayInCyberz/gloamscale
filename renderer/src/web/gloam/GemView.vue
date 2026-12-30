@@ -22,7 +22,9 @@
               ? "Supports come from the build you follow."
               : eclipse
                 ? "Skills and supports the guides below use, checked against yours."
-                : "Supports are the ones the game itself suggests for each skill. Follow a build and it lists that build's instead."
+                : exact
+                  ? "Supports are the ones that add the most damage. Follow a build and it lists that build's instead."
+                  : "Supports are the ones the game itself suggests for each skill. Follow a build and it lists that build's instead."
           }}
         </p>
         <p v-if="!buys.length" class="mt-2 text-gray-100">
@@ -72,9 +74,15 @@
         <p class="mt-2 text-gray-500">
           An uncut gem raises a skill you have or cuts a new one. Check the
           attributes the gem asks for in the game first. The order is what helps
-          most for its price, a rule of thumb.
+          most for its price{{
+            exact
+              ? ". Damage is worked out for your whole build. What a gem does besides damage is a rule of thumb."
+              : ", a rule of thumb."
+          }}
         </p>
       </section>
+
+      <support-ranks />
 
       <section data-test="jewels">
         <h3 class="font-poe-sc text-lg text-gray-100">Jewels</h3>
@@ -253,7 +261,9 @@ import {
   jewelStats,
   Judged,
 } from "./gems";
+import { gemGains, skillsOf } from "./full-damage";
 import { go } from "./nav";
+import SupportRanks from "./SupportRanks.vue";
 import { socketsOf } from "./tree";
 import { useGems } from "./use-gems";
 import { useMoney } from "./useMoney";
@@ -269,10 +279,11 @@ const tree = useTree();
 tree.open();
 
 const all = shallowRef(false);
-const buys = computed(() => gemBuys(cfg.value, itemEx));
+const buys = computed(() => gemBuys(cfg.value, itemEx, gemGains(cfg.value)));
 const shown = computed(() =>
   all.value ? buys.value : buys.value.slice(0, SHORT),
 );
+const exact = computed(() => skillsOf(cfg.value) != null);
 const bare = computed(() => emptySupports(cfg.value));
 
 const mine = computed(() => {

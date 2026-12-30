@@ -15,14 +15,15 @@ end
 -- ---------------------------------------------------------------- one skill
 
 --- Everything a skill does a second: hits, ailments, damage over time, its minions.
---- `set`: with those weapons, instead of the ones it is used with
-local function work(group, active, set)
+--- `set`: with those weapons, instead of the ones it is used with; `with`: other passive points
+local function work(group, active, set, with)
 	local g = build.skillsTab.socketGroupList[group]
 	local was = g.mainActiveSkill
 	g.mainActiveSkill = active
 	local ok, env = pcall(function()
-		local env = calcs.initEnv(build, "CALCULATOR",
-			{ weaponSet = set or g.usingSkillSet, mainSocketGroup = group })
+		local over = { weaponSet = set or g.usingSkillSet, mainSocketGroup = group }
+		for k, v in pairs(with or {}) do over[k] = v end
+		local env = calcs.initEnv(build, "CALCULATOR", over)
 		env.triggerSourceCache = {}
 		calcs.perform(env, true)
 		return env
@@ -57,7 +58,7 @@ local function about(group, active, skill)
 		hits = finite(from.TotalDPS), cooldown = finite(from.Cooldown),
 		-- one use of it, for skills you don't repeat: "own" is then what a use does
 		once = ((m and own(m) > 0 and env.minion.mainSkill or s).skillData or {}).showAverage and true or nil,
-		dots = {}, types = {},
+		dots = {}, types = {}, supports = {},
 	}
 	for name, key in pairs{ bleeding = "BleedDPS", ignite = "IgniteDPS", poison = "PoisonDPS",
 		["damage over time"] = "TotalDot", decay = "DecayDPS" } do
@@ -69,6 +70,12 @@ local function about(group, active, skill)
 		for _, o in ipairs{ from, from.MainHand or {}, from.OffHand or {} } do n = n + finite(o[key]) end
 		if n > 0 then out.types[kind] = n end
 	end
+	for _, gem in ipairs(build.skillsTab.socketGroupList[group].gemList) do
+		if gem.enabled and gem.gemData and gem.gemData.grantedEffect.support then
+			out.supports[#out.supports + 1] = gem.nameSpec
+		end
+	end
+	setmetatable(out.supports, { __jsontype = "array" })
 	setmetatable(out.dots, { __jsontype = "object" })
 	setmetatable(out.types, { __jsontype = "object" })
 	return out
@@ -132,6 +139,81 @@ local function wear(pieces)
 	return back
 end
 
+-- -------------------------------------------------------- gems and points
+
+local function gemCalled(name)
+	for id, gem in pairs(data.gems) do
+		if gem.name == name and not gem.grantedEffect.legacy then return id, gem end
+	end
+end
+--- One gem in, one out, or one at another level: { group, off, on, level }
+local function socket(p, group)
+	local g = build.skillsTab.socketGroupList[p.group or group]
+	if not g then return nil end
+	local was, list, found = g.gemList, {}, not (p.off or p.level)
+	for _, gem in ipairs(was) do
+		if p.off and not found and gem.nameSpec == p.off then
+			found = true
+		elseif p.level and not found and gem.nameSpec == p.on then
+			local copy = copyTable(gem, true)
+			copy.level, copy.displayEffect, found = p.level, nil, true
+			list[#list + 1] = copy
+		else
+			list[#list + 1] = gem
+		end
+	end
+	if not found then return nil end
+	if p.on and not p.level then
+		local id, gem = gemCalled(p.on)
+		if not gem then return nil end
+		list[#list + 1] = { level = 1, quality = 0, count = 1, enabled = true, enableGlobal1 = true,
+			enableGlobal2 = true, gemId = id, nameSpec = gem.name, skillId = gem.grantedEffectId }
+	end
+	g.gemList = list
+	build.skillsTab:ProcessSocketGroup(g)
+	return function()
+		g.gemList = was
+		build.skillsTab:ProcessSocketGroup(g)
+	end
+end
+
+--- Points taken or given back: { on = { { id, weapon set } }, off = { id } }
+local function points(p)
+	local with, undo = { addNodes = {}, removeNodes = {} }, {}
+	for _, x in ipairs(p.on or {}) do
+		local node = build.spec.nodes[x[1]]
+		if not node then return nil end
+		if not node.alloc then
+			undo[#undo + 1] = { node, node.allocMode }
+			node.allocMode = x[2]
+			with.addNodes[node] = true
+		end
+	end
+	for _, id in ipairs(p.off or {}) do
+		local node = build.spec.nodes[id]
+		if not node then return nil end
+		with.removeNodes[node] = true
+	end
+	return function() for _, u in ipairs(undo) do u[1].allocMode = u[2] end end, with
+end
+--- Your tree as you keep it in the app, when it moved on since the build was read in
+local function grow(list, class)
+	local spec, want = build.spec, {}
+	-- the tree in the app can be for another class
+	if (spec.tree.classIntegerIdMap[class] or class) ~= spec.curClassId then return end
+	for _, x in ipairs(list) do want[x[1]] = x[2] end
+	for id, node in pairs(spec.nodes) do
+		local plain = node.type ~= "ClassStart" and node.type ~= "AscendClassStart" and not node.isFreeAllocate
+		if want[id] and plain then
+			node.alloc, node.allocMode = true, want[id]
+			spec.allocNodes[id] = node
+		elseif plain and node.alloc and spec.allocNodes[id] then
+			node.alloc = false
+			spec.allocNodes[id] = nil
+		end
+	end
+end
+
 -- ---------------------------------------------------------------- commands
 
 local base = {}
@@ -148,6 +230,7 @@ function DO.open(a)
 	for _, p in ipairs(a.worn or {}) do
 		if not wear({ p }) then unread[#unread + 1] = p.slot end
 	end
+	if a.tree and #a.tree > 0 then grow(a.tree, a.class) end
 	build.buildFlag = true
 	runCallback("OnFrame")
 	local list = {}
@@ -167,30 +250,70 @@ local function now(a)
 	local key = a.group .. "/" .. a.active .. "/" .. (a.minions or 1) .. "/" .. (a.set or 0)
 	if not base[key] then
 		local env = work(a.group, a.active, a.set)
-		base[key] = env and both(env, a.minions) or 0
+		base[key] = { env and both(env, a.minions) or 0, env and env.player.mainSkill.activeEffect.grantedEffect.name }
 	end
-	return base[key]
+	return base[key][1], base[key][2]
 end
 --- `change` puts something on and gives back what undoes it
-local function each(a, list, change)
-	local was, out = now(a), {}
-	for i, x in ipairs(list) do
+local function each(a, change)
+	local was, name = now(a)
+	local out = {}
+	for i, x in ipairs(a.list) do
 		out[i] = false
-		local back = was > 0 and change(x)
+		local back, with
+		if was > 0 then back, with = change(x, a.group) end
 		if back then
-			local env = work(a.group, a.active, a.set)
+			local env = work(a.group, a.active, a.set, with)
 			back()
-			if env then out[i] = both(env, a.minions) / was - 1 end
+			-- a gem can bring a skill of its own; only the same one can be compared
+			if env and env.player.mainSkill.activeEffect.grantedEffect.name == name then out[i] = both(env, a.minions) / was - 1 end
 		end
 	end
 	return out
 end
-function DO.compare(a) return each(a, a.sets, wear) end
+function DO.compare(a) return each(a, wear) end
+function DO.gems(a) return each(a, socket) end
+function DO.points(a) return each(a, points) end
+
+--- Every support that fits the skill and what it adds in a socket of its own
+function DO.supports(a)
+	local env = work(a.group, a.active, a.set)
+	if not env then return { {} } end
+	local on = { env.player.mainSkill, env.minion and env.minion.mainSkill }
+	local own = {}
+	for _, gem in ipairs(build.skillsTab.socketGroupList[a.group].gemList) do own[gem.nameSpec] = true end
+	local names, lineage = {}, {}
+	for _, gem in pairs(data.gems) do
+		local e = gem.grantedEffect
+		local need = e.levels and e.levels[1] and e.levels[1].levelRequirement or 0
+		if e.support and not (e.legacy or e.fromItem or e.fromTree or e.hideFromSideBar or own[gem.name])
+			and need <= build.characterLevel then
+			for _, skill in pairs(on) do
+				if calcLib.canGrantedEffectSupportActiveSkill(e, skill) then
+					names[#names + 1] = gem.name
+					lineage[gem.name] = e.isLineage and true or nil
+					break
+				end
+			end
+		end
+	end
+	table.sort(names)
+	a.list = {}
+	for i, name in ipairs(names) do a.list[i] = { on = name } end
+	local more, out = each(a, socket), {}
+	for i, name in ipairs(names) do
+		if more[i] and math.abs(more[i]) > 0.0005 then
+			out[#out + 1] = { name = name, more = more[i], lineage = lineage[name] }
+		end
+	end
+	table.sort(out, function(x, y) return x.more > y.more or x.more == y.more and x.name < y.name end)
+	return { setmetatable(out, { __jsontype = "array" }) }
+end
 
 --- The same for single lines, as if one more mod like it were on your gear
 function DO.lines(a)
 	local config = build.configTab
-	return each(a, a.lines, function(line)
+	return each(a, function(line)
 		local mods, rest = modLib.parseMod(line)
 		if not mods or (rest and rest:match("%S")) then return nil end
 		config:BuildModList()

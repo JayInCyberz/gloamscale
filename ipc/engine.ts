@@ -16,6 +16,10 @@ export interface EngineBuild {
   /** put on since the build was read in */
   worn: EnginePiece[];
   enemy: Enemy;
+  /** your passive points and their weapon set, 0 for both */
+  tree?: Array<[number, number]>;
+  /** the class that tree is for */
+  class?: number;
 }
 export interface EngineSkill {
   name: string;
@@ -25,6 +29,8 @@ export interface EngineSkill {
   active: number;
   /** weapon set */
   set: number;
+  /** the names of those in its sockets */
+  supports: string[];
   /** the numbers are for one use, not a second, since you don't repeat it */
   once?: boolean;
   /** a second, damage over time included */
@@ -57,49 +63,70 @@ export interface AskOpen extends Omit<EngineBuild, "code"> {
   do: "open";
   xml: string;
 }
-export interface AskCompare {
-  do: "compare";
+/** One gem of a skill in, out or both; or one it has at another level */
+export interface GemSwap {
+  /** the skill whose sockets these are, when it isn't the one asked about */
+  group?: number;
+  off?: string;
+  on?: string;
+  /** `on` is there already and goes to this level */
+  level?: number;
+}
+/** Passive points taken and given back */
+export interface PointSwap {
+  /** [point, weapon set], 0 for both sets */
+  on?: Array<[number, number]>;
+  off?: number[];
+}
+export interface EngineSupport {
+  name: string;
+  more: number;
+  /** one of a kind, sold by its name */
+  lineage?: boolean;
+}
+
+/** What can be asked about a skill, one answer for each in the list */
+export type SkillAsk =
+  | { do: "compare"; list: EnginePiece[][] }
+  /** "10% increased Attack Speed" */
+  | { do: "lines"; list: string[] }
+  | { do: "gems"; list: GemSwap[] }
+  | { do: "points"; list: PointSwap[] }
+  /** every support that fits; the list holds one thing of no meaning */
+  | { do: "supports"; list: [null] };
+export type AskSkill = SkillAsk & {
   group: number;
   active: number;
   /** how many minions of it you have */
   minions?: number;
   /** with the weapons of this set, whichever one the skill is used with */
   set?: number;
-  sets: EnginePiece[][];
-}
-export interface AskLines {
-  do: "lines";
-  group: number;
-  active: number;
-  minions?: number;
-  /** "10% increased Attack Speed" */
-  lines: string[];
-}
+};
 export interface AskRead {
   do: "read";
   text: string;
   old?: string;
   runes?: boolean;
 }
-export type EngineAsk = AskOpen | AskCompare | AskLines | AskRead;
+export type EngineAsk = AskOpen | AskSkill | AskRead;
 export type EngineAnswer<A extends EngineAsk> = A extends AskOpen
   ? EngineOpened
-  : A extends AskCompare | AskLines
-    ? /** 0.1 = 10% more; false when it can't be worked out */
-      Array<number | false>
-    : Record<string, number | string | undefined>;
+  : A extends { do: "supports" }
+    ? [EngineSupport[]]
+    : A extends AskSkill
+      ? /** 0.1 = 10% more; false when it can't be worked out */
+        Array<number | false>
+      : Record<string, number | string | undefined>;
 
 /** What a page sends: the build every time, since the engine may have been closed */
 export interface DamageAsk {
   build: EngineBuild;
-  compare?: Omit<AskCompare, "do">;
-  lines?: Omit<AskLines, "do">;
+  ask?: AskSkill;
 }
 export type DamageAnswer =
   | {
       ok: true;
       opened: EngineOpened;
-      compared?: Array<number | false>;
-      lines?: Array<number | false>;
+      said?: Array<number | false | EngineSupport[]>;
     }
   | { ok: false; error: string };

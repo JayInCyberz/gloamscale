@@ -10,6 +10,7 @@ import {
   jewelSockets,
   judgeJewel,
   levelToBuy,
+  worthHaving,
 } from "@/web/gloam/gems";
 import { readCharacter } from "@/web/gloam/pob";
 import { openTree, socketsOf } from "@/web/gloam/tree";
@@ -54,6 +55,57 @@ describe("which gem level to buy", () => {
   });
   it("asks for nothing once it is as high as it goes", () => {
     expect(levelToBuy(14, 60, 30, price)).toBeNull();
+  });
+});
+
+describe("what to buy next, by real damage", () => {
+  const cfg = who([
+    skill("Shadow Assault", 12, ["Rapid Attacks I", "Close Combat II"]),
+    skill("Shroud", 14, ["Conceal", "Retreat I"]),
+  ]);
+  const best = [
+    { name: "Garukhan's Resolve", more: 0.5, lineage: true },
+    { name: "Bleed III", more: 0.45 },
+    { name: "Heavy Swing", more: 0.35 },
+    { name: "Rapid Attacks II", more: 0.04 },
+  ];
+  const buys = gemBuys(cfg, price, {
+    best: (name) => (name === "Shadow Assault" ? best : undefined),
+    adds: (name, { on, off, level }) =>
+      name !== "Shadow Assault"
+        ? undefined
+        : level
+          ? { more: 0.123 }
+          : on === "Rapid Attacks II" && off === "Rapid Attacks I"
+            ? { more: 0.04 }
+            : { more: -0.1 },
+  });
+  const at = (id: string) => buys.find((b) => b.id === id);
+  it("says what a level and a support add", () => {
+    expect(at("level-Shadow Assault")!.what).toMatch(
+      /^12% more damage from it/,
+    );
+    expect(at("support-Shadow Assault-Rapid Attacks II")!.what).toMatch(
+      /^4% more damage\. /,
+    );
+  });
+  it("adds the best you can cut, not what is one of a kind or can't be cut", () => {
+    expect(at("support-Shadow Assault-Heavy Swing")!.what).toMatch(
+      /^35% more damage\./,
+    );
+    expect(at("support-Shadow Assault-Bleed III")).toBeUndefined();
+    expect(at("support-Shadow Assault-Garukhan's Resolve")).toBeUndefined();
+  });
+  it("drops a written tip that would cost you damage", () => {
+    expect(at("support-Shadow Assault-Concentrated Area")).toBeUndefined();
+  });
+  it("keeps the lowest tier of those that do the same", () => {
+    const list = [
+      { name: "Close Combat I", more: 0.2 },
+      { name: "Close Combat II", more: 0.2 },
+      { name: "Heft", more: 0.001 },
+    ];
+    expect(worthHaving(list).map((x) => x.name)).toEqual(["Close Combat I"]);
   });
 });
 

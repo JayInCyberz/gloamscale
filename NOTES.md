@@ -1,3 +1,12 @@
+**1.59: gems and passive points, by real damage**
+
+- **Supports by damage** is new under Character, Build, Gems and jewels. The app tries every support that fits your skill in your own build and lists what each adds, in a free socket or in place of the one that does the least. It also shows what each support you have adds now.
+- **Gems to buy next** goes by that damage too: gem levels and supports show what they add for you. One that would lower your damage is left out, or says so when the build you follow has it.
+- **The Tree page puts the most damage first.** Each step says what its points add together. You can switch back to the order of your priorities.
+- **Most damage near you:** points within five of your tree that raise your damage the most for what they cost, in your build or not.
+- **Points you mark as taken** count from then on, also in the gear advice.
+- If you haven't read your character in since 1.58, do that once: Character, What to fix, Update.
+
 **1.58: your real damage, for every skill**
 
 - **Read your character in once more** after this update (Character, What to fix, Update). Damage needs the whole build, which older versions didn't keep. Until then you see the estimate you had.

@@ -729,6 +729,78 @@ export function nearRes(
   return out;
 }
 
+export interface NearPoint {
+  goal: number;
+  path: number[];
+}
+/**
+ * Every big point close to your tree and the small ones right beside it, with the
+ * way there. Which of them helps is for the damage engine to say.
+ */
+export function nearPoints(
+  data: TreeData,
+  mine: TreeSpec,
+  within = 5,
+  most = 80,
+): NearPoint[] {
+  const who = classOf(data, mine);
+  const start = startOf(data, who.name);
+  const have = new Set(start == null ? [] : [start]);
+  for (const [id, lane] of lanesOf(mine)) {
+    const n = data.nodes.get(id);
+    if (n && lane === 0 && !n.ascendancy && !n.free) have.add(id);
+  }
+  const taken = lanesOf(mine);
+  const seen = ways(
+    data,
+    have,
+    (id) => {
+      const n = data.nodes.get(id)!;
+      return (
+        n.kind !== "s" &&
+        !n.free &&
+        !n.ascendancy &&
+        !taken.has(id) &&
+        (!n.only || n.only === who.ascendancy)
+      );
+    },
+    // through damage rather than past it, when both are as short
+    (id) =>
+      describe(data.nodes.get(id)!, who.name).stats.some((l) =>
+        /damage|crit|speed|penetrat/i.test(l),
+      )
+        ? 1
+        : 0,
+  );
+  return [...seen]
+    .filter(([id, w]) => {
+      if (!w.dist || w.dist > within) return false;
+      const { kind } = data.nodes.get(id)!;
+      return kind === "n" || kind === "k" || (kind === "" && w.dist <= 2);
+    })
+    .sort((a, b) => a[1].dist - b[1].dist)
+    .slice(0, most)
+    .map(([goal]) => ({ goal, path: walk(seen, goal) }));
+}
+/** The best for each point spent, leaving out what shares its way with a better one */
+export function bestNear(
+  found: Array<NearPoint & { more: number }>,
+  many = 5,
+): Array<NearPoint & { more: number }> {
+  const rate = (p: NearPoint & { more: number }) => p.more / p.path.length;
+  const out: typeof found = [];
+  const used = new Set<number>();
+  for (const p of found
+    .filter((x) => x.more > 0.002)
+    .sort((a, b) => rate(b) - rate(a) || b.more - a.more)) {
+    if (p.path.some((id) => used.has(id))) continue;
+    for (const id of p.path) used.add(id);
+    out.push(p);
+    if (out.length === many) break;
+  }
+  return out;
+}
+
 /** Jewel sockets you hold, and the closest ones you don't with the points they cost */
 export function socketsOf(data: TreeData, mine: TreeSpec) {
   const who = classOf(data, mine);
