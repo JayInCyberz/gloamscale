@@ -16,6 +16,7 @@
           {{ tab.name }}
         </button>
       </nav>
+      <league-picker />
       <char-picker />
     </header>
     <p v-if="!connected" :class="$style.gone" role="status">
@@ -54,6 +55,7 @@ import { usePoeninja } from "../background/Prices";
 import { useClientLog } from "../client-log/client-log";
 import PanelApp from "../panel/PanelApp.vue";
 import { TABS } from "../gloam/tabs";
+import LeaguePicker from "../gloam/LeaguePicker.vue";
 import CharPicker from "../gloam/CharPicker.vue";
 import AlertToast from "../gloam/AlertToast.vue";
 import { useSheet } from "../gloam/use-sheet";
@@ -150,7 +152,7 @@ fetch("/status/log")
   @apply bg-gray-800 text-gray-200;
 }
 .header {
-  @apply flex items-center gap-4 border-b border-gray-700 bg-gray-900 px-4;
+  @apply flex flex-wrap items-center gap-x-4 border-b border-gray-700 bg-gray-900 px-4;
 }
 .tab {
   @apply whitespace-nowrap px-2 py-3 leading-none text-gray-500;

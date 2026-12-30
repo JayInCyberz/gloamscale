@@ -19,22 +19,32 @@ import {
   nameOf,
   priceFromAverage,
   priceFromListings,
+  PriceInfo,
   scoreMods,
   verdict,
 } from "./build";
 import { isTablet, isWaystone, readTablet, readWaystone } from "./maps";
 import {
   DWELL_MS,
+  forgetFound,
   Found,
   itemKey,
   keep,
   look,
   planFor,
   remembered,
+  stale,
 } from "./quick";
 import { compareAll, presetOf, traitsOf } from "./pricer";
 import { checked, forget, note, worth } from "./checked";
-import { hash, loadHistory, Past, remember, saveHistory } from "./history";
+import {
+  earlier,
+  hash,
+  loadHistory,
+  Past,
+  remember,
+  saveHistory,
+} from "./history";
 import { reprice, rivals, tagFromNote } from "./reprice";
 import { num, useMoney } from "./useMoney";
 import { inOrder } from "./tree";
@@ -100,13 +110,15 @@ export const useLive = createGlobalState(() => {
   const others = computed(() =>
     rivals(found.value?.listings ?? [], mine.value ? tag.value : null).flatMap(
       (l) => {
+        // hours since the listings were fetched
+        const later = (Date.now() - found.value!.at) / 36e5;
         const ex = toEx(l.priceAmount, l.priceCurrency);
         if (ex == null) return [];
         return [
           {
             ex,
             seller: l.accountName,
-            age: l.age,
+            age: l.age == null ? l.age : l.age + later,
             instant: l.isInstantBuyout,
             ...found.value?.likes?.get(l.id),
           },
@@ -122,13 +134,43 @@ export const useLive = createGlobalState(() => {
         "The trade site wanted a break, so not every search went out. Refresh in a minute.",
       );
     }
+    if (live && found.value?.stale) {
+      live.from = found.value.at;
+      live.trust = live.trust === "good" ? "fair" : "thin";
+      live.notes.push(
+        `From your check ${ago(found.value.at)}, because the trade site can't be asked right now.`,
+      );
+    }
     if (live) return live;
+    // the site can't be asked: your own last price beats none
+    if (error.value && lastPrice.value) return lastPrice.value;
     // good enough until the listings are in, or when there are none
     return average.value != null &&
       (plan.value === "average" || item.value?.rarity === ItemRarity.Unique)
       ? priceFromAverage(average.value)
       : null;
   });
+
+  /** the price of an earlier check, if it is from the past day */
+  const lastPrice = shallowRef<PriceInfo | null>(null);
+  function priceFromPast(i: ParsedItem): PriceInfo | null {
+    const hit = earlier(past, hash(itemKey(i)), leagues.selectedId.value);
+    if (!hit || Date.now() - hit.at > FRESH * 36e5) return null;
+    return {
+      low: hit.ex,
+      mid: hit.ex,
+      list: hit.ex,
+      quick: hit.ex * 0.8,
+      count: 0,
+      source: "listings",
+      trust: "thin",
+      skipped: 0,
+      from: hit.at,
+      notes: [
+        `The price from your check ${ago(hit.at)}, because the trade site can't be asked right now.`,
+      ],
+    };
+  }
 
   const title = computed(() => {
     const i = item.value;
@@ -149,6 +191,7 @@ export const useLive = createGlobalState(() => {
         ? `${count.value} at ${fmtEx(p.mid)} each`
         : "poe.ninja average";
     }
+    if (p?.from) return `From your check ${ago(p.from)}`;
     if (p) {
       return p.count > 1
         ? `24 h average ${fmtEx(p.mid)}, from ${fmtEx(p.low)}, ${p.count} sellers`
@@ -156,6 +199,16 @@ export const useLive = createGlobalState(() => {
     }
     if (found.value) return "Nobody put one like it up in the past 24 hours.";
     return "";
+  });
+
+  /** how far to trust the price, in a few words for the tag */
+  const sure = computed(() => {
+    const p = price.value;
+    if (!p || p.source === "poe.ninja") return "";
+    const word = { good: "sure", fair: "fairly sure", thin: "rough" }[p.trust];
+    return p.count
+      ? `${word}, ${p.count} seller${p.count === 1 ? "" : "s"}`
+      : word;
   });
 
   const fullKey = computed(() => {
@@ -250,9 +303,9 @@ export const useLive = createGlobalState(() => {
     const i = item.value;
     const p = price.value;
     before.value = undefined;
-    if (!i || p?.source !== "listings") return;
+    if (!i || p?.source !== "listings" || p.from) return;
     const key = hash(itemKey(i));
-    past = remember(past, key, p.list, Date.now());
+    past = remember(past, key, p.list, Date.now(), leagues.selectedId.value);
     before.value = past[0].before;
     saveHistory(past);
   });
@@ -319,9 +372,12 @@ export const useLive = createGlobalState(() => {
     found.value = next && remembered(next);
     busy.value = false;
     error.value = "";
+    lastPrice.value = next && priceFromPast(next);
   }
 
-  function search(wait = 0) {
+  /** `again`: the same press, sent once more after the site's break */
+  function search(wait = 0, again = false) {
+    clearTimeout(timer);
     const now = item.value;
     const league = leagues.selectedId.value;
     if (!now || !league || busy.value) return;
@@ -330,19 +386,42 @@ export const useLive = createGlobalState(() => {
     error.value = "";
     timer = setTimeout(async () => {
       try {
-        const result = await look(now, league);
+        const result = await inTime(look(now, league));
         if (at === turn) found.value = result;
       } catch (err) {
         if (at !== turn) return;
-        const pause = /Retry after (\d+)/.exec((err as Error).message)?.[1];
+        const pause = Number(
+          /Retry after (\d+)/.exec((err as Error).message)?.[1] ?? 0,
+        );
+        const retry = pause > 0 && pause <= 90 && !again;
         error.value = pause
-          ? `The trade site wants a ${pause} s break.`
+          ? `The trade site wants a ${pause} s break.${retry ? " Then it is looked up by itself." : ""}`
           : "The trade site did not answer.";
+        found.value ??= stale(now);
+        if (retry) {
+          setTimeout(() => {
+            if (at === turn && !busy.value) search(0, true);
+          }, pause * 1000);
+        }
       } finally {
         if (at === turn) busy.value = false;
       }
     }, wait);
   }
+
+  // another league: nothing looked up before counts any more
+  watch(leagues.selectedId, (id, before) => {
+    if (!id || !before || id === before) return;
+    forgetFound();
+    checked.value = [];
+    turn += 1;
+    clearTimeout(timer);
+    busy.value = false;
+    found.value = null;
+    error.value = "";
+    lastPrice.value = item.value && priceFromPast(item.value);
+    queuePricesFetch();
+  });
 
   /** moved on before the search went out: don't send it */
   function cancel() {
@@ -606,6 +685,7 @@ export const useLive = createGlobalState(() => {
     title,
     big,
     small,
+    sure,
     trend,
     fullKey,
     checkMode,
@@ -616,6 +696,22 @@ export const useLive = createGlobalState(() => {
     setListings,
   };
 });
+
+const ago = (at: number) => {
+  const min = Math.round((Date.now() - at) / 6e4);
+  return min < 1
+    ? "a moment ago"
+    : min < 90
+      ? `${min} min ago`
+      : `${Math.round(min / 60)} h ago`;
+};
+
+/** A request that hangs must not keep the tag waiting */
+const inTime = <T>(work: Promise<T>) =>
+  new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("No answer")), 15_000);
+    work.then(resolve, reject).finally(() => clearTimeout(timer));
+  });
 
 export const openBrowser = async () =>
   await fetch("/status/browser", {

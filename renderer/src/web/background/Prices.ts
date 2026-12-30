@@ -169,6 +169,7 @@ export const usePoeninja = createGlobalState(() => {
   /** goes up whenever new prices are in */
   const dbVersion = shallowRef(0);
   let lastUpdateTime = 0;
+  let loadedFor = "";
   let downloadController: AbortController | undefined;
   let lastInterestTime = 0;
 
@@ -177,6 +178,16 @@ export const usePoeninja = createGlobalState(() => {
   async function load(force: boolean = false) {
     const league = leagues.selected.value;
     if (!league || !league.isPopular || league.realm !== "pc-ggg") return;
+    if (loadedFor !== league.id) {
+      // another league's prices are worse than none
+      if (loadedFor) {
+        PRICES_DB = [];
+        priceCache = new Map<string, CurrencyValue>();
+        dbVersion.value += 1;
+      }
+      loadedFor = league.id;
+      force = true;
+    }
     if (
       !force &&
       (Date.now() - lastUpdateTime < UPDATE_INTERVAL_MS ||

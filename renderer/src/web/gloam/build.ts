@@ -548,6 +548,8 @@ export interface PriceInfo {
   /** very cheap listings left out as likely bait or mistakes */
   skipped: number;
   notes: string[];
+  /** when it was looked up, if that was an earlier check of yours */
+  from?: number;
   /** how much each point of better mods adds here, in log */
   slope?: number;
 }
@@ -625,11 +627,22 @@ export function priceFromListings(
   // A cheap one nobody can buy on the spot is bait. One put up minutes ago is
   // a mistake about to be snapped up. Any other cheap one is a real price.
   let skipped = 0;
-  while (
-    skipped < 3 &&
+  // Price fixers post several of them from several accounts. What can be bought
+  // on the spot can't be faked, so with enough of those they are the measure.
+  const real = s.filter((l) => l.instant && (l.age ?? 0) >= 0.5);
+  if (real.length >= 3) {
+    const usual = median(real.slice(0, 5).map((l) => l.ex));
+    const bait = (l: Listing) => !l.instant && l.ex < 0.45 * usual;
+    skipped = s.filter(bait).length;
+    s = s.filter((l) => !bait(l));
+  }
+  for (
+    let n = 0;
+    n < 3 &&
     s.length >= 5 &&
     s[0].ex < 0.45 * median(s.slice(1, 6).map((l) => l.ex)) &&
-    (!s[0].instant || (s[0].age ?? 0) < 0.5)
+    (!s[0].instant || (s[0].age ?? 0) < 0.5);
+    n += 1
   ) {
     s.shift();
     skipped += 1;
@@ -684,7 +697,7 @@ export function priceFromListings(
   const notes: string[] = [];
   if (skipped) {
     notes.push(
-      `Left out ${skipped} listing${skipped > 1 ? "s" : ""} far under the rest, bait or a mistake.`,
+      `Left out ${skipped} listing${skipped > 1 ? "s" : ""} far under the rest: price fixing, bait or a mistake.`,
     );
   }
   let trust: PriceInfo["trust"] =

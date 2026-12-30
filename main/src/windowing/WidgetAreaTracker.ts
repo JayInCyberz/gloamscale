@@ -1,5 +1,6 @@
 import { Rectangle, Point, screen } from "electron";
 import { uIOhook, UiohookMouseEvent } from "uiohook-napi";
+import type { GameWindow } from "./GameWindow";
 import type { OverlayWindow } from "./OverlayWindow";
 import type { ServerEvents } from "../server";
 
@@ -17,6 +18,7 @@ export class WidgetAreaTracker {
   constructor(
     private server: ServerEvents,
     private overlay: OverlayWindow,
+    private poeWindow: GameWindow,
   ) {
     this.server.onEventAnyClient("OVERLAY->MAIN::track-area", (opts) => {
       if (opts.moved && !this.tracking) return;
@@ -86,7 +88,19 @@ export class WidgetAreaTracker {
     return this.tracking && isPointInsideRect(point, this.area);
   }
 
+  /**
+   * The player switched to another program. The mouse is theirs there, so
+   * nothing may bring the overlay or the game back to the front.
+   */
+  private leftTheGame() {
+    if (this.overlay.isInteractable || this.poeWindow.isActive) return false;
+    this.held = false;
+    this.removeListeners();
+    return true;
+  }
+
   private readonly handleMouseMove = (e: UiohookMouseEvent) => {
+    if (this.leftTheGame()) return;
     if (this.held) return;
     const modifier = e.ctrlKey ? "Ctrl" : e.altKey ? "Alt" : undefined;
     const pinned = this.checkMode && !this.brief;
@@ -108,6 +122,7 @@ export class WidgetAreaTracker {
   };
 
   private readonly handleMouseDown = (e: UiohookMouseEvent) => {
+    if (this.leftTheGame()) return;
     if (isPointInsideRect(e, this.area)) {
       this.held = true;
       // in check mode, leaving the card goes back to the game even after a click

@@ -16,7 +16,7 @@
         <span class="font-poe-sc text-lg leading-none text-ember-400"
           >Gloamscale</span
         >
-        <nav class="flex flex-1 gap-1" role="tablist">
+        <nav class="order-last flex w-full gap-1" role="tablist">
           <button
             v-for="tab in TABS"
             :key="tab.id"
@@ -28,6 +28,7 @@
             {{ tab.name }}
           </button>
         </nav>
+        <league-picker class="ml-auto" />
         <char-picker />
         <label
           @pointerdown.stop
@@ -107,6 +108,7 @@ import { AppConfig, saveConfig } from "../Config";
 import { syncLevel } from "./use-level";
 import { usePoeninja } from "../background/Prices";
 import { TABS } from "./tabs";
+import LeaguePicker from "./LeaguePicker.vue";
 import CharPicker from "./CharPicker.vue";
 import UpdateBar from "./UpdateBar.vue";
 import { startDrag } from "./drag";
@@ -169,7 +171,7 @@ function close() {
 .header {
   cursor: move;
   touch-action: none;
-  @apply flex items-center gap-4 rounded-t border-b border-gray-700 bg-gray-900 pl-4;
+  @apply flex flex-wrap items-center gap-x-4 rounded-t border-b border-gray-700 bg-gray-900 pl-4;
 }
 .tab {
   @apply whitespace-nowrap px-2 py-3 leading-none text-gray-500;
@@ -196,7 +198,7 @@ function close() {
   }
 }
 .close {
-  @apply self-stretch px-3 text-gray-500;
+  @apply self-stretch px-3 py-3 text-gray-500;
   &:hover {
     @apply bg-red-600 text-white;
   }

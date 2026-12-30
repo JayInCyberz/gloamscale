@@ -1,3 +1,14 @@
+**1.26: safer to share**
+- **It no longer stalls when the trade site says wait.** You get your own last price for that item, marked with its age, and it tries again by itself after a short break.
+- **How sure a price is** now shows beside it, with the number of sellers. Groups of cheap listings nobody can buy, a sign of price fixing, are left out.
+- **League switcher** at the top of the main window and the browser page.
+- **Every key can be changed** in Settings, Hotkeys. It warns when one is set twice or belongs to the game.
+- **Alt-Tab is safe:** no window pulls you back to the game, and no key stays held down.
+
+**Before you use it:** live trade listings use trade site calls that GGG doesn't document or allow for apps, as Exiled Exchange 2 does, so there is some risk to your account. The README says what the app reads, what it sends and what stays on your PC.
+
+**1.25**
+
 **Your items get one of three answers: List it, Keep or Skip.** Disenchant, salvage and vendor are gone. An item with good mods and nothing like it on the market is now List it.
 
 **Prices are closer.**

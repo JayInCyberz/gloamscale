@@ -12,6 +12,8 @@ import { isTablet, isWaystone, readTablet } from "./maps";
 /** How long the tag must stay open before a trade search goes out */
 export const DWELL_MS = 300;
 const KEEP_MS = 10 * 6e4;
+/** good enough for when the trade site can't be asked */
+const STALE_MS = 24 * 36e5;
 
 export type Plan = "average" | "search" | "none";
 
@@ -62,6 +64,8 @@ export interface Found {
   /** what they were compared on */
   basis?: string[];
   cut?: boolean;
+  /** from an earlier check, because the site could not be asked now */
+  stale?: boolean;
 }
 /** The item without its price tag, so a new tag doesn't make it a new item */
 export const itemKey = (item: ParsedItem) =>
@@ -73,10 +77,15 @@ const found = new Map<string, Found>();
 
 export function remembered(item: ParsedItem, now = Date.now()) {
   const hit = found.get(itemKey(item));
-  if (hit && now - hit.at < KEEP_MS) return hit;
-  found.delete(itemKey(item));
-  return null;
+  return hit && now - hit.at < KEEP_MS ? hit : null;
 }
+/** The same listings up to a day later. Their ages are counted on from then. */
+export function stale(item: ParsedItem, now = Date.now()): Found | null {
+  const hit = found.get(itemKey(item));
+  return hit && now - hit.at < STALE_MS ? { ...hit, stale: true } : null;
+}
+/** another league, other prices */
+export const forgetFound = () => found.clear();
 
 /** Up to four searches, close copies first. Most items need one. */
 export async function look(item: ParsedItem, league: string): Promise<Found> {
@@ -91,7 +100,8 @@ export async function look(item: ParsedItem, league: string): Promise<Found> {
 }
 
 export function keep(item: ParsedItem, result: Found) {
-  if (found.size > 200) found.clear();
+  if (found.size >= 300) found.delete(found.keys().next().value!);
+  found.delete(itemKey(item));
   found.set(itemKey(item), result);
 }
 

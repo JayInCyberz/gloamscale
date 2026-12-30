@@ -17,6 +17,15 @@
         >
       </div>
       <HotkeysGeneric :hotkeys="hotkeys" />
+      <p
+        v-for="line in clashes"
+        :key="line"
+        class="text-red-400"
+        role="alert"
+        data-test="clash"
+      >
+        {{ line }}
+      </p>
       <div class="flex flex-col gap-2">
         <UiCheckbox v-model="checkMode"
           >Price check key also starts check mode</UiCheckbox
@@ -76,9 +85,11 @@ import {
 import { PriceCheckWidget } from "@/web/overlay/interfaces";
 import { ItemCheckWidget } from "../item-check/widget.js";
 
+import { clashing } from "./clashing";
 import HotkeysGeneric, { HotkeySchema } from "../settings/HotkeysGeneric.vue";
 
 const props = defineProps(configProp());
+const { t } = useI18n();
 
 const glance = configModelValue(() => props.config.gloam, "glance");
 const hotkeys = computed<HotkeySchema[]>(() => {
@@ -141,11 +152,27 @@ const hotkeys = computed<HotkeySchema[]>(() => {
   ];
 });
 
+const clashes = computed(() =>
+  clashing(
+    hotkeys.value
+      .flatMap((h) => ("items" in h ? h.items : [h]))
+      // one key with two names
+      .filter((h) => h.translationKey !== "item.info")
+      .map(({ translationKey, config }) => ({
+        name: t(translationKey),
+        key:
+          "value" in config
+            ? config.value
+            : config.modKey.value && config.nonModKey.value
+              ? `${config.modKey.value} + ${config.nonModKey.value}`
+              : null,
+      })),
+  ),
+);
+
 const openPage = configModelValue(() => props.config.gloam, "openPage");
 const checkMode = configModelValue(() => props.config.gloam, "checkMode");
 const checkButton = configModelValue(() => props.config.gloam, "checkButton");
 
 const opacity = configModelValue(() => props.config.gloam, "opacity");
-
-const { t } = useI18n();
 </script>

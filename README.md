@@ -1,4 +1,4 @@
-# Gloamscale 1.25
+# Gloamscale 1.26
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -9,13 +9,32 @@ Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 3. A small window shows what it is waiting for. Start the game in **Windowed Fullscreen**.
 4. If that window says the game runs as administrator, quit and run Gloamscale as administrator too.
 
+## What it reads, what it sends, and GGG's rules
+**It reads**
+- The item text the game puts on the clipboard, once per press of your key.
+- One picture of the game window, once per press of Ctrl + 0 or Ctrl + 9. The text is read on your PC and the picture is thrown away.
+- The game's own log file and settings file. The log only if you turn on "read client log".
+
+It never reads the game's memory, changes game files other than writing its own loot filter, or clicks for you.
+
+**It stays on your PC:** your characters, gear, prices you checked, sales and settings. There is no account, no server of ours and no tracking.
+
+**It asks these sites:** the official trade site (the item's mods you search for, on your press), poe.ninja directly and through the relay of Exiled Exchange 2's author (currency prices), GGG's public exchange feed, GitHub (updates), and the build link you paste. It never asks for your password or a session cookie. If you sign in to the trade site inside the app, that sign-in stays in the app's own browser storage and goes only to that site.
+
+**The rules, as they are**
+- GGG's [developer page](https://www.pathofexile.com/developer/docs) lets a separate app read the screen, clipboard or log when you know about it, screen and clipboard once per key press, and do one game action per press. Gloamscale is built to that.
+- **Live trade listings are not covered.** They use the trade site's own calls, which GGG doesn't document and doesn't allow apps to rely on. Exiled Exchange 2 does the same. So there is some risk to your account, and GGG can close this at any time.
+- GGG doesn't approve or check apps like this one. Use it at your own risk. Without a key press or a click, no trade search is made.
+
 ## Updates
 When a newer version is out, the start window and the menu say so. Click **Update**: it downloads, restarts and is done in about a minute. Your settings stay, because they live outside the app folder.
 - It asks GitHub for the newest version when it starts and every 6 hours. Nothing is downloaded until you click.
 - The download is checked against the release before it is used. If anything goes wrong the old version is put back.
 - "Windows does not allow changes in its folder" means it sits somewhere protected, such as Program Files. Move the folder to your Documents or Desktop.
 
-## Keys (change them in Settings)
+## Keys
+Every key can be changed: Settings, Hotkeys, click a key and press the new one. It warns when a key is set twice or belongs to the game.
+
 | Key | What it does |
 |---|---|
 | Ctrl + 0 | Prices beside the drops on screen, or beside a Remnant's rewards |
@@ -55,6 +74,16 @@ Open your character panel in the game, scroll down to **Resistances** and press 
 - It reads the four resistances, and your level when it is in the picture. Everything that depends on them follows: price checks, fixes, the gear plan and the loot filter. **Undo** puts the old numbers back.
 - What it can't read it says, and leaves as it was. It reads English only. The picture stays on your PC and is not saved.
 - It can't see your gear. For that, use poe.ninja or Path of Building, below.
+
+## League
+The league sits at the top of the main window and the browser page. Pick another and every price follows it. Prices from one league are never used in another.
+
+## When the trade site says wait
+The site limits how often anyone may search. Gloamscale slows down before that and stops for as long as the site asks.
+- Until then you get the price from your own last check of that item, at most a day old, marked with its age. Without one you get the call from its mods and how long to wait.
+- After a short break it tries once more by itself for the item you are looking at.
+- Beside a price it says how sure it is and from how many sellers: sure, fairly sure or rough.
+- Several cheap listings that can't be bought on the spot, far under ones that can, look like price fixing and are left out. It says how many.
 
 ## Check mode: no Ctrl needed
 Press Ctrl + = once. A bar at the top of the screen shows that check mode is on. While it is on:
@@ -247,7 +276,6 @@ The app says why: a message appears in the game, and the start window (click the
 - Verdicts without listings are a guess from the mods. Press Search for real prices. Prices shift fast, so check the live trade site before you buy.
 - Stat weights are a starting guess: for your dual-dagger Eclipse Shadow Assassin, and one set per class for other characters. Change them under Priorities.
 - Flips are hourly averages from GGG's public exchange feed. Gold fees are not counted.
-- Trade listings use the same undocumented trade site calls as Exiled Exchange 2. GGG's rules don't allow those officially, so there is some account risk. They are only fetched when you press a key or button.
 - The only input it sends to the game is the copy you ask for. The original's chat commands, stash scrolling and automatic search typing are removed, and so is its self-updater.
 - Pages you follow, poe.ninja characters and build codes are fetched only from those sites, and nothing about you is sent but the link itself.
 - Currency prices come from poe.ninja through the relay run by the author of Exiled Exchange 2.

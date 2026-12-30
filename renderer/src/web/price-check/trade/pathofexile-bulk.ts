@@ -7,6 +7,7 @@ import {
   RATE_LIMIT_RULES,
   adjustRateLimits,
   tradeTag,
+  heedBreak,
   preventQueueCreation,
 } from "./common";
 import { RateLimiter } from "./RateLimiter";
@@ -87,6 +88,7 @@ async function requestTradeResultList(
       },
     );
     adjustRateLimits(RATE_LIMIT_RULES.EXCHANGE, response.headers);
+    heedBreak(response);
 
     const _data = (await response.json()) as TradeResponse<SearchResult>;
     if (_data.error) {

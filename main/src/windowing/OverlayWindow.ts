@@ -69,6 +69,21 @@ export class OverlayWindow {
       },
     );
 
+    // Alt + Tab out of an open card: it is no longer in use, or the next move
+    // of the mouse would pull the game back over the other program
+    this.window.on("blur", () => {
+      setTimeout(() => {
+        if (
+          !this.isInteractable ||
+          this.poeWindow.isActive ||
+          this.window?.isFocused()
+        )
+          return;
+        this.isInteractable = false;
+        this.handlePoeWindowActiveChange(false);
+      }, 80);
+    });
+
     this.window.webContents.setWindowOpenHandler((details) => {
       shell.openExternal(details.url);
       return { action: "deny" };

@@ -26,6 +26,11 @@ export function whyPrice(
       `poe.ninja's average is ${fmt(deal.mid)}. It is good enough for things that are all alike, but it lags behind when prices jump.`,
     ];
   }
+  if (!deal.count) {
+    return [
+      "The trade site can't be asked right now, so this is the price from your own last check, less than a day old. It is looked up again after the break.",
+    ];
+  }
   const out: string[] = [];
   if (state.basis.length) {
     out.push(

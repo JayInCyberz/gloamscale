@@ -8,7 +8,14 @@ export interface Past {
   at: number;
   /** the price before, at least an hour older */
   before?: { ex: number; at: number };
+  /** unset in lists from before 1.26 */
+  league?: string;
 }
+
+export const earlier = (list: Past[], key: string, league?: string) =>
+  list.find(
+    (p) => p.key === key && (!p.league || !league || p.league === league),
+  );
 
 /** The newest price takes over. One from more than an hour ago becomes "before". */
 export function remember(
@@ -16,12 +23,19 @@ export function remember(
   key: string,
   ex: number,
   now: number,
+  league?: string,
 ): Past[] {
-  const old = list.find((p) => p.key === key);
+  const old = earlier(list, key, league);
   const before =
     old && now - old.at >= APART_MS ? { ex: old.ex, at: old.at } : old?.before;
   return [
-    { key, ex, at: now, ...(before && { before }) },
+    {
+      key,
+      ex,
+      at: now,
+      ...(before && { before }),
+      ...(league && { league }),
+    },
     ...list.filter((p) => p !== old),
   ].slice(0, KEEP);
 }

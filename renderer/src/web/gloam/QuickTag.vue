@@ -13,12 +13,17 @@
       <p class="text-gray-400">Try {{ fullKey }} for the reason.</p>
     </template>
     <template v-else-if="glance">
-      <p class="flex items-baseline gap-2 text-lg leading-tight">
+      <p
+        class="flex items-baseline gap-2 whitespace-nowrap text-lg leading-tight"
+      >
         <b v-if="call?.label" :class="$style.call">{{ call.label }}</b>
         <span v-if="price" class="tnum text-gray-100">{{ price }}</span>
         <span v-else-if="busy" class="text-gray-300"
           ><i class="fas fa-circle-notch fa-spin text-sm"
         /></span>
+      </p>
+      <p v-if="price && sure" class="tnum leading-tight text-gray-400">
+        {{ sure }}
       </p>
       <p v-if="error" class="leading-tight text-red-400">{{ error }}</p>
       <p v-else-if="reason" :class="$style.reason">{{ reason }}</p>
@@ -92,6 +97,7 @@ const {
   title,
   big,
   small,
+  sure,
   trend,
   fullKey,
   panelOnly,

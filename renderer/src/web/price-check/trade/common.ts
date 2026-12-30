@@ -147,10 +147,20 @@ function _adjustRateLimits(
   }
 }
 
+/** The site itself said stop. Asking again before then makes the break longer. */
+let breakUntil = 0;
+export function heedBreak(response: Response) {
+  if (response.status !== 429) return;
+  const wait = Number(response.headers.get("retry-after")) || 60;
+  breakUntil = Math.max(breakUntil, Date.now() + wait * 1000);
+  throw new Error(`Retry after ${wait} seconds`);
+}
+
 export function preventQueueCreation(
   targets: Array<{ count: number; limiters: Iterable<RateLimiter> }>,
 ) {
   const estimatedMillis = Math.max(
+    breakUntil - Date.now(),
     ...targets.map((target) => {
       const estimated = RateLimiter.estimateTime(target.count, target.limiters);
       const estimatedCleanState = RateLimiter.estimateTime(
@@ -165,8 +175,6 @@ export function preventQueueCreation(
   );
 
   if (estimatedMillis >= 1500) {
-    throw new Error(
-      `Retry after ${Math.round(estimatedMillis / 1000)} seconds`,
-    );
+    throw new Error(`Retry after ${Math.ceil(estimatedMillis / 1000)} seconds`);
   }
 }

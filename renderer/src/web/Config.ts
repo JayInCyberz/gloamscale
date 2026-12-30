@@ -63,6 +63,7 @@ function saveFromBrowser(config: Config) {
   if (!_shared) return;
   const contents: Config = {
     ..._shared,
+    leagueId: config.leagueId,
     gloam: { ...config.gloam, tab: _shared.gloam.tab },
     // the characters' menu can switch it on there too
     readClientLog: config.readClientLog,

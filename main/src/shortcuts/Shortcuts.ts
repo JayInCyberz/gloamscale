@@ -69,10 +69,11 @@ export class Shortcuts {
     private server: ServerEvents,
     private ocrWorker: OcrWorker,
   ) {
-    this.areaTracker = new WidgetAreaTracker(server, overlay);
+    this.areaTracker = new WidgetAreaTracker(server, overlay, poeWindow);
     this.clipboard = new HostClipboard(logger);
 
     this.poeWindow.on("active-change", (isActive) => {
+      if (!isActive) letGo();
       process.nextTick(() => {
         if (isActive === this.poeWindow.isActive) {
           if (isActive) {
@@ -169,7 +170,12 @@ export class Shortcuts {
             focusOverlay: Boolean(action.focusOverlay),
           },
         });
-        if (action.focusOverlay && this.overlay.exists) {
+        if (
+          action.focusOverlay &&
+          this.overlay.exists &&
+          // switched to another program while the item was being read
+          this.poeWindow.isActive
+        ) {
           this.overlay.assertOverlayActive();
         }
       })
@@ -479,6 +485,15 @@ export class Shortcuts {
   }
 }
 
+/** Keys this app holds down right now. Never more than a few milliseconds. */
+let down: string[] = [];
+function letGo() {
+  for (const key of down.reverse()) {
+    uIOhook.keyToggle(UiohookKey[key as UiohookKeyT], "up");
+  }
+  down = [];
+}
+
 function pressKeysToCopyItemText(
   pressedModKeys: string[] = [],
   showModsKey: string,
@@ -497,6 +512,8 @@ function pressKeysToCopyItemText(
     keys = keys.filter((key) => !pressedModKeys.includes(key));
   }
 
+  letGo();
+  down = keys;
   for (const key of keys) {
     uIOhook.keyToggle(UiohookKey[key as UiohookKeyT], "down");
   }
@@ -506,12 +523,7 @@ function pressKeysToCopyItemText(
 
   // Timeout to enforce release of keys
   // Game was dropping the release inputs for some reason
-  setTimeout(() => {
-    keys.reverse();
-    for (const key of keys) {
-      uIOhook.keyToggle(UiohookKey[key as UiohookKeyT], "up");
-    }
-  }, 10);
+  setTimeout(letGo, 10);
 }
 
 function eventToString(e: {
