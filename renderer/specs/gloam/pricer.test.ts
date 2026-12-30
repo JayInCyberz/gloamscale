@@ -451,7 +451,7 @@ describe("when nothing like it is up", () => {
         searches = [];
         const { price, got } = await priceOf(lines, true);
         if (!got.wide) continue;
-        expect(searches.length).toBeLessThanOrEqual(7);
+        expect(searches.length).toBeLessThanOrEqual(5);
         // older ones are shown, but nothing is priced by them
         if (got.wide === "week") expect(price).toBeNull();
         else off.push(price!.list / fair);
@@ -481,7 +481,8 @@ describe("when nothing like it is up", () => {
     expect(got.wide).toBe("mods");
     expect(got.listings.length).toBe(3);
     expect(price!.list).toBeGreaterThan(7);
-    expect(searches.length - before).toBe(before + 1);
+    // two for close ones, then straight to the wider one
+    expect(searches.length - before).toBe(3);
 
     // one good match is up: no reason to look further
     market.push(ad(4, mine, 40, 2));

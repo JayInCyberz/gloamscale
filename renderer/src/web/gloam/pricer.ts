@@ -464,6 +464,12 @@ const whiteLike = (b: WhiteBase, l: PricingResult): Likeness => {
 const waitFor = (rules: Iterable<RateLimiter>) =>
   RateLimiter.estimateTime(1, rules);
 const ENOUGH = 5;
+/**
+ * After so many searches without a single hit it goes wider at once. On made-up
+ * markets that took a fifth fewer searches where little is up, and the prices
+ * came out as near or nearer.
+ */
+const EMPTY = 2;
 /** to see what weaker or older ones ask, a few will do */
 const SOME = 3;
 /** what the wider search may take on top, in ms */
@@ -550,6 +556,8 @@ export async function compareWith(
         item.category ?? undefined,
       ).entries()) {
         if (i >= most) break;
+        // two came back empty: the wider search tells more than a third
+        if (widen && i >= EMPTY && !total) break;
         if (seen.size && Date.now() > until) {
           cut = true;
           break;
@@ -577,7 +585,9 @@ export async function compareWith(
       if (white) {
         for (const [id, l] of seen) likes.set(id, whiteLike(white, l));
       }
-      if (!sellers(() => true)) wide = undefined;
+      // it did turn up a close one, or nothing at all
+      const close = sellers((l) => (l?.like ?? 0) >= CLOSE) > 0;
+      if (!sellers(() => true) || (wide === "mods" && close)) wide = undefined;
     }
   } catch (e) {
     // the site's limit stops a later step: go by what is there
