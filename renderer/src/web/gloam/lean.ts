@@ -3,6 +3,7 @@
 // The loot file (loot.ts) puts these rules in front of NeverSink's.
 import type { ExchangeRow } from "@/web/background/Prices";
 import type { Priced, Tier } from "./loot";
+import { CHEAP_UNIQUE, colors, GEM, MAYBE, QUIET, TABLET, YOURS } from "./look";
 
 export interface UniqueBase {
   base: string;
@@ -119,49 +120,21 @@ const basesOf = (base: string, type: string, tier: string): string[] =>
     .filter((r) => r.startsWith("BaseType =="))
     .flatMap((r) => [...r.matchAll(/"([^"]+)"/g)].map((m) => m[1]));
 
-/** no beam, no sound, no mark on the map */
-const quiet = (size: number, text: string) => [
-  `SetFontSize ${size}`,
-  `SetTextColor ${text} 255`,
-  "SetBorderColor 0 0 0 0",
-  "SetBackgroundColor 16 14 20 190",
-];
-export const QUIET = quiet(36, "214 190 150");
-export const FAINT = quiet(32, "165 155 140");
 const GONE = ["SetFontSize 18", "DisableDropSound True"];
 /** nobody can say what it is worth before it is identified */
-const MAYBE = [
-  "SetFontSize 40",
-  "SetTextColor 225 235 255 255",
-  "SetBorderColor 105 150 255 255",
-  "SetBackgroundColor 28 42 92 255",
+const MAYBE_LOOK = [
+  ...colors(MAYBE),
   "PlayAlertSound 5 150",
   "PlayEffect Blue",
   "MinimapIcon 1 Blue Diamond",
 ];
 const MINE = [
-  "SetFontSize 42",
-  "SetTextColor 235 255 252 255",
-  "SetBorderColor 90 220 205 255",
-  "SetBackgroundColor 14 74 74 255",
+  ...colors(YOURS),
   "PlayAlertSound 5 220",
-  "PlayEffect Cyan",
-  "MinimapIcon 1 Cyan Diamond",
+  "PlayEffect Green",
+  "MinimapIcon 1 Green Diamond",
 ];
-/** a unique's own color, but small and silent */
-const CHEAP = [
-  "SetFontSize 36",
-  "SetTextColor 205 125 70 255",
-  "SetBorderColor 120 70 38 255",
-  "SetBackgroundColor 24 16 12 200",
-];
-const TABLET = [
-  "SetFontSize 40",
-  "SetTextColor 225 200 255 255",
-  "SetBorderColor 150 110 210 255",
-  "SetBackgroundColor 46 26 72 255",
-  "MinimapIcon 1 Purple Hexagon",
-];
+const TABLET_LOOK = [...colors(TABLET), "MinimapIcon 1 Orange Hexagon"];
 const EXOTIC: Array<[string, string]> = [
   ["exoticbases", "superexoticbases"],
   ["exoticbases", "kalandrabases"],
@@ -214,7 +187,7 @@ export function leanBlocks(
     "vaalmodunique",
   ]) {
     const rules = rulesOf(base, "uniques", tier);
-    if (rules.length) add("Show", "Unique: a rare version", rules, MAYBE);
+    if (rules.length) add("Show", "Unique: a rare version", rules, MAYBE_LOOK);
   }
   const low = new Set(basesOf(base, "uniques", "hideable"));
   const lowish = new Set([
@@ -240,7 +213,13 @@ export function leanBlocks(
     named("Show", `Unique: ${t.name}`, at[i], ["Rarity Unique"], t.style),
   );
   // never hidden: they still disenchant toward an Orb of Chance
-  named("Show", "Unique: to disenchant", cheap, ["Rarity Unique"], CHEAP);
+  named(
+    "Show",
+    "Unique: to disenchant",
+    cheap,
+    ["Rarity Unique"],
+    colors(CHEAP_UNIQUE),
+  );
 
   // ---- things with a market price
   loud.forEach((t, i) =>
@@ -293,7 +272,7 @@ export function leanBlocks(
     const i = tierOf(g.ex);
     const name = `${g.kind}, level ${g.level}`;
     if (i !== -1) add("Show", `Price: ${name}`, rules, loud[i].style);
-    else if (g.ex >= 1) add("Show", `Useful: ${name}`, rules, QUIET);
+    else if (g.ex >= 1) add("Show", `Useful: ${name}`, rules, colors(GEM));
     else add("Hide", `Trash: ${name}`, [...rules, MAPS], GONE);
   }
 
@@ -302,7 +281,7 @@ export function leanBlocks(
     "Show",
     "Tablets: their lines decide",
     ["Rarity Normal Magic Rare", 'Class "Tablet"'],
-    TABLET,
+    TABLET_LOOK,
   );
   if (lean.tier > 2) {
     add(
@@ -330,7 +309,7 @@ export function leanBlocks(
   }
   for (const [type, tier] of EXOTIC) {
     const rules = rulesOf(base, type, tier);
-    if (rules.length) add("Show", "Special base", rules, MAYBE);
+    if (rules.length) add("Show", "Special base", rules, MAYBE_LOOK);
   }
   const best = basesOf(base, "ut->rare", "gear5a");
   const rare = (n: number) => [
@@ -351,30 +330,30 @@ export function leanBlocks(
       add("Show", "Yours: top mods", [...rare(5), ...rules], MINE);
     }
   }
-  named("Show", "Rare: best bases, top mods", best, rare(5), MAYBE);
+  named("Show", "Rare: best bases, top mods", best, rare(5), MAYBE_LOOK);
   named(
     "Show",
     "Rare: best jewellery",
     basesOf(base, "ut->rare", "j5a"),
     rare(4),
-    MAYBE,
+    MAYBE_LOOK,
   );
   named(
     "Show",
     "Rare: jewellery with top mods",
     basesOf(base, "ut->rare", "j5b"),
     rare(5),
-    MAYBE,
+    MAYBE_LOOK,
   );
   for (const tier of ["anytimelost", "anycorruptedmod", "any5modded"]) {
     const rules = rulesOf(base, "jewels->generic", tier);
-    if (rules.length) add("Show", "Special jewel", rules, MAYBE);
+    if (rules.length) add("Show", "Special jewel", rules, MAYBE_LOOK);
   }
   add(
     "Show",
     "Rare jewels: worth identifying",
     ["Rarity Rare", 'Class == "Jewels"', MAPS],
-    QUIET,
+    colors(QUIET),
   );
   const gear = rulesOf(base, "hidelayer", "final").filter((r) =>
     r.startsWith("Class =="),

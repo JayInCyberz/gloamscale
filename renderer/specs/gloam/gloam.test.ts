@@ -1209,7 +1209,9 @@ describe("loot filter", () => {
     const loud = tiers.filter((t) => !t.quiet);
     const has = (re: RegExp) =>
       loud.map((t) => t.style.map((x) => re.exec(x)?.[1]).find(Boolean));
-    expect(new Set(has(/SetBackgroundColor (.+)/)).size).toBe(loud.length);
+    expect(new Set(loud.map((t) => t.text + t.back)).size).toBe(loud.length);
+    const sizes = has(/SetFontSize (\d+)/).map(Number);
+    expect(sizes).toEqual([...sizes].sort((a, b) => b - a));
     expect(new Set(has(/PlayAlertSound (\d+)/)).size).toBe(loud.length);
     const volume = has(/PlayAlertSound \d+ (\d+)/).map(Number);
     expect(volume).toEqual([...volume].sort((a, b) => b - a));
@@ -1220,7 +1222,14 @@ describe("loot filter", () => {
       expect(isBase(base(i))).toBe(true);
       const text = made(i);
       expect(text.startsWith(MARK)).toBe(true);
-      expect(text.endsWith(base(i))).toBe(true);
+      // NeverSink's part has new colors and is otherwise the same
+      const bare = (t: string) =>
+        t.replace(/^\s+Set(\w+Color|FontSize)\b.*\n/gm, "");
+      const theirs = text.slice(text.indexOf("BASE FILTER ="));
+      expect(bare(theirs.slice(theirs.indexOf("\n\n") + 2))).toBe(
+        bare(base(i)),
+      );
+      expect(theirs).not.toContain(base(i));
       const own = text.slice(0, text.indexOf("= BASE FILTER"));
       expect(own).not.toContain("Some Brand New Orb");
       const known = knownBases(base(i));

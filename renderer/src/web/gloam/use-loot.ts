@@ -105,6 +105,7 @@ export const useLoot = createGlobalState(() => {
   /** everything besides prices that changes the file */
   const choices = computed(() =>
     JSON.stringify([
+      "parchment", // the look; another word asks for a new save
       own.value,
       minEx.value,
       minEx.value

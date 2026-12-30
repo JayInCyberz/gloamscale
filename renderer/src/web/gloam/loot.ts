@@ -5,7 +5,17 @@ import type { ExchangeRow } from "@/web/background/Prices";
 import { Element } from "./config";
 import type { Rates } from "./build";
 import { KITS } from "./kit";
-import { FAINT, Lean, leanBlocks, QUIET } from "./lean";
+import { Lean, leanBlocks } from "./lean";
+import {
+  colors,
+  css,
+  FAINT,
+  Label,
+  QUIET,
+  repaint,
+  STEPS,
+  YOURS,
+} from "./look";
 
 export const BASES = [
   { file: "0-SOFT", name: "Most" },
@@ -26,6 +36,7 @@ export interface Tier {
   style: string[];
   text: string;
   back: string;
+  edge: string;
   /** shown, but without sound, beam or mark on the map */
   quiet?: boolean;
 }
@@ -43,52 +54,40 @@ const round = (n: number) => {
 export function tiersFor(rates: Rates, minEx: number): Tier[] | null {
   const { divine } = rates;
   if (!divine) return null;
-  const loud = (
+  const tier = (
     name: string,
     from: number,
-    text: string,
-    back: string,
-    size: number,
-    rest: string[],
+    l: Label,
+    rest?: string[],
   ): Tier => ({
     name,
     from,
-    text: `rgb(${text})`,
-    back: `rgb(${back})`,
-    style: [
-      `SetFontSize ${size}`,
-      `SetTextColor ${text.replace(/,/g, "")} 255`,
-      `SetBorderColor ${text.replace(/,/g, "")} 255`,
-      `SetBackgroundColor ${back.replace(/,/g, "")} 255`,
-      ...rest,
-    ],
+    text: css(l.text),
+    back: css(l.back),
+    edge: l.edge.endsWith(" 0") ? "transparent" : css(l.edge),
+    style: [...colors(l), ...(rest ?? [])],
+    ...(!rest && { quiet: true }),
   });
   const third = round(divine / 3);
   const tenth = round(divine / 10);
+  const [s1, s2, s3, s4, s5] = STEPS;
   const steps = [
-    loud("5 divine or more", 5 * divine, "215, 0, 0", "255, 255, 255", 45, [
+    tier("5 divine or more", 5 * divine, s1, [
       "PlayAlertSound 6 300",
-      "PlayEffect Red",
-      "MinimapIcon 0 Red Star",
+      "PlayEffect Purple",
+      "MinimapIcon 0 Purple Star",
     ]),
-    loud("1 divine or more", divine, "255, 255, 255", "200, 20, 30", 45, [
+    tier("1 divine or more", divine, s2, [
       "PlayAlertSound 1 300",
       "PlayEffect Red",
       "MinimapIcon 0 Red Circle",
     ]),
-    loud(
-      `${third} exalted or more`,
-      third,
-      "255, 255, 255",
-      "205, 85, 10",
-      44,
-      [
-        "PlayAlertSound 3 250",
-        "PlayEffect Orange",
-        "MinimapIcon 0 Orange Circle",
-      ],
-    ),
-    loud(`${tenth} exalted or more`, tenth, "25, 15, 0", "240, 200, 60", 42, [
+    tier(`${third} exalted or more`, third, s3, [
+      "PlayAlertSound 3 250",
+      "PlayEffect Orange",
+      "MinimapIcon 0 Orange Circle",
+    ]),
+    tier(`${tenth} exalted or more`, tenth, s4, [
       "PlayAlertSound 2 200",
       "PlayEffect Yellow",
       "MinimapIcon 1 Yellow Circle",
@@ -96,31 +95,13 @@ export function tiersFor(rates: Rates, minEx: number): Tier[] | null {
   ];
   return [
     ...steps.filter((t) => t.from > minEx * 1.2),
-    loud(`${minEx} exalted or more`, minEx, "255, 236, 200", "88, 58, 30", 40, [
+    tier(`${minEx} exalted or more`, minEx, s5, [
       "PlayAlertSound 4 130",
-      "PlayEffect White Temp",
-      "MinimapIcon 2 White Circle",
+      "PlayEffect Yellow Temp",
+      "MinimapIcon 2 Yellow Circle",
     ]),
-    ...(minEx > 1
-      ? [
-          {
-            name: `1 to ${minEx} exalted, no sound`,
-            from: 1,
-            text: "rgb(214, 190, 150)",
-            back: "rgb(16, 14, 20)",
-            style: QUIET,
-            quiet: true,
-          },
-        ]
-      : []),
-    {
-      name: "Under 1 exalted, small or hidden",
-      from: 0,
-      text: "rgb(165, 155, 140)",
-      back: "rgb(16, 14, 20)",
-      style: FAINT,
-      quiet: true,
-    },
+    ...(minEx > 1 ? [tier(`1 to ${minEx} exalted, no sound`, 1, QUIET)] : []),
+    tier("Under 1 exalted, small or hidden", 0, FAINT),
   ];
 }
 
@@ -183,13 +164,10 @@ export interface FilterNeeds {
   short: Element[];
 }
 const GEAR_LOOK = [
-  "SetFontSize 42",
-  "SetTextColor 235 255 252 255",
-  "SetBorderColor 90 220 205 255",
-  "SetBackgroundColor 14 74 74 255",
+  ...colors(YOURS),
   "PlayAlertSound 3 200",
-  "PlayEffect Cyan",
-  "MinimapIcon 1 Cyan Diamond",
+  "PlayEffect Green",
+  "MinimapIcon 1 Green Diamond",
 ];
 const RES_RINGS: Partial<Record<Element, string[]>> = {
   cold: ["Sapphire Ring", "Prismatic Ring"],
@@ -417,7 +395,7 @@ export function makeFilter(
     : [...plain(), ...(needs.gear ? gearBlocks(needs, known) : [])];
   return `${MARK} on ${at.toISOString().slice(0, 16).replace("T", " ")} UTC. Saving again replaces this file.
 # Prices move fast: save it again every day or two.
-# Everything below "BASE FILTER" is NeverSink's filter ${baseVersion(base)}, ${needs.own ? 'with rules added that start with "Hide # Not your class"' : "unchanged"}.
+# Everything below "BASE FILTER" is NeverSink's filter ${baseVersion(base)}, with ${needs.own ? 'new colors, and rules added that start with "Hide # Not your class"' : "new colors"}.
 # github.com/NeverSinkDev/NeverSink-Filter-for-PoE2, MIT License, Copyright (c) 2026 NeverSink.
 # The licence text is in LICENSE-Gloamscale.txt.
 
@@ -425,7 +403,7 @@ ${blocks.join("\n\n")}
 
 # ==================== BASE FILTER ====================
 
-${needs.own ? hideOffClass(text, weaponsIn(needs), notIn(needs)) : text}`;
+${repaint(needs.own ? hideOffClass(text, weaponsIn(needs), notIn(needs)) : text)}`;
 }
 
 /** While leveling the gear rules move with your level, but not every level is worth a reload */

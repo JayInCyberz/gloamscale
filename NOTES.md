@@ -1,3 +1,10 @@
+**1.46: loot labels that are easier to read**
+- **A new look for everything on the floor,** like parchment: the lighter and hotter the label, the more it is worth. Purple ink is 5 divine or more, red 1 divine, then amber, brown and nearly black for your own number.
+- **Green edge:** rares your build can wear and rings with a resistance you lack.
+- **Blue edge:** worth identifying, because only then you know the price. Gems are teal, tablets and waystones orange, cheap uniques faded.
+- **What shows stays the same:** your price, the sounds and the rules did not change.
+- **To get it:** Save filter in the Loot tab, then the reload button in the game.
+
 **1.45: currency rates always in sight**
 - **On top of the browser page:** what 1 divine is in chaos and in exalted, and 1 chaos in exalted, with the change since yesterday and over the week, and when it was updated. In the game it is in the menu, on Home and Market.
 - **Click it** for the seven-day chart, the earlier rates, and which currency kept its worth.

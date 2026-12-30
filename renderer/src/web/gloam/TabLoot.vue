@@ -115,7 +115,7 @@
           :style="{
             color: t.text,
             background: t.back,
-            borderColor: t.text,
+            borderColor: t.edge,
           }"
         >
           {{ d.name }} <b>{{ fmtEx(d.ex) }}</b>

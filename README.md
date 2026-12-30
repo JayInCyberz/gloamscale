@@ -369,7 +369,7 @@ Gloamscale and save. After a later save the reload button is enough.
 - Uniques always show. One lights up when the dearest on its base reaches your number, one step lower if it can be a cheaper one too. The others are small and silent, for disenchanting toward an Orb of Chance.
 - Unidentified gear has no price. It shows by the game's hidden tier: 4 or 5 of 5 on the best bases, 5 on others you can wear. This is a rule of thumb, not a price.
 - White Heavy and Utility Belts follow your last price check on them for three days. Never checked, they show at the lowest step.
-- Teal marks rares your build can wear, and rings with a resistance you lack.
+- The labels are like parchment, and the lighter and hotter the label, the more it is worth: purple or red ink on parchment, then amber, brown and nearly black. A green edge marks rares your build can wear and rings with a resistance you lack. A blue edge means only identifying can tell. Gems are teal, cheap uniques faded.
 - **Strict: only my class and what sells** is on from the start. It hides weapons you and your build don't hold and pieces with armour, unless NeverSink's filter plays a sound for them, which it does for bases and rolls that can sell. Untick it to see everything again, then save.
 - Everything else, and the campaign, follows NeverSink's filter. You choose how much that hides.
 - Drops that neither knows stay visible.
