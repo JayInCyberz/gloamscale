@@ -1,3 +1,10 @@
+**1.56: items by their full name**
+
+- **Every list shows an item's own name:** "Storm Stride, Bladed Shoes" where it said "Bladed Shoes, Bladed Shoes". On Windows the app couldn't read the name line, so every rare went by its base. Magic items keep their whole name too.
+- **Its main mods stand under the name** on the Item page, under Selling, Sold and Checked, and in the price window. Searching what you sold finds mods too.
+- **Buyers:** a whisper about a rare finds your listing again, so the app can warn when the offer is too low.
+- **Listings saved before this** have no name to show. They say so, with the day and time you first checked them. Check one in the game once and its name and mods fill in; its price and age stay.
+
 **1.55: it follows your build, whatever you play**
 
 - **How you play** is new under Priorities and in the setup. The app reads your main skill and your kind of damage off your character. Pick another main skill there, and say if you are self-found or hardcore. The dual-dagger Eclipse Assassin keeps its own advice.

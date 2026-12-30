@@ -18,7 +18,8 @@ import {
   evaluateFit,
   FRESH,
   JUNK,
-  nameOf,
+  mainMods,
+  titleOf,
   priceFromAverage,
   priceFromListings,
   PriceInfo,
@@ -59,7 +60,7 @@ import { brief, craftFirst, craftWhy } from "./sheet";
 import { useSales } from "./use-sales";
 import { ownTarget } from "./own";
 import { useOwn } from "./use-own";
-import { howLong } from "./sales";
+import { howLong, whenOf } from "./sales";
 import { kindOf, withLesson } from "./learn";
 import { useTree } from "./use-tree";
 import { versus } from "./versus";
@@ -445,7 +446,12 @@ export const useLive = createGlobalState(() => {
     const seen = `${checkedAt.value}|${price.value?.list}`;
     if (seen === counted) return;
     counted = seen;
-    ledger.count(i, title.value, price.value, spot);
+    ledger.count(
+      i,
+      i.rarity === ItemRarity.Rare ? titleOf(i) : title.value,
+      price.value,
+      spot,
+    );
   });
 
   // ---- your own listings
@@ -465,12 +471,8 @@ export const useLive = createGlobalState(() => {
     sales.saw(
       {
         key: hash(itemKey(i)),
-        name:
-          count.value > 1
-            ? `${title.value} ×${count.value}`
-            : i.rarity === ItemRarity.Rare
-              ? `${nameOf(i)}, ${title.value}`
-              : title.value,
+        name: count.value > 1 ? `${title.value} ×${count.value}` : titleOf(i),
+        mods: mainMods(i),
         amount: t.amount,
         currency: t.currency,
         ex: t.ex,
@@ -780,12 +782,8 @@ export const useLive = createGlobalState(() => {
       lookedUpAt: found.value?.at ?? null,
       checked: checked.value.slice(0, 60).map((c) => ({
         key: c.key,
-        name:
-          c.count > 1
-            ? `${c.name} ×${c.count}`
-            : c.item.rarity === ItemRarity.Rare
-              ? `${nameOf(c.item)}, ${c.name}`
-              : c.name,
+        name: c.count > 1 ? `${c.name} ×${c.count}` : c.name,
+        mods: c.mods.join(", "),
         call: c.call,
         price: c.ex == null ? "" : c.listed ? listTag(c.ex) : fmtEx(c.ex),
         current: i != null && c.key === itemKey(i),
@@ -793,6 +791,9 @@ export const useLive = createGlobalState(() => {
       selling: sales.open.value.slice(0, 40).map((s) => ({
         key: s.key,
         name: s.name,
+        mods: s.mods?.join(", ") ?? "",
+        bare: Boolean(s.bare),
+        since: whenOf(s.at),
         price: `${num(s.amount)} ${s.currency}`,
         age: howLong(sales.now.value - s.pricedAt),
         advice: s.nudge.text,

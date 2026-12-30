@@ -39,7 +39,8 @@
         <tr v-for="f in favours" :key="f.key" :class="$style.row">
           <td class="text-gray-100">
             <span class="flex items-center gap-2"
-              ><item-art :named="f.name" :size="1.75" />{{ f.name
+              ><item-art :named="f.name.split(', ').pop()" :size="1.75" />{{
+                f.name
               }}<span v-if="f.count > 1" class="text-gray-500">
                 ×{{ f.count }}</span
               ></span

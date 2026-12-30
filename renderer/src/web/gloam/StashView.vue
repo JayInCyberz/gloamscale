@@ -78,7 +78,9 @@
           <tr v-for="r in t.list" :key="r.key">
             <td class="py-0.5">
               <span class="flex items-center gap-2"
-                ><item-art :named="r.name" :size="1.5" />{{ r.name }}</span
+                ><item-art :named="r.art ?? r.name" :size="1.5" />{{
+                  r.name
+                }}</span
               >
             </td>
             <td class="text-right text-gray-300">

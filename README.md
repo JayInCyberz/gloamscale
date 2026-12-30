@@ -362,7 +362,7 @@ Check one of your own listings. If the copied text holds its price tag, you get 
 
 ## What you have on sale
 
-Every listing of yours that you check is kept under **Market > Sell > Selling**, and in the price window, with its price and how long it has been up. The ones to act on come first:
+Every listing of yours that you check is kept under **Market > Sell > Selling**, and in the price window, with its full name, main mods, price and how long it has been up. The ones to act on come first:
 
 - "Lower to" or "Raise to" is what the last check found, and counts for a day.
 - After a day it asks you to check the price again. After 3 days unsold it suggests 15% less, which is a rule of thumb.

@@ -6,7 +6,10 @@ import { parseClipboard } from "@/parser";
 import {
   defaultGloam as freshGloam,
   evaluateFit,
+  mainMods,
+  nameOf,
   priceFromListings,
+  titleOf,
   verdict,
   wornFrom,
 } from "@/web/gloam/build";
@@ -224,5 +227,44 @@ describe("the tag's few words", () => {
     for (const s of [keep.text, sell.text]) {
       expect(s.length).toBeLessThanOrEqual(48);
     }
+  });
+});
+
+describe("names in a list", () => {
+  const text = ring([LIFE, CHAOS]);
+  it("are whole, however the lines end", () => {
+    for (const t of [text, text.replace(/\n/g, "\r\n")]) {
+      expect(nameOf(parse(t))).toBe("Gloom Loop");
+      expect(titleOf(parse(t))).toBe("Gloom Loop, Sapphire Ring");
+      expect(mainMods(parse(t))).toEqual(
+        expect.arrayContaining([
+          "+82 to maximum Life",
+          "+20% to Chaos Resistance",
+        ]),
+      );
+    }
+  });
+  it("keep what a magic item is called", () => {
+    const magic = `Item Class: Boots
+Rarity: Magic
+Sturdy Charmed Shoes of the Seal
+--------
+Item Level: 60
+--------
+{ Suffix Modifier "of the Seal" (Tier: 7) — Elemental, Cold, Resistance }
++12(11-15)% to Cold Resistance`;
+    expect(titleOf(parse(magic.replace(/\n/g, "\r\n")))).toBe(
+      "Sturdy Charmed Shoes of the Seal",
+    );
+  });
+  it("never say the base twice", () => {
+    const blank = `Item Class: Rings
+Rarity: Rare
+Sapphire Ring
+--------
+Item Level: 60
+--------
+Unidentified`;
+    expect(titleOf(parse(blank))).toBe("Sapphire Ring, unidentified");
   });
 });

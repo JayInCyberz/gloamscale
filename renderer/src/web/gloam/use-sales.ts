@@ -11,6 +11,7 @@ import {
   see,
   Seen,
   sell,
+  tidy,
   type,
   Typed,
   unsell,
@@ -36,7 +37,7 @@ export const useSales = createGlobalState(() => {
     await fetch("/sales")
       .then(async (r) => {
         if (!r.ok) throw new Error(`${r.status}`);
-        list.value = (await r.json()) as Sale[];
+        list.value = tidy((await r.json()) as Sale[]);
         return true;
       })
       .catch((e) => {

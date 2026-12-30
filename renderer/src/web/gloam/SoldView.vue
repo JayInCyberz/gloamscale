@@ -81,6 +81,9 @@
             <template v-else>
               <td class="text-gray-100">
                 {{ s.name }}
+                <span v-if="s.mods?.length" class="block text-gray-400">{{
+                  s.mods.join(", ")
+                }}</span>
                 <span class="block text-gray-500">{{ about(s) }}</span>
               </td>
               <td class="whitespace-nowrap text-gray-400">

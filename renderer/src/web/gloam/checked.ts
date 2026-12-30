@@ -1,13 +1,15 @@
 // What you checked since the app started, newest first. Kept in memory only.
 import { computed, shallowRef } from "vue";
 import type { ParsedItem } from "@/parser";
-import type { PriceInfo } from "./build";
+import { mainMods, type PriceInfo, titleOf } from "./build";
 import { itemKey } from "./quick";
 
 export interface Checked {
   key: string;
   item: ParsedItem;
+  /** the whole name, so two of the same base can be told apart */
   name: string;
+  mods: string[];
   count: number;
   /** each, before your own sales had a say; null when nobody was asked */
   est: number | null;
@@ -25,12 +27,12 @@ const LIMIT = 200;
 export const checked = shallowRef<Checked[]>([]);
 
 export function note(item: ParsedItem, call: string, price: PriceInfo | null) {
-  const { info } = item;
   const count = item.stackSize?.value ?? 1;
   const entry: Checked = {
     key: itemKey(item),
     item,
-    name: info.unique || !info.name ? info.refName : info.name,
+    name: titleOf(item),
+    mods: mainMods(item),
     count,
     est:
       price?.source === "listings" && !price.from

@@ -84,6 +84,8 @@ export interface PanelState {
   checked: Array<{
     key: string;
     name: string;
+    /** its main mods in one line */
+    mods: string;
     call: string;
     price: string;
     current: boolean;
@@ -92,6 +94,10 @@ export interface PanelState {
   selling: Array<{
     key: string;
     name: string;
+    mods: string;
+    /** its own name got lost, so tell it by when it was first seen */
+    bare: boolean;
+    since: string;
     price: string;
     age: string;
     advice: string;
