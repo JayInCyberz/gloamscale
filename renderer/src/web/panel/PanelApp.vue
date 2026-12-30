@@ -241,7 +241,9 @@
         />
         Also show prices over the game
       </label>
-      <p v-if="state.rates" class="tnum text-gray-500">{{ state.rates }}</p>
+      <p v-if="state.rates && !inPage" class="tnum text-gray-500">
+        {{ state.rates }}
+      </p>
     </footer>
     <i
       v-if="!inPage"

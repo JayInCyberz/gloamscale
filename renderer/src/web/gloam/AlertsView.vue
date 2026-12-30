@@ -68,7 +68,7 @@
       <tbody>
         <tr
           v-for="(a, i) in alerts"
-          :key="alertKey(a) + a.when + i"
+          :key="alertKey(a) + a.when + a.currency + i"
           :class="$style.row"
           data-test="alert"
         >
@@ -79,7 +79,7 @@
             {{ a.when }} to {{ num(a.amount) }} {{ a.currency }}
           </td>
           <td class="text-right">
-            {{ priceEx(a) == null ? "no price" : `now ${priceOf(a)}` }}
+            {{ priceEx(a) == null ? "no price" : `now ${nowOf(a)}` }}
           </td>
           <td class="pl-4 text-gray-400">
             {{ a.hit ? `Reached ${clock(a.hit.at)}` : "Waiting" }}
@@ -113,14 +113,14 @@
 <script setup lang="ts">
 import { computed, shallowRef } from "vue";
 import { PricedRow, usePoeninja } from "../background/Prices";
-import { alertKey, fullName, reached } from "./alerts";
+import { alertKey, fullName, inWanted, reached } from "./alerts";
 import type { PriceAlert } from "./config";
 import { readIn } from "./build";
 import { useAlerts } from "./use-alerts";
 import { num, useMoney } from "./useMoney";
 
 const { listPriced, dbVersion } = usePoeninja();
-const { alerts, priceEx, set } = useAlerts();
+const { alerts, priceEx, set, add: watchFor } = useAlerts();
 const { fmtEx, rates } = useMoney();
 
 const query = shallowRef("");
@@ -149,6 +149,11 @@ const priceOf = (r: Pick<PriceAlert, "ns" | "name" | "variant">) => {
   dbVersion.value;
   const ex = priceEx(r);
   return ex == null ? "" : fmtEx(ex);
+};
+
+const nowOf = (a: PriceAlert) => {
+  const it = inWanted(a, priceEx(a) ?? 0, rates());
+  return it ? `${num(it.amount)} ${it.currency}` : priceOf(a);
 };
 
 function pick(r: PricedRow) {
@@ -182,13 +187,7 @@ const already = computed(() => {
 });
 function add() {
   if (!draft.value) return;
-  const d = draft.value;
-  set([
-    ...alerts.value.filter(
-      (a) => alertKey(a) !== alertKey(d) || a.when !== d.when,
-    ),
-    d,
-  ]);
+  watchFor(draft.value);
   query.value = "";
   picked.value = null;
   amount.value = "";

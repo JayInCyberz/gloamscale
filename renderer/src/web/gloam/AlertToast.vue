@@ -7,8 +7,12 @@
   >
     <i class="fas fa-bell text-lg text-ember-500" />
     <div>
-      <p v-for="a in showing" :key="alertKey(a)" class="tnum text-gray-100">
-        <b>{{ fullName(a) }}</b> is at {{ fmtEx(a.hit!.ex) }}
+      <p
+        v-for="a in showing"
+        :key="alertKey(a) + a.when + a.currency"
+        class="tnum text-gray-100"
+      >
+        <b>{{ fullName(a) }}</b> is at {{ at(a) }}
         <span class="text-gray-400"
           >{{ a.when === "falls" ? "under" : "over" }} your {{ num(a.amount) }}
           {{ a.currency }}</span
@@ -19,12 +23,17 @@
 </template>
 
 <script setup lang="ts">
-import { alertKey, fullName } from "./alerts";
+import { alertKey, fullName, inWanted } from "./alerts";
+import type { PriceAlert } from "./config";
 import { useAlerts } from "./use-alerts";
 import { num, useMoney } from "./useMoney";
 
 const { showing } = useAlerts();
-const { fmtEx } = useMoney();
+const { fmtEx, rates } = useMoney();
+function at(a: PriceAlert) {
+  const it = inWanted(a, a.hit!.ex, rates());
+  return it ? `${num(it.amount)} ${it.currency}` : fmtEx(a.hit!.ex);
+}
 </script>
 
 <style lang="postcss" module>

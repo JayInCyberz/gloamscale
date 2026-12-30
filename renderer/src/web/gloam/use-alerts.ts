@@ -18,13 +18,28 @@ export const useAlerts = createGlobalState(() => {
   const alerts = computed(() => AppConfig().gloam.alerts);
   const priceEx = (a: Pick<PriceAlert, "ns" | "name" | "variant">) => {
     const { ns, name, variant } = a;
-    const div = findPriceByQuery({ ns, name, variant })?.primaryValue;
+    const div =
+      name === "Divine Orb"
+        ? 1
+        : findPriceByQuery({ ns, name, variant })?.primaryValue;
     return div ? divToEx(div) : null;
   };
   function set(next: PriceAlert[]) {
     AppConfig().gloam.alerts = next;
     saveConfig();
   }
+
+  /** The same thing in the same direction and currency is replaced */
+  const add = (a: PriceAlert) =>
+    set([
+      ...alerts.value.filter(
+        (x) =>
+          alertKey(x) !== alertKey(a) ||
+          x.when !== a.when ||
+          x.currency !== a.currency,
+      ),
+      a,
+    ]);
 
   /** The overlay does the watching, a browser page only shows what it found */
   function watchPrices() {
@@ -54,7 +69,7 @@ export const useAlerts = createGlobalState(() => {
     (list) => {
       const fresh = list.filter((a) => {
         if (!a.hit) return false;
-        const key = alertKey(a) + a.when;
+        const key = alertKey(a) + a.when + a.currency;
         const isNew =
           seen.get(key) !== a.hit.at && Date.now() - a.hit.at < 60_000;
         seen.set(key, a.hit.at);
@@ -70,5 +85,5 @@ export const useAlerts = createGlobalState(() => {
     { deep: true, immediate: true },
   );
 
-  return { alerts, priceEx, set, watchPrices, showing };
+  return { alerts, priceEx, set, add, watchPrices, showing };
 });

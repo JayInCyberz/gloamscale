@@ -1,3 +1,10 @@
+**1.45: currency rates always in sight**
+- **On top of the browser page:** what 1 divine is in chaos and in exalted, and 1 chaos in exalted, with the change since yesterday and over the week, and when it was updated. In the game it is in the menu, on Home and Market.
+- **Click it** for the seven-day chart, the earlier rates, and which currency kept its worth.
+- **Rate alerts:** say "1 divine rises to 18 chaos" and a message shows over the game when it gets there.
+- **Alerts show the price in the currency you asked for,** so you can compare the two at a glance.
+- **Fixed:** the browser page now keeps its prices fresh by itself while you can see it.
+
 **1.44: a loot filter without the trash**
 - **In maps, only what can be worth 10 exalted lights up.** Change the number in the Loot tab, or set it to 0 to switch it off.
 - **Color and sound follow the price:** five steps from 10 exalted to 5 divine, each with its own color and sound, bigger and louder on the way up.

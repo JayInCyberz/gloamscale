@@ -34,6 +34,7 @@
       <find-box @close="finding = false" @opened="finding = false" />
     </div>
     <update-bar />
+    <rates-bar v-if="connected" />
     <alert-toast />
     <div :class="$style.main">
       <main v-if="shown === 'item'" class="min-w-0 flex-1 overflow-y-auto">
@@ -74,6 +75,7 @@ import AlertToast from "../gloam/AlertToast.vue";
 import { useSheet } from "../gloam/use-sheet";
 import { go } from "../gloam/nav";
 import { syncLevel } from "../gloam/use-level";
+import RatesBar from "../gloam/RatesBar.vue";
 import UpdateBar from "../gloam/UpdateBar.vue";
 
 const { queuePricesFetch } = usePoeninja();

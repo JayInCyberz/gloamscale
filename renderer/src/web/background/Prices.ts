@@ -173,6 +173,8 @@ export const usePoeninja = createGlobalState(() => {
   /** goes up whenever new prices are in */
   const dbVersion = shallowRef(0);
   let lastUpdateTime = 0;
+  /** when the prices in use were fetched, 0 before the first */
+  const updatedAt = shallowRef(0);
   let loadedFor = "";
   let downloadController: AbortController | undefined;
   let lastInterestTime = 0;
@@ -266,6 +268,7 @@ export const usePoeninja = createGlobalState(() => {
       priceCache = new Map<string, CurrencyValue>();
 
       lastUpdateTime = Date.now();
+      updatedAt.value = lastUpdateTime;
     } catch (e) {
       console.warn(e);
     } finally {
@@ -548,6 +551,7 @@ export const usePoeninja = createGlobalState(() => {
     availableCoreCurrencies: readonly(availableCoreCurrencies),
     isLoading: readonly(isLoading),
     dbVersion: readonly(dbVersion),
+    updatedAt: readonly(updatedAt),
     listExchange,
     listPriced,
     ITEM_DROP,

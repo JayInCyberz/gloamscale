@@ -14,6 +14,12 @@ export function targetEx(a: PriceAlert, rates: Rates): number | null {
   return each ? a.amount * each : null;
 }
 
+/** A price in the currency the alert asks for, so the two can be compared */
+export function inWanted(a: PriceAlert, ex: number, rates: Rates) {
+  const each = a.currency === "exalted" ? 1 : rates[a.currency];
+  return each ? { amount: ex / each, currency: a.currency } : null;
+}
+
 export function reached(a: PriceAlert, nowEx: number, rates: Rates): boolean {
   const target = targetEx(a, rates);
   if (target == null || !(nowEx > 0)) return false;

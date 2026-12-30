@@ -72,6 +72,9 @@
         </button>
       </header>
       <update-bar />
+      <rates-bar
+        v-if="shownNow && (cfg.tab === 'home' || cfg.tab === 'market')"
+      />
       <div :class="$style.body">
         <keep-alive>
           <component :is="current" />
@@ -120,6 +123,7 @@ import Wordmark from "../ui/Wordmark.vue";
 import LookPicker from "./LookPicker.vue";
 import LeaguePicker from "./LeaguePicker.vue";
 import CharPicker from "./CharPicker.vue";
+import RatesBar from "./RatesBar.vue";
 import UpdateBar from "./UpdateBar.vue";
 import { startDrag } from "./drag";
 import { openBrowser, openPanel } from "./live";
@@ -142,8 +146,11 @@ if (!started) {
 syncLevel();
 
 const { queuePricesFetch } = usePoeninja();
-watch(
+const shownNow = computed(
   () => wm.active.value && props.config.wmWants === "show",
+);
+watch(
+  shownNow,
   (open) => {
     if (open) queuePricesFetch();
   },

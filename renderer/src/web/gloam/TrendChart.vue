@@ -50,8 +50,8 @@
     <figcaption class="tnum text-gray-400">
       {{
         shown
-          ? `${days(shown.i)}: ${sign(shown.p)}`
-          : "Change against seven days ago, in divines"
+          ? `${days(shown.i)}: ${valueAt ? `${valueAt(shown.i)}, ` : ""}${sign(shown.p)}`
+          : (caption ?? "Change against seven days ago, in divines")
       }}
     </figcaption>
   </figure>
@@ -60,7 +60,13 @@
 <script setup lang="ts">
 import { computed, shallowRef } from "vue";
 
-const props = defineProps<{ name: string; points: Array<number | null> }>();
+const props = defineProps<{
+  name: string;
+  points: Array<number | null>;
+  caption?: string;
+  /** what it was on that day, in words */
+  valueAt?: (i: number) => string;
+}>();
 const [W, H, L, R, T, B] = [640, 190, 56, 64, 12, 28];
 
 const n = computed(() => props.points.length);

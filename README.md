@@ -225,6 +225,12 @@ Open it with the arrow button in the menu (Shift + Space) or at the top of a pri
 
 **Transparency:** the slider in the menu is for everything over the game, the slider in the price window is for that window. The Settings page always stays solid.
 
+## Currency rates
+The browser page shows them at the top of every tab: 1 divine in chaos and in exalted, 1 chaos in exalted, how each moved since yesterday and over the week, and when they were updated. In the game they are on the menu's Home and Market.
+- Click the line for the seven-day chart, the earlier rates and where savings kept their worth.
+- **Add alert** there tells you over the game when a rate gets where you want it, such as 1 divine at 18 chaos.
+- They are poe.ninja averages, looked up about every half hour. The exchange in the game has the live rate. For sums, press Ctrl + K and type "250 ex" or "3 div in chaos".
+
 ## Price alerts
 Market > **Alerts**. Pick a currency, rune or unique, whether it should fall or rise, and your price. When it gets there a message shows over the game for 12 seconds, and in the browser page. The alert stays marked in the list until you press Watch again or remove it.
 - Prices are poe.ninja averages, looked up about every half hour while Gloamscale runs. It doesn't search the trade site by itself, so rares can't be watched.

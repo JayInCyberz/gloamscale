@@ -134,7 +134,6 @@
           <button class="btn" @click="checked = []">Clear list</button>
         </div>
       </template>
-      <p v-if="rateLine" class="tnum text-gray-500">{{ rateLine }}</p>
     </template>
 
     <template v-else>
@@ -312,12 +311,6 @@ const leagues = useLeagues();
 const { listExchange, dbVersion, queuePricesFetch, initialLoading } =
   usePoeninja();
 const { divToEx, fmtEx, listTag, rates } = useMoney();
-const rateLine = computed(() => {
-  const { chaos, divine } = dbVersion.value ? rates() : {};
-  return chaos && divine
-    ? `Rates now: 1 divine is ${num(divine / chaos)} chaos or ${num(divine)} exalted. 1 chaos is ${num(chaos)} exalted.`
-    : "";
-});
 const loading = initialLoading;
 
 const { open, saw } = useSales();
