@@ -13,7 +13,8 @@ export const views = reactive({
     | "goal"
     | "craft"
     | "log"
-    | "build",
+    | "build"
+    | "damage",
   farm: "where" as "where" | "atlas" | "tablets" | "bosses" | "pace" | "ritual",
   market: "flips" as
     | "bargains"
@@ -41,6 +42,7 @@ export const PAGES = {
         { id: "fix", name: "What to fix" },
         { id: "goal", name: "Upgrade goals" },
         { id: "whatif", name: "Gear what-if" },
+        { id: "damage", name: "Your damage" },
       ],
     },
     {

@@ -19,6 +19,7 @@ import { PanelWindow } from "./windowing/PanelWindow";
 import { addHistoryRoutes } from "./host-files/PriceHistory";
 import { addLootFilterRoutes } from "./host-files/LootFilter";
 import { addSheetRoute } from "./sheet-route";
+import { addDamageRoute, DamageEngine } from "./pob/engine-main";
 import { OcrWorker } from "./vision/link-main";
 import { PhoneServer } from "./phone/PhoneServer";
 import { addPhoneRoute } from "./phone/route";
@@ -90,6 +91,7 @@ let tray: AppTray;
     appUpdater.addRoutes(server);
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const _httpProxy = new HttpProxy(server, logger);
+    addDamageRoute(server, new DamageEngine(), (text) => logger.write(text));
     const gameLogWatcher = new GameLogWatcher(eventPipe, logger);
 
     startWindow = new StartWindow();

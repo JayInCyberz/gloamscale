@@ -163,9 +163,16 @@
               is 44% more.
             </p>
             <p>
-              Damage and survival are estimates to compare with. Armour,
-              evasion, special effects and what your tree does with a stat are
-              left out.
+              <template v-if="result?.whole"
+                >Damage is that of your whole build, worked out with Path of
+                Building's rules. Survival is an estimate: armour, evasion and
+                special effects are left out.</template
+              >
+              <template v-else
+                >Damage and survival are estimates to compare with. Armour,
+                evasion, special effects and what your tree does with a stat are
+                left out.</template
+              >
             </p>
           </why-box>
         </section>

@@ -14,7 +14,7 @@ import { getTradeEndpoint } from "@/web/price-check/trade/common";
 import type { PriceCheckWidget } from "@/web/overlay/interfaces";
 import { evaluateFit, FitResult, scoreMods } from "./build";
 import { Gain, gainOf } from "./gains";
-import { styleOf } from "./style";
+import { meOf } from "./full-damage";
 import { toClipboard } from "./pob";
 import type { CharacterInfo, GloamConfig } from "./config";
 import type { Want, WantedStat } from "./suggest";
@@ -227,6 +227,7 @@ export function offerOf(
   if (!read) return null;
   // compare with the slot being replaced, not with the weakest ring
   const fit = evaluateFit(read.item, cfg, slot);
+  const mods = scoreMods(read.item);
   return {
     id: r.id,
     name: read.name,
@@ -237,17 +238,10 @@ export function offerOf(
     mods: read.lines,
     item: read.item,
     fit,
-    brings: gainOf(
-      {
-        res: cfg.res,
-        worn: cfg.worn,
-        stats: cfg.character?.stats,
-        style: styleOf(cfg),
-      },
-      slot,
-      scoreMods(read.item),
-      fit.damage,
-    ),
+    // read again each time, because the damage of the whole build comes in later
+    get brings() {
+      return gainOf(meOf(cfg), slot, mods, fit.damage, read.item.rawText);
+    },
     gain: Math.round((fit.score - (fit.wornScore ?? 0)) * 10) / 10,
   };
 }

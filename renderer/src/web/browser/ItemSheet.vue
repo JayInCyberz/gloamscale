@@ -477,6 +477,7 @@ import {
   slotWords,
   wornFrom,
 } from "../gloam/build";
+import { meOf } from "../gloam/full-damage";
 import { both, gainOf, sayGain, sayRate } from "../gloam/gains";
 import ItemArt from "../ui/ItemArt.vue";
 import { toneOf } from "../ui/art";
@@ -570,12 +571,12 @@ const fit = computed(() => item.value && evaluateFit(item.value, cfg.value));
 const brings = computed(() => {
   const f = fit.value;
   if (!item.value || !f?.usable || !f.wornName || !f.slot) return null;
-  const { res, worn, character } = cfg.value;
   return gainOf(
-    { res, worn, stats: character?.stats, style: styleOf(cfg.value) },
+    meOf(cfg.value),
     f.slot,
     scoreMods(item.value),
     f.damage,
+    item.value.rawText,
   );
 });
 const dear = computed(() => (deal.value?.listed ? deal.value.list : null));

@@ -188,7 +188,7 @@ Character, Market and Farm have four pages each. In a wide browser window a page
 Character, **What to fix**. Everything the gear plan and **Find one** turn up is ranked by the damage and survival it adds for each exalted, or for each divine once it costs one.
 
 - **Survival** is how much raw damage it takes to kill you: life and energy shield over what your resistances let through, for equal parts physical, fire, cold, lightning and chaos. Read in your character to have your life in it.
-- **Damage** is your weapon's hits with the new piece's flat damage, attack speed, crit and melee levels in place of the old one's.
+- **Damage** is that of your whole build, see **Your damage** below. When that isn't known, it is your weapon's hits with the new piece's flat damage, attack speed, crit and melee levels in place of the old one's.
 - A piece that costs you 5% or more of either is left out of the ranking.
 - They are estimates to compare pieces with. Armour, evasion, runes, base defences and special effects are not in them.
 
@@ -412,9 +412,21 @@ Shift + Space, then Tree.
 Values come from your Priorities. They are a rule of thumb, not a damage simulation. A mod marked "no use" does nothing for the skills you have. Your character
 does not update by itself: import again, or use Took it.
 
+## Your damage
+
+**Character > Upgrades > Your damage** works out what each of your skills does, with the rules of Path of Building: tree, gems, supports, jewels, gear, damage over time and minions. Path of Building's own code does it, inside the app and without the internet.
+
+- It needs a character read in with 1.58 or later. After an older version, read yours in once more. Until then the app uses the simpler estimate below.
+- Pick the enemy it counts against, and how many minions you have. **Go by this one** picks the skill that all advice goes by.
+- **What one more good mod adds** tries a good roll of each mod that fits how you play, best first.
+- The item sheet, best buys, bargains, gear plan and Gear what-if use the same numbers. A piece is counted at the quality yours has. Pieces you save with "I wear this" count from then on.
+- Some skills show damage "a use", because you don't repeat them.
+- Buffs, charges and enemy states count as they are set in the build you read in. So trust the comparison between two pieces more than the total.
+- The first answer takes a few seconds. It uses about 300 MB of memory while it works and closes itself after five minutes.
+
 ## How much more damage is that weapon?
 
-Price check a weapon and it shows how your damage changes if it takes the place of the one you wear, both hands counted. It counts physical, elemental and chaos damage, attack speed, crit chance, crit damage and skill levels, at 20% quality. The rules follow Path of Building. **How the damage is worked out** on the browser page shows every step.
+This is the estimate for when your whole build isn't known, and it shows where a weapon's damage comes from. Price check a weapon and it shows how your damage changes if it takes the place of the one you wear, both hands counted. It counts physical, elemental and chaos damage, attack speed, crit chance, crit damage and skill levels, at 20% quality. The rules follow Path of Building. **How the damage is worked out** on the browser page shows every step.
 
 - Save your weapons first: import your character, or press "I wear this". Weapons other than daggers saved before 1.24 need that once more.
 - After a character import it uses your own crit chance and crit damage. Without one it only knows the weapon's.
@@ -550,7 +562,7 @@ Check-up > **Backup**, on the browser page. **Save a backup** puts your characte
 
 ## Credits and licence
 
-MIT. Exiled Exchange 2 by Kvan7, a fork of Awakened PoE Trade, Copyright (c) 2020 Alexander Drozdov. See LICENSE. Mod tiers, item names, the atlas tree and what a patch changed from RePoE. Passive tree and crafting mods from Path of Building (PoE2), Copyright (c) 2016 David Gowor. Base loot filter by NeverSink, Copyright (c) 2026 NeverSink. Finding the Remnant list on screen is adapted from Scalpel Expedition, Copyright (c) 2026 portlek. Rune shapes and how to compare them come from poe2pricer, Copyright (c) 2026 saxe78. Test pictures of the list from Scalpel Expedition and poe2-remnant-appraiser. All MIT. Text is read by Tesseract, Apache licence 2.0, in the `ocr` folder. What each part of a trade search costs was measured by ExileWorth, Copyright (c) 2026 ExileWorth contributors, MIT. The pairing square is drawn by qrcode-generator, Copyright (c) 2009 Kazuhiko Arase, MIT.
+MIT. Exiled Exchange 2 by Kvan7, a fork of Awakened PoE Trade, Copyright (c) 2020 Alexander Drozdov. See LICENSE. Mod tiers, item names, the atlas tree and what a patch changed from RePoE. Passive tree, crafting mods and the damage engine from Path of Building (PoE2), Copyright (c) 2016 David Gowor; its licence and that of Lua, which it runs on, are in the `pob` folder. Base loot filter by NeverSink, Copyright (c) 2026 NeverSink. Finding the Remnant list on screen is adapted from Scalpel Expedition, Copyright (c) 2026 portlek. Rune shapes and how to compare them come from poe2pricer, Copyright (c) 2026 saxe78. Test pictures of the list from Scalpel Expedition and poe2-remnant-appraiser. All MIT. Text is read by Tesseract, Apache licence 2.0, in the `ocr` folder. What each part of a trade search costs was measured by ExileWorth, Copyright (c) 2026 ExileWorth contributors, MIT. The pairing square is drawn by qrcode-generator, Copyright (c) 2009 Kazuhiko Arase, MIT.
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
 

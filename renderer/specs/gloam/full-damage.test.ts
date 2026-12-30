@@ -1,0 +1,148 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { defaultGloam, type GloamConfig } from "@/web/gloam/config";
+import {
+  buildOf,
+  engine,
+  fullOf,
+  lineAdds,
+  minionsOf,
+  pickSkill,
+  setSend,
+  skillsOf,
+  totalOf,
+} from "@/web/gloam/full-damage";
+import type { DamageAnswer, DamageAsk, EngineSkill } from "@ipc/engine";
+
+const skill = (name: string, more: Partial<EngineSkill>): EngineSkill => ({
+  name,
+  group: 1,
+  active: 1,
+  set: 1,
+  own: 0,
+  minion: 0,
+  count: 0,
+  limit: 0,
+  hit: 0,
+  hits: 0,
+  speed: 0,
+  cooldown: 0,
+  crit: 0,
+  bonus: 0,
+  chance: 100,
+  dots: {},
+  types: {},
+  ...more,
+});
+const skills = [
+  skill("Spark", { own: 100 }),
+  skill("Bolt", { own: 60, group: 2, set: 2 }),
+  skill("Skeletal Sniper Minion", { minion: 30, count: 1, group: 3 }),
+];
+let cfg: GloamConfig;
+let asked: DamageAsk[];
+beforeEach(() => {
+  vi.useFakeTimers();
+  cfg = defaultGloam();
+  cfg.character = { code: "abc" } as GloamConfig["character"];
+  cfg.worn = [];
+  asked = [];
+  setSend((a) => {
+    asked.push(a);
+    return Promise.resolve<DamageAnswer>({
+      ok: true,
+      opened: { skills, unread: [], level: 90 },
+      compared: a.compare?.sets.map((_, i) => 0.1 * (i + 1)),
+      lines: a.lines?.lines.map((l) => (l === "odd" ? false : 0.2)),
+    });
+  });
+});
+afterEach(() => vi.useRealTimers());
+const wait = () => vi.advanceTimersByTimeAsync(200);
+const on = (slot: string) => [{ slot, text: `a ${slot}` }];
+
+describe("the damage of your whole build", () => {
+  it("is unknown at first, then answered, and asked once", async () => {
+    expect(skillsOf(cfg)).toBeUndefined();
+    await wait();
+    expect(skillsOf(cfg)?.skills).toHaveLength(3);
+    const full = fullOf(cfg);
+    expect(full(on("Helmet"))).toBeUndefined();
+    expect(full(on("Boots"))).toBeUndefined();
+    await wait();
+    expect(full(on("Helmet"))).toBeCloseTo(0.1);
+    expect(full(on("Boots"))).toBeCloseTo(0.2);
+    expect(asked.filter((a) => a.compare)).toHaveLength(1);
+    await wait();
+    expect(asked).toHaveLength(2);
+  });
+
+  it("goes by the skill you use with the second weapons for those", async () => {
+    skillsOf(cfg);
+    await wait();
+    fullOf(cfg)(on("Set II Weapon"));
+    await wait();
+    expect(asked.at(-1)!.compare!.group).toBe(2);
+  });
+
+  it("goes by the skill itself, not by a finishing blow of its gem", () => {
+    const one = skill("Shadow Assault", { gem: "Shadow Assault", own: 105 });
+    const end = skill("Shade Dash", {
+      gem: "Shadow Assault",
+      own: 115,
+      once: true,
+    });
+    expect(pickSkill([end, one], cfg)).toBe(one);
+  });
+
+  it("counts as many minions as you said", () => {
+    const sniper = skills[2];
+    expect(minionsOf(sniper, cfg)).toBe(1);
+    cfg.play = { ...cfg.play, minions: { "Skeletal Sniper": 7 } } as never;
+    expect(totalOf(sniper, cfg)).toBe(210);
+  });
+
+  it("says so when it doesn't know a mod", async () => {
+    skillsOf(cfg);
+    await wait();
+    lineAdds(cfg, skills[0], "odd");
+    await wait();
+    expect(lineAdds(cfg, skills[0], "odd")).toBeNull();
+  });
+
+  it("sends what you put on after the import, and what you took off", () => {
+    cfg.character!.geared = ["Helmet", "Belt"];
+    cfg.worn = [
+      { slot: "Helmet", text: "new" },
+      { slot: "Boots" },
+    ] as GloamConfig["worn"];
+    expect(buildOf(cfg)!.worn).toEqual([
+      { slot: "Helmet", text: "new" },
+      { slot: "Belt", text: null },
+    ]);
+  });
+
+  it("stays quiet a minute after a failure, then tries again", async () => {
+    let times = 0;
+    setSend(() => {
+      times++;
+      return Promise.resolve({ ok: false, error: "broken" });
+    });
+    skillsOf(cfg);
+    await wait();
+    skillsOf(cfg);
+    await wait();
+    expect(times).toBe(1);
+    expect(engine.error).toBe("broken");
+    await vi.advanceTimersByTimeAsync(61_000);
+    skillsOf(cfg);
+    await wait();
+    expect(times).toBe(2);
+  });
+
+  it("asks nothing for a character read in before 1.57", async () => {
+    delete cfg.character!.code;
+    expect(skillsOf(cfg)).toBeUndefined();
+    await wait();
+    expect(asked).toHaveLength(0);
+  });
+});

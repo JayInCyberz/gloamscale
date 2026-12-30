@@ -335,6 +335,12 @@ export const INDEX: Array<{
         to: { tab: "character", view: "whatif" },
       },
       {
+        name: "Your damage",
+        hint: "every skill, your minions, and which mod adds most",
+        to: { tab: "character", view: "damage" },
+        also: "dps",
+      },
+      {
         name: "Gems and jewels",
         hint: "which gem level, support or jewel to buy next",
         to: { tab: "character", view: "gems" },

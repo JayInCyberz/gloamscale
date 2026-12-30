@@ -56,6 +56,7 @@ if (!process.env.VITE_DEV_SERVER_URL) {
       req.url?.startsWith("/sales") ||
       req.url?.startsWith("/loot-filter") ||
       req.url?.startsWith("/read-sheet") ||
+      req.url === "/damage" ||
       req.url === "/phone"
     )
       return;

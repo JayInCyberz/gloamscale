@@ -60,6 +60,7 @@ function fromPiece(p: Piece): WornItem {
     name: p.name,
     mods: p.mods,
     base: p.base,
+    text: p.text,
     runes: Object.fromEntries(
       ELEMENTS.map((el) => [el, (p.res[el] ?? 0) - resOf(p.mods, el)]),
     ),

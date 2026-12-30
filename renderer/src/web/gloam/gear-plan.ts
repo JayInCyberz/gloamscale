@@ -74,6 +74,8 @@ export interface Piece {
   res: SomeRes;
   mods: WornItem["mods"];
   emptySockets: number;
+  /** as copied, for the damage engine */
+  text?: string;
 }
 
 export interface PlanInput {

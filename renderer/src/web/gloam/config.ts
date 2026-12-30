@@ -62,6 +62,10 @@ export interface PlayConfig {
   ssf: boolean;
   /** hardcore: one death ends it */
   hard: boolean;
+  /** which enemy your damage is counted against; missing means a pinnacle boss */
+  enemy?: "None" | "Boss" | "Pinnacle";
+  /** how many minions of a skill you have, when you said so */
+  minions?: Record<string, number>;
   /** the priorities the app filled in last, to tell them from yours */
   auto?: Record<string, number>;
 }
@@ -92,6 +96,8 @@ export interface WornItem {
   sockets?: { empty: number; current: number; max: number };
   /** known only when the source says which mods are prefixes and suffixes */
   open?: { prefixes: number; suffixes: number };
+  /** as copied, since 1.57; not on what came with the import, its code has that */
+  text?: string;
 }
 
 export interface GemInfo {
@@ -118,6 +124,10 @@ export interface CharacterInfo {
   unread: string[];
   /** what sits in the tree's jewel sockets; missing when read before 1.39 */
   jewels?: WornJewel[];
+  /** the Path of Building code itself, for the damage engine; missing before 1.57 */
+  code?: string;
+  /** the slots that had something in them then */
+  geared?: string[];
 }
 export interface WornJewel {
   /** the socket, a point of the tree */

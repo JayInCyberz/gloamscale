@@ -6,6 +6,7 @@ import { ItemCategory, ItemRarity, ParsedItem } from "@/parser";
 import { ModifierType } from "@/parser/modifiers";
 import { WEAPON } from "@/parser/meta";
 import { compareWeapons, critNow, damageOf } from "./damage";
+import { fullOf } from "./full-damage";
 import { KITS } from "./kit";
 import { classNow } from "./profiles";
 import { type PlayStyle, styleOf, uselessFor } from "./style";
@@ -410,8 +411,10 @@ export interface FitResult {
   wornScore: number | null;
   wornName: string | null;
   upgrade: boolean;
-  /** what you would deal next to now, 0.1 = 10% more; null without two weapons to compare */
+  /** what you would deal next to now, 0.1 = 10% more; null when it isn't known */
   damage: number | null;
+  /** worked out for your whole build; otherwise it is weapon against weapon */
+  whole: boolean;
   res: Array<{ el: Element; now: number; after: number; gain: number }>;
   /** 0-100, how sought-after the mods are in general */
   market: number;
@@ -448,6 +451,7 @@ export function wornFrom(
       max: s.normal,
     },
     open: extra.open ?? openAffixes(item),
+    text: item.rawText,
   };
 }
 
@@ -557,7 +561,11 @@ export function evaluateFit(
         return gain ? [{ el, now, after: now + gain, gain }] : [];
       });
   const mine = usable && weakest ? damageOf(item) : null;
-  const damage = mine
+  const whole =
+    usable && weakest
+      ? fullOf(cfg)([{ slot: weakest.slot, text: item.rawText }])
+      : undefined;
+  const byWeapon = mine
     ? (compareWeapons(
         mine,
         item.category,
@@ -565,6 +573,9 @@ export function evaluateFit(
         critNow(cfg.character?.stats, cfg.worn),
       ).find((r) => r.slot === weakest.slot)?.more ?? null)
     : null;
+  const damage = whole ?? byWeapon;
+  // a ring can cost some damage and still be what you need; a weapon can't
+  const softer = damage != null && damage <= (mine ? -0.05 : -0.15);
   const better = weakest
     ? score > weakest.fit * 1.1 && score > weakest.fit + 0.5
     : score >= 6;
@@ -583,10 +594,11 @@ export function evaluateFit(
       usable &&
       (damage == null
         ? better
-        : damage <= -0.05
+        : softer
           ? false
           : better || (damage >= 0.08 && score >= weakest.fit * 0.85)),
     damage,
+    whole: whole !== undefined,
     res,
     market: Math.min(
       100,
@@ -951,7 +963,7 @@ export function verdict(
       "KEEP",
       `Better than your ${slotWords(fit.slot!)} (${fit.wornName})${
         fit.damage != null && fit.damage >= 0.02
-          ? `, about ${Math.round(fit.damage * 100)}% more weapon damage`
+          ? `, about ${Math.round(fit.damage * 100)}% more ${fit.whole ? "damage" : "weapon damage"}`
           : ""
       }.`,
     );
