@@ -235,7 +235,10 @@ export default defineComponent({
 
         // NOTE: child `trade-xxx` component renders/receives props on nextTick
         nextTick(() => {
-          if (tradeService.value) {
+          if (
+            tradeService.value &&
+            (tradeAPI.value === "trade" || widget.value.bulkApi)
+          ) {
             tradeService.value.execSearch();
           }
         });

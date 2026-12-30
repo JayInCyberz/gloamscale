@@ -21,6 +21,8 @@ import { unzip } from "./update/unzip";
 /** parts of Electron that earlier versions came with and nothing here uses */
 const GONE = ["dxcompiler.dll", "dxil.dll"];
 const HOURS = 6;
+/** a download that stands still this long has failed */
+const STALL_MS = 45_000;
 const install = path.dirname(process.execPath);
 const flag = (name: string) =>
   process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
@@ -131,7 +133,10 @@ export class AppUpdater {
     try {
       const res = await net.fetch(
         `https://api.github.com/repos/${this.repo}/releases/latest`,
-        { headers: { accept: "application/vnd.github+json" } },
+        {
+          headers: { accept: "application/vnd.github+json" },
+          signal: AbortSignal.timeout(20_000),
+        },
       );
       // no release yet
       if (res.status === 404) return this.set({ state: "none" });
@@ -215,7 +220,32 @@ export class AppUpdater {
 
   private async download(version: string, r: Download, to: string) {
     this.set({ state: "downloading", version, percent: 0 });
-    const res = await net.fetch(r.url);
+    const stop = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const alive = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        stop.abort(new Error("The download stopped halfway. Try again."));
+      }, STALL_MS);
+    };
+    alive();
+    try {
+      await this.fetchTo(version, r, to, stop.signal, alive);
+    } catch (e) {
+      throw stop.signal.aborted ? stop.signal.reason : e;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  private async fetchTo(
+    version: string,
+    r: Download,
+    to: string,
+    signal: AbortSignal,
+    alive: () => void,
+  ) {
+    const res = await net.fetch(r.url, { signal });
     if (!res.ok || !res.body) throw new Error(`GitHub answered ${res.status}`);
     const hash = createHash("sha256");
     const file = await fs.promises.open(to, "w");
@@ -226,6 +256,7 @@ export class AppUpdater {
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
+        alive();
         got += value.length;
         if (got > r.size) throw new Error("The download is too large");
         hash.update(value);

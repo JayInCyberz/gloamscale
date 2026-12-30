@@ -1,5 +1,12 @@
 <template>
-  <div v-if="!error" class="layout-column min-h-0" style="height: auto">
+  <div v-if="!useBulk" class="mb-4 flex flex-col items-start gap-2 p-2">
+    <p>
+      The trade site only shows its bulk exchange to people who are logged in,
+      so there is no list here. The average price above comes from poe.ninja.
+    </p>
+    <button class="btn" @click="openTradeLink">{{ t("Browser") }}</button>
+  </div>
+  <div v-else-if="!error" class="layout-column min-h-0" style="height: auto">
     <!-- @TODO: fix "Matched" text jumping (min-height: 22px) -->
     <div
       class="mb-2 flex items-baseline justify-between pl-2"
@@ -157,7 +164,7 @@
   </div>
   <ui-error-box class="mb-4" v-else>
     <template #name>{{ t(":error") }}</template>
-    <p>Error: {{ error }}</p>
+    <p>{{ error }}</p>
     <template #actions>
       <button class="btn" @click="execSearch">{{ t("Retry") }}</button>
       <button class="btn" @click="openTradeLink">{{ t("Browser") }}</button>
@@ -274,6 +281,7 @@ export default defineComponent({
     return {
       t,
       error,
+      useBulk: computed(() => widget.value.bulkApi === true),
       result,
       selectedResults,
       selectedCurr,

@@ -187,7 +187,7 @@ export async function startServer(
   appUpdater: AppUpdater,
   logger: Logger,
 ): Promise<number> {
-  const configStore = new ConfigStore(eventPipe);
+  const configStore = new ConfigStore(eventPipe, logger);
 
   websocketServer.on("connection", (socket, req) => {
     lastActiveClient = socket;

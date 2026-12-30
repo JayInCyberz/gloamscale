@@ -180,6 +180,9 @@ describe("xp", () => {
     expect(advise(20).text).toContain("campaign");
     expect(advise(70).text).toBe("Run tier 13. Full XP starts at tier 1.");
     expect(advise(99).text).toContain("16");
+    // no advice to run what can't be opened yet
+    expect(advise(99, 10).text).not.toContain("16");
+    expect(advise(70, 10).text).toBe("Run tier 10. Full XP starts at tier 1.");
   });
 });
 

@@ -138,7 +138,6 @@
           :item="item.value"
           :click-position="side"
         />
-        <rate-limiter-state class="pointer-events-auto" />
       </div>
     </div>
   </div>
@@ -170,7 +169,6 @@ import { useLeagues } from "@/web/background/Leagues";
 import { AppConfig } from "@/web/Config";
 import { ItemCategory, ItemRarity, parseClipboard, ParsedItem } from "@/parser";
 import RelatedItems from "./related-items/RelatedItems.vue";
-import RateLimiterState from "./trade/RateLimiterState.vue";
 import UnidentifiedResolver from "./unidentified-resolver/UnidentifiedResolver.vue";
 import CheckPositionCircle from "./CheckPositionCircle.vue";
 import { currencyArt } from "@/web/ui/art";
@@ -206,7 +204,6 @@ export default defineComponent({
         wmWants: "hide",
         wmZorder: "exclusive",
         wmFlags: ["hide-on-blur", "menu::skip"],
-        showRateLimitState: false,
         apiLatencySeconds: 2,
         collapseListings: "api",
         smartInitialSearch: true,
@@ -230,6 +227,7 @@ export default defineComponent({
         listingType: "securable",
         savedAugments: {},
         showItemCheck: true,
+        bulkApi: false,
       };
     },
   } satisfies WidgetSpec,
@@ -239,7 +237,6 @@ export default defineComponent({
     UnidentifiedResolver,
     BackgroundInfo,
     RelatedItems,
-    RateLimiterState,
     CheckPositionCircle,
     ItemQuickPrice,
     UiErrorBox,

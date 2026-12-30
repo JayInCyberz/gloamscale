@@ -26,7 +26,8 @@ export interface XpAdvice {
   why: string;
 }
 
-export function advise(level: number): XpAdvice {
+/** `most`: the highest tier you can run; the advice stays within it */
+export function advise(level: number, most = 16): XpAdvice {
   const b = band(level);
   const tiers = Array.from({ length: 16 }, (_, i) => {
     const area = tierLevel(i + 1);
@@ -36,9 +37,10 @@ export function advise(level: number): XpAdvice {
   let text: string;
   let why: string;
   if (full.length) {
-    const best = full[full.length - 1];
+    const top = full[full.length - 1];
+    const best = Math.min(top, most || top);
     text =
-      full.length > 1
+      full.length > 1 && best > full[0]
         ? `Run tier ${best}. Full XP starts at tier ${full[0]}.`
         : `Run tier ${best} waystones.`;
     why =
@@ -47,7 +49,10 @@ export function advise(level: number): XpAdvice {
     text = "Stay in the campaign for now.";
     why = "Even tier 1 waystones (area level 65) are above your full-XP range.";
   } else {
-    text = "Run tier 16, or 15 if that is all you have.";
+    text =
+      most && most < 15
+        ? `Run tier ${most}, the highest you have open.`
+        : "Run tier 16, or 15 if that is all you have.";
     why =
       "No waystone gives full XP at your level, so the highest area level loses the least.";
   }

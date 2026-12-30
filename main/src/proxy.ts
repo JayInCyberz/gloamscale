@@ -30,6 +30,9 @@ const PROXY_HOSTS = [
   { host: "api.exiledexchange2.dev", official: false },
 ];
 
+/** without an answer, or with one that stops halfway, for this long: give up */
+const SILENT_MS = 20_000;
+
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class HttpProxy {
   constructor(server: Server, logger: Logger) {
@@ -64,7 +67,35 @@ export class HttpProxy {
         useSessionCookies: true,
         referrerPolicy: "no-referrer-when-downgrade",
       });
+      // a site that hangs would keep the page waiting for good
+      let timer: ReturnType<typeof setTimeout>;
+      let over = false;
+      const end = () => {
+        over = true;
+        clearTimeout(timer);
+      };
+      const heard = () => {
+        clearTimeout(timer);
+        if (over) return;
+        timer = setTimeout(() => {
+          end();
+          logger.write(`error [proxy] no answer (${host})`);
+          if (res.headersSent) res.destroy();
+          else res.writeHead(504, { "x-gloamscale": "no-answer" }).end();
+          proxyReq.abort();
+        }, SILENT_MS);
+      };
+      heard();
+      // the page gave up or was closed, so the site needn't go on either
+      res.on("close", () => {
+        if (over) return;
+        const done = res.writableFinished;
+        end();
+        if (!done) proxyReq.abort();
+      });
       proxyReq.addListener("response", (proxyRes) => {
+        heard();
+        proxyRes.on("data", heard);
         try {
           const resHeaders = { ...proxyRes.headers };
           delete resHeaders["content-encoding"];
@@ -80,6 +111,8 @@ export class HttpProxy {
         }
       });
       proxyReq.addListener("error", (err) => {
+        if (over) return;
+        end();
         logger.write(`error [proxy] ${err.message} (${host})`);
         res.destroy(err);
       });

@@ -213,14 +213,14 @@
               <td
                 class="text-right"
                 :class="
-                  r.change > 0
+                  r.change >= 0.5
                     ? 'text-green-400'
-                    : r.change < 0
+                    : r.change <= -0.5
                       ? 'text-red-400'
                       : 'text-gray-500'
                 "
               >
-                {{ r.change > 0 ? "+" : r.change < 0 ? "−" : ""
+                {{ r.change >= 0.5 ? "+" : r.change <= -0.5 ? "−" : ""
                 }}{{ Math.round(Math.abs(r.change)) }}%
               </td>
               <td class="whitespace-nowrap pl-4" :class="TREND[r.trend.call]">

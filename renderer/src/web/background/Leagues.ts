@@ -43,7 +43,10 @@ export const useLeagues = createGlobalState(() => {
     };
   });
 
+  let again: ReturnType<typeof setTimeout> | undefined;
+  let tries = 0;
   async function load() {
+    clearTimeout(again);
     isLoading.value = true;
     error.value = null;
 
@@ -52,12 +55,12 @@ export const useLeagues = createGlobalState(() => {
       const response = await Host.proxy(
         `${poeWebApi()}/api/trade2/data/leagues`,
       );
-      if (!response.ok)
-        throw new Error(JSON.stringify(Object.fromEntries(response.headers)));
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const leagues: { result: TradeLeague[] } = await response.json();
       tradeLeagues.value = leagues.result.map((league) => {
         return { id: league.id, isPopular: true, text: league.text };
       });
+      tries = 0;
 
       const leagueIsAlive = tradeLeagues.value.some(
         (league) => league.id === selectedId.value,
@@ -73,6 +76,10 @@ export const useLeagues = createGlobalState(() => {
       }
     } catch (e) {
       error.value = (e as Error).message;
+      // without the list there are no prices at all, so don't wait for a click
+      if (!tradeLeagues.value.length) {
+        again = setTimeout(load, Math.min(5000 * 2 ** tries++, 5 * 60_000));
+      }
     } finally {
       isLoading.value = false;
     }

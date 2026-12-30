@@ -327,6 +327,7 @@ export const useLoot = createGlobalState(() => {
       const c = cfg.value;
       c.filterOf = { char: who, level: made.level };
       if (c.charId === who) {
+        delete c.loot.failed;
         Object.assign(c.loot, {
           folder: at,
           saved: {
@@ -395,12 +396,17 @@ export const reloadHow = () => {
 /** prices move all day; a reload an hour is enough */
 const APART_MS = 36e5;
 const REFRESH_MS = 35 * 6e4;
+/** after a save that failed */
+const RETRY_MS = [15_000, 6e4, 5 * 6e4, 15 * 6e4];
 
 /** The overlay only: one window writes the file */
 export function keepFilter() {
   const loot = useLoot();
   const { cfg, level, ready, save, busy, moved, movedByYou, movedFar } = loot;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let again: ReturnType<typeof setTimeout> | undefined;
+  let failures = 0;
+  let holdUntil = 0;
   // a filter saved by a version before 1.22
   if (!cfg.value.filterOf && cfg.value.loot.saved) {
     cfg.value.filterOf = { char: cfg.value.charId, level: level.value };
@@ -451,20 +457,32 @@ export function keepFilter() {
     ],
     () => {
       clearTimeout(timer);
-      if (!due()) return;
-      timer = setTimeout(async () => {
-        // worded before the save, which makes them all up to date
-        const news = due();
-        if (!news) return;
-        try {
-          if (await save()) say(news.title, news.text, "fa-gem", 12_000);
-        } catch (e) {
-          console.warn("The filter was not written again", e);
-        }
-      }, 1500);
+      if (due() && Date.now() >= holdUntil) timer = setTimeout(write, 1500);
     },
     { immediate: true },
   );
+  async function write() {
+    // worded before the save, which makes them all up to date
+    const news = due();
+    if (!news) return;
+    try {
+      if (!(await save())) return;
+      failures = 0;
+      say(news.title, news.text, "fa-gem", 12_000);
+    } catch (e) {
+      console.warn("The filter was not written again", e);
+      // the game or a virus scanner may hold the file for a moment
+      const wait = RETRY_MS[Math.min(failures++, RETRY_MS.length - 1)];
+      holdUntil = Date.now() + wait;
+      clearTimeout(again);
+      again = setTimeout(write, wait);
+      if (failures !== 2) return;
+      const why = (e as Error).message;
+      cfg.value.loot.failed = why;
+      saveConfig();
+      say("The loot filter could not be written", why, "fa-gem", 12_000);
+    }
+  }
   // while you only farm nothing else asks for new prices
   const { queuePricesFetch } = usePoeninja();
   setInterval(() => {

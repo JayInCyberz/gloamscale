@@ -227,7 +227,7 @@ const EXTRA_WIDGETS = new Set([
 ]);
 
 export const defaultConfig = (): Config => ({
-  configVersion: 38,
+  configVersion: 39,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(6, 12, 14, 0.35)",
   overlayBackgroundClose: true,
@@ -275,6 +275,12 @@ export const defaultConfig = (): Config => ({
  * its own page for them */
 const GONE = new Set(["image-strip", "delve-grid", "library", "item-search"]);
 
+const FIRST_GAME = new Set([
+  "Monsters reflect #% of Physical Damage",
+  "Monsters reflect #% of Elemental Damage",
+  "Area contains two Unique Bosses",
+]);
+
 function upgradeConfig(old: Config): Config {
   // Gloamscale has had its own settings since version 37
   if (!(old.configVersion >= 37)) return defaultConfig();
@@ -285,6 +291,18 @@ function upgradeConfig(old: Config): Config {
     config.language = "en";
     config.realm = "pc-ggg";
     config.configVersion = 38;
+  }
+  if (config.configVersion < 39) {
+    // came with the app, and are for the first game
+    const check = config.widgets.find(
+      (w) => w.wmType === "item-check",
+    ) as ItemCheckWidget;
+    if (check?.maps) {
+      check.maps.selectedStats = check.maps.selectedStats.filter(
+        (s) => !FIRST_GAME.has(s.matcher),
+      );
+    }
+    config.configVersion = 39;
   }
   return config;
 }

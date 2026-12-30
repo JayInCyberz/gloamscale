@@ -153,6 +153,9 @@ describe("for the money", () => {
     const g = { damage: 0.04, survival: 0.072 };
     expect(sayGain(g)).toBe("+4% damage, +7.2% survival");
     expect(sayRate(g, 5, 300)).toBe("2.2% per exalted");
+    expect(sayRate({ damage: 0.0001, survival: 0 }, 1, 300)).toContain(
+      "under 0.1%",
+    );
     expect(sayGain({ damage: null, survival: -0.031 })).toBe("−3.1% survival");
   });
 });

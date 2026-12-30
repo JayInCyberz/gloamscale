@@ -107,6 +107,9 @@ const inFilter = computed(() => {
     return "The loot filter doesn't know this name yet, so it can't go by your price.";
   }
   if (!movedByYou.value.length) return now;
+  if (loot.value.failed) {
+    return `${now} The file could not be written by itself: ${loot.value.failed} Try Save filter in the Loot tab.`;
+  }
   return cfg.value.autoLoot
     ? `${now} The file is written again in a moment, and the game shows a reminder to reload it.`
     : `${now} Save the filter again in the Loot tab.`;

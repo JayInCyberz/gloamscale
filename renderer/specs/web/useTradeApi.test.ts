@@ -41,7 +41,7 @@ describe("useTradeApi", () => {
 
     expect(composableResult.error.value).toBeNull();
     await composableResult.search({} as ItemFilters, [], {} as ParsedItem);
-    expect(composableResult.error.value).toBe("test");
+    expect(composableResult.error.value).toContain("test");
     expect(createTradeRequest).toHaveBeenCalled();
   });
 

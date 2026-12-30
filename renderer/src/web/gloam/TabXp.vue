@@ -107,7 +107,7 @@ import { CAMPAIGN } from "./campaign";
 const cfg = computed(() => AppConfig().gloam);
 const { playerLevel: level, areaLevel, setPlayerLevel } = useClientLog();
 const readLog = computed(() => AppConfig().readClientLog);
-const xp = computed(() => advise(level.value));
+const xp = computed(() => advise(level.value, cfg.value.farmTier ?? 16));
 const here = computed(() => xpShare(level.value, areaLevel.value));
 const pct = (n: number) => `${Math.floor(n * 100)}%`;
 

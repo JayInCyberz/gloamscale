@@ -14,6 +14,26 @@ export interface Account {
   };
 }
 
+const CURRENCY_CONVERSION: [string, string][] = [
+  ["greater-orb-of-transmutation", "G. transmute"],
+  ["perfect-orb-of-transmutation", "P. transmute"],
+  ["greater-orb-of-augmentation", "G. aug"],
+  ["perfect-orb-of-augmentation", "P. aug"],
+  ["greater-chaos-orb", "G. chaos"],
+  ["perfect-chaos-orb", "P. chaos"],
+  ["greater-regal-orb", "G. regal"],
+  ["perfect-regal-orb", "P. regal"],
+  ["greater-exalted-orb", "G. exalted"],
+  ["perfect-exalted-orb", "P. exalted"],
+];
+
+export const CONVERT_CURRENCY: Record<string, string> =
+  Object.fromEntries(CURRENCY_CONVERSION);
+
+export const CONVERT_CURRENCY_REV: Record<string, string> = Object.fromEntries(
+  CURRENCY_CONVERSION.map(([key, value]) => [value, key]),
+);
+
 export type TradeResponse<T> =
   | (T & { error?: null })
   | {
@@ -168,8 +188,19 @@ export class SiteError extends Error {
   }
 }
 
+/** The rest of a search must keep to a break as well */
+export function duringBreak() {
+  const left = breakUntil - Date.now();
+  if (left > 0)
+    throw new Error(`Retry after ${Math.ceil(left / 1000)} seconds`);
+}
+
 /** Not every answer is data: a check for bots or a repair notice is a page. */
 export async function readAnswer<T>(response: Response): Promise<T> {
+  // the app's own word for a site that kept silent
+  if (response.headers.get("x-gloamscale") === "no-answer") {
+    throw new Error("No answer");
+  }
   let data: TradeResponse<T>;
   try {
     data = JSON.parse(await response.text());
@@ -231,3 +262,8 @@ export function preventQueueCreation(
     throw new Error(`Retry after ${Math.ceil(estimatedMillis / 1000)} seconds`);
   }
 }
+// Disable since this is export for tests
+// eslint-disable-next-line @typescript-eslint/naming-convention
+export const __testExports = {
+  CURRENCY_CONVERSION,
+};
