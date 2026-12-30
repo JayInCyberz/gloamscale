@@ -14,6 +14,7 @@ import { getTradeEndpoint } from "@/web/price-check/trade/common";
 import type { PriceCheckWidget } from "@/web/overlay/interfaces";
 import { evaluateFit, FitResult, scoreMods } from "./build";
 import { Gain, gainOf } from "./gains";
+import { styleOf } from "./style";
 import { toClipboard } from "./pob";
 import type { CharacterInfo, GloamConfig } from "./config";
 import type { Want, WantedStat } from "./suggest";
@@ -26,6 +27,7 @@ export const PSEUDO: Record<string, string> = {
   lightRes: "#% total to Lightning Resistance",
   fireRes: "#% total to Fire Resistance",
   life: "+# total maximum Life",
+  es: "+# total maximum Energy Shield",
 };
 export const EXPLICIT: Record<string, string> = {
   moveSpeed: "#% increased Movement Speed",
@@ -37,10 +39,28 @@ export const EXPLICIT: Record<string, string> = {
   rarity: "#% increased Rarity of Items found",
 };
 
+/** only asked for by name, in the wish lists of weapons.ts */
+const BY_NAME: Record<string, string> = {
+  projLevel: "# to Level of all Projectile Skills",
+  minionLevel: "# to Level of all Minion Skills",
+  spellLevel: "# to Level of all Spell Skills",
+  spellMore: "#% more Spell Damage",
+  castSpeed: "#% increased Cast Speed",
+  spellCrit: "#% increased Critical Hit Chance for Spells",
+  spellCritDamage: "#% increased Critical Spell Damage Bonus",
+  attackCrit: "#% increased Critical Hit Chance for Attacks",
+  attackCritDamage: "#% increased Critical Damage Bonus for Attack Damage",
+  bowDamage: "#% increased Damage with Bow Skills",
+  alliesDamage: "Allies in your Presence deal #% increased Damage",
+  minionLife: "Minions have #% increased maximum Life",
+  attackEle: "#% increased Elemental Damage with Attacks",
+  spiritPct: "#% increased Spirit",
+};
 export function tradeIdOf(key: string): string {
   const id = PSEUDO[key]
     ? pseudoStatByRef(PSEUDO[key])?.trade.ids.pseudo?.[0]
-    : resolveFirstStatRef(EXPLICIT[key]).trade.ids.explicit?.[0];
+    : resolveFirstStatRef(EXPLICIT[key] ?? BY_NAME[key]).trade.ids
+        .explicit?.[0];
   if (!id) throw new Error(`No trade filter for ${key}`);
   return id;
 }
@@ -218,7 +238,12 @@ export function offerOf(
     item: read.item,
     fit,
     brings: gainOf(
-      { res: cfg.res, worn: cfg.worn, stats: cfg.character?.stats },
+      {
+        res: cfg.res,
+        worn: cfg.worn,
+        stats: cfg.character?.stats,
+        style: styleOf(cfg),
+      },
       slot,
       scoreMods(read.item),
       fit.damage,

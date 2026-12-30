@@ -108,8 +108,10 @@
             </p>
           </section>
 
-          <gear-plan />
-          <best-buys />
+          <template v-if="!ssf">
+            <gear-plan />
+            <best-buys />
+          </template>
 
           <section>
             <div class="mb-1 flex items-baseline gap-3">
@@ -216,7 +218,7 @@
                   >about {{ fmtEx(itemEx(s.buy)!) }}</span
                 >
                 <button
-                  v-if="s.want"
+                  v-if="s.want && !ssf"
                   class="btn shrink-0 self-start"
                   :disabled="searching"
                   data-test="find"
@@ -230,7 +232,11 @@
               v-if="plan.some((s) => s.group === 'gear')"
               class="mt-1 text-gray-500"
             >
-              A cheap piece bought today can cost more tomorrow.
+              {{
+                ssf
+                  ? "Self-found: what it asks for is what to pick up, or to craft on the Craft bench."
+                  : "A cheap piece bought today can cost more tomorrow."
+              }}
             </p>
           </section>
 
@@ -342,9 +348,10 @@ import { useLeagues } from "../background/Leagues";
 import { useClientLog } from "../client-log/client-log";
 import { Element, ELEMENTS, WornItem } from "./config";
 import { wornFrom } from "./build";
-import { baseClass } from "./kit";
+import { baseClass, untouched } from "./kit";
 import { codeFrom, ninjaCharacter, PobError, readCharacter } from "./pob";
 import { classNow, titleOf } from "./profiles";
+import { freshWeights, playOf } from "./style";
 import { useProfiles } from "./use-profiles";
 import SheetBox from "./SheetBox.vue";
 import { goalOf, maxGemLevel, Suggestion, Want } from "./suggest";
@@ -418,6 +425,8 @@ const gear = computed(() =>
   ),
 );
 
+const ssf = computed(() => playOf(cfg.value).ssf);
+
 // ---------------------------------------------------------------- import
 const code = shallowRef("");
 const error = shallowRef("");
@@ -446,6 +455,7 @@ async function load(text: string) {
     );
     const c = cfg.value;
     const now = classNow(c);
+    const own = !untouched(c, now);
     const cls = baseClass(found.info.className);
     if (c.character && now && cls && cls !== now) {
       throw new PobError(
@@ -466,6 +476,7 @@ async function load(text: string) {
     if (c.guide) c.guide.done = [];
     if (found.tree) c.myTree = { spec: found.tree, at: Date.now() };
     c.level = found.info.level;
+    freshWeights(c, !own);
     setPlayerLevel(found.info.level);
     saveConfig();
     forget();

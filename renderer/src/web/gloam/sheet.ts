@@ -5,6 +5,7 @@ import {
   Element,
   ELEMENTS,
   fitOf,
+  forYou,
   FitResult,
   GloamConfig,
   REPLACEABLE,
@@ -16,6 +17,7 @@ import {
   Verdict,
   WornItem,
 } from "./build";
+import { styleOf, uselessFor } from "./style";
 import { CraftAdvice, roughly, SELLS } from "./craft";
 
 export type Rating = "good" | "average" | "bad";
@@ -30,6 +32,8 @@ export interface ModRow {
   sell: Rating;
   /** null when you can't wear the item */
   you: Rating | null;
+  /** why it does nothing for your character, whatever you wear */
+  dead: string | null;
 }
 
 /** The piece it is compared with, and your resistances without it */
@@ -51,9 +55,10 @@ export function modRows(
   fit: FitResult,
 ): ModRow[] {
   const all = scoreMods(item);
+  const style = styleOf(cfg);
   const { base } = wornBy(fit, cfg);
   const score = (mods: ScoredMod[]) =>
-    fitOf(mods, cfg.weights, base, cfg.useCaps);
+    fitOf(forYou(mods, style), cfg.weights, base, cfg.useCaps);
   const whole = score(all);
   let at = 0;
   // scoreMods goes through the same mods in the same order
@@ -89,6 +94,7 @@ export function modRows(
               : adds >= 0.5
                 ? "average"
                 : "bad",
+          dead: fit.usable ? uselessFor(line.text, style) : null,
         };
       });
     });
@@ -120,7 +126,7 @@ export function versusWorn(
   item: ParsedItem,
   cfg: GloamConfig,
   fit: FitResult,
-): Array<{ label: string; was: number; now: number }> {
+): Array<{ label: string; was: number; now: number; dead?: true }> {
   const { worn } = wornBy(fit, cfg);
   if (!worn) return [];
   const sum = (mods: ScoredMod[]) => {
@@ -134,8 +140,16 @@ export function versusWorn(
   };
   const name = (k: string) =>
     STAT_LABELS[k === "lightningRes" ? "lightRes" : k] ?? k;
-  const a = sum((worn as WornItem).mods);
-  const b = sum(scoreMods(item));
+  const olds = (worn as WornItem).mods;
+  const news = scoreMods(item);
+  const a = sum(olds);
+  const b = sum(news);
+  const style = styleOf(cfg);
+  /** all the lines behind it do nothing for the skills you have */
+  const dead = (k: string) => {
+    const from = [...olds, ...news].filter((m) => m.key === k);
+    return from.length > 0 && from.every((m) => uselessFor(m.text, style));
+  };
   const weigh = (k: string) =>
     (cfg.weights[k === "lightningRes" ? "lightRes" : k] ?? 0) *
     (Math.abs((b.get(k) ?? 0) - (a.get(k) ?? 0)) /
@@ -147,6 +161,7 @@ export function versusWorn(
       label: name(k),
       was: round(a.get(k) ?? 0),
       now: round(b.get(k) ?? 0),
+      ...(dead(k) && { dead: true as const }),
     }));
 }
 const round = (n: number) => Math.round(n * 10) / 10;

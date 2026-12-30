@@ -4,6 +4,7 @@ import { ItemCategory } from "@/parser/meta";
 import type { PriceInfo, ScoredMod } from "./build";
 import { STAT_LABELS } from "./build";
 import type { Want, WantedStat } from "./suggest";
+import { roleOf, sayKindOf } from "./weapons";
 
 export interface Kind {
   id: string;
@@ -90,9 +91,71 @@ export const KINDS: Kind[] = [
   },
 ];
 
+/** What sells on the weapons you know best, at good rolls */
+const WEAPON_WISH: Record<string, Kind["any"]> = {
+  hit: [
+    ["physPct", 110],
+    ["critDamage", 25],
+    ["attackSpeed", 15],
+    ["meleeLevel", 3],
+  ],
+  cast: [
+    ["spellMore", 40],
+    ["spellLevel", 2],
+    ["castSpeed", 18],
+    ["spellCritDamage", 25],
+  ],
+  lead: [
+    ["minionLevel", 2],
+    ["spiritPct", 40],
+    ["alliesDamage", 60],
+  ],
+  quiver: [
+    ["projLevel", 1],
+    ["attackSpeed", 10],
+    ["attackCritDamage", 25],
+    ["bowDamage", 28],
+  ],
+};
+const RANGED = /^(Bow|Crossbow|TrapTool)$/;
+/** The list with your own weapons in it: those you can judge best yourself */
+export function kindsFor(weapons: string[]): Kind[] {
+  const own = weapons
+    .filter((w) => w !== "Dagger" && roleOf(w) !== "guard")
+    .map((w): Kind => {
+      const role = roleOf(w);
+      const any = WEAPON_WISH[role];
+      return {
+        id: w,
+        name: plural(sayKindOf(w)),
+        category: w as ItemCategory,
+        any: RANGED.test(w)
+          ? [...any.slice(0, 3), ["projLevel", 3] as [string, number]]
+          : any,
+        of: 2,
+      };
+    });
+  const rest = KINDS.filter((k) => k.id !== "dagger");
+  const dagger = KINDS.filter((k) => k.id === "dagger");
+  return weapons.includes("Dagger") || !own.length
+    ? [...rest, ...dagger, ...own]
+    : [...rest, ...own];
+}
+const plural = (w: string) => (w === "Staff" ? "Staves" : `${w}s`);
+
+const LABELS: Record<string, string> = {
+  ...STAT_LABELS,
+  spellMore: "Spell damage",
+  spellLevel: "+Spell levels",
+  spellCritDamage: "Spell crit damage",
+  spiritPct: "% spirit",
+  alliesDamage: "Allies' damage",
+  attackCritDamage: "Attack crit damage",
+  bowDamage: "Damage with bows",
+};
 const stat = ([key, min]: [string, number]): WantedStat => ({
   key,
-  label: STAT_LABELS[key],
+  label: LABELS[key],
   min,
 });
 export const wantOf = (k: Kind): Want => ({
@@ -106,7 +169,7 @@ export const wantOf = (k: Kind): Want => ({
 /** "at least 3 of Cold res 30, ..." */
 export const sayKind = (k: Kind) => {
   const list = (all: Array<[string, number]>) =>
-    all.map(([key, min]) => `${STAT_LABELS[key].toLowerCase()} ${min}`);
+    all.map(([key, min]) => `${LABELS[key].toLowerCase()} ${min}`);
   return `${k.must ? `${list(k.must).join(", ")}, and ` : ""}at least ${k.of} of ${list(k.any).join(", ")}`;
 };
 

@@ -4,12 +4,14 @@ import {
   byCall,
   judge,
   KINDS,
+  kindsFor,
   leastProfit,
   promise,
   sayKind,
   wantOf,
 } from "@/web/gloam/bargains";
 import { buildRequest } from "@/web/gloam/shop";
+import { WEAPON_KINDS } from "@/web/gloam/weapons";
 import { setupTests } from "@specs/vitest.setup";
 import { loadForLang } from "@/assets/data";
 import { beforeEach } from "vitest";
@@ -70,11 +72,14 @@ describe("the searches", () => {
     setupTests();
     await loadForLang("en");
   });
-  it.each(KINDS)("$name can be asked for", (k) => {
-    const body = buildRequest(wantOf(k), 20, null, "securable");
-    const ids = body.query.stats.flatMap((s) => s.filters.map((f) => f.id));
-    expect(new Set(ids).size).toBe(k.any.length + (k.must?.length ?? 0));
-    expect(ids.every((id) => /^(pseudo|explicit)\./.test(id))).toBe(true);
-    expect(sayKind(k)).toContain(`at least ${k.of} of`);
-  });
+  it.each(kindsFor(Object.keys(WEAPON_KINDS)))(
+    "$name can be asked for",
+    (k) => {
+      const body = buildRequest(wantOf(k), 20, null, "securable");
+      const ids = body.query.stats.flatMap((s) => s.filters.map((f) => f.id));
+      expect(new Set(ids).size).toBe(k.any.length + (k.must?.length ?? 0));
+      expect(ids.every((id) => /^(pseudo|explicit)\./.test(id))).toBe(true);
+      expect(sayKind(k)).toContain(`at least ${k.of} of`);
+    },
+  );
 });

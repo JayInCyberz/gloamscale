@@ -57,6 +57,7 @@ import { computed } from "vue";
 import type { ParsedItem } from "@/parser";
 import { AppConfig } from "@/web/Config";
 import { isTablet, isWaystone, readTablet, readWaystone } from "./maps";
+import { styleOf } from "./style";
 import { tierLevel, xpShare } from "./xp";
 
 const props = defineProps<{ item: ParsedItem }>();
@@ -71,7 +72,9 @@ const tablet = computed(() =>
   isTablet(props.item) ? readTablet(props.item) : null,
 );
 const way = computed(() =>
-  isWaystone(props.item) ? readWaystone(props.item, cfg.value.res) : null,
+  isWaystone(props.item)
+    ? readWaystone(props.item, cfg.value.res, styleOf(cfg.value))
+    : null,
 );
 const xp = computed(() => {
   const tier = way.value?.tier;

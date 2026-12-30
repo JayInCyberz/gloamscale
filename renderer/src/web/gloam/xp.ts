@@ -18,6 +18,15 @@ export function xpShare(level: number, area: number) {
   return Math.max(0.01, ((level + 5) / (level + 5 + over ** 2.5)) ** 1.3);
 }
 
+/**
+ * What a death takes, as a share of the level's XP: nothing below area level 65,
+ * a tenth from there on, and never a level. The omen saves three quarters.
+ * raiddex.com (26 Dec 2026), ninthskygames.com (13 Dec), aelegionbuilds.com (28 Dec).
+ */
+export const DEATH = { from: 65, share: 0.1, omen: "Omen of Amelioration" };
+export const deathCost = (area: number, omen = false) =>
+  area < DEATH.from ? 0 : DEATH.share * (omen ? 0.25 : 1);
+
 export interface XpAdvice {
   low: number;
   high: number;

@@ -1,33 +1,52 @@
+**1.55: it follows your build, whatever you play**
+
+- **How you play** is new under Priorities and in the setup. The app reads your main skill and your kind of damage off your character. Pick another main skill there, and say if you are self-found or hardcore. The dual-dagger Eclipse Assassin keeps its own advice.
+- **Mods that do nothing for you are named.** Attack speed on a caster, spell damage on an archer, life with Chaos Inoculation: the item sheet greys them out and says why. It only does so when it knows every skill you have.
+- **Every weapon counts:** upgrades, trade searches, bargains, search strings and Craft a piece now know wands, staves, bows, crossbows, spears, maces, sceptres, quivers and foci, not only daggers. A skill that needs another weapon than the one you hold is pointed out.
+- **Waystones are read for you:** no chaos warnings with Chaos Inoculation, and other dangers for melee, for ranged and for low resistances.
+- **Gems, jewels and How to play** work for every build. Supports are the ones the game itself suggests, jewel rolls fit your damage, and your skills are sorted by the part they play.
+- **Casters get a damage estimate** when comparing gear. It is rougher than the one for weapons, and it says so. For minions there is none.
+- **Self-found:** no trade searches, no sell advice. An item is for you or for the ground.
+- **What a death costs** is on the XP page: 10% of your bar in maps, 2.5% with an Omen of Amelioration, and that omen's price.
+- **Priorities is shorter:** sliders that do little for you are folded away, and six new ones cover projectile and minion levels, minion damage, damage as extra and more.
+- **Fixed:** After a patch showed "Attack damage" of skills 100 points too high, before and after alike.
+
 **1.54: patch days, and a backup**
+
 - **See what a patch changed for you:** Character, Build, After a patch. It compares every gem and passive before and after the patch and shows the ones you use, old number beside new. Home tells you when there is something. Patch 1.0.1 is in there already.
 - **Paste the patch notes** and only the lines about your skills, gear, farm and goals stay.
 - **It says what to do after a patch,** and which of the app's own data is from before it.
 - **Backup:** Check-up has a button that saves everything in one file, and one that restores it, with Undo.
 
 **1.53: type it in, and search what you sold**
+
 - **Market, Sell, Sold is new:** everything you sold, to search by name, type and date, with the total and the average. It keeps 3,000 sales, where it kept 300. You can copy the list into a spreadsheet, and Ctrl + K finds sold items too.
 - **Add a listing or a sale by hand,** with its price and day. **Edit** puts a listing or sale right, and Undo brings back what you removed.
 - **Loot, stash stacks, minutes and craft costs** can be typed in and changed. Currency gets its price by itself.
 - **Your level, resistances and waystone tier** can be changed right on Home.
 
 **1.52: tonight's plan**
+
 - **At the top of Home, say how long you have and what for:** currency, XP or an upgrade. You get a short list of what to sell, buy and run, with minutes that fit your time.
 - **It uses what the app already knows:** listings to reprice, what you checked, stash currency that is losing value, the farms your tier, resistances and budget allow, and upgrades you can pay for.
 - **Start the clock** times your maps. After that the plan goes by your own pace and income instead of a guess.
 - **The XP advice** no longer names a waystone tier above the one you can run.
 
 **1.51: fewer tabs, and wide screens put to use**
+
 - **Character, Market and Farm have 4 pages each,** where they had 8, 9 and 6. Things you use together are in one place: what to fix, upgrade goals and the gear what-if; prices, trends and alerts; flips and bargains.
 - **On a wide window two of them stand side by side,** so you see your fixes next to your goals, or prices next to trends. In a small window and in the game you switch between them.
 - **Home, Loot, XP and Priorities** use two columns on a wide window too.
 - **Nothing is gone.** Ctrl + K still finds every page by its old name.
 
 **1.50: fewer searches for unusual items**
+
 - **When nothing like your item is up, the app goes wider sooner.** It takes 5 trade searches at most, where it took up to 7, so you run into the trade site's breaks less often.
 - **Common items** need slightly fewer too. In tests on made-up markets the prices came out just as close, and a bit closer where little is listed.
 - **"Wider search"** now only shows when no close match turned up at all.
 
 **1.49: a full check of the app**
+
 - **New items and mods:** the item list of Exiled Exchange 2 from 29 December is in, with 77 more entries and many mods the app didn't know yet. Socketed runes are read right on items that make them stronger.
 - **Nothing waits forever:** a site that keeps silent is given up on after 20 seconds and the app says so. The league list, prices and a stuck update download recover by themselves.
 - **Prices from the start:** the last good prices are kept for a day, so there are some even when the price server is down. The rates line shows how old they are, and alerts and the loot filter wait for new ones.
@@ -39,6 +58,7 @@
 - **Easier on the eye:** the tabs stay on one row in a smaller browser window, tick boxes match the rest, buttons that did nothing useful are gone, and the XP advice keeps to the waystone tiers you have.
 
 **1.48: your own prices, and a filter that keeps up**
+
 - **Set my price** on the item sheet, or in the Loot tab by name. Yours wins over the looked-up one until you clear it, and it always says that it is yours. It counts for the tag, the sheet, Remnant rewards and the loot filter.
 - **The loot filter follows by itself:** set or clear a price and the file is written again within seconds. When market prices move a drop clearly to another step, it is written again too, once an hour at most. For this you must have saved the filter once.
 - **A small reminder in the game** names what changed, and only shows when something did.
@@ -46,10 +66,12 @@
 - **Good to know:** a filter can't see mods. A price on a rare counts for that one item only, a price on a white base for every white one of it.
 
 **1.47: white belts always light up**
+
 - **White Heavy Belts and Utility Belts always show with a sound and a beam,** at every level and setting. They count as 20 exalted until you price check one, and then follow that price for three days. A low check no longer hides them.
 - **To get it:** Save filter in the Loot tab, then the reload button in the game.
 
 **1.46: loot labels that are easier to read**
+
 - **A new look for everything on the floor,** like parchment: the lighter and hotter the label, the more it is worth. Purple ink is 5 divine or more, red 1 divine, then amber, brown and nearly black for your own number.
 - **Green edge:** rares your build can wear and rings with a resistance you lack.
 - **Blue edge:** worth identifying, because only then you know the price. Gems are teal, tablets and waystones orange, cheap uniques faded.
@@ -57,6 +79,7 @@
 - **To get it:** Save filter in the Loot tab, then the reload button in the game.
 
 **1.45: currency rates always in sight**
+
 - **On top of the browser page:** what 1 divine is in chaos and in exalted, and 1 chaos in exalted, with the change since yesterday and over the week, and when it was updated. In the game it is in the menu, on Home and Market.
 - **Click it** for the seven-day chart, the earlier rates, and which currency kept its worth.
 - **Rate alerts:** say "1 divine rises to 18 chaos" and a message shows over the game when it gets there.
@@ -64,6 +87,7 @@
 - **Fixed:** the browser page now keeps its prices fresh by itself while you can see it.
 
 **1.44: a loot filter without the trash**
+
 - **In maps, only what can be worth 10 exalted lights up.** Change the number in the Loot tab, or set it to 0 to switch it off.
 - **Color and sound follow the price:** five steps from 10 exalted to 5 divine, each with its own color and sound, bigger and louder on the way up.
 - **Useful things stay, quietly:** orbs, runes and other stackables under your price show in small text without sound or beam. A stack that is worth it as a whole lights up. Tablets always show, and so does every unique: cheap ones small and silent, to disenchant for Orbs of Chance.
@@ -73,12 +97,14 @@
 - **To get it:** Save filter in the Loot tab, then the reload button in the game.
 
 **1.43: nothing like it listed? See the nearest**
+
 - **A wider search, only when the normal one finds nothing.** It looks for weaker ones of the past 24 hours, and if there are none, older ones to compare with. Older ones never set the price.
 - **Yours beside theirs:** the browser sheet shows the nearest listings number by number, how much more or less yours has, and what the weaker and the better ones ask.
 - **"Price is wrong"** on the sheet: say what the item really sells for. It saves the item, the price and the listings used, so you can copy them all at once and paste them in the chat.
 - **Gone:** prices on items on the floor. Ctrl + 0 is now for Expedition rewards and Ritual favours only.
 
 **1.42: lighter**
+
 - **Updates of about 6 MB** from the next version on, instead of the whole 138 MB. If a small one doesn't fit or arrives damaged, it takes the full download by itself.
 - **Smaller:** the download is 121 MB, and takes about 285 MB unpacked instead of 345.
 - **Less memory and processor use while you play:** closing the status window now really closes it, and the text reader for Ctrl + 0 and Ctrl + 9 leaves memory three minutes after you last used it.
@@ -86,74 +112,89 @@
 - **Gone:** leftovers for the first Path of Exile (Delve grid, Heist gems, poeprices), image strips, the item logger, and game languages other than English, which Gloamscale's own pages never had.
 
 **1.41: prices for white bases**
+
 - **White items get a price now,** such as Heavy Belt and Utility Belt. They are compared with the same white base only.
 - **Why it sells is on the tag:** white Heavy Belts for Headhunter, white Utility Belts for Mageblood, others for their item level, quality or sockets.
 
 **1.40: prices are back after today's change on the trade site**
+
 - **Fixed:** "The trade site did not answer" on many items. The trade site now refuses long searches, so the app sends short ones and compares the listings on everything itself.
 - **Clearer messages:** if a search fails, you see why: refused, too slow, no connection or a break.
 - **Slow answers count too:** what was found before the time runs out is used instead of thrown away.
 
 **1.39: gems, jewels and your phone**
+
 - **Character > Gems and jewels:** which gem level, support or jewel to buy next, with the price and the reason. One press finds jewels with rolls you can use.
 - **Phone:** the item you just checked and your listings, on your phone at home. Off until you turn it on, only for phones you pair, and they can look but not touch.
 
 **1.38: how to play, deaths, trends, crafting log**
+
 - **Character > How to play:** your skill order in maps and on bosses, when to swap weapon sets, and the usual mistakes.
 - **Character > Deaths:** open the game's Death Summary after you die and press Ctrl + 9. It finds what keeps killing you and the cheapest fix.
 - **Market > Trends:** sell now or hold, with a seven-day chart and the reason.
 - **Character > Craft a piece > Crafting log:** count orbs and results, and see whether crafting really pays.
 
 **1.37: bargains and gear what-if**
+
 - **Market > Bargains:** press once and it looks for underpriced items to flip or to wear, within your budget, and says why. It never searches on its own.
 - **Character > Gear what-if:** swap several pieces on a copy of your character and see damage, survival, resistances and the total price together before you buy.
 - **Pasted items** from a plain Ctrl + C or the trade site are now read too in the what-if.
 
 **1.36: session recap**
+
 - **Finish and recap** (Farm > Profit per hour) turns a farming session into a card: profit, profit per hour, maps, best three drops and XP.
 - **Save it as a picture**, or copy it. It never names your character. Your last 30 sessions stay in the list.
 
 **1.35: upgrade goals**
+
 - **Character > Upgrade goals:** pick what to save for and see how close you are, what is left to earn and about how many hours of farming that takes. It is on Home too.
 - **"Save up for it"** sits beside the offers under What to fix, on a checked item, and in the search.
 - **Your own pace:** time a farming session of 20 minutes or more, and the hours use your number instead of a guess.
 
 **1.34: search everything**
+
 - **Ctrl + K** finds any price, boss, farm, crafting word, campaign bonus or page, in the game and in the browser. The answer shows right there, Enter opens the page.
 - **Sums too:** type `250 ex` or `3 div in chaos`.
 - Change the key in Settings, Hotkeys, or in Setup.
 
 **1.33: a new look**
+
 - **Dark fantasy style** everywhere: gold corners, new title font, the glow of an eclipse. Three themes under the palette button at the top right: Eclipse, Vaal, and Gloam, which is the old teal.
 - **Item pictures and rarity colors** on the cursor tag, the item sheet, the market lists and your gear.
 - The app no longer ships any of the game's own art. Pictures load from GGG's image server, or you turn them off.
 
 **1.32: guided setup**
+
 - **Setup** (on Home) walks through league, character, keys and loot filter, and tells you when the price check key works in the game. It opens by itself only on a new install.
 - Keys can now be changed on the browser page too.
 - A new character starts without made-up resistances, and another class gets its own priorities unless you set yours.
 
 **1.31: check-up and report**
+
 - **Check-up** tests every part on your PC with the game open. Try the few keys it lists: each line turns green, or says what is wrong and what to do.
 - **Write a report** gives one text to send back when something is off. You read all of it first. Names, whispers, folders and full links are left out.
 
 **1.30: prices that learn from your sales**
+
 - **Your own sales correct the next prices,** for each kind of item. Press Sold when something goes, and check your listings now and then: one that sits unsold counts too.
 - **Market, Selling** shows what the app said beside what you got, and how much higher or lower it prices that kind now.
 - It starts after three listings, starts small, and says on the item sheet when it moved a price.
 
 **1.29: crafting with a plan B, and upgrades by value**
+
 - **Every crafting step says what to do next:** how often it lands, and when it misses whether to go on, start over or stop, with the odds and cost of the way on.
 - **Omens and desecration** always show their odds and cost, also when a plain orb is the better buy.
 - **Most for your money** (Character, What to fix): offers ranked by the damage and survival they add per exalted or divine.
 
 **1.28: what you earn**
+
 - **Stash value** (Market): count a tab with one press per stack. Currency follows the market from then on.
 - **Profit per hour** (Farm): loot less waystones, tablets and other costs.
 - **Ritual board** (Farm): hold the cursor on a favour and press Ctrl + 0. It ranks them by value for the Tribute: take, defer or skip.
 - **Waystones** from tier 15 get a live price, and Ctrl + 0 marks waystones and tablets on the ground.
 
 **1.27: buyers over the game**
+
 - **A trade whisper opens a small window:** who, what, the price and where it is in your stash. It warns when the offer is lower than your price.
 - **One press, one line:** Invite, Trade, "ty", "one sec", Kick or Hideout. Hold Ctrl and click, or give each its own key in Settings, Hotkeys. Nothing is sent by itself.
 - Turn it on under Market, then Buyers. It reads the game's log file, so it asks first.

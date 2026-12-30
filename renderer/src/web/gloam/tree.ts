@@ -1,6 +1,7 @@
 // The passive tree: your points beside a build's points, and which to take next.
 // Tree data comes from Path of Building (tools/make-tree.py). Values are rules of thumb.
 import { Element, ELEMENTS, Lane, RES_CAP, TreeSpec } from "./config";
+import { type PlayStyle, uselessFor } from "./style";
 
 // ---------------------------------------------------------------- the data
 
@@ -152,6 +153,49 @@ const WORTH: Array<[RegExp, string, number]> = [
 /** lines that do nothing for daggers */
 const NOT_OURS =
   /\b(Minions?|Companions?|Shades|Allies|Totems?|Reviving|Bows?|Crossbows?|Quarterstaves|Spears?|Flails?|Maces?|Axes|Swords?|Wands?|Sceptres?|Staves|Two Handed|Unarmed|Shields?|Shapeshifted|Spells?|Warcry|Warcries|Slam|Projectiles?|Thorns|Block(ed)?|Traps?|Ballistas?|Channelling|Fissures|Fragment|Archon|Heralds?|Parr(y|ied|ying)|Rage|Boosted|Readied|Pinned|Ignited|Burning|Jagged|Glory|Penalty|up to)\b/;
+/** the same for any other build: only what no way to play here counts */
+const NOBODYS = /\b(Shades|Thorns|Penalty|up to|Allies)\b/;
+const lineFits = (line: string, s?: PlayStyle) =>
+  !s || s.eclipse
+    ? !NOT_OURS.test(line)
+    : !NOBODYS.test(line) && !uselessFor(line, s) && !offHand(line, s);
+/** weapons in the words of the tree, which uselessFor knows only from items */
+const TREE_WEAPONS: Array<[RegExp, RegExp]> = [
+  [/\bBows?\b/, /^Bow$/],
+  [/\bCrossbows?\b/, /^Crossbow$/],
+  [/\bQuarterstaves\b/, /^Warstaff$/],
+  [/\bSpears?\b/, /^Spear$/],
+  [/\bFlails?\b/, /^Flail$/],
+  [/\bMaces?\b/, /Mace$/],
+  [/\bAxes\b/, /Axe$/],
+  [/\bSwords?\b/, /Sword$/],
+  [/\bDaggers?\b/, /^Dagger$/],
+  [/\bTwo Handed\b/, /^(Two Hand .*|Warstaff|Talisman)$/],
+  [/\bShields?\b(?<!Energy Shield)/, /^(Shield|Targe|CrestShield|Buckler)$/],
+];
+const offHand = (line: string, s: PlayStyle) =>
+  s.held.length > 0 &&
+  TREE_WEAPONS.some(
+    ([word, kind]) => word.test(line) && !s.held.some((w) => kind.test(w)),
+  );
+/** what the dagger list has no word for */
+const WORTH_MORE: Array<[RegExp, string, number]> = [
+  [/increased Spell Damage/, "spellDmg", 10],
+  [/increased Cast Speed/, "castSpeed", 3],
+  [/^Minions deal/, "minionDmg", 10],
+  [/^Minions have [\d.]+% increased (Attack|Cast)/, "minionDmg", 4],
+  [/^Minions have/, "minionDmg", 14],
+  [/increased Projectile Damage/, "projLevel", 10],
+  [/increased (Fire|Cold|Lightning|Chaos|Elemental) Damage$/, "typeDmg", 10],
+  [/increased Elemental Damage with Attacks/, "attackEle", 12],
+  [/increased (Trap|Totem|Grenade) Damage/, "extraDmg", 10],
+  [/Damage as Extra/, "extraDmg", 4],
+  [/Penetrates/, "extraDmg", 6],
+  [/increased Armour$/, "armourStat", 15],
+  [/increased maximum Mana$/, "mana", 4],
+  [/increased Mana Regeneration/, "mana", 10],
+];
+
 /** a line with a condition counts for half: it is not on all the time */
 const SOMETIMES =
   /\b(if you|while (?!Dual)|when|against|for each|per|Recently|Opening Blows|at least)\b/;
@@ -177,6 +221,15 @@ export const STAT_WORDS: Record<string, string> = {
   accuracy: "accuracy",
   spirit: "Spirit",
   rarity: "rarity",
+  spellDmg: "spell damage",
+  castSpeed: "cast speed",
+  minionDmg: "minions",
+  projLevel: "projectile damage",
+  typeDmg: "damage",
+  attackEle: "elemental damage",
+  extraDmg: "damage",
+  armourStat: "armour",
+  mana: "mana",
 };
 const RES_KEYS: Record<Element, string> = {
   cold: "coldRes",
@@ -199,6 +252,8 @@ export function resFrom(line: string): Partial<Record<Element, number>> {
 export interface Needs {
   weights: Record<string, number>;
   res: Partial<Record<Element, number | null>>;
+  /** left out, points are judged for the dagger Assassin */
+  style?: PlayStyle;
 }
 export interface Worth {
   value: number;
@@ -222,10 +277,16 @@ export function worthOf(stats: string[], needs: Needs): Worth {
         now == null ? gain : Math.max(0, Math.min(gain, RES_CAP - now));
       add(RES_KEYS[el], (needs.weights[RES_KEYS[el]] ?? 0) * (used / 5));
     }
-    if (NOT_OURS.test(line) || /reduced|less|Hits against you/.test(line)) {
+    if (
+      !lineFits(line, needs.style) ||
+      /reduced|less|Hits against you/.test(line)
+    ) {
       continue;
     }
-    const rule = WORTH.find(([re]) => re.test(line));
+    const other = needs.style && !needs.style.eclipse;
+    const rule = (other ? [...WORTH_MORE, ...WORTH] : WORTH).find(([re]) =>
+      re.test(line),
+    );
     if (!rule) continue;
     const amount = Number(/[\d.]+/.exec(line)?.[0] ?? 0);
     const share = (SOMETIMES.test(line) ? 0.5 : 1) * (amount / rule[2]);

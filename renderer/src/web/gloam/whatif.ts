@@ -3,7 +3,17 @@
 // The same estimates as in gains.ts, worked out for the whole of your gear.
 import { Element, ELEMENTS, RES_CAP, ScoredMod, WornItem } from "./config";
 import { critNow, PER_LEVEL, stepsOf, wornDamage } from "./damage";
-import { esIn, flatIn, lifeIn, Me, resIn, sum, survivalOf } from "./gains";
+import { spellPower } from "./spell-damage";
+import {
+  esIn,
+  flatIn,
+  levelKey,
+  lifeIn,
+  Me,
+  resIn,
+  sum,
+  survivalOf,
+} from "./gains";
 
 export type Swaps = Record<string, WornItem | null>;
 
@@ -28,6 +38,15 @@ export function power(
   after: WornItem[],
   set: WeaponSet = "I",
 ): number | null {
+  if (me.style?.known && me.style.way === "minion") return null;
+  if (me.style?.known && me.style.way === "spell") {
+    const other = set === "I" ? "Set II " : "Set I ";
+    return spellPower(
+      after.filter((w) => !w.slot.startsWith(other)),
+      me.style,
+      me.stats,
+    );
+  }
   const held = after.flatMap((w) => {
     const d = w.slot.startsWith(`Set ${set} `) ? wornDamage(w) : null;
     return d?.aps
@@ -50,7 +69,7 @@ export function power(
   const level = held[0].dagger ? PER_LEVEL.dagger : PER_LEVEL.other;
   const levels =
     held.reduce((a, h) => a + (h.d.levels ?? 0), 0) +
-    all(then, key("meleeLevel"));
+    all(then, key(levelKey(me.style)));
   const hits = held.reduce((a, { d }) => {
     const s = stepsOf(d, from);
     return a + (s.hit + flat) * s.crits;

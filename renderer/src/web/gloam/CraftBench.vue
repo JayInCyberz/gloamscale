@@ -73,7 +73,7 @@
             </template>
             <p v-else-if="said" class="text-gray-300">{{ said }}</p>
             <button
-              v-if="want"
+              v-if="want && !cfg.play.ssf"
               class="btn mt-1"
               :disabled="busy"
               data-test="bench-find"
@@ -155,7 +155,7 @@
 
 <script setup lang="ts">
 import { whyFailed } from "@/web/price-check/trade/common";
-import { computed, shallowRef, toRef, watch } from "vue";
+import { computed, shallowRef, watch } from "vue";
 import { AppConfig } from "../Config";
 import { useLeagues } from "../background/Leagues";
 import type { PriceCheckWidget } from "../overlay/interfaces";
@@ -165,14 +165,13 @@ import { startCraft } from "./use-craft-log";
 import CraftSteps from "./CraftSteps.vue";
 import CraftWays from "./CraftWays.vue";
 import { Offer, shop } from "./shop";
-import { suggest, wantIn } from "./suggest";
+import { categoryOf, HANDS, suggest, wantIn } from "./suggest";
+import { WEAPON_KINDS } from "./weapons";
 import { useCraft } from "./use-craft";
 import { num, useMoney } from "./useMoney";
 
 /** From a white base to something you would wear, next to the price of buying it */
 const KINDS: Record<string, [kind: string, itemClass: string]> = {
-  "Set I main hand": ["Dagger", "Daggers"],
-  "Set I off hand": ["Dagger", "Daggers"],
   "Helmet": ["Helmet", "Helmets"],
   "Body armour": ["Body Armour", "Body Armours"],
   "Gloves": ["Gloves", "Gloves"],
@@ -200,12 +199,21 @@ const startKey = computed(() => {
 const round = (n: number) => Math.round(n * 10) / 10;
 
 const worn = (at: string) => cfg.value.worn.find((w) => w.slot === at);
-/** other weapons than daggers have no wish list here */
+/** a hand holds what you hold there, or what your main skill needs */
+const kinds = computed(() => {
+  const hands = HANDS.flatMap((s) => {
+    const kind = WEAPON_KINDS[categoryOf(s, cfg.value) ?? ""];
+    return kind && (!bench.ready.value || bench.bases(kind[0]).length)
+      ? [[s, kind] as const]
+      : [];
+  });
+  return { ...Object.fromEntries(hands), ...KINDS };
+});
 const slots = computed(() =>
-  Object.keys(KINDS).filter((s) => {
+  Object.keys(kinds.value).filter((s) => {
     const base = worn(s)?.base;
     const kind = base ? bench.kind(base) : null;
-    return !kind || kind === KINDS[s][0];
+    return !kind || kind === kinds.value[s][0];
   }),
 );
 /** the piece that would help most, as on What to fix */
@@ -214,14 +222,14 @@ const weakest = () =>
     ?.want?.slot ?? "Left ring";
 
 const slot = shallowRef(weakest());
-const bases = computed(() => bench.bases(KINDS[slot.value][0]));
+const bases = computed(() => bench.bases(kinds.value[slot.value]?.[0] ?? ""));
 const base = shallowRef("");
 watch(
   [slot, bases],
   () => {
     const own = worn(slot.value)?.base;
     base.value =
-      [own, COMMON[KINDS[slot.value][0]]].find(
+      [own, COMMON[kinds.value[slot.value]?.[0]]].find(
         (b) => b && bases.value.includes(b),
       ) ??
       bases.value[0] ??
@@ -234,10 +242,10 @@ const basePrice = shallowRef(1);
 const price = computed(() => Math.max(0, Number(basePrice.value) || 0));
 
 const plan = computed(() =>
-  base.value
+  base.value && kinds.value[slot.value]
     ? bench.scratchFor(
         base.value,
-        KINDS[slot.value][1],
+        kinds.value[slot.value][1],
         Math.min(100, Math.max(1, Math.round(Number(level.value)) || 1)),
         slot.value,
         price.value,

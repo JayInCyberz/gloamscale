@@ -24,6 +24,7 @@ import { both, Gain, gainOf } from "./gains";
 import { compareWith, DAY } from "./pricer";
 import { buildRequest, listingTypeOf, readListing } from "./shop";
 import type { Want } from "./suggest";
+import { styleOf } from "./style";
 import { room } from "./use-gear-plan";
 import { useOffers } from "./use-offers";
 import { num, useMoney } from "./useMoney";
@@ -112,6 +113,7 @@ export const useBargains = createGlobalState(() => {
                 res: cfg.value.res,
                 worn: cfg.value.worn,
                 stats: cfg.value.character?.stats,
+                style: styleOf(cfg.value),
               },
               slot,
               mods,

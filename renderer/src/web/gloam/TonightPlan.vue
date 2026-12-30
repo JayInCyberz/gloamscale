@@ -100,6 +100,7 @@ import { worth } from "./checked";
 import { bestTier, comfort, type FarmPick } from "./farms";
 import { go } from "./nav";
 import { AIMS, isOn, Plan, planTonight, sayMins, TIMES } from "./plan";
+import { playOf } from "./style";
 import { trendOf } from "./trends";
 import { useGoals } from "./use-goals";
 import { useLedger } from "./use-ledger";
@@ -165,6 +166,7 @@ const falling = computed(() => {
 
 const tonight = computed(() => {
   const p = on.value;
+  const { ssf } = playOf(cfg.value);
   return (
     p &&
     planTonight({
@@ -175,15 +177,18 @@ const tonight = computed(() => {
       farms: props.farms,
       xp: props.xp,
       weak: comfort(cfg.value.res).need.map((n) => n.el),
-      due: sales.value.filter((s) => s.nudge.act),
-      checked: worth.value,
-      falling: falling.value,
-      bids: bids.value,
+      due: ssf ? [] : sales.value.filter((s) => s.nudge.act),
+      checked: ssf ? { count: 0, ex: 0 } : worth.value,
+      falling: ssf ? [] : falling.value,
+      bids: ssf ? [] : bids.value,
       next:
         cfg.value.character || cfg.value.worn.length
-          ? (fixes.value[0] ?? null)
+          ? // nothing to search or buy when you play self-found
+            fixes.value[0] && ssf
+            ? { ...fixes.value[0], want: undefined, buy: undefined }
+            : (fixes.value[0] ?? null)
           : null,
-      goal: goals.value[0] ?? null,
+      goal: ssf ? null : (goals.value[0] ?? null),
       have: have.value,
       rate: rate.value,
       paces: cfg.value.paces,

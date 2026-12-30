@@ -4,10 +4,8 @@ import { createGlobalState } from "@vueuse/core";
 import { AppConfig, saveConfig } from "../Config";
 import { Host } from "../background/IPC";
 import { ELEMENTS, Lane, TreeSpec } from "./config";
-import isEqual from "fast-deep-equal";
 import { wornFrom } from "./build";
-import { weightsFor, weightsFromBuild } from "./kit";
-import { classNow } from "./profiles";
+import { freshWeights, styleOf } from "./style";
 import { pieceOf } from "./guide";
 import { BuildState, diffBuild, markOf, sameStage } from "./build-diff";
 import { findCode, linkName, PobError, readBuild, readTrees } from "./pob";
@@ -63,6 +61,7 @@ export const useTree = createGlobalState(() => {
   const needs = computed((): Needs => ({
     weights: cfg.value.weights,
     res: { ...cfg.value.res },
+    style: styleOf(cfg.value),
   }));
   const className = computed(() => {
     const spec = target.value ?? mine.value;
@@ -164,12 +163,8 @@ export const useTree = createGlobalState(() => {
           }
         : null;
       const c = cfg.value;
-      const cls = classNow(c);
-      const own = c.guide && weightsFromBuild(c.guide);
-      // a new character's priorities are only a guess for its class until now
-      if (own && cls !== "Shadow" && isEqual(c.weights, weightsFor(cls))) {
-        c.weights = own;
-      }
+      // priorities you never touched were only a guess until now
+      freshWeights(c);
       saveConfig();
       return found.others;
     }

@@ -8,6 +8,7 @@ import { WEAPON } from "@/parser/meta";
 import { compareWeapons, critNow, damageOf } from "./damage";
 import { KITS } from "./kit";
 import { classNow } from "./profiles";
+import { type PlayStyle, styleOf, uselessFor } from "./style";
 import { topRoll } from "./tiers";
 import {
   Element,
@@ -31,6 +32,14 @@ const RULES: Array<[string, string, RegExp, number, Demand]> = [
     5,
     9,
   ],
+  [
+    "projLevel",
+    "+Projectile levels",
+    /# to Level of all Projectile Skills$/,
+    5,
+    8,
+  ],
+  ["minionLevel", "+Minion levels", /# to Level of all Minion Skills$/, 5, 8],
   ["skillLevel", "+Skill levels", /# to Level of all .*Skills$/, 5, 8],
   [
     "physPct",
@@ -65,9 +74,38 @@ const RULES: Array<[string, string, RegExp, number, Demand]> = [
   ["allAttr", "All attributes", /^\+?# to all Attributes$/, 24, 4],
   ["rarity", "Item rarity", /Rarity of Items found/, 25, 6],
   ["mana", "Mana", /^\+?# to maximum Mana$/, 160, 2],
-  ["spellDmg", "Spell damage", /^#% increased Spell Damage$/, 100, 7],
+  ["spellDmg", "Spell damage", /^#% (increased|more) Spell Damage$/, 100, 7],
   ["castSpeed", "Cast speed", /^#% increased Cast Speed$/, 30, 5],
   ["accuracy", "Accuracy", /Accuracy Rating/, 500, 2],
+  // not for the Eclipse Assassin; what buyers pay for them steers searches
+  [
+    "extraDmg",
+    "Damage as extra",
+    /^Gain #% of (Damage|Elemental Damage|Physical Damage) as Extra/,
+    30,
+    { w: 8, x: 6 },
+  ],
+  [
+    "typeDmg",
+    "% of one element",
+    /^#% increased (Chaos|Fire|Cold|Lightning|Elemental|Physical|Spell Physical) Damage$/,
+    110,
+    { w: 6, x: 3 },
+  ],
+  [
+    "attackEle",
+    "Elemental with attacks",
+    /^#% increased Elemental Damage with Attacks$/,
+    120,
+    { w: 7, x: 5 },
+  ],
+  [
+    "minionDmg",
+    "Minion damage",
+    /^(Minions|Allies in your Presence) (deal|have) #% increased/,
+    90,
+    { w: 5, x: 4 },
+  ],
 ];
 
 /**
@@ -78,15 +116,6 @@ const RULES: Array<[string, string, RegExp, number, Demand]> = [
 const MARKET: Array<[RegExp, number, number, number]> = [
   // stat, demand on weapons, elsewhere, a top roll
   [/^Hits against you/, 1, 1, 50],
-  [/^Gain #% of (Damage|Elemental Damage|Physical Damage) as Extra/, 8, 6, 30],
-  [
-    /^#% increased (Chaos|Fire|Cold|Lightning|Elemental|Physical|Spell Physical) Damage$/,
-    6,
-    3,
-    110,
-  ],
-  [/^#% increased Elemental Damage with Attacks$/, 7, 5, 120],
-  [/^Minions (deal|have) #% increased/, 5, 4, 90],
   [/^Allies in your Presence/, 5, 4, 60],
   [/additional (Arrow|Projectile|bolt)/i, 8, 6, 1],
   [/to Maximum \w+ Resistances?$/i, 8, 8, 3],
@@ -212,6 +241,17 @@ export function scoreMods(item: ParsedItem): ScoredMod[] {
   return out;
 }
 
+// "Hits against you have reduced Critical Damage Bonus" is not crit damage
+const ruleFor = (ref: string) =>
+  /^(Hits against|Monsters|Players)/.test(ref)
+    ? undefined
+    : // crits of your minions are not your crits
+      RULES.find(
+        (r) =>
+          r[2].test(ref) &&
+          (!/^(Minions|Companions|Allies)\b/.test(ref) || r[0] === "minionDmg"),
+      );
+
 /** One stat line on its own, `ref` with # in place of the numbers */
 export function scoreLine(
   itemClass: string,
@@ -233,16 +273,14 @@ export function scoreLine(
       tier: as.tier,
     };
   }
-  // "Hits against you have reduced Critical Damage Bonus" is not crit damage
-  const rule = /^(Hits against|Monsters|Players)/.test(ref)
-    ? undefined
-    : RULES.find((r) => r[2].test(ref));
+  const rule = ruleFor(ref);
   const other = rule ? undefined : MARKET.find((r) => r[0].test(ref));
   const jewel = /Jewel/.test(itemClass);
+  const inHand = isWeapon || CASTER_CLASS.test(itemClass);
   const raw = rule
     ? rule[4]
     : other
-      ? isWeapon || CASTER_CLASS.test(itemClass)
+      ? inHand
         ? other[1]
         : other[2]
       : jewel
@@ -257,7 +295,7 @@ export function scoreLine(
     value,
     quality,
     key: rule?.[0] ?? null,
-    demand: typeof raw === "object" ? (isWeapon ? raw.w : raw.x) : raw,
+    demand: typeof raw === "object" ? (inHand ? raw.w : raw.x) : raw,
     tier: as.tier,
   };
 }
@@ -289,17 +327,30 @@ function lineOf(template: string, value: number) {
     : template.replaceAll("#", String(round1(value)));
 }
 
+/** the line itself says more than the name of the group */
+const BY_LINE = new Set(["extraDmg", "typeDmg", "attackEle", "minionDmg"]);
 function labelOf(m: ScoredMod) {
-  const label = m.key
-    ? STAT_LABELS[m.key]
-    : !m.els.length
-      ? m.text
-      : `${m.els.map((e) => e[0].toUpperCase() + e.slice(1)).join(" and ")} res`;
+  const label =
+    m.key && !BY_LINE.has(m.key)
+      ? STAT_LABELS[m.key]
+      : !m.els.length
+        ? m.text
+        : `${m.els.map((e) => e[0].toUpperCase() + e.slice(1)).join(" and ")} res`;
   return m.tier ? `${label} T${m.tier}` : label;
 }
 
 export const resOf = (mods: ScoredMod[], el: Element) =>
   mods.reduce((sum, m) => (m.els.includes(el) ? sum + m.value : sum), 0);
+
+/** The mods as they count for you: one that does nothing for you gives no points */
+export const forYou = (mods: ScoredMod[], s: PlayStyle): ScoredMod[] =>
+  mods.map((m) => {
+    if (uselessFor(m.text, s)) return { ...m, key: null, els: [] };
+    // saved before the app told these apart
+    if (m.els.length || (m.key && m.key !== "skillLevel")) return m;
+    const ref = m.text.replace(/[+-]?\d+(?:\.\d+)?/g, "#");
+    return { ...m, key: ruleFor(ref)?.[0] ?? null };
+  });
 
 /** `base` is the resistance without the item in that slot. Resistance past 75% counts for nothing. */
 export const fitOf = (...on: Parameters<typeof fitParts>) =>
@@ -441,6 +492,7 @@ export function evaluateFit(
   slot?: string,
 ): FitResult {
   const mods = scoreMods(item);
+  const style = styleOf(cfg);
   const slots = slot ? [slot] : slotsFor(item, cfg);
   const usable = slots.length > 0 && !item.isUnidentified;
   const without = (worn?: ScoredMod[]) => {
@@ -455,13 +507,23 @@ export function evaluateFit(
     .filter((w) => slots.includes(w.slot))
     .map((w) => ({
       ...w,
-      fit: fitOf(w.mods, cfg.weights, without(w.mods), cfg.useCaps),
+      fit: fitOf(
+        forYou(w.mods, style),
+        cfg.weights,
+        without(w.mods),
+        cfg.useCaps,
+      ),
     }))
     .sort((a, b) => a.fit - b.fit);
   // an empty slot is the first candidate, but only once some gear is saved
   const empty = slots.find((s) => !worn.some((w) => w.slot === s));
   const weakest = worn[0];
-  const score = fitOf(mods, cfg.weights, without(weakest?.mods), cfg.useCaps);
+  const score = fitOf(
+    forYou(mods, style),
+    cfg.weights,
+    without(weakest?.mods),
+    cfg.useCaps,
+  );
   const res = !usable
     ? []
     : ELEMENTS.flatMap((el) => {

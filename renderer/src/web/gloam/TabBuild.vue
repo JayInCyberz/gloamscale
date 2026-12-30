@@ -1,6 +1,7 @@
 <template>
   <div class="page-cols flex flex-col gap-5">
     <div class="flex flex-col gap-5">
+      <play-box />
       <section>
         <h3 class="font-poe-sc mb-2 text-lg text-gray-100">Your resistances</h3>
         <div class="grid grid-cols-4 gap-3">
@@ -66,7 +67,7 @@
       </div>
       <div class="grid grid-cols-2 gap-x-6">
         <label
-          v-for="(_, key) in DEFAULT_WEIGHTS"
+          v-for="key in sliders"
           :key="key"
           class="flex items-center gap-2 py-0.5"
         >
@@ -84,13 +85,30 @@
           }}</span>
         </label>
       </div>
+      <button
+        v-if="idle && !every"
+        class="mt-1 text-gray-500 underline hover:text-gray-200"
+        data-test="weights-all"
+        @click="every = true"
+      >
+        Show {{ idle }} more that do little for you
+      </button>
       <p class="mt-2 text-gray-500">
         {{
-          cls === "Shadow"
+          style.eclipse
             ? "Starting values are a guess for a dual-dagger Eclipse Shadow Assassin."
-            : `Starting values are a guess for a ${cls}.`
+            : `Starting values are a guess for ${sayStyle(style)}.`
         }}
+        They follow your skills until you move one yourself.
       </p>
+      <button
+        v-if="!auto"
+        class="btn mr-2 mt-1"
+        data-test="weights-style"
+        @click="reset"
+      >
+        Set them from how I play
+      </button>
       <button
         v-if="fromBuild"
         class="btn mt-1"
@@ -105,11 +123,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, shallowRef, watch, watchEffect } from "vue";
 import UiToggle from "@/web/ui/UiToggle.vue";
 import { AppConfig } from "../Config";
-import { weightsFor, weightsFromBuild } from "./kit";
-import { classNow } from "./profiles";
+import { sameWeights, weightsFromBuild } from "./kit";
+import PlayBox from "./PlayBox.vue";
+import { freshWeights, sayStyle, styleOf, weightsForStyle } from "./style";
 import {
   DEFAULT_WEIGHTS,
   Element,
@@ -125,9 +144,32 @@ function setRes(el: Element, text: string) {
   cfg.value.res[el] = text.trim() === "" || !Number.isFinite(n) ? null : n;
 }
 function reset() {
-  cfg.value.weights = weightsFor(cls.value);
+  freshWeights(cfg.value, true);
 }
-const cls = computed(() => classNow(cfg.value) || "Shadow");
+const style = computed(() => styleOf(cfg.value));
+type Key = keyof typeof DEFAULT_WEIGHTS;
+const KEYS = Object.keys(DEFAULT_WEIGHTS) as Key[];
+const every = shallowRef(false);
+/** a slider you drag to 0 stays until the page opens again */
+const touched = shallowRef(new Set<Key>());
+watchEffect(() => {
+  const now = KEYS.filter((k) => cfg.value.weights[k]);
+  if (now.some((k) => !touched.value.has(k)))
+    touched.value = new Set([...touched.value, ...now]);
+});
+watch(
+  () => [cfg.value.charId, style.value.main],
+  () => {
+    touched.value = new Set(KEYS.filter((k) => cfg.value.weights[k]));
+  },
+);
+const sliders = computed(() =>
+  every.value ? KEYS : KEYS.filter((k) => touched.value.has(k)),
+);
+const idle = computed(() => KEYS.length - touched.value.size);
+const auto = computed(() =>
+  sameWeights(cfg.value.weights, weightsForStyle(style.value)),
+);
 const fromBuild = computed(
   () => cfg.value.guide && weightsFromBuild(cfg.value.guide),
 );

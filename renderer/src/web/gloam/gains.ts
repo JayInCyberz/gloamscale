@@ -7,12 +7,16 @@
 // - damage is your weapon hits (damage.ts) with the flat damage, attack speed,
 //   crit and melee levels of the piece in place of what it replaces.
 import { Element, ELEMENTS, RES_CAP, ScoredMod, WornItem } from "./config";
+import { spellPower } from "./spell-damage";
+import type { PlayStyle } from "./style";
 import { CritFrom, critNow, PER_LEVEL, stepsOf, wornDamage } from "./damage";
 
 export interface Gain {
   /** 0.05 = 5% more; null when it can't be worked out */
   damage: number | null;
   survival: number | null;
+  /** worked out with more guessing, for spells */
+  rough?: boolean;
 }
 
 type Res = Partial<Record<Element, number | null>>;
@@ -20,7 +24,12 @@ export interface Me {
   res: Res;
   worn: WornItem[];
   stats?: Record<string, number>;
+  /** how you play; left out, everything is an attack */
+  style?: PlayStyle;
 }
+/** the levels that your attacks get */
+export const levelKey = (s?: PlayStyle) =>
+  s && !s.eclipse && !s.melee ? "projLevel" : "meleeLevel";
 
 /** mods that count the same wherever they are */
 const ES = /to maximum Energy Shield$/i;
@@ -115,7 +124,7 @@ function damageAround(me: Me, next: ScoredMod[], old: ScoredMod[]) {
   return (
     (then / now) *
       ((speed + change(key("attackSpeed")) / 100) / speed) *
-      (1 + level) ** change(key("meleeLevel")) -
+      (1 + level) ** change(key(levelKey(me.style))) -
     1
   );
 }
@@ -129,8 +138,28 @@ export function gainOf(
 ): Gain {
   const old = me.worn.find((w) => w.slot === slot)?.mods ?? [];
   const inHand = /^Set /.test(slot);
+  const way = me.style?.known ? me.style.way : "attack";
+  const spell = () => {
+    if (slot.startsWith("Set II ")) return null;
+    const now = me.worn.filter((w) => !w.slot.startsWith("Set II "));
+    const then = [...now.filter((w) => w.slot !== slot), { mods }];
+    return (
+      spellPower(then, me.style!, me.stats) /
+        spellPower(now, me.style!, me.stats) -
+      1
+    );
+  };
   return {
-    damage: inHand ? weapon : damageAround(me, mods, old),
+    // your minions' damage isn't known, so nothing is said about it
+    damage:
+      way === "minion"
+        ? null
+        : way === "spell"
+          ? spell()
+          : inHand
+            ? weapon
+            : damageAround(me, mods, old),
+    ...(way === "spell" && { rough: true }),
     survival: survivalOf(me, {
       res: Object.fromEntries(
         ELEMENTS.map((el) => [el, resIn(mods, el) - resIn(old, el)]),
@@ -198,7 +227,7 @@ export const signed = (x: number) => {
 export function sayGain(g: Gain): string {
   const parts = [
     g.damage != null && Math.abs(g.damage) >= 0.0005
-      ? `${signed(g.damage)} damage`
+      ? `${g.rough ? "roughly " : ""}${signed(g.damage)} damage`
       : "",
     g.survival != null && Math.abs(g.survival) >= 0.0005
       ? `${signed(g.survival)} survival`

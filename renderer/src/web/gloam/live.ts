@@ -25,6 +25,8 @@ import {
   scoreMods,
   verdict,
 } from "./build";
+import { playOf, styleOf } from "./style";
+import { selfFound } from "./self-found";
 import { useLedger } from "./use-ledger";
 import { isTablet, isWaystone, readTablet, readWaystone } from "./maps";
 import {
@@ -299,14 +301,20 @@ export const useLive = createGlobalState(() => {
     } => {
       const i = item.value;
       if (!i || !fit.value) return null;
-      if (mine.value && (price.value || found.value)) {
+      const style = styleOf(AppConfig().gloam);
+      if (!style.ssf && mine.value && (price.value || found.value)) {
         return reprice(tag.value!, price.value, others.value, rates());
       }
       if (isWaystone(i)) {
-        const w = readWaystone(i, AppConfig().gloam.res);
+        const w = readWaystone(i, AppConfig().gloam.res, style);
         const worst = w.dangers.slice(0, 2).map((d) => d.text);
         const p = price.value;
-        if (p && w.tone === "low" && p.list >= AppConfig().gloam.minSellEx) {
+        if (
+          !style.ssf &&
+          p &&
+          w.tone === "low" &&
+          p.list >= AppConfig().gloam.minSellEx
+        ) {
           const why = `Too risky for you: ${worst.join(", ")}`;
           return {
             label: LABEL.SELL,
@@ -323,6 +331,8 @@ export const useLive = createGlobalState(() => {
       }
       if (isTablet(i) && !price.value) {
         const t = readTablet(i);
+        if (style.ssf)
+          return { label: "Use it yourself", why: "", tone: "good" };
         return { label: t.title, why: t.why, tone: t.tone };
       }
       // stacks and uniques with an average need no more than the number
@@ -332,6 +342,16 @@ export const useLive = createGlobalState(() => {
       )
         return null;
       if (busy.value) return null;
+      const alone = style.ssf ? selfFound(i, fit.value) : null;
+      if (style.ssf && !alone) return null;
+      if (alone && !craftFirst(alone.kind, advice.value)) {
+        return {
+          label: LABEL[alone.kind],
+          why: alone.why,
+          brief: alone.why,
+          tone: { KEEP: "good", CHECK: "mid" }[alone.kind as string] ?? "low",
+        };
+      }
       const v = verdict(
         i,
         fit.value,
@@ -569,6 +589,8 @@ export const useLive = createGlobalState(() => {
     // the full price check has its own search, unless only the window is in use
     // someone reads the listings on the other screen, so fetch them there too
     const reads = average.value == null && canSearch.value;
+    // self-found: there is nothing to look up
+    if (playOf(AppConfig().gloam).ssf) return;
     const wanted =
       e.target === "gloam-quick"
         ? plan.value === "search" ||

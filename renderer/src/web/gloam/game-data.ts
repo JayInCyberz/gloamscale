@@ -51,7 +51,7 @@ function linesOf(skill: Raw): string[] {
   for (const set of skill.stat_sets ?? []) {
     const s = { ...set.static, ...at(set.per_level) };
     if (s.damage_multiplier)
-      out.push(`Attack damage ${100 + s.damage_multiplier}% of base`);
+      out.push(`Attack damage ${s.damage_multiplier}% of base`);
     if (s.crit_chance) out.push(`Crit chance ${s.crit_chance / 100}%`);
     for (const text of Object.values({
       ...set.static?.stat_text,
