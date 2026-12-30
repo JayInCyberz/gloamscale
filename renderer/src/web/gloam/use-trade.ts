@@ -95,7 +95,7 @@ export const useTrade = createGlobalState(() => {
     dismiss,
     step,
     sold() {
-      if (listing.value) markSold(listing.value.key);
+      if (listing.value) markSold(listing.value.key, true);
       dismiss();
     },
   };

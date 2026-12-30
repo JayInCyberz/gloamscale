@@ -1,3 +1,8 @@
+**1.30: prices that learn from your sales**
+- **Your own sales correct the next prices,** for each kind of item. Press Sold when something goes, and check your listings now and then: one that sits unsold counts too.
+- **Market, Selling** shows what the app said beside what you got, and how much higher or lower it prices that kind now.
+- It starts after three listings, starts small, and says on the item sheet when it moved a price.
+
 **1.29: crafting with a plan B, and upgrades by value**
 - **Every crafting step says what to do next:** how often it lands, and when it misses whether to go on, start over or stop, with the odds and cost of the way on.
 - **Omens and desecration** always show their odds and cost, also when a plain orb is the better buy.

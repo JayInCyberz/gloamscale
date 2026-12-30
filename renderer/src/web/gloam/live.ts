@@ -54,6 +54,7 @@ import { useCraft } from "./use-craft";
 import { brief, craftFirst, craftWhy } from "./sheet";
 import { useSales } from "./use-sales";
 import { howLong } from "./sales";
+import { kindOf, withLesson } from "./learn";
 import { useTree } from "./use-tree";
 
 const LABEL = {
@@ -127,9 +128,11 @@ export const useLive = createGlobalState(() => {
       },
     ),
   );
+  const sales = useSales();
   const price = computed(() => {
-    const live =
+    const plain =
       found.value && priceFromListings(others.value, found.value.modsMatched);
+    const live = plain && withLesson(plain, sales.lesson(kindOf(item.value!)));
     if (live && found.value?.cut) {
       live.notes.push(
         "The trade site wanted a break, so not every search went out. Refresh in a minute.",
@@ -356,7 +359,7 @@ export const useLive = createGlobalState(() => {
   });
 
   // ---- your own listings
-  const sales = useSales();
+  let sawLast = "";
   watch([item, price, mine], () => {
     const i = item.value;
     const t = tag.value;
@@ -365,6 +368,10 @@ export const useLive = createGlobalState(() => {
       price.value?.source === "listings"
         ? reprice(t, price.value, others.value, rates())
         : null;
+    // marking it down changes what your sales say, and that the price again
+    const seen = `${checkedAt.value}|${price.value?.raw ?? price.value?.list}|${move?.label}`;
+    if (seen === sawLast) return;
+    sawLast = seen;
     sales.saw(
       {
         key: hash(itemKey(i)),
@@ -377,6 +384,13 @@ export const useLive = createGlobalState(() => {
         amount: t.amount,
         currency: t.currency,
         ex: t.ex,
+        league: leagues.selectedId.value,
+        ...(price.value?.source === "listings" &&
+          !price.value.from && {
+            est: price.value.raw ?? price.value.list,
+            thin: price.value.trust === "thin",
+            kind: kindOf(i),
+          }),
       },
       move ? { move: move.move, label: move.label } : undefined,
     );
@@ -606,6 +620,8 @@ export const useLive = createGlobalState(() => {
         listed: p.source === "listings",
         notes: p.notes,
         slope: p.slope,
+        raw: p.raw,
+        lesson: p.lesson,
       },
       basis: found.value?.basis ?? [],
       total24: found.value?.total ?? null,

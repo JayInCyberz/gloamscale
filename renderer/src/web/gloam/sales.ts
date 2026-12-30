@@ -1,6 +1,7 @@
 // What you have on sale. The game says nothing when something sells, so you mark
 // that yourself. No Vue here, so the rules can be tested alone.
 import { Rates, toListPrice } from "./build";
+import type { Kind } from "./learn";
 
 export interface Sale {
   key: string;
@@ -18,13 +19,37 @@ export interface Sale {
   checkedAt?: number;
   advice?: { move: "lower" | "raise" | "leave" | "unknown"; label: string };
   soldAt?: number;
+  /** sold the moment you said so, not some time before */
+  exact?: boolean;
+  /** when it was last seen on sale */
+  seenAt?: number;
+  /** what the app said it was worth, before it learned from sales */
+  est?: number;
+  thin?: boolean;
+  kind?: Kind;
+  league?: string;
+  /** earlier prices it didn't sell at: over the app's in log, and how long */
+  tried?: Array<{ over: number; hours: number; at: number }>;
+  /** a gift or a mistake: nothing to learn from */
+  skip?: boolean;
 }
 
 const HOUR = 36e5;
 const KEEP_SOLD = 300;
 const KEEP_OPEN = 300;
 
-export type Seen = Pick<Sale, "key" | "name" | "amount" | "currency" | "ex">;
+export type Seen = Pick<
+  Sale,
+  | "key"
+  | "name"
+  | "amount"
+  | "currency"
+  | "ex"
+  | "est"
+  | "thin"
+  | "kind"
+  | "league"
+>;
 
 /** An item of yours with a price tag was looked at */
 export function see(
@@ -37,8 +62,20 @@ export function see(
   const old = list[at];
   const same =
     old && old.amount === seen.amount && old.currency === seen.currency;
+  const hours = old ? (now - old.pricedAt) / HOUR : 0;
+  const tried = [
+    ...(old?.tried ?? []),
+    // a typing mistake put right at once is no try
+    ...(old?.est && !same && hours >= 6
+      ? [{ over: Math.log(old.ex / old.est), hours, at: now }]
+      : []),
+  ].slice(-6);
   const next: Sale = {
     ...seen,
+    ...(seen.est == null &&
+      old?.est != null && { est: old.est, thin: old.thin, kind: old.kind }),
+    ...(tried.length && { tried }),
+    seenAt: now,
     at: old?.at ?? now,
     pricedAt: same ? old.pricedAt : now,
     ...(advice
@@ -52,13 +89,19 @@ export function see(
   return [...open, ...list.filter((s) => s.soldAt)];
 }
 
-export function sell(list: Sale[], key: string, now: number): Sale[] {
+/** `exact`: it changed hands just now; otherwise some time since you last saw it */
+export function sell(
+  list: Sale[],
+  key: string,
+  now: number,
+  exact = false,
+): Sale[] {
   const hit = list.find((s) => s.key === key && !s.soldAt);
   if (!hit) return list;
-  const sold = [{ ...hit, soldAt: now }, ...list.filter((s) => s.soldAt)].slice(
-    0,
-    KEEP_SOLD,
-  );
+  const sold = [
+    { ...hit, soldAt: now, ...(exact && { exact }) },
+    ...list.filter((s) => s.soldAt),
+  ].slice(0, KEEP_SOLD);
   return [...list.filter((s) => !s.soldAt && s !== hit), ...sold];
 }
 
@@ -69,10 +112,28 @@ export function unsell(list: Sale[], key: string, soldAt: number): Sale[] {
   return list.flatMap((s) => {
     if (s.key !== key || s.soldAt !== soldAt) return [s];
     if (again) return [];
-    const { soldAt: _, ...open } = s;
+    const { soldAt: _, exact: __, ...open } = s;
     return [open];
   });
 }
+
+/** It went for less, or it is no lesson */
+export const mend = (
+  list: Sale[],
+  key: string,
+  soldAt: number,
+  how: { amount?: number; skip?: boolean },
+): Sale[] =>
+  list.map((s) => {
+    if (s.key !== key || s.soldAt !== soldAt) return s;
+    const amount = how.amount && how.amount > 0 ? how.amount : s.amount;
+    return {
+      ...s,
+      amount,
+      ex: (s.ex * amount) / s.amount,
+      ...(how.skip != null && { skip: how.skip }),
+    };
+  });
 
 export const drop = (list: Sale[], key: string) =>
   list.filter((s) => s.key !== key || s.soldAt);

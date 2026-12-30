@@ -1,4 +1,4 @@
-# Gloamscale 1.29
+# Gloamscale 1.30
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -189,6 +189,15 @@ Every listing of yours that you check is kept under **Market > Selling**, and in
 - After a day it asks you to check the price again. After 3 days unsold it suggests 15% less, which is a rule of thumb.
 - The game doesn't tell anyone when something sells, so press **Sold** yourself. That adds it to your sales for 24 hours and 7 days. **Undo** puts it back.
 - Just priced something you checked? Press **Listed** beside it under Market > Checked if you used the suggested price, or check it once more in the game.
+
+### Prices that learn from your sales
+The app aims at a price that sells within about a day. What you sell shows how close that was, and the next prices are corrected with it.
+- It starts after three listings. Sold in an hour means the price was too low. Unsold for days means too high, so checking your listings now and then helps as much as pressing **Sold**.
+- Each kind of item learns for itself: weapons, armour, jewellery, jewels, waystones and tablets. A kind you sold little of leans a bit on the others.
+- One sale proves little, so it starts small, and it stays between 40% less and 50% more. It never asks more than something better is up for.
+- The table under Market > Selling shows what it learned, beside what the app said and what you got. Took less for something? Change the number. A gift or a favour? Press **Don't count**.
+- The item sheet says when your sales moved a price, and why. Untick **Correct my prices with it** to go without.
+- It all stays on your PC, in `sales.json`, and starts fresh with each league.
 
 ## Your character
 **With poe.ninja:** sign in once at [poe.ninja/account](https://poe.ninja/account) so it knows your characters, then paste the link of your character's page into the Character tab. After that **Refresh from poe.ninja** reads your gear, skills and passives again. poe.ninja can be an hour or two behind the game.

@@ -217,6 +217,7 @@ import AlertsView from "./AlertsView.vue";
 import SellingView from "./SellingView.vue";
 import { useAlerts } from "./use-alerts";
 import { useSales } from "./use-sales";
+import { kindOf } from "./learn";
 import { num, useMoney } from "./useMoney";
 
 const VIEWS = (
@@ -263,7 +264,15 @@ const badge = (id: string) =>
 const onSale = (key: string) => open.value.some((s) => s.key === hash(key));
 function listIt(c: Checked) {
   const { amount, currency } = toListPrice(c.ex!, rates());
-  saw({ key: hash(c.key), name: c.name, amount, currency, ex: c.ex! });
+  saw({
+    key: hash(c.key),
+    name: c.name,
+    amount,
+    currency,
+    ex: c.ex!,
+    league: leagues.selectedId.value,
+    ...(c.est && { est: c.est, thin: c.thin, kind: kindOf(c.item) }),
+  });
 }
 
 const all = computed(() => (dbVersion.value ? listExchange() : []));

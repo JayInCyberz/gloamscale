@@ -552,6 +552,11 @@ export interface PriceInfo {
   from?: number;
   /** how much each point of better mods adds here, in log */
   slope?: number;
+  /** the cheapest that is at least as good as yours */
+  cap?: number;
+  /** the list price before your own sales had a say, and what they said */
+  raw?: number;
+  lesson?: string;
 }
 
 export type VerdictKind =
@@ -738,6 +743,7 @@ export function priceFromListings(
     skipped,
     notes,
     slope,
+    ...(better.length && { cap }),
   };
 }
 

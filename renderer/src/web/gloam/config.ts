@@ -271,6 +271,8 @@ export interface GloamConfig {
   settingsAt: { x: number; y: number } | null;
   /** an item with a price tag is your own listing, so say how to reprice it */
   tagsAreMine: boolean;
+  /** your own sales move the prices */
+  learn: boolean;
   /**
    * the small tag in the game, everything else on the browser page;
    * off = the full card over the game, as before 1.21
@@ -348,6 +350,7 @@ export const defaultGloam = (): GloamConfig => ({
   checkAt: null,
   settingsAt: null,
   tagsAreMine: true,
+  learn: true,
   glance: true,
   openPage: true,
   followChecks: true,

@@ -41,13 +41,19 @@ export function whyPrice(
     `The price comes from ${deal.count} seller${deal.count === 1 ? "" : "s"}, nothing older than 24 hours. One seller counts once, and asks far above the rest are left out, because they sit and don't sell.`,
     `Listings most like yours count most. Together they come to ${fmt(deal.mid)}.`,
   );
+  const before = deal.raw ?? deal.list;
   // the price is either a bit under the average, or held down by a better one
   out.push(
-    deal.list < deal.mid * 0.9
-      ? `Something at least as good is up for about ${fmt(deal.list)}. Nobody pays more for yours, so that is the most to ask.`
-      : `${fmt(deal.list)} is a little under that, so yours sells before the others.`,
+    before < deal.mid * 0.9
+      ? `Something at least as good is up for about ${fmt(before)}. Nobody pays more for yours, so that is the most to ask.`
+      : `${fmt(before)} is a little under that, so yours sells before the others.`,
     `Quick sale, ${fmt(deal.quick)}, goes under the cheapest close match. Take it when you need the currency now.`,
   );
+  if (deal.lesson) {
+    out.push(
+      `${deal.lesson} That makes it ${fmt(deal.list)}. The aim is a price that sells within about a day, and each sale you mark makes this surer.`,
+    );
+  }
   out.push(
     {
       good: "How sure is good: enough close matches, and their prices agree.",

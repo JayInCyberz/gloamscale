@@ -9,6 +9,8 @@ export interface Checked {
   item: ParsedItem;
   name: string;
   count: number;
+  /** each, before your own sales had a say; null when nobody was asked */
+  est: number | null;
   call: string;
   /** price for all of them in exalted, null when there is nothing to sell */
   ex: number | null;
@@ -30,6 +32,10 @@ export function note(item: ParsedItem, call: string, price: PriceInfo | null) {
     item,
     name: info.unique || !info.name ? info.refName : info.name,
     count,
+    est:
+      price?.source === "listings" && !price.from
+        ? (price.raw ?? price.list)
+        : null,
     call,
     ex: price && price.list * count,
     listed: price?.source === "listings",

@@ -1,6 +1,9 @@
 import { computed, shallowRef } from "vue";
 import { createGlobalState } from "@vueuse/core";
-import { drop, nudge, Sale, see, Seen, sell, unsell } from "./sales";
+import { drop, mend, nudge, Sale, see, Seen, sell, unsell } from "./sales";
+import { learn, lessonFor, lessonsOf, Kind, Lore } from "./learn";
+import { AppConfig } from "@/web/Config";
+import { useLeagues } from "@/web/background/Leagues";
 import { Host } from "@/web/background/IPC";
 import { useMoney } from "./useMoney";
 
@@ -65,6 +68,21 @@ export const useSales = createGlobalState(() => {
   );
   const sold = computed(() => list.value.filter((s) => s.soldAt));
 
+  const leagues = useLeagues();
+  const hour = computed(() => Math.floor(now.value / 36e5) * 36e5);
+  // the same answer stays the same object, or every price would be worked out
+  // again each time a listing is looked at
+  const lore = computed<Lore>((old) => {
+    const next = learn(
+      lessonsOf(list.value, leagues.selectedId.value),
+      hour.value,
+    );
+    return old && JSON.stringify(old) === JSON.stringify(next) ? old : next;
+  });
+  /** what your sales say about the price of this kind, null for nothing */
+  const lesson = (kind: Kind) =>
+    AppConfig().gloam.learn ? lessonFor(lore.value, kind) : null;
+
   return {
     now,
     list,
@@ -72,7 +90,15 @@ export const useSales = createGlobalState(() => {
     sold,
     saw: (s: Seen, advice?: Sale["advice"]) =>
       change((l, at) => see(l, s, at, advice)),
-    markSold: (key: string) => change((l, at) => sell(l, key, at)),
+    lore,
+    lesson,
+    markSold: (key: string, exact = false) =>
+      change((l, at) => sell(l, key, at, exact)),
+    mendSold: (
+      key: string,
+      soldAt: number,
+      how: { amount?: number; skip?: boolean },
+    ) => change((l) => mend(l, key, soldAt, how)),
     undo: (key: string, soldAt: number) =>
       change((l) => unsell(l, key, soldAt)),
     remove: (key: string) => change((l) => drop(l, key)),
