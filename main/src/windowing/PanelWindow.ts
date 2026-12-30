@@ -1,4 +1,5 @@
 import path from "path";
+import { status } from "../status";
 import fs from "fs";
 import { app, BrowserWindow, screen, shell } from "electron";
 import { uIOhook } from "uiohook-napi";
@@ -43,6 +44,17 @@ export class PanelWindow {
 
     server.onEventAnyClient("CLIENT->MAIN::panel-state", (state) => {
       this.state = state;
+      if (state.at) {
+        status.price = {
+          at: state.at,
+          unreadable: state.unreadable,
+          label: state.label,
+          price: state.price,
+          listings: state.rows.length,
+          busy: state.busy,
+          error: state.error,
+        };
+      }
       this.send({ type: "state", state });
     });
     server.onEventAnyClient("CLIENT->MAIN::panel-open", ({ open }) => {

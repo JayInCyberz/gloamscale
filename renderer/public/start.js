@@ -70,13 +70,18 @@ $("update").addEventListener("click", async (e) => {
 });
 update().catch(() => {});
 setInterval(() => update().catch(() => {}), 1000);
-document.querySelector("nav").addEventListener("click", async (e) => {
+document.body.addEventListener("click", async (e) => {
+  if (e.target.id === "see") {
+    const { text } = await (await fetch("/status/report")).json();
+    $("report").querySelector("pre").textContent = text;
+    $("report").className = "on";
+  } else if (e.target.id === "back") $("report").className = "";
   const what = e.target.dataset?.do;
-  if (!what) return;
-  await fetch(`/status/${what}`, { method: "POST", headers: { "x-gloamscale": "1" } });
+  if (!what || e.target.closest("#update")) return;
+  await fetch(`/status/${what}`, { method: "POST", headers: HEAD });
   if (what === "report") {
     e.target.textContent = "Copied";
-    setTimeout(() => (e.target.textContent = "Copy report"), 1500);
+    setTimeout(() => (e.target.textContent = "Copy"), 1500);
   }
 });
 tick();

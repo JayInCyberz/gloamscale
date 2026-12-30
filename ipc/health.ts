@@ -1,0 +1,48 @@
+/** What the app itself knows about how each part is doing, for the check-up page */
+export interface Health {
+  version: string;
+  os: string;
+  game: "waiting" | "attached" | "no-access";
+  /** the game was in front at least once, so the hotkeys were asked for */
+  gameFocusedOnce: boolean;
+  /** the game window in pixels; null = not found */
+  size: { width: number; height: number } | null;
+  screens: Array<{ width: number; height: number; scale: number }>;
+  copyKey: string;
+  overlayKey: string;
+  failedKeys: string[];
+  presses: number;
+  lastCopy: null | { ok: boolean; name?: string; at: number };
+  /** what the overlay made of the last item */
+  price: null | {
+    at: number;
+    unreadable: boolean;
+    label: string;
+    price: string;
+    listings: number;
+    busy: boolean;
+    error: string;
+  };
+  screen: null | Look;
+  sheet: null | Look;
+  /** what the overlay could price of the last look at the screen */
+  priced: null | { at: number; names: number; priced: number };
+  log: { on: boolean; found: boolean; at: number | null };
+  /** the overlay's page is loaded and connected */
+  overlay: boolean;
+  /** the start of the app's own log, private parts already out */
+  lines: string;
+}
+
+/** One press that read the screen */
+export interface Look {
+  at: number;
+  ok: boolean;
+  /** the picture came out black */
+  blank?: boolean;
+  /** names or words found */
+  found?: number;
+  kind?: string;
+  ms?: number;
+  why?: string;
+}

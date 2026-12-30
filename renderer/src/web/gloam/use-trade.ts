@@ -11,6 +11,8 @@ import {
   NEWS,
   queue,
   readWhisper,
+  SAMPLE_FOR,
+  sampleWhisper,
   WAITS,
   Whisper,
 } from "./whisper";
@@ -66,8 +68,25 @@ export const useTrade = createGlobalState(() => {
     }
   }, 15_000);
 
+  function sample() {
+    const w = sampleWhisper(Date.now(), AppConfig().leagueId ?? "");
+    list.value = [w, ...list.value.filter((x) => !x.sample)];
+    at.value = 0;
+    done.value = {};
+    setTimeout(() => {
+      if (!list.value.includes(w)) return;
+      list.value = list.value.filter((x) => x !== w);
+      at.value = 0;
+      done.value = {};
+    }, SAMPLE_FOR);
+  }
+
   /** One press, one line in the game's chat */
   function act(what: Act) {
+    if (current.value?.sample) {
+      done.value = { ...done.value, [what]: Date.now() };
+      return;
+    }
     const text = chatLine(what, current.value?.from, cfg.value);
     if (!text) return;
     Host.sendEvent({
@@ -79,6 +98,7 @@ export const useTrade = createGlobalState(() => {
 
   Host.onEvent("MAIN->CLIENT::widget-action", ({ target }) => {
     if (target === "trade:dismiss") dismiss();
+    else if (target === "trade:sample") sample();
     else if (target.startsWith("trade:")) act(target.slice(6) as Act);
   });
 

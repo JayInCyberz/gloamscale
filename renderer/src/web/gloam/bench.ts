@@ -113,6 +113,12 @@ const OMEN: Record<Side, Record<"add" | "chaos" | "bone" | "swap", string>> = {
   },
 };
 const WHITTLE = "Omen of Whittling";
+/** every omen the ways out can ask for */
+export const CRAFT_OMENS = [
+  ...Object.values(OMEN.p),
+  ...Object.values(OMEN.s),
+  WHITTLE,
+];
 
 const countOf = (mods: Piece[], side: Side) =>
   mods.reduce((n, m) => (m.side === side ? n + 1 : n), 0);

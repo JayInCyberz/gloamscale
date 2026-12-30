@@ -41,6 +41,13 @@ export class GameLogWatcher {
     return this._state?.path ?? null;
   }
 
+  /** when the game last wrote something */
+  private wroteAt: number | null = null;
+  private on = false;
+  get state() {
+    return { on: this.on, found: this._state != null, at: this.wroteAt };
+  }
+
   private _state: {
     offset: number;
     path: string;
@@ -72,6 +79,7 @@ export class GameLogWatcher {
   }
 
   async restart(logFile: string, readLog: boolean) {
+    this.on = readLog;
     if (!readLog) {
       this.logger.write("info [GameLogWatcher] disabled");
       if (this._state) {
@@ -79,6 +87,8 @@ export class GameLogWatcher {
         await this._state.file.close();
         this._state = null;
       }
+      // turned on again it has to look again
+      this._wantedPath = null;
       return;
     }
 
@@ -115,6 +125,7 @@ export class GameLogWatcher {
     try {
       const file = await fs.open(logFile, "r");
       const stats = await file.stat();
+      this.wroteAt = stats.mtimeMs;
       watchFile(logFile, { interval: 450 }, this.handleFileChange.bind(this));
       this._state = {
         path: logFile,
@@ -142,6 +153,7 @@ export class GameLogWatcher {
     const { bytesRead } = await file.read(readBuff, 0, readBuff.length, offset);
 
     if (bytesRead) {
+      this.wroteAt = Date.now();
       const str = readBuff.toString("utf8", 0, bytesRead);
       const lines = str
         .split("\n")

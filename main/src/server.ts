@@ -121,6 +121,8 @@ export function sendEventTo(
   }
 }
 
+export const hasOverlay = () => overlayClient?.readyState === 1;
+
 /** a page of ours is open in a browser, in front or not */
 export const hasBrowserPage = () => pages > 0 || panelSocket.browsers > 0;
 let pages = 0;

@@ -5,7 +5,7 @@ import {
   KeyToElectron,
   mergeTwoHotkeys,
 } from "../../../ipc/KeyToCode";
-import { itemTitle, status } from "../status";
+import { isBlank, itemTitle, status } from "../status";
 import { WidgetAreaTracker } from "../windowing/WidgetAreaTracker";
 import { PopupArea } from "../windowing/PopupArea";
 import { typeInChat } from "./chat";
@@ -216,15 +216,29 @@ export class Shortcuts {
         name: "MAIN->CLIENT::screen-read",
         payload,
       });
+    const at0 = Date.now();
+    let blank = false;
     try {
       // the prices from the last press must not be in the picture
       const at = this.poeWindow.cursor();
       tell({ state: "looking" });
       await new Promise((done) => setTimeout(done, 90));
       const image = await this.poeWindow.picture();
-      tell({ state: "done", ...(await this.ocrWorker.readScreen(image, at)) });
+      // the reader takes the picture with it
+      blank = isBlank(image.data);
+      const read = await this.ocrWorker.readScreen(image, at);
+      status.screen = {
+        at: Date.now(),
+        ok: true,
+        blank,
+        kind: read.kind,
+        found: read.labels.length,
+        ms: Date.now() - at0,
+      };
+      tell({ state: "done", ...read });
     } catch (e) {
       const why = e instanceof Error ? e.message : String(e);
+      status.screen = { at: Date.now(), ok: false, blank, why };
       this.logger.write(`error [Screen] ${why}`);
       tell({ state: "failed", why });
     } finally {
@@ -241,13 +255,24 @@ export class Shortcuts {
         name: "MAIN->CLIENT::sheet-read",
         payload,
       });
+    const at0 = Date.now();
+    let blank = false;
     try {
       const image = await this.poeWindow.picture();
+      blank = isBlank(image.data);
       tell({ state: "looking" });
       const text = await this.ocrWorker.readSheet(image, true);
+      status.sheet = {
+        at: Date.now(),
+        ok: true,
+        blank,
+        found: text.rows.length,
+        ms: Date.now() - at0,
+      };
       tell({ state: "done", ...text });
     } catch (e) {
       const why = e instanceof Error ? e.message : String(e);
+      status.sheet = { at: Date.now(), ok: false, blank, why };
       this.logger.write(`error [Sheet] ${why}`);
       tell({ state: "failed", why });
     } finally {

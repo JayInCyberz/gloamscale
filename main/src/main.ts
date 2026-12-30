@@ -93,7 +93,7 @@ let tray: AppTray;
     const gameLogWatcher = new GameLogWatcher(eventPipe, logger, fileWriter);
 
     startWindow = new StartWindow();
-    addStatusRoutes(server, logger, startWindow);
+    addStatusRoutes(server, logger, startWindow, poeWindow, gameLogWatcher);
     addHistoryRoutes(server, eventPipe);
     addLootFilterRoutes(server);
     tray.onOpen = () => startWindow!.show();

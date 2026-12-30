@@ -380,6 +380,11 @@ export const INDEX: Array<{
         hint: "for stash, vendor and maps",
         to: { tab: "regex" },
       },
+      {
+        name: "Check-up",
+        hint: "test every part, report a problem",
+        to: { tab: "health" },
+      },
     ],
   },
 ];

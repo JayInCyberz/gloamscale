@@ -72,7 +72,7 @@ import {
 } from "@/assets/data";
 import type { ScreenRead } from "@ipc/types";
 import { AppConfig, saveConfig } from "@/web/Config";
-import { MainProcess } from "@/web/background/IPC";
+import { Host, MainProcess } from "@/web/background/IPC";
 import { usePoeninja } from "@/web/background/Prices";
 import {
   type Answer,
@@ -204,6 +204,18 @@ MainProcess.onEvent("MAIN->CLIENT::screen-read", (e) => {
         bestTier(cfg),
       );
     }
+  }
+  if (e.state === "done" && Host.isElectron) {
+    // for the check-up: how much of it had a price
+    const tags = answer.value?.tags ?? [];
+    fetch("/status/priced", {
+      method: "POST",
+      headers: { "x-gloamscale": "1" },
+      body: JSON.stringify({
+        names: answer.value?.read ?? tags.length,
+        priced: tags.filter((t) => t.ex != null).length,
+      }),
+    }).catch(() => {});
   }
   state.value = e.state;
   timer = setTimeout(clear, e.state === "done" ? STAY[e.kind] : 4000);

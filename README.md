@@ -1,4 +1,4 @@
-# Gloamscale 1.30
+# Gloamscale 1.31
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -316,7 +316,12 @@ Price check an item and press Search. The card gives the call and, when it is wo
 - These are asking prices. Nobody outside GGG can see what items really sold for.
 
 ## Nothing shows for an item?
-The app says why: a message appears in the game, and the start window (click the tray icon) shows the last step that worked. Press **Copy report** there and paste it back to me.
+The app says why: a message appears in the game, and the start window (click the tray icon) shows the last step that worked. Then open **Check-up**.
+
+## Check-up: does every part work on your PC?
+**Check-up** in the start window or on the browser page tests each part with the game open: the window, hotkeys, price check, screen reading, whisper popup, prices, the game's log and the loot filter. Lines turn green as you try them, and a red one says what to do. Where only you can see it, it asks yes or no.
+
+**Write a report** puts the results and the app's own log in one text. You see all of it first, and nothing is sent: you copy it and paste it where you want. Character and account names, whispers, folder names and full links are taken out. If the page doesn't open, **Report** in the start window does the same.
 
 ## Good to know
 - Verdicts without listings are a guess from the mods. Press Search for real prices. Prices shift fast, so check the live trade site before you buy.

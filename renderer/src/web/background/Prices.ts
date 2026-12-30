@@ -542,6 +542,7 @@ export const usePoeninja = createGlobalState(() => {
     cachedCurrencyByQuery,
     initialLoading: () => isLoading.value && !PRICES_DB.length,
     availableCoreCurrencies: readonly(availableCoreCurrencies),
+    isLoading: readonly(isLoading),
     dbVersion: readonly(dbVersion),
     listExchange,
     listPriced,

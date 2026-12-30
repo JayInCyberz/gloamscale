@@ -1,3 +1,7 @@
+**1.31: check-up and report**
+- **Check-up** tests every part on your PC with the game open. Try the few keys it lists: each line turns green, or says what is wrong and what to do.
+- **Write a report** gives one text to send back when something is off. You read all of it first. Names, whispers, folders and full links are left out.
+
 **1.30: prices that learn from your sales**
 - **Your own sales correct the next prices,** for each kind of item. Press Sold when something goes, and check your listings now and then: one that sits unsold counts too.
 - **Market, Selling** shows what the app said beside what you got, and how much higher or lower it prices that kind now.

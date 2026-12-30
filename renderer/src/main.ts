@@ -6,6 +6,19 @@ import * as Data from "./assets/data";
 import { initConfig, AppConfig } from "./web/Config";
 import { Host } from "./web/background/IPC";
 import { loadTiers } from "./web/gloam/tiers";
+/** An error nobody caught, so that a report can name it */
+function problem(e: unknown) {
+  const err = e as Error | undefined;
+  const text = `${err?.message ?? String(e)} ${err?.stack?.split("\n").slice(1, 4).join(" ") ?? ""}`;
+  fetch("/status/problem", {
+    method: "POST",
+    headers: { "x-gloamscale": "1" },
+    body: text,
+  }).catch(() => {});
+}
+window.addEventListener("error", (e) => problem(e.error ?? e.message));
+window.addEventListener("unhandledrejection", (e) => problem(e.reason));
+
 (async function () {
   await initConfig();
   const i18nPlugin = await I18n.init(AppConfig().language);
@@ -23,6 +36,10 @@ import { loadTiers } from "./web/gloam/tiers";
 
   const app = createApp(Host.isBrowserTab ? BrowserApp : App);
   app.use(i18nPlugin);
+  app.config.errorHandler = (e) => {
+    console.error(e);
+    problem(e);
+  };
   app.mount("#app");
   if (import.meta.env.DEV) {
     app.config.performance = true;

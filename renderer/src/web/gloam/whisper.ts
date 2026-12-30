@@ -17,6 +17,8 @@ export interface Whisper {
   top: number | null;
   /** what they wrote after the offer, or the whole plain message */
   more: string;
+  /** made up by the check-up: nothing is sent to anyone */
+  sample?: true;
 }
 
 const FROM =
@@ -58,6 +60,22 @@ export function readWhisper(
     more: (o[8] ?? "").trim(),
   };
 }
+
+/** A buyer that does not exist */
+export const sampleWhisper = (at: number, league: string): Whisper => ({
+  id: -at,
+  from: "SampleBuyer",
+  at,
+  item: "Gloom Loop Sapphire Ring",
+  price: "12 exalted",
+  league,
+  tab: "~price",
+  left: 3,
+  top: 5,
+  more: "This is a test. The buttons send nothing.",
+  sample: true,
+});
+export const SAMPLE_FOR = 20_000;
 
 /** Longest a whisper waits for you */
 export const WAITS = 10 * 60_000;

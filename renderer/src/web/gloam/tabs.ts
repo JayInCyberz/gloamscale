@@ -8,6 +8,7 @@ import TabFarm from "./TabFarm.vue";
 import TabCharacter from "./TabCharacter.vue";
 import TabTree from "./TabTree.vue";
 import TabLoot from "./TabLoot.vue";
+import TabHealth from "./TabHealth.vue";
 
 export const TABS: Array<{
   id: string;
@@ -41,6 +42,13 @@ export const TABS: Array<{
     name: "Priorities",
     icon: "fa-sliders-h",
     component: TabBuild,
+    small: true,
+  },
+  {
+    id: "health",
+    name: "Check-up",
+    icon: "fa-stethoscope",
+    component: TabHealth,
     small: true,
   },
 ];

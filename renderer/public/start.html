@@ -25,6 +25,10 @@
       #update { display: none; align-items: center; gap: 12px; margin-bottom: 18px; padding: 10px 14px; background: #142125; border-left: 3px solid #e08e5b; }
       #update.on { display: flex; }
       #update span { flex: 1; color: #eef4f3; }
+      #report { display: none; position: fixed; inset: 0; background: #0c1518; padding: 24px 28px; flex-direction: column; gap: 14px; }
+      #report.on { display: flex; }
+      #report pre { flex: 1; overflow: auto; margin: 0; padding: 10px; background: #142125; border: 1px solid #2a3c42; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+      #report nav { margin: 0; }
       footer { margin-top: 18px; font-size: 13px; color: #8ea2a2; }
     </style>
   </head>
@@ -40,10 +44,16 @@
     <nav>
       <button class="main" data-do="hide">Hide to tray</button>
       <button data-do="browser">Open in browser</button>
-      <button data-do="report">Copy report</button>
+      <button data-do="health">Check-up</button>
+      <button id="see">Report</button>
       <button data-do="quit">Quit</button>
     </nav>
     <footer id="foot"></footer>
+    <section id="report">
+      <p>This is all of it. Nothing is sent until you paste it somewhere.</p>
+      <pre></pre>
+      <nav><button class="main" data-do="report">Copy</button><button id="back">Back</button></nav>
+    </section>
     <script src="/start.js"></script>
   </body>
 </html>

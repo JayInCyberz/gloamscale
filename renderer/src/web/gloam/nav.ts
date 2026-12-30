@@ -20,7 +20,7 @@ export type Place =
   | { tab: "farm"; view: (typeof views)["farm"] }
   | { tab: "market"; view: (typeof views)["market"] }
   | { tab: "character"; view: (typeof views)["character"] }
-  | { tab: "tree" | "xp" | "loot" | "regex" | "build" };
+  | { tab: "tree" | "xp" | "loot" | "regex" | "build" | "health" };
 
 export function go(to: Place) {
   if (to.tab === "character") views.character = to.view;

@@ -82,7 +82,14 @@ const tabs = computed(() =>
       ? TABS
       : [{ id: "check", name: "Price check" }, ...TABS],
 );
-cfg.value.tab = wide.value ? "home" : cfg.value.glance ? "item" : "check";
+cfg.value.tab =
+  window.location.hash === "#health"
+    ? "health"
+    : wide.value
+      ? "home"
+      : cfg.value.glance
+        ? "item"
+        : "check";
 
 // every check opens its sheet here, without a click
 const { state, act } = usePanel();
@@ -92,6 +99,8 @@ watch(
     if (!at || !cfg.value.glance || !cfg.value.followChecks) return;
     // the item from before the page was opened is no reason to leave Home
     if (before === undefined && Date.now() - at > 60_000) return;
+    // the check-up asks for these presses itself
+    if (cfg.value.tab === "health") return;
     cfg.value.tab = "item";
   },
 );
