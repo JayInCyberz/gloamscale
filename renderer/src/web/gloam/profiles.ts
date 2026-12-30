@@ -116,7 +116,15 @@ export function editChar(
   id: string,
   change: Partial<Pick<SavedChar, "name" | "className">>,
 ) {
+  const now = id === cfg.charId ? classNow(cfg) : "";
   cfg.chars = cfg.chars.map((c) => (c.id === id ? { ...c, ...change } : c));
+  if (id !== cfg.charId) return;
+  // another class starts with its own priorities, unless you set yours
+  const next = classNow(cfg);
+  const untouched = Object.entries(weightsFor(now || "Shadow")).every(
+    ([k, v]) => (cfg.weights[k] ?? 0) === v,
+  );
+  if (next && next !== now && untouched) cfg.weights = weightsFor(next);
 }
 
 /** The one in use can't be removed */

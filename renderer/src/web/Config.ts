@@ -67,6 +67,15 @@ function saveFromBrowser(config: Config) {
     gloam: { ...config.gloam, tab: _shared.gloam.tab },
     // the characters' menu can switch it on there too
     readClientLog: config.readClientLog,
+    // and the setup changes keys
+    overlayKey: config.overlayKey,
+    widgets: _shared.widgets.map((w) => {
+      if (w.wmType !== "price-check") return w;
+      const { hotkey, hotkeyHold } = config.widgets.find(
+        (x) => x.wmType === w.wmType,
+      ) as widget.PriceCheckWidget;
+      return { ...w, hotkey, hotkeyHold };
+    }),
   };
   const text = JSON.stringify(contents);
   if (isDeepEqual(JSON.parse(text), _shared)) return;
@@ -127,7 +136,12 @@ export async function initConfig() {
   }
 
   const upgraded = upgradeConfig(config);
-  upgraded.gloam = { ...defaultGloam(), ...upgraded.gloam };
+  upgraded.gloam = {
+    ...defaultGloam(),
+    // who used it before the guided setup came needs none
+    ...(upgraded.gloam && { setup: "done" }),
+    ...upgraded.gloam,
+  };
   // settings from an older version lack the widgets added since
   for (const { widget: spec } of widgetRegistry.widgets) {
     if (

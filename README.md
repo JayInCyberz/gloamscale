@@ -1,4 +1,4 @@
-# Gloamscale 1.31
+# Gloamscale 1.32
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -7,7 +7,8 @@ Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 1. Close Exiled Exchange 2 and any older Gloamscale. Two apps can't share the same keys.
 2. Unzip the whole folder and run `Gloamscale.exe`. Windows may warn that the publisher is unknown, because the app isn't signed: More info, then Run anyway.
 3. A small window shows what it is waiting for. Start the game in **Windowed Fullscreen**.
-4. If that window says the game runs as administrator, quit and run Gloamscale as administrator too.
+4. The first time, your browser opens **Setup**: league, character, keys and loot filter, about three minutes. You can put it off, and open it again from Home.
+5. If that window says the game runs as administrator, quit and run Gloamscale as administrator too.
 
 ## What it reads, what it sends, and GGG's rules
 **It reads**

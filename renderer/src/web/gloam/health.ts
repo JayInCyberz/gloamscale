@@ -111,7 +111,7 @@ export function checkUp(h: Health, p: PageFacts, now: number): Row[] {
       "game",
       "keys",
       "bad",
-      `${h.failedKeys.join(" and ")} is taken`,
+      `${h.failedKeys.map(keyName).join(" and ")} is taken`,
       "Another program uses it. Close it, Exiled Exchange 2 for example, or pick another key in Settings.",
     );
   } else if (p.clashes.length) {
@@ -474,4 +474,45 @@ export function verdict(rows: Row[]): { state: State; text: string } {
   return left
     ? { state: "wait", text: `No problems so far, ${left} left to try` }
     : { state: "ok", text: "Everything works" };
+}
+
+/** as it is on the keyboard */
+export const keyName = (key: string) =>
+  key.replace("Equal", "=").replace("Minus", "-");
+
+/** The setup's one test: does the price check key work? */
+export function tryKey(
+  h: Health | undefined,
+  key: string,
+): { ok: boolean; bad: boolean; text: string } {
+  const say = (text: string, state?: "ok" | "bad") => ({
+    ok: state === "ok",
+    bad: state === "bad",
+    text,
+  });
+  if (!h || h.game === "waiting") {
+    return say(
+      "To try it, start the game in Windowed Fullscreen. This line follows along.",
+    );
+  }
+  if (h.game === "no-access") {
+    return say(
+      "The game runs as administrator. Quit Gloamscale and run it as administrator too.",
+      "bad",
+    );
+  }
+  if (h.failedKeys.length) {
+    return say(
+      `${h.failedKeys.map(keyName).join(" and ")} is taken by another program. Close it or pick another key.`,
+      "bad",
+    );
+  }
+  if (h.lastCopy?.ok) return say(`It works. Read: ${h.lastCopy.name}.`, "ok");
+  if (h.lastCopy) {
+    return say(
+      `The game copied nothing. Wait for the item's tooltip, then press ${key} again.`,
+      "bad",
+    );
+  }
+  return say(`Try it: point at an item in the game and press ${key}.`);
 }

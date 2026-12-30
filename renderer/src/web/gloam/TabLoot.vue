@@ -47,18 +47,7 @@
           For
           <b class="text-gray-100">{{ me }}</b>, {{ cls }}, level {{ level }}
         </p>
-        <button
-          class="btn-main w-full"
-          :disabled="busy || !ready"
-          data-test="loot-save"
-          @click="save"
-        >
-          {{ busy ? "Saving…" : "Save filter to the game" }}
-        </button>
-        <p v-if="error" class="mt-1 leading-snug text-red-400">{{ error }}</p>
-        <p v-else-if="status" class="mt-1 leading-snug text-gray-300">
-          {{ status }}
-        </p>
+        <filter-save />
         <label class="mt-2 flex items-start gap-2 leading-snug">
           <input
             type="checkbox"
@@ -68,32 +57,7 @@
           />
           Write it again when I switch character or gain 5 levels
         </label>
-        <div v-if="askFolder" class="mt-2">
-          <input
-            v-model="folder"
-            :class="$style.path"
-            spellcheck="false"
-            placeholder="C:\Users\you\Documents\My Games\Path of Exile 2"
-            aria-label="Filter folder"
-          />
-          <p class="mt-1 leading-snug text-gray-400">
-            The game opens this folder with the folder button beside Item
-            Filter.
-          </p>
-        </div>
       </div>
-    </section>
-
-    <section v-if="done" :class="$style.next">
-      <p class="text-gray-100">Now switch it on in the game:</p>
-      <ol class="list-decimal pl-5 text-gray-300">
-        <li>Options, Game, then Item Filter.</li>
-        <li>Press the reload button beside the list.</li>
-        <li>Pick Gloamscale and save.</li>
-      </ol>
-      <p class="mt-1 text-gray-400">
-        After a later save, the reload button is enough.
-      </p>
     </section>
 
     <section v-if="!ready" class="text-gray-400">
@@ -136,13 +100,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, shallowRef, watch } from "vue";
+import { computed, shallowRef } from "vue";
 import { saveConfig } from "../Config";
 import { usePoeninja } from "../background/Prices";
 import { LootConfig } from "./config";
-import { BASES, movedSince } from "./loot";
+import { BASES } from "./loot";
+import FilterSave from "./FilterSave.vue";
 import { charRows, titleOf } from "./profiles";
-import { FilterError, useLoot } from "./use-loot";
+import { useLoot } from "./use-loot";
 import { useMoney } from "./useMoney";
 
 const {
@@ -158,9 +123,6 @@ const {
   tiers,
   drops,
   ready,
-  choices,
-  busy,
-  save: write,
 } = useLoot();
 const { fmtEx } = useMoney();
 usePoeninja().queuePricesFetch();
@@ -193,14 +155,6 @@ const theirs = computed(() => list(not.value.map((d) => NAMES[d])));
 
 const rows = computed(() => charRows(cfg.value));
 const me = computed(() => titleOf(rows.value.find((r) => r.now)!));
-/** the file in the game was made for someone else */
-const other = computed(() => {
-  const made = cfg.value.filterOf;
-  if (!made || made.char === cfg.value.charId) return null;
-  const r = rows.value.find((x) => x.id === made.char);
-  return r ? titleOf(r) : "a character you removed";
-});
-
 function set(change: Partial<LootConfig>) {
   Object.assign(loot.value, change);
   saveConfig();
@@ -208,58 +162,6 @@ function set(change: Partial<LootConfig>) {
 function setAuto(on: boolean) {
   cfg.value.autoLoot = on;
   saveConfig();
-}
-
-// ----------------------------------------------------------------- saving
-const error = shallowRef("");
-const done = shallowRef(false);
-const askFolder = shallowRef(Boolean(loot.value.folder));
-const folder = shallowRef(loot.value.folder);
-watch(
-  () => cfg.value.charId,
-  () => {
-    done.value = false;
-    error.value = "";
-  },
-);
-
-const status = computed(() => {
-  if (other.value) return `The game has the filter for ${other.value} now.`;
-  const s = loot.value.saved;
-  if (!s) return "";
-  const when = new Date(s.at).toLocaleString([], {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-  const moved = drops.value.length
-    ? movedSince(s.tiers, drops.value).length
-    : 0;
-  const why =
-    s.choices !== choices.value
-      ? "Your choices or level changed since, so save it again."
-      : moved
-        ? `${moved} drop${moved > 1 ? "s" : ""} changed value since, so save it again.`
-        : "Still up to date.";
-  return `Saved ${when}. ${why}`;
-});
-
-async function save() {
-  error.value = "";
-  done.value = false;
-  try {
-    done.value = await write(folder.value);
-    askFolder.value = folder.value.trim() !== "";
-  } catch (e) {
-    if (e instanceof FilterError) {
-      askFolder.value ||= e.askFolder;
-      error.value = e.message;
-      return;
-    }
-    console.error(e);
-    error.value = `The filter was not saved: ${(e as Error).message}`;
-  }
 }
 </script>
 
@@ -275,12 +177,5 @@ async function save() {
       @apply bg-gray-700 text-gray-100;
     }
   }
-}
-.path {
-  @apply w-full rounded border border-gray-700 bg-gray-900 px-2 py-1 text-gray-200;
-}
-.next {
-  border-left: 3px solid theme("colors.ember.500");
-  @apply bg-gray-900 px-3 py-2;
 }
 </style>

@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { defaultGloam, GloamConfig } from "@/web/gloam/config";
+import { defaultGloam as freshGloam, GloamConfig } from "@/web/gloam/config";
 import { homeRows, HomeInput, INDEX } from "@/web/gloam/home";
 import { rankFarms } from "@/web/gloam/farms";
+
+/** a character with a cold and a chaos gap, setup behind it */
+const defaultGloam = (): ReturnType<typeof freshGloam> => ({
+  ...freshGloam(),
+  setup: "done",
+  res: { cold: 2, chaos: -15, lightning: null, fire: null },
+});
 
 const now = Date.parse("2026-12-29T12:00:00Z");
 function rows(cfg: Partial<GloamConfig> = {}, more: Partial<HomeInput> = {}) {
@@ -164,7 +171,7 @@ describe("home", () => {
   });
   it("lists every tab", () => {
     const tabs = new Set(INDEX.flatMap((g) => g.links.map((l) => l.to.tab)));
-    expect(tabs.size).toBe(9);
+    expect(tabs.size).toBe(10);
   });
 });
 

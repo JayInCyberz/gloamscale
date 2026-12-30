@@ -115,6 +115,7 @@ import { loadFlips } from "./flips";
 import {
   checkUp,
   GROUPS,
+  keyName,
   PageFacts,
   reportText,
   Row,
@@ -196,9 +197,6 @@ const counted = computed(() => {
   };
 });
 
-/** as it is on the keyboard */
-const shown = (key: string) => key.replace("Equal", "=").replace("Minus", "-");
-
 const rows = computed<Row[]>(() => {
   if (!health.value) return [];
   const pc = AppConfig<PriceCheckWidget>("price-check")!;
@@ -224,9 +222,9 @@ const rows = computed<Row[]>(() => {
           }
         : null,
     keys: {
-      check: shown(check),
-      screen: screenKey && shown(screenKey),
-      sheet: sheetKey && shown(sheetKey),
+      check: keyName(check),
+      screen: screenKey && keyName(screenKey),
+      sheet: sheetKey && keyName(sheetKey),
     },
     popup: trade.popup && AppConfig().readClientLog,
     clashes: clashing([

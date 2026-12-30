@@ -9,15 +9,17 @@ import TabCharacter from "./TabCharacter.vue";
 import TabTree from "./TabTree.vue";
 import TabLoot from "./TabLoot.vue";
 import TabHealth from "./TabHealth.vue";
+import TabSetup from "./TabSetup.vue";
 
-export const TABS: Array<{
+export interface Tab {
   id: string;
   name: string;
   icon: string;
   component: Component;
   /** only its icon in the menu bar */
   small?: boolean;
-}> = [
+}
+export const TABS: Tab[] = [
   { id: "home", name: "Home", icon: "fa-home", component: TabHome },
   {
     id: "character",
@@ -52,3 +54,13 @@ export const TABS: Array<{
     small: true,
   },
 ];
+
+const SETUP: Tab = {
+  id: "setup",
+  name: "Setup",
+  icon: "fa-magic",
+  component: TabSetup,
+};
+/** Setup has a place in the row only while it is open */
+export const tabsWith = (open: string) =>
+  open === SETUP.id ? [SETUP, ...TABS] : TABS;

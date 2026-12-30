@@ -15,7 +15,7 @@ import {
 } from "@/web/gloam/char-sheet";
 import {
   DEFAULT_WEIGHTS,
-  defaultGloam,
+  defaultGloam as freshGloam,
   GuideBuild,
   SkillInfo,
   TargetTree,
@@ -49,6 +49,13 @@ import {
   whoIs,
 } from "@/web/gloam/profiles";
 import { picture } from "./png";
+
+/** a character with a cold and a chaos gap, setup behind it */
+const defaultGloam = (): ReturnType<typeof freshGloam> => ({
+  ...freshGloam(),
+  setup: "done",
+  res: { cold: 2, chaos: -15, lightning: null, fire: null },
+});
 
 const file = (name: string) =>
   readFileSync(path.join(__dirname, name), "utf8").trim();
@@ -447,5 +454,24 @@ describe("a followed build that changes", () => {
     const sets = [{ title: "Maps" }, { title: "Early" }];
     expect(sameStage(sets, "Early", 0)).toBe(1);
     expect(sameStage(sets, "Gone", 7)).toBe(1);
+  });
+});
+
+describe("guided setup", () => {
+  it("comes first on Home until it is done, and knows no resistances", () => {
+    const cfg = freshGloam();
+    expect(cfg.setup).toBe("new");
+    expect(Object.values(cfg.res)).toEqual([null, null, null, null]);
+  });
+  it("gives another class its priorities, but never over your own", () => {
+    const cfg = freshGloam();
+    editChar(cfg, cfg.charId, { className: "Witch" });
+    expect(cfg.weights).toEqual(weightsFor("Witch"));
+    editChar(cfg, cfg.charId, { className: "Ranger" });
+    expect(cfg.weights).toEqual(weightsFor("Ranger"));
+    cfg.weights.life = 5;
+    editChar(cfg, cfg.charId, { className: "Monk" });
+    expect(cfg.weights.life).toBe(5);
+    expect(cfg.weights.physPct).toBe(weightsFor("Ranger").physPct);
   });
 });

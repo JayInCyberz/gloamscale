@@ -54,7 +54,7 @@ import { useLeagues } from "../background/Leagues";
 import { usePoeninja } from "../background/Prices";
 import { useClientLog } from "../client-log/client-log";
 import PanelApp from "../panel/PanelApp.vue";
-import { TABS } from "../gloam/tabs";
+import { tabsWith } from "../gloam/tabs";
 import LeaguePicker from "../gloam/LeaguePicker.vue";
 import CharPicker from "../gloam/CharPicker.vue";
 import AlertToast from "../gloam/AlertToast.vue";
@@ -75,21 +75,21 @@ const wide = shallowRef(query.matches);
 query.addEventListener("change", () => {
   wide.value = query.matches;
 });
-const tabs = computed(() =>
-  cfg.value.glance
-    ? [{ id: "item", name: "Item" }, ...TABS]
+const tabs = computed(() => {
+  const all = tabsWith(cfg.value.tab);
+  return cfg.value.glance
+    ? [{ id: "item", name: "Item" }, ...all]
     : wide.value
-      ? TABS
-      : [{ id: "check", name: "Price check" }, ...TABS],
-);
-cfg.value.tab =
-  window.location.hash === "#health"
-    ? "health"
-    : wide.value
-      ? "home"
-      : cfg.value.glance
-        ? "item"
-        : "check";
+      ? all
+      : [{ id: "check", name: "Price check" }, ...all];
+});
+function firstTab() {
+  if (window.location.hash === "#health") return "health";
+  if (cfg.value.setup === "new") return "setup";
+  if (wide.value) return "home";
+  return cfg.value.glance ? "item" : "check";
+}
+cfg.value.tab = firstTab();
 
 // every check opens its sheet here, without a click
 const { state, act } = usePanel();
@@ -99,8 +99,8 @@ watch(
     if (!at || !cfg.value.glance || !cfg.value.followChecks) return;
     // the item from before the page was opened is no reason to leave Home
     if (before === undefined && Date.now() - at > 60_000) return;
-    // the check-up asks for these presses itself
-    if (cfg.value.tab === "health") return;
+    // these two ask for the presses themselves
+    if (["health", "setup"].includes(cfg.value.tab)) return;
     cfg.value.tab = "item";
   },
 );
@@ -117,7 +117,7 @@ const shown = computed(() =>
     : tabs.value[0].id,
 );
 const current = computed(
-  () => TABS.find((t) => t.id === shown.value)?.component,
+  () => tabsWith(shown.value).find((t) => t.id === shown.value)?.component,
 );
 
 syncLevel();
@@ -125,7 +125,9 @@ syncLevel();
 // a screenshot pasted anywhere on the page is one of the character panel
 const { paste } = useSheet();
 window.addEventListener("paste", (e) => {
-  if (paste(e)) go({ tab: "character", view: "fix" });
+  if (paste(e) && cfg.value.tab !== "setup") {
+    go({ tab: "character", view: "fix" });
+  }
 });
 
 // your changes here reach the overlay, and the other way round
@@ -161,10 +163,10 @@ fetch("/status/log")
   @apply bg-gray-800 text-gray-200;
 }
 .header {
-  @apply flex flex-wrap items-center gap-x-4 border-b border-gray-700 bg-gray-900 px-4;
+  @apply flex flex-wrap items-center gap-x-3 border-b border-gray-700 bg-gray-900 px-4;
 }
 .tab {
-  @apply whitespace-nowrap px-2 py-3 leading-none text-gray-500;
+  @apply whitespace-nowrap px-1.5 py-3 leading-none text-gray-500;
   border-bottom: 2px solid transparent;
 
   &:hover {

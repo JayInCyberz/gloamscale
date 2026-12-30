@@ -1,3 +1,8 @@
+**1.32: guided setup**
+- **Setup** (on Home) walks through league, character, keys and loot filter, and tells you when the price check key works in the game. It opens by itself only on a new install.
+- Keys can now be changed on the browser page too.
+- A new character starts without made-up resistances, and another class gets its own priorities unless you set yours.
+
 **1.31: check-up and report**
 - **Check-up** tests every part on your PC with the game open. Try the few keys it lists: each line turns green, or says what is wrong and what to do.
 - **Write a report** gives one text to send back when something is off. You read all of it first. Names, whispers, folders and full links are left out.

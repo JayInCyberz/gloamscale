@@ -4,7 +4,7 @@ import { setupTests } from "@specs/vitest.setup";
 import { init } from "@/assets/data";
 import { parseClipboard } from "@/parser";
 import {
-  defaultGloam,
+  defaultGloam as freshGloam,
   evaluateFit,
   priceFromListings,
   verdict,
@@ -23,6 +23,13 @@ import {
   versusWorn,
 } from "@/web/gloam/sheet";
 import { setTiers } from "@/web/gloam/tiers";
+
+/** a character with a cold and a chaos gap, setup behind it */
+const defaultGloam = (): ReturnType<typeof freshGloam> => ({
+  ...freshGloam(),
+  setup: "done",
+  res: { cold: 2, chaos: -15, lightning: null, fire: null },
+});
 
 const json = (f: string) =>
   JSON.parse(readFileSync(`public/data/gloam/${f}.json`, "utf8"));

@@ -106,6 +106,17 @@ export function homeRows(s: HomeInput): Row[] {
     });
   }
 
+  if (cfg.setup !== "done") {
+    out.push({
+      id: "setup",
+      about: "Setup",
+      title: "Set it up for your character",
+      why: "League, character, keys and loot filter. It takes about three minutes.",
+      to: { tab: "setup" },
+      now: true,
+    });
+  }
+
   const known = cfg.character != null || cfg.worn.length > 0;
   if (!known) {
     out.push({
@@ -379,6 +390,11 @@ export const INDEX: Array<{
         name: "Search text",
         hint: "for stash, vendor and maps",
         to: { tab: "regex" },
+      },
+      {
+        name: "Setup",
+        hint: "league, character, keys and filter, step by step",
+        to: { tab: "setup" },
       },
       {
         name: "Check-up",

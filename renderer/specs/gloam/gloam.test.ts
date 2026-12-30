@@ -4,7 +4,7 @@ import { setupTests } from "@specs/vitest.setup";
 import { init } from "@/assets/data";
 import { parseClipboard } from "@/parser";
 import {
-  defaultGloam,
+  defaultGloam as freshGloam,
   evaluateFit,
   priceFromListings,
   scoreMods,
@@ -64,6 +64,13 @@ import { checked, forget, note, worth } from "@/web/gloam/checked";
 import { itemKey, placeTag, planFor } from "@/web/gloam/quick";
 import { EMPTY, pace, stepRun } from "@/web/gloam/run-log";
 import { CHAOS, DIV, EX, findFlips, marketsOf } from "@/web/gloam/flips";
+
+/** a character with a cold and a chaos gap, setup behind it */
+const defaultGloam = (): ReturnType<typeof freshGloam> => ({
+  ...freshGloam(),
+  setup: "done",
+  res: { cold: 2, chaos: -15, lightning: null, fire: null },
+});
 
 const RING = `Item Class: Rings
 Rarity: Rare

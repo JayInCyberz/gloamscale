@@ -235,7 +235,11 @@ export interface TradeConfig {
   place: { x: number; y: number } | null;
 }
 
+/** new: never done; later: put off, Home reminds of it */
+export type Setup = "new" | "later" | "done";
+
 export interface GloamConfig {
+  setup: Setup;
   ledger: Ledger;
   trade: TradeConfig;
   res: Record<Element, number | null>;
@@ -314,6 +318,7 @@ export interface GloamConfig {
 }
 
 export const defaultGloam = (): GloamConfig => ({
+  setup: "new",
   ledger: emptyLedger(),
   trade: {
     popup: true,
@@ -328,7 +333,7 @@ export const defaultGloam = (): GloamConfig => ({
     dismissKey: null,
     place: null,
   },
-  res: { cold: 2, chaos: -15, lightning: null, fire: null },
+  res: { cold: null, chaos: null, lightning: null, fire: null },
   useCaps: true,
   weights: { ...DEFAULT_WEIGHTS },
   worn: [],

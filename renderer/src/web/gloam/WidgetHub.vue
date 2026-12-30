@@ -18,7 +18,7 @@
         >
         <nav class="order-last flex w-full gap-1" role="tablist">
           <button
-            v-for="tab in TABS"
+            v-for="tab in tabs"
             :key="tab.id"
             role="tab"
             :aria-selected="cfg.tab === tab.id"
@@ -107,7 +107,7 @@ import type { WidgetManager } from "../overlay/interfaces";
 import { AppConfig, saveConfig } from "../Config";
 import { syncLevel } from "./use-level";
 import { usePoeninja } from "../background/Prices";
-import { TABS } from "./tabs";
+import { TABS, tabsWith } from "./tabs";
 import LeaguePicker from "./LeaguePicker.vue";
 import CharPicker from "./CharPicker.vue";
 import UpdateBar from "./UpdateBar.vue";
@@ -117,8 +117,9 @@ import { openBrowser, openPanel } from "./live";
 const props = defineProps<{ config: HubWidget }>();
 const wm = inject<WidgetManager>("wm")!;
 const cfg = computed(() => AppConfig().gloam);
+const tabs = computed(() => tabsWith(cfg.value.tab));
 const current = computed(
-  () => (TABS.find((t) => t.id === cfg.value.tab) ?? TABS[0]).component,
+  () => (tabs.value.find((t) => t.id === cfg.value.tab) ?? TABS[0]).component,
 );
 
 // every start begins with what to do next
