@@ -84,10 +84,6 @@ describe("what to buy next", () => {
     // the cheaper orb belongs to the one to buy first
     expect(orbs).toEqual(["Lesser Jeweller's Orb", "Greater Jeweller's Orb"]);
   });
-    expect(at("support-Shadow Assault-Ancestral Crescendo")!.orb!.name).toBe(
-      "Greater Jeweller's Orb",
-    );
-  });
   it("leaves Shroud low and what you have alone", () => {
     expect(at("level-Shroud")).toBeUndefined();
     expect(at("support-Eclipse-Reprieve")).toBeUndefined();

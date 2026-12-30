@@ -259,7 +259,7 @@ export function gemBuys(cfg: GloamConfig, priceOf: Price): Buy[] {
           : `${w.name} on ${s.name}`,
         buy,
         ex: priceOf(buy),
-        ...(!mine && { socketOn: s.name }),
+        socketOn: mine ? undefined : s.name,
         what: w.what,
         why: w.why,
         worth: w.worth * share * (mine ? 0.35 : 1),
