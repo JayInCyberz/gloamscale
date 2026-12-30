@@ -113,7 +113,7 @@ watch(
     // the item from before the page was opened is no reason to leave Home
     if (before === undefined && Date.now() - at > 60_000) return;
     // these two ask for the presses themselves
-    if (["health", "setup"].includes(cfg.value.tab)) return;
+    if (["health", "setup", "phone"].includes(cfg.value.tab)) return;
     cfg.value.tab = "item";
   },
 );

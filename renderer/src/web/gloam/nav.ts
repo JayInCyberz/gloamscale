@@ -4,7 +4,7 @@ import { AppConfig } from "../Config";
 
 export const views = reactive({
   character: "fix" as
-    "fix" | "whatif" | "play" | "deaths" | "goal" | "craft" | "build",
+    "fix" | "whatif" | "gems" | "play" | "deaths" | "goal" | "craft" | "build",
   craft: "plan" as "plan" | "log",
   farm: "where" as "where" | "atlas" | "tablets" | "bosses" | "pace" | "ritual",
   market: "flips" as
@@ -38,6 +38,7 @@ export type Place =
         | "regex"
         | "build"
         | "health"
+        | "phone"
         | "setup";
     };
 

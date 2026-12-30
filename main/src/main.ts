@@ -20,6 +20,8 @@ import { addHistoryRoutes } from "./host-files/PriceHistory";
 import { addLootFilterRoutes } from "./host-files/LootFilter";
 import { addSheetRoute } from "./sheet-route";
 import { OcrWorker } from "./vision/link-main";
+import { PhoneServer } from "./phone/PhoneServer";
+import { addPhoneRoute } from "./phone/route";
 import { StartWindow } from "./StartWindow";
 import { addStatusRoutes, status } from "./status";
 import { FileWriter } from "./host-files/FileWriter";
@@ -96,6 +98,13 @@ let tray: AppTray;
     addStatusRoutes(server, logger, startWindow, poeWindow, gameLogWatcher);
     addHistoryRoutes(server, eventPipe);
     addLootFilterRoutes(server);
+    const phone = new PhoneServer({
+      pages: __dirname,
+      file: path.join(app.getPath("userData"), "phone.json"),
+      port: 47818,
+      log: (text) => logger.write(text),
+    });
+    addPhoneRoute(server, phone);
     tray.onOpen = () => startWindow!.show();
     process.addListener("uncaughtException", (err) => {
       logger.write(`error [uncaughtException] ${err.message}, ${err.stack}`);
@@ -108,7 +117,7 @@ let tray: AppTray;
       async () => {
         try {
           const overlay = new OverlayWindow(eventPipe, logger, poeWindow);
-          const panel = new PanelWindow(eventPipe, logger, poeWindow);
+          const panel = new PanelWindow(eventPipe, logger, poeWindow, phone);
           tray.onPanel = () => panel.open();
           // eslint-disable-next-line no-new
           new OverlayVisibility(eventPipe, overlay, gameConfig);
@@ -171,6 +180,7 @@ let tray: AppTray;
           tray.serverPort = port;
           startWindow!.load(port);
           panel.start(port);
+          phone.start();
         } catch (err) {
           logger.write(`error [startup] ${(err as Error).stack}`);
           dialog.showErrorBox(

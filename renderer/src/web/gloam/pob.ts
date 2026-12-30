@@ -5,7 +5,13 @@ import { ParsedItem, parseClipboard } from "@/parser";
 import { ItemCategory } from "@/parser/meta";
 import { magicBasetype } from "@/parser/magic-name";
 import { placeLine } from "./tiers";
-import type { CharacterInfo, GuideBuild, SkillInfo, TreeSpec } from "./config";
+import type {
+  CharacterInfo,
+  GuideBuild,
+  SkillInfo,
+  TreeSpec,
+  WornJewel,
+} from "./config";
 
 // ---------------------------------------------------------------- the code
 
@@ -122,6 +128,7 @@ const ITEM_CLASS: Partial<Record<ItemCategory, string>> = {
   [ItemCategory.Amulet]: "Amulets",
   [ItemCategory.Belt]: "Belts",
   [ItemCategory.Ring]: "Rings",
+  [ItemCategory.Jewel]: "Jewels",
   [ItemCategory.Dagger]: "Daggers",
   [ItemCategory.Claw]: "Claws",
   [ItemCategory.Bow]: "Bows",
@@ -539,6 +546,30 @@ function readGear(root: Node, set: Node | undefined) {
   return { gear, unread };
 }
 
+/** Jewels belong to the tree in use, not to a gear set */
+function readJewels(root: Node): WornJewel[] {
+  const tree = kid(root, "Tree");
+  const all = kids(tree, "Spec");
+  const spec = all[Number(tree?.attr.activeSpec ?? 1) - 1] ?? all[0];
+  const byId = new Map(
+    kids(kid(root, "Items"), "Item").map((n) => [n.attr.id, n.text]),
+  );
+  return kids(kid(spec, "Sockets"), "Socket").flatMap(({ attr }) => {
+    const raw = byId.get(attr.itemId);
+    const it = raw && readPobItem(raw);
+    if (!it) return [];
+    return [
+      {
+        node: Number(attr.nodeId),
+        name: it.name,
+        base: it.base,
+        rarity: it.rarity,
+        lines: [...it.implicits, ...it.explicits.map((m) => m.line)],
+      },
+    ];
+  });
+}
+
 function readSkills(set: Node | undefined) {
   // `at` counts every group, as the build's main group does
   return kids(set, "Skill").flatMap<{ at: number; skills: SkillInfo[] }>(
@@ -679,6 +710,7 @@ export async function readCharacter(input: string): Promise<PobCharacter> {
       ),
       skills,
       unread,
+      jewels: readJewels(root),
     },
   };
 }

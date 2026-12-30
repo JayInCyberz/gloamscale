@@ -93,6 +93,16 @@ export interface CharacterInfo {
   skills: SkillInfo[];
   /** items the code holds that could not be read */
   unread: string[];
+  /** what sits in the tree's jewel sockets; missing when read before 1.39 */
+  jewels?: WornJewel[];
+}
+export interface WornJewel {
+  /** the socket, a point of the tree */
+  node: number;
+  name: string;
+  base: string;
+  rarity: string;
+  lines: string[];
 }
 
 /** points of one weapon set, or of all sets */

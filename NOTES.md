@@ -1,3 +1,7 @@
+**1.39: gems, jewels and your phone**
+- **Character > Gems and jewels:** which gem level, support or jewel to buy next, with the price and the reason. One press finds jewels with rolls you can use.
+- **Phone:** the item you just checked and your listings, on your phone at home. Off until you turn it on, only for phones you pair, and they can look but not touch.
+
 **1.38: how to play, deaths, trends, crafting log**
 - **Character > How to play:** your skill order in maps and on bosses, when to swap weapon sets, and the usual mistakes.
 - **Character > Deaths:** open the game's Death Summary after you die and press Ctrl + 9. It finds what keeps killing you and the cheapest fix.

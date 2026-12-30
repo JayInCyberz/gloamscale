@@ -316,6 +316,11 @@ export const INDEX: Array<{
         to: { tab: "character", view: "whatif" },
       },
       {
+        name: "Gems and jewels",
+        hint: "which gem level, support or jewel to buy next",
+        to: { tab: "character", view: "gems" },
+      },
+      {
         name: "How to play your build",
         hint: "skill order in maps and on bosses, weapon swaps",
         to: { tab: "character", view: "play" },
@@ -454,6 +459,11 @@ export const INDEX: Array<{
         name: "Setup",
         hint: "league, character, keys and filter, step by step",
         to: { tab: "setup" },
+      },
+      {
+        name: "On your phone",
+        hint: "the item sheet and your listings, at home",
+        to: { tab: "phone" },
       },
       {
         name: "Check-up",

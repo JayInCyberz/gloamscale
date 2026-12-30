@@ -171,7 +171,7 @@ describe("home", () => {
   });
   it("lists every tab", () => {
     const tabs = new Set(INDEX.flatMap((g) => g.links.map((l) => l.to.tab)));
-    expect(tabs.size).toBe(10);
+    expect(tabs.size).toBe(11);
   });
 });
 

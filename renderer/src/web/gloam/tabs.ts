@@ -9,6 +9,7 @@ import TabCharacter from "./TabCharacter.vue";
 import TabTree from "./TabTree.vue";
 import TabLoot from "./TabLoot.vue";
 import TabHealth from "./TabHealth.vue";
+import TabPhone from "./TabPhone.vue";
 import TabSetup from "./TabSetup.vue";
 
 export interface Tab {
@@ -61,6 +62,16 @@ const SETUP: Tab = {
   icon: "fa-magic",
   component: TabSetup,
 };
-/** Setup has a place in the row only while it is open */
+const PHONE: Tab = {
+  id: "phone",
+  name: "Phone",
+  icon: "fa-mobile-alt",
+  component: TabPhone,
+};
+/** Setup and Phone have a place in the row only while they are open */
 export const tabsWith = (open: string) =>
-  open === SETUP.id ? [SETUP, ...TABS] : TABS;
+  open === SETUP.id
+    ? [SETUP, ...TABS]
+    : open === PHONE.id
+      ? [...TABS, PHONE]
+      : TABS;

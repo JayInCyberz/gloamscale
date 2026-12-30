@@ -1,0 +1,238 @@
+import { readFileSync } from "fs";
+import { deflateSync, inflateSync } from "zlib";
+import { beforeAll, describe, expect, it } from "vitest";
+import { setupTests } from "@specs/vitest.setup";
+import { defaultGloam, GloamConfig, SkillInfo } from "@/web/gloam/config";
+import {
+  emptySupports,
+  gemBuys,
+  jewelKinds,
+  jewelSockets,
+  judgeJewel,
+  levelToBuy,
+} from "@/web/gloam/gems";
+import { readCharacter } from "@/web/gloam/pob";
+import { openTree, socketsOf } from "@/web/gloam/tree";
+import { jewelRequest } from "@/web/gloam/use-gems";
+
+const skill = (
+  name: string,
+  level: number,
+  supports: string[] = [],
+): SkillInfo => ({ name, level, quality: 0, supports, sets: [1, 2] });
+const who = (skills: SkillInfo[], level = 60): GloamConfig => {
+  const cfg = defaultGloam();
+  cfg.level = level;
+  cfg.budgetEx = 30;
+  cfg.character = {
+    importedAt: 1,
+    level,
+    className: "Shadow",
+    ascendancy: "Assassin",
+    stats: {},
+    skills,
+    unread: [],
+  };
+  return cfg;
+};
+/** each level costs twice the one before; supports 2 ex a level */
+const price = (name: string) => {
+  const n = Number(/Level (\d+)/.exec(name)?.[1]);
+  if (/Support/.test(name)) return n * 2;
+  if (/Skill/.test(name)) return 2 ** (n - 8);
+  return /Lesser/.test(name) ? 1 : /Greater/.test(name) ? 20 : 400;
+};
+
+describe("which gem level to buy", () => {
+  it("takes the highest one the budget covers", () => {
+    // level 60 can use 14, which costs 64; 12 costs 16
+    expect(levelToBuy(9, 60, 30, price)).toEqual({ n: 12, ex: 16, can: 14 });
+  });
+  it("names the highest when no price is known, or all are too dear", () => {
+    expect(levelToBuy(9, 60, 30, () => null)).toMatchObject({ n: 14 });
+    expect(levelToBuy(9, 60, 1, price)).toEqual({ n: 14, ex: 64, can: 14 });
+  });
+  it("asks for nothing once it is as high as it goes", () => {
+    expect(levelToBuy(14, 60, 30, price)).toBeNull();
+  });
+});
+
+describe("what to buy next", () => {
+  const cfg = who([
+    skill("Blade of Night", 9, ["Rapid Attacks I"]),
+    skill("Shadow Assault", 12, ["Rapid Attacks II", "Close Combat II"]),
+    skill("Shroud", 3, ["Conceal", "Retreat I"]),
+    skill("Eclipse", 13, ["Rapid Casting II", "Glorious Carnage", "Reprieve"]),
+  ]);
+  const buys = gemBuys(cfg, price);
+  const at = (id: string) => buys.find((b) => b.id === id);
+  it("puts supports for the clearing skill high and prices them", () => {
+    expect(at("support-Blade of Night-Close Combat II")).toMatchObject({
+      buy: "Uncut Support Gem (Level 5)",
+      ex: 10,
+    });
+  });
+  it("sees a lower tier as one to replace", () => {
+    expect(at("support-Blade of Night-Rapid Attacks II")!.title).toBe(
+      "Rapid Attacks II on Blade of Night, in place of Rapid Attacks I",
+    );
+  });
+  it("names the orb when the two first sockets are full", () => {
+    expect(at("support-Shadow Assault-Concentrated Area")!.orb).toEqual({
+      name: "Lesser Jeweller's Orb",
+      ex: 1,
+    });
+    expect(at("support-Shadow Assault-Ancestral Crescendo")!.orb!.name).toBe(
+      "Greater Jeweller's Orb",
+    );
+  });
+  it("leaves Shroud low and what you have alone", () => {
+    expect(at("level-Shroud")).toBeUndefined();
+    expect(at("support-Eclipse-Reprieve")).toBeUndefined();
+  });
+  it("still names a level that is too dear, at the end", () => {
+    expect(at("level-Shadow Assault")).toMatchObject({ ex: 64, dear: true });
+  });
+  it("moves what is over budget to the end", () => {
+    const first = buys.findIndex((b) => b.dear);
+    expect(first).toBeGreaterThan(0);
+    expect(buys.slice(first).every((b) => b.dear)).toBe(true);
+  });
+  it("points at skills with an empty first socket", () => {
+    expect(emptySupports(cfg).map((s) => s.name)).toEqual(["Blade of Night"]);
+  });
+  it("asks for Eclipse first once your level allows it", () => {
+    const no = who([skill("Blade of Night", 13)]);
+    expect(gemBuys(no, () => 5)[0].id).toBe("get-Eclipse");
+    const young = who([skill("Blade of Night", 9)], 40);
+    expect(gemBuys(young, () => 5).map((b) => b.id)).not.toContain(
+      "get-Eclipse",
+    );
+    // Ancestral Crescendo only pays with Eclipse
+    const sa = who([skill("Shadow Assault", 9)], 40);
+    expect(gemBuys(sa, () => 5).some((b) => /Ancestral/.test(b.title))).toBe(
+      false,
+    );
+  });
+  it("only raises levels for a build nobody wrote up", () => {
+    const other = who([skill("Fireball", 5)]);
+    other.character!.className = "Witch";
+    other.character!.ascendancy = "Infernalist";
+    expect(gemBuys(other, price).map((b) => b.id)).toEqual(["level-Fireball"]);
+  });
+  it("takes supports from the build you follow", () => {
+    const c = who([skill("Blade of Night", 14, ["Close Combat II"])]);
+    c.guide = {
+      skillSets: [
+        {
+          title: "Default",
+          skills: [skill("Blade of Night", 20, ["Close Combat II", "Impale"])],
+          main: ["Blade of Night"],
+        },
+      ],
+      skillPick: 0,
+      gearSets: [],
+      gearPick: 0,
+    } as unknown as GloamConfig["guide"];
+    expect(
+      gemBuys(c, price)
+        .map((b) => b.id)
+        .filter((i) => /^support/.test(i)),
+    ).toEqual(["support-Blade of Night-Impale"]);
+  });
+});
+
+describe("jewels", () => {
+  it("counts the rolls that help, old ones too", () => {
+    const j = judgeJewel([
+      "4% increased Attack Speed",
+      "10% increased Damage with Daggers",
+      "11% increased Critical Hit Chance with Daggers",
+      "12% increased Totem Life",
+    ]);
+    expect(j.helps).toEqual(["speed", "dagger", "critChance"]);
+    expect(j.lines).toBe(4);
+    expect(j.score).toBeGreaterThan(25);
+  });
+  it("counts empty sockets and finds the weakest jewel", () => {
+    const cfg = who([]);
+    cfg.character!.jewels = [
+      {
+        node: 1,
+        name: "Good",
+        base: "Emerald",
+        rarity: "RARE",
+        lines: ["4% increased Attack Speed"],
+      },
+      {
+        node: 2,
+        name: "Bad",
+        base: "Ruby",
+        rarity: "MAGIC",
+        lines: ["12% increased Totem Life"],
+      },
+      { node: 3, name: "Odd", base: "Ruby", rarity: "UNIQUE", lines: ["?"] },
+    ];
+    const s = jewelSockets(cfg, [1, 2, 3, 4]);
+    expect(s).toMatchObject({ held: 4, empty: 1, weakest: { name: "Bad" } });
+    expect(s.worn[2].judged).toBeNull();
+    delete cfg.character!.jewels;
+    expect(jewelSockets(cfg, [1]).empty).toBeNull();
+  });
+});
+
+describe("with the real data", () => {
+  beforeAll(() => setupTests());
+  it("searches one kind of jewel for rolls that exist", () => {
+    const cfg = who([]);
+    const body = jewelRequest(jewelKinds(cfg)[0], cfg, 3, "securable");
+    expect(body.query.type).toBe("Emerald");
+    expect(body.query.stats).toHaveLength(1);
+    expect(body.query.stats[0]).toMatchObject({
+      type: "count",
+      value: { min: 3 },
+    });
+    expect(JSON.stringify(body.query.filters)).toContain('"option":"jewel"');
+    expect(JSON.stringify(body.query.filters)).toContain('"max":30');
+  });
+  it("reads jewels out of a code and finds the tree's sockets", async () => {
+    const tree = openTree(
+      JSON.parse(readFileSync("public/data/gloam/passive-tree.json", "utf8")),
+    );
+    const code = readFileSync("specs/gloam/pob-import.txt", "utf8").trim();
+    const socket = [...tree.nodes.values()].find((n) => n.kind === "j")!.id;
+    let xml = inflateSync(Buffer.from(code, "base64url")).toString();
+    xml = xml
+      .replace(
+        "</Items>",
+        `<Item id="9001">
+Rarity: RARE
+Doom Glint
+Emerald
+Item Level: 70
+Implicits: 0
+3% increased Attack Speed
+10% increased Attack Damage
+</Item></Items>`,
+      )
+      .replace(/<Sockets\s*\/>|<Sockets>[\s\S]*?<\/Sockets>/, "")
+      .replace(
+        /(<Spec [^>]*nodes=")([^"]*"[^>]*>)/,
+        `$1${socket},$2<Sockets><Socket nodeId="${socket}" itemId="9001"/><Socket nodeId="5" itemId="0"/></Sockets>`,
+      );
+    const read = await readCharacter(deflateSync(xml).toString("base64url"));
+    expect(read.info.jewels).toEqual([
+      {
+        node: socket,
+        name: "Doom Glint",
+        base: "Emerald",
+        rarity: "RARE",
+        lines: ["3% increased Attack Speed", "10% increased Attack Damage"],
+      },
+    ]);
+    const { held, near } = socketsOf(tree, read.tree!);
+    expect(held).toContain(socket);
+    expect(near.length).toBe(2);
+    expect(near[0].points).toBeGreaterThan(0);
+  });
+});

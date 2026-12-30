@@ -15,6 +15,7 @@
     <build-check v-if="view === 'build'" />
     <craft-bench v-if="view === 'craft'" />
     <what-if-view v-if="view === 'whatif'" />
+    <gem-view v-if="view === 'gems'" />
     <coach-view v-if="view === 'play'" />
     <death-view v-if="view === 'deaths'" />
     <goal-view v-if="view === 'goal'" />
@@ -352,6 +353,7 @@ import { views } from "./nav";
 import { useGearPlan } from "./use-gear-plan";
 import { useOffers } from "./use-offers";
 import WhatIfView from "./WhatIfView.vue";
+import GemView from "./GemView.vue";
 import CoachView from "./CoachView.vue";
 import DeathView from "./DeathView.vue";
 import GoalView from "./GoalView.vue";
@@ -362,6 +364,7 @@ import { num, useMoney } from "./useMoney";
 const VIEWS = [
   { id: "fix", name: "What to fix" },
   { id: "whatif", name: "Gear what-if" },
+  { id: "gems", name: "Gems and jewels" },
   { id: "play", name: "How to play" },
   { id: "deaths", name: "Deaths" },
   { id: "goal", name: "Upgrade goals" },

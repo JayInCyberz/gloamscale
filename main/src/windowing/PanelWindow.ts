@@ -11,6 +11,7 @@ import type {
 import type { Logger } from "../RemoteLogger";
 import { panelSocket, type ServerEvents } from "../server";
 import type { GameWindow } from "./GameWindow";
+import type { PhoneServer } from "../phone/PhoneServer";
 import { placeWindow, type Rect } from "./place";
 
 const MIN = { width: 300, height: 260 };
@@ -37,6 +38,7 @@ export class PanelWindow {
     private server: ServerEvents,
     private logger: Logger,
     private game: GameWindow,
+    private phone: PhoneServer,
   ) {
     try {
       Object.assign(this.saved, JSON.parse(fs.readFileSync(this.file, "utf8")));
@@ -56,7 +58,9 @@ export class PanelWindow {
         };
       }
       this.send({ type: "state", state });
+      phone.show(state);
     });
+    phone.onWatchers = () => this.tell();
     server.onEventAnyClient("CLIENT->MAIN::panel-open", ({ open }) => {
       if (open) this.open();
       else this.close();
@@ -227,7 +231,12 @@ export class PanelWindow {
   private tell() {
     this.server.sendEventTo("overlay", {
       name: "MAIN->CLIENT::panel-open",
-      payload: { open: this.window != null || panelSocket.browsers > 0 },
+      payload: {
+        open:
+          this.window != null ||
+          panelSocket.browsers > 0 ||
+          this.phone.watchers > 0,
+      },
     });
   }
 

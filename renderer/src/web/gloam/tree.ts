@@ -668,6 +668,43 @@ export function nearRes(
   return out;
 }
 
+/** Jewel sockets you hold, and the closest ones you don't with the points they cost */
+export function socketsOf(data: TreeData, mine: TreeSpec) {
+  const who = classOf(data, mine);
+  const start = startOf(data, who.name);
+  const have = new Set(start == null ? [] : [start]);
+  const held: number[] = [];
+  for (const [id, lane] of lanesOf(mine)) {
+    const n = data.nodes.get(id);
+    if (!n) continue;
+    if (n.kind === "j") held.push(id);
+    if (lane === 0 && !n.ascendancy && !n.free) have.add(id);
+  }
+  const seen = ways(
+    data,
+    have,
+    (id) => {
+      const n = data.nodes.get(id)!;
+      return (
+        n.kind !== "s" &&
+        !n.free &&
+        !n.ascendancy &&
+        (!n.only || n.only === who.ascendancy)
+      );
+    },
+    () => 0,
+  );
+  const near = [...seen]
+    .filter(
+      ([id, w]) =>
+        w.dist > 0 && !held.includes(id) && data.nodes.get(id)!.kind === "j",
+    )
+    .map(([id, w]) => ({ id, points: w.dist }))
+    .sort((a, b) => a.points - b.points)
+    .slice(0, 2);
+  return { held, near };
+}
+
 // ------------------------------------------------------------ your points
 
 /** An empty tree of the same class, for marking points by hand */

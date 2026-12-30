@@ -1,4 +1,4 @@
-# Gloamscale 1.38
+# Gloamscale 1.39
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -18,7 +18,7 @@ Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 
 It never reads the game's memory, changes game files other than writing its own loot filter, or clicks for you. The only thing it can type is one line of chat per press, to answer a buyer.
 
-**It stays on your PC:** your characters, gear, prices you checked, sales and settings. There is no account, no server of ours and no tracking.
+**It stays on your PC:** your characters, gear, prices you checked, sales and settings. There is no account, no server of ours and no tracking. It answers only this PC, unless you turn on the phone view.
 
 **It asks these sites:** the official trade site (the item's mods you search for, on your press), poe.ninja directly and through the relay of Exiled Exchange 2's author (currency prices), GGG's public exchange feed, GitHub (updates), GGG's image server (item pictures), and the build link you paste. It never asks for your password or a session cookie. If you sign in to the trade site inside the app, that sign-in stays in the app's own browser storage and goes only to that site.
 
@@ -148,6 +148,13 @@ Character, **What to fix**. Everything the gear plan and **Find one** turn up is
 - It is written for the Eclipse Assassin with daggers, from six guides that are linked on the page. For another build it says so and only lists which weapon set your skills use.
 - With your character read in, it marks the skills you don't have yet. With Winter's Bite in set II the boss order changes to match.
 
+## Gems and jewels: what to buy next
+**Character > Gems and jewels** lists gem levels and supports worth buying, with the price and the reason. What helps most for its price comes first, what is over your budget last.
+- Supports come from the build you follow, or for the Eclipse Assassin from guides linked on the page. For other builds it only lists gem levels.
+- When a skill may have no free socket, it adds the price of the Jeweller's Orb.
+- It counts your jewel sockets, finds the empty ones, and names the jewel to replace first. **Find one** searches the trade site once, for a jewel with rolls you can use.
+- The order is a rule of thumb. Check the attributes a gem asks for before you buy it.
+
 ## Deaths: what keeps killing you
 **Character > Deaths.** After you die, press the bar chart button beside "Resurrect at Checkpoint" to open the game's Death Summary, then press **Ctrl + 9** or paste a screenshot of it on the page.
 - It keeps the damage by type, how long it took and how many hits, names the type that does the most over your last ten deaths, and gives the cheapest fix it knows a price for.
@@ -183,7 +190,16 @@ Drag a window by its title bar. The price check, Settings, the main window, the 
 Press the globe in the price check or the main window, or **Open in browser** in the start window or the tray menu. Move that browser window to any screen.
 - It follows you: check an item in the game and its sheet opens there. Every tab is there too: Character, Tree, XP, Farm, Market, Loot, Regex and Priorities. Settings stay in the overlay.
 - To keep even the small tag off the game, turn off "Show the small tag in the game" at the bottom of the Item page. They come back over the game when the browser page is closed or out of sight.
-- The address is `http://localhost:47817`, so you can bookmark it. It works only on this PC and while Gloamscale runs. Other websites are refused: they can't read from it or control it.
+- The address is `http://localhost:47817`, so you can bookmark it. That address works only on this PC and while Gloamscale runs. Other websites are refused: they can't read from it or control it.
+
+## On your phone
+Open **Phone** from Home, or search for it. It shows the item you just checked, what you have on sale and what you checked before, on a phone on the same Wi-Fi.
+- **It is off until you turn it on.** While off, nothing on your network can reach Gloamscale.
+- **Pairing:** press Pair a phone and point the phone's camera at the square, or type the six numbers. A code is good for one phone and five minutes, and five wrong tries end it.
+- **What opens:** one address on your home network, port 47818, with that one page. A phone can look, never change or press anything. Settings, characters, seller and account names, whispers and copied item text are never sent. Item pictures load from GGG's image server.
+- The connection isn't encrypted. Someone on the same network could read along or copy a phone's pairing, and would see what the phone sees. Use it at home, not on public Wi-Fi.
+- **Remove** a phone at any time. It stops at once. Turning the view off closes the address.
+- Windows asks once whether Gloamscale may use your network. Allow private networks only.
 
 ## Prices on another screen
 Open it with the arrow button in the menu (Shift + Space) or at the top of a price check, or from the tray icon: Price window. Drag it by its top bar and resize it at the bottom right corner.
@@ -396,7 +412,7 @@ The app says why: a message appears in the game, and the start window (click the
 - Settings are in `%APPDATA%\gloamscale-v1`.
 
 ## Credits and licence
-MIT. Exiled Exchange 2 by Kvan7, a fork of Awakened PoE Trade, Copyright (c) 2020 Alexander Drozdov. See LICENSE. Mod tiers, item names and the atlas tree from RePoE. Passive tree and crafting mods from Path of Building (PoE2), Copyright (c) 2016 David Gowor. Base loot filter by NeverSink, Copyright (c) 2026 NeverSink. Finding the Remnant list on screen is adapted from Scalpel Expedition, Copyright (c) 2026 portlek. Rune shapes and how to compare them come from poe2pricer, Copyright (c) 2026 saxe78. Test pictures of the list from Scalpel Expedition and poe2-remnant-appraiser. All MIT. Text is read by Tesseract, Apache licence 2.0, in the `ocr` folder.
+MIT. Exiled Exchange 2 by Kvan7, a fork of Awakened PoE Trade, Copyright (c) 2020 Alexander Drozdov. See LICENSE. Mod tiers, item names and the atlas tree from RePoE. Passive tree and crafting mods from Path of Building (PoE2), Copyright (c) 2016 David Gowor. Base loot filter by NeverSink, Copyright (c) 2026 NeverSink. Finding the Remnant list on screen is adapted from Scalpel Expedition, Copyright (c) 2026 portlek. Rune shapes and how to compare them come from poe2pricer, Copyright (c) 2026 saxe78. Test pictures of the list from Scalpel Expedition and poe2-remnant-appraiser. All MIT. Text is read by Tesseract, Apache licence 2.0, in the `ocr` folder. The pairing square is drawn by qrcode-generator, Copyright (c) 2009 Kazuhiko Arase, MIT.
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
 

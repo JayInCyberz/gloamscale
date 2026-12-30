@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0d0b13" />
+    <title>Gloamscale</title>
+    <link rel="icon" href="/icon.png" />
+    <link rel="apple-touch-icon" href="/icon.png" />
+    <link rel="stylesheet" href="/phone.css" />
+  </head>
+  <body>
+    <main id="pair" hidden>
+      <h1>Gloamscale</h1>
+      <p>Type the code your PC shows under Phone.</p>
+      <form>
+        <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" aria-label="Code from your PC" placeholder="000 000" />
+        <button>Pair</button>
+      </form>
+      <p id="said" role="status"></p>
+    </main>
+    <main id="view" hidden>
+      <p id="gone" role="status" hidden>Your PC doesn't answer. This comes back by itself.</p>
+      <section id="item"></section>
+      <section id="selling" hidden></section>
+      <section id="checked" hidden></section>
+      <footer>
+        <p id="rates"></p>
+        <p>Prices are estimates and shift fast.</p>
+        <button id="leave">Unpair this phone</button>
+      </footer>
+    </main>
+    <nav id="tabs" hidden>
+      <button data-tab="item" aria-pressed="true">Item</button>
+      <button data-tab="selling" aria-pressed="false">Listings</button>
+      <button data-tab="checked" aria-pressed="false">Checked</button>
+    </nav>
+    <script src="/phone.js"></script>
+  </body>
+</html>
