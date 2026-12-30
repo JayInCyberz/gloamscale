@@ -46,7 +46,16 @@ import { movedSince } from "./loot";
 import { charRows, titleOf } from "./profiles";
 import { FilterError, useLoot } from "./use-loot";
 
-const { cfg, loot, drops, ready, choices, busy, save: write } = useLoot();
+const {
+  cfg,
+  loot,
+  tiers,
+  drops,
+  ready,
+  choices,
+  busy,
+  save: write,
+} = useLoot();
 usePoeninja().queuePricesFetch();
 
 const rows = computed(() => charRows(cfg.value));
@@ -81,7 +90,7 @@ const status = computed(() => {
     minute: "2-digit",
   });
   const moved = drops.value.length
-    ? movedSince(s.tiers, drops.value).length
+    ? movedSince(s.tiers, drops.value, tiers.value ?? []).length
     : 0;
   const why =
     s.choices !== choices.value

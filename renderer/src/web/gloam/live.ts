@@ -1,6 +1,6 @@
 // The item you checked last, with its price and what to do with it.
 // The tag at the cursor and the separate price window both show this.
-import { whitePitch } from "./bases";
+import { whiteBase, whitePitch } from "./bases";
 import { whyFailed } from "@/web/price-check/trade/common";
 import { computed, shallowRef, watch } from "vue";
 import { createGlobalState } from "@vueuse/core";
@@ -343,6 +343,13 @@ export const useLive = createGlobalState(() => {
     past = remember(past, key, p.list, Date.now(), leagues.selectedId.value);
     before.value = past[0].before;
     saveHistory(past);
+    // the loot filter goes by it
+    if (whiteBase(i)?.chance) {
+      const { basePrices } = AppConfig().gloam;
+      const had = basePrices[i.info.refName];
+      basePrices[i.info.refName] = { ex: Math.round(p.list), at: Date.now() };
+      if (had?.ex !== Math.round(p.list)) saveConfig();
+    }
   });
   const trend = computed(() => {
     const b = before.value;

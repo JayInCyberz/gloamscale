@@ -166,6 +166,8 @@ export interface LootConfig {
   gear: boolean;
   /** hide gear your class can't use, unless it could sell; missing means yes */
   own?: boolean;
+  /** from maps on, only what can be worth this many exalted lights up; 0 is off, missing means 10 */
+  minEx?: number;
   /** the game's folder, when it is not in the usual place */
   folder: string;
   /** what the last saved filter was made from */
@@ -298,6 +300,8 @@ export interface GloamConfig {
   paces: Pace[];
   /** what each session came to, newest first */
   recaps: Recap[];
+  /** what a white base went for when you last checked one, in exalted */
+  basePrices: Record<string, { ex: number; at: number }>;
   /** prices you said are wrong, until you copy them */
   wrong: Wrong[];
   crafts: Craft[];
@@ -393,6 +397,7 @@ export const defaultGloam = (): GloamConfig => ({
   purse: emptyPurse(),
   paces: [],
   recaps: [],
+  basePrices: {},
   wrong: [],
   crafts: [],
   deaths: [],

@@ -356,10 +356,16 @@ Gloamscale and save. After a later save the reload button is enough.
 
 - The filter fits the character you play: weapons and armour for its class, and stricter as it levels.
 - **Write it again when I switch character or gain 5 levels** is on once you have saved it. The app writes the file and says so. You still press reload in the game, because nothing outside can do that.
-- Drops are coloured by what one is worth right now: 1 divine, 5 chaos, 1 chaos, or worth listing.
+- **Only light up what can be worth 10 exalted or more** is on from the start, for maps (area level 65 and up). Change the number, or set 0 to switch it off and leave gear and junk to NeverSink's filter.
+- Color, size and sound go up with the price: your number, then about a tenth of a divine, a third, 1 divine and 5 divine.
+- Useful orbs, runes and other stackables under your number stay in small text, without sound or beam. A stack worth it as a whole lights up. Scrolls of Wisdom, shards and things that sell for under a tenth of an exalted are hidden, the last ones only in stacks under five.
+- Tablets always show. Waystones more than one tier under the highest you set in Farm are hidden.
+- A unique shows when the dearest one on its base reaches your number, one step lower if it can be a cheaper one too.
+- Unidentified gear has no price. It shows by the game's hidden tier: 4 or 5 of 5 on the best bases, 5 on others you can wear. This is a rule of thumb, not a price.
+- White Heavy and Utility Belts follow your last price check on them for three days. Never checked, they show at the lowest step.
 - Teal marks rares your build can wear, and rings with a resistance you lack.
-- **Strict: only my class and what sells** is on from the start. It hides weapons you and your build don't hold and pieces with armour, unless NeverSink's filter plays a sound for them, which it does for bases and rolls that can sell. Uniques, jewellery and jewels stay. Currency worth less than half of your "worth listing" price is shown plain, except in stacks of five or more. Untick it to see everything again, then save.
-- Everything else follows NeverSink's filter. "Drops to show" sets how much it hides.
+- **Strict: only my class and what sells** is on from the start. It hides weapons you and your build don't hold and pieces with armour, unless NeverSink's filter plays a sound for them, which it does for bases and rolls that can sell. Untick it to see everything again, then save.
+- Everything else, and the campaign, follows NeverSink's filter. You choose how much that hides.
 - Drops that neither knows stay visible.
 - Prices move fast. The tab says when drops changed value since your last save.
 

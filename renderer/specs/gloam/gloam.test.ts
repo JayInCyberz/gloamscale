@@ -31,13 +31,13 @@ import {
   knownBases,
   filterDue,
   makeFilter,
-  cheapDrops,
   weaponsOf,
   MARK,
   movedSince,
   rankDrops,
   tiersFor,
 } from "@/web/gloam/loot";
+import { gemsIn, trashIn, uniqueBases } from "@/web/gloam/lean";
 import {
   chain,
   countPoints,
@@ -1155,7 +1155,7 @@ describe("loot filter", () => {
   const base = (i: number) =>
     readFileSync(`public/data/gloam/filter/${BASES[i].file}.filter`, "utf8");
   const rates = { chaos: 12.5, divine: 300 };
-  const tiers = tiersFor(rates, 1)!;
+  const tiers = tiersFor(rates, 10)!;
   const row = (name: string, ex: number, volume = 500) => ({
     name,
     value: ex / 300,
@@ -1187,15 +1187,33 @@ describe("loot filter", () => {
     );
 
   it("sorts drops by what one is worth", () => {
-    expect(drops.map((d) => [d.name, d.tier])).toEqual([
-      ["Some Brand New Orb", 0],
-      ["Divine Orb", 0],
-      ["Vaal Orb", 1], // hardly traded, so one step down
-      ["Orb of Annulment", 1],
-      ["Chaos Orb", 2],
-      ["Exalted Orb", 3],
+    expect(tiers.map((t) => t.name)).toEqual([
+      "5 divine or more",
+      "1 divine or more",
+      "100 exalted or more",
+      "30 exalted or more",
+      "10 exalted or more",
+      "1 to 10 exalted, no sound",
+      "Under 1 exalted, small or hidden",
     ]);
-    expect(tiersFor({ chaos: null, divine: 300 }, 1)).toBe(null);
+    expect(drops.map((d) => [d.name, d.tier])).toEqual([
+      ["Some Brand New Orb", 1],
+      ["Divine Orb", 1],
+      ["Vaal Orb", 2], // hardly traded, so one step down
+      ["Orb of Annulment", 2],
+      ["Chaos Orb", 4],
+      ["Exalted Orb", 5],
+      ["Orb of Transmutation", 6],
+    ]);
+    // every step up has its own color and its own sound, and gets louder
+    const loud = tiers.filter((t) => !t.quiet);
+    const has = (re: RegExp) =>
+      loud.map((t) => t.style.map((x) => re.exec(x)?.[1]).find(Boolean));
+    expect(new Set(has(/SetBackgroundColor (.+)/)).size).toBe(loud.length);
+    expect(new Set(has(/PlayAlertSound (\d+)/)).size).toBe(loud.length);
+    const volume = has(/PlayAlertSound \d+ (\d+)/).map(Number);
+    expect(volume).toEqual([...volume].sort((a, b) => b - a));
+    expect(tiersFor({ chaos: 12, divine: null }, 10)).toBe(null);
   });
   it("only writes words and names the base filter knows", () => {
     for (const i of BASES.keys()) {
@@ -1227,8 +1245,7 @@ describe("loot filter", () => {
         StackSize: 1,
       })!;
     expect(coin("Divine Orb").title).toContain("1 divine");
-    expect(coin("Orb of Annulment").title).toContain("5 chaos");
-    expect(coin("Exalted Orb").title).toContain("Worth listing");
+    expect(coin("Orb of Annulment").title).toContain("100 exalted");
     // new things nobody listed yet are never hidden
     expect(coin("Some Brand New Orb").show).toBe(true);
     const gear = (item: Drop) =>
@@ -1290,7 +1307,6 @@ describe("loot filter", () => {
             short: ["cold"],
             own: true,
             weapons: weaponsOf(["Dagger", "Helmet", undefined]),
-            cheap: ["Orb of Transmutation"],
           },
           new Date(0),
         ),
@@ -1342,17 +1358,6 @@ describe("loot filter", () => {
       // a class nobody has seen yet still shows
       expect(rare({ Class: "New Things", BaseType: "Thing" }).show).toBe(true);
     }
-    const blocks = strict(3);
-    const stack = (BaseType: string, StackSize: number) =>
-      drop(blocks, {
-        BaseType,
-        StackSize,
-        Class: "Stackable Currency",
-        AreaLevel: 80,
-      })!.title;
-    expect(stack("Orb of Transmutation", 1)).toContain("too cheap");
-    expect(stack("Orb of Transmutation", 10)).not.toContain("too cheap");
-    expect(stack("Divine Orb", 1)).toContain("1 divine");
     // on the way to maps too
     expect(
       drop(strict(1, 40), {
@@ -1413,15 +1418,6 @@ describe("loot filter", () => {
     expect(filterDue(63, 65)).toBe(true);
     expect(filterDue(66, 90)).toBe(false);
   });
-  it("calls cheap only what is traded", () => {
-    expect(
-      cheapDrops(
-        [row("A", 0.2), row("B", 0.2, 0.1), row("C", 3), row("D", 0)],
-        300,
-        0.5,
-      ),
-    ).toEqual(["A"]);
-  });
   it("shows gear near your level while leveling", () => {
     const blocks = read(made(1, 40));
     const dagger = (ItemLevel: number) =>
@@ -1435,6 +1431,196 @@ describe("loot filter", () => {
     expect(dagger(38)).toContain("daggers");
     expect(dagger(20)).not.toContain("Your build");
   });
+  describe("lean: only what can reach 10 exalted", () => {
+    const rows = [
+      row("Divine Orb", 300),
+      row("Chaos Orb", 12.5),
+      row("Exalted Orb", 1),
+      row("Vaal Orb", 0.05),
+      row("Orb of Transmutation", 0.02),
+      row("Iron Rune", 0.03),
+      row("Greater Iron Rune", 2),
+      row("Uncut Skill Gem (Level 19)", 45),
+      row("Uncut Skill Gem (Level 18)", 0.3),
+    ];
+    const lean = (level = 80, tier = 14) => {
+      const text = makeFilter(
+        base(3),
+        rankDrops(rows, 300, tiers),
+        tiers,
+        {
+          level,
+          gear: true,
+          own: true,
+          short: ["cold", "chaos"],
+          weapons: ["Daggers"],
+          lean: {
+            minEx: 10,
+            tier,
+            trash: trashIn(rows, 300),
+            gems: gemsIn(rows, 300),
+            whites: [
+              { base: "Heavy Belt", ex: 12 },
+              { base: "Utility Belt", ex: 4 },
+            ],
+            uniques: uniqueBases(
+              [
+                { name: "Headhunter", base: "Heavy Belt" },
+                { name: "Meginord's Girdle", base: "Heavy Belt" },
+                { name: "Sure", base: "Glass Shank" },
+                { name: "Cheap", base: "Rawhide Belt" },
+                { name: "Nobody lists it", base: "Conqueror Plate" },
+              ],
+              [
+                { name: "Headhunter", ex: 9000 },
+                { name: "Meginord's Girdle", ex: 2 },
+                { name: "Sure", ex: 320 },
+                { name: "Cheap", ex: 1 },
+              ],
+            ),
+          },
+        },
+        new Date(0),
+      );
+      const own = text.slice(0, text.indexOf("= BASE FILTER"));
+      const known = knownBases(base(3));
+      for (const b of read(own)) {
+        for (const [word, op, names] of b.rules) {
+          if (word === "BaseType" && op === "==") {
+            expect(names.filter((n) => !known.has(n))).toEqual([]);
+          }
+        }
+      }
+      return read(text);
+    };
+    const blocks = lean();
+    const at = (item: Drop, on = blocks) =>
+      drop(on, { AreaLevel: 80, ItemLevel: 80, ...item })!;
+    const coin = (BaseType: string, StackSize = 1) =>
+      at({ BaseType, StackSize, Class: "Stackable Currency" });
+
+    it("keeps useful stackables quiet and drops the trash", () => {
+      expect(coin("Divine Orb").title).toContain("1 divine");
+      expect(coin("Chaos Orb").title).toContain("Price: 10 exalted");
+      expect(coin("Exalted Orb").title).toContain("Useful");
+      expect(coin("Exalted Orb", 12).title).toContain("a stack of 10");
+      expect(coin("Vaal Orb").title).toContain("Useful");
+      expect(coin("Orb of Transmutation").show).toBe(false);
+      expect(coin("Orb of Transmutation", 5).show).toBe(true);
+      for (const n of ["Scroll of Wisdom", "Regal Shard"]) {
+        expect(coin(n, 20).show).toBe(false);
+      }
+      const rune = (BaseType: string) =>
+        at({ BaseType, Class: "Augment", StackSize: 1 });
+      expect(rune("Iron Rune").show).toBe(false);
+      expect(rune("Greater Iron Rune").title).toContain("Useful");
+      // new things nobody has a price for are never hidden
+      expect(coin("Some Brand New Orb").show).toBe(true);
+    });
+    it("shows gems, tablets and waystones by use", () => {
+      const gem = (GemLevel: number) =>
+        at({ BaseType: "Uncut Skill Gem", Class: "Skill Gems", GemLevel });
+      expect(gem(19).title).toContain("Price");
+      expect(gem(18).show).toBe(false);
+      expect(
+        at({ BaseType: "Breach Tablet", Class: "Tablet", Rarity: "Magic" })
+          .title,
+      ).toContain("Tablets");
+      const map = (WaystoneTier: number, on = blocks) =>
+        at(
+          {
+            Class: "Waystones",
+            BaseType: "Waystone",
+            Rarity: "Rare",
+            WaystoneTier,
+          },
+          on,
+        ).show;
+      expect(map(15)).toBe(true);
+      expect(map(13)).toBe(true);
+      expect(map(12)).toBe(false);
+    });
+    it("goes by the dearest unique on a base, one step down if it can be another", () => {
+      const unique = (BaseType: string) =>
+        at({ Rarity: "Unique", BaseType, Class: "Belts" });
+      expect(unique("Glass Shank").title).toContain("1 divine");
+      expect(unique("Heavy Belt").title).toContain("Unique: 1 divine");
+      expect(unique("Rawhide Belt").show).toBe(false);
+      // no price at all: NeverSink's word counts
+      expect(unique("Conqueror Plate").title).toContain("$tier->t2");
+    });
+    it("shows only gear with the best chance", () => {
+      const rare = (UnidentifiedItemTier: number, more: Drop) =>
+        at({
+          Rarity: "Rare",
+          Identified: "False",
+          UnidentifiedItemTier,
+          ...more,
+        });
+      const shoes = {
+        Class: "Boots",
+        BaseType: "Daggerfoot Shoes",
+        BaseEvasion: 90,
+        BaseEnergyShield: 40,
+      };
+      const ring = { Class: "Rings", BaseType: "Sapphire Ring" };
+      const mace = { Class: "Two Hand Maces", BaseType: "Oak Greathammer" };
+      expect(rare(5, shoes).title).toContain("Yours");
+      expect(rare(3, shoes).show).toBe(false);
+      expect(rare(4, ring).title).toContain("resistance you lack");
+      expect(rare(3, ring).show).toBe(false);
+      expect(rare(5, mace).show).toBe(false);
+      expect(
+        at({ Class: "Belts", BaseType: "Heavy Belt", Rarity: "Normal" }).title,
+      ).toContain("last check");
+      expect(
+        at({ Class: "Belts", BaseType: "Utility Belt", Rarity: "Normal" }).show,
+      ).toBe(false);
+      expect(
+        at({ Class: "Boots", BaseType: "Daggerfoot Shoes", Rarity: "Normal" })
+          .show,
+      ).toBe(false);
+      // a class nobody has seen yet still shows
+      expect(rare(1, { Class: "New Things", BaseType: "Thing" }).show).toBe(
+        true,
+      );
+    });
+    it("leaves the campaign's gear alone", () => {
+      const blocks = lean(40, 0);
+      expect(
+        at(
+          {
+            Class: "Daggers",
+            BaseType: "Glass Shank",
+            Rarity: "Rare",
+            ItemLevel: 38,
+            AreaLevel: 38,
+          },
+          blocks,
+        ).title,
+      ).toContain("Your build: daggers");
+      const early = (BaseType: string, more: Drop = {}) =>
+        at({ BaseType, StackSize: 1, AreaLevel: 38, ...more }, blocks).show;
+      expect(early("Orb of Transmutation")).toBe(true);
+      expect(early("Regal Shard")).toBe(true);
+      expect(early("Rawhide Belt", { Rarity: "Unique", Class: "Belts" })).toBe(
+        true,
+      );
+      expect(early("Scroll of Wisdom")).toBe(false);
+      expect(
+        at(
+          {
+            Class: "Rings",
+            BaseType: "Iron Ring",
+            Rarity: "Rare",
+            ItemLevel: 38,
+            AreaLevel: 38,
+          },
+          blocks,
+        ).show,
+      ).toBe(true);
+    });
+  });
   it("leaves gear alone when switched off, and notices moved prices", () => {
     const text = makeFilter(
       base(2),
@@ -1445,9 +1631,13 @@ describe("loot filter", () => {
     );
     expect(text).not.toContain("Your build");
     const saved = Object.fromEntries(drops.map((d) => [d.name, d.tier]));
-    expect(movedSince(saved, drops)).toEqual([]);
+    expect(movedSince(saved, drops, tiers)).toEqual([]);
     expect(
-      movedSince({ ...saved, "Chaos Orb": 1, "Old Orb": 3 }, drops).sort(),
+      movedSince(
+        { ...saved, "Chaos Orb": 1, "Old Orb": 3, "Exalted Orb": 6 },
+        drops,
+        tiers,
+      ).sort(),
     ).toEqual(["Chaos Orb", "Old Orb"]);
   });
 });

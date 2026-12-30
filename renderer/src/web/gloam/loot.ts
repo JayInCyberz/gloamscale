@@ -5,6 +5,7 @@ import type { ExchangeRow } from "@/web/background/Prices";
 import { Element } from "./config";
 import type { Rates } from "./build";
 import { KITS } from "./kit";
+import { FAINT, Lean, leanBlocks, QUIET } from "./lean";
 
 export const BASES = [
   { file: "0-SOFT", name: "Most" },
@@ -25,18 +26,33 @@ export interface Tier {
   style: string[];
   text: string;
   back: string;
+  /** shown, but without sound, beam or mark on the map */
+  quiet?: boolean;
 }
 
-/** Dearest first. Null until the exchange rates are known. */
-export function tiersFor(rates: Rates, minSellEx: number): Tier[] | null {
-  const { chaos, divine } = rates;
-  if (!chaos || !divine) return null;
-  const look = (
+/** a round number near it, since prices move anyway */
+const round = (n: number) => {
+  const step = n >= 100 ? 10 : n >= 20 ? 5 : 1;
+  return Math.max(1, Math.round(n / step) * step);
+};
+
+/**
+ * Dearest first. Each step up is a hotter color, a bigger beam and a louder
+ * sound. Null until the exchange rates are known.
+ */
+export function tiersFor(rates: Rates, minEx: number): Tier[] | null {
+  const { divine } = rates;
+  if (!divine) return null;
+  const loud = (
+    name: string,
+    from: number,
     text: string,
     back: string,
     size: number,
     rest: string[],
-  ): Pick<Tier, "text" | "back" | "style"> => ({
+  ): Tier => ({
+    name,
+    from,
     text: `rgb(${text})`,
     back: `rgb(${back})`,
     style: [
@@ -47,41 +63,63 @@ export function tiersFor(rates: Rates, minSellEx: number): Tier[] | null {
       ...rest,
     ],
   });
-  return [
-    {
-      name: "1 divine or more",
-      from: divine,
-      ...look("190, 40, 0", "255, 255, 255", 45, [
-        "PlayAlertSound 6 300",
-        "PlayEffect Red",
-        "MinimapIcon 0 Red Star",
-      ]),
-    },
-    {
-      name: "5 chaos or more",
-      from: 5 * chaos,
-      ...look("255, 255, 255", "190, 70, 30", 45, [
-        "PlayAlertSound 1 300",
+  const third = round(divine / 3);
+  const tenth = round(divine / 10);
+  const steps = [
+    loud("5 divine or more", 5 * divine, "215, 0, 0", "255, 255, 255", 45, [
+      "PlayAlertSound 6 300",
+      "PlayEffect Red",
+      "MinimapIcon 0 Red Star",
+    ]),
+    loud("1 divine or more", divine, "255, 255, 255", "200, 20, 30", 45, [
+      "PlayAlertSound 1 300",
+      "PlayEffect Red",
+      "MinimapIcon 0 Red Circle",
+    ]),
+    loud(
+      `${third} exalted or more`,
+      third,
+      "255, 255, 255",
+      "205, 85, 10",
+      44,
+      [
+        "PlayAlertSound 3 250",
         "PlayEffect Orange",
-        "MinimapIcon 0 Orange Star",
-      ]),
-    },
+        "MinimapIcon 0 Orange Circle",
+      ],
+    ),
+    loud(`${tenth} exalted or more`, tenth, "25, 15, 0", "240, 200, 60", 42, [
+      "PlayAlertSound 2 200",
+      "PlayEffect Yellow",
+      "MinimapIcon 1 Yellow Circle",
+    ]),
+  ];
+  return [
+    ...steps.filter((t) => t.from > minEx * 1.2),
+    loud(`${minEx} exalted or more`, minEx, "255, 236, 200", "88, 58, 30", 40, [
+      "PlayAlertSound 4 130",
+      "PlayEffect White Temp",
+      "MinimapIcon 2 White Circle",
+    ]),
+    ...(minEx > 1
+      ? [
+          {
+            name: `1 to ${minEx} exalted, no sound`,
+            from: 1,
+            text: "rgb(214, 190, 150)",
+            back: "rgb(16, 14, 20)",
+            style: QUIET,
+            quiet: true,
+          },
+        ]
+      : []),
     {
-      name: "1 chaos or more",
-      from: chaos,
-      ...look("30, 15, 8", "242, 177, 132", 42, [
-        "PlayAlertSound 2 300",
-        "PlayEffect Yellow",
-        "MinimapIcon 1 Yellow Circle",
-      ]),
-    },
-    {
-      name: "Worth listing",
-      from: Math.min(minSellEx, chaos * 0.99),
-      ...look("242, 177, 132", "42, 24, 16", 38, [
-        "PlayEffect White Temp",
-        "MinimapIcon 2 White Circle",
-      ]),
+      name: "Under 1 exalted, small or hidden",
+      from: 0,
+      text: "rgb(165, 155, 140)",
+      back: "rgb(16, 14, 20)",
+      style: FAINT,
+      quiet: true,
     },
   ];
 }
@@ -102,7 +140,7 @@ export interface Priced {
   /** place in the tiers */
   tier: number;
 }
-/** Everything worth a highlight, dearest first */
+/** Everything with a price, dearest first */
 export function rankDrops(
   rows: ExchangeRow[],
   divEx: number,
@@ -112,24 +150,12 @@ export function rankDrops(
     .flatMap((r) => {
       const ex = r.value * divEx;
       let tier = tiers.findIndex((t) => ex >= t.from);
-      if (tier === -1 || !Number.isFinite(ex)) return [];
+      if (tier === -1 || !(ex > 0) || !Number.isFinite(ex)) return [];
       // hardly traded, so the price may be one person's wish
       if (tier < 2 && r.volume < 1) tier += 1;
       return [{ name: r.name, ex, tier }];
     })
     .sort((a, b) => a.tier - b.tier || b.ex - a.ex);
-}
-
-/** What sells for less than this is left plain. Hardly traded things stay as they were. */
-export function cheapDrops(
-  rows: ExchangeRow[],
-  divEx: number,
-  limit: number,
-): string[] {
-  return rows
-    .filter((r) => r.volume >= 1 && r.value > 0 && r.value * divEx < limit)
-    .map((r) => r.name)
-    .sort();
 }
 
 export type Defence = "armour" | "evasion" | "es";
@@ -151,8 +177,8 @@ export interface FilterNeeds {
   weapons?: string[];
   /** pieces with this defence are not for the class; missing means armour */
   not?: Defence[];
-  /** drops that are not worth a highlight */
-  cheap?: string[];
+  /** leave out what can't reach a price; null shows gear as NeverSink does */
+  lean?: Omit<Lean, "weapons" | "pieces" | "rings" | "gear"> | null;
   /** resistances below their goal */
   short: Element[];
 }
@@ -172,15 +198,36 @@ const RES_RINGS: Partial<Record<Element, string[]>> = {
   fire: ["Ruby Ring", "Prismatic Ring"],
 };
 
+const ringsFor = (short: Element[], known: Set<string>) =>
+  [...new Set(short.flatMap((el) => RES_RINGS[el] ?? []))].filter((n) =>
+    known.has(n),
+  );
+/** The rules for armour the build can wear, one list for each defence */
+const piecesFor = (needs: FilterNeeds) => {
+  const not = notIn(needs);
+  return Object.entries(DEFENCES).flatMap(([d, [word, name]]) =>
+    not.includes(d as Defence)
+      ? []
+      : [
+          {
+            name,
+            rules: [
+              'Class == "Body Armours" "Boots" "Gloves" "Helmets"',
+              `${word} > 0`,
+              ...not.map((n) => `${DEFENCES[n][0]} 0`),
+            ],
+          },
+        ],
+  );
+};
+
 const weaponsIn = (n: FilterNeeds) =>
   n.weapons?.length ? n.weapons : ["Daggers"];
 
 function gearBlocks(needs: FilterNeeds, known: Set<string>): string[] {
   const { level, short, own } = needs;
   const out: string[] = [];
-  const rings = [...new Set(short.flatMap((el) => RES_RINGS[el] ?? []))].filter(
-    (n) => known.has(n),
-  );
+  const rings = ringsFor(short, known);
   const block = (what: string, rules: string[]) =>
     out.push(
       [`Show # Your build: ${what}`, ...rules, ...GEAR_LOOK].join("\n\t"),
@@ -203,17 +250,8 @@ function gearBlocks(needs: FilterNeeds, known: Set<string>): string[] {
     `ItemLevel >= ${from}`,
     ...tier(2),
   ]);
-  const not = notIn(needs);
-  for (const [d, [word, name]] of Object.entries(DEFENCES)) {
-    if (not.includes(d as Defence)) continue;
-    block(name, [
-      "Rarity Rare",
-      'Class == "Body Armours" "Boots" "Gloves" "Helmets"',
-      `${word} > 0`,
-      ...not.map((n) => `${DEFENCES[n][0]} 0`),
-      `ItemLevel >= ${from}`,
-      ...good,
-    ]);
+  for (const { name, rules } of piecesFor(needs)) {
+    block(name, ["Rarity Rare", ...rules, `ItemLevel >= ${from}`, ...good]);
   }
   return out;
 }
@@ -348,39 +386,35 @@ export function makeFilter(
 ): string {
   const text = base.replace(/\r\n/g, "\n");
   const known = knownBases(base);
-  const cheap = (needs.cheap ?? []).filter((n) => known.has(n));
-  const blocks = tiers.flatMap((t, i) => {
-    const names = drops
-      .filter((d) => d.tier === i && known.has(d.name))
-      .map((d) => d.name)
-      .sort();
-    return names.length
-      ? [
-          [
-            `Show # Price: ${t.name}`,
-            `BaseType == ${quote(names)}`,
-            ...(needs.own && i === tiers.length - 1
-              ? t.style.filter((x) => !/^(PlayEffect|MinimapIcon)/.test(x))
-              : t.style),
-          ].join("\n\t"),
-        ]
-      : [];
-  });
-  if (needs.own && cheap.length) {
-    // a big stack can still be worth the click
-    blocks.push(
-      [
-        "Show # Price: too cheap to stand out",
-        "StackSize <= 4",
-        `BaseType == ${quote(cheap)}`,
-        "SetFontSize 32",
-        "SetTextColor 170 158 130 255",
-        "SetBorderColor 0 0 0 0",
-        "SetBackgroundColor 20 20 0 180",
-      ].join("\n\t"),
-    );
-  }
-  if (needs.gear) blocks.push(...gearBlocks(needs, known));
+  const plain = () =>
+    tiers.flatMap((t, i) => {
+      const names = drops
+        .filter((d) => d.tier === i && known.has(d.name))
+        .map((d) => d.name)
+        .sort();
+      return names.length && !t.quiet
+        ? [
+            [
+              `Show # Price: ${t.name}`,
+              `BaseType == ${quote(names)}`,
+              ...t.style,
+            ].join("\n\t"),
+          ]
+        : [];
+    });
+  const campaign = needs.gear && needs.level < 65;
+  const blocks = needs.lean
+    ? [
+        ...(campaign ? gearBlocks(needs, known) : []),
+        ...leanBlocks(text, known, drops, tiers, {
+          ...needs.lean,
+          gear: needs.gear,
+          weapons: weaponsIn(needs),
+          pieces: piecesFor(needs).map((p) => p.rules),
+          rings: ringsFor(needs.short, known),
+        }),
+      ]
+    : [...plain(), ...(needs.gear ? gearBlocks(needs, known) : [])];
   return `${MARK} on ${at.toISOString().slice(0, 16).replace("T", " ")} UTC. Saving again replaces this file.
 # Prices move fast: save it again every day or two.
 # Everything below "BASE FILTER" is NeverSink's filter ${baseVersion(base)}, ${needs.own ? 'with rules added that start with "Hide # Not your class"' : "unchanged"}.
@@ -398,12 +432,16 @@ ${needs.own ? hideOffClass(text, weaponsIn(needs), notIn(needs)) : text}`;
 export const filterDue = (made: number, now: number) =>
   strictFor(made) !== strictFor(now) || (now < 65 && Math.abs(now - made) >= 5);
 
-/** Drops whose highlight would change if the filter was saved again */
+/** Drops that would light up differently if the filter was saved again. What
+ * stays quiet either way doesn't count. */
 export function movedSince(
   saved: Record<string, number>,
   drops: Priced[],
+  tiers: Tier[],
 ): string[] {
+  const loud = (i: number | undefined) =>
+    i == null || !tiers[i] || tiers[i].quiet ? -1 : i;
   const now = new Map(drops.map((d) => [d.name, d.tier]));
   const names = new Set([...Object.keys(saved), ...now.keys()]);
-  return [...names].filter((n) => saved[n] !== now.get(n));
+  return [...names].filter((n) => loud(saved[n]) !== loud(now.get(n)));
 }

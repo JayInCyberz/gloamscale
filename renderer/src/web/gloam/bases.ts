@@ -13,6 +13,7 @@ const CHANCE: Record<string, string> = {
   "Heavy Belt": "Headhunter",
   "Utility Belt": "Mageblood",
 };
+export const chanceBases = () => Object.keys(CHANCE);
 const JEWELRY = new Set([
   ItemCategory.Ring,
   ItemCategory.Amulet,

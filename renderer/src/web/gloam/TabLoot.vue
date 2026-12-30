@@ -2,7 +2,43 @@
   <div class="flex flex-col gap-4">
     <section class="flex items-start gap-6">
       <div>
-        <p class="mb-1 text-gray-400">Drops to show</p>
+        <label class="flex items-center gap-2 text-gray-100">
+          Only light up what can be worth
+          <input
+            type="number"
+            min="0"
+            step="1"
+            :value="minEx"
+            :class="$style.min"
+            class="tnum"
+            data-test="loot-min"
+            @change="
+              set({
+                minEx: Math.max(
+                  0,
+                  Math.round(
+                    Number(($event.target as HTMLInputElement).value) || 0,
+                  ),
+                ),
+              })
+            "
+          />
+          exalted or more
+        </label>
+        <p class="mb-4 mt-1 max-w-md leading-snug text-gray-400">
+          <template v-if="minEx"
+            >Useful orbs, runes and other stackables under it stay in small
+            text, without sound or beam. Tablets always show. Scrolls of Wisdom,
+            shards and cheap gear are gone. In maps, gear shows only with the
+            best chance to get there.</template
+          >
+          <template v-else
+            >Off. NeverSink's filter decides about gear and junk.</template
+          >
+        </p>
+        <p class="mb-1 text-gray-400">
+          {{ minEx ? "Everything else, and the campaign" : "Drops to show" }}
+        </p>
         <div :class="$style.pick" role="group" aria-label="Drops to show">
           <button
             v-for="(b, i) in BASES"
@@ -38,7 +74,7 @@
           Hides
           {{ theirs ? `pieces with ${theirs} and` : "" }}
           weapons other than {{ list(weapons).toLowerCase() }} unless they could
-          sell. Currency under {{ fmtEx(cfg.minSellEx / 2) }} is shown plain.
+          sell.
         </p>
       </div>
       <div class="flex-1" />
@@ -92,9 +128,18 @@
     </section>
 
     <p class="leading-snug text-gray-500">
-      Every other drop follows NeverSink's filter, and drops neither knows stay
-      visible. A filter can't tell what an unidentified item rolled, so check
-      what it shows you.
+      <template v-if="minEx"
+        >A filter can't tell what an unidentified item rolled, or which unique
+        it is. So gear shows by its hidden tier: 4 or 5 of 5 on the best bases,
+        5 on others you can wear. A unique shows when the dearest one on its
+        base gets there. Save again every day or two, prices move
+        fast.</template
+      >
+      <template v-else
+        >Every other drop follows NeverSink's filter, and drops neither knows
+        stay visible. A filter can't tell what an unidentified item rolled, so
+        check what it shows you.</template
+      >
     </p>
   </div>
 </template>
@@ -115,6 +160,7 @@ const {
   loot,
   level,
   strict,
+  minEx,
   own,
   cls,
   weapons,
@@ -166,6 +212,9 @@ function setAuto(on: boolean) {
 </script>
 
 <style lang="postcss" module>
+.min {
+  @apply w-16 rounded border border-gray-700 bg-gray-900 px-2 py-1 text-right text-gray-100;
+}
 .pick {
   @apply inline-flex overflow-hidden rounded border border-gray-700;
   button {

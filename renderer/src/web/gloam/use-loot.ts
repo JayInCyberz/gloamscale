@@ -2,7 +2,7 @@
 // The Loot tab shows it; the overlay writes it again when you switch character.
 import { computed, reactive, shallowRef, watch } from "vue";
 import { createGlobalState } from "@vueuse/core";
-import { ITEM_BY_REF } from "@/assets/data";
+import { ITEM_BY_REF, UNIQUE_NS_NAMES } from "@/assets/data";
 import { AppConfig, saveConfig } from "../Config";
 import { Host } from "../background/IPC";
 import { usePoeninja } from "../background/Prices";
@@ -10,7 +10,6 @@ import { ELEMENTS } from "./config";
 import { KITS } from "./kit";
 import {
   BASES,
-  cheapDrops,
   Defence,
   filterDue,
   isBase,
@@ -22,6 +21,8 @@ import {
   weaponsOf,
 } from "./loot";
 import { charRows, classNow, titleOf } from "./profiles";
+import { chanceBases } from "./bases";
+import { gemsIn, trashIn, uniqueBases } from "./lean";
 import { goalOf } from "./suggest";
 import { useMoney } from "./useMoney";
 
@@ -82,12 +83,14 @@ export const useLoot = createGlobalState(() => {
     }),
   );
 
-  const { listExchange, dbVersion } = usePoeninja();
+  const { listExchange, listPriced, dbVersion } = usePoeninja();
   const { rates, divToEx } = useMoney();
+  /** what must be reached to light up; 0 leaves gear and junk to NeverSink */
+  const minEx = computed(() => loot.value.minEx ?? 10);
   const tiers = computed(() => {
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     dbVersion.value;
-    return tiersFor(rates(), cfg.value.minSellEx);
+    return tiersFor(rates(), minEx.value || cfg.value.minSellEx);
   });
   const drops = computed(() => {
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
@@ -103,7 +106,14 @@ export const useLoot = createGlobalState(() => {
   const choices = computed(() =>
     JSON.stringify([
       own.value,
-      own.value && [weapons.value, not.value, cfg.value.minSellEx],
+      minEx.value,
+      minEx.value
+        ? [
+            cfg.value.farmTier,
+            whites().map((w) => w.ex == null || w.ex >= minEx.value),
+          ]
+        : cfg.value.minSellEx,
+      own.value && [weapons.value, not.value],
       strict.value,
       loot.value.gear,
       loot.value.gear ? short.value : [],
@@ -112,6 +122,37 @@ export const useLoot = createGlobalState(() => {
   );
 
   const busy = shallowRef(false);
+
+  /** White belts for Orbs of Chance: no feed has a price, your checks do */
+  function whites() {
+    const known = cfg.value.basePrices;
+    return chanceBases().map((base) => {
+      const hit = known[base];
+      const fresh = hit && Date.now() - hit.at < 3 * 864e5;
+      return { base, ex: fresh ? hit.ex : null };
+    });
+  }
+  function lean() {
+    const div = divToEx(1) ?? 0;
+    return {
+      minEx: minEx.value,
+      gems: gemsIn(listExchange(), div),
+      trash: trashIn(listExchange(), div),
+      whites: whites(),
+      // a guess from your level could hide the ones you need
+      tier: cfg.value.farmTier ?? 0,
+      uniques: uniqueBases(
+        [...UNIQUE_NS_NAMES()].flatMap((name) =>
+          (ITEM_BY_REF("UNIQUE", name) ?? []).flatMap((u) =>
+            u.unique?.base ? [{ name, base: u.unique.base }] : [],
+          ),
+        ),
+        listPriced().flatMap((r) =>
+          r.ns === "UNIQUE" ? [{ name: r.name, ex: r.value * div }] : [],
+        ),
+      ),
+    };
+  }
 
   async function loadBase() {
     const { file } = BASES[strict.value];
@@ -152,11 +193,7 @@ export const useLoot = createGlobalState(() => {
         own: own.value,
         weapons: weapons.value,
         not: not.value,
-        cheap: cheapDrops(
-          listExchange(),
-          divToEx(1) ?? 0,
-          cfg.value.minSellEx / 2,
-        ),
+        lean: minEx.value ? lean() : null,
       };
       const steps = tiers.value!;
       const base = await loadBase();
@@ -217,6 +254,7 @@ export const useLoot = createGlobalState(() => {
     weapons,
     not,
     short,
+    minEx,
     tiers,
     drops,
     ready,
