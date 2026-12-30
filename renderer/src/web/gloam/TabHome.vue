@@ -115,6 +115,7 @@ import { isOn } from "./plan";
 import TonightPlan from "./TonightPlan.vue";
 import { goalOf, suggest } from "./suggest";
 import { inOrder } from "./tree";
+import { usePatch } from "./use-patch";
 import { useProfiles } from "./use-profiles";
 import { useMoney } from "./useMoney";
 import { useSales } from "./use-sales";
@@ -126,6 +127,7 @@ import { advise } from "./xp";
 const cfg = computed(() => AppConfig().gloam);
 const { toEx, fmtEx } = useMoney();
 const { asked } = useProfiles();
+const game = usePatch();
 const { steps: goals } = useGoals();
 const { open: sales, now } = useSales();
 
@@ -238,6 +240,7 @@ const rows = computed(() =>
     xp: xp.value.text,
     fmtEx,
     goal: goals.value[0],
+    changed: game.kept.value ? game.forYou.value.length : null,
   }).filter((r) => !isOn(cfg.value.plan, now.value) || !inPlan(r.id)),
 );
 </script>

@@ -1,5 +1,5 @@
 <template>
-  <div class="flex max-w-5xl flex-col gap-5" data-test="health">
+  <div style="max-width: 64rem" class="flex flex-col gap-5" data-test="health">
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
       <h2
         class="flex-1 text-xl leading-tight"
@@ -92,6 +92,7 @@
         <h3 class="font-poe-sc text-lg text-gray-100">Wrong prices</h3>
         <wrong-price />
       </section>
+      <backup-box />
     </template>
   </div>
 </template>
@@ -127,6 +128,7 @@ import {
   verdict,
 } from "./health";
 import { useMoney } from "./useMoney";
+import BackupBox from "./BackupBox.vue";
 import WrongPrice from "./WrongPrice.vue";
 
 const ICON: Record<State, string> = {

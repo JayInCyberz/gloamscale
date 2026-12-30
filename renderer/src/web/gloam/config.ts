@@ -319,6 +319,8 @@ export interface GloamConfig {
   wrong: Wrong[];
   /** prices you set yourself, newest first; they win until you clear them */
   ownPrices: OwnPrice[];
+  /** the last game update the app saw, and whether you looked at it */
+  patch: { patch: string; at: number; seen: boolean } | null;
   /** what you have time for tonight */
   plan: Plan | null;
   crafts: Craft[];
@@ -420,6 +422,7 @@ export const defaultGloam = (): GloamConfig => ({
   wrong: [],
   ownPrices: [],
   plan: null,
+  patch: null,
   crafts: [],
   deaths: [],
   checkAt: null,

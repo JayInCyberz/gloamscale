@@ -141,6 +141,13 @@ export async function initConfig() {
     // )
   }
 
+  const upgraded = readyConfig(config);
+  updateConfig(upgraded);
+  _shared = JSON.parse(JSON.stringify(upgraded));
+}
+
+/** Settings of any version, with everything a newer one added */
+function readyConfig(config: Config): Config {
   const upgraded = upgradeConfig(config);
   upgraded.gloam = {
     ...defaultGloam(),
@@ -159,8 +166,19 @@ export async function initConfig() {
       upgraded.widgets.push(added);
     }
   }
-  updateConfig(upgraded);
-  _shared = JSON.parse(JSON.stringify(upgraded));
+  return upgraded;
+}
+
+/** Takes over the settings of a backup, in every window */
+export function replaceConfig(from: Config) {
+  const next = readyConfig(JSON.parse(JSON.stringify(from)));
+  updateConfig(next);
+  _shared = JSON.parse(JSON.stringify(next));
+  _lastSavedConfig = _shared;
+  Host.sendEvent({
+    name: "CLIENT->MAIN::save-config",
+    payload: { contents: JSON.stringify(next), isTemporary: false },
+  });
 }
 
 export function poeWebApi() {
@@ -226,8 +244,9 @@ const EXTRA_WIDGETS = new Set([
   "experience-tracker",
 ]);
 
+export const CONFIG_VERSION = 39;
 export const defaultConfig = (): Config => ({
-  configVersion: 39,
+  configVersion: CONFIG_VERSION,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(6, 12, 14, 0.35)",
   overlayBackgroundClose: true,

@@ -4,6 +4,9 @@
     <template #whatif><what-if-view /></template>
     <template #build><build-check /></template>
     <template #gems><gem-view /></template>
+    <template #patch>
+      <patch-view />
+    </template>
     <template #craft><craft-bench /></template>
     <template #log><craft-log /></template>
     <template #play><coach-view /></template>
@@ -347,6 +350,7 @@ import SheetBox from "./SheetBox.vue";
 import { goalOf, maxGemLevel, Suggestion, Want } from "./suggest";
 import BestBuys from "./BestBuys.vue";
 import BuildCheck from "./BuildCheck.vue";
+import PatchView from "./PatchView.vue";
 import CraftBench from "./CraftBench.vue";
 import CraftLog from "./CraftLog.vue";
 import GearPlan from "./GearPlan.vue";

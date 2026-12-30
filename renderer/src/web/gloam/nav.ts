@@ -7,6 +7,7 @@ export const views = reactive({
     | "fix"
     | "whatif"
     | "gems"
+    | "patch"
     | "play"
     | "deaths"
     | "goal"
@@ -47,6 +48,7 @@ export const PAGES = {
       panes: [
         { id: "build", name: "Build checklist" },
         { id: "gems", name: "Gems and jewels" },
+        { id: "patch", name: "After a patch" },
       ],
     },
     {

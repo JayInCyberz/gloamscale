@@ -443,8 +443,18 @@ The app says why: a message appears in the game, and the start window (click the
 - Currency prices come from poe.ninja through the relay run by the author of Exiled Exchange 2.
 - Settings are in `%APPDATA%\gloamscale-v1`.
 
+## After a patch
+Character > Build > **After a patch** compares every gem and passive in the game's data before and after the last patch, and lists the ones you or the build you follow use, with the old and the new numbers. Hotfixes count toward their patch. The browser page looks for a new version by itself every few hours, and Home tells you when something of yours changed.
+
+- Uniques, farms and orbs aren't in that data. Paste the official patch notes and it keeps only the lines that name what you use, wear, farm or save for.
+- Below that: what to do after the patch, and which of the app's own data is from before it.
+- Gems are compared at level 20. Bug fixes and changes without a number or text don't show.
+
+## Backup
+Check-up > **Backup**, on the browser page. **Save a backup** puts your characters, builds, goals, prices, listings, sales, stash, crafts, deaths and settings in one file in your downloads. **Restore from a file** shows what is in it before anything changes, and **Undo** takes a restore back until you leave the page. Folders of this PC stay as they are. The file can hold your account name, so keep it to yourself.
+
 ## Credits and licence
-MIT. Exiled Exchange 2 by Kvan7, a fork of Awakened PoE Trade, Copyright (c) 2020 Alexander Drozdov. See LICENSE. Mod tiers, item names and the atlas tree from RePoE. Passive tree and crafting mods from Path of Building (PoE2), Copyright (c) 2016 David Gowor. Base loot filter by NeverSink, Copyright (c) 2026 NeverSink. Finding the Remnant list on screen is adapted from Scalpel Expedition, Copyright (c) 2026 portlek. Rune shapes and how to compare them come from poe2pricer, Copyright (c) 2026 saxe78. Test pictures of the list from Scalpel Expedition and poe2-remnant-appraiser. All MIT. Text is read by Tesseract, Apache licence 2.0, in the `ocr` folder. What each part of a trade search costs was measured by ExileWorth, Copyright (c) 2026 ExileWorth contributors, MIT. The pairing square is drawn by qrcode-generator, Copyright (c) 2009 Kazuhiko Arase, MIT.
+MIT. Exiled Exchange 2 by Kvan7, a fork of Awakened PoE Trade, Copyright (c) 2020 Alexander Drozdov. See LICENSE. Mod tiers, item names, the atlas tree and what a patch changed from RePoE. Passive tree and crafting mods from Path of Building (PoE2), Copyright (c) 2016 David Gowor. Base loot filter by NeverSink, Copyright (c) 2026 NeverSink. Finding the Remnant list on screen is adapted from Scalpel Expedition, Copyright (c) 2026 portlek. Rune shapes and how to compare them come from poe2pricer, Copyright (c) 2026 saxe78. Test pictures of the list from Scalpel Expedition and poe2-remnant-appraiser. All MIT. Text is read by Tesseract, Apache licence 2.0, in the `ocr` folder. What each part of a trade search costs was measured by ExileWorth, Copyright (c) 2026 ExileWorth contributors, MIT. The pairing square is drawn by qrcode-generator, Copyright (c) 2009 Kazuhiko Arase, MIT.
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
 

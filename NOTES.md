@@ -1,3 +1,9 @@
+**1.54: patch days, and a backup**
+- **See what a patch changed for you:** Character, Build, After a patch. It compares every gem and passive before and after the patch and shows the ones you use, old number beside new. Home tells you when there is something. Patch 1.0.1 is in there already.
+- **Paste the patch notes** and only the lines about your skills, gear, farm and goals stay.
+- **It says what to do after a patch,** and which of the app's own data is from before it.
+- **Backup:** Check-up has a button that saves everything in one file, and one that restores it, with Undo.
+
 **1.53: type it in, and search what you sold**
 - **Market, Sell, Sold is new:** everything you sold, to search by name, type and date, with the total and the average. It keeps 3,000 sales, where it kept 300. You can copy the list into a spreadsheet, and Ctrl + K finds sold items too.
 - **Add a listing or a sale by hand,** with its price and day. **Edit** puts a listing or sale right, and Undo brings back what you removed.

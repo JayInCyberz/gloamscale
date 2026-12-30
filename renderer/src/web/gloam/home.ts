@@ -41,6 +41,8 @@ export interface HomeInput {
   /** a name in the game's log that no character has */
   asked?: Seen | null;
   fmtEx: (ex: number) => string;
+  /** what of yours a game update changed; null = not looked at yet */
+  changed?: number | null;
   /** what you save for, with where you stand */
   goal?: Step | null;
 }
@@ -121,6 +123,20 @@ export function homeRows(s: HomeInput): Row[] {
           ? ` ${more(news.lines.length - 1, "change")}.`
           : ""),
       to: { tab: "character", view: "build" },
+      now: true,
+    });
+  }
+
+  const { patch } = cfg;
+  if (patch && !patch.seen && s.changed !== 0) {
+    out.push({
+      id: "patch",
+      about: "Patch",
+      title: s.changed
+        ? `Patch ${patch.patch} changed ${s.changed} thing${s.changed === 1 ? "" : "s"} you use`
+        : `The game is at patch ${patch.patch}`,
+      why: "See the numbers before and after, and what is out of date here.",
+      to: { tab: "character", view: "patch" },
       now: true,
     });
   }
@@ -351,6 +367,12 @@ export const INDEX: Array<{
         to: { tab: "character", view: "build" },
       },
       {
+        name: "After a patch",
+        hint: "what a game update changed for you",
+        also: "patch notes update nerf buff hotfix version",
+        to: { tab: "character", view: "patch" },
+      },
+      {
         name: "Passive tree",
         hint: "your points beside a build",
         to: { tab: "tree" },
@@ -476,6 +498,12 @@ export const INDEX: Array<{
         name: "On your phone",
         hint: "the item sheet and your listings, at home",
         to: { tab: "phone" },
+      },
+      {
+        name: "Backup",
+        hint: "save everything in one file, or restore it",
+        also: "export import restore move another pc",
+        to: { tab: "health" },
       },
       {
         name: "Check-up",
