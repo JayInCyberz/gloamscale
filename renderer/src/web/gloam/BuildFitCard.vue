@@ -11,18 +11,20 @@
       data-test="list-price"
     >
       <div>
-        <p class="text-gray-400">List at</p>
+        <p class="text-gray-400">
+          {{ price.own ? "Your price" : "List at" }}
+        </p>
         <p class="tnum text-xl leading-tight text-gray-100">
           {{ listTag(price.list) }}
         </p>
       </div>
-      <div>
+      <div v-if="!price.own">
         <p class="text-gray-400">Quick sale</p>
         <p class="tnum text-xl leading-tight text-gray-300">
           {{ listTag(price.quick) }}
         </p>
       </div>
-      <div class="ml-auto text-right">
+      <div v-if="!price.own" class="ml-auto text-right">
         <p class="text-gray-400">How sure</p>
         <p class="leading-tight" :class="TRUST[price.trust].color">
           {{ TRUST[price.trust].text }}
@@ -30,7 +32,10 @@
       </div>
     </div>
     <p class="tnum mt-1 text-gray-500">
-      <template v-if="price">
+      <template v-if="price?.own"
+        >You set this price. Clear it on the sheet in the browser.</template
+      >
+      <template v-else-if="price">
         Others ask {{ fmtRange(price.low, price.mid) }},
         {{
           price.source === "listings"
@@ -135,6 +140,8 @@ import { useLive } from "./live";
 import { compareAll, presetOf, traitsOf } from "./pricer";
 import { reprice, rivals, tagFromNote } from "./reprice";
 import { useMoney } from "./useMoney";
+import { ownTarget } from "./own";
+import { useOwn } from "./use-own";
 import { useCraft } from "./use-craft";
 import { craftFirst, craftWhy } from "./sheet";
 
@@ -188,6 +195,8 @@ const others = computed(() =>
 const price = computed(() => {
   // eslint-disable-next-line @typescript-eslint/no-unused-expressions
   dbVersion.value;
+  const yours = useOwn().priceOf(ownTarget(props.item, ""));
+  if (yours) return yours;
   const live = priceFromListings(others.value, props.modsMatched);
   if (live) return live;
   // a base type's price says nothing about a magic or rare item on that base

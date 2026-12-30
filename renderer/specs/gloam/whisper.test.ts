@@ -104,12 +104,15 @@ describe("what a press sends", () => {
     for (const ok of [
       "/hideout",
       "/invite Kaleth",
+      "/reloaditemfilter",
       "/kick Ünï_x",
       "@Kaleth ty",
     ])
       expect(mayType(ok)).toBe(true);
     for (const no of [
       "/destroy",
+      "/reloaditemfilter x",
+      "/itemfilter Other",
       "/invite a b",
       "/invite @last",
       "hello",

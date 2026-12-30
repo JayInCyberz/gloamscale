@@ -5,6 +5,7 @@ import type { Craft } from "./craft-log";
 import type { Death } from "./deaths";
 import type { Recap } from "./recap";
 import type { Wrong } from "./wrong";
+import type { OwnPrice } from "./own";
 import type { Theme } from "./themes";
 import { emptyLedger, type Ledger } from "./ledger";
 
@@ -171,7 +172,16 @@ export interface LootConfig {
   /** the game's folder, when it is not in the usual place */
   folder: string;
   /** what the last saved filter was made from */
-  saved: { at: number; tiers: Record<string, number>; choices: string } | null;
+  saved: {
+    at: number;
+    /** the step of every drop, and of "unique: base" and "white: base" */
+    tiers: Record<string, number>;
+    choices: string;
+    /** those that went by your own price; missing before 1.48 */
+    own?: string[];
+    /** priced by you, but not a name the filter knows */
+    unknown?: string[];
+  } | null;
 }
 
 /** Where the followed build came from, to look for changes later */
@@ -304,6 +314,8 @@ export interface GloamConfig {
   basePrices: Record<string, { ex: number; at: number }>;
   /** prices you said are wrong, until you copy them */
   wrong: Wrong[];
+  /** prices you set yourself, newest first; they win until you clear them */
+  ownPrices: OwnPrice[];
   crafts: Craft[];
   /** newest first, of every character */
   deaths: Death[];
@@ -342,6 +354,8 @@ export interface GloamConfig {
   sheetKey: string | null;
   /** search everything */
   findKey: string | null;
+  /** types the game's own command that reads the loot filter again */
+  reloadKey: string | null;
   /** the last look at the character panel, so it can be undone */
   sheet: {
     at: number;
@@ -399,6 +413,7 @@ export const defaultGloam = (): GloamConfig => ({
   recaps: [],
   basePrices: {},
   wrong: [],
+  ownPrices: [],
   crafts: [],
   deaths: [],
   checkAt: null,
@@ -421,6 +436,7 @@ export const defaultGloam = (): GloamConfig => ({
   notMine: [],
   sheetKey: "Ctrl + 9",
   findKey: "Ctrl + K",
+  reloadKey: "Ctrl + 8",
   sheet: null,
   autoLoot: true,
   filterOf: null,

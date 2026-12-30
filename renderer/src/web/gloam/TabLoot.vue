@@ -92,10 +92,13 @@
             data-test="loot-auto"
             @change="setAuto(!cfg.autoLoot)"
           />
-          Write it again when I switch character or gain 5 levels
+          Write it again by itself when I switch character, gain 5 levels, set a
+          price, or drops change value
         </label>
       </div>
     </section>
+
+    <your-prices />
 
     <section v-if="!ready" class="text-gray-400">
       Prices have not loaded yet. Check your connection and the league in
@@ -152,6 +155,7 @@ import { usePoeninja } from "../background/Prices";
 import { LootConfig } from "./config";
 import { BASES } from "./loot";
 import FilterSave from "./FilterSave.vue";
+import YourPrices from "./YourPrices.vue";
 import { charRows, titleOf } from "./profiles";
 import { useLoot } from "./use-loot";
 import { useMoney } from "./useMoney";

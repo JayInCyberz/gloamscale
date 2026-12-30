@@ -1,6 +1,6 @@
 /** The only lines this app ever types: a few commands, or a whisper to one player */
 const ALLOWED = [
-  /^\/(hideout|leave)$/,
+  /^\/(hideout|leave|reloaditemfilter)$/,
   /^\/(invite|tradewith|kick) [^\s/@#$%&]\S{0,60}$/u,
   /^@[^\s/@#$%&]\S{0,60} [^\r\n]{1,200}$/u,
 ];

@@ -558,6 +558,8 @@ export interface PriceInfo {
   /** the list price before your own sales had a say, and what they said */
   raw?: number;
   lesson?: string;
+  /** you set it yourself */
+  own?: boolean;
 }
 
 export type VerdictKind =

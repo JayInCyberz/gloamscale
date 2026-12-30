@@ -29,6 +29,12 @@ export function updateConfig(updates: Config) {
   document.documentElement.style.fontSize = `${_config.value!.fontSize}px`;
 }
 
+/** a save that had to wait for a window over the game to close */
+let _owed = false;
+export function saveOwed() {
+  if (_owed) saveConfig();
+}
+
 export function saveConfig(opts?: { isTemporary: boolean }) {
   const rawConfig = toRaw(_config.value!);
   if (Host.isBrowserTab) {
@@ -40,8 +46,10 @@ export function saveConfig(opts?: { isTemporary: boolean }) {
       (w) => w.wmZorder === "exclusive" && w.wmWants === "show",
     )
   ) {
+    _owed = true;
     return;
   }
+  _owed = false;
 
   if (!isDeepEqual(rawConfig, _lastSavedConfig)) {
     _lastSavedConfig = JSON.parse(JSON.stringify(rawConfig));
@@ -428,9 +436,10 @@ export function getConfigForHost(): HostConfig {
     actions.push({ shortcut: findKey, action: { type: "find" } });
   }
 
-  const { trade } = config.gloam;
+  const { trade, reloadKey } = config.gloam;
   const tradeKeys: Array<[string | null, ShortcutAction["action"]]> = [
     [trade.hideoutKey, { type: "chat", text: "/hideout" }],
+    [reloadKey, { type: "chat", text: "/reloaditemfilter" }],
     ...(
       [
         [trade.inviteKey, "invite"],

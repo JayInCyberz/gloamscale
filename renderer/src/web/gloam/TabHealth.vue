@@ -238,6 +238,7 @@ const rows = computed<Row[]>(() => {
       { name: "Rewards and favours", key: screenKey },
       { name: "Character panel", key: sheetKey },
       { name: "Search everything", key: cfg.value.findKey },
+      { name: "Reload the loot filter", key: cfg.value.reloadKey },
       { name: "Invite", key: trade.inviteKey },
       { name: "Trade", key: trade.tradeKey },
       { name: "Thanks", key: trade.thanksKey },

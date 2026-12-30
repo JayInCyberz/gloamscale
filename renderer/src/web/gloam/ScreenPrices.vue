@@ -75,6 +75,8 @@ import {
 } from "./rewards";
 import { useLedger } from "./use-ledger";
 import { useMoney } from "./useMoney";
+import type { OwnEx } from "./own";
+import { useOwn } from "./use-own";
 
 const { listPriced, queuePricesFetch, dbVersion } = usePoeninja();
 const { divToEx, fmtEx } = useMoney();
@@ -94,18 +96,31 @@ const newest = shallowRef("");
 const state = shallowRef<"looking" | "failed" | "done" | null>(null);
 const answer = shallowRef<Answer | null>(null);
 let timer: ReturnType<typeof setTimeout> | undefined;
-let names: { of: number; at: number; made: Book } | undefined;
+const { inEx } = useOwn();
+let names: { of: number; at: number; own: OwnEx[]; made: Book } | undefined;
 
 function theBook(): Book {
   const now = Date.now();
   // prices are kept, but not for so long that they go stale
-  if (names?.of === dbVersion.value && now - names.at < 30 * 6e4) {
+  const own = inEx.value;
+  if (
+    names?.of === dbVersion.value &&
+    names.own === own &&
+    now - names.at < 30 * 6e4
+  ) {
     return names.made;
   }
   const rows = listPriced().flatMap((r) => {
     const ex = divToEx(r.value);
-    return ex ? [{ ...r, ex }] : [];
+    const kind = r.ns === "UNIQUE" ? "unique" : "drop";
+    if (!ex || own.some((o) => o.kind === kind && o.key === r.name)) return [];
+    return [{ ...r, ex }];
   });
+  for (const o of own) {
+    if (o.kind !== "drop" && o.kind !== "unique") continue;
+    const ns = o.kind === "unique" ? "UNIQUE" : "ITEM";
+    rows.push({ ns, name: o.key, value: 0, ex: o.ex });
+  }
   const made = makeBook(
     [...ITEM_NS_NAMES(), ...GEM_NS_NAMES()],
     rows.filter((r) => r.ns === "ITEM"),
@@ -115,7 +130,7 @@ function theBook(): Book {
       return base ? [{ name: r.name, base, ex: r.ex }] : [];
     }),
   );
-  names = { of: dbVersion.value, at: now, made };
+  names = { of: dbVersion.value, at: now, own, made };
   return made;
 }
 

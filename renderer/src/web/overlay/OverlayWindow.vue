@@ -76,7 +76,7 @@ import { useI18n } from "vue-i18n";
 import { Host } from "@/web/background/IPC";
 import { Widget, WidgetManager } from "./interfaces";
 import { registry } from "./widget-registry.js";
-import { AppConfig, saveConfig, pushHostConfig } from "@/web/Config";
+import { AppConfig, saveConfig, saveOwed, pushHostConfig } from "@/web/Config";
 import LoadingAnimation from "./LoadingAnimation.vue";
 import NoticeToast from "../gloam/NoticeToast.vue";
 import TradePopup from "../gloam/TradePopup.vue";
@@ -145,6 +145,15 @@ export default defineComponent({
       },
     });
 
+    watch(
+      () =>
+        AppConfig().widgets.some(
+          (w) => w.wmZorder === "exclusive" && w.wmWants === "show",
+        ),
+      (open) => {
+        if (!open) nextTick(saveOwed);
+      },
+    );
     window.addEventListener("blur", () => {
       nextTick(() => {
         saveConfig();
@@ -216,6 +225,7 @@ export default defineComponent({
         AppConfig().gloam.glance,
         AppConfig().gloam.openPage,
         AppConfig().gloam.findKey,
+        AppConfig().gloam.reloadKey,
         AppConfig().readClientLog,
         AppConfig().gloam.trade.hideoutKey,
       ],

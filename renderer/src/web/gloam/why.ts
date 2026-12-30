@@ -22,6 +22,12 @@ export function whyPrice(
     Partial<Pick<PanelState, "versus">>,
   fmt: Fmt,
 ): string[] {
+  if (deal.own) {
+    return [
+      "You set this price yourself. It wins over the looked-up one, on the sheet and in the loot filter, until you clear it.",
+      "Prices move fast, so look at it again every few days.",
+    ];
+  }
   if (!deal.listed) {
     return [
       `poe.ninja's average is ${fmt(deal.mid)}. It is good enough for things that are all alike, but it lags behind when prices jump.`,

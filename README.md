@@ -16,7 +16,7 @@ Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 - One picture of the game window, once per press of Ctrl + 0 or Ctrl + 9. The text is read on your PC and the picture is thrown away.
 - The game's own log file and settings file. The log only if you turn on "read client log".
 
-It never reads the game's memory, changes game files other than writing its own loot filter, or clicks for you. The only thing it can type is one line of chat per press, to answer a buyer.
+It never reads the game's memory, changes game files other than writing its own loot filter, or clicks for you. The only thing it can type is one line of chat per press, to answer a buyer or to reload the loot filter.
 
 **It stays on your PC:** your characters, gear, prices you checked, sales and settings. There is no account, no server of ours and no tracking. It answers only this PC, unless you turn on the phone view.
 
@@ -272,7 +272,7 @@ The Favours window shows pictures without names, so hold the cursor on one and p
 Turn on "read client log" (Market > **Buyers** has the button). When someone whispers you from the trade site, a small window shows who, what, the price and the stash tab, column and row.
 - **Hold Ctrl and click** Invite, Trade, "ty", "one sec", Kick or Hideout. Without Ctrl your clicks go to the game, so it can't get in the way of a fight.
 - Or give each one a key under Settings, Hotkeys. They have none until you choose.
-- **One press sends one line** to the game's chat. Nothing is sent by itself, and the app can't type anything but those commands and a whisper to that player. If you are typing in the chat, finish first: Enter sends what is there.
+- **One press sends one line** to the game's chat. Nothing is sent by itself, and the app can't type anything but those commands, the one that reloads your loot filter, and a whisper to that player. If you are typing in the chat, finish first: Enter sends what is there.
 - When the item is under Selling and the offer is lower than your price, it says so. **Sold** marks it as sold.
 - Whispers go after ten minutes. Items in merchant tabs are bought without a whisper, so they don't show up.
 
@@ -361,7 +361,9 @@ Switch it on once in the game: Options, Game, Item Filter. Press the reload butt
 Gloamscale and save. After a later save the reload button is enough.
 
 - The filter fits the character you play: weapons and armour for its class, and stricter as it levels.
-- **Write it again when I switch character or gain 5 levels** is on once you have saved it. The app writes the file and says so. You still press reload in the game, because nothing outside can do that.
+- **Write it again by itself** is on once you have saved it: when you switch character, gain 5 levels, set a price of your own, or a drop clearly changes step (once an hour at most). A small message in the game says what changed.
+- **Ctrl + 8 reloads it in the game.** One press types the game's own chat command, /reloaditemfilter. Nothing reloads by itself. The command comes from poe2db's list and was not tried in the real game yet; Options, Game always works. Change the key in Settings, Hotkeys.
+- **Your own prices** win over the looked-up ones until you clear them. Press **Set my price** on the item sheet, or type a name under **Your own prices** in the Loot tab. A price on a white base counts for every white one of it. A price on a rare counts for that one item and not in the filter, because a filter can't see mods.
 - **Only light up what can be worth 10 exalted or more** is on from the start, for maps (area level 65 and up). Change the number, or set 0 to switch it off and leave gear and junk to NeverSink's filter.
 - Color, size and sound go up with the price: your number, then about a tenth of a divine, a third, 1 divine and 5 divine.
 - Useful orbs, runes and other stackables under your number stay in small text, without sound or beam. A stack worth it as a whole lights up. Scrolls of Wisdom, shards and things that sell for under a tenth of an exalted are hidden, the last ones only in stacks under five.
@@ -427,7 +429,7 @@ The app says why: a message appears in the game, and the start window (click the
 - Verdicts without listings are a guess from the mods. Press Search for real prices. Prices shift fast, so check the live trade site before you buy.
 - Stat weights are a starting guess: for your dual-dagger Eclipse Shadow Assassin, and one set per class for other characters. Change them under Priorities.
 - Flips are hourly averages from GGG's public exchange feed. Gold fees are not counted.
-- It sends two things to the game, each on a press of yours: the copy of an item, and one line of chat to a buyer. The original's stash scrolling and automatic search typing are removed.
+- It sends two things to the game, each on a press of yours: the copy of an item, and one line of chat, to a buyer or to reload the loot filter. The original's stash scrolling and automatic search typing are removed.
 - Pages you follow, poe.ninja characters and build codes are fetched only from those sites, and nothing about you is sent but the link itself.
 - Currency prices come from poe.ninja through the relay run by the author of Exiled Exchange 2.
 - Settings are in `%APPDATA%\gloamscale-v1`.

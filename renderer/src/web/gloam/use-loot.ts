@@ -15,14 +15,20 @@ import {
   isBase,
   knownBases,
   makeFilter,
+  movedSince,
   rankDrops,
+  sayFew,
+  sayStep,
+  stepsOf,
   strictFor,
   tiersFor,
   weaponsOf,
 } from "./loot";
 import { charRows, classNow, titleOf } from "./profiles";
 import { chanceBases } from "./bases";
-import { gemsIn, trashIn, uniqueBases } from "./lean";
+import { gemsIn, trashIn, uniqueBases, White } from "./lean";
+import { OwnTarget, ownRows } from "./own";
+import { useOwn } from "./use-own";
 import { goalOf } from "./suggest";
 import { useMoney } from "./useMoney";
 
@@ -85,6 +91,7 @@ export const useLoot = createGlobalState(() => {
 
   const { listExchange, listPriced, dbVersion } = usePoeninja();
   const { rates, divToEx } = useMoney();
+  const mine = useOwn();
   /** what must be reached to light up; 0 leaves gear and junk to NeverSink */
   const minEx = computed(() => loot.value.minEx ?? 10);
   const tiers = computed(() => {
@@ -92,14 +99,20 @@ export const useLoot = createGlobalState(() => {
     dbVersion.value;
     return tiersFor(rates(), minEx.value || cfg.value.minSellEx);
   });
-  const drops = computed(() => {
+  const market = computed(() => {
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     dbVersion.value;
-    const div = divToEx(1);
-    return tiers.value && div
-      ? rankDrops(listExchange(), div, tiers.value)
-      : [];
+    return { rows: listExchange(), div: divToEx(1) ?? 0, priced: listPriced() };
   });
+  const rows = computed(() => {
+    const { rows, div } = market.value;
+    return div ? ownRows(rows, mine.inEx.value, div) : [];
+  });
+  const drops = computed(() =>
+    tiers.value && market.value.div
+      ? rankDrops(rows.value, market.value.div, tiers.value)
+      : [],
+  );
   const ready = computed(() => tiers.value != null && drops.value.length > 0);
 
   /** everything besides prices that changes the file */
@@ -108,9 +121,7 @@ export const useLoot = createGlobalState(() => {
       "parchment", // the look; another word asks for a new save
       own.value,
       minEx.value,
-      minEx.value
-        ? [cfg.value.farmTier, whites().map((w) => w.ex)]
-        : cfg.value.minSellEx,
+      minEx.value ? cfg.value.farmTier : cfg.value.minSellEx,
       own.value && [weapons.value, not.value],
       strict.value,
       loot.value.gear,
@@ -121,35 +132,124 @@ export const useLoot = createGlobalState(() => {
 
   const busy = shallowRef(false);
 
-  /** White belts for Orbs of Chance: no feed has a price, your checks do */
-  function whites() {
+  /** White belts for Orbs of Chance: no feed has a price, you and your checks do */
+  function whites(): White[] {
     const known = cfg.value.basePrices;
-    return chanceBases().map((base) => {
-      const hit = known[base];
-      const fresh = hit && Date.now() - hit.at < 3 * 864e5;
-      return { base, ex: fresh ? hit.ex : null };
-    });
+    const own = new Map(
+      mine.inEx.value.flatMap((o) =>
+        o.kind === "white" ? [[o.key, o.ex]] : [],
+      ),
+    );
+    const chance = chanceBases();
+    return [
+      ...chance.map((base) => {
+        const ex = own.get(base);
+        if (ex != null) return { base, ex, own: true };
+        const hit = known[base];
+        const fresh = hit && Date.now() - hit.at < 3 * 864e5;
+        return { base, ex: fresh ? hit.ex : null };
+      }),
+      ...[...own]
+        .filter(([base]) => !chance.includes(base))
+        .map(([base, ex]) => ({ base, ex, own: true, extra: true })),
+    ];
   }
-  function lean() {
-    const div = divToEx(1) ?? 0;
-    return {
-      minEx: minEx.value,
-      gems: gemsIn(listExchange(), div),
-      trash: trashIn(listExchange(), div),
-      whites: whites(),
-      // a guess from your level could hide the ones you need
-      tier: cfg.value.farmTier ?? 0,
-      uniques: uniqueBases(
-        [...UNIQUE_NS_NAMES()].flatMap((name) =>
+  let onBases: Array<{ name: string; base: string }> = [];
+  const allUniques = () =>
+    (onBases = onBases.length
+      ? onBases
+      : [...UNIQUE_NS_NAMES()].flatMap((name) =>
           (ITEM_BY_REF("UNIQUE", name) ?? []).flatMap((u) =>
             u.unique?.base ? [{ name, base: u.unique.base }] : [],
           ),
-        ),
-        listPriced().flatMap((r) =>
-          r.ns === "UNIQUE" ? [{ name: r.name, ex: r.value * div }] : [],
-        ),
+        ));
+  /** `by`: as if market prices were this much higher; your own stay */
+  function uniques(by = 1) {
+    const { priced, div } = market.value;
+    const own = mine.inEx.value.flatMap((o) =>
+      o.kind === "unique" ? [{ name: o.key, ex: o.ex }] : [],
+    );
+    const said = new Set(own.map((o) => o.name));
+    return uniqueBases(allUniques(), [
+      ...own,
+      ...priced.flatMap((r) =>
+        r.ns === "UNIQUE" && !said.has(r.name)
+          ? [{ name: r.name, ex: r.value * div * by }]
+          : [],
       ),
+    ]);
+  }
+  function lean() {
+    const { div } = market.value;
+    return {
+      minEx: minEx.value,
+      gems: gemsIn(rows.value, div),
+      trash: trashIn(rows.value, div),
+      whites: whites(),
+      // a guess from your level could hide the ones you need
+      tier: cfg.value.farmTier ?? 0,
+      uniques: uniques(),
     };
+  }
+
+  // ---- what changed since the last save
+  const stepsAt = (by: number) =>
+    stepsOf(
+      by === 1
+        ? drops.value
+        : rankDrops(
+            ownRows(
+              market.value.rows.map((r) => ({ ...r, value: r.value * by })),
+              mine.inEx.value,
+              market.value.div,
+            ),
+            market.value.div,
+            tiers.value!,
+          ),
+      tiers.value!,
+      minEx.value
+        ? { minEx: minEx.value, whites: whites(), uniques: uniques(by) }
+        : null,
+    );
+  const steps = computed(() => (ready.value ? stepsAt(1) : {}));
+  /** names that would light up differently now */
+  const moved = computed(() => {
+    const { saved } = loot.value;
+    return saved && ready.value
+      ? movedSince(saved.tiers, steps.value, tiers.value!)
+      : [];
+  });
+  /** the names in the filter your own prices decide */
+  const ownNames = computed(() =>
+    mine.inEx.value.flatMap(ownStep).filter((n) => n !== ""),
+  );
+  function ownStep({ kind, key }: Pick<OwnTarget, "kind" | "key">): string {
+    if (kind === "drop") return key;
+    if (kind === "white") return `white: ${key}`;
+    const base = kind === "unique" && ITEM_BY_REF("UNIQUE", key)?.[0]?.unique;
+    return base ? `unique: ${base.base}` : "";
+  }
+  /** moved because you set or cleared a price */
+  const movedByYou = computed(() => {
+    const yours = new Set([
+      ...ownNames.value,
+      ...(loot.value.saved?.own ?? []),
+    ]);
+    return moved.value.filter((n) => yours.has(n));
+  });
+  /** moved well past the edge, so a price that wavers there asks for no reload */
+  function movedFar() {
+    if (!moved.value.length) return [];
+    const { saved } = loot.value;
+    const far = [1.1, 1 / 1.1].map(
+      (by) => new Set(movedSince(saved!.tiers, stepsAt(by), tiers.value!)),
+    );
+    return moved.value.filter((n) => far.every((f) => f.has(n)));
+  }
+  /** the step a drop has in the filter, in words */
+  function stepName(t: Pick<OwnTarget, "kind" | "key">): string {
+    const i = steps.value[ownStep(t)];
+    return i == null ? "" : (tiers.value?.[i]?.name ?? "");
   }
 
   async function loadBase() {
@@ -193,9 +293,10 @@ export const useLoot = createGlobalState(() => {
         not: not.value,
         lean: minEx.value ? lean() : null,
       };
-      const steps = tiers.value!;
+      const steppedOn = { tiers: steps.value, own: ownNames.value };
+      const levels = tiers.value!;
       const base = await loadBase();
-      const text = makeFilter(base, now, steps, needs, new Date());
+      const text = makeFilter(base, now, levels, needs, new Date());
       const at = folder.trim();
       const res = await fetch(
         `/loot-filter${at ? `?folder=${encodeURIComponent(at)}` : ""}`,
@@ -230,8 +331,11 @@ export const useLoot = createGlobalState(() => {
           folder: at,
           saved: {
             at: made.at,
-            tiers: Object.fromEntries(now.map((d) => [d.name, d.tier])),
+            ...steppedOn,
             choices: made.choices,
+            unknown: left
+              .map((d) => d.name)
+              .filter((n) => ownNames.value.includes(n)),
           },
         });
       }
@@ -257,6 +361,10 @@ export const useLoot = createGlobalState(() => {
     drops,
     ready,
     choices,
+    moved,
+    movedByYou,
+    movedFar,
+    stepName,
     busy,
     save,
   };
@@ -275,38 +383,81 @@ export function say(title: string, text: string, icon = "fa-user", ms = 6000) {
   }, ms);
 }
 
+const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
+/** how to make the game read the file again */
+export const reloadHow = () => {
+  const key = AppConfig().gloam.reloadKey;
+  return key
+    ? `Press ${key} to reload it, or use Options, Game.`
+    : "In the game: Options, Game, then reload beside Item Filter.";
+};
+
+/** prices move all day; a reload an hour is enough */
+const APART_MS = 36e5;
+const REFRESH_MS = 35 * 6e4;
+
 /** The overlay only: one window writes the file */
 export function keepFilter() {
-  const { cfg, level, ready, save, busy } = useLoot();
+  const loot = useLoot();
+  const { cfg, level, ready, save, busy, moved, movedByYou, movedFar } = loot;
   let timer: ReturnType<typeof setTimeout> | undefined;
   // a filter saved by a version before 1.22
   if (!cfg.value.filterOf && cfg.value.loot.saved) {
     cfg.value.filterOf = { char: cfg.value.charId, level: level.value };
   }
+  const on = () => cfg.value.autoLoot && cfg.value.filterOf != null;
+
+  /** null when the file can stay as it is */
+  function due(): { title: string; text: string } | null {
+    const made = cfg.value.filterOf;
+    if (!on() || !made || !ready.value || busy.value) return null;
+    if (made.char !== cfg.value.charId || filterDue(made.level, level.value)) {
+      const who = titleOf(charRows(cfg.value).find((r) => r.now)!);
+      return {
+        title: `Loot filter written for ${who}, level ${level.value}`,
+        text: reloadHow(),
+      };
+    }
+    const { saved } = cfg.value.loot;
+    if (!saved) return null;
+    if (!saved.own) {
+      return {
+        title: "Loot filter written again for this version",
+        text: reloadHow(),
+      };
+    }
+    const yours = movedByYou.value;
+    const names = yours.length
+      ? yours
+      : Date.now() - saved.at > APART_MS
+        ? movedFar()
+        : [];
+    if (!names.length) return null;
+    return {
+      title: yours.length
+        ? "Your price is in the loot filter"
+        : "Prices moved, the loot filter is new",
+      text: `${capital(sayFew(names.map(sayStep)))}. ${reloadHow()}`,
+    };
+  }
   watch(
-    [() => cfg.value.charId, level, ready, () => cfg.value.autoLoot, busy],
+    [
+      () => cfg.value.charId,
+      level,
+      ready,
+      () => cfg.value.autoLoot,
+      busy,
+      moved,
+    ],
     () => {
       clearTimeout(timer);
-      const c = cfg.value;
-      const made = c.filterOf;
-      const due = () =>
-        c.autoLoot &&
-        made != null &&
-        ready.value &&
-        !busy.value &&
-        (made.char !== cfg.value.charId || filterDue(made.level, level.value));
       if (!due()) return;
       timer = setTimeout(async () => {
-        if (!due()) return;
+        // worded before the save, which makes them all up to date
+        const news = due();
+        if (!news) return;
         try {
-          if (!(await save())) return;
-          const who = titleOf(charRows(cfg.value).find((r) => r.now)!);
-          say(
-            `Loot filter written for ${who}, level ${level.value}`,
-            "In the game: Options, Game, then reload beside Item Filter.",
-            "fa-gem",
-            9000,
-          );
+          if (await save()) say(news.title, news.text, "fa-gem", 12_000);
         } catch (e) {
           console.warn("The filter was not written again", e);
         }
@@ -314,4 +465,9 @@ export function keepFilter() {
     },
     { immediate: true },
   );
+  // while you only farm nothing else asks for new prices
+  const { queuePricesFetch } = usePoeninja();
+  setInterval(() => {
+    if (on()) queuePricesFetch();
+  }, REFRESH_MS);
 }

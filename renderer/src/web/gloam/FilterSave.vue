@@ -32,7 +32,9 @@
         <li>Pick Gloamscale and save.</li>
       </ol>
       <p class="mt-1 text-gray-400">
-        After a later save, the reload button is enough.
+        After a later save, the reload button is enough{{
+          cfg.reloadKey ? `, or ${cfg.reloadKey} in the game` : ""
+        }}.
       </p>
     </section>
   </div>
@@ -42,15 +44,13 @@
 // Writes the loot filter into the game's folder and says how to switch it on.
 import { computed, shallowRef, watch } from "vue";
 import { usePoeninja } from "../background/Prices";
-import { movedSince } from "./loot";
 import { charRows, titleOf } from "./profiles";
 import { FilterError, useLoot } from "./use-loot";
 
 const {
   cfg,
   loot,
-  tiers,
-  drops,
+  moved: changed,
   ready,
   choices,
   busy,
@@ -89,9 +89,7 @@ const status = computed(() => {
     hour: "2-digit",
     minute: "2-digit",
   });
-  const moved = drops.value.length
-    ? movedSince(s.tiers, drops.value, tiers.value ?? []).length
-    : 0;
+  const moved = changed.value.length;
   const why =
     s.choices !== choices.value
       ? "Your choices or level changed since, so save it again."

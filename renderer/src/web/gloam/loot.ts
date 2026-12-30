@@ -5,7 +5,7 @@ import type { ExchangeRow } from "@/web/background/Prices";
 import { Element } from "./config";
 import type { Rates } from "./build";
 import { KITS } from "./kit";
-import { Lean, leanBlocks } from "./lean";
+import { Lean, leanBlocks, uniqueStep, whiteStep } from "./lean";
 import {
   colors,
   css,
@@ -410,16 +410,44 @@ ${repaint(needs.own ? hideOffClass(text, weaponsIn(needs), notIn(needs)) : text)
 export const filterDue = (made: number, now: number) =>
   strictFor(made) !== strictFor(now) || (now < 65 && Math.abs(now - made) >= 5);
 
-/** Drops that would light up differently if the filter was saved again. What
- * stays quiet either way doesn't count. */
+/** The step of everything the filter goes by, under the name it has in `saved` */
+export function stepsOf(
+  drops: Priced[],
+  tiers: Tier[],
+  lean?: Pick<Lean, "uniques" | "whites" | "minEx"> | null,
+): Record<string, number> {
+  const loud = tiers.filter((t) => !t.quiet);
+  const out = Object.fromEntries(drops.map((d) => [d.name, d.tier]));
+  for (const u of lean?.uniques ?? []) {
+    const i = uniqueStep(u, loud, lean!.minEx);
+    if (i !== -1) out[`unique: ${u.base}`] = i;
+  }
+  for (const w of lean?.whites ?? []) {
+    const i = whiteStep(w, loud);
+    if (i !== -1) out[`white: ${w.base}`] = i;
+  }
+  return out;
+}
+
+/** What would light up differently if the filter was saved again. What stays
+ * quiet either way doesn't count. */
 export function movedSince(
   saved: Record<string, number>,
-  drops: Priced[],
+  now: Record<string, number>,
   tiers: Tier[],
 ): string[] {
   const loud = (i: number | undefined) =>
     i == null || !tiers[i] || tiers[i].quiet ? -1 : i;
-  const now = new Map(drops.map((d) => [d.name, d.tier]));
-  const names = new Set([...Object.keys(saved), ...now.keys()]);
-  return [...names].filter((n) => loud(saved[n]) !== loud(now.get(n)));
+  const names = new Set([...Object.keys(saved), ...Object.keys(now)]);
+  return [...names].filter((n) => loud(saved[n]) !== loud(now[n]));
 }
+/** "white: Heavy Belt" as you would say it */
+export const sayStep = (name: string) =>
+  name
+    .replace(/^white: (.*)$/, "white $1")
+    .replace(/^unique: (.*)$/, "uniques on $1");
+/** "A, B and 3 more" */
+export const sayFew = (names: string[]) =>
+  names.length > 3
+    ? `${names.slice(0, 2).join(", ")} and ${names.length - 2} more`
+    : names.join(", ").replace(/, ([^,]*)$/, " and $1");

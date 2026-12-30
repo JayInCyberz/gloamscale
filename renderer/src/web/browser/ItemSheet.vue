@@ -51,16 +51,18 @@
       </div>
       <dl v-if="deal" class="tnum flex gap-8">
         <div>
-          <dt>{{ deal.listed ? "List at" : "Average" }}</dt>
+          <dt>
+            {{ deal.own ? "Your price" : deal.listed ? "List at" : "Average" }}
+          </dt>
           <dd class="text-gray-100">
-            {{ deal.listed ? listTag(deal.list) : state.price }}
+            {{ deal.listed && !deal.own ? listTag(deal.list) : state.price }}
           </dd>
         </div>
-        <div v-if="deal.listed">
+        <div v-if="deal.listed && !deal.own">
           <dt>Quick sale</dt>
           <dd class="text-gray-300">{{ listTag(deal.quick) }}</dd>
         </div>
-        <div>
+        <div v-if="!deal.own">
           <dt>How sure</dt>
           <dd :class="TRUST[deal.trust].color">{{ TRUST[deal.trust].text }}</dd>
         </div>
@@ -79,6 +81,7 @@
       }}
     </p>
 
+    <my-price v-if="ownable" :target="ownable" />
     <wrong-price :state="state" />
 
     <div class="flex flex-wrap items-start gap-x-8">
@@ -445,6 +448,8 @@ import { fitRows, whyCall, whyPrice, WORDS } from "../gloam/why";
 import WhyBox from "../gloam/WhyBox.vue";
 import VersusTable from "../gloam/VersusTable.vue";
 import WrongPrice from "../gloam/WrongPrice.vue";
+import MyPrice from "../gloam/MyPrice.vue";
+import { ownTarget } from "../gloam/own";
 import { num, useMoney } from "../gloam/useMoney";
 
 const props = defineProps<{ state?: PanelState }>();
@@ -488,6 +493,9 @@ function tryIt() {
   go({ tab: "character", view: "whatif" });
 }
 const deal = computed(() => props.state?.deal ?? null);
+const ownable = computed(() =>
+  item.value ? ownTarget(item.value, props.state?.item?.name ?? "") : null,
+);
 /** nothing close was up, so the differences matter most */
 const wide = computed(() =>
   props.state?.versus?.wide ? props.state.versus : null,

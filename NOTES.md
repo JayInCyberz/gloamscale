@@ -1,3 +1,10 @@
+**1.48: your own prices, and a filter that keeps up**
+- **Set my price** on the item sheet, or in the Loot tab by name. Yours wins over the looked-up one until you clear it, and it always says that it is yours. It counts for the tag, the sheet, Remnant rewards and the loot filter.
+- **The loot filter follows by itself:** set or clear a price and the file is written again within seconds. When market prices move a drop clearly to another step, it is written again too, once an hour at most. For this you must have saved the filter once.
+- **A small reminder in the game** names what changed, and only shows when something did.
+- **Ctrl + 8 reloads the filter:** one press types the game's own command, /reloaditemfilter. Nothing is sent by itself. Change the key in Settings, Hotkeys.
+- **Good to know:** a filter can't see mods. A price on a rare counts for that one item only, a price on a white base for every white one of it.
+
 **1.47: white belts always light up**
 - **White Heavy Belts and Utility Belts always show with a sound and a beam,** at every level and setting. They count as 20 exalted until you price check one, and then follow that price for three days. A low check no longer hides them.
 - **To get it:** Save filter in the Loot tab, then the reload button in the game.

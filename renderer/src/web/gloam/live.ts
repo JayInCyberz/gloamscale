@@ -55,6 +55,8 @@ import { craftLine } from "./craft";
 import { useCraft } from "./use-craft";
 import { brief, craftFirst, craftWhy } from "./sheet";
 import { useSales } from "./use-sales";
+import { ownTarget } from "./own";
+import { useOwn } from "./use-own";
 import { howLong } from "./sales";
 import { kindOf, withLesson } from "./learn";
 import { useTree } from "./use-tree";
@@ -132,7 +134,7 @@ export const useLive = createGlobalState(() => {
     ),
   );
   const sales = useSales();
-  const price = computed(() => {
+  const looked = computed((): PriceInfo | null => {
     const plain =
       found.value &&
       priceFromListings(
@@ -169,6 +171,17 @@ export const useLive = createGlobalState(() => {
       : null;
   });
 
+  const ownPrices = useOwn();
+  const own = computed(() =>
+    item.value ? ownPrices.find(ownTarget(item.value, title.value)) : undefined,
+  );
+  /** yours wins, whatever the lookup says */
+  const price = computed(
+    (): PriceInfo | null =>
+      (item.value && ownPrices.priceOf(ownTarget(item.value, title.value))) ||
+      looked.value,
+  );
+
   /** the price of an earlier check, if it is from the past day */
   const lastPrice = shallowRef<PriceInfo | null>(null);
   function priceFromPast(i: ParsedItem): PriceInfo | null {
@@ -199,11 +212,23 @@ export const useLive = createGlobalState(() => {
   const big = computed(() => {
     const p = price.value;
     if (!p) return "";
+    if (p.own && count.value === 1) {
+      return `${num(own.value!.amount)} ${own.value!.coin}`;
+    }
     if (p.source === "poe.ninja") return fmtEx(p.mid * count.value);
     return listTag(p.list);
   });
   const small = computed(() => {
     const p = price.value;
+    if (p?.own) {
+      const was = looked.value;
+      return [
+        count.value > 1 ? `Your price, ${fmtEx(p.mid)} each` : "Your price",
+        was && `the app finds ${fmtEx(was.list)}`,
+      ]
+        .filter(Boolean)
+        .join(", ");
+    }
     if (p?.source === "poe.ninja") {
       return count.value > 1
         ? `${count.value} at ${fmtEx(p.mid)} each`
@@ -225,6 +250,7 @@ export const useLive = createGlobalState(() => {
   /** how far to trust the price, in a few words for the tag */
   const sure = computed(() => {
     const p = price.value;
+    if (p?.own) return "your price";
     if (!p || p.source === "poe.ninja") return "";
     const word = found.value?.wide
       ? "rough, wider search"
@@ -338,7 +364,7 @@ export const useLive = createGlobalState(() => {
     const i = item.value;
     const p = price.value;
     before.value = undefined;
-    if (!i || p?.source !== "listings" || p.from) return;
+    if (!i || p?.source !== "listings" || p.from || p.own) return;
     const key = hash(itemKey(i));
     past = remember(past, key, p.list, Date.now(), leagues.selectedId.value);
     before.value = past[0].before;
@@ -414,7 +440,8 @@ export const useLive = createGlobalState(() => {
         ex: t.ex,
         league: leagues.selectedId.value,
         ...(price.value?.source === "listings" &&
-          !price.value.from && {
+          !price.value.from &&
+          !price.value.own && {
             est: price.value.raw ?? price.value.list,
             thin: price.value.trust === "thin",
             kind: kindOf(i),
@@ -665,6 +692,7 @@ export const useLive = createGlobalState(() => {
         trust: p.trust,
         listed: p.source === "listings",
         notes: p.notes,
+        own: p.own,
         slope: p.slope,
         raw: p.raw,
         lesson: p.lesson,
@@ -677,7 +705,10 @@ export const useLive = createGlobalState(() => {
       why: call.value?.why ?? "",
       price: big.value,
       range: small.value,
-      quick: p?.source === "listings" ? `Quick sale ${listTag(p.quick)}` : "",
+      quick:
+        p?.source === "listings" && !p.own
+          ? `Quick sale ${listTag(p.quick)}`
+          : "",
       trend: trend.value,
       craft: craft.value,
       busy: busy.value,

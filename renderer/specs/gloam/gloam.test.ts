@@ -34,6 +34,7 @@ import {
   weaponsOf,
   MARK,
   movedSince,
+  stepsOf,
   rankDrops,
   tiersFor,
 } from "@/web/gloam/loot";
@@ -1710,11 +1711,12 @@ describe("loot filter", () => {
     );
     expect(text).not.toContain("Your build");
     const saved = Object.fromEntries(drops.map((d) => [d.name, d.tier]));
-    expect(movedSince(saved, drops, tiers)).toEqual([]);
+    const now = stepsOf(drops, tiers);
+    expect(movedSince(saved, now, tiers)).toEqual([]);
     expect(
       movedSince(
         { ...saved, "Chaos Orb": 1, "Old Orb": 3, "Exalted Orb": 6 },
-        drops,
+        now,
         tiers,
       ).sort(),
     ).toEqual(["Chaos Orb", "Old Orb"]);

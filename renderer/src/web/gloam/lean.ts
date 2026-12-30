@@ -13,12 +13,20 @@ export interface UniqueBase {
   /** one or more on it have no price */
   open: boolean;
 }
+export interface White {
+  base: string;
+  /** by your own price or your last check; null = not checked lately */
+  ex: number | null;
+  /** you set the price yourself */
+  own?: boolean;
+  /** not one for Orbs of Chance: only lights up if your price is high enough */
+  extra?: boolean;
+}
 export interface Lean {
   /** what one must be worth to light up, in exalted */
   minEx: number;
   uniques: UniqueBase[];
-  /** white belts and the like, by your last check; null = not checked lately */
-  whites: Array<{ base: string; ex: number | null }>;
+  whites: White[];
   gems: GemPrice[];
   /** the highest waystone tier you run */
   tier: number;
@@ -96,6 +104,22 @@ export function uniqueBases(
     out.set(base, b);
   }
   return [...out.values()].sort((a, b) => (a.base < b.base ? -1 : 1));
+}
+
+/** The step a base's uniques light up on, -1 when none is worth it */
+export function uniqueStep(u: UniqueBase, loud: Tier[], minEx: number): number {
+  if (u.top == null || u.top < minEx) return -1;
+  const tierOf = (ex: number) => loud.findIndex((t) => ex >= t.from);
+  // could be the dear one, but mostly is another: a step down
+  return !u.open && u.low! >= minEx
+    ? tierOf(u.low!)
+    : Math.min(loud.length - 1, tierOf(u.top) + 1);
+}
+/** The step of a white base. Those for Orbs of Chance always have one, also
+ * after a check that came back low. */
+export function whiteStep(w: White, loud: Tier[]): number {
+  const i = loud.findIndex((t) => (w.ex ?? WHITE_EX) >= t.from);
+  return i === -1 && !w.extra ? loud.length - 1 : i;
 }
 
 const quote = (names: string[]) => names.map((n) => `"${n}"`).join(" ");
@@ -200,10 +224,8 @@ export function leanBlocks(
   const at: string[][] = loud.map(() => []);
   const cheap: string[] = [];
   for (const u of lean.uniques) {
-    if (u.top != null && u.top >= minEx) {
-      const sure = !u.open && u.low! >= minEx;
-      // could be the dear one, but mostly is another: a step down
-      const i = sure ? tierOf(u.low!) : Math.min(last, tierOf(u.top) + 1);
+    const i = uniqueStep(u, loud, minEx);
+    if (i !== -1) {
       at[i].push(u.base);
     } else if (
       u.top != null ? !u.open || lowish.has(u.base) : low.has(u.base)
@@ -300,16 +322,18 @@ export function leanBlocks(
 
   // ---- gear: a name doesn't say what it rolled, so only the best chances
   for (const w of lean.whites) {
-    // always worth the click, also after a check that came back low
-    const i = tierOf(w.ex ?? WHITE_EX);
+    const i = whiteStep(w, loud);
+    if (i === -1) continue;
     named(
       "Show",
-      w.ex == null
-        ? "White: sells for Orbs of Chance"
-        : "White: by your last check",
+      w.own
+        ? "White: your own price"
+        : w.ex == null
+          ? "White: sells for Orbs of Chance"
+          : "White: by your last check",
       [w.base],
       ["Corrupted False", "Rarity Normal"],
-      loud[i === -1 ? last : i].style,
+      loud[i].style,
     );
   }
   for (const [type, tier] of EXOTIC) {
