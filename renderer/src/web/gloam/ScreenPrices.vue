@@ -151,7 +151,7 @@ const line = computed(() => {
   }
   if (a.read) return null;
   return a.kind === "hover"
-    ? "Can't tell which item that is. Try again."
+    ? "No name here this key prices. For your own gear use the price key."
     : "Nothing to compare here. Open a Remnant's list of rewards, or hold the cursor on a Ritual favour.";
 });
 

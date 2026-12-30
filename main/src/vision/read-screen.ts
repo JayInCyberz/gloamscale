@@ -33,6 +33,19 @@ export function fromBgra(
 const TOOLTIP =
   /stack size|item level|right click|requires|uses remaining|limited to/i;
 
+/** The lines of the tooltip and no others: a screen also shows people's chat */
+export function tooltipLines(labels: ScreenLabel[]): string[] {
+  const at = labels.find((l) => TOOLTIP.test(l.text));
+  if (!at) return [];
+  const mid = (at.x0 + at.x1) / 2;
+  return labels
+    .filter(
+      (l) => l.y0 <= at.y1 && l.y0 > at.y0 - 0.12 && l.x0 < mid && l.x1 > mid,
+    )
+    .slice(-6)
+    .map((l) => l.text.slice(0, 60));
+}
+
 export function readScreen(
   full: RgbaImage,
   read: ReadLine,

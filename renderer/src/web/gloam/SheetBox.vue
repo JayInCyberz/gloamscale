@@ -3,7 +3,7 @@
     <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
       <span class="text-gray-100">Update from the game</span>
       <span class="flex-1 text-gray-400">
-        Open your character panel, scroll to Resistances and press
+        Open your character panel in the game and press
         <kbd v-if="cfg.sheetKey">{{ cfg.sheetKey }}</kbd><template v-else
           >the key you set in Settings</template
         >. Or paste a screenshot of it here with Ctrl + V.

@@ -43,6 +43,9 @@ export interface Look {
   /** names or words found */
   found?: number;
   kind?: string;
+  /** the panel's rows or the tooltip's lines as they were read, for a report
+   * when nothing came of them. Nothing else on the screen. */
+  saw?: string[];
   ms?: number;
   why?: string;
 }

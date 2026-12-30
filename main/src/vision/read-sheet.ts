@@ -48,6 +48,8 @@ export function readSheet(
     if (part !== img && isDeath(words)) continue;
     if (isDeath(words)) return { words, rows: headline(clean, words, line) };
     if (useful(words)) {
+      const top = topBox(part, words, k, line);
+      if (top.length) return { words, rows: top };
       const rows = again(clean, words, line);
       if (rows.length < 4) {
         // a line that was missed often shows at another size
@@ -82,6 +84,52 @@ function headline(img: RgbaImage, words: SheetWord[], line: ReadLine) {
   const y0 = Math.max(0, Math.round(secs.y0 - tall / 2));
   const y1 = Math.min(img.height, Math.round(secs.y1 + tall / 2));
   return [line(crop(img, x0, y0, x1 - x0, y1 - y0))];
+}
+
+/**
+ * The box near the top of the panel: "Fire 38% (38%)" beside "Cold 41% (41%)",
+ * "Lightning" and "Chaos" below, under the word "Resistances". Places are
+ * counted in widths of that word. Each cell is read at two sizes, so a slip in
+ * one shows. Without the four names it is something else, like the heading of
+ * the list further down.
+ */
+const CELLS = [
+  { name: /^fire/i, x: -2.72, y: 0.54 },
+  { name: /^c(?!h)[a-z]{2,4}\b/i, x: 0.73, y: 0.54 },
+  { name: /^light?[a-z]+/i, x: -2.72, y: 1.25 },
+  { name: /^cha[a-z]+/i, x: 0.73, y: 1.25 },
+  // further up, and it stays there when the panel scrolls
+  { name: /^level \d/i, x: -3.18, y: -3.74 },
+];
+function topBox(
+  img: RgbaImage,
+  words: SheetWord[],
+  k: number,
+  line: ReadLine,
+): string[] {
+  for (const w of words.filter((w) => /^res[a-z]{6,9}s$/i.test(w.text))) {
+    const wide = (w.x1 - w.x0) / k;
+    const mid = [(w.x0 + w.x1) / 2 / k, (w.y0 + w.y1) / 2 / k];
+    // letters about 34 high: at that size it reads best
+    const sizes = [34, 44].map((tall) => tall / (wide * 0.135));
+    const rows: string[] = [];
+    let named = 0;
+    for (const cell of CELLS) {
+      const x0 = Math.max(0, Math.round(mid[0] + cell.x * wide));
+      const y0 = Math.max(0, Math.round(mid[1] + (cell.y - 0.14) * wide));
+      const x1 = Math.min(img.width, Math.round(x0 + 2.45 * wide));
+      const y1 = Math.min(img.height, Math.round(y0 + 0.28 * wide));
+      if (x1 - x0 < wide || y1 - y0 < 5) continue;
+      const cut = crop(img, x0, y0, x1 - x0, y1 - y0);
+      const read = sizes
+        .map((s) => line(ocrPrep(grow(cut, s), INK)))
+        .filter((t) => cell.name.test(t));
+      if (read.length && cell.y > 0) named++;
+      rows.push(...read);
+    }
+    if (named >= 3) return rows;
+  }
+  return [];
 }
 
 /** A row on its own is read in another way, so what one misses the other may see */

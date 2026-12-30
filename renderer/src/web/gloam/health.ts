@@ -227,7 +227,9 @@ export function checkUp(h: Health, p: PageFacts, now: number): Row[] {
           ]
         : [
             "bad",
-            "No name was recognised. Wait until the tooltip shows, then press again.",
+            h.screen!.kind === "hover"
+              ? "The tooltip was read, but holds no name this key prices. It is for currency, omens, runes, uniques, waystones and Ritual favours. For your own gear use the price key."
+              : `Nothing to price was open. Hold the cursor on a currency in your stash until its tooltip shows, then press ${p.keys.screen}.`,
           ];
     },
     "Were the name and the price right?",
@@ -236,14 +238,14 @@ export function checkUp(h: Health, p: PageFacts, now: number): Row[] {
     "sheet",
     p.keys.sheet,
     "Character panel",
-    `Open the character panel, scroll to Resistances and press ${p.keys.sheet}.`,
+    `Open the character panel and press ${p.keys.sheet}.`,
     h.sheet,
     () => {
       const got = p.sheet;
       if (!got || got.at < h.sheet!.at - 5000) {
         return [
           now - h.sheet!.at < 5000 ? "wait" : "bad",
-          "No resistances were found. Scroll them into view and press again.",
+          "No resistances were found. Open the character panel, scrolled to the top, and press again.",
         ];
       }
       return [
@@ -446,6 +448,13 @@ export function reportText(
     h.screen && `screen ${h.screen.kind ?? "-"} ${h.screen.found ?? 0} labels`,
     h.sheet && `panel ${h.sheet.found ?? 0} rows, ${h.sheet.ms ?? 0} ms`,
   ].filter(Boolean);
+  // only when it went wrong, and only the lines that matter to it
+  const bad = (id: string) =>
+    rows.some((r) => r.id === id && r.state === "bad");
+  const saw = [
+    ...(bad("screen") ? (h.screen?.saw ?? []).map((l) => `tooltip: ${l}`) : []),
+    ...(bad("sheet") ? (h.sheet?.saw ?? []).map((l) => `panel: ${l}`) : []),
+  ];
   return scrub(
     [
       `Gloamscale ${h.version} on ${h.os}`,
@@ -453,6 +462,7 @@ export function reportText(
       "",
       ...sorted.map(line),
       ...(times.length ? ["", `Readings: ${times.join("; ")}`] : []),
+      ...saw,
       "",
       "Log",
       h.lines.trim() || "(empty)",

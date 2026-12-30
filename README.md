@@ -107,7 +107,7 @@ Your character's name sits at the top right. Click it to switch, add, rename or 
 
 ## Read your character panel
 
-Open your character panel in the game, scroll down to **Resistances** and press **Ctrl + 9**. Or paste a screenshot on the browser page's Character tab with Ctrl + V, or choose a picture there.
+Open your character panel in the game and press **Ctrl + 9**. The resistances near its top are what it reads, so there is no need to scroll. Or paste a screenshot on the browser page's Character tab with Ctrl + V, or choose a picture there.
 
 - It reads the four resistances, and your level when it is in the picture. Everything that depends on them follows: price checks, fixes, the gear plan and the loot filter. **Undo** puts the old numbers back.
 - What it can't read it says, and leaves as it was. It reads English only. The picture stays on your PC and is not saved.

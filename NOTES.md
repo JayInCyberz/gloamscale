@@ -1,3 +1,10 @@
+**1.57: the two screen keys, after the first report from a real PC**
+
+- **Character panel (Ctrl + 9):** it reads the resistances in the box near the top, so you no longer scroll. It works on a 4K screen, and takes your level and class with it. Each number is read twice, and one that doesn't add up is left as it was. The list further down still works too.
+- A lost minus or a percent sign read as digits no longer costs you the number, as long as the panel's second number settles it.
+- **Rewards and favours (Ctrl + 0):** magic waystones and other names with extra words around them are recognised now. When the key can't help, it says what it is for.
+- **Check-up:** when one of these keys fails, the report shows the lines it read from the panel or the tooltip, and nothing else from your screen.
+
 **1.56: items by their full name**
 
 - **Every list shows an item's own name:** "Storm Stride, Bladed Shoes" where it said "Bladed Shoes, Bladed Shoes". On Windows the app couldn't read the name line, so every rare went by its base. Magic items keep their whole name too.
