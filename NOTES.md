@@ -1,3 +1,9 @@
+**1.87: priorities worked out on your build**
+
+- **Priorities from your own build.** "Work them out on my build" tries one good roll of each stat on your whole build and sets the sliders by what it adds in damage and survival. The percentages stand next to them. Every fit score, search and list of upgrades goes by these sliders, and until now they came from a rule of thumb.
+- It says so when something you wear is switched off for want of an attribute, since the numbers would be wrong then.
+- A resistance far under its goal stays high, and stats without a number, such as movement speed, stay as you had them.
+
 **1.86: jewels tried on your build**
 
 - **Jewels on your whole build.** Gems and jewels has a button "Which rolls are best for me?" that tries every roll of a new Emerald, Sapphire and Ruby on your build, for damage and for survival.

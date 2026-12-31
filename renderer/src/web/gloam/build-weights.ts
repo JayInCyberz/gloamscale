@@ -1,0 +1,78 @@
+// Priorities from the damage engine: what one good roll of each stat does for the
+// whole build, for damage and for staying alive.
+import { type GloamConfig, RES_KEY } from "./build";
+import { ELEMENTS } from "./config";
+import { both, type Gain } from "./gains";
+import { linesGain } from "./line-gains";
+import { styleOf } from "./style";
+import { goalOf } from "./suggest";
+
+/** A good roll of each, on the gear that has it. What isn't here has no number
+ * or, like % physical, counts only on the weapon it is on. */
+const ROLL: Record<string, string> = {
+  coldRes: "+40% to Cold Resistance",
+  chaosRes: "+22% to Chaos Resistance",
+  lightRes: "+40% to Lightning Resistance",
+  fireRes: "+40% to Fire Resistance",
+  meleeLevel: "+2 to Level of all Melee Skills",
+  projLevel: "+2 to Level of all Projectile Skills",
+  skillLevel: "+2 to Level of all Spell Skills",
+  minionLevel: "+2 to Level of all Minion Skills",
+  flatPhys: "Adds 8 to 14 Physical Damage to Attacks",
+  flatLight: "Adds 1 to 40 Lightning Damage to Attacks",
+  flatFire: "Adds 14 to 22 Fire Damage to Attacks",
+  flatCold: "Adds 12 to 20 Cold Damage to Attacks",
+  attackSpeed: "12% increased Attack Speed",
+  critDamage: "35% increased Critical Damage Bonus",
+  critChance: "35% increased Critical Hit Chance",
+  life: "+100 to maximum Life",
+  es: "+50 to maximum Energy Shield",
+  evasion: "+200 to Evasion Rating",
+  armourStat: "+200 to Armour",
+  accuracy: "+300 to Accuracy Rating",
+  spellDmg: "60% increased Spell Damage",
+  castSpeed: "20% increased Cast Speed",
+  attackEle: "40% increased Elemental Damage with Attacks",
+  extraDmg: "Gain 15% of Damage as Extra Cold Damage",
+  minionDmg: "Minions deal 40% increased Damage",
+};
+
+/** a small roll on any piece closes less than this */
+const FAR = 10;
+
+export interface BuildWeights {
+  weights: Record<string, number>;
+  /** what the roll does, by stat */
+  gains: Record<string, Gain>;
+  /** still being tried */
+  left: number;
+}
+export function buildWeights(cfg: GloamConfig): BuildWeights {
+  const hard = styleOf(cfg).hard;
+  const gains: Record<string, Gain> = {};
+  let left = 0;
+  for (const [key, line] of Object.entries(ROLL)) {
+    const gain = linesGain(cfg, [line]);
+    if (gain) gains[key] = gain;
+    else left++;
+  }
+  // one death ends a hardcore character, so staying alive counts double
+  const worth = (g: Gain) => both(g) + (hard ? (g.survival ?? 0) : 0);
+  // the second best is a 5 as well: one stat far ahead would flatten the rest
+  const top = Object.values(gains)
+    .map(worth)
+    .sort((a, b) => b - a)[1];
+  const weights = { ...cfg.weights };
+  if (left || !(top > 0)) return { weights, gains, left };
+  for (const [key, g] of Object.entries(gains)) {
+    weights[key] = Math.max(0, Math.min(5, Math.round((5 * worth(g)) / top)));
+  }
+  for (const el of ELEMENTS) {
+    // far under the goal it is something to fix, whatever one roll of it adds
+    const now = cfg.res[el];
+    const key = RES_KEY[el];
+    if (now != null && goalOf(el) - now >= FAR)
+      weights[key] = Math.max(weights[key], cfg.weights[key] ?? 0);
+  }
+  return { weights, gains, left };
+}

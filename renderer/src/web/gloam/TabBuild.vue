@@ -83,6 +83,14 @@
           <span class="tnum w-3 text-right text-gray-100">{{
             cfg.weights[key] ?? 0
           }}</span>
+          <span
+            v-if="trying && !worked.left"
+            class="tnum w-14 text-right text-gray-400"
+            data-test="weight-gain"
+            >{{
+              worked.gains[key] ? signed(both(worked.gains[key])) : ""
+            }}</span
+          >
         </label>
       </div>
       <button
@@ -93,7 +101,7 @@
       >
         Show {{ idle }} more that do little for you
       </button>
-      <p class="mt-2 text-gray-500">
+      <p v-if="auto" class="mt-2 text-gray-500">
         {{
           style.eclipse
             ? "Starting values are a guess for a dual-dagger Eclipse Shadow Assassin."
@@ -101,6 +109,36 @@
         }}
         They follow your skills until you move one yourself.
       </p>
+      <p v-if="trying" class="tnum mb-1 mt-2 text-gray-300" data-test="worked">
+        <template v-if="engine.error"
+          >Your build could not be worked out. It is tried again in a
+          minute.</template
+        >
+        <template v-else-if="worked.left"
+          >Trying one good roll of each on your build, {{ worked.left }} to
+          go.</template
+        >
+        <template v-else>
+          Set. The percentages are what one good roll adds in damage and
+          survival together. A resistance far under its goal kept at least what
+          it had, and stats without a percentage stayed as they were. Press it
+          again after a big change to your gear.
+        </template>
+        <span v-if="off" class="block text-ember-400">
+          Something you wear is switched off for want of {{ off }}. Fix that
+          first, under What to fix, or these numbers are about a build without
+          it.
+        </span>
+      </p>
+      <button
+        v-if="cfg.character?.code"
+        class="btn-main mr-2 mt-1"
+        :disabled="trying && worked.left > 0 && !engine.error"
+        data-test="weights-engine"
+        @click="workOut"
+      >
+        Work them out on my build
+      </button>
       <button
         v-if="!auto"
         class="btn mr-2 mt-1"
@@ -126,6 +164,9 @@
 import { computed, shallowRef, watch, watchEffect } from "vue";
 import UiToggle from "@/web/ui/UiToggle.vue";
 import { AppConfig } from "../Config";
+import { buildWeights } from "./build-weights";
+import { attributesOf, engine } from "./full-damage";
+import { both, type Gain, signed } from "./gains";
 import { sameWeights, weightsFromBuild } from "./kit";
 import PlayBox from "./PlayBox.vue";
 import { freshWeights, sayStyle, styleOf, weightsForStyle } from "./style";
@@ -173,6 +214,38 @@ const auto = computed(() =>
 const fromBuild = computed(
   () => cfg.value.guide && weightsFromBuild(cfg.value.guide),
 );
+// ---- worked out on the whole build
+const trying = shallowRef(false);
+const worked = computed(() =>
+  trying.value
+    ? buildWeights(cfg.value)
+    : { weights: {}, gains: {} as Record<string, Gain>, left: 0 },
+);
+const waiting = shallowRef(false);
+function workOut() {
+  trying.value = true;
+  waiting.value = true;
+}
+watchEffect(() => {
+  if (!waiting.value || !trying.value || worked.value.left) return;
+  waiting.value = false;
+  cfg.value.weights = { ...worked.value.weights };
+});
+const off = computed(() => {
+  const at = trying.value ? attributesOf(cfg.value) : undefined;
+  return at
+    ? (
+        [
+          ["Str", "Strength"],
+          ["Dex", "Dexterity"],
+          ["Int", "Intelligence"],
+        ] as const
+      )
+        .filter(([a]) => at[a].need > at[a].have)
+        .map(([, name]) => name)
+        .join(" and ")
+    : "";
+});
 function takeBuild() {
   if (fromBuild.value) cfg.value.weights = fromBuild.value;
 }
