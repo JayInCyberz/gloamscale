@@ -449,9 +449,6 @@ const PLAIN_KINDS: Record<string, ItemCategory> = {
   "Amulet": ItemCategory.Amulet,
   "Ring": ItemCategory.Ring,
   "Belt": ItemCategory.Belt,
-  "Targe": ItemCategory.Targe,
-  "Tower Shield": ItemCategory.TowerShield,
-  "Crest Shield": ItemCategory.CrestShield,
 };
 /** the parser's name of a kind, which the trade search goes by */
 export const categoryFor = (kind: string): ItemCategory | null =>

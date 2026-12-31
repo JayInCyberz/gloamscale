@@ -964,7 +964,7 @@ export function fromScratch(
   };
 }
 export const NOT_WEAPON =
-  /^(Amulet|Belt|Body Armour|Boots|Buckler|Focus|Gloves|Helmet|Jewel|Quiver|Ring|Shield)$/;
+  /^(Amulet|Belt|Body Armour|Boots|Buckler|Focus|Gloves|Helmet|Jewel|Quiver|Ring|Targe|Tower Shield|Crest Shield)$/;
 
 /** One line for the price window */
 export function craftLine(a: CraftAdvice, fmtEx: (ex: number) => string) {

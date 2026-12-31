@@ -42,9 +42,6 @@ export const ITEM_CLASSES: Record<string, string> = {
   "Amulet": "Amulets",
   "Ring": "Rings",
   "Belt": "Belts",
-  "Targe": "Targes",
-  "Tower Shield": "Tower Shields",
-  "Crest Shield": "Crest Shields",
   ...Object.fromEntries(Object.values(WEAPON_KINDS)),
 };
 

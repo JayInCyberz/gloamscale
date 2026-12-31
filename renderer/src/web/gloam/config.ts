@@ -600,5 +600,7 @@ export interface ScoredMod {
 }
 
 /** "left ring" inside a sentence, but "Set I main hand" keeps its capitals */
+/** gloves and boots are worn as a pair: "your gloves have", "your belt has" */
+export const isPair = (slot: string) => /^(gloves|boots)$/i.test(slot);
 export const slotWords = (slot: string) =>
   slot.startsWith("Set ") ? slot : slot.toLowerCase();

@@ -1,3 +1,8 @@
+**1.128: Shields and quarterstaves in the crafting helper**
+
+- Fix: 145 shields (Tower Shields, Crest Shields and Targes) were missing from the crafting table, so they got no crafting advice at all. Craft a piece now has them for the off hand, and a copied one gets its advice like any other piece. (Character, Craft; Item page)
+- Fix: essences were never offered for quarterstaves. (Character, Craft; Item page)
+
 **1.127: Build checklist without your character**
 
 - The Build checklist works before your character is read in: it lists the skills with their supports, the gear and the uniques of the build you follow, with prices and boxes to tick. Before, it said only "Read in your character". (Character, Build)

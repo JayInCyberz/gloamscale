@@ -4,6 +4,8 @@
 usage: make-craft.py ModItem.lua Essence.lua bases-dir renderer/public/data/gloam/craft.json
 Source: github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2, src/Data
 
+bases-dir: every file but coin, fishing, flask, incursionlimb and traptool
+
 The tables say where a mod can appear, not how often: every weight is 0 or 1.
 """
 import glob, json, re, sys
@@ -40,10 +42,12 @@ for f in sorted(glob.glob(bases_dir + "/*.lua")):
         bases.setdefault(name[1], sets.index(entry))
 
 essences, swap = [], []
+# the essence table writes some kinds differently from the bases
+KIND = {"Warstaff": "Quarterstaff", "TowerShield": "Tower Shield", "CrestShield": "Crest Shield"}
 for line in open(ess_f, encoding="utf8"):
     m = re.search(r'name = "([^"]+)".*?mods = \{(.*)\}, \},?', line)
     if not m or "the Abyss" in m[1] or "the Breach" in m[1]: continue
-    on = {k: ids[v] for k, v in re.findall(r'\["([^"]+)"\] = "([^"]+)"', m[2]) if v in ids}
+    on = {KIND.get(k, k): ids[v] for k, v in re.findall(r'\["([^"]+)"\] = "([^"]+)"', m[2]) if v in ids}
     # the Perfect and special ones go on a rare item and swap out a random mod
     swaps = not re.match(r"(Lesser |Greater )?Essence of (?!Hysteria|Delirium|Horror|Insanity)", m[1])
     if on: (swap if swaps else essences).append([m[1], on])

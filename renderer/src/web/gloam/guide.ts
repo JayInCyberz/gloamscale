@@ -8,6 +8,7 @@ import {
   GuideBuild,
   GuidePiece,
   SkillInfo,
+  isPair,
   slotWords,
   WornItem,
 } from "./config";
@@ -40,7 +41,7 @@ const LATER = 45;
 const aOr = (w: string) => `${/^[AEIOU]/.test(w) ? "an" : "a"} ${w}`;
 /** gloves and boots are worn as a pair */
 const onePiece = (slot: string, base: string) =>
-  /^(gloves|boots)$/.test(slot) ? base : aOr(base);
+  isPair(slot) ? base : aOr(base);
 
 const ROMAN = /\s+(I|II|III|IV|V)$/;
 const TIER = ["", "I", "II", "III", "IV", "V"];
@@ -255,7 +256,7 @@ function gearCheck(
     ...base,
     kind: "gear",
     todo: missing.length
-      ? `Your ${slot} ${/^(gloves|boots)$/.test(slot) ? "lack" : "lacks"} ${list(missing)}`
+      ? `Your ${slot} ${isPair(slot) ? "lack" : "lacks"} ${list(missing)}`
       : "",
     why: missing.length
       ? `${mine.name}. The build's base is ${goal.base}${baseNeeds ? `, from level ${baseNeeds}` : ""}.`

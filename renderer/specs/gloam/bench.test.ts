@@ -5,11 +5,12 @@ import {
   basesOf,
   fitWorth,
   fromScratch,
+  NOT_WEAPON,
   setCraftData,
   stepDoes,
 } from "@/web/gloam/craft";
 import { defaultGloam, ELEMENTS, fitOf, ScoredMod } from "@/web/gloam/build";
-import { byBuiltIn, plainLines } from "@/web/gloam/pieces";
+import { byBuiltIn, ITEM_CLASSES, plainLines } from "@/web/gloam/pieces";
 import { setTiers } from "@/web/gloam/tiers";
 
 const data = (name: string) =>
@@ -160,6 +161,38 @@ describe("from a bare base", () => {
   it("knows the bases of a slot", () => {
     expect(basesOf("Ring")).toContain("Sapphire Ring");
     expect(basesOf("Dagger").length).toBeGreaterThan(3);
+  });
+});
+
+describe("the crafting table", () => {
+  it("knows every kind you can wear, and the essences by the same names", () => {
+    const { sets, essences, swap } = data("craft") as {
+      sets: Array<[string, string[]]>;
+      essences: Array<[string, Record<string, number>]>;
+      swap: Array<[string, Record<string, number>]>;
+    };
+    const kinds = new Set(sets.map(([kind]) => kind));
+    const lost = Object.keys(ITEM_CLASSES).filter((k) => !kinds.has(k));
+    expect(lost).toEqual([]);
+    const named = new Set(
+      [...essences, ...swap].flatMap(([, on]) => Object.keys(on)),
+    );
+    // traps aren't in the game's shops or tables yet
+    expect([...named].filter((k) => !kinds.has(k))).toEqual(["TrapTool"]);
+  });
+  it("crafts on shields, which are no weapons", () => {
+    const [name] = basesOf("Tower Shield");
+    const s = fromScratch(
+      name,
+      "Tower Shields",
+      80,
+      "Set I off hand",
+      defaultGloam(),
+      () => 0.5,
+      1,
+    )!;
+    expect(s.ways.length).toBeGreaterThan(0);
+    expect(NOT_WEAPON.test("Crest Shield")).toBe(true);
   });
 });
 

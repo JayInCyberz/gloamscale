@@ -28,14 +28,15 @@ export const WEAPON_KINDS: Record<string, [kind: string, itemClass: string]> = {
   "Quiver": ["Quiver", "Quivers"],
   "Focus": ["Focus", "Foci"],
   "Buckler": ["Buckler", "Bucklers"],
+  "Targe": ["Targe", "Targes"],
+  "Shield": ["Tower Shield", "Tower Shields"],
+  "CrestShield": ["Crest Shield", "Crest Shields"],
 };
 /** "Quarterstaff" for the parser's "Warstaff" */
 export const sayKindOf = (category: string) =>
   ({
     TrapTool: "Trap",
-    Shield: "Tower Shield",
     TowerShield: "Tower Shield",
-    CrestShield: "Crest Shield",
   })[category] ??
   WEAPON_KINDS[category]?.[0] ??
   category;
