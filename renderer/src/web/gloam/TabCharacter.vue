@@ -109,6 +109,7 @@
                 </div>
               </div>
             </div>
+            <progress-line />
             <p v-if="error && !importing" class="mt-2 text-red-400">
               {{ error }}
             </p>
@@ -425,6 +426,8 @@ import { codeFrom, ninjaCharacter, PobError, readCharacter } from "./pob";
 import { classNow, titleOf } from "./profiles";
 import { freshWeights, playOf, needRes } from "./style";
 import { useProfiles } from "./use-profiles";
+import ProgressLine from "./ProgressLine.vue";
+import { keepReading, keepStart } from "./progress";
 import SheetBox from "./SheetBox.vue";
 import { goalOf, maxGemLevel, Suggestion, unseenSlots, Want } from "./suggest";
 import BestBuys from "./BestBuys.vue";
@@ -560,6 +563,7 @@ async function load(text: string) {
         `This is a ${found.info.className}, and ${titleOf(me.value)} is a ${now}. Pick or add the right character at the top first. Nothing was changed.`,
       );
     }
+    keepStart(c);
     const page = ninjaCharacter(text);
     if (page) c.myLink = text.trim();
     edit(c.charId, {
@@ -586,6 +590,7 @@ async function load(text: string) {
     if (found.tree) c.myTree = { spec: found.tree, at: Date.now() };
     c.level = found.info.level;
     freshWeights(c, !own);
+    keepReading(c);
     setPlayerLevel(found.info.level);
     saveConfig();
     forget();
