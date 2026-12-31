@@ -109,7 +109,7 @@ export function collect(s: FindInput): Hit[] {
         ...(does ? [does] : []),
         p.unique
           ? "poe.ninja average for this unique. Rolls can move it a lot, so check your own one."
-          : "poe.ninja average, refreshed about every half hour. Prices move fast.",
+          : "The average of finished trades, refreshed about every half hour. Prices move fast.",
       ],
       also: ALSO[p.name] ?? "",
       weight: 0.3 + 0.7 * Math.sqrt((p.volume ?? 0) / most),

@@ -5,7 +5,13 @@ import { useLeagues } from "./Leagues";
 import { AppConfig } from "../Config";
 import { PriceCheckWidget } from "../overlay/widgets";
 import { currencyArt } from "../ui/art";
-import { exchangePrices, HOUR_OLD_MS } from "./exchange-prices";
+import {
+  exchangePrices,
+  ExchangePrice,
+  HOUR_OLD_MS,
+  sayLines,
+} from "./exchange-prices";
+import { exchangeNames } from "../gloam/flips";
 import { keepPrices, keptPrices } from "./kept-prices";
 import { DropEntry, ITEM_BY_REF } from "@/assets/data";
 
@@ -204,7 +210,7 @@ export const usePoeninja = createGlobalState(() => {
 
     const tables = splitJsonBlob(jsonBlob, ninjaSchema);
     if (!tables.length) throw new Error("The price feed came back empty");
-    use(tables, ninjaXchg.rates, at);
+    use([...tables, ...missing(tables)], ninjaXchg.rates, at);
     fromExchange.value = false;
     uniquesAt.value = undefined;
   }
@@ -240,6 +246,52 @@ export const usePoeninja = createGlobalState(() => {
     updatedAt.value = at;
   }
 
+  /** Support gems trade on the exchange too and are looked up as gems */
+  function tablesOf(rows: ExchangePrice[]): PriceDatabase {
+    const isGem = (r: ExchangePrice) => !!ITEM_BY_REF("GEM", r.name)?.length;
+    return [
+      { ns: "ITEM", lines: sayLines(rows.filter((r) => !isGem(r))) },
+      { ns: "GEM", lines: sayLines(rows.filter(isGem)) },
+    ].map((t) => ({ ...t, cx: true, url: "currency" }));
+  }
+
+  /** what the server's list lacks but the exchange trades */
+  let gaps: ExchangePrice[] = [];
+  let gapsFor = 0;
+  const filled = new WeakSet<object>();
+  function missing(tables: PriceDatabase): PriceDatabase {
+    const rows = gaps.filter(
+      ({ name }) =>
+        !tables.some((t) => t.lines.includes(`"name":${JSON.stringify(name)}`)),
+    );
+    const more = rows.length ? tablesOf(rows) : [];
+    more.forEach((t) => filled.add(t));
+    return more;
+  }
+  /** Something had no price: the exchange's record may know it */
+  async function fillGaps({ name, variant }: DbQuery) {
+    const at = updatedAt.value;
+    const league = loadedFor;
+    if (variant || !at || fromExchange.value || gapsFor === at) return;
+    try {
+      if (!Object.values(await exchangeNames()).includes(name)) return;
+      if (gapsFor === at) return;
+      gapsFor = at;
+      const got = await exchangePrices(league);
+      if (!got || loadedFor !== league || fromExchange.value) return;
+      // a sale or two can be anyone's slip
+      gaps = got.rows.filter((r) => r.units >= 5);
+      const own = PRICES_DB.filter((t) => !filled.has(t));
+      const more = missing(own);
+      if (!more.length) return;
+      PRICES_DB = [...own, ...more];
+      priceCache = new Map<string, CurrencyValue>();
+      dbVersion.value += 1;
+    } catch (e) {
+      console.warn("No prices for what the list lacks", e);
+    }
+  }
+
   let triedExchange = 0;
   /** After a download that failed: no prices, or old ones, become newer ones */
   async function takeExchange(league: string, signal: AbortSignal) {
@@ -255,8 +307,11 @@ export const usePoeninja = createGlobalState(() => {
       if (PRICES_DB.length && got.at <= updatedAt.value) return;
       const rest = PRICES_DB.filter((t) => !t.cx);
       const restAt = uniquesAt.value ?? updatedAt.value;
-      const table = { ns: "ITEM", cx: true, url: "currency", lines: got.lines };
-      use([table, ...rest], got.rates as Record<string, number>, got.at);
+      use(
+        [...tablesOf(got.rows), ...rest],
+        got.rates as Record<string, number>,
+        got.at,
+      );
       uniquesAt.value = rest.length ? restAt : undefined;
       fromExchange.value = true;
       kept.value = false;
@@ -272,6 +327,8 @@ export const usePoeninja = createGlobalState(() => {
       // another league's prices are worse than none
       if (loadedFor) {
         PRICES_DB = [];
+        gaps = [];
+        gapsFor = 0;
         priceCache = new Map<string, CurrencyValue>();
         dbVersion.value += 1;
       }
@@ -399,6 +456,7 @@ export const usePoeninja = createGlobalState(() => {
     if (hit === undefined) {
       hit = searchPrice(query);
       found.set(key, hit);
+      if (!hit) void fillGaps(query);
     }
     // each asker gets one of its own, so that none can change another's
     return hit && { ...hit };
@@ -413,7 +471,8 @@ export const usePoeninja = createGlobalState(() => {
     }).replace(":0}", ":");
     const endSearchString = "}}";
 
-    for (const { ns, cx, url, lines } of PRICES_DB) {
+    for (const table of PRICES_DB) {
+      const { ns, cx, url, lines } = table;
       if (ns !== query.ns) continue;
 
       const startPos = lines.indexOf(searchString);
@@ -427,6 +486,8 @@ export const usePoeninja = createGlobalState(() => {
       return {
         ...info,
         cx,
+        /** worked out from the exchange's own record */
+        finished: cx && (fromExchange.value || filled.has(table)),
         url: `https://poe.ninja/poe2/economy/${selectedLeagueToUrl(false)}/${url}/${info.detailsId}`,
       };
     }
