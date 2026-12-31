@@ -56,6 +56,16 @@ describe("which gem level to buy", () => {
   it("asks for nothing once it is as high as it goes", () => {
     expect(levelToBuy(14, 60, 30, price)).toBeNull();
   });
+  it("names all skills without supports in one step, what hits first", () => {
+    const steps = suggest(
+      who([skill("Berserk", 14), skill("Trinity", 14), skill("Volcano", 14)]),
+    );
+    const step = steps.filter((s) => s.id.startsWith("support-"));
+    expect(step.map((s) => s.title)).toEqual([
+      "Add supports to Volcano, Berserk and Trinity",
+    ]);
+    expect(step[0].why).toMatch(/Start with Volcano, because it hits/);
+  });
   it("puts what helps most for its price first among the steps", () => {
     const cfg = who(
       [
