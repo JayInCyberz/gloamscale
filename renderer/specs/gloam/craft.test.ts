@@ -136,6 +136,52 @@ describe("crafting helper", () => {
       "Sell it instead",
     );
   });
+  it("says a full upgrade is good once you can wear it", () => {
+    const full = ring([LIFE, LIGHT, ACC, CHAOS, COLD, INT]);
+    const cfg = { ...defaultGloam(), budgetEx: 20 };
+    cfg.worn = [wornFrom(parse(ring([LIFE, CHAOS])), "Left ring")];
+    const item = parse(full);
+    const fit = evaluateFit(item, cfg);
+    const can = adviseCraft(item, fit, cfg, (n) => PRICES[n] ?? null, null)!;
+    expect(can.why).toMatch(/^It is good enough to wear and it is full/);
+    const lacks = [{ name: "Intelligence", more: 53 }];
+    const cant = adviseCraft(
+      item,
+      { ...fit, lacks },
+      cfg,
+      (n) => PRICES[n] ?? null,
+      null,
+    )!;
+    expect(cant.title).toBe("Stop, use it as it is");
+    expect(cant.why).toMatch(
+      /^It is good enough to wear once you have 53 more Intelligence and it is full/,
+    );
+  });
+  it("tells flat, % and hybrid evasion apart in what to hope for", () => {
+    const vest = parse(`Item Class: Body Armours
+Rarity: Rare
+Gloom Coat
+Corsair Vest
+--------
+Evasion Rating: 400
+--------
+Item Level: 80
+--------
+${LIFE}
+${CHAOS}`);
+    const cfg = { ...defaultGloam(), budgetEx: 20 };
+    cfg.weights = { ...cfg.weights, evasion: 10 };
+    const a = adviseCraft(
+      vest,
+      evaluateFit(vest, cfg),
+      cfg,
+      (n) => PRICES[n] ?? 1,
+      null,
+    )!;
+    const labels = a.wanted.map((w) => w.label);
+    expect(labels).toContain("% evasion");
+    expect(new Set(labels).size).toBe(labels.length);
+  });
   it("says nothing useful fits when only weak spots are open", () => {
     const a = ask(ring([CHAOS, COLD, INT, LIFE]), {
       worn: [

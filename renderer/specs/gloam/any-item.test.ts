@@ -92,11 +92,15 @@ it("judges anything that can drop", () => {
       const item = read.value;
       const fit = evaluateFit(item, cfg);
       expect(Number.isFinite(fit.score + fit.market), text).toBe(true);
+      const craft = adviseCraft(item, fit, cfg, () => 0.6, 2);
+      // two "Evasion" in what to hope for would say nothing
+      const hoped = craft?.wanted.map((w) => w.label) ?? [];
+      expect(new Set(hoped).size, text).toBe(hoped.length);
       const said = [
         ...[null, price].flatMap((p) =>
           [null, 3].map((ask) => verdict(item, fit, p, ask, 1, true)),
         ),
-        adviseCraft(item, fit, cfg, () => 0.6, 2),
+        craft,
         craftToSell(item, () => 0.6, 2, 20),
         modRows(item, cfg, fit),
         spots(item),

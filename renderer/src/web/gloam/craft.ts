@@ -648,9 +648,7 @@ export function adviseCraft(
       route: null,
       plan: null,
       why: fit.upgrade
-        ? full
-          ? "It is good enough to wear and it is full. Anything that swaps a mod risks more than it is likely to add."
-          : "It is good enough to wear, and more orbs cost more than they are likely to add."
+        ? `It is good enough to wear${fit.lacks?.length ? ` once you have ${fit.lacks.map((l) => `${l.more} more ${l.name === "levels" ? (l.more > 1 ? "levels" : "level") : l.name}`).join(" and ")}` : ""}${full ? " and it is full. Anything that swaps a mod risks more than it is likely to add." : ", and more orbs cost more than they are likely to add."}`
         : !wanted.length
           ? "Nothing you need fits on it."
           : hope < 0.05
@@ -668,7 +666,9 @@ export function adviseCraft(
     kind: "try",
     title: "Worth a try",
     why: fit.upgrade
-      ? "It is good enough to wear already. This could make it better."
+      ? fit.lacks?.length
+        ? "It is good enough to wear once you meet its requirements. This could make it better."
+        : "It is good enough to wear already. This could make it better."
       : "",
     plan: planOf(sure),
     route: routeOf(
@@ -704,7 +704,7 @@ function wantedFrom(
       best.set(`${m.side}|${m.group}`, { m, g });
     }
   }
-  return [...best.values()]
+  const out = [...best.values()]
     .filter((b) => b.g >= least)
     .sort((a, b) => b.g - a.g)
     .slice(0, most)
@@ -720,9 +720,33 @@ function wantedFrom(
         side: m.side,
         key: main.key,
         value: main.value,
+        lines: m.lines,
       };
     });
+  // flat, % and hybrid evasion all read "Evasion" otherwise
+  return out.map(({ lines, ...w }) =>
+    out.filter((o) => o.label === w.label).length > 1
+      ? { ...w, label: kindsOf(lines) }
+      : w,
+  );
 }
+
+/** "Flat evasion and % evasion" */
+const kindsOf = (lines: ScoredMod[]) =>
+  cap(
+    [
+      ...new Set(
+        lines.map((l) => {
+          const name = (l.key ? STAT_LABELS[l.key] : l.text).toLowerCase();
+          // what is scored as evasion without being any
+          const other = /Deflection/.test(l.text) && "deflection";
+          return (
+            other || `${/% increased/.test(l.text) ? "%" : "flat"} ${name}`
+          );
+        }),
+      ),
+    ].join(" and "),
+  );
 
 /** a mod buyers look for, at a roll worth paying for */
 export const SELLS = 2.5;
