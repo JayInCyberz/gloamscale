@@ -604,7 +604,7 @@ function bestRune(
 }
 
 export type Attributes = Record<"Str" | "Dex" | "Int", EngineAttribute>;
-const ATTRS = [
+export const ATTRS = [
   ["Str", "Strength"],
   ["Dex", "Dexterity"],
   ["Int", "Intelligence"],
@@ -613,7 +613,12 @@ const ATTRS = [
 const PER_POINT = 5;
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 const sentence = (s: string) => s[0].toUpperCase() + s.slice(1);
-const listed = (names: string[]) =>
+/** "Dread Bite, Ornate Knife": its own name will do */
+export const plainNames = (off: string[]) =>
+  [...new Set(off.map((n) => n.split(",")[0]))].map((n) =>
+    n === "Support gems" ? "your support gems" : n,
+  );
+export const listed = (names: string[]) =>
   names.length > 3
     ? `${names.slice(0, 2).join(", ")} and ${names.length - 2} more`
     : names.join(", ").replace(/, ([^,]*)$/, " and $1");
@@ -660,10 +665,7 @@ function attributeSteps(
     const rune = cfg.worn.some((w) => w.sockets?.empty)
       ? pickRune(ATTR_RUNES[stat], shop)
       : null;
-    // "Dread Bite, Ornate Knife": its own name will do
-    const off = [...new Set(at.off.map((n) => n.split(",")[0]))].map((n) =>
-      n === "Support gems" ? "your support gems" : n,
-    );
+    const off = plainNames(at.off);
     const many = off.length > 1 || off[0] === "your support gems";
     const have = `${Math.round(at.need)} and you have ${Math.round(at.have)}`;
     const why = [

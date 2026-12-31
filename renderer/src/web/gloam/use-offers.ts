@@ -6,7 +6,8 @@ import { anoints, loadAnoints, pickAnoints, rankAnoints } from "./anoint";
 import { Bid, gainOf, pickOne, rankBids, survivalOf } from "./gains";
 import { PER_PIECE, rankCatalysts } from "./catalysts";
 import { outIsBlind, PLAIN, rankRunes } from "./rune-swaps";
-import { attributesOf, meOf, addsOf } from "./full-damage";
+import { attributesOf, lacksWith, meOf, addsOf } from "./full-damage";
+import { ownName, sayLack } from "./lacks";
 import type { ShopResult } from "./shop";
 import { suggest } from "./suggest";
 import { useGearPlan } from "./use-gear-plan";
@@ -29,6 +30,10 @@ export const useOffers = createGlobalState(() => {
   );
   const me = computed(() => meOf(cfg.value));
 
+  const lackOf = (slot: string, text = "") =>
+    ((text && lacksWith(cfg.value, slot, text)) || [])
+      .map((l) => sayLack(l, ownName(text)))
+      .join(" ");
   const market = computed((): Bid[] => [
     ...steps.value.flatMap((s) =>
       (found[s.id]?.result?.offers ?? []).flatMap((o) => {
@@ -45,6 +50,7 @@ export const useOffers = createGlobalState(() => {
                 gain: o.brings,
                 link: found[s.id].result!.link,
                 about: o.mods.join(", "),
+                lack: lackOf(s.want.slot, o.item.rawText),
               },
             ];
       }),
@@ -59,6 +65,7 @@ export const useOffers = createGlobalState(() => {
         gain: gainOf(me.value, slot, p.mods, null, p.text),
         link: p.link,
         about: p.lines.join(", "),
+        lack: lackOf(slot, p.text),
       })),
     ),
   ]);

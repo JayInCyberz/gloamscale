@@ -49,6 +49,7 @@
           />
           {{ b.name }}
           <span v-if="b.about" class="block text-gray-400">{{ b.about }}</span>
+          <span v-if="b.lack" class="block text-ember-400">{{ b.lack }}</span>
         </td>
         <td class="text-gray-100">{{ sayGain(b.gain) }}</td>
         <td class="whitespace-nowrap text-right text-gray-100">

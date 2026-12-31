@@ -13,6 +13,7 @@ import type {
   EngineBuild,
   EngineOpened,
   EngineBuff,
+  EngineLack,
   EngineOther,
   EnginePiece,
   EngineSkill,
@@ -131,7 +132,13 @@ type Job = {
   what: SkillAsk["list"][number];
 };
 type Known =
-  number | null | string[] | EngineSupport[] | EngineOther | EngineBuff;
+  | number
+  | null
+  | string[]
+  | EngineSupport[]
+  | EngineOther
+  | EngineBuff
+  | EngineLack[];
 
 /** by build: what its skills do */
 const builds = shallowReactive(new Map<string, EngineOpened>());
@@ -502,6 +509,27 @@ export const otherSkill = (
 ) =>
   about(cfg, skill, { kind: "skills", what: name }, name) as
     EngineOther | null | undefined;
+
+/**
+ * What a piece would switch off for want of an attribute: one it takes away, or
+ * one it asks for itself. undefined: not known, or not yet.
+ */
+export function lacksWith(cfg: GloamConfig, slot: string, text: string) {
+  const second = slot.startsWith("Set II ");
+  const skill = pickSkill(
+    skillsOf(cfg)?.skills ?? [],
+    cfg,
+    second ? 2 : undefined,
+  );
+  if (!skill) return undefined;
+  const what = [{ slot, text }];
+  return about(
+    cfg,
+    skill,
+    { kind: "lacks", what, second },
+    `${slot}=${hash(text)}`,
+  ) as EngineLack[] | null | undefined;
+}
 
 /** One more buff that takes Spirit; null when you can't use or pay for it */
 export const buffAdds = (

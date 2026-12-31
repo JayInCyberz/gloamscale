@@ -137,6 +137,11 @@ export const PATH_SOURCES = {
     url: "https://timesaver.gg/guides/poe-2/conquerors-of-wraeclast/factions",
     date: "2026-12-18",
   },
+  factionCount: {
+    name: "Gamerfuzion, factions in numbers",
+    url: "https://www.gamerfuzion.com/path-of-exile-2-best-faction-ezomyte-maraketh-karui-troops-buildings-castle-war-compared/",
+    date: "2026-12-14",
+  },
 } satisfies Record<string, Source>;
 export type PathSource = keyof typeof PATH_SOURCES;
 /** the newest page decides, as for the farms */
@@ -1106,8 +1111,8 @@ export const PATHS: Path[] = [
       },
     ],
     doubt:
-      "You choose once for all your characters in the league. You can betray the faction after the endgame story, reportedly with a wait of about 8 hours, and then build your troops again.",
-    sources: ["faction", "factions"],
+      "You choose once for all your characters in the league. You can betray the faction after the endgame story, reportedly with a wait of about 8 hours, and then build your troops again. Every castle a faction holds makes its next one harder to take, so the side with the fewest castles has it easiest.",
+    sources: ["faction", "factions", "factionCount"],
   },
 ];
 export const pathNamed = (id: string) => PATHS.find((p) => p.id === id);

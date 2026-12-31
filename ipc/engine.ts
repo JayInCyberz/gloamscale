@@ -90,6 +90,16 @@ export interface EngineStats {
   spirit: number;
   spiritLeft: number;
 }
+/** An attribute you would be short of with a piece on */
+export interface EngineLack {
+  attr: "Str" | "Dex" | "Int";
+  have: number;
+  need: number;
+  /** how much you are short of it now */
+  before: number;
+  /** what would be switched off that works now, the furthest off first */
+  off: string[];
+}
 /** One attribute, with everything you wear and socket */
 export interface EngineAttribute {
   have: number;
@@ -188,6 +198,8 @@ export type SkillAsk =
   | { do: "compare"; list: EnginePiece[][] }
   /** the same for how much raw damage it takes to kill you */
   | { do: "guard"; list: EnginePiece[][] }
+  /** what these pieces would switch off for want of an attribute */
+  | { do: "lacks"; list: EnginePiece[][] }
   /** "10% increased Attack Speed"; the lines of one mod have a line break between */
   | { do: "lines"; list: string[] }
   | { do: "linesGuard"; list: string[] }
@@ -241,10 +253,12 @@ export type EngineAnswer<A extends EngineAsk> = A extends AskOpen
         ? Array<EngineOther | false>
         : A extends { do: "buffs" }
           ? Array<EngineBuff | false>
-          : A extends AskSkill
-            ? /** 0.1 = 10% more; false when it can't be worked out */
-              Array<number | false>
-            : Record<string, number | string | undefined>;
+          : A extends { do: "lacks" }
+            ? Array<EngineLack[] | false>
+            : A extends AskSkill
+              ? /** 0.1 = 10% more; false when it can't be worked out */
+                Array<number | false>
+              : Record<string, number | string | undefined>;
 
 /** What a page sends: the build every time, since the engine may have been closed */
 export interface DamageAsk {
