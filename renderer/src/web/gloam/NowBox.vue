@@ -55,6 +55,15 @@
             How to fight it
           </button>
         </p>
+        <p v-if="place" class="text-gray-100" data-test="now-place">
+          {{ place.say }}
+          <button
+            class="btn ml-2"
+            @click="show({ tab: 'farm', view: 'paths' }, place.path)"
+          >
+            The whole path
+          </button>
+        </p>
         <p v-if="xp" class="tnum text-gray-300">{{ xp }}</p>
         <p v-if="record" class="tnum text-gray-300" data-test="now-record">
           {{ record }}
@@ -110,6 +119,7 @@
 import { computed } from "vue";
 import { AppConfig, saveConfig } from "../Config";
 import { useClientLog } from "../client-log/client-log";
+import { placeAt } from "./endgame";
 import { go, show } from "./nav";
 import { pace, runs as today } from "./run-log";
 import { useWhere } from "./use-where";
@@ -118,6 +128,8 @@ import { mapRows, sayTime, sayXp, zoneName } from "./where";
 const { where, zones, spot, sheet, bonuses, run, runs } = useWhere();
 const { playerLevel } = useClientLog();
 const cfg = computed(() => AppConfig().gloam);
+/** what to know where a path has a trap */
+const place = computed(() => placeAt(where.value.zone));
 const readLog = computed(() => AppConfig().readClientLog);
 function readOn() {
   AppConfig().readClientLog = true;

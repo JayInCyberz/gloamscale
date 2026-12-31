@@ -235,6 +235,7 @@
         </p>
       </section></template
     >
+    <template #paths><endgame-view /></template>
     <template #atlas><atlas-view /></template>
     <template #bosses><boss-sheets /></template>
     <template #ritual><ritual-view /></template>
@@ -247,6 +248,7 @@ import ItemArt from "@/web/ui/ItemArt.vue";
 import { computed, ref, toRef } from "vue";
 import { AppConfig } from "../Config";
 import AtlasView from "./AtlasView.vue";
+import EndgameView from "./EndgameView.vue";
 import RitualView from "./RitualView.vue";
 import SessionView from "./SessionView.vue";
 import BossSheets from "./BossSheets.vue";

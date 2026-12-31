@@ -64,6 +64,8 @@ describe("search everything", () => {
     ["breach tablet", "tablet:Breach"],
     ["gloom", "mine:1"],
     ["beira", "campaign:beira"],
+    ["hilda", "path:hilda"],
+    ["hive colony", "path:breach"],
   ])("%s", (q, id) => expect(first(q)).toBe(id));
 
   it("finds the campaign's cold resistance", () => {

@@ -36,6 +36,8 @@ export interface HomeInput {
   farms: FarmPick[];
   /** the next point on the atlas tree, null when there is none or no data */
   atlas: { name: string; tree: string; why: string } | null;
+  /** the endgame path to work on, null before maps */
+  path?: { name: string; step: string; why: string } | null;
   tier: number;
   /** the waystone advice of the XP tab */
   xp: string;
@@ -292,6 +294,15 @@ export function homeRows(s: HomeInput): Row[] {
           ? `It needs ${next.blockers.join(", ")}.`
           : "Set your highest waystone tier under Farm once you run maps.",
       to: s.tier ? { tab: "farm", view: "where" } : { tab: "xp" },
+    });
+  }
+  if (s.tier && s.path) {
+    out.push({
+      id: "path",
+      about: "Endgame",
+      title: `${s.path.name}: ${lower(s.path.step)}`,
+      why: s.path.why,
+      to: { tab: "farm", view: "paths" },
     });
   }
   if (s.tier && s.atlas) {

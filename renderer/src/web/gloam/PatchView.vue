@@ -158,6 +158,7 @@ import { computed, onMounted, shallowRef, watch } from "vue";
 import { AppConfig } from "../Config";
 import { Host } from "../background/IPC";
 import { ATLAS_SOURCES } from "./atlas";
+import { PATH_SOURCES } from "./endgame";
 import { BOSS_SOURCES } from "./bosses";
 import ChangeList from "./ChangeList.vue";
 import { COACH_SOURCES } from "./coach";
@@ -319,6 +320,11 @@ const PARTS: Part[] = [
     name: "Atlas tree",
     use: "Your next atlas points",
     dates: dates(ATLAS_SOURCES),
+  },
+  {
+    name: "Endgame paths",
+    use: "What to focus on, masters and hives",
+    dates: dates(PATH_SOURCES),
   },
   { name: "Where to farm", use: "Farms and tablets", dates: dates(SOURCES) },
   {
