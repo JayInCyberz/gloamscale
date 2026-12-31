@@ -1,3 +1,7 @@
+**1.104: The corrupted maps**
+
+- Where to farm, and XP and campaign, tell you about the corrupted maps around Weylin Acropolis: since December 26 the monsters there have 100% more effectiveness, so they are harder and give more loot and experience. It says where they lie on the atlas of your league, and how to begin with your resistances.
+
 **1.103: A shopping list**
 
 - What to fix has a shopping list: everything the steps ask you to buy on the currency exchange, added up, with what to offer in whole coins. It names the coin that costs least, which matters: a Greater Glacial Rune costs about four times as much in chaos as in exalted right now.
