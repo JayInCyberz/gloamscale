@@ -4,12 +4,12 @@ Jay had a Claude Duet thread keep Gloamscale going while this project's session 
 
 ## Where we are
 
-- **On main:** 1.176. Published is still 1.156 until Jay presses Run workflow.
+- **On main:** 1.177. Published is still 1.156 until Jay presses Run workflow.
 - **Merging:** Jay said yes to merging each version once its tests pass. Publishing stays his press.
 - **Pull requests are tested on GitHub** (#109): build and tests, no packaging.
 - **Jay's wishes (31 Dec):** fewer, bigger versions that a player notices; no README-only or wording-only pull requests; short messages.
 
-## What the Duet session did, 1.157 to 1.176
+## What the Duet session did, 1.157 to 1.177
 
 - 1.157 to 1.159: README brought up to date with the app.
 - 1.160 to 1.162: plural, "a/an" (new `words.ts` `aOrAn`) and Patch page wording.
@@ -28,6 +28,7 @@ Jay had a Claude Duet thread keep Gloamscale going while this project's session 
 - 1.174: `info.treePoints` (set on import in TabCharacter.vue by `countPoints`, main plus the most-used weapon set); `pointsAt` and `questPoints` in suggest.ts (Path of Building's acts table) give a "points" step after the attribute steps.
 - 1.175: `whyThisSlot` takes the target's `els`; it speaks of `els[0]` (the search's must) first and names `els[1]` as optional.
 - 1.176: craft.ts says "once you have ..." from `fit.lacks`; `wantedFrom` relabels colliding labels with `kindsOf` (flat / % / deflection).
+- 1.177: style.ts `mainDefence` (ES counts x4, floor 300) sets `evades`/`armoured`; `noShield` sets the es weight to 0. Eclipse keeps DEFAULT_WEIGHTS.
 
 ## Next
 

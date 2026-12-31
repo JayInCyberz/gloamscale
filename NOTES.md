@@ -1,3 +1,7 @@
+**1.177: Your defence before it gets big**
+
+- Fixed: a character counted as built on evasion or armour only past 2,500 of it. Below that, a Shadow in evasion gear had evasion weighted at nothing and energy shield at 2, so energy shield boots looked better than they are. Now the defence your gear is mostly built on counts from 300 up, and energy shield is left out when you have next to none of it. Jewels with increased evasion or armour count for you sooner too. (Priorities, price check, jewels)
+
 **1.176: Crafting advice on gear you can't wear yet**
 
 - Fixed: "Craft on it? Stop, use it as it is" said a piece was "good enough to wear" when you lack the attributes or level for it. It now says "good enough to wear once you have 53 more Intelligence". (Price check, crafting)

@@ -99,6 +99,8 @@ export interface PlayStyle {
   shield: boolean;
   evades: boolean;
   armoured: boolean;
+  /** your gear is built on evasion or armour, with next to no energy shield */
+  noShield?: boolean;
   /** Jay's build, which is written up by hand */
   eclipse: boolean;
   hard: boolean;
@@ -183,6 +185,23 @@ export function mainSkill(cfg: GloamConfig): string | null {
 
 const INHAND = /^Set (I|II|III) (main|off) hand$/;
 
+/** Which of evasion, armour and energy shield your gear is built on, before
+ * the numbers get big: energy shield counts four times, as a piece gives about
+ * a quarter as much of it */
+function mainDefence(stats: Record<string, number>) {
+  const ev = stats.Evasion ?? 0;
+  const ar = stats.Armour ?? 0;
+  const es = (stats.EnergyShield ?? 0) * 4;
+  const top = Math.max(ev, ar, es);
+  if (top < 300) return null;
+  return top === ev ? "evasion" : top === ar ? "armour" : "es";
+}
+const noShield = (stats: Record<string, number>) =>
+  mainDefence(stats) !== "es" &&
+  mainDefence(stats) != null &&
+  (stats.EnergyShield ?? 0) * 4 <
+    Math.max(stats.Evasion ?? 0, stats.Armour ?? 0) / 2;
+
 export function styleOf(cfg: GloamConfig): PlayStyle {
   const className = classNow(cfg) || "Shadow";
   const kit = KITS[className];
@@ -234,9 +253,14 @@ export function styleOf(cfg: GloamConfig): PlayStyle {
     ci: life === 1 && es > 0,
     shield: es > life * 0.6,
     evades:
-      (stats.Evasion ?? 0) > 2500 || (usual && !kit.not.includes("evasion")),
+      (stats.Evasion ?? 0) > 2500 ||
+      mainDefence(stats) === "evasion" ||
+      (usual && !kit.not.includes("evasion")),
     armoured:
-      (stats.Armour ?? 0) > 2500 || (usual && !kit.not.includes("armour")),
+      (stats.Armour ?? 0) > 2500 ||
+      mainDefence(stats) === "armour" ||
+      (usual && !kit.not.includes("armour")),
+    noShield: noShield(stats),
     eclipse,
     hard: play.hard,
     ssf: play.ssf,
@@ -418,7 +442,7 @@ export function weightsForStyle(s: PlayStyle): Record<string, number> {
     critDamage: minion ? 0 : s.crit ? 3 : 0,
     spirit: minion ? 4 : 1,
     darkness: 0,
-    es: s.shield ? 4 : w.es,
+    es: s.shield ? 4 : s.noShield ? 0 : w.es,
     evasion: s.evades ? 2 : 0,
     armourStat: s.armoured ? 2 : 0,
   });
