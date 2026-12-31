@@ -59,7 +59,9 @@
         >
       </p>
       <p v-if="armed" class="text-gray-400" data-test="bench-best-base">
-        <template v-if="!rebased">Trying the bases with your mods on.</template>
+        <template v-if="!rebased">{{
+          engine.error ? sayTrouble() : "Trying the bases with your mods on."
+        }}</template>
         <template v-else-if="!bestBuilt"
           >Your base, {{ worn(slot)?.base }}, is the best one for the mods you
           have.</template
@@ -235,7 +237,7 @@ import CraftWays from "./CraftWays.vue";
 import { Offer, shop } from "./shop";
 import { categoryOf, HANDS, ringFor, suggest, wantIn } from "./suggest";
 import { WEAPON_KINDS } from "./weapons";
-import { attributesOf } from "./full-damage";
+import { attributesOf, engine, sayTrouble } from "./full-damage";
 import { canRebase, rankBases, sayBuiltIn } from "./base-gains";
 import { both, type Gain, sayGain, signed } from "./gains";
 import { linesGain, SEEN } from "./line-gains";

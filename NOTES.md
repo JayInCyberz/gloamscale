@@ -1,3 +1,9 @@
+**1.155: No more waiting on builds that can't be worked out**
+
+- Fix: with a build made for an older patch, trying a rune, catalyst, emotion, support or jewel said "Trying it" forever; it says right away that the build can't be worked out and why. (Item page; Character, Build, Gems and jewels, Craft)
+- Fix: while your whole build isn't worked out, a weapon was held against the odd one in your second set instead of the one of its own kind. (Item page, tag)
+- Fix: the line about Honour resistance on relics says how high small and big ones go.
+
 **1.154: Jewels and supports judged rightly**
 
 - Fix: a jewel that helps your build was called "Skip" while you wear no jewel yet; it says "Keep", with what it adds. (Item page, tag)

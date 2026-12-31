@@ -55,7 +55,7 @@ function sayTrial(item: ParsedItem, priceOf: PriceEx): string {
 const HONOUR = /([\d.]+)(?:\([^)]*\))?% to Honour Resistance/;
 function sayRelic(item: ParsedItem): string {
   const has = HONOUR.exec(item.rawText)?.[1];
-  return `It only works in the Trial of the Sekhemas. Honour resistance makes every hit cost you less Honour, so look for that first: ${has ? `this one has ${has}%, and ` : ""}the best roll is 40%.`;
+  return `It only works in the Trial of the Sekhemas. Honour resistance makes every hit cost you less Honour, so look for that first: ${has ? `this one has ${has}%, and ` : ""}small relics get up to 22%, the big ones up to 40%.`;
 }
 
 /** Empty for anything else */
