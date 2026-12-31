@@ -298,7 +298,8 @@
               data-test="planned-short"
             >
               At level {{ level }}: {{ plannedShort.join(" ") }} The damage
-              above counts it as working.
+              above counts it as working. Filling slots with the best rares
+              rolls the missing attribute on them first.
             </p>
             <p
               v-if="plannedHolds.length"

@@ -25,8 +25,11 @@ import {
 import {
   aimOf,
   asWorn,
+  attrsOf,
   bestPiece,
   cardOf,
+  fillSlots,
+  LACK_WEIGHT,
   kindIn,
   rarePiece,
   resBeside,
@@ -212,6 +215,60 @@ describe("bases, uniques and the best rare", () => {
       ).length;
     expect(res(none)).toBeGreaterThan(0);
     expect(res(full)).toBe(0);
+  });
+  it("fills the attribute the build lacks, then stops weighing it", () => {
+    const cfg = defaultGloam();
+    const build = { className: "Shadow", gear: [] as any[], level: 90 };
+    const slots = ["Left ring", "Right ring", "Amulet"];
+    const fill = (lack: { dex?: number }) => {
+      build.gear = [];
+      const asked: number[] = [];
+      const got = fillSlots(
+        slots,
+        lack,
+        () => null,
+        (slot, weights) => {
+          asked.push(weights.dex);
+          const p = bestPiece(slot, build, { ...cfg, weights });
+          if (p) build.gear = [...build.gear.filter((g) => g.slot !== slot), p];
+          return p;
+        },
+        cfg.weights,
+      );
+      const dex = [...got.values()].reduce(
+        (n, p) => n + (attrsOf(p).dex ?? 0),
+        0,
+      );
+      return { dex, asked };
+    };
+    expect(fill({}).dex).toBe(0);
+    const short = fill({ dex: 26 });
+    expect(short.dex).toBeGreaterThanOrEqual(26);
+    expect(short.asked[0]).toBe(LACK_WEIGHT);
+    // once the pieces make the 26 up, the others go back to normal
+    expect(short.asked.at(-1)).toBe(cfg.weights.dex);
+    // what a replaced piece gave has to be made up as well
+    const old = bestPiece("Amulet", build, {
+      ...cfg,
+      weights: { ...cfg.weights, dex: 15 },
+    })!;
+    const was: number[] = [];
+    fillSlots(
+      ["Amulet"],
+      {},
+      () => old,
+      (_, w) => (was.push(w.dex), null),
+      cfg.weights,
+    );
+    expect(was[0]).toBe(cfg.weights.dex);
+    fillSlots(
+      ["Amulet"],
+      { dex: 1 },
+      () => old,
+      (_, w) => (was.push(w.dex), null),
+      cfg.weights,
+    );
+    expect(was[2]).toBe(LACK_WEIGHT);
   });
   it("has at most three on each side, and reads as a real item", () => {
     const cfg = defaultGloam();

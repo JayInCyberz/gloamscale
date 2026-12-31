@@ -554,3 +554,66 @@ export function verdictOf(a: {
         why: `Pay up to ${cap} for a finished one. If they cost more, craft it for about ${fmt(craft)} on average.`,
       };
 }
+
+type StatAttr = "str" | "dex" | "int";
+export type AttrMap = Partial<Record<StatAttr, number>>;
+const STAT_ATTRS: StatAttr[] = ["str", "dex", "int"];
+const STAT_NAME = { str: "Str", dex: "Dex", int: "Int" } as const;
+/** enough for a ring or an amulet to roll an attribute the build lacks */
+export const LACK_WEIGHT = 4;
+
+/** how much of each attribute the build is short of */
+export function lackOf(
+  at: Record<"Str" | "Dex" | "Int", { need: number; have: number }>,
+): AttrMap {
+  const out: AttrMap = {};
+  for (const a of STAT_ATTRS) {
+    const x = at[STAT_NAME[a]];
+    if (x && x.need > x.have) out[a] = x.need - x.have;
+  }
+  return out;
+}
+
+/** what a planned piece gives of each attribute */
+export function attrsOf(p: GuidePiece): AttrMap {
+  const out: AttrMap = {};
+  for (const m of asWorn(p)?.mods ?? [])
+    for (const a of STAT_ATTRS)
+      if (m.key === a || m.key === "allAttr") out[a] = (out[a] ?? 0) + m.value;
+  return out;
+}
+
+/**
+ * The best piece for each slot, twice round so each piece knows what the
+ * others give. An attribute the build lacks weighs more until the new
+ * pieces make it up; what a replaced piece gave counts as lacking too.
+ */
+export function fillSlots(
+  slots: string[],
+  lack: AttrMap,
+  now: (slot: string) => GuidePiece | null | undefined,
+  pick: (slot: string, weights: GloamConfig["weights"]) => GuidePiece | null,
+  weights: GloamConfig["weights"],
+): Map<string, GuidePiece> {
+  const short: AttrMap = { ...lack };
+  for (const slot of slots) {
+    const old = now(slot);
+    const g = old ? attrsOf(old) : {};
+    for (const a of STAT_ATTRS) if (short[a]) short[a] += g[a] ?? 0;
+  }
+  const out = new Map<string, GuidePiece>();
+  const left = (a: StatAttr, but: string) =>
+    (short[a] ?? 0) -
+    [...out].reduce(
+      (n, [s, p]) => n + (s === but ? 0 : (attrsOf(p)[a] ?? 0)),
+      0,
+    );
+  for (const slot of [...slots, ...slots]) {
+    const w = { ...weights };
+    for (const a of STAT_ATTRS)
+      if (left(a, slot) > 0) w[a] = Math.max(w[a] ?? 0, LACK_WEIGHT);
+    const p = pick(slot, w);
+    if (p) out.set(slot, p);
+  }
+  return out;
+}
