@@ -70,19 +70,28 @@
         <ul class="flex flex-col gap-3">
           <li v-for="f in feeds" :key="f.what + f.to[0]" :class="$style.text">
             <p class="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <template v-if="f.from.length">
+              <template v-if="!f.loose">
                 <span
                   v-for="n in f.from"
                   :key="n"
                   class="flex items-center gap-1 text-gray-100"
                   ><item-art :named="n" :size="1.5" quiet bare />{{ n }}</span
                 >
+                <span v-if="f.missing" class="text-ember-400"
+                  >Nothing here</span
+                >
+                <b v-if="f.trigger" class="text-ember-400">{{
+                  f.from.length > 1 ? "set off" : "sets off"
+                }}</b>
+                <span v-else class="text-gray-400"
+                  >{{ f.from.length > 1 ? "make" : "makes" }}
+                  <b class="text-ember-400">{{ thing(f.what) }}</b>, used
+                  by</span
+                >
               </template>
-              <span v-else class="text-ember-400">Nothing here</span>
-              <span class="text-gray-400"
-                >{{ f.from.length > 1 ? "leave" : "leaves" }}
-                <b class="text-ember-400">{{ f.what.toLowerCase() }}</b>, used
-                by</span
+              <span v-else class="text-gray-400"
+                ><b class="text-ember-400">{{ upper(thing(f.what)) }}</b> from
+                {{ f.from[0] }}, used by</span
               >
               <span
                 v-for="n in f.to"
@@ -91,7 +100,12 @@
                 ><item-art :named="n" :size="1.5" quiet bare />{{ n }}</span
               >
             </p>
-            <p class="text-gray-400">{{ f.says }}</p>
+            <p
+              v-if="feeds.find((x) => x.says === f.says) === f"
+              class="text-gray-400"
+            >
+              {{ f.says }}
+            </p>
           </li>
         </ul>
       </section>
@@ -117,8 +131,8 @@
               <tr v-for="u in s.supports" :key="u.name" :class="$style.row">
                 <td>
                   <p class="text-gray-100">
-                    {{ u.name }}
-                    <span class="text-gray-400">{{
+                    {{ u.name
+                    }}<span class="text-gray-400">{{
                       u.job ? `, ${u.job.toLowerCase()}` : ""
                     }}</span>
                   </p>
@@ -320,9 +334,10 @@
         </p>
         <p>
           They are damage only. A point can be worth it for speed, comfort or
-          staying alive and still show nothing. What a skill leaves behind is
-          read from its description, so a combination that only players found
-          out can be missing.
+          staying alive and still show nothing, and so can one that only counts
+          under a condition. What a skill leaves behind is read from its
+          description, so a combination that only players found out can be
+          missing.
         </p>
       </why-box>
     </template>
@@ -382,10 +397,7 @@ const guide = computed(() => cfg.value.guide);
 if (!guide.value) whose.value = "mine";
 else if (!cfg.value.character) whose.value = "guide";
 
-function load() {
-  void open();
-  void loadWhyData();
-}
+const load = () => Promise.all([open(), loadWhyData()]);
 onMounted(load);
 
 const now = computed(() =>
@@ -423,6 +435,9 @@ const feeds = computed(() =>
 const skills = computed(() =>
   now.value && whyData.value ? skillsWhy(now.value, whyData.value) : [],
 );
+const thing = (what: string) =>
+  what.toLowerCase().replace(/(charge|infusion|corpse)$/, "$1s");
+const upper = (text: string) => text[0].toUpperCase() + text.slice(1);
 const allSkills = shallowRef(false);
 const shownSkills = computed(() =>
   allSkills.value ? skills.value : skills.value.slice(0, FEW),
@@ -462,7 +477,7 @@ const say = (n: number | undefined) =>
       ? `${Math.max(1, Math.round(n * 100))}% less damage without`
       : n < -0.004
         ? `${Math.round(-n * 100)}% more without, so there for something else`
-        : "no damage";
+        : "no change in damage";
 const without = (name: string) => say(supportLoss(name));
 const pointLoss = (p: Point) => {
   if (!now.value) return undefined;
@@ -480,6 +495,7 @@ const notables = computed(() =>
 const mainSupports = computed(() =>
   (skills.value.find((s) => s.main)?.supports ?? []).map((u) => ({
     name: u.name,
+    job: u.job,
     n: supportLoss(u.name),
   })),
 );
@@ -497,7 +513,8 @@ const keep = computed(() =>
 );
 const free = computed(() =>
   mainSupports.value
-    .filter((x) => x.n !== undefined && x.n < IDLE)
+    // damage that needs a condition can show nothing here
+    .filter((x) => x.job !== "Damage" && x.n !== undefined && x.n < IDLE)
     .map((x) => x.name),
 );
 const rules = computed(() =>

@@ -34,18 +34,20 @@
         <div class="min-w-0 flex-1" :class="$style.text">
           <p class="flex flex-wrap items-baseline gap-x-3">
             <b class="text-gray-100">{{ b.name }}</b>
-            <span class="text-gray-400">{{ b.ascendancy }}</span>
-            <span class="tnum text-ember-400"
-              >{{ SHARES[b.ascendancy] }}% play it</span
+            <span class="tnum text-gray-400"
+              >{{ b.ascendancy }}, played by
+              <span class="text-ember-400"
+                >{{ Math.round(SHARES[b.ascendancy] * 10) / 10 }}%</span
+              ></span
             >
           </p>
           <p v-for="t in b.how" :key="t">{{ t }}</p>
           <p>
-            <span class="text-gray-400">It needs</span>
+            <span class="text-gray-400">Needs:</span>
             {{ b.needs }}
           </p>
           <p>
-            <span class="text-gray-400">Weak spot</span>
+            <span class="text-gray-400">Weak spot:</span>
             {{ b.weak }}
           </p>
           <p class="tnum text-gray-400">
@@ -85,7 +87,7 @@
           What to fix</button
         >, and the app tries every skill your weapon can carry.
       </p>
-      <p v-else-if="!opened" :class="$style.text">
+      <p v-else-if="!opened || (!whyData && !whyFailed)" :class="$style.text">
         {{
           engine.error
             ? "Your build can't be worked out, so there is nothing to compare."
@@ -170,7 +172,7 @@
 <script setup lang="ts">
 // Builds off the beaten path: ones that others have shown to work, and what
 // other skills would do on your own gear.
-import { computed, shallowRef } from "vue";
+import { computed, onMounted, shallowRef } from "vue";
 import { AppConfig, saveConfig } from "../Config";
 import ItemArt from "../ui/ItemArt.vue";
 import { SHELF } from "./builds";
@@ -189,6 +191,7 @@ import { classNow } from "./profiles";
 import { factsOf, styleOf } from "./style";
 import { num } from "./useMoney";
 import { useTree } from "./use-tree";
+import { loadWhyData, whyData, whyFailed } from "./why-data";
 import { whose } from "./why-whose";
 import WhyBox from "./WhyBox.vue";
 
@@ -243,7 +246,10 @@ const base = computed(() => {
     ? s
     : null;
 });
-const names = computed(() => othersFor(cfg.value, style.value));
+const names = computed(() =>
+  othersFor(cfg.value, style.value, whyData.value?.gems ?? []),
+);
+onMounted(loadWhyData);
 const trying = shallowRef(false);
 const all = shallowRef(false);
 const tried = computed(() =>
@@ -264,7 +270,7 @@ const others = computed(() => {
       notes: [
         x.fits < sockets &&
           `${x.fits} of your ${sockets} supports work with it.`,
-        x.cooldown > 0 &&
+        x.cooldown >= 1 &&
           `It has a cooldown of ${Math.round(x.cooldown * 10) / 10} seconds, so you need a second skill between.`,
       ]
         .filter(Boolean)

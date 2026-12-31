@@ -11,6 +11,8 @@ export interface WhyData {
   supports: Record<string, [string, string[]]>;
   /** the game's keyword texts: [name, text] */
   words: Record<string, [string, string]>;
+  /** skills you can cut a gem for; the rest come from an item or a passive */
+  gems: string[];
 }
 
 export const whyData = shallowRef<WhyData | null>(null);

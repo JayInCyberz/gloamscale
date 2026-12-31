@@ -76,6 +76,10 @@ export interface Feed {
   what: string;
   /** skills and supports that leave it */
   from: string[];
+  /** `from` sets off what `to` left standing; `what` is only its name */
+  trigger?: true;
+  /** it comes from no skill, but from what `from` says in words */
+  loose?: true;
   /** nothing in the build leaves it, as far as its skills tell */
   missing?: true;
   /** and those that spend it or hit harder because of it */
@@ -156,7 +160,7 @@ const THINGS: Record<string, [string, string?, string?]> = {
   "Glory": [
     "It fills while you fight. Full, it pays for one big skill.",
     "chain",
-    "fighting: each skill fills its own in its own way",
+    "fighting, for each skill in its own way",
   ],
   "Rage": [
     "Each point is 1% more attack damage, until it is spent.",
@@ -166,12 +170,12 @@ const THINGS: Record<string, [string, string?, string?]> = {
   "Combo": [
     "Quick strikes build it and the finisher spends it.",
     "chain",
-    "striking enemies with the weapon the skill is tied to",
+    "striking with the weapon the skill is tied to",
   ],
   "Corpse": [
     "The skill needs dead enemies to work with.",
     undefined,
-    "anything you kill, unless it was frozen: those shatter and leave no corpse",
+    "anything you kill, unless it was frozen, since those shatter",
   ],
   "Parried": [
     "A parried enemy takes 50% more attack damage for 2 seconds.",
@@ -220,6 +224,7 @@ export function feedsOf(cfg: GloamConfig, data: WhyData): Feed[] {
     out.push({
       what,
       from: from.length ? from : [else_!],
+      ...(!from.length && { loose: true as const }),
       to,
       says,
       ...(rule && { rule }),
@@ -238,10 +243,11 @@ export function feedsOf(cfg: GloamConfig, data: WhyData): Feed[] {
     });
     if (from.length)
       out.push({
-        what: "Setting it off",
+        what: "The shattering",
+        trigger: true,
         from,
         to: [n],
-        says: `${n} waits until something sets it off, and hits much harder when you do it than when it runs out.`,
+        says: `${n} stands there until one of these sets it off, all of it at once.`,
       });
   }
   // the most important first: what the main skill lives on
@@ -269,10 +275,16 @@ const JOBS: Array<[RegExp, string]> = [
     "Weakens enemies",
   ],
   [/Area of Effect|centred on|wider/i, "Reach"],
-  [/Cost Efficiency|(?:less|reduced|lower\w*) (?:\w+ )*cost/i, "Mana"],
+  [
+    /Cost Efficiency|(?:less|reduced|lower\w*) (?:\w+ )*cost|cost less/i,
+    "Mana",
+  ],
   [/cooldown|\bLimit\b|Seal|Repeat/i, "Used more often"],
   [/Speed|faster|Detonation Time/i, "Speed"],
-  [/Projectile|Chain|Fork|Pierce|Return|fissure|Splash/i, "Hits more enemies"],
+  [
+    /Projectile|Chain|Fork|Pierce|Return|fissure|Splash|Cascade/i,
+    "Hits more enemies",
+  ],
   [
     /Freeze|Chill|Stun|Pin\b|Electrocute|Immobilis|Slow|Maim|Hinder|Daze/i,
     "Control",
@@ -483,7 +495,7 @@ export function layersOf(s: EngineStats): Layer[] {
     says:
       low >= 75
         ? "All three elements at the cap, as they should be."
-        : `Fire, cold and lightning in that order. ${Math.round(low)}% is under the cap of 75%, which is the first thing to fix.`,
+        : `Fire, cold and lightning in that order. ${Math.round(low)}% is under the cap of 75% with the weapons of the main skill in hand. That is the first thing to fix.`,
     rule: "res",
   });
   return out;

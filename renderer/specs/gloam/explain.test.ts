@@ -118,7 +118,7 @@ describe("why a build works", () => {
       ["Fortifying Cry"],
       ["Permafrost Bolts"],
     );
-    expect(all.find((f) => f.what === "Setting it off")?.from).toEqual([
+    expect(all.find((f) => f.what === "The shattering")?.from).toEqual([
       "Fortifying Cry",
     ]);
   });
@@ -229,14 +229,17 @@ describe("builds to try", () => {
   });
   it("tries only skills the weapon can carry", () => {
     const cfg = build(["Blade of Night"], ["Viper Strike"]);
-    const names = othersFor(cfg, styleOf(cfg));
+    const names = othersFor(cfg, styleOf(cfg), why.gems);
     expect(names).toContain("Whirling Blades");
     expect(names).not.toContain("Viper Strike");
     expect(names).not.toContain("Rapid Shot");
     expect(names).not.toContain("Comet");
+    // only an item gives these
+    expect(names).not.toContain("Thunderous Impact");
+    expect(names).not.toContain("Dagger Stab");
     const spells = build(["Comet"]);
-    expect(othersFor(spells, styleOf(spells))).toContain("Ice Nova");
+    expect(othersFor(spells, styleOf(spells), why.gems)).toContain("Ice Nova");
     const zombies = build(["Raise Zombie"]);
-    expect(othersFor(zombies, styleOf(zombies))).toEqual([]);
+    expect(othersFor(zombies, styleOf(zombies), why.gems)).toEqual([]);
   });
 });

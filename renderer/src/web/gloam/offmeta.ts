@@ -4,7 +4,6 @@
 // so every entry carries its dates and the page says so.
 import type { GloamConfig } from "./config";
 import { deals, factsOf, type PlayStyle } from "./style";
-import { SKILL_ROWS } from "./skill-data";
 
 /** Share of characters of level 90 and up in the trade league, in percent */
 export const SHARES_FROM = {
@@ -80,7 +79,7 @@ export const OFF_META: OffMeta[] = [
     day: "2026-12-27",
     cost: "about 4 exalted",
     damage: 22_900,
-    note: "It is one totem's work and leaves out what the impales add, so it plays stronger than it reads. It has beaten Xesht.",
+    note: "That leaves out what the impales add, so it plays stronger than it reads. It has beaten Xesht.",
     how: [
       "Spell Totem casts Bonestorm for you, so you never stand still to channel it.",
       "Bonestorm's shrapnel impales, which stores damage in the enemy, and an attack of yours pulls it out.",
@@ -125,7 +124,7 @@ export const OFF_META: OffMeta[] = [
     how: [
       "The Whispering Ice is a staff that gives 2% spell damage for every 10 intelligence, so attributes on gear and tree turn into damage.",
       "Its Icestorm hits many times, each crit gives energy, and Cast on Critical turns that into comets.",
-      "The staff also lowers elemental resistances by more than half on hit, so no curse is needed for that.",
+      "The staff also lowers elemental resistances by 50 to 60% on hit, a little less on bosses.",
     ],
     needs:
       "The Whispering Ice, and as much intelligence as you can get. This one also wears a Mageblood, which the cost may not include.",
@@ -286,18 +285,31 @@ export const ordered = (list: OffMeta[], className: string) =>
  * Skills your weapons can carry in place of your main one: they do damage by
  * themselves, are used the same way and fit what you hold.
  */
-export function othersFor(cfg: GloamConfig, s: PlayStyle): string[] {
+export function othersFor(
+  cfg: GloamConfig,
+  s: PlayStyle,
+  gems: string[],
+): string[] {
   if (!s.main || s.way === "minion") return [];
   const own = new Set((cfg.character?.skills ?? []).map((x) => x.name));
   const kind = s.way === "spell" ? "Spell" : "Attack";
-  return Object.keys(SKILL_ROWS).filter((name) => {
-    const f = factsOf(name)!;
-    if (own.has(name) || !deals(f) || !f.kinds.has(kind)) return false;
+  return gems.filter((name) => {
+    const f = factsOf(name);
+    if (!f || own.has(name) || !deals(f) || !f.kinds.has(kind)) return false;
     if (kind === "Spell" && f.kinds.has("Attack")) return false;
+    // a finisher can't be the skill you use all the time
+    if (/\bGlory\b/.test(f.text)) return false;
     if (
-      ["Persistent", "CreatesMinion", "Meta", "Herald", "Travel"].some((k) =>
-        f.kinds.has(k),
-      )
+      [
+        "Persistent",
+        "Warcry",
+        "Buff",
+        "EmpowersOtherSkill",
+        "CreatesMinion",
+        "Meta",
+        "Herald",
+        "Travel",
+      ].some((k) => f.kinds.has(k))
     )
       return false;
     return (

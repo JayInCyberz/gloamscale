@@ -81,7 +81,7 @@ const shown = computed(() => {
       })
     : RULES.filter((r) => r.group === group.value);
 });
-onMounted(() => void loadWhyData());
+onMounted(loadWhyData);
 
 /** opened from the search with one rule in mind */
 watch(

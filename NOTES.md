@@ -1,3 +1,13 @@
+**1.71: why a build works, how the game works, and builds few people play**
+
+- **Why it works** (Character, Play) explains any build you open, and your own character: where the damage comes from, which skill sets up which, what every support, keystone, big passive and unique is there for, how it stays alive and where it is weak. The damage engine takes each support and passive out once and shows what you would lose. At the end it says what to keep and where you can try something of your own. The planner has a button to it.
+- **How the game works** (Character, Play): the rules of damage, ailments, defences, skills and gear in plain words, most with what to do about it, and the game's own text one click away. Ctrl + K finds them too.
+- **Builds to try** (Character, Build): ten builds few people play. Each was played to the endgame by someone, and its code was worked out in the app's damage engine. It says what it needs, where it is weak and what it cost. One press opens it with its gear, tree and gems and explains it.
+- **Another skill on the gear you have,** on the same page: the app puts every skill your weapon can carry in the place of your main one and shows the damage. Those are numbers only, so try one in an easy map first.
+- **Fixed: builds with a jewel that changes the points around it** (From Nothing, the Time-Lost ones and others) could not be worked out at all, so they showed no damage. They do now.
+- Tamed beasts count as the main skill of a companion build.
+- The rules and numbers are for patch 1.0.1. The builds were found in the last weeks of December, so a later patch or price can change them.
+
 **1.68: find anything in your lists, and let the app find what sold**
 
 - **Filter by type of item** on Selling: Belts, Helmets, Rings and so on, each with how many you have. Search by any words in the name, mods or price, or pick a mod and the least it must have, such as Cold Resistance at least 30.

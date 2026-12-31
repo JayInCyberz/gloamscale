@@ -109,8 +109,11 @@ wanted = set(re.findall(r'"(\w+)"', re.search(r"POPUPS = \[(.*?)\]", (out.parent
 lost = wanted - set(words)
 if lost:
     sys.exit(f"The game no longer has these words: {sorted(lost)}")
+# skills you can cut a gem for; the rest come from an item, a passive or a trigger
+cut = sorted({g["base_item"]["display_name"] for g in gems.values() if g.get("gem_type") == "active"
+              and g.get("crafting_level") and g["base_item"].get("release_state") == "released"})
 out.write_text(json.dumps({
     "patch": sys.argv[4], "links": dict(sorted(links.items())), "supports": dict(sorted(supports.items())),
-    "words": {k: words[k] for k in sorted(wanted)},
+    "words": {k: words[k] for k in sorted(wanted)}, "gems": cut,
 }, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 print(len(links), "with links,", len(supports), "supports,", len(wanted), "words,", out.stat().st_size // 1024, "kB")
