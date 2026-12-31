@@ -233,7 +233,7 @@ import { startCraft } from "./use-craft-log";
 import CraftSteps from "./CraftSteps.vue";
 import CraftWays from "./CraftWays.vue";
 import { Offer, shop } from "./shop";
-import { categoryOf, HANDS, suggest, wantIn } from "./suggest";
+import { categoryOf, HANDS, ringFor, suggest, wantIn } from "./suggest";
 import { WEAPON_KINDS } from "./weapons";
 import { attributesOf } from "./full-damage";
 import { canRebase, rankBases, sayBuiltIn } from "./base-gains";
@@ -256,10 +256,12 @@ const KINDS: Record<string, [kind: string, itemClass: string]> = {
 };
 
 /** what to start with when nothing is worn there */
-const COMMON: Record<string, string> = {
-  Ring: "Sapphire Ring",
-  Amulet: "Crimson Amulet",
-};
+const usual = (kind?: string) =>
+  kind === "Ring"
+    ? ringFor(cfg.value)
+    : kind === "Amulet"
+      ? "Crimson Amulet"
+      : undefined;
 
 const { fmtEx, toEx } = useMoney();
 const bench = useCraft();
@@ -387,9 +389,11 @@ watch(
     chosen = "";
     const own = worn(slot.value)?.base;
     base.value =
-      [own, COMMON[kinds.value[slot.value]?.[0]]].find(
-        (b) => b && bases.value.includes(b),
-      ) ??
+      [
+        own,
+        armed.value ? undefined : bestBuilt.value?.name,
+        usual(kinds.value[slot.value]?.[0]),
+      ].find((b) => b && bases.value.includes(b)) ??
       bases.value[0] ??
       "";
   },
