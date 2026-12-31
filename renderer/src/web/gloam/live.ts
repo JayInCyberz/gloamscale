@@ -174,11 +174,14 @@ export const useLive = createGlobalState(() => {
       !mine.value &&
       isWorn(item.value, AppConfig().gloam.worn),
   );
-  const average = computed(() => {
+  const known = computed(() => {
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     dbVersion.value;
     const query = item.value && getDetailsId(item.value);
-    const div = query && findPriceByQuery(query)?.primaryValue;
+    return query && findPriceByQuery(query);
+  });
+  const average = computed(() => {
+    const div = known.value?.primaryValue;
     return div ? divToEx(div) : null;
   });
   const plan = computed(() =>
@@ -258,6 +261,7 @@ export const useLive = createGlobalState(() => {
             : item.value?.rarity === ItemRarity.Unique
               ? uniquesAt.value
               : undefined,
+          known.value?.finished,
         )
       : null;
   });
@@ -323,7 +327,9 @@ export const useLive = createGlobalState(() => {
     if (p?.source === "poe.ninja") {
       return count.value > 1
         ? `${count.value} at ${fmtEx(p.mid)} each`
-        : "poe.ninja average";
+        : p.finished
+          ? "Average of finished trades"
+          : "poe.ninja average";
     }
     if (p?.from) return `From your check ${ago(p.from)}`;
     if (p) {

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import NAMES from "../../public/data/gloam/exchange-names.json";
 import { setupTests } from "@specs/vitest.setup";
 import { init } from "@/assets/data";
 import { Host } from "@/web/background/IPC";
@@ -138,6 +139,49 @@ describe("prices kept on disk", () => {
     prices.queuePricesFetch();
     await vi.waitFor(() => expect(prices.fromExchange.value).toBe(false));
     expect(prices.uniquesAt.value).toBeUndefined();
+  });
+
+  it("takes what the list lacks from the exchange's record", async () => {
+    const hour = Math.floor(Date.now() / 36e5) * 36e5 + 96 * 36e5;
+    vi.setSystemTime(hour + 10 * 60_000);
+    const M = "Metadata/Items/Currency/";
+    const pair = (a: string, va: number, vb: number, b = "ModValues") => ({
+      league: "Test",
+      market_pair: [a, `${M}Currency${b}`],
+      volume_traded: { [a]: va, [`${M}Currency${b}`]: vb },
+    });
+    const LOG = "Metadata/Items/Expedition/Expedition2Logbook";
+    const gem = Object.entries(NAMES).find(([, n]) => n === "Her Declaration");
+    const markets = [
+      pair(`${M}CurrencyModValues`, 10, 3000, "AddModToRare"),
+      pair(LOG, 40, 10),
+      pair(LOG + "Olroth", 2, 90),
+      pair(gem![0], 10, 20),
+      pair(`${M}CurrencyRerollRare`, 10, 90),
+    ];
+    answer = async (url) => {
+      if (url.includes("leagues")) return new Response(JSON.stringify(LEAGUES));
+      if (url.includes("currency-exchange"))
+        return url.endsWith(`${hour / 1000 - 3600}`)
+          ? new Response(JSON.stringify({ markets }))
+          : new Response(null, { status: 404 });
+      return new Response(url.includes("namespaceMap") ? SCHEMA : BLOB);
+    };
+    await useLeagues().load();
+    const prices = usePoeninja();
+    prices.queuePricesFetch();
+    await vi.advanceTimersByTimeAsync(60 * 60_000);
+    const one = (ns: string, name: string) =>
+      prices.findPriceByQuery({ ns, name, variant: undefined })?.primaryValue;
+    expect(one("ITEM", "Expedition Logbook")).toBeUndefined();
+    await vi.waitFor(() =>
+      expect(one("ITEM", "Expedition Logbook")).toBe(0.25),
+    );
+    expect(one("GEM", "Her Declaration")).toBe(2);
+    // two sales are too few, and what the list has stays as it is
+    expect(one("ITEM", "Olroth's Saga")).toBeUndefined();
+    expect(one("ITEM", "Chaos Orb")).toBe(0.06);
+    expect(prices.fromExchange.value).toBe(false);
   });
 
   it("forgets prices older than a day", async () => {

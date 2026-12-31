@@ -1,3 +1,8 @@
+**1.150: Prices for what the list lacks**
+
+- New: what the price list lacks but the currency exchange trades gets its price from the exchange's own finished trades: any of the support gems, Logbooks or new things the list doesn't hold. Before, they said "No price yet". (Item page, tag, all pages with prices)
+- Fix: with the price server down, the support gems that trade on the exchange had no price.
+
 **1.149: Relics, sagas and logbooks**
 
 - Fix: every relic without a price was called "Skip, no mods that buyers look for", although the app knows none of a relic's mods. It says to look it up now, and to go for Honour resistance if you keep one for yourself. (Item page, tag)

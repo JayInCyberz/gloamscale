@@ -208,11 +208,16 @@ async function hour(id: number): Promise<FeedHour | null> {
   return data;
 }
 
+/** What the exchange trades, name by id */
+export async function exchangeNames() {
+  return (names ??= (await (
+    await fetch(`${import.meta.env.BASE_URL}data/gloam/exchange-names.json`)
+  ).json()) as Record<string, string>);
+}
+
 /** The newest finished hours, the newest first */
 export async function loadHours(league: string) {
-  names ??= (await (
-    await fetch(`${import.meta.env.BASE_URL}data/gloam/exchange-names.json`)
-  ).json()) as Record<string, string>;
+  const names = await exchangeNames();
   const last = Math.floor(Date.now() / 3600e3) * 3600 - 3600;
   const got: Array<{ id: number; m: Trades }> = [];
   for (let i = 0; got.length < HOURS && i <= HOURS; i++) {

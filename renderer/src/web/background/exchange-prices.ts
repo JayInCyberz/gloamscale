@@ -9,14 +9,35 @@ import { CHAOS, DIV, EX, loadHours, Trades } from "../gloam/flips";
 export const HOUR_OLD_MS = 65 * 60_000;
 
 export interface ExchangePrices {
-  /** worded like the price server's, so that everything can read it */
-  lines: string;
+  rows: ExchangePrice[];
   rates: { exalted: number; chaos?: number };
   /** when the newest trade in it was made */
   at: number;
 }
 
-const TYPE = '{"type":"Exchange","lines":';
+export interface ExchangePrice {
+  name: string;
+  primaryValue: number;
+  volumePrimaryValue: number;
+  /** how many changed hands in the hours looked at */
+  units: number;
+}
+
+/** Worded like the price server's, so that everything can read it */
+export function sayLines(rows: ExchangePrice[]): string {
+  const lines = rows.map(({ units, ...r }) => ({
+    // searched for by its first two fields, in this order
+    name: r.name,
+    primaryValue: r.primaryValue,
+    detailsId: r.name.toLowerCase().replace(/[^a-z\d]+/g, "-"),
+    id: r.name,
+    volumePrimaryValue: r.volumePrimaryValue,
+    maxVolumeCurrency: "exalted",
+    maxVolumeRate: 0,
+    sparkline: { totalChange: 0, data: null },
+  }));
+  return `{"type":"Exchange","lines":${JSON.stringify(lines)}}`;
+}
 const round = (n: number) => Number(n.toPrecision(6));
 
 /** What one of each brought on average, in divines */
@@ -44,37 +65,28 @@ export function averages(
   const worth: Record<string, number> = { [DIV]: 1, [EX]: 1 / exalted };
   if (chaos) worth[CHAOS] = 1 / chaos;
 
-  const rows = [];
+  const rows: ExchangePrice[] = [];
   for (const [id, by] of sum) {
     const name = names[id];
     if (!name || id === DIV) continue;
     let units = 0;
     let paid = 0;
-    let most = { money: "", paid: 0 };
     for (const [money, t] of by) {
       if (!worth[money]) continue;
-      const div = t.paid * worth[money];
       units += t.units;
-      paid += div;
-      if (div > most.paid) most = { money, paid: div };
+      paid += t.paid * worth[money];
     }
     if (!units) continue;
     rows.push({
-      // searched for by its first two fields, in this order
       name,
       primaryValue: round(worth[id] ?? paid / units),
-      detailsId: name.toLowerCase().replace(/[^a-z\d]+/g, "-"),
-      id: name,
       volumePrimaryValue: round(paid / hours.length),
-      maxVolumeCurrency:
-        most.money === EX ? "exalted" : most.money === DIV ? "divine" : "chaos",
-      maxVolumeRate: 0,
-      sparkline: { totalChange: 0, data: null },
+      units,
     });
   }
   if (!rows.length) return null;
   return {
-    lines: `${TYPE}${JSON.stringify(rows)}}`,
+    rows,
     rates: { exalted, chaos },
   };
 }
