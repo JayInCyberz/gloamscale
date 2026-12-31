@@ -5,10 +5,11 @@ import type { ParsedItem } from "@/parser";
 import { ItemCategory, ItemRarity } from "@/parser";
 import type { GloamConfig, WornJewel } from "./config";
 import { both, type Gain, sayGain } from "./gains";
-import { plainJewel } from "./gems";
+import { jewelSockets, plainJewel } from "./gems";
 import { JEWEL_ROWS } from "./jewel-data";
 import type { JewelBase } from "./jewel-wish";
 import { linesGain, linesOf, SEEN } from "./line-gains";
+import { socketsOf, type TreeData } from "./tree";
 
 export const isPlainJewel = (item: ParsedItem) =>
   item.category === ItemCategory.Jewel &&
@@ -36,31 +37,50 @@ export interface JewelFit {
   weakest: WornGain | null;
   /** clearly more than your weakest */
   better: boolean;
-  /** you wear no jewel, and this one is worth a socket */
+  /** a socket on your tree is free for it, or you wear no jewel, and it is worth one */
   first: boolean;
+  /** jewel sockets on your tree with nothing in them, 0 when not known */
+  empty: number;
 }
+/** Jewel sockets on your tree with nothing in them; null while that can't be told */
+export function emptySockets(
+  cfg: GloamConfig,
+  data: TreeData | undefined,
+): number | null {
+  const spec = cfg.myTree?.spec;
+  if (!data || !spec || !cfg.character?.jewels) return null;
+  return jewelSockets(cfg, socketsOf(data, spec).held).empty;
+}
+
 export function jewelFit(
   cfg: GloamConfig,
   item: ParsedItem,
+  /** from emptySockets */
+  empty: number | null = null,
 ): JewelFit | undefined {
   if (!cfg.character?.code) return undefined;
   const gain = linesGain(cfg, linesOf(item.rawText));
   const worn = wornGains(cfg);
   if (!gain || !worn) return undefined;
   const weakest = worn[0] ?? null;
+  // a free socket takes it without giving anything up
+  const free = empty ?? 0;
   return {
     gain,
     weakest,
-    first: !cfg.character.jewels?.length && both(gain) >= 0.02,
+    empty: free,
+    first: (free > 0 || !cfg.character.jewels?.length) && both(gain) >= 0.02,
     better: weakest != null && both(gain) >= both(weakest.gain) + 0.01,
   };
 }
-export const sayJewel = ({ gain, weakest, better, first }: JewelFit) =>
-  weakest && better
-    ? `About ${sayGain(gain)}. Your ${weakest.jewel.name} gives ${sayGain(weakest.gain)}.`
-    : first
-      ? `About ${sayGain(gain)}. You wear no jewel yet, so it only takes a jewel socket on your tree.`
-      : `About ${sayGain(gain)}.`;
+export const sayJewel = ({ gain, weakest, better, first, empty }: JewelFit) =>
+  first && empty
+    ? `About ${sayGain(gain)}. You have ${empty === 1 ? "an empty jewel socket" : `${empty} empty jewel sockets`} on your tree, so it goes straight in.`
+    : weakest && better
+      ? `About ${sayGain(gain)}. Your ${weakest.jewel.name} gives ${sayGain(weakest.gain)}.`
+      : first
+        ? `About ${sayGain(gain)}. You wear no jewel yet, so it only takes a jewel socket on your tree.`
+        : `About ${sayGain(gain)}.`;
 
 export interface JewelRow {
   side: "p" | "s";

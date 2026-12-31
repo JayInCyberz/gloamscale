@@ -77,7 +77,7 @@ import { gainOf } from "./gains";
 import { shortLack } from "./lacks";
 import { wearLine } from "./wear";
 import { askFor, coinsOf, sayAsk } from "./coins";
-import { isPlainJewel, jewelFit, sayJewel } from "./jewel-gains";
+import { emptySockets, isPlainJewel, jewelFit, sayJewel } from "./jewel-gains";
 import { linesOf } from "./line-gains";
 import { coinCall, isCoin } from "./prospero";
 import { COIN, sayTrend, trendsOf } from "./trends";
@@ -449,14 +449,17 @@ export const useLive = createGlobalState(() => {
         !tag.value &&
         (price.value?.list ?? 0) <= AppConfig().gloam.budgetEx
       ) {
-        const jewel = jewelFit(AppConfig().gloam, i);
+        const sockets = useTree();
+        if (!sockets.data.value) void sockets.open();
+        const cfg = AppConfig().gloam;
+        const jewel = jewelFit(cfg, i, emptySockets(cfg, sockets.data.value));
         if (jewel?.better || jewel?.first) {
           return {
             label: LABEL.KEEP,
             why: sayJewel(jewel),
-            brief: jewel.better
-              ? `Better than your ${jewel.weakest!.jewel.name}`
-              : "Helps in a free jewel socket",
+            brief: jewel.first
+              ? "Helps in a free jewel socket"
+              : `Better than your ${jewel.weakest!.jewel.name}`,
             tone: "good",
           };
         }

@@ -1,3 +1,7 @@
+**1.180: A jewel for your empty socket**
+
+- Fixed: a jewel weaker than the ones you wear was never marked Keep, even with a jewel socket on your tree standing empty. Now it counts the sockets you hold that have nothing in them, and a jewel that helps is a Keep: "You have an empty jewel socket on your tree, so it goes straight in." (Price check, item sheet)
+
 **1.179: How to play reads your character**
 
 - Fixed: "No charm against freeze" said you have low cold resistance even when yours was capped. Now it shows only below 75%, and with your number ("Your cold resistance is -26%"). The maps and bosses table no longer shows a weapon set row when both say set I, and the Winter's Bite opener marks Whirling Blades when you don't have it yet. (Character, How to play)
