@@ -486,9 +486,15 @@ export const useLive = createGlobalState(() => {
           tone: "mid",
         };
       }
+      const lack =
+        v.kind === "KEEP" && fit.value.slot && !worn.value
+          ? shortLack(
+              lacksWith(AppConfig().gloam, fit.value.slot, i.rawText) ?? [],
+            )
+          : "";
       return {
         label: LABEL[v.kind],
-        why: v.why,
+        why: lack ? `${v.why} Mend this before you put it on: ${lack}.` : v.why,
         brief: short,
         tone: v.kind === "PASS" || v.kind === "SKIP" ? "low" : "good",
       };

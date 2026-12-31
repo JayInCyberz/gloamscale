@@ -1,3 +1,9 @@
+**1.152: What an unidentified unique can be**
+
+- New: check an unidentified unique and the app names everything it can turn out to be, with the prices, the dearest first. (Item page)
+- Fix: a piece that is better than yours but switches off a skill for want of an attribute only said "Keep"; it says what to mend before you put it on. (Item page, tag)
+- Fix: a tablet worth listing no longer says "Leave it" under Crafting. (Item page)
+
 **1.151: What a gem does for your skills**
 
 - New: check a skill or support gem and the app says what it does and which uncut gem it is cut from, with the price. For a support it tries the gem on your three strongest skills, in a free socket and in place of the one that does least. (Item page)

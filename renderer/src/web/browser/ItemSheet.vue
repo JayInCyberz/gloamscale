@@ -646,6 +646,7 @@ import SupportFit from "../gloam/SupportFit.vue";
 import CoinBox from "../gloam/CoinBox.vue";
 import { sayBelt } from "../gloam/belt";
 import { sayKeyOrGem } from "../gloam/keys-gems";
+import { sayUnidentified } from "../gloam/unidentified";
 import KeyBox from "../gloam/KeyBox.vue";
 import { sayCombine } from "../gloam/combine";
 import { useNeeds } from "../gloam/use-needs";
@@ -670,7 +671,7 @@ const RATE = {
   bad: "text-red-400",
 };
 
-const { fmtEx, listTag, itemEx, toEx } = useMoney();
+const { fmtEx, listTag, itemEx, uniqueEx, toEx } = useMoney();
 const { craftFor, saleFor } = useCraft();
 const cfg = computed(() => AppConfig().gloam);
 const startKey = computed(() => {
@@ -748,6 +749,8 @@ const brings = computed(() => {
 const goodFor = computed(() => {
   const at = cfg.value.character?.level || cfg.value.level;
   const i = item.value;
+  const unid = i && sayUnidentified(i, uniqueEx, fmtEx);
+  if (unid) return unid;
   if (!i || at <= 1 || (coinName.value && needOf(coinName.value))) return "";
   const price = (name: string) => {
     const ex = itemEx(name);
@@ -819,6 +822,7 @@ const NO_CRAFT = new Set<ItemCategory | undefined>([
   ItemCategory.Waystone,
   ItemCategory.Map,
   ItemCategory.Relic,
+  ItemCategory.Tablet,
 ]);
 const canCraft = computed(
   () =>
