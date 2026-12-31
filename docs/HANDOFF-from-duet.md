@@ -6,10 +6,15 @@ How this work runs, as Jay set it: small finished versions, one pull request eac
 
 ## Where we are
 
-- **On main:** 1.156 (published 31 Dec).
-- **Waiting to be merged, in order:** #106 (1.157), then #107 (1.158), then #108 (1.159).
-- **Packages are not installed in this session yet,** so these versions touch the README, NOTES and this file only, and the full test suite has not run on them. The one new test was checked with plain Node.
-- **Next:** more README sections checked against the app's own pages; once Jay says yes to installing the packages, app fixes again.
+- **On main:** 1.159 (merged 31 Dec, Jay's yes). Published is still 1.156 until Jay presses Run workflow.
+- **Merging:** Jay said yes on 31 Dec to merging each version once its tests pass. Publishing stays his press.
+- **Tests:** packages are installed in the Duet session now; build and the full vitest suite (1,490 tests) passed before each merge.
+- **Pull requests are now tested on GitHub too** (#109), so a red test shows before a merge.
+- **Next:** app fixes again, found by reading items and pages the way the nonstop session did.
+
+## Tests on every pull request (#109)
+
+- `publish.yml` runs on `pull_request` too. Builds and tests only; packing, uploading and releasing stay for main and Run workflow. No version change, since nothing in the app changed.
 
 ## 1.159: The README catches up on Market, Bosses and your character (#108)
 
