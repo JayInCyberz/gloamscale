@@ -137,9 +137,15 @@
           waystone or tablet you check can be set as your cost per map with one
           press. Or type it in.
         </p>
-        <table v-else class="tnum w-full">
+        <filter-bar
+          v-else
+          :by="by"
+          says="Search your loot"
+          :none="!by.shown.length"
+        />
+        <table v-if="by.shown.length" class="tnum w-full">
           <tbody>
-            <tr v-for="r in loot.list" :key="r.key">
+            <tr v-for="r in by.shown" :key="r.key">
               <td class="py-0.5">
                 <input
                   :value="r.count"
@@ -188,6 +194,9 @@
 import ItemArt from "@/web/ui/ItemArt.vue";
 import { computed } from "vue";
 import { AppConfig } from "../Config";
+import FilterBar from "./FilterBar.vue";
+import { typeOfItem } from "./item-type";
+import { useFilter } from "./use-filter";
 import { amend, perMap, put, type Row } from "./ledger";
 import MapTimes from "./MapTimes.vue";
 import RecapView from "./RecapView.vue";
@@ -198,6 +207,11 @@ import { useMoney } from "./useMoney";
 const { book, loot, outcome, start, pause, reset } = useLedger();
 const { fmtEx } = useMoney();
 const s = computed(() => book.value.session);
+const by = useFilter(
+  "loot",
+  () => loot.value.list,
+  (r) => ({ name: r.name, type: typeOfItem(r.name, r.art) }),
+);
 const each = computed(() => perMap(s.value));
 const readLog = computed(() => AppConfig().readClientLog);
 const signed = (ex: number) => (ex < 0 ? `−${fmtEx(-ex)}` : fmtEx(ex));

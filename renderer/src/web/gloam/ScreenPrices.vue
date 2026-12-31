@@ -1,5 +1,5 @@
 <template>
-  <div v-if="state" :class="$style.layer" data-test="screen-prices">
+  <div v-if="state || slow" :class="$style.layer" data-test="screen-prices">
     <template v-if="answer">
       <div
         v-for="(t, i) in answer.tags"
@@ -101,11 +101,13 @@ import { useLedger } from "./use-ledger";
 import { useMoney } from "./useMoney";
 import type { OwnEx } from "./own";
 import { useOwn } from "./use-own";
+import { entriesFrom, namesIn, sayScan } from "./sold-scan";
+import { useSales } from "./use-sales";
 
 const { listPriced, queuePricesFetch, dbVersion } = usePoeninja();
 const { divToEx, fmtEx } = useMoney();
 
-const STAY = { remnant: 20_000, hover: 9000, none: 5000 };
+const STAY = { remnant: 20_000, hover: 9000, sales: 9000, none: 5000 };
 const CALL = {
   Take: "text-green-400",
   Defer: "text-ember-400",
@@ -158,6 +160,8 @@ function theBook(): Book {
   return made;
 }
 
+/** what came of reading your Sales History */
+const history = shallowRef("");
 const { selectedId } = useLeagues();
 const sales = shallowRef<HourSales[]>([]);
 let table: RewardTable = new Map();
@@ -189,6 +193,8 @@ function worthOf(name: string): Worth | null {
 }
 
 const line = computed(() => {
+  if (history.value) return history.value;
+  if (slow.value) return "Reading the screen…";
   if (state.value === "failed") return "Couldn't read the screen. Try again.";
   if (state.value === "looking") return "Getting the latest prices...";
   const a = answer.value;
@@ -210,7 +216,7 @@ const line = computed(() => {
   if (a.read) return null;
   return a.kind === "hover"
     ? "No name here this key prices. For your own gear use the price key."
-    : "Nothing to compare here. Open a Remnant's list of rewards, or hold the cursor on a Ritual favour.";
+    : "Nothing to read here. Open a Remnant's list of rewards or your merchant's Sales History, or hold the cursor on a Ritual favour.";
 });
 
 function clear() {
@@ -218,6 +224,22 @@ function clear() {
   state.value = null;
   answer.value = null;
   board.value = false;
+  history.value = "";
+  slow.value = false;
+  clearTimeout(waiting);
+}
+
+const slow = shallowRef(false);
+let waiting: ReturnType<typeof setTimeout> | undefined;
+const { readHistory, open } = useSales();
+/** Without the window's title nothing is marked, only asked */
+async function sold(e: ScreenRead): Promise<boolean> {
+  const entries = entriesFrom(e.kind === "sales" ? e.labels : (e.rest ?? []));
+  const titled = e.kind === "sales";
+  // one name can be a tooltip or a line in the chat
+  if (!titled && namesIn(open.value, entries) < 2) return false;
+  history.value = sayScan(await readHistory(entries, titled));
+  return true;
 }
 
 /** A window with pictures: the one under the cursor, and the board it is on */
@@ -271,6 +293,7 @@ MainProcess.onEvent("MAIN->CLIENT::screen-read", async (e) => {
     clear();
     press++;
     queuePricesFetch();
+    waiting = setTimeout(() => (slow.value = true), 700);
     ready = readySales().catch((err) =>
       console.warn("No sales from the exchange feed", err),
     );
@@ -278,6 +301,8 @@ MainProcess.onEvent("MAIN->CLIENT::screen-read", async (e) => {
   }
   const mine = press;
   if (e.state === "done" && e.kind === "remnant") {
+    clearTimeout(waiting);
+    slow.value = false;
     state.value = "looking";
     // prices that change while you choose are worse than a short wait
     await Promise.race([
@@ -289,7 +314,11 @@ MainProcess.onEvent("MAIN->CLIENT::screen-read", async (e) => {
   clear();
   if (e.state === "done") {
     if (e.kind === "hover") hover(e);
-    else remnant(e);
+    else if (e.kind === "sales" || e.rest?.length) {
+      const had = await sold(e);
+      if (mine !== press) return;
+      if (!had) remnant({ kind: "none", labels: [] });
+    } else remnant(e);
   }
   if (e.state === "done" && Host.isElectron) {
     // for the check-up: how much of it had a price

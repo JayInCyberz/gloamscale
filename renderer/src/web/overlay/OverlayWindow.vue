@@ -125,6 +125,7 @@ export default defineComponent({
     useLedger().countMaps();
     keepRuns();
     logRules.heard = trade.heard;
+    logRules.traded = trade.traded;
     keepFilter();
     keepFollow();
     useSheet().listen();

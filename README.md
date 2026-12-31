@@ -43,15 +43,15 @@ When a newer version is out, the start window and the menu say so. Click **Updat
 
 Every key can be changed: Settings, Hotkeys, click a key and press the new one. It warns when a key is set twice or belongs to the game.
 
-| Key                       | What it does                                                                       |
-| ------------------------- | ---------------------------------------------------------------------------------- |
-| Ctrl + 0                  | Which reward pays most at an Expedition Remnant, and what a Ritual favour is worth |
-| Ctrl + = on an item       | Small tag at the cursor, full sheet on the browser page. Also starts check mode    |
-| Ctrl + K                  | Search everything, in the game and on the browser page                             |
-| Ctrl + 9                  | Reads your open character panel and updates your resistances and level             |
-| Ctrl + Alt + D on an item | The full card over the game, stays open, for when you have one screen              |
-| Shift + Space             | Menu: Home, Character, Farm, Market, Loot, Setup, and the overlay's settings       |
-| Esc                       | Back to the game                                                                   |
+| Key                       | What it does                                                                                                   |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Ctrl + 0                  | Which reward pays most at an Expedition Remnant, what a Ritual favour is worth, and what sold in Sales History |
+| Ctrl + = on an item       | Small tag at the cursor, full sheet on the browser page. Also starts check mode                                |
+| Ctrl + K                  | Search everything, in the game and on the browser page                                                         |
+| Ctrl + 9                  | Reads your open character panel and updates your resistances and level                                         |
+| Ctrl + Alt + D on an item | The full card over the game, stays open, for when you have one screen                                          |
+| Shift + Space             | Menu: Home, Character, Farm, Market, Loot, Setup, and the overlay's settings                                   |
+| Esc                       | Back to the game                                                                                               |
 
 ## In the game a glance, in the browser the details
 
@@ -407,11 +407,14 @@ Every listing of yours that you check is kept under **Market > Sell > Selling**,
 
 - "Lower to" or "Raise to" is what the last check found, and counts for a day.
 - After a day it asks you to check the price again. After 3 days unsold it suggests 15% less, which is a rule of thumb.
-- The game doesn't tell anyone when something sells, so press **Sold** yourself. That moves it to **Market > Sell > Sold**.
+- **Find one quickly:** press a type such as Belts or Helmets, search by words in the name or mods, or pick a mod and the least it must have. Tick several and press **Sold** once. **Undo** brings them back.
+- **Let the app find what sold:** in the game open Sales History, the button at the top right of your merchant's window, keep the cursor off the list and press **Ctrl + 0**, once for each page. Your rares in it are marked as sold. What has namesakes, such as uniques, waits under **Probably sold** for your yes.
+- Or open your [sales history on the trade site](https://www.pathofexile.com/trade2/history), copy the whole page and paste it under Selling. The app never asks for your sign-in there.
+- A sale from a merchant tab isn't known to show up in the game's log, so nothing is marked until you do one of these. Pressing **Sold** yourself works as before and moves it to **Market > Sell > Sold**.
 - **Add a listing** and **Add a sale** take what you type: name, type, price and day. **Edit** puts any of them right, and something removed by mistake comes back with **Undo**.
 - Just priced something you checked? Press **Listed** beside it under Market > Sell > Checked if you used the suggested price, or check it once more in the game.
 
-**Market > Sell > Sold** keeps your last 3,000 sales. Search them by name, pick a type and a time, and sort by day or price; the total and the average follow. **Copy these as a table** pastes into a spreadsheet. Ctrl + K finds a sold item too. These are your own sales: the game shows nobody what other players sold.
+**Market > Sell > Sold** keeps your last 3,000 sales. Search them by name or mod, pick a type and a time, and sort by day or price; the total and the average follow. **Copy these as a table** pastes into a spreadsheet. Ctrl + K finds a sold item too. These are your own sales: the game shows nobody what other players sold.
 
 ### Prices that learn from your sales
 

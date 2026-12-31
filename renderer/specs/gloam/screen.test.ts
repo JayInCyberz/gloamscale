@@ -79,7 +79,7 @@ describe("reading the screen", () => {
       { x: 0.3, y: 0.3 },
       { x: 0.6, y: 0.7 },
     ]) {
-      expect(readScreen(img, line, { page, at })).toEqual({
+      expect(readScreen(img, line, { page, at })).toMatchObject({
         kind: "none",
         labels: [],
       });

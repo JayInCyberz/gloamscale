@@ -196,7 +196,13 @@
 
     <section v-if="done.length">
       <h3 class="font-poe-sc text-lg text-gray-100">Finished</h3>
-      <table class="tnum w-full" :class="$style.table">
+      <filter-bar
+        class="my-2"
+        :by="by"
+        says="Search by item or orb"
+        :none="!by.shown.length"
+      />
+      <table v-if="by.shown.length" class="tnum w-full" :class="$style.table">
         <tr>
           <th>Item</th>
           <th>Ended</th>
@@ -205,7 +211,7 @@
           <th class="text-right">Made</th>
           <th></th>
         </tr>
-        <tr v-for="c in done" :key="c.id" data-test="craft-done">
+        <tr v-for="c in by.shown" :key="c.id" data-test="craft-done">
           <td class="text-gray-100">
             {{ c.name }}
             <span class="block text-gray-500">{{
@@ -257,6 +263,9 @@
 import { computed, reactive, shallowRef } from "vue";
 import ItemArt from "../ui/ItemArt.vue";
 import { AppConfig, saveConfig } from "../Config";
+import FilterBar from "./FilterBar.vue";
+import { typeOfItem } from "./item-type";
+import { useFilter } from "./use-filter";
 import { useLeagues } from "../background/Leagues";
 import { usePoeninja } from "../background/Prices";
 import {
@@ -297,6 +306,15 @@ const crafts = computed(() =>
 const open = computed(() => crafts.value.filter((c) => !c.end));
 const done = computed(() =>
   crafts.value.filter((c) => c.end).sort((a, b) => b.end!.at - a.end!.at),
+);
+const by = useFilter(
+  "crafts",
+  () => done.value,
+  (c) => ({
+    name: c.name,
+    type: typeOfItem(c.name),
+    also: `${ENDED[c.end!.how]} ${c.used.map((u) => u.name).join(" ")}`,
+  }),
 );
 const books = computed(() => booksOf(crafts.value));
 const kinds = computed(() => byName(crafts.value));

@@ -23,7 +23,7 @@ export const useTrade = createGlobalState(() => {
   const list = shallowRef<Whisper[]>([]);
   const at = shallowRef(0);
   const done = shallowRef<Partial<Record<Act, number>>>({});
-  const { open, markSold } = useSales();
+  const { open, markSold, traded } = useSales();
   const { toEx } = useMoney();
   let ids = 0;
 
@@ -47,6 +47,16 @@ export const useTrade = createGlobalState(() => {
       { ...w, id: ++ids },
       { others: cfg.value.others },
     );
+  }
+
+  /** The log says that you traded, not what. One waiting buyer: likely that. */
+  function maybeSold(when: number) {
+    if (Math.abs(Date.now() - when) > NEWS) return;
+    const hits = list.value.flatMap((w) => {
+      const s = !w.sample && open.value.find((x) => sameItem(x.name, w.item));
+      return s ? [{ key: s.key, from: w.from }] : [];
+    });
+    if (hits.length === 1) traded(hits[0].key, hits[0].from);
   }
 
   function dismiss() {
@@ -111,6 +121,7 @@ export const useTrade = createGlobalState(() => {
     listing,
     warning,
     heard,
+    traded: maybeSold,
     act,
     dismiss,
     step,

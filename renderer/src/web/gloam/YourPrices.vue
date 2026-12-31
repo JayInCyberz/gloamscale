@@ -45,9 +45,15 @@
       They win over the looked-up price until you clear them. Rares are priced
       one by one on their sheet, because a filter can't see mods.
     </p>
-    <ul v-if="list.length" class="mt-2 flex flex-col gap-1">
+    <filter-bar
+      class="mt-2"
+      :by="by"
+      says="Search your prices"
+      :none="!by.shown.length"
+    />
+    <ul v-if="by.shown.length" class="mt-2 flex flex-col gap-1">
       <li
-        v-for="o in list"
+        v-for="o in by.shown"
         :key="o.kind + o.key"
         class="tnum flex flex-wrap items-center gap-2 text-gray-300"
         data-test="own-row"
@@ -80,6 +86,9 @@ import ItemArt from "@/web/ui/ItemArt.vue";
 // Every price of your own, and a place to set one without the item at hand
 import { computed, shallowRef } from "vue";
 import { ITEM_BY_REF, UNIQUE_NS_NAMES } from "@/assets/data";
+import FilterBar from "./FilterBar.vue";
+import { typeOfItem } from "./item-type";
+import { useFilter } from "./use-filter";
 import { usePoeninja } from "../background/Prices";
 import { chanceBases } from "./bases";
 import { Coin, COINS, OwnPrice, OwnTarget } from "./own";
@@ -88,6 +97,14 @@ import { useOwn } from "./use-own";
 import { num, useMoney } from "./useMoney";
 
 const { list, set, clear } = useOwn();
+const by = useFilter(
+  "own",
+  () => list.value,
+  (o) => ({
+    name: o.kind === "white" ? `White ${o.name}` : o.name,
+    type: typeOfItem(o.name, o.kind === "item" ? undefined : o.key),
+  }),
+);
 const { stepName } = useLoot();
 const { fmtEx, divToEx } = useMoney();
 const { listExchange, listPriced, dbVersion } = usePoeninja();

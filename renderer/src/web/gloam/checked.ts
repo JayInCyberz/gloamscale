@@ -58,7 +58,8 @@ export const forget = (key: string) => {
   checked.value = checked.value.filter((c) => c.key !== key);
 };
 
-export const worth = computed(() => {
-  const sell = checked.value.filter((c) => c.ex != null);
+export function worthOf(list: Checked[]) {
+  const sell = list.filter((c) => c.ex != null);
   return { count: sell.length, ex: sell.reduce((sum, c) => sum + c.ex!, 0) };
-});
+}
+export const worth = computed(() => worthOf(checked.value));
