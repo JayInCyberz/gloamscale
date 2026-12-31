@@ -4,7 +4,7 @@ import { setupTests } from "@specs/vitest.setup";
 import { init } from "@/assets/data";
 import { ItemRarity, parseClipboard } from "@/parser";
 import { AppConfig } from "@/web/Config";
-import { whiteBase, whitePitch } from "@/web/gloam/bases";
+import { whiteBase, whiteBasis, whitePitch } from "@/web/gloam/bases";
 import { evaluateFit, priceFromListings, verdict } from "@/web/gloam/build";
 import { defaultGloam } from "@/web/gloam/config";
 import { compareWith } from "@/web/gloam/pricer";
@@ -107,6 +107,13 @@ describe("white bases", () => {
     const spoiled = belt("Heavy Belt", 60, "\n--------\nCorrupted");
     expect(spoiled.isCorrupted).toBeTruthy();
     expect(whiteBase(spoiled)!.chance).toBe(null);
+  });
+
+  it("counts one socket as one socket", () => {
+    const item = belt("Heavy Belt", 60);
+    const base = { chance: null, quality: 0, level: 0, wanted: true };
+    expect(whiteBasis(item, { ...base, sockets: 1 })).toContain("1 socket");
+    expect(whiteBasis(item, { ...base, sockets: 2 })).toContain("2 sockets");
   });
 
   it("compares white with white, and keeps item level out of it where it doesn't matter", async () => {

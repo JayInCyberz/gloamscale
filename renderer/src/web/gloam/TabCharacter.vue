@@ -305,7 +305,9 @@
           <details v-if="cfg.worn.length" :class="$style.fold">
             <summary>
               <span class="font-poe-sc text-lg text-gray-100">Your gear</span>
-              <span class="ml-3 text-gray-500">{{ gear.length }} pieces</span>
+              <span class="ml-3 text-gray-500"
+                >{{ gear.length }} piece{{ gear.length === 1 ? "" : "s" }}</span
+              >
             </summary>
             <ul>
               <li

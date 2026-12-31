@@ -1,3 +1,7 @@
+**1.160: One map, one piece**
+
+- Fix: counts of one read "1 maps", "1 pieces" or "1 listings have". They say "1 map", "1 piece" and "One listing has" now. (Farm session, Your gear on Character, the slot planner, white bases on the Item page, Flips, Patch, Deaths)
+
 **1.159: The README catches up on Market, Bosses and your character**
 
 - New: the README says what Put together and sell, the stash count, the cost of a try at a boss, How far you came and the older-patch warning on the Build checklist do.

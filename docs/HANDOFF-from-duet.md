@@ -2,15 +2,21 @@
 
 Jay moved the nonstop Gloamscale work to a Claude Duet thread on 31 December 2026, while the "Keep improving Gloamscale nonstop" session in the PoE2 - Helper project is on halt. This file says where that work stands, so whoever picks it up next can carry on from here. The newest entry comes first.
 
-How this work runs, as Jay set it: small finished versions, one pull request each, stacked on the one before while the earlier ones wait to be merged. Jay merges and presses Run workflow himself. None of these versions has been tried on Windows or in the game.
+How this work runs, as Jay set it: small finished versions, one pull request each. Since 31 Dec the Duet thread merges each one once its tests pass, on Jay's yes; Jay presses Run workflow himself. None of these versions has been tried on Windows or in the game.
 
 ## Where we are
 
-- **On main:** 1.159 (merged 31 Dec, Jay's yes). Published is still 1.156 until Jay presses Run workflow.
+- **On main:** 1.160 (merged 31 Dec, Jay's yes). Published is still 1.156 until Jay presses Run workflow.
 - **Merging:** Jay said yes on 31 Dec to merging each version once its tests pass. Publishing stays his press.
 - **Tests:** packages are installed in the Duet session now; build and the full vitest suite (1,490 tests) passed before each merge.
 - **Pull requests are now tested on GitHub too** (#109), so a red test shows before a merge.
 - **Next:** app fixes again, found by reading items and pages the way the nonstop session did.
+
+## 1.160: One map, one piece (#110)
+
+- Counts of one now take the singular: the farm session's loot line (`SessionView.vue`), Your gear (`TabCharacter.vue`), the slot planner's listing count (`SlotPlan.vue`), white bases' sockets (`whiteBasis` in `bases.ts`, tested in `bases.test.ts`), Flips' hours, Patch's gem and passive counts, Deaths' seconds.
+- Found by listing every `${n} words` in `renderer/src/web/gloam` and checking which counts can be 1. Ones that can't were left (rates' span is 2 days or more, combos 4 days or more, "What the other pieces share" 2 or more).
+- Also tried: random items of every kind through the verdict, crafting and mod rows with two builds; nothing read wrong. `adviseCraft` takes about half a second for a body armour or amulet (Monte Carlo in `bench.ts`, cached per item in `use-craft.ts`); left as is.
 
 ## Tests on every pull request (#109)
 

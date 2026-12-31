@@ -32,7 +32,8 @@
     </div>
     <p class="tnum text-gray-300">
       Loot {{ fmtEx(loot.ex) }}, less {{ fmtEx(outcome.cost) }} for
-      {{ s.maps }} maps at {{ fmtEx(each) }} each<template v-if="s.other"
+      {{ s.maps }} map{{ s.maps === 1 ? "" : "s" }} at
+      {{ fmtEx(each) }} each<template v-if="s.other"
         >&nbsp;and {{ fmtEx(s.other) }} other</template
       >.
     </p>

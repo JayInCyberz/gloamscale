@@ -180,9 +180,12 @@
                   {{ found.has.join(", ").toLowerCase() }}.</template
                 >
                 <template v-else-if="found.total"
-                  >{{ num(found.total) }} listings have the top three mods, but
-                  none of the ten cheapest has {{ rung.need }} that
-                  count.</template
+                  >{{
+                    found.total === 1
+                      ? "One listing has the top three mods, but not"
+                      : `${num(found.total)} listings have the top three mods, but none of the ten cheapest has`
+                  }}
+                  {{ rung.need }} that count.</template
                 >
                 <template v-else>Nobody sells one right now.</template>
                 Looked {{ ago(found.at) }}.
