@@ -189,7 +189,6 @@ import {
   SHARES,
   SHARES_FROM,
 } from "./offmeta";
-import { classNow } from "./profiles";
 import { factsOf, styleOf } from "./style";
 import { num } from "./useMoney";
 import { useTree } from "./use-tree";
@@ -198,7 +197,7 @@ import { whose } from "./why-whose";
 import WhyBox from "./WhyBox.vue";
 
 const cfg = computed(() => AppConfig().gloam);
-const mine = computed(() => classNow(cfg.value) || "");
+const mine = computed(() => styleOf(cfg.value).className);
 const list = computed(() => ordered(OFF_META, mine.value));
 const classes = computed(() => [
   "",
