@@ -6,6 +6,7 @@ import {
   getTradeEndpoint,
   RATE_LIMIT_RULES,
   adjustRateLimits,
+  catchUp,
   tradeTag,
   heedBreak,
   preventQueueCreation,
@@ -72,6 +73,7 @@ async function requestTradeResultList(
   let data = cache.get<SearchResult>([body, leagueId]);
 
   if (!data) {
+    await catchUp();
     preventQueueCreation([{ count: 1, limiters: RATE_LIMIT_RULES.EXCHANGE }]);
 
     await RateLimiter.waitMulti(RATE_LIMIT_RULES.EXCHANGE);

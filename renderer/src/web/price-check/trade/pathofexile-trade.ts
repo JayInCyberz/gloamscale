@@ -14,6 +14,7 @@ import {
   Account,
   getTradeEndpoint,
   adjustRateLimits,
+  catchUp,
   RATE_LIMIT_RULES,
   heedBreak,
   preventQueueCreation,
@@ -1299,8 +1300,10 @@ const checks = new Map<string, ReturnType<typeof checkFor>>();
 export async function requestTradeResultList(
   full: TradeRequest,
   leagueId: string,
+  /** nothing older than so many seconds */
+  maxAge?: number,
 ): Promise<SearchResult> {
-  let data = cache.get<SearchResult>([full, leagueId]);
+  let data = cache.get<SearchResult>([full, leagueId], maxAge);
 
   if (!data) {
     let fitted = fitSearch(full, pointLimit);
@@ -1347,6 +1350,7 @@ async function sendSearch(
   body: TradeRequest,
   leagueId: string,
 ): Promise<SearchResult> {
+  await catchUp();
   preventQueueCreation([
     { count: 1, limiters: RATE_LIMIT_RULES.SEARCH },
     { count: 1, limiters: RATE_LIMIT_RULES.FETCH },
@@ -1374,14 +1378,14 @@ async function sendSearch(
 export async function requestResults(
   queryId: string,
   resultIds: string[],
-  opts: { accountName: string },
+  opts: { accountName: string; maxAge?: number },
 ): Promise<PricingResult[]> {
   const { cachedCurrencyByQuery, xchgRateCurrency, availableCoreCurrencies } =
     usePoeninja();
   // Solves cached results showing random incorrect values
   cache.purgeIfDifferentCurrency(xchgRateCurrency.value?.id);
 
-  let data = cache.get<FetchResult[]>(resultIds);
+  let data = cache.get<FetchResult[]>(resultIds, opts.maxAge);
 
   if (!data) {
     duringBreak();

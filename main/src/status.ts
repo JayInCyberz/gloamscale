@@ -5,6 +5,7 @@ import type { Health } from "../../ipc/health";
 import { scrub } from "../../ipc/scrub";
 import type { Logger } from "./RemoteLogger";
 import { type GameLogWatcher, recentLog } from "./host-files/GameLogWatcher";
+import type { TradeLimit } from "./trade-limit";
 import type { StartWindow } from "./StartWindow";
 import type { GameWindow } from "./windowing/GameWindow";
 import { hasOverlay, sendEventTo } from "./server";
@@ -46,6 +47,7 @@ export function addStatusRoutes(
   start: StartWindow,
   game: GameWindow,
   gameLog: GameLogWatcher,
+  limit: TradeLimit,
 ) {
   const own = [os.hostname()];
   try {
@@ -67,6 +69,7 @@ export function addStatusRoutes(
         height: Math.round(d.size.height * d.scaleFactor),
         scale: d.scaleFactor,
       })),
+      trade: limit.health,
       log: gameLog.state,
       overlay: hasOverlay(),
       // the last lines, from the start of one

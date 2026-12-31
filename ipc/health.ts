@@ -23,6 +23,18 @@ export interface Health {
     busy: boolean;
     error: string;
   };
+  /** the trade site's longest limit on searches; null before the first one */
+  trade: null | {
+    at: number;
+    used: number;
+    of: number;
+    /** how long the limit counts, in seconds */
+    window: number;
+    /** used, but not by this app; null while it hasn't run for long enough */
+    others: number | null;
+    /** breaks the site asked for since the start */
+    breaks: number;
+  };
   screen: null | Look;
   sheet: null | Look;
   /** what the overlay could price of the last look at the screen */

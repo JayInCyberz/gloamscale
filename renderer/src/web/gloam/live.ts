@@ -1,7 +1,13 @@
 // The item you checked last, with its price and what to do with it.
 // The tag at the cursor and the separate price window both show this.
 import { whiteBase, whitePitch } from "./bases";
-import { whyFailed } from "@/web/price-check/trade/common";
+import {
+  Pause,
+  RATE_LIMIT_RULES,
+  sayWait,
+  searchesLeft,
+  whyFailed,
+} from "@/web/price-check/trade/common";
 import { computed, shallowRef, watch } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import { ItemRarity, parseClipboard, ParsedItem } from "@/parser";
@@ -34,6 +40,7 @@ import {
   DWELL_MS,
   forgetFound,
   Found,
+  isWorn,
   itemKey,
   keep,
   look,
@@ -75,6 +82,9 @@ const LABEL = {
   CHECK: "",
 };
 
+/** a second press on a piece you wear within this time looks it up after all */
+const AGAIN_MS = 60_000;
+
 export const useLive = createGlobalState(() => {
   const leagues = useLeagues();
   const { toEx, divToEx, fmtEx, fmtRange, listTag, rates, itemEx } = useMoney();
@@ -86,7 +96,34 @@ export const useLive = createGlobalState(() => {
   const unreadable = shallowRef(false);
   const found = shallowRef<Found | null>(null);
   const busy = shallowRef(false);
-  const error = shallowRef("");
+  const failed = shallowRef("");
+  /** the site or the app itself holds searches back until then */
+  const pause = shallowRef<{ until: number; ours: boolean } | null>(null);
+  const clock = shallowRef(Date.now());
+  let ticking: ReturnType<typeof setInterval> | undefined;
+  watch(pause, (p) => {
+    clearInterval(ticking);
+    if (!p) return;
+    clock.value = Date.now();
+    ticking = setInterval(() => (clock.value = Date.now()), 1000);
+  });
+  /** counts a break down, so you know when to press again */
+  const error = computed({
+    get: () => {
+      const p = pause.value;
+      if (!p) return failed.value;
+      const left = p.until - clock.value;
+      if (left <= 0) return "Searches are free again. Press for the price.";
+      const why = p.ours
+        ? `No search free for ${sayWait(left)}.`
+        : `The trade site wants a ${sayWait(left)} break.`;
+      return why + failed.value;
+    },
+    set: (text: string) => {
+      pause.value = null;
+      failed.value = text;
+    },
+  });
   const checkMode = shallowRef(false);
   const panelOpen = shallowRef(false);
   /** prices go to the separate window alone */
@@ -105,6 +142,13 @@ export const useLive = createGlobalState(() => {
   const tag = computed(() => tagFromNote(item.value?.note, toEx));
   const mine = computed(
     () => tag.value != null && AppConfig().gloam.tagsAreMine,
+  );
+  /** on your character, so there is nothing to sell or to look up */
+  const worn = computed(
+    () =>
+      item.value != null &&
+      !mine.value &&
+      isWorn(item.value, AppConfig().gloam.worn),
   );
   const average = computed(() => {
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
@@ -149,7 +193,7 @@ export const useLive = createGlobalState(() => {
     const live = plain && withLesson(plain, sales.lesson(kindOf(item.value!)));
     if (live && found.value?.cut) {
       live.notes.push(
-        "The trade site was slow or wanted a break, so not every search went out. Refresh in a minute.",
+        "The trade site was slow or few searches were free, so not every one went out. Refresh in a minute.",
       );
     }
     if (live && found.value?.wide) {
@@ -343,6 +387,13 @@ export const useLive = createGlobalState(() => {
       )
         return null;
       if (busy.value) return null;
+      if (worn.value) {
+        const why =
+          price.value || found.value || style.ssf || !canSearch.value
+            ? "You wear this"
+            : "You wear this. Press again for a price";
+        return { label: LABEL.KEEP, why: `${why}.`, brief: why, tone: "good" };
+      }
       const alone = style.ssf ? selfFound(i, fit.value) : null;
       if (style.ssf && !alone) return null;
       if (alone && !craftFirst(alone.kind, advice.value)) {
@@ -440,12 +491,13 @@ export const useLive = createGlobalState(() => {
     note(
       i,
       call.value?.label || (price.value ? "Average price" : "Check"),
-      call.value?.tone === "low" ? null : price.value,
+      call.value?.tone === "low" || worn.value ? null : price.value,
     );
     // a changed setting works the call out again; that is no new check
     const seen = `${checkedAt.value}|${price.value?.list}`;
     if (seen === counted) return;
     counted = seen;
+    if (worn.value) return;
     ledger.count(
       i,
       i.rarity === ItemRarity.Rare ? titleOf(i) : title.value,
@@ -503,7 +555,7 @@ export const useLive = createGlobalState(() => {
   }
 
   /** `tries`: the same press goes on after the site's break, a few times */
-  function search(wait = 0, tries = 0) {
+  function search(wait = 0, tries = 0, maxAge?: number) {
     clearTimeout(timer);
     const now = item.value;
     const league = leagues.selectedId.value;
@@ -519,22 +571,24 @@ export const useLive = createGlobalState(() => {
     error.value = "";
     timer = setTimeout(async () => {
       try {
-        const result = await inTime(look(now, league));
+        const result = await inTime(look(now, league, maxAge));
         if (at === turn) found.value = result;
       } catch (err) {
         if (at !== turn) return;
-        const pause = Number(
-          /Retry after (\d+)/.exec((err as Error).message)?.[1] ?? 0,
-        );
-        const retry = pause > 0 && pause <= 90 && tries < 3;
-        error.value =
-          whyFailed(err) + (retry ? " Then it is looked up by itself." : "");
-        if (!pause) console.warn("[Price]", err);
+        const ms = err instanceof Pause ? err.ms : 0;
+        const retry = ms > 0 && ms <= 120_000 && tries < 3;
+        if (err instanceof Pause) {
+          error.value = retry ? " Then it is looked up by itself." : "";
+          pause.value = { until: Date.now() + ms, ours: err.ours };
+        } else {
+          error.value = whyFailed(err);
+          console.warn("[Price]", err);
+        }
         found.value ??= stale(now);
         if (retry) {
           setTimeout(() => {
-            if (at === turn && !busy.value) search(0, tries + 1);
-          }, pause * 1000);
+            if (at === turn && !busy.value) search(0, tries + 1, maxAge);
+          }, ms);
         }
       } finally {
         if (at === turn) busy.value = false;
@@ -585,6 +639,8 @@ export const useLive = createGlobalState(() => {
     if (e.target !== "gloam-quick" && e.target !== "price-check") return;
     const parsed = parseClipboard(e.clipboard);
     spot = e.position;
+    const last = item.value && itemKey(item.value);
+    const lastAt = checkedAt.value;
     show(parsed.isOk() ? parsed.value : null);
     queuePricesFetch();
     if (!item.value || found.value) return;
@@ -593,6 +649,12 @@ export const useLive = createGlobalState(() => {
     const reads = average.value == null && canSearch.value;
     // self-found: there is nothing to look up
     if (playOf(AppConfig().gloam).ssf) return;
+    if (worn.value) {
+      const again =
+        last === itemKey(item.value) && Date.now() - lastAt < AGAIN_MS;
+      if (again && canSearch.value) search(DWELL_MS);
+      return;
+    }
     const wanted =
       e.target === "gloam-quick"
         ? plan.value === "search" ||
@@ -651,7 +713,8 @@ export const useLive = createGlobalState(() => {
   MainProcess.onEvent("MAIN->CLIENT::panel-act", (act) => {
     switch (act.do) {
       case "search":
-        search();
+        // you want it newer than what is on the sheet
+        search(0, 0, found.value ? 120 : undefined);
         break;
       case "pick": {
         const hit = checked.value.find((c) => c.key === act.key);
@@ -680,6 +743,12 @@ export const useLive = createGlobalState(() => {
         AppConfig().gloam.overGame = act.on;
         saveConfig();
     }
+  });
+
+  /** said on the tag before you run out, not after */
+  const fewLeft = computed(() => {
+    const now = searchesLeft(RATE_LIMIT_RULES.SEARCH);
+    return now && now.left <= Math.min(5, now.of / 3) ? now.left : null;
   });
 
   const craft = computed(() =>
@@ -838,6 +907,7 @@ export const useLive = createGlobalState(() => {
     found,
     busy,
     error,
+    fewLeft,
     fit,
     mine,
     call,

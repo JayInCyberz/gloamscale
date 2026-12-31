@@ -292,6 +292,20 @@ export function checkUp(h: Health, p: PageFacts, now: number): Row[] {
         ? "Asking for the leagues."
         : "No answer from www.pathofexile.com. It may be down, or a firewall blocks it.",
   );
+  if (h.trade) {
+    const { used, of, window, others, breaks, at } = h.trade;
+    const span =
+      window >= 120 ? `${Math.round(window / 60)} min` : `${window} s`;
+    add(
+      "data",
+      "allowance",
+      "ok",
+      "Trade site searches",
+      `${ago(at, now)}: ${used} of ${of} in ${span} were used` +
+        (others ? `, ${others} of them not by this app` : "") +
+        `. ${breaks ? `The site asked for ${s(breaks, "break")} since the start.` : "No breaks so far."}`,
+    );
+  }
   const { count, omens, bones, busy } = p.prices;
   add(
     "data",

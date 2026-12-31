@@ -25,6 +25,7 @@ const health = (more: Partial<Health> = {}): Health => ({
     busy: false,
     error: "",
   },
+  trade: null,
   screen: { at: NOW - 6000, ok: true, blank: false, found: 1, ms: 900 },
   sheet: { at: NOW - 9000, ok: true, blank: false, found: 4, ms: 2000 },
   priced: { at: NOW - 5900, names: 1, priced: 1 },
@@ -82,6 +83,22 @@ describe("check-up", () => {
   it("does not take an older reading of the panel for this one", () => {
     const old = { at: NOW - 36e5, read: 4, unclear: [] };
     expect(state(health(), page({ sheet: old }), "sheet")).toBe("bad");
+  });
+  it("tells how many searches were not the app's own", () => {
+    const trade = {
+      at: NOW - 1000,
+      used: 12,
+      of: 30,
+      window: 300,
+      others: 4,
+      breaks: 1,
+    };
+    const row = checkUp(health({ trade }), page(), NOW).find(
+      (r) => r.id === "allowance",
+    )!;
+    expect(row.text).toBe(
+      "just now: 12 of 30 in 5 min were used, 4 of them not by this app. The site asked for 1 break since the start.",
+    );
   });
   it("believes you over itself", () => {
     expect(state(health(), page({ answers: { copy: false } }), "copy")).toBe(

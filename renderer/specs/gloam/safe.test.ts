@@ -78,7 +78,11 @@ describe("a site that keeps silent", () => {
     const server = http.createServer();
     const log: string[] = [];
     // eslint-disable-next-line no-new
-    new HttpProxy(server, { write: (t: string) => log.push(t) } as never);
+    new HttpProxy(
+      server,
+      { write: (t: string) => log.push(t) } as never,
+      () => {},
+    );
     await new Promise<void>((r) => server.listen(0, "127.0.0.1", () => r()));
     const { port } = server.address() as { port: number };
     const got = new Promise<http.IncomingMessage>((r) =>

@@ -1,23 +1,33 @@
 import type { RateLimiter } from "./RateLimiter";
 
-const CACHE_TTL = 300;
+const CACHE_TTL = 15 * 60;
 
 export class Cache {
-  private cached = new Map<string, unknown>();
+  private cached = new Map<
+    string,
+    { value: unknown; at: number; until: number }
+  >();
+
   private currency = "";
 
-  get<T = unknown>(key: unknown): T | undefined {
-    const _key = JSON.stringify(key);
-    return this.cached.get(_key) as T | undefined;
+  /** `maxAge` in seconds, for when you ask for something newer */
+  get<T = unknown>(key: unknown, maxAge = Infinity): T | undefined {
+    const hit = this.cached.get(JSON.stringify(key));
+    const now = Date.now();
+    if (!hit || now >= hit.until || now - hit.at > maxAge * 1000) return;
+    return hit.value as T;
   }
 
   set<T = unknown>(key: unknown, value: T, ttl: number): void {
-    const _key = JSON.stringify(key);
-    this.cached.set(_key, value);
-
-    setTimeout(() => {
-      this.cached.delete(_key);
-    }, ttl * 1000);
+    const now = Date.now();
+    for (const [old, { until }] of this.cached) {
+      if (now >= until) this.cached.delete(old);
+    }
+    this.cached.set(JSON.stringify(key), {
+      value,
+      at: now,
+      until: now + ttl * 1000,
+    });
   }
 
   purgeIfDifferentCurrency(currency: string | undefined) {

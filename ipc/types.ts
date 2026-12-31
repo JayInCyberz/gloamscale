@@ -110,12 +110,25 @@ export type IpcEvent =
   | IpcPanelOpen
   | IpcPanelAct
   | IpcSalesChanged
+  | IpcTradeNews
   | IpcReparseLog;
 
 export type IpcEventPayload<
   Name extends IpcEvent["name"],
   T extends IpcEvent = IpcEvent,
 > = T extends { name: Name; payload: infer P } ? P : never;
+
+export type TradeKind = "SEARCH" | "FETCH" | "EXCHANGE";
+/** What the trade site said about its limits with an answer */
+export interface TradeNews {
+  kind: TradeKind;
+  /** only the x-rate-limit ones */
+  headers: Record<string, string>;
+  /** the break it asked for, in seconds; 0 = none */
+  wait: number;
+  at: number;
+}
+type IpcTradeNews = Event<"MAIN->CLIENT::trade-news", TradeNews>;
 
 type IpcSalesChanged = Event<"MAIN->CLIENT::sales-changed">;
 

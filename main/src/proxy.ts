@@ -1,6 +1,8 @@
 import type { Server } from "http";
 import { app, net, session } from "electron";
 import type { Logger } from "./RemoteLogger";
+import type { TradeNews } from "../../ipc/types";
+import { kindOf, TradeLimit } from "./trade-limit";
 
 const PROXY_HOSTS = [
   { host: "www.pathofexile.com", official: true },
@@ -35,8 +37,20 @@ const SILENT_MS = 20_000;
 
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class HttpProxy {
-  constructor(server: Server, logger: Logger) {
+  readonly limit = new TradeLimit();
+
+  constructor(
+    server: Server,
+    logger: Logger,
+    /** told to every page, so they all keep the same count */
+    onNews: (news: TradeNews) => void,
+  ) {
     server.addListener("request", (req, res) => {
+      if (req.url === "/proxy-limits") {
+        res.setHeader("content-type", "application/json");
+        res.end(JSON.stringify(this.limit.last));
+        return;
+      }
       if (!req.url?.startsWith("/proxy/")) return;
       const host = req.url.split("/", 3)[2];
 
@@ -44,6 +58,9 @@ export class HttpProxy {
         (entry) => entry.host === host,
       )?.official;
       if (official === undefined) return req.destroy();
+
+      const trade = kindOf(req.url.slice("/proxy/".length + host.length));
+      if (trade) this.limit.sent(trade);
 
       for (const key in req.headers) {
         if (
@@ -95,6 +112,11 @@ export class HttpProxy {
       });
       proxyReq.addListener("response", (proxyRes) => {
         heard();
+        if (trade) {
+          onNews(
+            this.limit.heard(trade, proxyRes.statusCode, proxyRes.headers),
+          );
+        }
         proxyRes.on("data", heard);
         try {
           const resHeaders = { ...proxyRes.headers };
