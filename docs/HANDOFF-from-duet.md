@@ -4,12 +4,12 @@ Jay had a Claude Duet thread keep Gloamscale going while this project's session 
 
 ## Where we are
 
-- **On main:** 1.170. Published is still 1.156 until Jay presses Run workflow.
+- **On main:** 1.171. Published is still 1.156 until Jay presses Run workflow.
 - **Merging:** Jay said yes to merging each version once its tests pass. Publishing stays his press.
 - **Pull requests are tested on GitHub** (#109): build and tests, no packaging.
 - **Jay's wishes (31 Dec):** fewer, bigger versions that a player notices; no README-only or wording-only pull requests; short messages.
 
-## What the Duet session did, 1.157 to 1.170
+## What the Duet session did, 1.157 to 1.171
 
 - 1.157 to 1.159: README brought up to date with the app.
 - 1.160 to 1.162: plural, "a/an" (new `words.ts` `aOrAn`) and Patch page wording.
@@ -21,6 +21,8 @@ Jay had a Claude Duet thread keep Gloamscale going while this project's session 
 - 1.168: `fillSlots` takes `wantsOf(attributes, stats)` (need and have, Spirit included); `bestBase` skips a base whose implicit is for another weapon (`usedWith` in pieces.ts).
 - 1.169: `wearOf` in build.ts gives `fit.lacks` and `fit.wear` from `item.requires` and the character's Str/Dex/Int; `verdict` adds `fit.wear` to a KEEP, BUY or CHECK for an upgrade; `brief` adds "once you have N more ...". Note: plain Ctrl+C text has no mods for the parser; only the advanced copy reads.
 - 1.170: `attrsShort` and `attrsOff` in build.ts; the planner's road shows `lacks`; `buildRequest` takes `worn` so the replaced piece's attributes come off the requirement filter.
+
+- 1.171: `GEM_ATTRS` in gem-data.ts (tools/make-gems.py now reads reqStr/reqDex/reqInt); `gemAttrs` and `gemAsks` in suggest.ts use PoB's `getGemStatRequirement`; the What to fix gem step and `gemBuys` use them.
 
 ## Next
 
