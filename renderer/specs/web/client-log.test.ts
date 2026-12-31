@@ -855,7 +855,7 @@ describe("clientLog", () => {
     expect(calls.length).toBe(count);
     calls.forEach((call) => {
       const arg = { data: call[0] as LevelUpEvent };
-      expect(arg.data.charName.toLowerCase()).toContain("kvan");
+      expect(arg.data.charName).toMatch(/^kvan\w*$/i);
     });
   });
 
@@ -943,7 +943,8 @@ describe("clientLog", () => {
     expect(calls.length).toBe(count);
     calls.forEach((call) => {
       const arg = { data: call[0] as PlayerDeathEvent };
-      expect(arg.data.charName.toLowerCase()).toContain("kvan");
+      // compared with your character's name, so nothing else may stand in it
+      expect(arg.data.charName).toMatch(/^kvan\w*$/i);
     });
   });
 
@@ -995,7 +996,7 @@ describe("clientLog", () => {
     expect(calls.length).toBe(count);
     calls.forEach((call) => {
       const arg = { data: call[0] as PermanentBonusEvent };
-      expect(arg.data.charName.toLowerCase()).toContain("kvan");
+      expect(arg.data.charName).toMatch(/^kvan\w*$/i);
       expect(arg.data.permanentBonus.match(/\d/)).toBeTruthy();
     });
   });

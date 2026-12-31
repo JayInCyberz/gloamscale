@@ -310,8 +310,13 @@ export const resNow = (cfg: GloamConfig): Death["res"] =>
     ELEMENTS.flatMap((el) => (cfg.res[el] == null ? [] : [[el, cfg.res[el]]])),
   );
 /** "MapCrypt_02" and "g1_4" are the log's own names */
-export function placeName(d: Pick<Death, "zone" | "area">): string {
+export function placeName(
+  d: Pick<Death, "zone" | "area">,
+  /** what the game calls it, when the list has it */
+  known = "",
+): string {
   const level = d.area ? `, level ${d.area}` : "";
+  if (known) return `${known}${level}`;
   const map = /^map_?(.+)$/i.exec(d.zone)?.[1];
   if (map) {
     const name = map

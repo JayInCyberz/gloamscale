@@ -89,6 +89,7 @@ import { keepFilter } from "../gloam/use-loot";
 import { keepFollow } from "../gloam/use-follow";
 import { useSheet } from "../gloam/use-sheet";
 import { useLive } from "../gloam/live";
+import { keepRuns } from "../gloam/use-where";
 import CheckPill from "../gloam/CheckPill.vue";
 // ---
 import { usePoeninja } from "@/web/background/Prices";
@@ -122,6 +123,7 @@ export default defineComponent({
     watchPrices();
     const trade = useTrade();
     useLedger().countMaps();
+    keepRuns();
     logRules.heard = trade.heard;
     keepFilter();
     keepFollow();

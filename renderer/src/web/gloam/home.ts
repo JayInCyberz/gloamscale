@@ -330,6 +330,18 @@ export const PARTS: Array<{
     to: { tab: "home" },
   },
   {
+    name: "Where you are",
+    hint: "the area or map you are in, its boss and its bonuses",
+    also: "right now zone area map timer campaign act",
+    to: { tab: "home" },
+  },
+  {
+    name: "Your map times",
+    hint: "which maps go quickly for you, and which kill you",
+    also: "fast slow layout best maps runs speed deaths timer",
+    to: { tab: "farm", view: "pace" },
+  },
+  {
     name: "How you play",
     hint: "your main skill, self-found, hardcore",
     also: "playstyle build ssf hc solo trade minion spell attack",

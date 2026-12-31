@@ -3,6 +3,7 @@ import { readonly, shallowRef } from "vue";
 import { Host } from "@/web/background/IPC";
 import { ClientLogEvent } from "@ipc/types";
 import { logRun } from "@/web/gloam/run-log";
+import { logWhere } from "@/web/gloam/use-where";
 import {
   ClientLogInfoType,
   getClientLogParseVersion,
@@ -45,6 +46,7 @@ export const useClientLog = createGlobalState(() => {
     if (text[0] === "@") logRules.heard(text, data.ts);
     updateRefsFromData(data);
     logRun(data);
+    logWhere(data);
     if (data.ts < currentDateTime) {
       console.warn(`time just went backwards: ${data.ts} < ${currentDateTime}`);
     }

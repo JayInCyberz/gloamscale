@@ -1,3 +1,12 @@
+**1.63: it follows you through the game**
+
+- **The tag says what an item does for you.** When a find would make you stronger, a new line under the price shows it: "+12% damage, −3% survival vs your left ring". No line means it wouldn't.
+- **Where you are, on top of Home:** the area or map you are in, its boss, whether it still gives full XP, and in the campaign the permanent bonuses to pick up there, with a tick box. In your hideout it shows how the last map went.
+- **Boss sheets open by themselves.** Walk into a pinnacle boss, citadel or trial boss that has a sheet, and the browser page turns to it, then back when you leave. The switch is on Farm, Bosses.
+- **Your map times,** under Farm, Profit per hour: your usual time and deaths per map, and which ones are quick, slow or deadly for you. "Read the maps I already ran" fills it from the game's log, back to the league start.
+- **Fixed: deaths of a named character were never picked up** from the game's log, so Deaths and the session recap missed them. The Deaths page now also calls maps by their real name.
+- All but the tag need "read client log", which Home offers to turn on. None of it uses a trade search.
+
 **1.62: fewer "rate limit" breaks, here and in the game**
 
 - **Searches are left for the game's market.** The game's own market most likely counts toward the same limit as the app, so the app now stops at two thirds of it. You can change that share, or turn it off, on the new line at the top of the browser page.

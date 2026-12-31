@@ -1,6 +1,7 @@
 <template>
   <div class="page-cols flex flex-col gap-5">
     <div class="flex flex-col gap-5">
+      <now-box />
       <tonight-plan :farms="farms" :xp="xp" />
       <section>
         <div class="mb-1 flex flex-wrap items-baseline gap-x-4">
@@ -168,6 +169,7 @@ import { compareBuild } from "./guide";
 import { homeRows } from "./home";
 import { go } from "./nav";
 import { isOn } from "./plan";
+import NowBox from "./NowBox.vue";
 import TonightPlan from "./TonightPlan.vue";
 import { goalOf, suggest } from "./suggest";
 import { inOrder } from "./tree";

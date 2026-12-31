@@ -36,7 +36,7 @@ const KNOWN_NPC_NAMES = new Set([
   "Mortimer",
   "Wounded Man",
 ]);
-const SLAIN_REGEX = /(?<char_name>.+) has been slain./;
+const SLAIN_REGEX = /^(?<char_name>.+) has been slain\./;
 const PASSIVE_SKILL_REGEX_REF =
   /Successfully (?<direction>(un)?allocated) passive skill id: (?<node_id>.+), name: (?<node_name>.+)/;
 const PERMANENT_BONUS_REGEX = /(?<char_name>.+) has received (?<bonus>.+)/;
@@ -197,7 +197,7 @@ function parseLogVersion0(
           points: count,
           pointType,
         };
-      } else if ((match = text.match(SLAIN_REGEX))) {
+      } else if ((match = colonLess.match(SLAIN_REGEX))) {
         // ded
 
         data = {
@@ -270,6 +270,17 @@ export function parseClientLogText(
 
   return parseLogVersion0(text, datetime, millis);
 }
+
+const LINE =
+  /^(?<datetime>\d{4}\/\d{2}\/\d{2} \d{2}:\d{2}:\d{2}) (?<millis>\d+) (?<source>[a-f0-9]+) \[\S+ \S+ \S+\] (?<text>.*)$/;
+/** What older lines of the log say, for reading them once more */
+export const readLines = (lines: string[]): ClientLogEvent[] =>
+  lines.flatMap((line) => {
+    const m = LINE.exec(line.trim())?.groups;
+    return m
+      ? [parseClientLogText(m.text, m.datetime, Number(m.millis), 0)]
+      : [];
+  });
 
 export function getClientLogParseVersion(version: string) {
   if (lessThanVersion(version, "0.4.0j")) {

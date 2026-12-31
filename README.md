@@ -72,6 +72,16 @@ The page opens in your browser when Gloamscale starts, unless one is open alread
 
 **Back to the old way:** Settings, Hotkeys, untick **Small tag in the game, full sheet in the browser**, or press the button at the bottom of the Item page. Ctrl + = then opens the full card again and Ctrl + - shows the tag.
 
+**Will it make you stronger?** When an item would, the tag has a line for it, such as "+12% damage, −3% survival vs your left ring". Damage is worked out for your whole build, survival from life, energy shield and resistances. It needs your character read in once.
+
+## It follows you
+
+With "read client log" on, the app knows which area you are in.
+
+- **Home** starts with it: the boss, whether you get full XP, the campaign bonuses to pick up there, and a clock for the map.
+- **Boss sheets** open by themselves on the browser page when you walk into the fight, and close when you leave. Turn that off under Farm, Bosses.
+- **Your map times**, under Farm, Profit per hour, show which maps are quick, slow or deadly for you. Time in town and away doesn't count. "Quick" is a fifth under your usual time, "slow" a quarter over it, both from three runs on.
+
 ## Search everything
 
 Press **Ctrl + K** in the game or on the browser page and type. Two or three letters are enough, and a small typo is fine.

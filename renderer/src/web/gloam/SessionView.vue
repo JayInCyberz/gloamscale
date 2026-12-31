@@ -178,6 +178,7 @@
       check or type in are not in it. For a session you didn't time, fill in the
       minutes, maps and loot, then press Finish.
     </p>
+    <map-times />
     <recap-view />
   </div>
 </template>
@@ -186,6 +187,7 @@
 import { computed } from "vue";
 import { AppConfig } from "../Config";
 import { amend, perMap, put, type Row } from "./ledger";
+import MapTimes from "./MapTimes.vue";
 import RecapView from "./RecapView.vue";
 import StackForm from "./StackForm.vue";
 import { useLedger } from "./use-ledger";
