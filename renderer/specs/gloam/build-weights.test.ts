@@ -40,21 +40,20 @@ describe("priorities worked out on the build", () => {
     expect(weights.moveSpeed).toBe(cfg.weights.moveSpeed);
     expect(weights.physPct).toBe(cfg.weights.physPct);
   });
-  it("keeps a resistance under its goal up", () => {
+  it("never puts a resistance down, capped or not", () => {
     set({
       "Attack Speed": { damage: 0.1, survival: 0 },
       "Critical Hit": { damage: 0.1, survival: 0 },
-      "Resistance": { damage: 0, survival: 0.02 },
+      "Cold Resistance": { damage: 0, survival: 0.02 },
+      "Chaos Resistance": { damage: 0, survival: 0.1 },
     });
     const cfg = defaultGloam();
-    cfg.res = { ...cfg.res, cold: 10, fire: 75 };
-    cfg.weights.fireRes = 4;
+    cfg.res = { ...cfg.res, cold: 75, fire: 75, chaos: 10 };
     const { weights } = buildWeights(cfg);
+    // a piece without it would take you under the cap
     expect(weights.coldRes).toBe(cfg.weights.coldRes);
-    expect(weights.fireRes).toBe(1);
-    // three short is no reason to look for more
-    cfg.res = { ...cfg.res, cold: 72 };
-    expect(buildWeights(cfg).weights.coldRes).toBe(1);
+    expect(weights.fireRes).toBe(cfg.weights.fireRes);
+    expect(weights.chaosRes).toBe(5);
   });
   it("changes nothing before all of it is known", () => {
     set({ "Attack Speed": null });

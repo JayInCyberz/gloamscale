@@ -427,5 +427,6 @@ export function freshWeights(
   const changed = !sameWeights(cfg.weights, next);
   cfg.weights = next;
   cfg.play = { ...playOf(cfg), auto: { ...next } };
+  delete cfg.play.worked;
   return changed;
 }
