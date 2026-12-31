@@ -28,6 +28,9 @@ export const PSEUDO: Record<string, string> = {
   fireRes: "#% total to Fire Resistance",
   life: "+# total maximum Life",
   es: "+# total maximum Energy Shield",
+  str: "+# total to Strength",
+  dex: "+# total to Dexterity",
+  int: "+# total to Intelligence",
 };
 export const EXPLICIT: Record<string, string> = {
   moveSpeed: "#% increased Movement Speed",

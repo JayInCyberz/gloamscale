@@ -370,7 +370,11 @@ function plan(
 
   // 3. new pieces, one at a time, each counting on the ones before it
   const rolls = cheapRolls(level);
-  const left = new Set([...Object.keys(CATEGORY), ...HANDS]);
+  // a ring that brings an attribute is spoken for already
+  const asked = gearSlots(out);
+  const left = new Set(
+    [...Object.keys(CATEGORY), ...HANDS].filter((slot) => !asked.has(slot)),
+  );
   for (let n = 0; n < 4; n++) {
     let best:
       | { slot: string; delta: number; mods: ScoredMod[]; els: Element[] }
@@ -756,6 +760,58 @@ export const shortOf = (at: Attributes) =>
     .map(([, name]) => name)
     .join(" and ");
 
+/** more of one attribute than this is rare on a cheap ring */
+const CHEAP_ATTR = 27;
+const givesOf = (item: WornItem | undefined, key: string) =>
+  (item?.mods ?? []).reduce(
+    (a, m) => (m.key === key || m.key === "allAttr" ? a + m.value : a),
+    0,
+  );
+/**
+ * A ring or amulet that brings the missing attribute in place of the worst one
+ * you wear. Null when no cheap one could: it has to make up for what the old
+ * one gave as well, and you may need the other attributes of that.
+ */
+function attrPiece(
+  cfg: GloamConfig,
+  level: number,
+  key: "str" | "dex" | "int",
+  short: number,
+  spareOf: (key: "str" | "dex" | "int") => number,
+  taken: Set<string>,
+): Want | null {
+  const style = styleOf(cfg);
+  const worn = new Map(cfg.worn.map((w) => [w.slot, w]));
+  const [best] = ["Left ring", "Right ring", "Amulet"]
+    .flatMap((slot) => {
+      const item = worn.get(slot);
+      const min = Math.ceil(short + givesOf(item, key));
+      const keeps = (["str", "dex", "int"] as const).every(
+        (k) => k === key || givesOf(item, k) <= Math.max(0, spareOf(k)),
+      );
+      if (taken.has(slot) || !item || item.rarity === "Unique") return [];
+      if (min > CHEAP_ATTR || !keeps) return [];
+      const fit = fitOf(forYou(item.mods, style), cfg.weights, {}, true);
+      return [{ slot, min, fit }];
+    })
+    .sort((a, b) => a.fit - b.fit);
+  if (!best) return null;
+  const { must, any } = wantFor(
+    best.slot,
+    CATEGORY[best.slot],
+    resNeeds(cfg).slice(0, 2),
+    cheapRolls(level),
+    style,
+  );
+  return {
+    slot: best.slot,
+    category: CATEGORY[best.slot],
+    must: [{ key, label: STAT_LABELS[key], min: best.min }],
+    any: [...must, ...any],
+    anyMin: 1,
+  };
+}
+
 /** What is switched off for want of an attribute, and the cheapest way to it */
 function attributeSteps(
   cfg: GloamConfig,
@@ -769,6 +825,7 @@ function attributeSteps(
     (stats[a] != null && stats[`Req${a}`] != null
       ? { have: stats[a], need: stats[`Req${a}`], off: [], nodes: 0 }
       : null);
+  const taken = new Set<string>();
   return ATTRS.flatMap(([stat, name]): Suggestion[] => {
     const at = of(stat);
     if (!at || at.need <= at.have) return [];
@@ -788,6 +845,18 @@ function attributeSteps(
     const off = plainNames(at.off);
     const many = off.length > 1 || off[0] === "your support gems";
     const have = `${Math.round(at.need)} and you have ${Math.round(at.have)}`;
+    const want = attrPiece(
+      cfg,
+      shop.level,
+      stat.toLowerCase() as "str" | "dex" | "int",
+      short,
+      (k) => {
+        const o = of(sentence(k) as typeof stat);
+        return o ? o.have - o.need : 0;
+      },
+      taken,
+    );
+    if (want) taken.add(want.slot);
     const why = [
       off.length
         ? sentence(
@@ -800,6 +869,9 @@ function attributeSteps(
       rune && rune.adds * 3 >= short
         ? `Or ${rune.adds} from each ${rune.name} in an empty socket.`
         : "",
+      want
+        ? `Or another ${want.slot === "Amulet" ? "amulet" : "ring"} in place of your ${inText(want.slot)}.`
+        : "",
     ];
     return [
       {
@@ -810,6 +882,7 @@ function attributeSteps(
         because:
           "Below its requirement an item or gem gives you nothing at all, so this comes before any upgrade.",
         gains: [],
+        ...(want && { want }),
       },
     ];
   });

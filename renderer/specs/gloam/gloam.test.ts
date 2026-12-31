@@ -657,7 +657,7 @@ describe("what to fix first", () => {
   });
   it("starts with the lowest resistance, keeps uniques, and wastes no rune", async () => {
     const steps = suggest(await load());
-    const gear = steps.filter((s) => s.want);
+    const gear = steps.filter((s) => s.group === "gear");
     expect(gear[0].want!.slot).toBe("Right ring");
     expect(gear[0].want!.must[0].key).toBe("lightRes");
     expect(gear.some((s) => s.want!.slot === "Belt")).toBe(false);
@@ -723,7 +723,7 @@ describe("what to fix first", () => {
   });
   it("asks the trade site for gear you can wear and afford", async () => {
     const cfg = await load();
-    const want = suggest(cfg).find((s) => s.want)!.want!;
+    const want = suggest(cfg).find((s) => s.group === "gear")!.want!;
     const { query } = buildRequest(want, 20, cfg.character, "securable");
     expect(query.stats[0].filters[0]).toEqual({
       id: "pseudo.pseudo_total_lightning_resistance",

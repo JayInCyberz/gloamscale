@@ -295,8 +295,9 @@ const slots = computed(() =>
 /** the piece that would help most, as on What to fix; else your weakest armour
  * or jewellery, a unique aside, because that was chosen on purpose */
 const weakest = () =>
-  suggest(cfg.value).find((s) => s.want && slots.value.includes(s.want.slot))
-    ?.want?.slot ??
+  suggest(cfg.value).find(
+    (s) => s.group === "gear" && slots.value.includes(s.want?.slot ?? ""),
+  )?.want?.slot ??
   slots.value
     .filter((s) => KINDS[s] && worn(s) && worn(s)!.rarity !== "Unique")
     .map((s) => ({ s, fit: wornFit(cfg.value, s)! }))
