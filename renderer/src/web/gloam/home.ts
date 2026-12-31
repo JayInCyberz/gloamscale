@@ -177,19 +177,21 @@ export function homeRows(s: HomeInput): Row[] {
         to: { tab: "character", view: "fix" },
       });
     }
-    const [up, then] = s.upgrades;
-    if (up) {
-      out.push({
-        id: "upgrade",
-        about: "Upgrade",
-        title: up.title,
-        why:
-          (up.gains.length
-            ? `${cap(up.gains.map((g) => `${g.el} ${g.from}% to ${g.to}%`).join(", "))}.`
-            : up.why) + (then ? ` After that: ${lower(then.title)}.` : ""),
-        to: { tab: "character", view: "fix" },
-      });
-    }
+  }
+  const [up, then] = s.upgrades;
+  if (up) {
+    out.push({
+      id: "upgrade",
+      about: "Upgrade",
+      title: up.title,
+      why:
+        (up.gains.length
+          ? `${cap(up.gains.map((g) => `${g.el} ${g.from}% to ${g.to}%`).join(", "))}.`
+          : up.why) + (then ? ` After that: ${lower(then.title)}.` : ""),
+      to: { tab: "character", view: "fix" },
+    });
+  }
+  if (known) {
     const unknown = ELEMENTS.filter((el) => cfg.res[el] == null);
     if (unknown.length) {
       out.push({

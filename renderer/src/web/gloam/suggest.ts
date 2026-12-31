@@ -209,6 +209,10 @@ function plan(
         (cfg.weights[RES_KEY[a]] ?? 0) * (gap(a) / goalOf(a)),
     );
 
+  // only the character panel was read in, so nothing is known of the gear
+  if (!character && !cfg.worn.length)
+    return replaced ? blindSteps(cfg, level, res, needs, gap, priceOf) : [];
+
   // 1. requirements that switch gear or gems off
   out.push(
     ...attributeSteps(cfg, { level, budget: cfg.budgetEx || 1, priceOf }, now),
@@ -601,6 +605,77 @@ function bestRune(
     gains: [],
     buy: best.name,
   };
+}
+
+/** What still can be said with nothing but your resistances: runes that lift the
+ * lowest, then the slots where a cheap piece costs you the least */
+function blindSteps(
+  cfg: GloamConfig,
+  level: number,
+  res: Res,
+  needs: () => Element[],
+  gap: (el: Element) => number,
+  priceOf?: PriceOf,
+): Suggestion[] {
+  const out: Suggestion[] = [];
+  const shop: RuneShop = { level, budget: cfg.budgetEx || 1, priceOf };
+  // four sockets is what most have to spare; each goes to what is lowest by then
+  for (let i = 0; i < 4; i += 1) {
+    const pick = needs()
+      .map((el) => ({ el, rune: resRune(el, gap(el), shop) }))
+      .find((p) => p.rune);
+    if (!pick) break;
+    const { el } = pick;
+    const { name, gives } = pick.rune!;
+    const from = res[el]!;
+    const to = from + gives;
+    res[el] = to;
+    const same = out.find((s) => s.buy === name);
+    if (same) {
+      same.count = (same.count ?? 1) + 1;
+      same.title = putIn(name, same.count, "armour");
+      const [g] = same.gains;
+      g.to = to;
+      same.because = `${needFirst(el, g.from)} ${takeLess(el, g.from, to)}`;
+      continue;
+    }
+    out.push({
+      id: `rune-Armour-${el}`,
+      group: "cheap",
+      title: putIn(name, 1, "armour"),
+      why: "In an empty socket of your helmet, body armour, gloves or boots. In a full one it destroys the rune that was there.",
+      because: `${needFirst(el, from)} ${takeLess(el, from, to)}`,
+      gains: [{ el, from, to }],
+      buy: name,
+    });
+  }
+  const rolls = cheapRolls(level);
+  for (const [slot, kind, what] of [
+    ["Left ring", ItemCategory.Ring, "ring"],
+    ["Belt", ItemCategory.Belt, "belt"],
+  ] as const) {
+    const els = needs()
+      .filter((el) => el !== "chaos" || slot === "Left ring")
+      .slice(0, 2);
+    if (!els.length) break;
+    const gains = els.map((el) => {
+      const from = res[el]!;
+      const to = from + (el === "chaos" ? rolls.chaos : rolls.ele);
+      res[el] = to;
+      return { el, from, to };
+    });
+    out.push({
+      id: `gear-${slot}`,
+      group: "gear",
+      title: `Look for a ${what} with ${els.join(" and ")} resistance`,
+      why: `Your ${what} isn't read in, so this counts as if it gave no resistance. Take one that gives more than yours does.`,
+      because:
+        "Rings and belts have no armour or evasion of their own, so a cheap one with the right resistances costs you the least.",
+      gains,
+      want: wantFor(slot, kind, els, rolls, styleOf(cfg)),
+    });
+  }
+  return out;
 }
 
 export type Attributes = Record<"Str" | "Dex" | "Int", EngineAttribute>;
