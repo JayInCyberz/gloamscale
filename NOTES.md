@@ -1,3 +1,8 @@
+**1.176: Crafting advice on gear you can't wear yet**
+
+- Fixed: "Craft on it? Stop, use it as it is" said a piece was "good enough to wear" when you lack the attributes or level for it. It now says "good enough to wear once you have 53 more Intelligence". (Price check, crafting)
+- Fixed: what to hope for on body armour could read "Evasion, Life, Evasion, Evasion". It now tells them apart: % evasion, flat evasion, flat evasion and % evasion, and deflection. (Price check and Craft bench)
+
 **1.175: Gear reasons match their search**
 
 - Fixed: a gear step could promise a resistance its trade search doesn't ask for, such as gloves saying "cold hits do 42% less" while the search required lightning. The reason now gives what the required resistance does, and says when the search also takes a second resistance or life. (What to fix)
