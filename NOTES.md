@@ -1,3 +1,10 @@
+**1.82: tablets, waystones and charms read as what they are**
+
+- Item page: tablet mods are rated by what tablet buyers pay for. Before, every line of every tablet, waystone and charm read "bad", because they were judged like gear. Waystones, charms and uniques get no such rating now; the bar still shows how well each number rolled.
+- Item page: a mod the app doesn't know is named, and it says that it isn't counted in the price. It used to be left out without a word.
+- Item page: a magic item with both its mods no longer reads "full, nothing to add", because it can still be made rare.
+- Where to farm listed the Logbook line of Expedition tablets twice.
+
 **1.81: the loot filter knows what a drop brings in chaos**
 
 - The loot filter counts what a drop brings in chaos when that is clearly more than its average price, so things like an Essence of Opulence or a Boar Idol light up at what you can really get. Tried on 14 days of real trades: 12 hours later the buyers were still there in 98 of 100 cases, at about the same price. It leaves out what hardly anyone buys with chaos, and what takes a big stack for one chaos.

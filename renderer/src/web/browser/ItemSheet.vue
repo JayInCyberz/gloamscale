@@ -182,7 +182,7 @@
                 <th>Mod</th>
                 <th>Tier</th>
                 <th>Roll in its tier</th>
-                <th>To sell</th>
+                <th v-if="rated">To sell</th>
                 <th v-if="fit.usable">For you</th>
               </tr>
             </thead>
@@ -209,13 +209,23 @@
                     >
                   </span>
                 </td>
-                <td :class="RATE[m.sell]">{{ m.sell }}</td>
+                <td v-if="rated" :class="m.sell && RATE[m.sell]">
+                  {{ m.sell }}
+                </td>
                 <td v-if="fit.usable" :class="m.you && RATE[m.you]">
                   {{ m.dead ? "no use" : m.you }}
                 </td>
               </tr>
             </tbody>
           </table>
+          <p
+            v-if="strange.length"
+            class="mt-2 text-gray-300"
+            data-test="unknown-mods"
+          >
+            Not known to the app, so not counted in the price:
+            {{ strange.join(", ") }}.
+          </p>
           <p class="mt-2 text-gray-300">
             {{ rollLine(rows) }}
             <template v-if="room">{{ roomLine }}</template>
@@ -659,6 +669,12 @@ const cost = computed(() =>
 const rows = computed(() =>
   item.value && fit.value ? modRows(item.value, cfg.value, fit.value) : [],
 );
+const strange = computed(() =>
+  (item.value?.unknownModifiers ?? []).flatMap((m) =>
+    m.type === "explicit" ? m.text : [],
+  ),
+);
+const rated = computed(() => rows.value.some((m) => m.sell));
 const room = computed(() => item.value && spots(item.value));
 const roomLine = computed(() => {
   const r = room.value!;
@@ -697,7 +713,10 @@ const anyCraft = computed(() => {
 const noCraft = computed(() =>
   room.value?.locked
     ? "It can't be changed any more."
-    : room.value && !(room.value.prefixes + room.value.suffixes)
+    : // a magic one can still be made rare, which only charms and flasks can't
+      room.value &&
+        !(room.value.prefixes + room.value.suffixes) &&
+        (item.value?.rarity !== ItemRarity.Magic || !rated.value)
       ? "It is full, so there is nothing to add."
       : "Leave it. Too little on it that a buyer or your build wants.",
 );

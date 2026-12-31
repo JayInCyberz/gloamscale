@@ -55,7 +55,6 @@ export const LINES: TabletLine[] = [
     l("Delirium", 2, "Delirium pack size", "Delirium Monsters in Map have #% increased Pack Size", [15, 30], "delirium m.*pack"),
     l("Expedition", 2, "Runic modifiers on Remnants", "Verisium Remnants have #% chance to add an additional Runic Modifier in Map", [25, 35], "runic modif"),
     l("Expedition", 2, "Boss encased in ice", "Expeditions contain 1 Additional Boss encased in ice in Map", null, "encased"),
-    l("Expedition", 1, "Logbooks", "#% increased Quantity of Expedition Logbooks dropped by Runic Monsters in Map", [15, 25], "logbooks"),
     l("Temple", 2, "Extra Crystal", "#% chance to gain an additional Crystal from Vaal Beacons in Map", [5, 10], "additional cry"),
     l("Overseer", 2, "Waystones from the boss", "#% increased Quantity of Waystones dropped by Map Bosses", [18, 30], "waystones d"),
     l("Overseer", 2, "Items from the boss", "#% increased Quantity of Items dropped by Map Bosses", [13, 20], "y of items d"),

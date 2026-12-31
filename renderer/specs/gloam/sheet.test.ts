@@ -268,3 +268,48 @@ Unidentified`;
     expect(titleOf(parse(blank))).toBe("Sapphire Ring, unidentified");
   });
 });
+
+describe("mods of what isn't gear", () => {
+  const rows = (text: string) => {
+    const item = parse(text);
+    const cfg = defaultGloam();
+    return modRows(item, cfg, evaluateFit(item, cfg));
+  };
+  it("rates a tablet's lines by what tablet buyers want", () => {
+    const got = rows(`Item Class: Tablet
+Rarity: Magic
+Breeding Breach Tablet of Wombs
+--------
+Item Level: 80
+--------
+{ Implicit Modifier }
+Adds an Otherworldy Breach to a Map
+10 uses remaining
+--------
+{ Prefix Modifier "Breeding" }
+7(4-10)% increased Pack Size in Map
+{ Suffix Modifier "of Abundance" }
+45(30-60)% increased Quantity of Wombgifts found in Map`);
+    expect(got.map((r) => r.side)).toEqual(["implicit", "prefix", "suffix"]);
+    const by = (side: string) => got.find((r) => r.side === side)!.sell;
+    expect(by("prefix")).toBe("average");
+    expect(by("suffix")).toBe("good");
+    expect(by("implicit")).toBeNull();
+  });
+  it("gives a charm no rating, rather than a bad one", () => {
+    const got = rows(`Item Class: Charms
+Rarity: Magic
+Sprouting Silver Charm
+--------
+Item Level: 80
+--------
+{ Implicit Modifier }
+Used when you are affected by a Slow — Unscalable Value
+--------
+{ Prefix Modifier "Sprouting" (Tier: 5) — Charm, Life }
+Recover 106(96-130) Life when Used`);
+    expect(got.length).toBe(2);
+    expect(got.every((r) => r.sell === null)).toBe(true);
+    expect(rollLine(got)).toBe("");
+  });
+});
