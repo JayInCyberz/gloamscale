@@ -75,6 +75,9 @@ const GEMS: Record<string, string> = {
   "Whirling Blades": "Cut it from an uncut skill gem.",
 };
 
+/** the Assassin's ascendancy point that grants Bloodstalker, in passive-tree.json */
+export const FIRST_BLOOD = 19530;
+
 export const has = (skills: SkillInfo[], name: string) =>
   skills.some((s) => s.name === name);
 
@@ -112,11 +115,18 @@ export function coachFor(cfg: GloamConfig): Coach | null {
   const skills = cfg.character?.skills ?? [];
   const known = skills.length > 0;
   const got = (name: string) => !known || has(skills, name);
+  // Bloodstalker comes from the tree, not a gem
+  const tree = cfg.myTree?.spec.nodes;
+  const noBlood = tree != null && !tree.includes(FIRST_BLOOD);
   const step = (skill: string, what: string, why: string): PlayStep => ({
     skill,
     do: what,
     why,
     ...(!got(skill) && GEMS[skill] && { missing: GEMS[skill] }),
+    ...(skill === "Bloodstalker" &&
+      noBlood && {
+        missing: "Take the ascendancy point First Blood, which grants it.",
+      }),
   });
 
   const second = cfg.worn.filter((w) => w.slot.startsWith("Set II "));
