@@ -354,6 +354,10 @@ export interface FarmPick {
   /** empty means you can start now */
   blockers: string[];
   startEx: number | null;
+  /** divines an hour by today's prices of what it sells */
+  rate: number | null;
+  /** how far those prices moved since the income was logged */
+  moved: number | null;
 }
 
 /** prices move more than this in a day, so a budget isn't a hard line */
@@ -363,6 +367,8 @@ export function rankFarms(s: {
   res: GloamConfig["res"];
   budgetEx: number;
   toEx: (amount: number, currency: string) => number | null;
+  /** today's exchange prices, when they are there */
+  rows?: GoodsRow[];
 }): FarmPick[] {
   return FARMS.map((farm) => {
     const blockers: string[] = [];
@@ -377,12 +383,15 @@ export function rankFarms(s: {
     if (!farm.selfFound && startEx != null && startEx > s.budgetEx * NEAR) {
       blockers.push("a bigger budget");
     }
-    return { farm, blockers, startEx };
+    const moved = goodsMoved(farm, s.rows ?? []);
+    const rate =
+      farm.rate && Math.round(farm.rate * (1 + (moved ?? 0)) * 10) / 10;
+    return { farm, blockers, startEx, rate, moved };
   }).sort(
     (a, b) =>
       +!!a.blockers.length - +!!b.blockers.length ||
       a.blockers.length - b.blockers.length ||
-      (b.farm.rate ?? 0) - (a.farm.rate ?? 0),
+      (b.rate ?? 0) - (a.rate ?? 0),
   );
 }
 
@@ -409,6 +418,7 @@ export const isStale = (now = Date.now()) =>
 
 /** measured on real trades: smaller moves come and go from day to day */
 const NOTABLE = 0.1;
+type GoodsRow = Pick<ExchangeRow, "name" | "points" | "volume">;
 /**
  * How far the prices of what a farm sells moved since its income was logged, in
  * divines as the income is: -0.2 = 20% less. What more of is traded counts for
@@ -416,7 +426,7 @@ const NOTABLE = 0.1;
  */
 export function goodsMoved(
   farm: Farm,
-  rows: Array<Pick<ExchangeRow, "name" | "points" | "volume">>,
+  rows: GoodsRow[],
   now = Date.now(),
 ): number | null {
   if (!farm.goods || farm.rate == null) return null;

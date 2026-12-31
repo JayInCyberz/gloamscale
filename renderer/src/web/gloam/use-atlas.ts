@@ -1,5 +1,4 @@
 // The atlas tree view and the home page share this: the data, your marks, the plan.
-import { needRes } from "./style";
 import { computed, shallowRef } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import { AppConfig } from "../Config";
@@ -15,8 +14,8 @@ import {
   TreeId,
   untake,
 } from "./atlas";
-import { bestTier, FARMS, rankFarms } from "./farms";
-import { useMoney } from "./useMoney";
+import { FARMS } from "./farms";
+import { useFarms } from "./use-farms";
 
 export const useAtlas = createGlobalState(() => {
   const data = shallowRef<Atlas>();
@@ -37,17 +36,11 @@ export const useAtlas = createGlobalState(() => {
   }
 
   const cfg = computed(() => AppConfig().gloam);
-  const { toEx } = useMoney();
+  const farms = useFarms();
   /** the farm you picked, or the first one that suits you now */
   const farm = computed(() => {
     const own = FARMS.find((f) => f.id === cfg.value.atlas.farm);
-    if (own) return own;
-    return rankFarms({
-      tier: bestTier(cfg.value),
-      res: needRes(cfg.value),
-      budgetEx: cfg.value.budgetEx || 0,
-      toEx,
-    })[0].farm;
+    return own ?? farms.value[0].farm;
   });
   const farmTree = computed(() => FARM_PLANS[farm.value.id].tree ?? null);
   const taken = (id: TreeId) =>

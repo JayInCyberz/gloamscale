@@ -112,11 +112,11 @@ function income(s: PlanInput, pick: FarmPick | undefined, mins: number) {
   if (s.rate.from === "you") {
     return { low: s.rate.perHour * h, high: s.rate.perHour * h, own: true };
   }
-  if (!pick?.farm.rate || !s.divine) return null;
+  if (!pick?.rate || !s.divine) return null;
   // your own numbers say it doesn't pay, so a guide's would only mislead
   if (s.rate.from === "none" && s.rate.why === "loss") return null;
   // the same tenth to a third of a strong player's income as under goals.ts
-  const ex = pick.farm.rate * s.divine * h;
+  const ex = pick.rate * s.divine * h;
   return { low: ex / 10, high: ex / 3, own: false };
 }
 
@@ -205,7 +205,7 @@ export function planTonight(s: PlanInput): Tonight {
     const got = income({ ...s, rate: NONE }, f, left() - 5);
     return got != null && (f.startEx ?? 0) <= got.high;
   };
-  const farm = open.find(pays) ?? open.find((f) => f.farm.rate) ?? open[0];
+  const farm = open.find(pays) ?? open.find((f) => f.rate) ?? open[0];
 
   const { goal } = s;
   const ready = goal?.ex != null && goal.left <= 0;

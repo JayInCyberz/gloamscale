@@ -154,7 +154,6 @@
 
 <script setup lang="ts">
 // What the last game update did to your build, and what is out of date here
-import { needRes } from "./style";
 import { computed, onMounted, shallowRef, watch } from "vue";
 import { AppConfig } from "../Config";
 import { Host } from "../background/IPC";
@@ -163,13 +162,13 @@ import { PATH_SOURCES } from "./endgame";
 import { BOSS_SOURCES } from "./bosses";
 import ChangeList from "./ChangeList.vue";
 import { COACH_SOURCES } from "./coach";
-import { FARMS, bestTier, rankFarms, SOURCES } from "./farms";
+import { FARMS, SOURCES } from "./farms";
+import { useFarms } from "./use-farms";
 import { go, type Place } from "./nav";
 import { agedOf, Part, readNotes, Term } from "./patch";
 import { classNow } from "./profiles";
 import { useLedger } from "./use-ledger";
 import { usePatch } from "./use-patch";
-import { useMoney } from "./useMoney";
 
 const {
   kept,
@@ -186,7 +185,7 @@ const {
 } = usePatch();
 const cfg = computed(() => AppConfig().gloam);
 const { tabs } = useLedger();
-const { toEx } = useMoney();
+const farms = useFarms();
 onMounted(() => {
   if (!kept.value && Host.isBrowserTab) check();
 });
@@ -249,14 +248,7 @@ const todo = computed(() => {
 const notes = shallowRef("");
 const terms = computed((): Term[] => {
   const c = cfg.value;
-  const farm =
-    FARMS.find((f) => f.id === c.atlas.farm) ??
-    rankFarms({
-      tier: bestTier(c),
-      res: needRes(c),
-      budgetEx: c.budgetEx || 0,
-      toEx,
-    })[0]?.farm;
+  const farm = FARMS.find((f) => f.id === c.atlas.farm) ?? farms.value[0].farm;
   const of = (group: string, words: Array<string | undefined>): Term[] =>
     words.flatMap((word) => (word ? [{ group, word }] : []));
   return [

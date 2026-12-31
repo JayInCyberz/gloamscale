@@ -1,3 +1,7 @@
+**1.136: Farms in the order they pay today**
+
+- Fix: farm incomes on every page go by today's exchange prices, where only Where to farm mentioned them. The farm that pays most now comes first, and Tonight's plan, Upgrade goals, the search and your atlas plan use the same list. (Farm, Home, Character)
+
 **1.135: What farms sell, at today's prices**
 
 - New: farm incomes come from guides that are days old, and prices move. Each farm now says when what it sells on the currency exchange has risen or fallen 10% or more since its income was written down, and about what income that leaves. (Farm, Where to farm)
