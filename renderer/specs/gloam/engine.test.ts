@@ -72,6 +72,24 @@ describe("the damage engine", () => {
     expect(olderPatch(undefined)).toBe("");
   });
 
+  it("puts what you wear on another base, mods and all", () => {
+    const { skills } = pob.ask({
+      do: "open",
+      xml: read("pob-mixed.xml"),
+      worn: [{ slot: "Left ring", text: ring("+10 to maximum Life") }],
+      enemy: "Pinnacle",
+    });
+    const { group, active } = skills[0];
+    const list = ["Iron Ring", "Sapphire Ring", "No Such Ring"].map((name) => ({
+      slot: "Left ring",
+      name,
+    }));
+    const got = pob.ask({ do: "rebaseGuard", group, active, list });
+    expect(got[0]).toBe(0);
+    expect(got[1]).toBeGreaterThan(0);
+    expect(got[2]).toBe(false);
+  });
+
   it("tries quality on a ring, for the kinds of mod it has", () => {
     const { skills } = pob.ask({
       do: "open",

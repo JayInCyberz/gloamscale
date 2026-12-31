@@ -145,6 +145,11 @@ export interface EngineOther {
   dots: Record<string, number>;
 }
 
+export interface BaseSwap {
+  slot: string;
+  /** "Plate Piercer" */
+  name: string;
+}
 export interface CatalystSwap {
   slot: string;
   /** "Reaver", without "Catalyst" */
@@ -180,6 +185,9 @@ export type SkillAsk =
    * "" is none */
   | { do: "instil"; list: string[] }
   | { do: "instilGuard"; list: string[] }
+  /** what you wear on another base, with the mods, quality and runes it has */
+  | { do: "rebase"; list: BaseSwap[] }
+  | { do: "rebaseGuard"; list: BaseSwap[] }
   /** a ring or your amulet at 20% quality of one catalyst, in place of what it has */
   | { do: "catalyse"; list: CatalystSwap[] }
   | { do: "catalyseGuard"; list: CatalystSwap[] }

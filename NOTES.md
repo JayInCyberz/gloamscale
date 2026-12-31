@@ -1,3 +1,9 @@
+**1.97: The best base for your own mods**
+
+- **Which base to craft on, by your own build.** Craft a piece puts the mods you have now on every weapon or armour base you can use and tries each on your whole build. Before, weapon bases went by raw damage alone.
+- It says in words what no number shows. Moon Dagger and Crescent Dagger turn the physical damage of ambushing strikes to cold: good for freezing, but Impale stores physical damage only.
+- Under level 85 damage counts against map bosses and not pinnacle bosses, which have far more armour. Your damage still lets you pick.
+
 **1.96: Builds from an older patch are named**
 
 - **Builds from an older patch are named as such.** Guides still link codes made for 0.3 to 0.5. The damage engine can't read those, and the app only said to try again in a minute. What to fix and the Build checklist now say which patch a build is from, and that it needs one made for 1.0.

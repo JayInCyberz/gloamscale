@@ -251,6 +251,57 @@ end
 local CATALYSTS = {}
 for i, name in ipairs{ "Flesh", "Neural", "Carapace", "Uul-Netol's", "Xoph's", "Tul's", "Esh's",
 	"Chayula's", "Reaver", "Sibilant", "Skittering", "Adaptive", "Necrotic" } do CATALYSTS[name] = i end
+--- Your own piece on another base, with its mods, quality and runes: { slot, name }.
+--- What is built into the base comes at the middle of its roll.
+local function rebase(p)
+	local tab = build.itemsTab
+	local old, slot = worn(p.slot)
+	if not old or old.rarity == "UNIQUE" or old.rarity == "RELIC" then return nil end
+	local base = data.itemBases[p.name] or (data.itemBasesByName[p.name] or {})[1]
+	if not base then return nil end
+	local lines, left, n = {}, nil, 0
+	local name, seen = (old.namePrefix or "") .. old.baseName .. (old.nameSuffix or ""), false
+	for line in (old:BuildRaw() .. "\n"):gmatch("([^\n]*)\n") do
+		if not seen and (line == old.baseName or line == name) then
+			seen, line = true, p.name
+		elseif line:match("^Implicits: ") then
+			left, line = tonumber(line:match("%d+")), nil
+			lines[#lines + 1] = "Implicits: 0"
+			n = #lines
+		elseif left and left > 0 then
+			left = left - 1
+			if not line:match("{enchant}") and not line:match("{rune}") then line = nil end
+			if line then lines[n] = "Implicits: " .. (tonumber(lines[n]:match("%d+")) + 1) end
+			if left == 0 and base.implicit then
+				-- after the runes, where they are read first
+				if line then lines[#lines + 1] = line line = nil end
+			end
+		elseif line:match("^LevelReq") or line:match("^Base Type Id") or line:match("^Unique ID")
+			or line:match("^Armour: ") or line:match("^Evasion: ") or line:match("^Energy Shield: ") then
+			line = nil
+		end
+		if line then lines[#lines + 1] = line end
+	end
+	if not seen or n == 0 then return nil end
+	local at = n + tonumber(lines[n]:match("%d+"))
+	for l in ((base.implicit or "") .. "\n"):gmatch("([^\n]+)\n") do
+		at = at + 1
+		table.insert(lines, at, "{range:0.5}" .. l)
+		lines[n] = "Implicits: " .. (tonumber(lines[n]:match("%d+")) + 1)
+	end
+	local item = new("Item"):Item(table.concat(lines, "\n"))
+	if not item.base or item.baseName ~= p.name then return nil end
+	item:BuildAndParseRaw()
+	tab:AddItem(item, true)
+	slot:SetSelItemId(item.id)
+	return function()
+		slot:SetSelItemId(old.id)
+		tab.items[item.id] = nil
+		for i, id in ipairs(tab.itemOrderList) do
+			if id == item.id then table.remove(tab.itemOrderList, i) break end
+		end
+	end
+end
 --- A ring or your amulet at 20% quality of one kind of catalyst: { slot, name }
 local function catalyse(p)
 	local tab = build.itemsTab
@@ -542,6 +593,8 @@ function DO.runes(a) return each(a, rune) end
 function DO.runesGuard(a) return each(a, rune, true) end
 function DO.instil(a) return each(a, instil) end
 function DO.instilGuard(a) return each(a, instil, true) end
+function DO.rebase(a) return each(a, rebase) end
+function DO.rebaseGuard(a) return each(a, rebase, true) end
 function DO.catalyse(a) return each(a, catalyse) end
 function DO.catalyseGuard(a) return each(a, catalyse, true) end
 function DO.inside(a)
