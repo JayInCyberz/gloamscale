@@ -33,11 +33,40 @@
               </tr>
             </template>
           </table>
+          <p
+            v-if="own[base]"
+            class="tnum mt-2 text-gray-300"
+            :data-test="`roll-${base}`"
+          >
+            Roll one yourself: about
+            <b class="text-gray-100">1 in {{ Math.round(own[base]!.tries) }}</b>
+            {{
+              bar.worn
+                ? `beats your ${bar.worn.jewel.name}`
+                : "gets half of what a perfect one gives"
+            }}. That is about
+            <b class="text-gray-100">{{ fmtEx(own[base]!.cost) }}</b> in jewels
+            and orbs, so buy a finished one if it costs less.
+          </p>
+          <p v-else-if="asked" class="mt-2 text-gray-400">
+            Rolling one yourself hardly ever
+            {{ bar.worn ? `beats your ${bar.worn.jewel.name}` : "gets good" }}.
+          </p>
         </div>
       </div>
       <button class="btn mt-2" @click="more = !more">
         {{ more ? "Show fewer" : "Show more" }}
       </button>
+      <p v-if="rollable.length" class="mt-2 text-gray-300" data-test="roll-how">
+        How to roll one: an Orb of Transmutation and an Orb of Augmentation on a
+        white jewel, then copy it: the Item page says what the two rolls give.
+        <template v-for="(b, i) in rollable" :key="b"
+          >{{ i ? "; " : "Go on when that is " }}{{ percent(own[b]!.goOn) }} or
+          more on {{ /^[AEIOU]/.test(b) ? "an" : "a" }} {{ b }}</template
+        >, damage and survival added up. Then a Regal Orb and an Exalted Orb.
+        Otherwise take the next white one. The odds are rough: the game doesn't
+        say how often each roll comes up. A white jewel is counted at 1 ex.
+      </p>
       <p class="mt-2 text-gray-400">
         Each roll at its best, tried on your whole build one at a time. A jewel
         has up to two prefixes and two suffixes. Rolls without a number, such as
@@ -51,8 +80,10 @@
 import { computed, shallowRef } from "vue";
 import { AppConfig } from "../Config";
 import SwitchedOff from "./SwitchedOff.vue";
-import { sayGain } from "./gains";
-import { rankJewels } from "./jewel-gains";
+import { both, sayGain } from "./gains";
+import { rankJewels, wornGains } from "./jewel-gains";
+import { bestOf, type JewelOdds, oddsOf } from "./jewel-odds";
+import { useMoney } from "./useMoney";
 
 const BASES = ["Emerald", "Sapphire", "Ruby"] as const;
 const SIDES = [
@@ -65,6 +96,40 @@ const more = shallowRef(false);
 const found = computed(() =>
   trying.value ? rankJewels(cfg.value) : { rows: [], left: 0 },
 );
+const { fmtEx, itemEx } = useMoney();
+/** the weakest plain jewel you wear, which a new one has to beat */
+const bar = computed(() => ({ worn: wornGains(cfg.value)?.[0] ?? null }));
+/** what a white jewel is counted at, else the odds would burn through dozens */
+const WHITE = 1;
+const orbs = computed(() => {
+  const [t, a, r] = ["Transmutation", "Augmentation"]
+    .map((x) => itemEx(`Orb of ${x}`))
+    .concat(itemEx("Regal Orb"));
+  return t == null || a == null || r == null
+    ? null
+    : { small: WHITE + t + a, big: r + 1 };
+});
+const asked = computed(
+  () => trying.value && !found.value.left && orbs.value != null,
+);
+const own = computed(
+  () =>
+    Object.fromEntries(
+      BASES.map((base) => {
+        const { rows } = found.value;
+        const goal = bar.value.worn
+          ? both(bar.value.worn.gain) + 0.01
+          : bestOf(rows, base) / 2;
+        const odds =
+          asked.value && goal > 0
+            ? oddsOf(rows, base, goal, orbs.value!)
+            : null;
+        return [base, odds && odds.tries <= 200 ? odds : null];
+      }),
+    ) as Record<(typeof BASES)[number], JewelOdds | null>,
+);
+const rollable = computed(() => BASES.filter((b) => own.value[b]));
+const percent = (x: number) => `${Math.round(x * 1000) / 10}%`;
 const best = (base: (typeof BASES)[number], side: "p" | "s") =>
   found.value.rows
     .filter((r) => r.side === side && r.bases.includes(base))
