@@ -155,6 +155,17 @@ export function readSheet({ words, rows }: SheetText): SheetRead {
     if (said.size === 1) out.res[el] = [...said][0];
     else out.unclear.push(el);
   }
+  // the number under "Life", read twice; it only counts when both say the same
+  for (const [name, key] of [
+    ["Life", "Life"],
+    ["Energy Shield", "EnergyShield"],
+  ] as const) {
+    const said = rows
+      .filter((r) => r.startsWith(`${name} `))
+      .map((r) => r.slice(name.length + 1).replace(/[^\d\p{L}]/gu, ""));
+    if (said.length > 1 && /^\d+$/.test(said[0]) && new Set(said).size === 1)
+      out.stats[key] = Number(said[0]);
+  }
   for (const text of rows) {
     const m = /^level (\d{1,3}) (.+)$/i.exec(text);
     const cls = names.find((n) =>
@@ -229,7 +240,17 @@ export interface SheetChange {
   from: number | null;
   to: number;
 }
-export type SheetBefore = Pick<GloamConfig, "res" | "level" | "character">;
+export type SheetBefore = Pick<GloamConfig, "res" | "level"> & {
+  stats: Record<string, number>;
+};
+/** Life and the like: of the character that was read in, or off the panel */
+export const statsNow = (
+  cfg: Pick<GloamConfig, "character" | "panelStats">,
+): Record<string, number> => cfg.character?.stats ?? cfg.panelStats ?? {};
+export function setStats(cfg: GloamConfig, stats: Record<string, number>) {
+  if (cfg.character) cfg.character.stats = stats;
+  else cfg.panelStats = stats;
+}
 
 /** Takes the numbers over. Gives back what changed, and how it was before. */
 export function applySheet(
@@ -240,7 +261,7 @@ export function applySheet(
     JSON.stringify({
       res: cfg.res,
       level: cfg.level,
-      character: cfg.character,
+      stats: statsNow(cfg),
     }),
   ) as SheetBefore;
   const changes: SheetChange[] = [];
@@ -255,9 +276,16 @@ export function applySheet(
     changes.push({ what: "level", from: cfg.level, to: read.level });
     cfg.level = read.level;
   }
-  if (cfg.character) {
-    cfg.character.stats = { ...cfg.character.stats, ...read.stats };
+  const had = statsNow(cfg);
+  for (const [key, what] of [
+    ["Life", "life"],
+    ["EnergyShield", "energy shield"],
+  ] as const) {
+    const to = read.stats[key];
+    if (to != null && to !== had[key])
+      changes.push({ what, from: had[key] ?? null, to });
   }
+  setStats(cfg, { ...had, ...read.stats });
   return { changes, before };
 }
 

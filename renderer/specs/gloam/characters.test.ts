@@ -7,12 +7,16 @@ import type { SheetWord } from "../../../ipc/types";
 import { setupTests } from "../vitest.setup";
 import { init } from "@/assets/data";
 import { diffBuild, markOf, sameStage } from "@/web/gloam/build-diff";
+import { survivalOf } from "@/web/gloam/gains";
+import { meOf } from "@/web/gloam/full-damage";
+import { styleOf } from "@/web/gloam/style";
 import {
   applySheet,
   otherClass,
   readRes,
   readTop,
   readSheet,
+  statsNow,
 } from "@/web/gloam/char-sheet";
 import {
   DEFAULT_WEIGHTS,
@@ -229,6 +233,7 @@ describe("the character panel", () => {
     const got = readSheet(readWords(picture("panel-top.png"), tess, true));
     expect(got).toMatchObject({
       res: { fire: 38, cold: 41, lightning: 2, chaos: 16 },
+      stats: { Life: 1275, EnergyShield: 820 },
       unclear: [],
       level: 84,
       className: "Assassin",
@@ -321,6 +326,29 @@ describe("numbers of the panel", () => {
     expect(otherClass(read, "Shadow")).toBe(false);
     expect(otherClass(read, "Ranger")).toBe(true);
     expect(otherClass(read, "")).toBe(false);
+  });
+  it("keeps life and energy shield when no character was read in", () => {
+    const cfg = defaultGloam();
+    const read = sheet([
+      ...row("Assassin Level 84", 0),
+      ...row("Maximum Life 1,275", 40),
+      ...row("Maximum Energy Shield 820", 80),
+      ...row("Cold Resistance 41% (Uncapped 41% Max 75%)", 120),
+    ]);
+    const { before } = applySheet(cfg, read);
+    expect(before.stats).toEqual({});
+    expect(statsNow(cfg)).toEqual({ Life: 1275, EnergyShield: 820 });
+    // it goes with the character it belongs to
+    cfg.res = { fire: 38, cold: 41, lightning: 2, chaos: 16 };
+    const life = survivalOf(meOf(cfg), { res: {}, life: 100 });
+    expect(life).toBeGreaterThan(0.02);
+    addChar(cfg, { name: "Two", className: "Monk", level: 5 });
+    expect(statsNow(cfg)).toEqual({});
+    switchTo(cfg, "main");
+    expect(statsNow(cfg).Life).toBe(1275);
+    // a class that evades still does, whatever the panel left out
+    expect(styleOf(cfg).evades).toBe(true);
+    expect(styleOf(cfg).ci).toBe(false);
   });
 });
 

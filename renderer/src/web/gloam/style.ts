@@ -3,6 +3,7 @@
 // comes from the game's own data (skill-data.ts). It stays careful: with a skill
 // it doesn't know, it makes no claim about what is useless.
 import { shallowReactive } from "vue";
+import { statsNow } from "./char-sheet";
 import { isEclipse } from "./coach";
 import {
   DEFAULT_WEIGHTS,
@@ -163,7 +164,9 @@ export function styleOf(cfg: GloamConfig): PlayStyle {
   const known = all.filter((f) => f != null);
   const main = mainSkill(cfg);
   const f = main ? factsOf(main) : null;
-  const stats = cfg.character?.stats ?? {};
+  const stats = statsNow(cfg);
+  /** the panel alone says too little to go against the class */
+  const usual = !cfg.character?.stats.Life;
   const kinds = new Set(known.flatMap((x) => [...x.kinds]));
   const way: Way = f
     ? f.kinds.has("CreatesMinion")
@@ -204,9 +207,9 @@ export function styleOf(cfg: GloamConfig): PlayStyle {
     ci: life === 1 && es > 0,
     shield: es > life * 0.6,
     evades:
-      (stats.Evasion ?? 0) > 2500 || (!life && !kit.not.includes("evasion")),
+      (stats.Evasion ?? 0) > 2500 || (usual && !kit.not.includes("evasion")),
     armoured:
-      (stats.Armour ?? 0) > 2500 || (!life && !kit.not.includes("armour")),
+      (stats.Armour ?? 0) > 2500 || (usual && !kit.not.includes("armour")),
     eclipse,
     hard: play.hard,
     ssf: play.ssf,

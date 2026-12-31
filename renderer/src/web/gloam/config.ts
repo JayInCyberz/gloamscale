@@ -298,6 +298,7 @@ export interface FoundPrice {
 
 /** What each character has of its own; everything else is shared */
 export const PER_CHAR = [
+  "panelStats",
   "res",
   "useCaps",
   "weights",
@@ -378,6 +379,9 @@ export interface GloamConfig {
   ledger: Ledger;
   trade: TradeConfig;
   res: Record<Element, number | null>;
+  /** life, energy shield and the like off the character panel, as long as no
+   * character is read in; with one they are its own */
+  panelStats?: Record<string, number>;
   useCaps: boolean;
   weights: Record<string, number>;
   /** the four resistances start level since 1.99, see levelRes in kit.ts */
@@ -487,7 +491,11 @@ export interface GloamConfig {
     at: number;
     char: string;
     changes: Array<{ what: string; from: number | null; to: number }>;
-    before: { res: Record<Element, number | null>; level: number };
+    before: {
+      res: Record<Element, number | null>;
+      level: number;
+      stats?: Record<string, number>;
+    };
     unclear: Element[];
   } | null;
   /** write the loot filter again for another character or build, or some levels later */
@@ -513,6 +521,7 @@ export const defaultGloam = (): GloamConfig => ({
     place: null,
   },
   res: { cold: null, chaos: null, lightning: null, fire: null },
+  panelStats: {},
   useCaps: true,
   weights: { ...DEFAULT_WEIGHTS },
   levelRes: true,

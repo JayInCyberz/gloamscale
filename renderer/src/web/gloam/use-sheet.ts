@@ -15,6 +15,7 @@ import {
   readSheet,
   SheetChange,
   SheetRead,
+  setStats,
 } from "./char-sheet";
 import { ELEMENTS } from "./config";
 import { baseClass } from "./kit";
@@ -23,7 +24,8 @@ import { goalOf } from "./suggest";
 import { useProfiles } from "./use-profiles";
 import { say } from "./use-loot";
 
-const unit = (c: SheetChange) => (c.what === "level" ? "" : "%");
+const unit = (c: SheetChange) =>
+  (ELEMENTS as readonly string[]).includes(c.what) ? "%" : "";
 export const changeText = (c: SheetChange) =>
   c.from == null
     ? `${c.what} ${c.to}${unit(c)}`
@@ -60,7 +62,7 @@ export const useSheet = createGlobalState(() => {
       at: Date.now(),
       char: cfg.charId,
       changes,
-      before: { res: before.res, level: before.level },
+      before,
       unclear: missing,
     };
     saveConfig();
@@ -102,6 +104,7 @@ export const useSheet = createGlobalState(() => {
     if (!s || s.char !== cfg.charId) return;
     cfg.res = { ...s.before.res };
     cfg.level = s.before.level;
+    if (s.before.stats) setStats(cfg, { ...s.before.stats });
     cfg.sheet = null;
     saveConfig();
   }

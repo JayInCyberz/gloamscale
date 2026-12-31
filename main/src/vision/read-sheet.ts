@@ -101,6 +101,11 @@ const CELLS = [
   // further up, and it stays there when the panel scrolls
   { name: /^level \d/i, x: -3.18, y: -3.74 },
 ];
+/** Two rows above it, a number under its name */
+const POOLS = [
+  { says: "Life", name: /\blife\b/i, x: -2.74 },
+  { says: "Energy Shield", name: /shield/i, x: -0.91 },
+];
 function topBox(
   img: RgbaImage,
   words: SheetWord[],
@@ -112,22 +117,30 @@ function topBox(
     const mid = [(w.x0 + w.x1) / 2 / k, (w.y0 + w.y1) / 2 / k];
     // letters about 34 high: at that size it reads best
     const sizes = [34, 44].map((tall) => tall / (wide * 0.135));
+    const cellAt = (x: number, y: number, w: number) => {
+      const x0 = Math.max(0, Math.round(mid[0] + x * wide));
+      const y0 = Math.max(0, Math.round(mid[1] + (y - 0.14) * wide));
+      const x1 = Math.min(img.width, Math.round(x0 + w * wide));
+      const y1 = Math.min(img.height, Math.round(y0 + 0.28 * wide));
+      if (x1 - x0 < wide || y1 - y0 < 5) return [];
+      const cut = crop(img, x0, y0, x1 - x0, y1 - y0);
+      return sizes.map((s) => line(ocrPrep(grow(cut, s), INK)));
+    };
     const rows: string[] = [];
     let named = 0;
     for (const cell of CELLS) {
-      const x0 = Math.max(0, Math.round(mid[0] + cell.x * wide));
-      const y0 = Math.max(0, Math.round(mid[1] + (cell.y - 0.14) * wide));
-      const x1 = Math.min(img.width, Math.round(x0 + 2.45 * wide));
-      const y1 = Math.min(img.height, Math.round(y0 + 0.28 * wide));
-      if (x1 - x0 < wide || y1 - y0 < 5) continue;
-      const cut = crop(img, x0, y0, x1 - x0, y1 - y0);
-      const read = sizes
-        .map((s) => line(ocrPrep(grow(cut, s), INK)))
-        .filter((t) => cell.name.test(t));
+      const read = cellAt(cell.x, cell.y, 2.45).filter((t) =>
+        cell.name.test(t),
+      );
       if (read.length && cell.y > 0) named++;
       rows.push(...read);
     }
-    if (named >= 3) return rows;
+    if (named < 3) continue;
+    for (const { says, name, x } of POOLS) {
+      if (!cellAt(x - 0.75, -2.05, 1.5).some((t) => name.test(t))) continue;
+      rows.push(...cellAt(x - 0.6, -1.76, 1.2).map((t) => `${says} ${t}`));
+    }
+    return rows;
   }
   return [];
 }

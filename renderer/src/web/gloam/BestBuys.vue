@@ -98,7 +98,8 @@
         >
         <template v-if="!life">
           Your life isn't known yet, so for now it counts resistances only. Read
-          in your character to add it.</template
+          in your character, or its panel with your life in sight, to add
+          it.</template
         >
       </p>
       <p>

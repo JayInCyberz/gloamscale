@@ -25,6 +25,7 @@ import type {
   PointSwap,
   SkillAsk,
 } from "@ipc/engine";
+import { statsNow } from "./char-sheet";
 import type { GloamConfig, TreeSpec } from "./config";
 import type { Me } from "./gains";
 import { WAITS, type GemGains } from "./gems";
@@ -611,7 +612,7 @@ export const gemGains = (cfg: GloamConfig): GemGains => ({
 export const meOf = (cfg: GloamConfig): Me => ({
   res: cfg.res,
   worn: cfg.worn,
-  stats: cfg.character?.stats,
+  stats: statsNow(cfg),
   style: styleOf(cfg),
   full: fullOf(cfg),
   guard: fullOf(cfg, "guard"),
