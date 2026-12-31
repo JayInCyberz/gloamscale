@@ -200,7 +200,7 @@ export const OFF_META: OffMeta[] = [
     by: "Trypan",
     level: 89,
     day: "2026-12-14",
-    cost: "the sword was about 0.07 divine",
+    cost: "about 0.07 divine for the sword",
     damage: 83_600,
     note: "More flames mean more damage, and more taken.",
     how: [

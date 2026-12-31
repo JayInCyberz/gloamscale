@@ -514,6 +514,13 @@ const listed = (names: string[]) =>
     ? `${names.slice(0, 2).join(", ")} and ${names.length - 2} more`
     : names.join(", ").replace(/, ([^,]*)$/, " and $1");
 
+/** Something is switched off, by the numbers the import came with. Only the
+ * damage engine can tell what it is. */
+export const fallsShort = (cfg: GloamConfig) => {
+  const stats = cfg.character?.stats ?? {};
+  return ATTRS.some(([a]) => stats[`Req${a}`] > stats[a]);
+};
+
 /** What is switched off for want of an attribute, and the cheapest way to it */
 function attributeSteps(
   cfg: GloamConfig,

@@ -13,6 +13,7 @@ import {
   WornItem,
 } from "@/web/gloam/config";
 import { compareBuild, gemTier, pieceOf } from "@/web/gloam/guide";
+import { setPieceData } from "@/web/gloam/pieces";
 import { PobError, readBuild, readCharacter } from "@/web/gloam/pob";
 
 const skill = (
@@ -259,5 +260,80 @@ describe("build checklist, reading a code", () => {
   });
   it("refuses something that is no code", async () => {
     await expect(readBuild("hello")).rejects.toBeInstanceOf(PobError);
+  });
+});
+
+describe("build checklist, the main skill", () => {
+  it("doesn't take the first group's word for it", () => {
+    const r = compareBuild(
+      cfg(
+        {
+          skills: [
+            skill("Bloodstalker", ["Conceal"]),
+            skill("Blade of Night", ["Execute III", "Embitter"], 19),
+          ],
+          main: ["Bloodstalker"],
+        },
+        { skills: [skill("Leap")] },
+      ),
+    )!;
+    expect(r.todo[0].todo).toBe("Get Blade of Night");
+  });
+});
+
+describe("build checklist, what has to wait", () => {
+  beforeAll(() => {
+    setPieceData(
+      JSON.parse(
+        readFileSync(
+          join(__dirname, "../../public/data/gloam/pieces.json"),
+          "utf-8",
+        ),
+      ),
+    );
+  });
+  const belt = (name: string) => ({
+    name,
+    rarity: "Unique",
+    base: "Mail Belt",
+    category: "Belt",
+  });
+  const goal = {
+    skills: [],
+    gear: [
+      piece("Belt", belt("Coward's Legacy")),
+      piece("Gloves", { base: "Secured Wraps", category: "Gloves" }),
+    ],
+  };
+  it("puts a unique behind what you can do now when it is over your budget", () => {
+    const mine = { skills: [], worn: [worn("Belt", belt("Headhunter"))] };
+    const prices: Record<string, number> = {
+      "Coward's Legacy": 800,
+      "Headhunter": 9000,
+    };
+    const r = compareBuild(cfg(goal, mine), (n) => prices[n] ?? null)!;
+    expect(r.todo.map((c) => c.name)).toEqual(["Gloves", "Belt"]);
+    expect(r.todo[1]).toMatchObject({
+      overBudget: true,
+      sells: { name: "Headhunter", ex: 9000 },
+    });
+    const cheap = compareBuild(cfg(goal, mine), (n) =>
+      n === "Headhunter" ? 0.5 : 5,
+    )!.todo.find((c) => c.name === "Belt")!;
+    expect(cheap.overBudget).toBeUndefined();
+    expect(cheap.sells).toBeUndefined();
+    expect(cheap.weight).toBe(72);
+  });
+  it("says from which level you can wear it", () => {
+    const at = (level: number) =>
+      compareBuild(
+        cfg(goal, { skills: [], level, worn: [worn("Ring")] }),
+      )!.todo.map((c) => c.why);
+    expect(at(74)).toContain(
+      "The build wears Secured Wraps. That one needs level 80, so take a lower base for now.",
+    );
+    expect(at(90)).toContain("The build wears Secured Wraps.");
+    expect(at(20)).toContain("The slot is empty. It needs level 40.");
+    expect(at(74)).toContain("The slot is empty.");
   });
 });

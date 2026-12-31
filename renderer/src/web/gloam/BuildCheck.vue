@@ -182,11 +182,17 @@
               <div class="min-w-0 flex-1">
                 <p class="text-gray-100">{{ c.todo }}</p>
                 <p v-if="c.why" class="text-gray-400">{{ c.why }}</p>
+                <p v-if="c.sells" class="text-gray-400">
+                  A {{ c.sells.name }} starts at about {{ fmtEx(c.sells.ex) }},
+                  so selling yours pays for
+                  {{ shareOf(c.sells.ex, priceOf(c.buy!.name)!) }} of it.
+                </p>
               </div>
               <span
                 v-if="c.buy && priceOf(c.buy.name)"
                 class="tnum shrink-0 text-gray-400"
-                >about {{ fmtEx(priceOf(c.buy.name)!) }}</span
+                >about {{ fmtEx(priceOf(c.buy.name)!)
+                }}{{ c.overBudget ? ", over your budget" : "" }}</span
               >
             </li>
             <li
@@ -242,8 +248,8 @@ import ItemArt from "@/web/ui/ItemArt.vue";
 import BuildPick from "./BuildPick.vue";
 import { computed, shallowRef, watch } from "vue";
 import { AppConfig, saveConfig } from "../Config";
-import { usePoeninja } from "../background/Prices";
-import { type Check, compareBuild } from "./guide";
+import type { Check } from "./guide";
+import { useBuildCheck } from "./use-build-check";
 import { canChange, linkName } from "./pob";
 import { classNow } from "./profiles";
 import { useMoney } from "./useMoney";
@@ -251,7 +257,8 @@ import { GUIDE, useTree } from "./use-tree";
 
 const cfg = computed(() => AppConfig().gloam);
 const guide = computed(() => cfg.value.guide);
-const found = computed(() => compareBuild(cfg.value));
+const { found, priceOf } = useBuildCheck();
+const { fmtEx } = useMoney();
 const total = computed(() =>
   found.value
     ? found.value.todo.length +
@@ -343,6 +350,8 @@ async function load(text: string, name?: string) {
     busy.value = false;
   }
 }
+const shareOf = (have: number, price: number) =>
+  have >= price ? "all" : have >= price / 2 ? "most" : "part";
 const open = (url: string) => window.open(url);
 
 function tick(todo: string, on: boolean) {
@@ -350,23 +359,6 @@ function tick(todo: string, on: boolean) {
   g.done = on ? [...g.done, todo] : g.done.filter((x) => x !== todo);
   saveConfig();
 }
-
-const { dbVersion, listPriced } = usePoeninja();
-const { divToEx, fmtEx } = useMoney();
-/** the cheapest version of each unique */
-const uniques = computed(() => {
-  const out = new Map<string, number>();
-  if (!dbVersion.value) return out;
-  for (const r of listPriced()) {
-    if (r.ns !== "UNIQUE") continue;
-    out.set(r.name, Math.min(r.value, out.get(r.name) ?? Infinity));
-  }
-  return out;
-});
-const priceOf = (name: string) => {
-  const div = uniques.value.get(name);
-  return div ? divToEx(div) : null;
-};
 </script>
 
 <style lang="postcss" module>

@@ -52,8 +52,10 @@
           </p>
           <p class="tnum text-gray-400">
             Played to level {{ b.level }} by {{ b.by }}, seen {{ dayOf(b.day)
-            }}{{ b.cost ? `, cost ${b.cost}` : "" }}. Path of Building gives it
-            about {{ num(b.damage) }} damage a second against a pinnacle boss.
+            }}{{
+              b.cost ? `, ${/^self/.test(b.cost) ? "" : "cost "}${b.cost}` : ""
+            }}. Path of Building gives it about {{ num(b.damage) }} damage a
+            second against a pinnacle boss.
             {{ b.note }}
           </p>
           <div class="mt-1 flex flex-wrap items-center gap-2">
