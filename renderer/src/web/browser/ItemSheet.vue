@@ -130,6 +130,9 @@
     >
       {{ sayCombine(partOf(coinName)!, coinName) }}
     </p>
+    <p v-if="belt" class="tnum mt-2 text-gray-300" data-test="belt">
+      {{ belt }}
+    </p>
     <key-box v-if="coinName" class="mt-2" :name="coinName" />
     <coin-box
       v-if="coinName && !ssf"
@@ -588,7 +591,7 @@
 <script setup lang="ts">
 import { computed, reactive, shallowRef, watch } from "vue";
 import type { PanelAction, PanelState } from "@ipc/panel";
-import { ItemRarity, parseClipboard } from "@/parser";
+import { ItemCategory, ItemRarity, parseClipboard } from "@/parser";
 import { AppConfig, saveConfig } from "../Config";
 import type { PriceCheckWidget } from "../overlay/interfaces";
 import {
@@ -626,6 +629,7 @@ import VersusTable from "../gloam/VersusTable.vue";
 import WrongPrice from "../gloam/WrongPrice.vue";
 import AugmentFit from "../gloam/AugmentFit.vue";
 import CoinBox from "../gloam/CoinBox.vue";
+import { sayBelt } from "../gloam/belt";
 import KeyBox from "../gloam/KeyBox.vue";
 import { sayCombine } from "../gloam/combine";
 import { useCombos } from "../gloam/use-combos";
@@ -722,6 +726,10 @@ const brings = computed(() => {
     item.value.rawText,
   );
 });
+const belt = computed(() => {
+  const at = cfg.value.character?.level || cfg.value.level;
+  return item.value && at > 1 ? sayBelt(item.value, cfg.value, at) : "";
+});
 /** the level it asks for, when you aren't there yet */
 const tooHigh = computed(() => {
   const asks = item.value?.requires?.level ?? 0;
@@ -782,6 +790,9 @@ const gear = computed(
 );
 const canCraft = computed(
   () =>
+    // what a flask or charm does for you is said above
+    item.value?.category !== ItemCategory.Flask &&
+    item.value?.category !== ItemCategory.Charm &&
     (gear.value || item.value?.rarity === ItemRarity.Normal) &&
     item.value?.itemLevel &&
     !item.value.isUnidentified &&
