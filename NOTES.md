@@ -1,3 +1,8 @@
+**1.96: Builds from an older patch are named**
+
+- **Builds from an older patch are named as such.** Guides still link codes made for 0.3 to 0.5. The damage engine can't read those, and the app only said to try again in a minute. What to fix and the Build checklist now say which patch a build is from, and that it needs one made for 1.0.
+- Jewels in a build code or copied from the game count towards bonuses "per worn piece with a modifier of this kind" too.
+
 **1.95: Catalysts for your rings and amulet**
 
 - **Catalysts for your rings and amulet.** One press tries every catalyst on each of them and ranks them by damage and survival, with the price of four. Under Build, Gems and jewels.

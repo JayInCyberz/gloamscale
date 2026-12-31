@@ -48,6 +48,13 @@ const CAMPAIGN: Array<[node: number, name: string]> = [
 ];
 /** by then the campaign is over */
 const FINISHED = 65;
+/** The version of the passive tree in use, "1_0" */
+export function treeOf(xml: string): string | undefined {
+  const at = Number(xml.match(/<Tree\b[^>]*\bactiveSpec="(\d+)"/)?.[1] ?? 1);
+  const specs = xml.match(/<Spec\b[^>]*>/g) ?? [];
+  return (specs[at - 1] ?? specs[0])?.match(/\btreeVersion="([^"]*)"/)?.[1];
+}
+
 /**
  * Many codes say nothing of the campaign's bonuses, or that none was taken. The
  * engine would then count 10% less of three resistances and 100 less spirit.

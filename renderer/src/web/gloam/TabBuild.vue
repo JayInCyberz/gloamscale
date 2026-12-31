@@ -110,10 +110,7 @@
         They follow your skills until you move one yourself.
       </p>
       <p v-if="trying" class="tnum mb-1 mt-2 text-gray-300" data-test="worked">
-        <template v-if="engine.error"
-          >Your build could not be worked out. It is tried again in a
-          minute.</template
-        >
+        <template v-if="engine.error">{{ sayTrouble() }}</template>
         <template v-else-if="worked.left"
           >Trying one good roll of each on your build, {{ worked.left }} to
           go.</template
@@ -161,7 +158,7 @@ import { computed, shallowRef, watch, watchEffect } from "vue";
 import UiToggle from "@/web/ui/UiToggle.vue";
 import { AppConfig } from "../Config";
 import { buildWeights } from "./build-weights";
-import { engine } from "./full-damage";
+import { engine, sayTrouble } from "./full-damage";
 import SwitchedOff from "./SwitchedOff.vue";
 import { both, type Gain, signed } from "./gains";
 import { sameWeights, weightsFromBuild } from "./kit";

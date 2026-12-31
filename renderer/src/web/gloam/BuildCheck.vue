@@ -57,6 +57,7 @@
       </p>
     </section>
 
+    <old-patch v-if="guide" :version="target?.version" />
     <section v-if="follow && !changing" :class="$style.follow">
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span class="text-gray-400">Following</span>
@@ -246,6 +247,7 @@
 <script setup lang="ts">
 import ItemArt from "@/web/ui/ItemArt.vue";
 import BuildPick from "./BuildPick.vue";
+import OldPatch from "./OldPatch.vue";
 import { computed, shallowRef, watch } from "vue";
 import { AppConfig, saveConfig } from "../Config";
 import type { Check } from "./guide";
@@ -293,7 +295,7 @@ const missingPart = computed(() => {
   return "";
 });
 
-const { read, look, looking, takeNews, skipNews, PobError } = useTree();
+const { target, read, look, looking, takeNews, skipNews, PobError } = useTree();
 const follow = computed(() => cfg.value.follow);
 const shadow = computed(() => ["", "Shadow"].includes(classNow(cfg.value)));
 const others = shallowRef<string[]>([]);

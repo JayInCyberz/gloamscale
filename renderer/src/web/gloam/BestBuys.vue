@@ -10,10 +10,9 @@
       >
         Try runes, catalysts and the point on my amulet
       </button>
-      <span v-else-if="engine.error" class="text-gray-400"
-        >Your build could not be worked out. It is tried again in a
-        minute.</span
-      >
+      <span v-else-if="engine.error" class="text-gray-400">{{
+        sayTrouble()
+      }}</span>
       <span v-else-if="left" class="tnum text-gray-400"
         >Trying runes, soul cores and amulet points on your build, {{ left }} to
         go. This can take a minute.</span
@@ -147,7 +146,7 @@ import { computed } from "vue";
 import { Bid, sayGain, sayRate } from "./gains";
 import { AppConfig } from "../Config";
 import SwitchedOff from "./SwitchedOff.vue";
-import { attributesOf, engine } from "./full-damage";
+import { attributesOf, engine, sayTrouble } from "./full-damage";
 import { playOf } from "./style";
 import { useGoals } from "./use-goals";
 import { useOffers } from "./use-offers";

@@ -3,6 +3,7 @@
 // (main/src/pob) and answers a moment later, so what is asked here gives nothing
 // at first, and the page updates by itself once the answer is in. Until then, or
 // when a build can't be worked out, the estimates in gains.ts stand in.
+import { MADE_FOR, TREE_NOW } from "@ipc/engine";
 import { reactive, shallowReactive } from "vue";
 import type {
   AskSkill,
@@ -304,6 +305,12 @@ function ask(cfg: GloamConfig, job: Job): Known | undefined {
 
 /** Every skill of yours and what it does, undefined while it is worked out */
 export const skillsOf = (cfg: GloamConfig) => openedOf(cfg)?.opened;
+
+/** Why there are no numbers, once engine.error is set */
+export const sayTrouble = () =>
+  engine.error.startsWith(MADE_FOR)
+    ? `This build was made for patch ${engine.error.slice(MADE_FOR.length)}. The passive tree has changed since, so it can't be worked out. Read in one made for ${TREE_NOW.replace("_", ".")}.`
+    : "This build could not be worked out. It is tried again in a minute.";
 
 /**
  * What you have of each attribute and need, once the engine has been asked about

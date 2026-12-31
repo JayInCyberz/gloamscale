@@ -127,7 +127,7 @@ local kinds
 local function kindsOf(line, item)
 	if not kinds then
 		kinds = {}
-		for _, list in ipairs{ "Item", "Desecrated", "Exclusive", "Corruption", "Prospero's Coin" } do
+		for _, list in ipairs{ "Item", "Jewel", "Desecrated", "Exclusive", "Corruption", "Prospero's Coin" } do
 			for _, m in pairs(data.itemMods[list] or {}) do
 				for _, l in ipairs(m) do
 					l = bare(l)
