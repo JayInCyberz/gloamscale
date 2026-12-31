@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { defaultGloam } from "@/web/gloam/config";
 import { mainSkill } from "@/web/gloam/style";
-import { type Attributes, suggest } from "@/web/gloam/suggest";
+import { type Attributes, shortOf, suggest } from "@/web/gloam/suggest";
 import { takesRunes } from "@/web/gloam/gains";
 
 const you = (empty = 0) => {
@@ -38,6 +38,13 @@ const at = (have: number, need: number, nodes = 0, off: string[] = []) => ({
 });
 
 describe("missing attributes", () => {
+  it("names each attribute something you use is switched off for", () => {
+    const fine = { need: 10, have: 10 };
+    const at = { Str: fine, Dex: { need: 98, have: 72 }, Int: fine };
+    expect(shortOf(at as unknown as Attributes)).toBe("Dexterity");
+    expect(shortOf({ ...at, Dex: fine } as unknown as Attributes)).toBe("");
+  });
+
   it("goes by the import until the engine has answered", () => {
     expect(step()).toMatchObject({
       title: "Get 26 more Dexterity",

@@ -23,6 +23,7 @@
         Gems and jewels.</span
       >
     </p>
+    <switched-off v-if="trying && !left" />
     <p v-if="!bids.length" class="text-gray-400">
       {{
         offers
@@ -145,6 +146,7 @@ import { glyphOfSlot } from "@/web/ui/art";
 import { computed } from "vue";
 import { Bid, sayGain, sayRate } from "./gains";
 import { AppConfig } from "../Config";
+import SwitchedOff from "./SwitchedOff.vue";
 import { attributesOf, engine } from "./full-damage";
 import { playOf } from "./style";
 import { useGoals } from "./use-goals";

@@ -20,6 +20,7 @@
       Trying them in what you wear, {{ found.left }} to go.
     </p>
     <template v-else>
+      <switched-off />
       <table class="tnum mt-2 w-full">
         <template v-for="s in rows" :key="s.slot">
           <tr data-test="rune-slot">
@@ -82,6 +83,7 @@
 <script setup lang="ts">
 import { computed, shallowRef } from "vue";
 import { AppConfig } from "../Config";
+import SwitchedOff from "./SwitchedOff.vue";
 import { engine } from "./full-damage";
 import { sayGain } from "./gains";
 import { rankRunes, type RuneSlot } from "./rune-swaps";
