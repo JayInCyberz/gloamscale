@@ -120,6 +120,16 @@ export function trendsOf<T extends Row>(rows: T[]): Map<string, Trend> {
   return new Map(rows.map((r) => [r.name, trendOf(r.points, r.volume, drift)]));
 }
 
+/** you pay with these, so there is nothing to sell or hold */
+export const COIN = new Set(["Divine Orb", "Exalted Orb"]);
+
+/** The same in one line for a stack in your hands, "" when it says nothing */
+export function sayTrend(t: Trend | undefined): string {
+  if (t?.call !== "sell" && t?.call !== "hold") return "";
+  const [both] = t.why.split(". ");
+  return `${t.say}: ${both[0].toLowerCase()}${both.slice(1)}`;
+}
+
 /** What a day of keeping your savings in exalted costs; null when it doesn't */
 export function savings(ex: Trend): string | null {
   if (ex.three == null || ex.three > -0.03) return null;

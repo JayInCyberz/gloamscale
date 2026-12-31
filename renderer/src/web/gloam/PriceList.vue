@@ -165,7 +165,7 @@ import { wanted } from "./nav";
 import CoinBox from "./CoinBox.vue";
 import { playOf } from "./style";
 import TrendChart from "./TrendChart.vue";
-import { divineHours, savings, THIN, trendsOf } from "./trends";
+import { COIN, divineHours, savings, THIN, trendsOf } from "./trends";
 import { useLedger } from "./use-ledger";
 import { num, useMoney } from "./useMoney";
 
@@ -193,8 +193,6 @@ const types = computed(() =>
   ),
 );
 const most = shallowRef(40);
-/** you pay with these, so there is nothing to sell or hold */
-const COIN = new Set(["Divine Orb", "Exalted Orb"]);
 const openRow = shallowRef("");
 const TREND = {
   sell: "text-red-400",

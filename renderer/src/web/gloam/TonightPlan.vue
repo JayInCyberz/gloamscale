@@ -101,7 +101,7 @@ import { bestTier, comfort, type FarmPick } from "./farms";
 import { go } from "./nav";
 import { AIMS, isOn, Plan, planTonight, sayMins, TIMES } from "./plan";
 import { playOf, needRes } from "./style";
-import { trendsOf } from "./trends";
+import { COIN, trendsOf } from "./trends";
 import { useDeals } from "./use-deals";
 import { useFlips } from "./use-flips";
 import { useGoals } from "./use-goals";
@@ -172,8 +172,6 @@ const trades = computed(
 );
 watch(trades, (yes) => yes && keep(), { immediate: true });
 
-/** you pay with these, so there is nothing to sell */
-const COIN = new Set(["Divine Orb", "Exalted Orb"]);
 const falling = computed(() => {
   if (!on.value) return [];
   const mine = new Map<string, number>();
