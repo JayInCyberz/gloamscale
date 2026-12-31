@@ -123,6 +123,13 @@
       }}
     </p>
 
+    <coin-box
+      v-if="coinName && !ssf"
+      class="mt-2"
+      :name="coinName"
+      :count="item.stackSize?.value ?? 1"
+    />
+
     <div v-if="!ssf" class="flex flex-wrap items-start gap-x-2">
       <my-price v-if="ownable" :target="ownable" />
       <wrong-price :state="state" />
@@ -535,6 +542,7 @@ import { styleOf } from "../gloam/style";
 import WhyBox from "../gloam/WhyBox.vue";
 import VersusTable from "../gloam/VersusTable.vue";
 import WrongPrice from "../gloam/WrongPrice.vue";
+import CoinBox from "../gloam/CoinBox.vue";
 import MyPrice from "../gloam/MyPrice.vue";
 import { ownTarget } from "../gloam/own";
 import { num, useMoney } from "../gloam/useMoney";
@@ -580,6 +588,12 @@ function tryIt() {
   go({ tab: "character", view: "whatif" });
 }
 const deal = computed(() => props.state?.deal ?? null);
+/** what the exchange trades has one price for all of its kind */
+const coinName = computed(() =>
+  deal.value && !deal.value.listed && item.value?.rarity !== ItemRarity.Unique
+    ? item.value!.info.refName
+    : "",
+);
 const ownable = computed(() =>
   item.value ? ownTarget(item.value, props.state?.item?.name ?? "") : null,
 );
