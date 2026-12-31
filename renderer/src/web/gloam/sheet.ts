@@ -1,6 +1,6 @@
 // The item sheet on the browser page, and the few words of the tag in the game.
 // No Vue here, so the rules can be tested alone.
-import { ItemRarity, ParsedItem } from "@/parser";
+import { ItemCategory, ItemRarity, ParsedItem } from "@/parser";
 import {
   Element,
   ELEMENTS,
@@ -17,6 +17,7 @@ import {
   Verdict,
   WornItem,
 } from "./build";
+import { isTablet, readTablet } from "./maps";
 import { styleOf, uselessFor } from "./style";
 import { CraftAdvice, roughly, SELLS } from "./craft";
 
@@ -29,7 +30,8 @@ export interface ModRow {
   tier: number | null;
   /** the numbers this tier can roll, and where this one sits, 0 to 1 */
   range: { min: number; max: number; at: number } | null;
-  sell: Rating;
+  /** null where the app doesn't know what buyers look for */
+  sell: Rating | null;
   /** null when you can't wear the item */
   you: Rating | null;
   /** why it does nothing for your character, whatever you wear */
@@ -49,6 +51,18 @@ export function wornBy(fit: FitResult, cfg: GloamConfig) {
   return { worn, base };
 }
 
+/** Waystones, charms and flasks sell by what they are, not by mods that buyers
+ * of gear want, so a rating would call every one of theirs bad */
+const UNRATED = new Set<ItemCategory | undefined>([
+  ItemCategory.Map,
+  ItemCategory.Waystone,
+  ItemCategory.Charm,
+  ItemCategory.Flask,
+  ItemCategory.Relic,
+  ItemCategory.SanctumRelic,
+]);
+const GRADES: Rating[] = ["bad", "average", "good"];
+
 export function modRows(
   item: ParsedItem,
   cfg: GloamConfig,
@@ -60,6 +74,17 @@ export function modRows(
   const score = (mods: ScoredMod[]) =>
     fitOf(forYou(mods, style), cfg.weights, base, cfg.useCaps);
   const whole = score(all);
+  const tablet = isTablet(item) ? readTablet(item).lines : null;
+  const rate = (ref: string, side: string, pull: number): Rating | null => {
+    if (side === "implicit" && (tablet || UNRATED.has(item.category)))
+      return null;
+    if (tablet)
+      return GRADES[tablet.find((x) => x.line.ref === ref)?.line.grade ?? 0];
+    if (UNRATED.has(item.category)) return null;
+    // it is bought for its name, and the bar shows how well it rolled
+    if (item.rarity === ItemRarity.Unique) return null;
+    return pull >= SELLS ? "good" : pull >= 0.8 ? "average" : "bad";
+  };
   let at = 0;
   // scoreMods goes through the same mods in the same order
   return item.newMods
@@ -86,7 +111,7 @@ export function modRows(
                 at: Math.max(0, Math.min(1, (value - min) / (max - min))),
               }
             : null,
-          sell: pull >= SELLS ? "good" : pull >= 0.8 ? "average" : "bad",
+          sell: rate(mod.stats[i].stat.ref, mod.info.type, pull),
           you: !fit.usable
             ? null
             : adds >= 1.5
@@ -224,7 +249,7 @@ export function brief(
 /** What the rolls add up to, for a buyer */
 export function rollLine(rows: ModRow[]): string {
   const own = rows.filter((r) => r.side === "prefix" || r.side === "suffix");
-  if (!own.length) return "";
+  if (!own.some((r) => r.sell)) return "";
   const n = (k: Rating) => own.filter((r) => r.sell === k).length;
   const parts = (["good", "average", "bad"] as const)
     .filter((k) => n(k))
