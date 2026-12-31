@@ -145,6 +145,22 @@ export interface EngineOther {
   dots: Record<string, number>;
 }
 
+/** A buff that is always on, tried beside all you have */
+export interface EngineBuff {
+  name: string;
+  level: number;
+  /** Spirit it takes */
+  spirit: number;
+  more: number;
+  /** the same for how much raw damage it takes to kill you */
+  tougher: number;
+}
+export interface BuffTry {
+  on: string;
+  /** what you have to spare */
+  spirit: number;
+}
+
 export interface BaseSwap {
   slot: string;
   /** "Plate Piercer" */
@@ -196,6 +212,8 @@ export type SkillAsk =
   | { do: "inside"; list: string[] }
   /** names of skills to try in its place */
   | { do: "skills"; list: string[] }
+  /** buffs that take Spirit; false for one you can't use or pay for */
+  | { do: "buffs"; list: BuffTry[] }
   /** every support that fits; the list holds one thing of no meaning */
   | { do: "supports"; list: [null] };
 export type AskSkill = SkillAsk & {
@@ -221,10 +239,12 @@ export type EngineAnswer<A extends EngineAsk> = A extends AskOpen
       ? string[][]
       : A extends { do: "skills" }
         ? Array<EngineOther | false>
-        : A extends AskSkill
-          ? /** 0.1 = 10% more; false when it can't be worked out */
-            Array<number | false>
-          : Record<string, number | string | undefined>;
+        : A extends { do: "buffs" }
+          ? Array<EngineBuff | false>
+          : A extends AskSkill
+            ? /** 0.1 = 10% more; false when it can't be worked out */
+              Array<number | false>
+            : Record<string, number | string | undefined>;
 
 /** What a page sends: the build every time, since the engine may have been closed */
 export interface DamageAsk {
@@ -235,6 +255,8 @@ export type DamageAnswer =
   | {
       ok: true;
       opened: EngineOpened;
-      said?: Array<number | false | string[] | EngineSupport[] | EngineOther>;
+      said?: Array<
+        number | false | string[] | EngineSupport[] | EngineOther | EngineBuff
+      >;
     }
   | { ok: false; error: string };

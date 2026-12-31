@@ -107,6 +107,24 @@ describe("the damage engine", () => {
     expect(got[1]).toBe(0);
     expect(got[2]).toBe(false);
   });
+  it("tries a buff beside all you have, and says what Spirit it takes", () => {
+    const { skills } = pob.ask({
+      do: "open",
+      xml: read("pob-mixed.xml"),
+      worn: [],
+      enemy: "Pinnacle",
+    });
+    const { group, active } = skills[0];
+    const list = [
+      { on: "Elemental Conflux", spirit: 500 },
+      { on: "Elemental Conflux", spirit: 1 },
+      { on: "Nothing Of The Kind", spirit: 500 },
+    ];
+    const [ok, dear, none] = pob.ask({ do: "buffs", group, active, list });
+    expect(dear).toBe(false);
+    expect(none).toBe(false);
+    if (ok) expect(ok.spirit).toBeGreaterThan(20);
+  });
 
   it("works a build out with a jewel that changes the points around it", () => {
     const tree = openTree(
