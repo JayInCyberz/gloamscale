@@ -72,6 +72,8 @@
           >
         </p>
 
+        <zone-note v-if="tier" />
+
         <section v-for="group in groups" :key="group.name">
           <h3 class="font-poe-sc mb-1 text-lg text-gray-100">
             {{ group.name }}
@@ -247,6 +249,7 @@
 </template>
 
 <script setup lang="ts">
+import ZoneNote from "./ZoneNote.vue";
 import { needRes } from "./style";
 import ItemArt from "@/web/ui/ItemArt.vue";
 import { computed, ref, toRef } from "vue";

@@ -31,6 +31,8 @@
         </div>
       </div>
 
+      <zone-note v-if="level >= 65" />
+
       <div>
         <div :class="$style.tiers">
           <div
@@ -126,6 +128,7 @@
 </template>
 
 <script setup lang="ts">
+import ZoneNote from "./ZoneNote.vue";
 import { computed, ref } from "vue";
 import UiToggle from "@/web/ui/UiToggle.vue";
 import { AppConfig } from "../Config";
