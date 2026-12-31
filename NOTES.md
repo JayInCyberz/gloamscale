@@ -1,3 +1,7 @@
+**1.165: How the goal build holds up**
+
+- New: under the goal build's damage, the Build planner says how it holds up: its life and energy shield, which of fire, cold and lightning are under the cap of 75%, Spirit its buffs ask for beyond what it has, and the one kind of hit that would kill it soonest. (Build planner)
+
 **1.164: Gems the build can't use yet**
 
 - New: in the Build planner's skills, a gem whose level the plan's character level can't use yet says which level it needs, such as "needs character level 90" for a level 20 gem in a level 80 plan. Skills from your ascendancy or an item don't ask for one. (Build planner, Skills)

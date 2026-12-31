@@ -10,6 +10,7 @@ import {
   sayDamage,
   sayTypes,
   skillsWhy,
+  holdsUp,
   supportWhy,
   treeWhy,
   weakTo,
@@ -232,6 +233,37 @@ describe("why a build works", () => {
     // chaos can't hurt it, so that isn't the weak spot
     expect(weakTo(s)).toMatch(/physical/);
     for (const l of layers) expect(ruleOf(l.rule), l.name).toBeTruthy();
+  });
+});
+
+describe("how a planned build holds up", () => {
+  const s = {
+    life: 1191,
+    shield: 58,
+    fire: 22,
+    cold: -26,
+    lightning: 75,
+    chaos: 0,
+    maxPhys: 1249,
+    maxFire: 1542,
+    maxCold: 991,
+    maxLightning: 1388,
+    maxChaos: 1220,
+    spiritLeft: -30,
+  } as EngineStats;
+  it("names what is under the cap and the Spirit it lacks", () => {
+    expect(holdsUp(s)).toEqual([
+      "It has 1,191 life. Fire at 22% and cold at -26% are under the cap of 75%.",
+      "Its buffs ask for 30 more Spirit than it has, so not all of them can be on.",
+      "Its weak spot is cold damage: one cold hit of about 991 kills it from full.",
+    ]);
+  });
+  it("says so when the elements are capped", () => {
+    const capped = { ...s, fire: 75, cold: 76, spiritLeft: 0, shield: 900 };
+    expect(holdsUp(capped)[0]).toBe(
+      "It has 1,191 life and 900 energy shield. Fire, cold and lightning are at the cap.",
+    );
+    expect(holdsUp({ ...s, life: 0 })).toEqual([]);
   });
 });
 

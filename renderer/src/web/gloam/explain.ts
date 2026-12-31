@@ -515,6 +515,35 @@ export function layersOf(s: EngineStats): Layer[] {
   });
   return out;
 }
+/** How a planned build holds up, in a few sentences: its pool, the elements
+ * under the cap, Spirit it lacks and its weak spot */
+export function holdsUp(s: EngineStats): string[] {
+  if (!s.life) return [];
+  const ci = s.life <= 1 && s.shield > 0;
+  const pool = ci
+    ? `${num(s.shield)} energy shield`
+    : s.shield >= (s.life + s.shield) * 0.1
+      ? `${num(s.life)} life and ${num(s.shield)} energy shield`
+      : `${num(s.life)} life`;
+  const under = (
+    [
+      ["fire", s.fire],
+      ["cold", s.cold],
+      ["lightning", s.lightning],
+    ] as Array<[string, number]>
+  ).filter(([, n]) => n < 75);
+  const res = under.length
+    ? `${list(under.map(([el, n]) => `${el} at ${Math.round(n)}%`))} ${under.length > 1 ? "are" : "is"} under the cap of 75%.`
+    : "Fire, cold and lightning are at the cap.";
+  return [
+    `It has ${pool}. ${res[0].toUpperCase()}${res.slice(1)}`,
+    s.spiritLeft < 0
+      ? `Its buffs ask for ${num(-s.spiritLeft)} more Spirit than it has, so not all of them can be on.`
+      : "",
+    weakTo(s),
+  ].filter(Boolean);
+}
+
 /** What hurts it most, from the biggest hits it lives through */
 export function weakTo(s: EngineStats): string {
   if (!s.life) return "";

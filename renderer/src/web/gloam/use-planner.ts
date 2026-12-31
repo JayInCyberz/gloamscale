@@ -17,6 +17,7 @@ import type {
 } from "./config";
 import { meOf, pickSkill, skillsOf, totalOf } from "./full-damage";
 import { shortLines } from "./suggest";
+import { holdsUp } from "./explain";
 import { freeName, namesIn, openNew } from "./builds";
 import { baseClass, weightsFor } from "./kit";
 import { classNow } from "./profiles";
@@ -155,6 +156,12 @@ export const usePlanner = createGlobalState(() => {
     const p = planned.value;
     const at = p && skillsOf(p)?.attributes;
     return at ? shortLines(at) : [];
+  });
+  /** how the planned build holds up, from the same numbers */
+  const plannedHolds = computed(() => {
+    const p = planned.value;
+    const stats = p && skillsOf(p)?.stats;
+    return stats ? holdsUp(stats) : [];
   });
   const yourHit = computed(() => {
     const all = skillsOf(cfg.value)?.skills;
@@ -411,6 +418,7 @@ export const usePlanner = createGlobalState(() => {
     planned,
     plannedHit,
     plannedShort,
+    plannedHolds,
     yourHit,
     build,
     pieceIn,
