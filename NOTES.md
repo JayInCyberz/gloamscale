@@ -1,3 +1,8 @@
+**1.92: runes and the amulet point under Most for your money**
+
+- **Runes and the point on your amulet stand beside gear under Most for your money.** On What to fix, one press tries them on your whole build, and the list shows which one gives most for its price.
+- A rune that no number can judge, such as faster Glory for Eclipse, is never listed there as the one to replace.
+
 **1.91: a passive point on your amulet**
 
 - **A passive point on your amulet.** Three Liquid Emotions put a notable from the passive tree on an amulet. Under Character, Build, Gems and jewels, one press tries every one you can pay for on your whole build and ranks them by damage and survival, with the three emotions in order and what they cost together.
