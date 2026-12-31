@@ -423,6 +423,8 @@ export interface FitResult {
   score: number;
   wornScore: number | null;
   wornName: string | null;
+  /** something is likely worn there, but the app doesn't know what */
+  blind?: boolean;
   upgrade: boolean;
   /** its mods fit you better, yet the whole build gets weaker with it */
   weaker?: boolean;
@@ -605,14 +607,24 @@ export function evaluateFit(
       ),
     }))
     .sort((a, b) => a.fit - b.fit);
-  // an empty slot is the first candidate, but only once some gear is saved
   const empty = slots.find((s) => !worn.some((w) => w.slot === s));
+  // a slot is only known to be empty once your character was read in
+  const bare = (s?: string) =>
+    Boolean(s && cfg.character?.geared && !cfg.character.geared.includes(s));
+  // the second ring goes in the free place and not on top of the first
+  const free =
+    !slot && usable
+      ? slots.find(
+          (s) => !/^Set /.test(s) && bare(s) && !worn.some((w) => w.slot === s),
+        )
+      : undefined;
   const same = slot ? undefined : wornAs(item, worn);
   const own = Boolean(same && sumOf(same.mods) === sumOf(mods));
   // a unique is there for what only it does, so with a choice it stays on
   const rares = worn.filter((w) => w.rarity !== "Unique");
   const choice = slot || !rares.length ? worn : rares;
-  const weakest = same ?? bestSwap(item, usable ? choice : [choice[0]], cfg);
+  const swap = same ?? bestSwap(item, usable ? choice : [choice[0]], cfg);
+  const weakest = free && !same ? undefined : swap;
   const score = fitOf(
     forYou(mods, style),
     cfg.weights,
@@ -635,7 +647,7 @@ export function evaluateFit(
       ? fullOf(cfg)([{ slot: weakest.slot, text: item.rawText }])
       : undefined;
   const guard =
-    whole !== undefined ? guardOf(item, weakest.slot, cfg) : undefined;
+    whole !== undefined ? guardOf(item, weakest!.slot, cfg) : undefined;
   /** damage and survival of your whole build with it on, added up */
   const all =
     whole !== undefined && guard !== undefined ? whole + guard : undefined;
@@ -645,14 +657,14 @@ export function evaluateFit(
         item.category,
         cfg.worn,
         critNow(cfg.character?.stats, cfg.worn),
-      ).find((r) => r.slot === weakest.slot)?.more ?? null)
+      ).find((r) => r.slot === weakest!.slot)?.more ?? null)
     : null;
   const damage = whole ?? byWeapon;
   // a ring can cost some damage and still be what you need; a weapon can't
   const softer = damage != null && damage <= (mine ? -0.05 : -0.15);
   const fits = weakest
     ? score > weakest.fit * 1.1 && score > weakest.fit + 0.5
-    : score >= 6;
+    : score >= (free ? 1 : 6);
   // the score only knows the mods; the whole build knows what they do for you
   const weaker = fits && all !== undefined && all <= -0.03;
   const better = fits && !weaker;
@@ -662,10 +674,11 @@ export function evaluateFit(
   return {
     usable,
     slots,
-    slot: weakest?.slot ?? empty ?? null,
+    slot: weakest?.slot ?? free ?? empty ?? null,
     score,
     wornScore: weakest?.fit ?? null,
     wornName: weakest?.name ?? null,
+    blind: usable && !weakest && !bare(free ?? empty),
     // mods can look better on a weapon that hits softer, so its damage has a say
     upgrade:
       usable &&
@@ -674,7 +687,8 @@ export function evaluateFit(
         ? better
         : softer
           ? false
-          : better || ((all ?? damage) >= 0.08 && score >= weakest.fit * 0.85)),
+          : better ||
+            ((all ?? damage) >= 0.08 && score >= weakest!.fit * 0.85)),
     weaker,
     own,
     damage,
@@ -1006,7 +1020,7 @@ const DECENT = 25;
 /** What it gives of a resistance you are well short of, the shortest first, while
  * the piece it would replace isn't known; "" when it isn't good enough to wear */
 function mendsYou(fit: FitResult): string {
-  if (!fit.upgrade || fit.wornScore != null) return "";
+  if (!fit.upgrade || !fit.blind) return "";
   const [r] = fit.res
     .map((r) => ({
       ...r,
@@ -1014,7 +1028,9 @@ function mendsYou(fit: FitResult): string {
     }))
     .filter((r) => r.gain >= 10 && r.gap >= 10)
     .sort((a, b) => b.gap - a.gap);
-  return r ? `+${r.gain}% ${r.el}, and you have ${r.now}%` : "";
+  return r
+    ? `It gives +${r.gain}% ${r.el}, and you have ${r.now}%.`
+    : "It suits your build well.";
 }
 
 /** ask: the price tag on the item, in exalted, when it is someone's listing */
@@ -1029,7 +1045,7 @@ export function verdict(
   return {
     ...v,
     kind: v.kind === "SKIP" ? "CHECK" : v.kind,
-    why: `It gives ${mends}. Hold it against your ${slot} first. ${
+    why: `${mends} Hold it against your ${slot} first. ${
       v.kind === "SELL" ? "If yours is better, sell this one." : v.why
     }`,
   };
@@ -1052,17 +1068,23 @@ function judged(
   if (item.isUnidentified && !price) return say("CHECK", "Identify it first.");
   if (price && ask != null) {
     const under = Math.round(100 - (100 * ask) / price.mid);
-    if (ask <= price.mid * 0.7 && fit.upgrade) {
+    if (ask <= price.mid * 0.7 && fit.upgrade && !fit.blind) {
       return say("BUY", `Asking ${under}% under similar listings.`);
     }
-    if (ask <= price.mid * 1.1 && fit.upgrade) {
+    if (ask <= price.mid * 1.1 && fit.upgrade && !fit.blind) {
       return say("BUY", "Fair price and it fits your build.");
     }
     const deal = judge(ask, price);
     if (deal.call === "bargain") {
       return say(
         "FLIP",
-        `Asking ${under}% under similar listings, and even a quick sale leaves a profit.`,
+        `Asking ${under}% under similar listings, and even a quick sale leaves a profit.${fit.upgrade && fit.blind ? " It suits your build too, so hold it against yours first." : ""}`,
+      );
+    }
+    if (ask <= price.mid * 1.1 && fit.upgrade) {
+      return say(
+        "CHECK",
+        `${ask <= price.mid * 0.7 ? `Asking ${under}% under similar listings` : "A fair price"}, and it suits your build. Hold it against your ${slotWords((fit.slot ?? fit.slots[0])!)} before you buy.`,
       );
     }
     if (ask <= price.mid * 0.7) {
@@ -1084,10 +1106,15 @@ function judged(
     return say(
       "CHECK",
       searched
-        ? `Nobody else put one like it up in the past 24 hours, so there is nothing to compare the price with.${fit.upgrade ? " It would be an upgrade for you." : ""}`
+        ? `Nobody else put one like it up in the past 24 hours, so there is nothing to compare the price with.${fit.upgrade ? (fit.blind ? " It suits your build." : " It would be an upgrade for you.") : ""}`
         : "No price to compare with yet. Look it up.",
     );
   }
+  if (fit.upgrade && !fit.blind && fit.wornScore == null && ask == null)
+    return say(
+      "KEEP",
+      `You wear nothing as your ${slotWords((fit.slot ?? fit.slots[0])!)}, so it helps at once.`,
+    );
   // beating a piece you saved is a fact; beating an unknown one is not
   if (fit.upgrade && fit.wornScore != null && ask == null) {
     return say(
