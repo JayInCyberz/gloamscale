@@ -4,12 +4,12 @@ Jay had a Claude Duet thread keep Gloamscale going while this project's session 
 
 ## Where we are
 
-- **On main:** 1.168. Published is still 1.156 until Jay presses Run workflow.
+- **On main:** 1.169. Published is still 1.156 until Jay presses Run workflow.
 - **Merging:** Jay said yes to merging each version once its tests pass. Publishing stays his press.
 - **Pull requests are tested on GitHub** (#109): build and tests, no packaging.
 - **Jay's wishes (31 Dec):** fewer, bigger versions that a player notices; no README-only or wording-only pull requests; short messages.
 
-## What the Duet session did, 1.157 to 1.168
+## What the Duet session did, 1.157 to 1.169
 
 - 1.157 to 1.159: README brought up to date with the app.
 - 1.160 to 1.162: plural, "a/an" (new `words.ts` `aOrAn`) and Patch page wording.
@@ -19,6 +19,7 @@ Jay had a Claude Duet thread keep Gloamscale going while this project's session 
 - 1.166: Your damage shows `holdsUp(stats, true)`; What to fix has a "spirit-short" step from the import's SpiritUnreserved.
 - 1.167: `fillSlots` in planner.ts weighs a lacking attribute at `LACK_WEIGHT` until the new pieces make it up; `addSkill` starts at `maxGemLevel` of the plan level.
 - 1.168: `fillSlots` takes `wantsOf(attributes, stats)` (need and have, Spirit included); `bestBase` skips a base whose implicit is for another weapon (`usedWith` in pieces.ts).
+- 1.169: `wearOf` in build.ts gives `fit.lacks` and `fit.wear` from `item.requires` and the character's Str/Dex/Int; `verdict` adds `fit.wear` to a KEEP, BUY or CHECK for an upgrade; `brief` adds "once you have N more ...". Note: plain Ctrl+C text has no mods for the parser; only the advanced copy reads.
 
 ## Next
 

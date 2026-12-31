@@ -1,3 +1,8 @@
+**1.169: Can you wear it?**
+
+- New: when an item beats what you wear but you lack the level, Strength, Dexterity or Intelligence for it, the call says how much more you need, such as "It needs 104 Dexterity, and you have 72, so 32 more Dexterity first." The tag in the game says "once you have 32 more Dexterity". Before, it said Keep with no word of it. (Item page, tag in the game)
+- New: the call also says what the item does to the attributes your gems and gear ask for, such as "With it on you have 86 of the 98 Dexterity you need, 12 short", or that something switches off when a ring you take off gave the Dexterity. (Item page)
+
 **1.168: Spirit and belts in the best rares**
 
 - New: when the goal build's buffs ask for more Spirit than it has, "Fill empty slots with the best rares" rolls Spirit on the amulet and other pieces that can have it. Replacing a piece that gave Spirit or an attribute now makes that up too, even when the build had some to spare. (Build planner)

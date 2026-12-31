@@ -29,6 +29,7 @@ import {
   settleRolls,
 } from "@/web/gloam/pob";
 import { suggest } from "@/web/gloam/suggest";
+import { brief } from "@/web/gloam/sheet";
 import {
   BASES,
   isBase,
@@ -119,6 +120,132 @@ beforeEach(async () => {
 });
 
 describe("build fit", () => {
+  const BOOTS = (req: string) => `Item Class: Boots
+Rarity: Rare
+Storm Tread
+Lizardscale Boots
+--------
+Evasion Rating: 210
+--------
+Requires: ${req}
+--------
+Item Level: 79
+--------
+{ Prefix Modifier "Hellion's" (Tier: 2) — Speed }
+30% increased Movement Speed
+{ Prefix Modifier "Robust" (Tier: 3) — Life }
++87(85-99) to maximum Life
+{ Suffix Modifier "of the Yeti" (Tier: 1) — Elemental, Cold, Resistance }
++38(36-40)% to Cold Resistance
+`;
+  const DEX_RING = `Item Class: Rings
+Rarity: Rare
+Grim Coil
+Sapphire Ring
+--------
+Requires: Level 52
+--------
+Item Level: 75
+--------
+{ Implicit Modifier — Elemental, Cold, Resistance }
++18(20-30)% to Cold Resistance (implicit)
+--------
+{ Prefix Modifier "Robust" (Tier: 4) — Life }
++68(60-69) to maximum Life
+{ Suffix Modifier "of the Yeti" (Tier: 2) — Elemental, Cold, Resistance }
++34(31-35)% to Cold Resistance
+{ Suffix Modifier "of the Lynx" (Tier: 4) — Attribute }
++22(21-24) to Dexterity
+`;
+  const wearer = () => {
+    const cfg = freshGloam();
+    cfg.level = 74;
+    cfg.res = { cold: -26, fire: 22, lightning: 13, chaos: 0 };
+    cfg.character = {
+      importedAt: 0,
+      level: 74,
+      className: "Shadow",
+      ascendancy: "",
+      stats: { Str: 56, ReqStr: 5, Dex: 72, ReqDex: 98, Int: 33, ReqInt: 0 },
+      skills: [],
+      unread: [],
+      geared: ["Boots", "Left ring", "Right ring"],
+    };
+    const dex = {
+      text: "+8 to Dexterity",
+      key: "dex",
+      els: [],
+      value: 8,
+      quality: 0.3,
+      demand: 1,
+    };
+    cfg.worn = [
+      { slot: "Boots", name: "Rift Stride", mods: [], rarity: "Rare" },
+      {
+        slot: "Left ring",
+        name: "Gold Ring",
+        mods: [
+          {
+            ...dex,
+            key: "life",
+            text: "+90 to maximum Life",
+            value: 90,
+            quality: 1,
+            demand: 3,
+          },
+        ],
+        rarity: "Rare",
+      },
+      { slot: "Right ring", name: "Iron Ring", mods: [dex], rarity: "Magic" },
+    ];
+    return cfg;
+  };
+  it("says what you lack to wear a piece that beats yours", () => {
+    const cfg = wearer();
+    const item = parse(BOOTS("Level 60, 104 Dex"));
+    const fit = evaluateFit(item, cfg);
+    expect(fit.upgrade).toBe(true);
+    expect(fit.lacks).toEqual([{ name: "Dexterity", more: 32 }]);
+    const v = verdict(item, fit, null, null, 1);
+    expect(v.kind).toBe("KEEP");
+    expect(v.why).toContain(
+      "It needs 104 Dexterity, and you have 72, so 32 more Dexterity first.",
+    );
+    expect(
+      brief(v, fit, {
+        thin: false,
+        priced: false,
+        searched: true,
+        unidentified: false,
+      }),
+    ).toBe("+38% cold, beats your boots, once you have 32 more Dexterity");
+    const later = evaluateFit(parse(BOOTS("Level 80")), cfg);
+    expect(later.wear).toBe("It needs level 80, and you are 74.");
+    expect(
+      evaluateFit(parse(BOOTS("Level 60, 70 Dex")), cfg).wear,
+    ).toBeUndefined();
+  });
+  it("says what a piece does to the attributes you need", () => {
+    const cfg = wearer();
+    const fit = evaluateFit(parse(DEX_RING), cfg);
+    expect(fit.slot).toBe("Right ring");
+    // 72, less the 8 of the ring it replaces, plus its own 22
+    expect(fit.wear).toBe(
+      "With it on you have 86 of the 98 Dexterity you need, 12 short.",
+    );
+    cfg.character!.stats.ReqDex = 80;
+    expect(evaluateFit(parse(DEX_RING), cfg).wear).toMatch(
+      /have the 80 Dexterity you need, so what was switched off works again/,
+    );
+    // a piece that takes Dexterity away from a build that had just enough
+    cfg.character!.stats.ReqDex = 70;
+    const plain = parse(
+      DEX_RING.replace(/\{ Suffix Modifier "of the Lynx"[^\n]*\n[^\n]*\n/, ""),
+    );
+    expect(evaluateFit(plain, cfg).wear).toBe(
+      "With it on you have 64 Dexterity, 6 short of the 70 you need, so something you use switches off.",
+    );
+  });
   it("adds up resistances from implicit and explicit mods", () => {
     const fit = evaluateFit(parse(RING), defaultGloam());
     expect(fit.res).toEqual([

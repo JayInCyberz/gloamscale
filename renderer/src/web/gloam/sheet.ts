@@ -230,7 +230,11 @@ export function brief(
     case "KEEP": {
       const up = fit.res.filter((r) => r.gain > 0)[0];
       const than = slotWords(fit.slot!);
-      return up ? `+${up.gain}% ${up.el}, beats your ${than}` : v.why;
+      const lack = fit.lacks?.[0];
+      const first = lack
+        ? `, once you have ${lack.more} more ${lack.name === "levels" ? (lack.more > 1 ? "levels" : "level") : lack.name}`
+        : "";
+      return up ? `+${up.gain}% ${up.el}, beats your ${than}${first}` : v.why;
     }
     case "SELL": {
       const why = has.white || fit.carrying.slice(0, 2).join(", ") || "Sells";
