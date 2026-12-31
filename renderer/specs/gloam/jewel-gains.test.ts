@@ -85,7 +85,10 @@ describe("a jewel on your whole build", () => {
     expect(jewelFit(cfg([]), jewel("Emerald"))).toMatchObject({
       weakest: null,
       better: false,
+      first: true,
     });
+    const alone = jewelFit(cfg([]), jewel("Emerald"))!;
+    expect(sayJewel(alone)).toContain("You wear no jewel yet");
   });
   it("says nothing until everything is worked out", () => {
     say.ready = false;

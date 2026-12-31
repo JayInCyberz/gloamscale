@@ -12,6 +12,7 @@ import {
   skillsOf,
   supportsFor,
   totalOf,
+  toSwap,
 } from "@/web/gloam/full-damage";
 import type {
   DamageAnswer,
@@ -192,5 +193,17 @@ describe("the damage of your whole build", () => {
     expect(skillsOf(cfg)).toBeUndefined();
     await wait();
     expect(asked).toHaveLength(0);
+  });
+});
+
+describe("the support to give up for another", () => {
+  it("is the one that does least, unless it is there for safety", () => {
+    const own = [
+      { name: "Heft", more: 0.17 },
+      { name: "Culling Strike II", more: 0 },
+      { name: "Meat Shield II", more: -0.4 },
+    ];
+    expect(toSwap(own)?.name).toBe("Culling Strike II");
+    expect(toSwap(own.slice(2))).toBeUndefined();
   });
 });

@@ -449,11 +449,13 @@ export const useLive = createGlobalState(() => {
         (price.value?.list ?? 0) <= AppConfig().gloam.budgetEx
       ) {
         const jewel = jewelFit(AppConfig().gloam, i);
-        if (jewel?.better) {
+        if (jewel?.better || jewel?.first) {
           return {
             label: LABEL.KEEP,
             why: sayJewel(jewel),
-            brief: `Better than your ${jewel.weakest!.jewel.name}`,
+            brief: jewel.better
+              ? `Better than your ${jewel.weakest!.jewel.name}`
+              : "Helps in a free jewel socket",
             tone: "good",
           };
         }

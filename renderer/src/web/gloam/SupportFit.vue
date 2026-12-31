@@ -57,7 +57,14 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { AppConfig } from "../Config";
-import { gemAdds, nameOf, skillsOf, supportsOf, totalOf } from "./full-damage";
+import {
+  gemAdds,
+  nameOf,
+  skillsOf,
+  supportsOf,
+  totalOf,
+  toSwap,
+} from "./full-damage";
 import { signed } from "./gains";
 import { buyOf, textOf, WAITS } from "./gems";
 import { uncutFor } from "./spirit-gems";
@@ -108,9 +115,7 @@ const rows = computed(() => {
   if (tried.includes(undefined)) return undefined;
   return mine.flatMap((s, i) => {
     if (tried[i]! <= SOME) return [];
-    const off = supportsOf(cfg.value, s)
-      .filter((x) => !WAITS[x.name])
-      .at(-1)?.name;
+    const off = toSwap(supportsOf(cfg.value, s))?.name;
     return [
       {
         key: `${s.group}.${s.active}`,

@@ -506,6 +506,11 @@ export function supportsOf(cfg: GloamConfig, skill: EngineSkill) {
   );
 }
 
+/** The one you would miss least. One that costs damage is there for something else,
+ * such as keeping your minions alive, so it is never that one */
+export const toSwap = (own: ReturnType<typeof supportsOf>) =>
+  own.filter((s) => !WAITS[s.name] && s.more > -0.01).at(-1);
+
 /** Every support that fits a skill and that you don't have on it, best first */
 export function supportsFor(
   cfg: GloamConfig,
@@ -626,9 +631,7 @@ export const gemGains = (cfg: GloamConfig): GemGains => ({
   least(name) {
     const skill = skillOf(cfg, name);
     if (!skill || !totalOf(skill, cfg)) return undefined;
-    return supportsOf(cfg, skill)
-      .filter((s) => !WAITS[s.name])
-      .pop();
+    return toSwap(supportsOf(cfg, skill));
   },
   best(name) {
     const skill = skillOf(cfg, name);

@@ -36,6 +36,8 @@ export interface JewelFit {
   weakest: WornGain | null;
   /** clearly more than your weakest */
   better: boolean;
+  /** you wear no jewel, and this one is worth a socket */
+  first: boolean;
 }
 export function jewelFit(
   cfg: GloamConfig,
@@ -49,13 +51,16 @@ export function jewelFit(
   return {
     gain,
     weakest,
+    first: !cfg.character.jewels?.length && both(gain) >= 0.02,
     better: weakest != null && both(gain) >= both(weakest.gain) + 0.01,
   };
 }
-export const sayJewel = ({ gain, weakest, better }: JewelFit) =>
+export const sayJewel = ({ gain, weakest, better, first }: JewelFit) =>
   weakest && better
     ? `About ${sayGain(gain)}. Your ${weakest.jewel.name} gives ${sayGain(weakest.gain)}.`
-    : `About ${sayGain(gain)}.`;
+    : first
+      ? `About ${sayGain(gain)}. You wear no jewel yet, so it only takes a jewel socket on your tree.`
+      : `About ${sayGain(gain)}.`;
 
 export interface JewelRow {
   side: "p" | "s";
