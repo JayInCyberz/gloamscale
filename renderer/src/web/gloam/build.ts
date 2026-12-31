@@ -745,6 +745,32 @@ const joined = (parts: string[]) =>
   parts.join(", ").replace(/, ([^,]*)$/, " and $1");
 
 /**
+ * The attributes a piece asks for that you lack, counting what the piece you
+ * take off for it gives.
+ */
+export function attrsShort(
+  req: { str?: number; dex?: number; int?: number },
+  stats: Record<string, number>,
+  off: ScoredMod[] = [],
+): Array<{ name: string; need: number; have: number; more: number }> {
+  return ATTRS.flatMap(([key, stat, name]) => {
+    const need = req[key] ?? 0;
+    const have = (stats[stat] ?? 0) - givesOf(off, key);
+    return need > have ? [{ name, need, have, more: need - have }] : [];
+  });
+}
+
+/** what the gear you take off for a slot gives of each attribute */
+export const attrsOff = (worn: WornItem[], slot: string) => {
+  const mods = worn.find((w) => w.slot === slot)?.mods ?? [];
+  return {
+    str: givesOf(mods, "str"),
+    dex: givesOf(mods, "dex"),
+    int: givesOf(mods, "int"),
+  };
+};
+
+/**
  * Whether you can wear it, and what it does to the attributes your gems and
  * gear need. Its own attributes don't count towards its own requirement.
  */
@@ -757,18 +783,10 @@ export function wearOf(
   const stats = cfg.character?.stats;
   if (!stats) return {};
   const level = item.requires?.level ?? 0;
-  const lacks: NonNullable<FitResult["lacks"]> = [];
-  const needs: string[] = [];
-  const haves: number[] = [];
-  for (const [key, stat, name] of ATTRS) {
-    const need = item.requires?.[key] ?? 0;
-    const have = (stats[stat] ?? 0) - (swap ? givesOf(swap.mods, key) : 0);
-    if (need > have) {
-      lacks.push({ name, more: need - have });
-      needs.push(`${need} ${name}`);
-      haves.push(have);
-    }
-  }
+  const short = attrsShort(item.requires ?? {}, stats, swap?.mods);
+  const lacks = short.map(({ name, more }) => ({ name, more }));
+  const needs = short.map((l) => `${l.need} ${l.name}`);
+  const haves = short.map((l) => l.have);
   // only worth saying when the piece you take off gave some of it
   const off =
     swap &&

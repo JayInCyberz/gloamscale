@@ -216,7 +216,13 @@ export const useGearPlan = createGlobalState(() => {
         step.value = { slot: want.slot, n: i + 1, of: wants.length };
         await room();
         if (mine !== run) return;
-        const body = buildRequest(want, c.planEx, c.character, listingTypeOf());
+        const body = buildRequest(
+          want,
+          c.planEx,
+          c.character,
+          listingTypeOf(),
+          c.worn,
+        );
         const list = await requestTradeResultList(body, league);
         const results = list.result.length
           ? await requestResults(list.id, list.result.slice(0, 10), {

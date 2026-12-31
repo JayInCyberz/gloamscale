@@ -1,3 +1,8 @@
+**1.170: What you can wear, everywhere**
+
+- New: in the Build planner, What to get next says when you lack the attributes for a goal piece, such as "Set I main hand: Storm Dagger, needs 26 more Dexterity and 45 more Intelligence". It counts what the piece you take off gives. (Build planner, What to get next)
+- Fixed: trade searches for gear (Find, Most for your money, the cheapest gear plan and Bargains) left out what the piece you replace gives. A ring search with 72 Dexterity, 8 of it from the ring you'd take off, could find a ring needing 70 that you couldn't wear. Now it asks for 64 at most. (Trade searches)
+
 **1.169: Can you wear it?**
 
 - New: when an item beats what you wear but you lack the level, Strength, Dexterity or Intelligence for it, the call says how much more you need, such as "It needs 104 Dexterity, and you have 72, so 32 more Dexterity first." The tag in the game says "once you have 32 more Dexterity". Before, it said Keep with no word of it. (Item page, tag in the game)

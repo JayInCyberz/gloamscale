@@ -12,11 +12,11 @@ import {
 } from "@/web/price-check/trade/pathofexile-trade";
 import { getTradeEndpoint } from "@/web/price-check/trade/common";
 import type { PriceCheckWidget } from "@/web/overlay/interfaces";
-import { evaluateFit, FitResult, scoreMods } from "./build";
+import { attrsOff, evaluateFit, FitResult, scoreMods } from "./build";
 import { Gain, gainOf } from "./gains";
 import { meOf } from "./full-damage";
 import { toClipboard } from "./pob";
-import type { CharacterInfo, GloamConfig } from "./config";
+import type { CharacterInfo, GloamConfig, WornItem } from "./config";
 import type { Want, WantedStat } from "./suggest";
 
 type TradeRequest = ReturnType<typeof createTradeRequest>;
@@ -73,6 +73,8 @@ export function buildRequest(
   budgetEx: number,
   character: CharacterInfo | null,
   listingType: string,
+  /** what you wear: the piece you take off for it doesn't count */
+  worn: WornItem[] = [],
 ): TradeRequest {
   const toFilter = (s: WantedStat) => ({
     id: tradeIdOf(s.key),
@@ -82,13 +84,15 @@ export function buildRequest(
   if (character) {
     req.lvl = { max: character.level };
     // gear you lack the attributes for is money wasted
+    const off = want.slot ? attrsOff(worn, want.slot) : null;
     for (const [stat, key] of [
       ["Str", "str"],
       ["Dex", "dex"],
       ["Int", "int"],
-    ]) {
+    ] as const) {
+      const have = character.stats[stat] - (off?.[key] ?? 0);
       if (character.stats[stat] > 0) {
-        req[key] = { max: Math.floor(character.stats[stat]) };
+        req[key] = { max: Math.max(0, Math.floor(have)) };
       }
     }
   }
@@ -165,7 +169,13 @@ export async function shop(
   cfg: GloamConfig,
   league: string,
 ): Promise<ShopResult> {
-  const body = buildRequest(want, cfg.budgetEx, cfg.character, listingTypeOf());
+  const body = buildRequest(
+    want,
+    cfg.budgetEx,
+    cfg.character,
+    listingTypeOf(),
+    cfg.worn,
+  );
   const list = await requestTradeResultList(body, league);
   const results = list.result.length
     ? await requestResults(list.id, list.result.slice(0, 10), {

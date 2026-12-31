@@ -358,6 +358,11 @@
                         >{{ r.slot }}: {{ r.name
                         }}<span v-if="r.needs" class="text-gray-400"
                           >, from level {{ r.needs }}</span
+                        ><span
+                          v-if="r.lacks"
+                          class="text-ember-400"
+                          data-test="road-lacks"
+                          >, needs {{ r.lacks }}</span
                         ></span
                       >
                       <span class="block text-gray-400">{{ r.about }}</span>
@@ -404,6 +409,7 @@ import { computed, onMounted, shallowRef, watch } from "vue";
 import ItemArt from "@/web/ui/ItemArt.vue";
 import { AppConfig, saveConfig } from "../Config";
 import { hitsIn } from "./aim";
+import { attrsShort } from "./build";
 import type { SavedPlan } from "./config";
 import { meOf } from "./full-damage";
 import { both, gainOf, sayGain, signed } from "./gains";
@@ -667,6 +673,18 @@ const road = computed(() => {
       ([k, f]) => k === `${slot}|best` && Date.now() - f.at < 24 * 3600_000,
     )?.[1];
     const needs = (unique ? uniqueNamed(goal.name) : baseOf(card.base))?.level;
+    const asks = baseOf(
+      unique ? (uniqueNamed(goal.name)?.base ?? "") : card.base,
+    )?.needs;
+    const stats = cfg.value.character?.stats;
+    const lacks =
+      asks && stats
+        ? attrsShort(
+            { str: asks[0], dex: asks[1], int: asks[2] },
+            stats,
+            cfg.value.worn.find((x) => x.slot === slot)?.mods,
+          )
+        : [];
     return [
       {
         slot,
@@ -681,6 +699,9 @@ const road = computed(() => {
             : "",
         gain: w && gainOf(me, slot, w.mods, null, goal.text),
         needs: needs && needs > cfg.value.level ? needs : null,
+        lacks: lacks.length
+          ? lacks.map((l) => `${l.more} more ${l.name}`).join(" and ")
+          : null,
         ex: unique ? uniqueEx(goal.name) : (found?.ex ?? null),
       },
     ];

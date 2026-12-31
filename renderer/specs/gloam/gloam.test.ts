@@ -5,6 +5,8 @@ import { setupTests } from "@specs/vitest.setup";
 import { init } from "@/assets/data";
 import { parseClipboard } from "@/parser";
 import {
+  attrsOff,
+  attrsShort,
   defaultGloam as freshGloam,
   evaluateFit,
   priceFromListings,
@@ -928,6 +930,25 @@ describe("what to fix first", () => {
       trade_filters: { filters: { price: { max: 20 } } },
       req_filters: { filters: { lvl: { max: 74 }, dex: { max: 72 } } },
     });
+    // the ring it replaces gives 8 Dexterity, which goes with it
+    expect(want.slot).toBe("Right ring");
+    const off = buildRequest(want, 20, cfg.character, "securable", cfg.worn);
+    expect(off.query.filters.req_filters).toMatchObject({
+      filters: { lvl: { max: 74 }, dex: { max: 64 } },
+    });
+    expect(attrsOff(cfg.worn, "Right ring")).toEqual({
+      str: 0,
+      dex: 8,
+      int: 0,
+    });
+    expect(
+      attrsShort({ dex: 104, int: 50 }, cfg.character!.stats, [
+        { text: "", key: "dex", els: [], value: 8, quality: 1, demand: 1 },
+      ]),
+    ).toEqual([
+      { name: "Dexterity", need: 104, have: 64, more: 40 },
+      { name: "Intelligence", need: 50, have: 33, more: 17 },
+    ]);
   });
 });
 
