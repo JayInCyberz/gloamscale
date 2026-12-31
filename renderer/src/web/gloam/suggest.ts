@@ -152,6 +152,14 @@ export const inText = (slot: string) => {
 };
 
 const NONE: PriceOf = () => null;
+/** "Put 2 Greater Storm Runes in your helmet" */
+const putIn = (name: string, n: number, slot: string) => {
+  const what =
+    n > 1
+      ? `${n} ${/ of /.test(name) ? name.replace(/^(.*?) of /, "$1s of ") : `${name}s`}`
+      : `${/^[AEIOU]/.test(name) ? "an" : "a"} ${name}`;
+  return `Put ${what} in your ${inText(slot)}`;
+};
 const isHit = (skill: string) => factsOf(skill)?.kinds.has("Hit") ?? false;
 /** `priceOf` in exalted, so that runes fit the budget */
 export function suggest(
@@ -263,7 +271,7 @@ function plan(
         last.id.startsWith(`rune-${slot}-`)
       ) {
         last.count = (last.count ?? 1) + 1;
-        last.title = `Put ${last.count} ${name}s in your ${inText(slot)}`;
+        last.title = putIn(name, last.count, slot);
         last.why = `${last.count} sockets are empty.`;
         last.gains[0].to = res[el]!;
         continue;
@@ -272,7 +280,7 @@ function plan(
         id: `rune-${slot}-${i}`,
         group: "cheap",
         title: isEmpty
-          ? `Put a ${name} in your ${inText(slot)}`
+          ? putIn(name, 1, slot)
           : `Add a socket to your ${inText(slot)} for a ${name}`,
         why: isEmpty
           ? "The socket is empty."
@@ -305,7 +313,8 @@ function plan(
       out.push({
         id: `rune-${slot}`,
         group: "cheap",
-        title: `Put a ${rune.name} in your ${inText(slot)}`,
+        title: putIn(rune.name, empty, slot),
+        count: empty,
         why: `${empty > 1 ? `${empty} sockets are empty.` : "The socket is empty."} It gives ${rune.adds}% of your damage again as ${el.toLowerCase()} damage.`,
         because: `On a wand or staff that is on top of everything else.${iron ? ` The ${iron.name} gives ${iron.adds}% increased spell damage there, which only joins the increases you have.` : ""}`,
         gains: [],
@@ -332,7 +341,8 @@ function plan(
     out.push({
       id: `rune-${slot}`,
       group: "cheap",
-      title: `Put ${/^[AEIOU]/.test(best.rune) ? "an" : "a"} ${best.rune} in your ${inText(slot)}`,
+      title: putIn(best.rune, empty, slot),
+      count: empty,
       why: `${empty > 1 ? `${empty} sockets are empty.` : "The socket is empty."} It adds ${best.of} damage${
         hit && best.adds
           ? `, about ${Math.round(best.adds)} a hit on top of ${Math.round(hit)}`
@@ -582,7 +592,8 @@ function bestRune(
   return {
     id: `rune-${slot}`,
     group: "cheap",
-    title: `Put ${/^[AEIOU]/.test(best.name) ? "an" : "a"} ${best.name} in your ${inText(slot)}`,
+    title: putIn(best.name, empty, slot),
+    count: empty,
     why: `${empty > 1 ? `${empty} sockets are empty.` : "The socket is empty."} It gives ${signed(best.more!)} damage${empty > 1 ? " for each" : ""}, with your whole build counted.`,
     because: rest.length
       ? `Tried one after the other on your build: ${rest.map((r) => `${r.name} ${r.more! < 0.0005 ? "nothing" : signed(r.more!)}`).join(", ")}.`

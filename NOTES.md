@@ -1,3 +1,7 @@
+**1.112: Every empty weapon socket**
+
+- A weapon with two empty sockets was sent for one rune. The step, its price and the shopping list count both now.
+
 **1.111: Craft a piece opens at once**
 
 - Craft a piece opens at once. It froze for about a second before, because it tried every way to craft first. The odds are the same.
