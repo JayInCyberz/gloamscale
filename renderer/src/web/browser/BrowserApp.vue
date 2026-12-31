@@ -85,6 +85,7 @@ import CharPicker from "../gloam/CharPicker.vue";
 import AlertToast from "../gloam/AlertToast.vue";
 import { useSheet } from "../gloam/use-sheet";
 import { go, spotOf } from "../gloam/nav";
+import { isItemText } from "../gloam/pob";
 import { syncLevel } from "../gloam/use-level";
 import { followFights } from "../gloam/use-fights";
 import RatesBar from "../gloam/RatesBar.vue";
@@ -178,9 +179,20 @@ window.addEventListener("keydown", (e) => {
 syncLevel();
 followFights();
 
-// a screenshot pasted anywhere on the page is one of the character panel
+// a screenshot pasted anywhere on the page is one of the character panel, and
+// the text of an item gets its price check here
 const { paste } = useSheet();
+const typing = (e: ClipboardEvent) =>
+  e.target instanceof Element &&
+  e.target.closest("input, textarea, [contenteditable]") != null;
 window.addEventListener("paste", (e) => {
+  const text = e.clipboardData?.getData("text/plain") ?? "";
+  if (!typing(e) && isItemText(text)) {
+    e.preventDefault();
+    act({ do: "paste", text });
+    if (cfg.value.glance) cfg.value.tab = "item";
+    return;
+  }
   if (paste(e) && cfg.value.tab !== "setup") {
     go({ tab: "character", view: "fix" });
   }

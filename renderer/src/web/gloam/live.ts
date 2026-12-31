@@ -61,6 +61,7 @@ import {
 import { reprice, rivals, tagFromNote } from "./reprice";
 import { num, useMoney } from "./useMoney";
 import { inOrder } from "./tree";
+import { withHeadings } from "./pob";
 import { craftLine } from "./craft";
 import { useCraft } from "./use-craft";
 import { brief, craftFirst, craftWhy } from "./sheet";
@@ -74,6 +75,8 @@ import { versus } from "./versus";
 import { engine, meOf } from "./full-damage";
 import { gainOf } from "./gains";
 import { wearLine } from "./wear";
+import { askFor, coinsOf, sayAsk } from "./coins";
+import { useCoins } from "./use-coins";
 
 const LABEL = {
   BUY: "Buy",
@@ -85,6 +88,8 @@ const LABEL = {
   CHECK: "",
 };
 
+/** a stack below this many exalted needs no advice */
+const WORTH_SAYING = 3;
 /** a second press on a piece you wear within this time looks it up after all */
 const AGAIN_MS = 60_000;
 
@@ -97,6 +102,8 @@ export const useLive = createGlobalState(() => {
   /** null before the first check and when the item can't be read */
   const item = shallowRef<ParsedItem | null>(null);
   const unreadable = shallowRef(false);
+  /** pasted on the browser page, most likely somebody else's */
+  const pasted = shallowRef(false);
   const found = shallowRef<Found | null>(null);
   const busy = shallowRef(false);
   const failed = shallowRef("");
@@ -144,7 +151,7 @@ export const useLive = createGlobalState(() => {
   );
   const tag = computed(() => tagFromNote(item.value?.note, toEx));
   const mine = computed(
-    () => tag.value != null && AppConfig().gloam.tagsAreMine,
+    () => tag.value != null && !pasted.value && AppConfig().gloam.tagsAreMine,
   );
   /** on your character, so there is nothing to sell or to look up */
   const worn = computed(
@@ -445,6 +452,25 @@ export const useLive = createGlobalState(() => {
   );
   const tone = computed(() => call.value?.tone ?? "mid");
 
+  // ---- a stack: which coin to ask for it
+  const coins = useCoins();
+  const inBulk = computed(
+    () =>
+      plan.value === "average" &&
+      item.value?.rarity !== ItemRarity.Unique &&
+      !playOf(AppConfig().gloam).ssf,
+  );
+  watch([item, inBulk], () => {
+    if (inBulk.value) void coins.load();
+  });
+  const askTip = computed(() => {
+    const p = price.value;
+    if (!inBulk.value || !p || p.mid * count.value < WORTH_SAYING) return "";
+    const list = coinsOf(item.value!.info.refName, coins.hours.value);
+    const ask = askFor(list, count.value);
+    return ask?.more ? sayAsk(ask, count.value) : "";
+  });
+
   /** what it does for you, beside the piece it would replace */
   const wear = computed(() => {
     const i = item.value;
@@ -559,8 +585,9 @@ export const useLive = createGlobalState(() => {
   });
 
   // ---- reading and looking up
-  function show(next: ParsedItem | null) {
+  function show(next: ParsedItem | null, from: "game" | "page" = "game") {
     turn += 1;
+    pasted.value = from === "page";
     checkedAt.value = Date.now();
     clearTimeout(timer);
     item.value = next;
@@ -733,6 +760,21 @@ export const useLive = createGlobalState(() => {
         // you want it newer than what is on the sheet
         search(0, 0, found.value ? 120 : undefined);
         break;
+      case "paste": {
+        const parsed = parseClipboard(withHeadings(act.text));
+        spot = undefined;
+        show(parsed.isOk() ? parsed.value : null, "page");
+        queuePricesFetch();
+        if (
+          !found.value &&
+          average.value == null &&
+          canSearch.value &&
+          !worn.value &&
+          !playOf(AppConfig().gloam).ssf
+        )
+          search();
+        break;
+      }
       case "pick": {
         const hit = checked.value.find((c) => c.key === act.key);
         if (hit) show(hit.item);
@@ -814,6 +856,7 @@ export const useLive = createGlobalState(() => {
       },
       theme: AppConfig().gloam.theme,
       unreadable: unreadable.value,
+      pasted: pasted.value,
       at: checkedAt.value,
       deal: p && {
         list: p.list,
@@ -935,6 +978,7 @@ export const useLive = createGlobalState(() => {
     sure,
     trend,
     wear,
+    askTip,
     fullKey,
     checkMode,
     glance,

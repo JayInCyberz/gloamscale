@@ -47,6 +47,13 @@
           >
           <span class="text-gray-400">{{ wear.than }}</span>
         </p>
+        <p
+          v-if="askTip"
+          class="tnum leading-tight text-gray-300"
+          data-test="ask"
+        >
+          {{ askTip }}
+        </p>
         <p v-if="error" class="leading-tight text-red-400">{{ error }}</p>
         <p v-else-if="reason" :class="$style.reason">{{ reason }}</p>
         <p
@@ -70,6 +77,9 @@
         <i class="fas fa-circle-notch fa-spin mr-1 text-sm" />Looking up
       </p>
       <p v-if="small" class="tnum leading-tight text-gray-400">{{ small }}</p>
+      <p v-if="askTip" class="tnum leading-tight text-gray-300">
+        {{ askTip }}
+      </p>
       <p v-if="trend" class="tnum leading-tight text-gray-400">{{ trend }}</p>
       <p v-if="call" class="mt-1 leading-tight">
         <b v-if="call.label" :class="$style.call">{{ call.label }}.</b>{{ " "
@@ -133,6 +143,7 @@ const {
   sure,
   trend,
   wear,
+  askTip,
   fullKey,
   panelOnly,
   panelOpen,

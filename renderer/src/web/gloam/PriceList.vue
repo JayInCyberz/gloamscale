@@ -123,6 +123,12 @@
                 Your stash count has {{ num(mineOf(r.name)) }} of it, about
                 {{ priceOf(r.value * mineOf(r.name)) }}.
               </p>
+              <coin-box
+                v-if="!COIN.has(r.name) && !ssf"
+                class="mb-3"
+                :name="r.name"
+                :count="mineOf(r.name) || 1"
+              />
               <trend-chart
                 v-if="r.points.filter((p) => p != null).length > 1"
                 :name="r.name"
@@ -153,10 +159,14 @@ import { AppConfig } from "../Config";
 import { orderOf, typeOfItem } from "./item-type";
 import { usePoeninja } from "../background/Prices";
 import { wanted } from "./nav";
+import CoinBox from "./CoinBox.vue";
+import { playOf } from "./style";
 import TrendChart from "./TrendChart.vue";
 import { savings, THIN, trendOf } from "./trends";
 import { useLedger } from "./use-ledger";
 import { num, useMoney } from "./useMoney";
+
+const ssf = computed(() => playOf(AppConfig().gloam).ssf);
 
 const props = defineProps<{ trends?: boolean }>();
 // a name to look for goes to the plain list; both can stand side by side

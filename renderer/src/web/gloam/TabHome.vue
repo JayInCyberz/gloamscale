@@ -194,7 +194,7 @@ import { useTree } from "./use-tree";
 import { advise } from "./xp";
 
 const cfg = computed(() => AppConfig().gloam);
-const { toEx, fmtEx } = useMoney();
+const { toEx, fmtEx, itemEx } = useMoney();
 const { asked } = useProfiles();
 const game = usePatch();
 const { steps: goals } = useGoals();
@@ -316,7 +316,7 @@ const rows = computed(() =>
     asked: asked.value,
     now: now.value,
     sales: sales.value,
-    upgrades: suggest(cfg.value),
+    upgrades: suggest(cfg.value, itemEx),
     passive: passive.value,
     build: compareBuild(cfg.value)?.todo ?? [],
     tier: tier.value,

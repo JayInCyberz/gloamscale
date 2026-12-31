@@ -8,6 +8,23 @@
 - Tamed beasts count as the main skill of a companion build.
 - The rules and numbers are for patch 1.0.1. The builds were found in the last weeks of December, so a later patch or price can change them.
 
+**1.70: ask for the right currency**
+
+- **Which currency to ask for a stack.** The exchange only deals in whole coins, so cheap things often bring far more in chaos than in exalted. Today a Greater Glacial Rune brings 0.48 exalted when sold for exalted, and about 2 when you offer 11 for 1 chaos. The app now says so: on the item page, under each row in Prices, and on the tag in the game when it is worth more than a few exalted.
+- **It counts finished trades only,** from the last 4 hours of the game's own exchange. Checked on 14 past hours, the coin it named kept trading in the hour after nearly every time, and was the worse pick in about 1 of 20. Place it as an order and give it time.
+- **Fixed: 92 things the exchange trades had no proper name,** among them about 80 lineage support gems, the Expedition Logbook, Simulacrum and Sacred Bloom, so Flips and prices could show them wrongly.
+- **Currency in hand counts while you type,** without leaving the field.
+- Farms you fill in yourself start at "0 or X ex" instead of an empty price.
+
+**1.69: check an item before you buy it**
+
+- **Check an item before you buy it.** Copy one on the trade site, press Ctrl + V anywhere on the browser page, and you get its full sheet: what it is worth, what it does for your build next to what you wear, and what could be crafted on it. Type in what the seller asks, and it says Buy, Flip or Pass.
+- **It uses one trade search per paste,** and none for the same item again. A price tag on a pasted item counts as the seller's, not as one of your own listings.
+- **Fixed: What to fix sent you for the wrong rune.** It always named the plain size. Today a Glacial Rune costs 4.4 exalted and gives 14%, while the Greater one gives 18% for 0.44. The app now picks the size by today's price, for armour and weapons.
+- **Fixed: runes and soul cores over your budget** are no longer among the cheap fixes, such as a Soul Core of Tacati for 83 exalted.
+- Two of the same rune in one piece are one step, not two.
+- "No price yet" on an item with a seller's price no longer says "List it".
+
 **1.68: find anything in your lists, and let the app find what sold**
 
 - **Filter by type of item** on Selling: Belts, Helmets, Rings and so on, each with how many you have. Search by any words in the name, mods or price, or pick a mod and the least it must have, such as Cold Resistance at least 30.

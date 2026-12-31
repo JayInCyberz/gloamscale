@@ -216,7 +216,7 @@
                 <span
                   v-if="s.buy && itemEx(s.buy)"
                   class="tnum shrink-0 text-gray-400"
-                  >about {{ fmtEx(itemEx(s.buy)!) }}</span
+                  >about {{ fmtEx(itemEx(s.buy)! * (s.count ?? 1)) }}</span
                 >
                 <button
                   v-if="s.want && !ssf"

@@ -970,6 +970,14 @@ export function verdict(
         : "Fair price, but no flip margin and no upgrade.",
     );
   }
+  if (ask != null && item.rarity !== ItemRarity.Normal) {
+    return say(
+      "CHECK",
+      searched
+        ? `Nobody else put one like it up in the past 24 hours, so there is nothing to compare the price with.${fit.upgrade ? " It would be an upgrade for you." : ""}`
+        : "No price to compare with yet. Look it up.",
+    );
+  }
   // beating a piece you saved is a fact; beating an unknown one is not
   if (fit.upgrade && fit.wornScore != null && ask == null) {
     return say(
