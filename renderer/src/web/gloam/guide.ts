@@ -2,6 +2,7 @@
 // thumb: the main skill first, then the rest by what your Priorities weigh.
 import { RES_KEY, STAT_LABELS } from "./build";
 import {
+  CharacterInfo,
   ELEMENTS,
   GloamConfig,
   GuideBuild,
@@ -29,6 +30,8 @@ export interface Check {
   sells?: { name: string; ex: number };
   /** more than you want to spend on a piece */
   overBudget?: boolean;
+  /** nothing is known of yours, so this only says what the build has */
+  unseen?: true;
 }
 /** what a unique costs in exalted, when known */
 export type PriceOf = (name: string) => number | null;
@@ -64,6 +67,19 @@ function merged(skills: SkillInfo[]): SkillInfo[] {
     );
   }
   return [...out.values()];
+}
+
+/** What the build has where nothing is known of yours */
+function unseenSkill(goal: SkillInfo, main: boolean): Check {
+  return {
+    id: `skill-${goal.name}`,
+    kind: "skill",
+    name: goal.name,
+    todo: `${goal.name}${goal.supports.length ? ` with ${goal.supports.join(", ")}` : ""}`,
+    why: main ? "Its main skill." : "",
+    weight: main ? 100 : 75 + Math.min(5, goal.supports.length),
+    unseen: true,
+  };
 }
 
 function skillCheck(
@@ -137,7 +153,9 @@ function gearCheck(
   const slot = slotWords(goal.slot);
   const base = { id: `gear-${goal.slot}`, kind: "gear", name: goal.slot };
   const offSet = /^Set I{2,} /.test(goal.slot);
-  const level = cfg.character?.level ?? Infinity;
+  const level = cfg.character?.level ?? (cfg.level > 1 ? cfg.level : Infinity);
+  // without an import, a slot with nothing in it was only never saved
+  const unseen = !mine && !cfg.character;
   /** what it takes to wear it, when that is more than you are */
   const tooHigh = (needs?: number) => (needs && needs > level ? needs : 0);
   const baseNeeds = tooHigh(baseOf(goal.base)?.level);
@@ -155,7 +173,7 @@ function gearCheck(
       kind: "gear",
       todo: `Get ${goal.name} for your ${slot}`,
       why: [
-        mine ? `You wear ${mine.name}.` : "The slot is empty.",
+        mine ? `You wear ${mine.name}.` : unseen ? "" : "The slot is empty.",
         needs && `It needs level ${needs}.`,
       ]
         .filter(Boolean)
@@ -166,10 +184,23 @@ function gearCheck(
         ? { sells: { name: mine!.name, ex: own } }
         : {}),
       ...(overBudget ? { overBudget } : {}),
+      ...(unseen ? { unseen } : {}),
     };
   }
   const label = (key: string) => STAT_LABELS[key] ?? key;
   const list = (keys: string[]) => keys.map(label).join(", ").toLowerCase();
+  if (unseen) {
+    return {
+      ...base,
+      kind: "gear",
+      todo: `${slot[0].toUpperCase()}${slot.slice(1)}: ${onePiece(slot, goal.base)}${goal.mods.length ? ` with ${list([...new Set(goal.mods.map((m) => m.key))])}` : ""}`,
+      why: baseNeeds
+        ? `That base needs level ${baseNeeds}, so take a lower one for now.`
+        : "",
+      weight: offSet ? 40 : 60,
+      unseen,
+    };
+  }
   if (!mine) {
     return {
       ...base,
@@ -239,11 +270,23 @@ export interface Compared {
   /** ticked by hand since your last import */
   ticked: Check[];
   same: Check[];
+  /** what the build has where nothing is known of yours, ticked or not */
+  unseen: Array<Check & { done: boolean }>;
   /** skills you use and the build doesn't */
   extra: string[];
   /** your character is of another class than the build */
   otherClass: boolean;
 }
+
+const NOBODY: CharacterInfo = {
+  importedAt: 0,
+  level: 1,
+  className: "",
+  ascendancy: "",
+  stats: {},
+  skills: [],
+  unread: [],
+};
 
 export function compareBuild(
   cfg: GloamConfig,
@@ -261,32 +304,32 @@ export function compareBuild(
   const main =
     said && !factsOf(said)
       ? said
-      : character && skills
+      : skills
         ? mainSkill({
             ...cfg,
             character: {
-              ...character,
+              ...(character ?? NOBODY),
               code: guide.code,
               skills: skills.skills,
               main: skills.main,
             },
           })
         : null;
-  if (character && skills) {
-    for (const goal of merged(skills.skills)) {
-      checks.push(
-        skillCheck(
-          goal,
-          mySkills.find((s) => s.name === goal.name),
-          goal.name === main,
-          character.level,
-        ),
-      );
-    }
+  for (const goal of merged(skills?.skills ?? [])) {
+    checks.push(
+      character
+        ? skillCheck(
+            goal,
+            mySkills.find((s) => s.name === goal.name),
+            goal.name === main,
+            character.level,
+          )
+        : unseenSkill(goal, goal.name === main),
+    );
   }
   // rings and the two hands can be either way round: a unique, then a kind
   // that matches goes first
-  if (cfg.worn.length && gear) {
+  if ((cfg.worn.length || !character) && gear) {
     const left = new Set(cfg.worn);
     const take = (goal: GuidePiece, fits: (w: WornItem) => boolean) => {
       const spots = [goal.slot, ...pair(goal.slot)];
@@ -317,13 +360,17 @@ export function compareBuild(
       checks.push(gearCheck(g, found.get(g), cfg, priceOf));
   }
 
-  const open = checks.filter((c) => c.todo);
+  const open = checks.filter((c) => c.todo && !c.unseen);
   const isDone = (c: Check) => guide.done.includes(c.todo);
   const wanted = new Set(skills?.skills.map((s) => s.name));
   return {
     todo: open.filter((c) => !isDone(c)).sort((a, b) => b.weight - a.weight),
     ticked: open.filter(isDone),
     same: checks.filter((c) => !c.todo),
+    unseen: checks
+      .filter((c) => c.unseen)
+      .sort((a, b) => b.weight - a.weight)
+      .map((c) => ({ ...c, done: isDone(c) })),
     extra:
       skills && character
         ? mySkills.map((s) => s.name).filter((n) => !wanted.has(n))

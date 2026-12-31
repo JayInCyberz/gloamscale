@@ -144,11 +144,45 @@
         >
       </header>
 
-      <p v-if="!cfg.character && !cfg.worn.length" class="text-gray-100">
-        Read in your character under What to fix, and the differences show up
-        here.
-      </p>
-      <template v-else-if="found">
+      <section v-if="found?.unseen.length" data-test="unseen">
+        <h3 class="font-poe-sc text-lg text-gray-100">What the build uses</h3>
+        <p class="text-gray-400">
+          Tick what you have. Read in your character under What to fix, or save
+          a piece with "I wear this" on the Item page, and it is compared with
+          yours instead.
+        </p>
+        <ol>
+          <li
+            v-for="c in found.unseen"
+            :key="c.id"
+            :class="[$style.line, { 'opacity-50': c.done }]"
+            data-test="unseen-line"
+          >
+            <input
+              type="checkbox"
+              :checked="c.done"
+              :aria-label="`I have it: ${c.todo}`"
+              @change="tick(c.todo, !c.done)"
+            />
+            <item-art
+              v-bind="c.buy ? { named: c.buy.name } : lookFor(c)"
+              :size="2"
+              quiet
+            />
+            <div class="min-w-0 flex-1">
+              <p class="text-gray-100">{{ c.todo }}</p>
+              <p v-if="c.why && !c.done" class="text-gray-400">{{ c.why }}</p>
+            </div>
+            <span
+              v-if="c.buy && priceOf(c.buy.name)"
+              class="tnum shrink-0 text-gray-400"
+              >about {{ fmtEx(priceOf(c.buy.name)!)
+              }}{{ c.overBudget ? ", over your budget" : "" }}</span
+            >
+          </li>
+        </ol>
+      </section>
+      <template v-if="found && (cfg.character || cfg.worn.length)">
         <p v-if="found.otherClass" class="text-red-400">
           Your character is a {{ cfg.character!.className }} and this build is a
           {{ guide.className }}.
@@ -288,8 +322,8 @@ const missingPart = computed(() => {
     return "This build has no skills in it, so only gear is compared.";
   if (!g.gearSets.length)
     return "This build has no gear in it, so only skills are compared.";
-  if (!cfg.value.character)
-    return "Your skills are not known. Read in your character to compare them.";
+  // the list above says so already
+  if (!cfg.value.character) return "";
   if (!cfg.value.worn.length)
     return "Your gear is not known. Read in your character to compare it.";
   return "";
