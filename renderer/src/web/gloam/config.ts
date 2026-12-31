@@ -143,6 +143,9 @@ export interface CharacterInfo {
   geared?: string[];
   /** the code left out the campaign's bonuses, so they were added */
   bonuses?: true;
+  /** passive points the code's tree uses, the weapon sets' shared ones once;
+   * missing when the tree couldn't be counted */
+  treePoints?: number;
   /** the code named no resistance penalty for the campaign, so this one was counted */
   penalty?: number;
   /** not you but the build on the planner; never saved */

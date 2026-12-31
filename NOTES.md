@@ -1,3 +1,7 @@
+**1.174: Spare passive points**
+
+- New: What to fix says when the tree in your code leaves passive points unspent, such as "Spend your 12 spare passive points: the tree in your code uses 85. At level 74 you have 97: 73 from levels and 24 from the campaign's quests, if you did them all." It comes right after anything switched off for want of an attribute, since the points can pay for that. It counts at the level the code was read in, so points you spent in the game since don't show as spare. Read your character in again to use it. (What to fix)
+
 **1.173: Resistances in the campaign**
 
 - Fixed: a Path of Building code for a character still in the campaign read with the endgame's 60% resistance penalty, because that is Path of Building's default when the code names none. A level 40 character showed 40% less fire, cold and lightning resistance than it has, and What to fix chased resistances it didn't need. Now the app counts the penalty for the character's act, the way Path of Building ties levels to acts, and the Character tab says so. A code that names its own penalty is left as it is. (Character tab, What to fix, Your damage)

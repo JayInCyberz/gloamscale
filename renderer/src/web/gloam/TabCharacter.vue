@@ -429,12 +429,14 @@ import { Host } from "../background/IPC";
 import { useLeagues } from "../background/Leagues";
 import { useClientLog } from "../client-log/client-log";
 import { takenIn } from "./campaign";
-import { Element, ELEMENTS, RES_CAP, WornItem } from "./config";
+import { Element, ELEMENTS, RES_CAP, TreeSpec, WornItem } from "./config";
 import { wornFrom } from "./build";
 import { baseClass, untouched } from "./kit";
 import DamageView from "./DamageView.vue";
 import OldPatch from "./OldPatch.vue";
 import { codeFrom, ninjaCharacter, PobError, readCharacter } from "./pob";
+import { countPoints } from "./tree";
+import { useTree } from "./use-tree";
 import { classNow, titleOf } from "./profiles";
 import { freshWeights, playOf, needRes } from "./style";
 import { useProfiles } from "./use-profiles";
@@ -587,6 +589,7 @@ async function load(text: string) {
       ...found.info,
       code: read.trim(),
       geared: found.gear.map((g) => g.slot),
+      ...(await treePoints(found.tree)),
     };
     c.worn = found.gear.map((g) => {
       const worn = wornFrom(g.item, g.slot, g);
@@ -691,6 +694,18 @@ const open = (link: string) => window.open(link);
 function drop(slot: string) {
   cfg.value.worn = cfg.value.worn.filter((w) => w.slot !== slot);
   saveConfig();
+}
+
+/** the passive points the code's tree uses, when the tree can be counted */
+async function treePoints(spec: TreeSpec | null) {
+  const tree = useTree();
+  if (!spec) return {};
+  await tree.open();
+  const data = tree.data.value;
+  if (!data) return {};
+  const n = countPoints(data, spec);
+  if (n.unknown) return {};
+  return { treePoints: n.main + Math.max(...n.sets) };
 }
 </script>
 

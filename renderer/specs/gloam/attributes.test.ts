@@ -3,6 +3,7 @@ import { defaultGloam } from "@/web/gloam/config";
 import { mainSkill } from "@/web/gloam/style";
 import {
   type Attributes,
+  pointsAt,
   shortLines,
   shortOf,
   suggest,
@@ -48,6 +49,42 @@ const at = (have: number, need: number, nodes = 0, off: string[] = []) => ({
 beforeAll(async () => {
   await setupTests();
   await init("en");
+});
+
+describe("spare passive points", () => {
+  const points = (treePoints: number | undefined, level = 74) => {
+    const cfg = you();
+    cfg.character!.level = level;
+    cfg.character!.treePoints = treePoints;
+    // levelled since: the points spent in the game are not in the code
+    cfg.level = level + 6;
+    return suggest(cfg).find((s) => s.id === "points");
+  };
+  it("counts levels and the campaign's quests, as Path of Building does", () => {
+    expect(pointsAt(74)).toBe(97);
+    expect(pointsAt(40)).toBe(47);
+    expect(pointsAt(1)).toBe(0);
+  });
+  it("says when the tree leaves points unspent", () => {
+    const step = points(85)!;
+    expect(step.title).toBe("Spend your 12 spare passive points");
+    expect(step.why).toBe(
+      "The tree in your code uses 85. At level 74 you have 97: 73 from levels and 24 from the campaign's quests, if you did them all. Some can go to the attributes above.",
+    );
+    // it can pay for what is switched off, so it comes after it
+    const ids = suggest(
+      Object.assign(you(), {
+        character: { ...you().character!, treePoints: 85 },
+      }),
+    ).map((s) => s.id);
+    expect(ids.indexOf("points")).toBe(ids.indexOf("req-Dex") + 1);
+  });
+  it("not for one or none, a tree left out, or none known", () => {
+    expect(points(96)).toBeUndefined();
+    expect(points(0)).toBeUndefined();
+    expect(points(20)).toBeUndefined();
+    expect(points(undefined)).toBeUndefined();
+  });
 });
 
 describe("spirit", () => {

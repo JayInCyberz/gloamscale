@@ -119,6 +119,22 @@ export const needsLevel = (gem: number) => GEM_REQ[gem - 1] ?? 100;
 export const maxGemLevel = (level: number) =>
   GEM_REQ.filter((req) => req <= level).length;
 
+/** the campaign's quests that give passive points are done by these levels,
+ * the way Path of Building counts them */
+const QUEST_POINTS: Array<[number, number]> = [
+  [65, 24],
+  [61, 20],
+  [54, 16],
+  [46, 12],
+  [33, 8],
+  [16, 4],
+];
+/** the passive points a character of this level has, from levels and quests */
+export const questPoints = (level: number) =>
+  QUEST_POINTS.find(([at]) => level >= at)?.[1] ?? 0;
+export const pointsAt = (level: number) =>
+  Math.max(0, Math.floor(level) - 1) + questPoints(level);
+
 /** the Strength, Dexterity and Intelligence a skill gem of this level asks
  * for, the way Path of Building works it out */
 export function gemAttrs(
@@ -268,6 +284,26 @@ function plan(
   out.push(
     ...attributeSteps(cfg, { level, budget: cfg.budgetEx || 1, priceOf }, now),
   );
+
+  // points the tree in the code leaves unspent
+  // at the level the code was read in: points spent in the game since are not in it
+  const used = character?.treePoints;
+  const then = character?.level ?? level;
+  const free = used == null ? 0 : pointsAt(then) - used;
+  // a code with the gear and only a bit of tree most likely left it out
+  const stub = !used || (used < pointsAt(then) / 2 && pointsAt(then) > 20);
+  if (free >= 2 && !stub) {
+    const short = out.filter((s) => s.id.startsWith("req-"));
+    out.push({
+      id: "points",
+      group: "cheap",
+      title: `Spend your ${free} spare passive points`,
+      why: `The tree in your code uses ${used}. At level ${then} you have ${pointsAt(then)}: ${then - 1} from levels and ${questPoints(then)} from the campaign's quests, if you did them all.${short.length ? " Some can go to the attributes above." : ""}`,
+      because:
+        "A passive point costs nothing, so it comes before anything you buy. The Build planner shows what helps most.",
+      gains: [],
+    });
+  }
 
   // a skill that can't be used at all is worse than any weak piece
   for (const { skill, needs } of wrongWeapon(cfg).slice(0, 2)) {
