@@ -350,6 +350,15 @@ export function kindIn(
   );
 }
 
+/** the kinds of weapon the build holds, or would be given */
+const handsOf = (
+  build: Pick<GuideBuild, "className"> & { gear: GuidePiece[] },
+) =>
+  ["Set I main hand", "Set I off hand"].flatMap((s) => {
+    const k = kindIn(s, build);
+    return k ? [k] : [];
+  });
+
 /** At the end every elemental resistance has to be at its cap, whatever you weigh */
 export const capsFirst = <T extends Pick<GloamConfig, "weights">>(
   cfg: T,
@@ -400,7 +409,7 @@ export function bestPiece(
   const res = resBeside(slot, build.gear, bonus);
   const base =
     (kind === "Ring" && ringFor(res, build.level)) ||
-    bestBase(kind, build.className, build.level);
+    bestBase(kind, build.className, build.level, handsOf(build));
   if (!base) return null;
   const built = builtIn(base);
   for (const el of ELEMENTS) res[el] += built[el] ?? 0;
@@ -555,63 +564,79 @@ export function verdictOf(a: {
       };
 }
 
-type StatAttr = "str" | "dex" | "int";
-export type AttrMap = Partial<Record<StatAttr, number>>;
-const STAT_ATTRS: StatAttr[] = ["str", "dex", "int"];
+type Needed = "str" | "dex" | "int" | "spirit";
+export type AttrMap = Partial<Record<Needed, number>>;
+/** what the build needs and has of each, with its gear on */
+export type Wants = Partial<Record<Needed, { need: number; have: number }>>;
+const NEEDED: Needed[] = ["str", "dex", "int", "spirit"];
 const STAT_NAME = { str: "Str", dex: "Dex", int: "Int" } as const;
-/** enough for a ring or an amulet to roll an attribute the build lacks */
+/** enough for a ring or an amulet to roll what the build lacks */
 export const LACK_WEIGHT = 4;
 
-/** how much of each attribute the build is short of */
-export function lackOf(
+/** the attributes the engine says the build needs, and the Spirit its buffs ask for */
+export function wantsOf(
   at: Record<"Str" | "Dex" | "Int", { need: number; have: number }>,
-): AttrMap {
-  const out: AttrMap = {};
-  for (const a of STAT_ATTRS) {
+  st?: { spirit: number; spiritLeft: number },
+): Wants {
+  const out: Wants = {};
+  for (const a of ["str", "dex", "int"] as const) {
     const x = at[STAT_NAME[a]];
-    if (x && x.need > x.have) out[a] = x.need - x.have;
+    if (x) out[a] = { need: x.need, have: x.have };
   }
+  if (st && st.spirit - st.spiritLeft > 0)
+    out.spirit = { need: st.spirit - st.spiritLeft, have: st.spirit };
   return out;
 }
 
-/** what a planned piece gives of each attribute */
+/** what a planned piece gives of each attribute, and flat Spirit */
 export function attrsOf(p: GuidePiece): AttrMap {
   const out: AttrMap = {};
-  for (const m of asWorn(p)?.mods ?? [])
-    for (const a of STAT_ATTRS)
-      if (m.key === a || m.key === "allAttr") out[a] = (out[a] ?? 0) + m.value;
+  const add = (k: Needed, n: number) => (out[k] = (out[k] ?? 0) + n);
+  for (const m of asWorn(p)?.mods ?? []) {
+    if (m.key === "allAttr")
+      for (const a of ["str", "dex", "int"] as const) add(a, m.value);
+    else if (m.key === "spirit") {
+      if (/to Spirit$/.test(m.text)) add("spirit", m.value);
+    } else if (m.key === "str" || m.key === "dex" || m.key === "int")
+      add(m.key, m.value);
+  }
   return out;
 }
 
 /**
  * The best piece for each slot, twice round so each piece knows what the
- * others give. An attribute the build lacks weighs more until the new
- * pieces make it up; what a replaced piece gave counts as lacking too.
+ * others give. What the build lacks weighs more until the new pieces make
+ * it up, and what a replaced piece gave has to be made up too.
  */
 export function fillSlots(
   slots: string[],
-  lack: AttrMap,
+  wants: Wants,
   now: (slot: string) => GuidePiece | null | undefined,
   pick: (slot: string, weights: GloamConfig["weights"]) => GuidePiece | null,
   weights: GloamConfig["weights"],
 ): Map<string, GuidePiece> {
-  const short: AttrMap = { ...lack };
+  // short of, once the pieces to be replaced are off
+  const short: AttrMap = {};
+  for (const k of NEEDED) {
+    const w = wants[k];
+    if (w) short[k] = w.need - w.have;
+  }
   for (const slot of slots) {
     const old = now(slot);
     const g = old ? attrsOf(old) : {};
-    for (const a of STAT_ATTRS) if (short[a]) short[a] += g[a] ?? 0;
+    for (const k of NEEDED) if (wants[k]) short[k]! += g[k] ?? 0;
   }
   const out = new Map<string, GuidePiece>();
-  const left = (a: StatAttr, but: string) =>
-    (short[a] ?? 0) -
+  const left = (k: Needed, but: string) =>
+    (short[k] ?? 0) -
     [...out].reduce(
-      (n, [s, p]) => n + (s === but ? 0 : (attrsOf(p)[a] ?? 0)),
+      (n, [s, p]) => n + (s === but ? 0 : (attrsOf(p)[k] ?? 0)),
       0,
     );
   for (const slot of [...slots, ...slots]) {
     const w = { ...weights };
-    for (const a of STAT_ATTRS)
-      if (left(a, slot) > 0) w[a] = Math.max(w[a] ?? 0, LACK_WEIGHT);
+    for (const k of NEEDED)
+      if (left(k, slot) > 0) w[k] = Math.max(w[k] ?? 0, LACK_WEIGHT);
     const p = pick(slot, w);
     if (p) out.set(slot, p);
   }

@@ -214,12 +214,30 @@ const worthOf = (b: Base) =>
 /** what a ring or amulet starts from when nothing else is known */
 const COMMON = ["Sapphire Ring", "Crimson Amulet"];
 /** The base to begin with: the most armour or damage that this level can use */
+/** a base's own line that only does something with these in hand */
+const ONLY_WITH: [RegExp, RegExp][] = [
+  [/Ammunition Skills|Grenade Skills/, /^Crossbow$/],
+  [/Cast Speed/, /^(Wand|Staff|Sceptre|Focus)$/],
+  [/damage to Attacks/, /^(?!Wand|Staff|Sceptre|Focus)/],
+];
+/** whether a base's own lines are of use to someone with these in hand */
+export const usedWith = (b: Base, hands: string[]) =>
+  !hands.length ||
+  ONLY_WITH.every(
+    ([line, kinds]) =>
+      !b.implicits.some((t) => line.test(t)) ||
+      hands.some((k) => kinds.test(k)),
+  );
 export function bestBase(
   kind: string,
   className: string,
   level: number,
+  /** the kinds of weapon in hand, so a belt isn't for someone else's */
+  hands: string[] = [],
 ): Base | null {
-  const can = basesFor(kind).filter((b) => b.level <= Math.max(1, level));
+  const can = basesFor(kind).filter(
+    (b) => b.level <= Math.max(1, level) && usedWith(b, hands),
+  );
   const fit = can.filter((b) => suits(b, className));
   return (
     can.find((b) => COMMON.includes(b.name)) ??

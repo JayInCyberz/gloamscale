@@ -29,7 +29,7 @@ import {
   bestPiece,
   fillSlots,
   type Hands,
-  lackOf,
+  wantsOf,
   pieceFrom,
   readItem,
   SLOTS,
@@ -258,11 +258,11 @@ export const usePlanner = createGlobalState(() => {
     ];
     changed();
   }
-  /** how much of each attribute the planned build lacks, once worked out */
-  const plannedLack = computed(() => {
+  /** what the planned build needs and has, once worked out */
+  const plannedWants = computed(() => {
     const p = planned.value;
-    const at = p && skillsOf(p)?.attributes;
-    return at ? lackOf(at) : {};
+    const o = p && skillsOf(p);
+    return o?.attributes ? wantsOf(o.attributes, o.stats) : {};
   });
   /** `every`: the slots that have something too */
   function fillBest(every = false) {
@@ -272,7 +272,7 @@ export const usePlanner = createGlobalState(() => {
     // each piece goes in at once, so the next one sees what it gives
     fillSlots(
       slots,
-      plannedLack.value,
+      plannedWants.value,
       pieceIn,
       (slot, weights) => {
         const p = bestPiece(slot, build.value, { ...fit.value, weights });

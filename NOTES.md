@@ -1,3 +1,8 @@
+**1.168: Spirit and belts in the best rares**
+
+- New: when the goal build's buffs ask for more Spirit than it has, "Fill empty slots with the best rares" rolls Spirit on the amulet and other pieces that can have it. Replacing a piece that gave Spirit or an attribute now makes that up too, even when the build had some to spare. (Build planner)
+- Fixed: the best rares no longer give a dagger or bow build a crossbow belt, or an attack build a cast speed belt. The belt's own line now suits the weapon in hand. (Build planner)
+
 **1.167: Rares that make up what the build lacks**
 
 - New: when the goal build lacks Strength, Dexterity or Intelligence for a skill or an item, "Fill empty slots with the best rares" rolls that attribute on rings, amulets and other pieces until the gap is made up. Before, it went by your usual weights and left the skill switched off. (Build planner)
