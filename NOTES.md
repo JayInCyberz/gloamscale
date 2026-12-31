@@ -1,3 +1,7 @@
+**1.175: Gear reasons match their search**
+
+- Fixed: a gear step could promise a resistance its trade search doesn't ask for, such as gloves saying "cold hits do 42% less" while the search required lightning. The reason now gives what the required resistance does, and says when the search also takes a second resistance or life. (What to fix)
+
 **1.174: Spare passive points**
 
 - New: What to fix says when the tree in your code leaves passive points unspent, such as "Spend your 12 spare passive points: the tree in your code uses 85. At level 74 you have 97: 73 from levels and 24 from the campaign's quests, if you did them all." It comes right after anything switched off for want of an attribute, since the points can pay for that. It counts at the level the code was read in, so points you spent in the game since don't show as spare. Read your character in again to use it. (What to fix)

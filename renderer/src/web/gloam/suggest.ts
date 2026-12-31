@@ -521,6 +521,7 @@ function plan(
               ? "Your weapon's own numbers are the base every attack starts from."
               : "It holds more damage mods than any other slot."
             : "",
+          els,
         ) + sayKept(keep, item),
       gains,
       want,
@@ -1126,18 +1127,27 @@ function whyThisSlot(
   gains: Suggestion["gains"],
   nth: number,
   hand: string,
+  els: Element[] = [],
 ): string {
   const order = nth
     ? "It is the next biggest step once the ones above are done."
     : "Of all your slots, a cheap piece here helps the most.";
   if (hand) return `${order} ${hand}`;
+  // the search asks for the first one, the second only maybe
   const up = gains
     .filter((g) => g.to > g.from)
-    .sort((a, b) => b.to - b.from - (a.to - a.from))[0];
+    .sort(
+      (a, b) =>
+        Number(b.el === els[0]) - Number(a.el === els[0]) ||
+        b.to - b.from - (a.to - a.from),
+    )[0];
+  const also = els[1] && gains.some((g) => g.el === els[1] && g.to > g.from);
   const down = gains.find((g) => g.to < g.from && g.to < goalOf(g.el));
   return [
     order,
     up && takeLess(up.el, up.from, up.to),
+    also &&
+      `On top of it the search takes ${els[1]} resistance or life, and one with the ${els[1]} resistance does more.`,
     down && `You lose some ${down.el}, which counts less with your priorities.`,
   ]
     .filter(Boolean)
