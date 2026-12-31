@@ -71,7 +71,13 @@
             <div class="min-w-0 flex-1">
               <p class="text-gray-300">{{ r.flip.name }}</p>
               <p class="text-gray-500">
-                {{ hasMoney ? r.not : "" }}
+                {{
+                  r.from
+                    ? `From about ${about(r.from)} exalted in hand.`
+                    : hasMoney
+                      ? r.not
+                      : ""
+                }}
                 {{ r.reasons.map((x) => x.text).join(" ") }}
               </p>
             </div>
@@ -142,7 +148,7 @@ import { useLeagues } from "../background/Leagues";
 import DealsBox from "./DealsBox.vue";
 import PurseLine from "./PurseLine.vue";
 import { type Level, SAY_LEVEL } from "./risk";
-import type { Row, Stake } from "./stake";
+import { moneyFor, type Row, type Stake } from "./stake";
 import { useDeals } from "./use-deals";
 import { useFlips } from "./use-flips";
 import { num } from "./useMoney";
@@ -160,15 +166,24 @@ const LONG = 24;
 const all = shallowRef(false);
 const shown = computed(() => fits.value.slice(0, all.value ? LONG : SHORT));
 const rest = computed(() => rows.value.length - fits.value.length);
-/** the ones that trade the most, since a long list helps nobody */
+/** what comes within reach first; then the ones that trade the most */
 const others = computed(() => {
-  const traded = ({ flip: f }: Row) =>
-    f.units * f.buyAt * flips.value!.each[f.buy];
+  const { each } = flips.value!;
+  const traded = ({ flip: f }: Row) => f.units * f.buyAt * each[f.buy];
   return rows.value
     .filter((r) => !r.stake)
-    .sort((a, b) => traded(b) - traded(a))
+    .map((r) => ({ ...r, from: moneyFor(r, purse.value, each) }))
+    .sort(
+      (a, b) =>
+        (a.from ?? Infinity) - (b.from ?? Infinity) || traded(b) - traded(a),
+    )
     .slice(0, LONG);
 });
+/** 324 is as good as "about 320" */
+const about = (n: number) => {
+  const step = 10 ** (Math.floor(Math.log10(n)) - 1);
+  return num(Math.ceil(n / step) * step);
+};
 const TONE: Record<Level, string> = {
   low: "text-green-400",
   some: "text-ember-400",

@@ -8,6 +8,7 @@ import {
   bestRound,
   flipRisks,
   LEAST_EX,
+  moneyFor,
   roundOf,
   rowsOf,
 } from "@/web/gloam/stake";
@@ -97,6 +98,20 @@ describe("how much to put in", () => {
     expect(row(flip(), 15).not).toContain("One alone");
     expect(row(flip(), 400, 100).not).toContain("gold");
     expect(row(flip({ worst: -0.1 }), 400).not).toContain("Too risky");
+  });
+  it("says from how much money on one is for you", () => {
+    const purse = { free: 15, tied: 0, gold: null };
+    const from = (f: Flip) =>
+      moneyFor(rowsOf([f], purse, each, () => steady, null)[0], purse, each);
+    const need = from(flip())!;
+    expect(need).toBeGreaterThan(15);
+    // several of them, since one alone loses too much to whole coins
+    expect(need).toBeLessThan(100);
+    const now = { free: need, tied: 0, gold: null };
+    expect(
+      rowsOf([flip()], now, each, () => steady, null)[0].stake,
+    ).toBeTruthy();
+    expect(from(flip({ worst: -0.1, drift: -0.3 }))).toBeNull();
   });
   it("doesn't add to what you still have to sell", () => {
     const [r] = rowsOf(
