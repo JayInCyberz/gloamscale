@@ -8,7 +8,12 @@
     <summary class="cursor-pointer">
       <span class="font-poe-sc text-lg text-gray-100">Shopping list</span>
       <span class="tnum ml-3 text-gray-500"
-        >{{ needs.length === 1 ? "1 thing" : `${needs.length} things`
+        >{{
+          toBuy === 1
+            ? "1 thing"
+            : toBuy
+              ? `${toBuy} things`
+              : "nothing left to buy"
         }}{{ total ? `, about ${fmtEx(total)}` : "" }}</span
       >
     </summary>
@@ -21,7 +26,14 @@
       >
         <item-art :named="r.name" :size="1.75" quiet />
         <div class="min-w-0 flex-1">
-          <p class="text-gray-100">{{ r.count }} × {{ r.name }}</p>
+          <p class="text-gray-100">{{ r.count || r.have }} × {{ r.name }}</p>
+          <p v-if="r.have" class="text-green-400" data-test="shop-have">
+            {{
+              r.count
+                ? `Besides the ${r.have} in your stash`
+                : "In your stash already"
+            }}
+          </p>
           <p v-if="r.pay" class="text-gray-400">
             Offer {{ num(r.pay.coins) }} {{ r.pay.coin
             }}{{ r.pay.gets > r.count ? ` for ${num(r.pay.gets)}` : ""
@@ -31,10 +43,10 @@
             >
           </p>
         </div>
-        <span class="shrink-0 text-gray-400">{{
+        <span v-if="r.count" class="shrink-0 text-gray-400">{{
           r.ex ? `about ${fmtEx(r.ex)}` : "no price"
         }}</span>
-        <button class="btn shrink-0" @click="copy(r.name)">
+        <button v-if="r.count" class="btn shrink-0" @click="copy(r.name)">
           {{ copied === r.name ? "Copied" : "Copy name" }}
         </button>
       </li>
@@ -52,9 +64,10 @@
 import { computed, shallowRef, watch } from "vue";
 import ItemArt from "../ui/ItemArt.vue";
 import { COIN_HOURS, coinsOf } from "./coins";
-import { needsOf, payFor } from "./shop-list";
+import { leftToBuy, needsOf, payFor } from "./shop-list";
 import type { Suggestion } from "./suggest";
 import { useCoins } from "./use-coins";
+import { useLedger } from "./use-ledger";
 import { num, useMoney } from "./useMoney";
 
 const props = defineProps<{ steps: Suggestion[] }>();
@@ -63,10 +76,13 @@ const { hours, load } = useCoins();
 const opened = shallowRef(false);
 watch(opened, (on) => on && load());
 
-const needs = computed(() => needsOf(props.steps));
+const { held } = useLedger();
+const needs = computed(() => leftToBuy(needsOf(props.steps), held.value));
+const toBuy = computed(() => needs.value.filter((n) => n.count).length);
 const rows = computed(() =>
   needs.value.map((n) => {
     // before the trades are in: whole exalted, as you would pay
+    if (!n.count) return { ...n, pay: null, ex: 0 };
     const pay = payFor(coinsOf(n.name, hours.value), n.count);
     return {
       ...n,

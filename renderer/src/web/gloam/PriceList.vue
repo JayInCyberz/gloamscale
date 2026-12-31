@@ -221,15 +221,8 @@ const saving = computed(() => {
   const ex = all.value.find((r) => r.name === "Exalted Orb");
   return ex ? savings(ex.trend) : null;
 });
-const { tabs } = useLedger();
-const counts = computed(() => {
-  const out = new Map<string, number>();
-  for (const t of tabs.value)
-    for (const r of t.list)
-      if (r.live) out.set(r.name, (out.get(r.name) ?? 0) + r.count);
-  return out;
-});
-const mineOf = (name: string) => counts.value.get(name) ?? 0;
+const { held } = useLedger();
+const mineOf = (name: string) => held.value.get(name) ?? 0;
 const onlyStarred = shallowRef(false);
 const starredOnly = computed(() => !props.trends && onlyStarred.value);
 const rows = computed(() => found.value.slice(0, most.value));

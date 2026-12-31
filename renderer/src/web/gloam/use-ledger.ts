@@ -205,10 +205,19 @@ export const useLedger = createGlobalState(() => {
     });
   }
 
+  /** how many of each thing with one price your counted tabs hold */
+  const held = computed(() => {
+    const out = new Map<string, number>();
+    for (const t of tabs.value)
+      for (const r of t.list)
+        if (r.live) out.set(r.name, (out.get(r.name) ?? 0) + r.count);
+    return out;
+  });
   return {
     book,
     now,
     tabs,
+    held,
     stashEx,
     loot,
     outcome,

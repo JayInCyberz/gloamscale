@@ -124,7 +124,20 @@
     </p>
 
     <p
-      v-if="coinName && !ssf && partOf(coinName)"
+      v-if="coinName && needOf(coinName)"
+      class="mt-2 text-green-400"
+      data-test="need-it"
+    >
+      {{ sayNeed(coinName, item.stackSize?.value ?? 1) }}
+      <button
+        class="ml-1 underline hover:text-gray-100"
+        @click="go({ tab: 'character', view: 'fix' })"
+      >
+        What to fix
+      </button>
+    </p>
+    <p
+      v-else-if="coinName && !ssf && partOf(coinName)"
       class="mt-2 text-green-400"
       data-test="combine-first"
     >
@@ -632,6 +645,7 @@ import CoinBox from "../gloam/CoinBox.vue";
 import { sayBelt } from "../gloam/belt";
 import KeyBox from "../gloam/KeyBox.vue";
 import { sayCombine } from "../gloam/combine";
+import { useNeeds } from "../gloam/use-needs";
 import { useCombos } from "../gloam/use-combos";
 import MyPrice from "../gloam/MyPrice.vue";
 import { ownTarget } from "../gloam/own";
@@ -639,6 +653,7 @@ import { num, useMoney } from "../gloam/useMoney";
 
 const props = defineProps<{ state?: PanelState }>();
 const { partOf } = useCombos();
+const { needOf, say: sayNeed } = useNeeds();
 const emit = defineEmits<(e: "act", what: PanelAction) => void>();
 
 const TRUST = {
@@ -788,11 +803,16 @@ const gear = computed(
     item.value?.rarity === ItemRarity.Rare ||
     item.value?.rarity === ItemRarity.Magic,
 );
+const NO_CRAFT = new Set<ItemCategory | undefined>([
+  ItemCategory.Flask,
+  ItemCategory.Charm,
+  ItemCategory.Waystone,
+  ItemCategory.Map,
+]);
 const canCraft = computed(
   () =>
-    // what a flask or charm does for you is said above
-    item.value?.category !== ItemCategory.Flask &&
-    item.value?.category !== ItemCategory.Charm &&
+    // what these do for you is said above
+    !NO_CRAFT.has(item.value?.category) &&
     (gear.value || item.value?.rarity === ItemRarity.Normal) &&
     item.value?.itemLevel &&
     !item.value.isUnidentified &&

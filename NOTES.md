@@ -1,3 +1,9 @@
+**1.147: Keep what you need yourself**
+
+- New: check a rune, gem or orb that your next steps need, and the app says to keep it, how many, and what for. Before, it only gave a price, or even "Sell first". The stash count marks such things too. (Item page, tag; Market, Stash)
+- New: the shopping list leaves out what your counted stash tabs already hold. (Character, What to fix)
+- Fix: a waystone no longer says "Leave it" under Crafting. (Item page)
+
 **1.146: What a flask or charm does for you**
 
 - New: check a flask or a charm and the app says what it does for you. A flask is held against the best one your level can use; a charm against your resistances, with the charm that would help you more. Before, it only had a price and "Leave it". (Item page)
