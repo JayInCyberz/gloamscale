@@ -59,7 +59,7 @@ export function aimRequest(
   aim: Aim,
   rung: Rung,
   category: ItemCategory,
-  cfg: Pick<GloamConfig, "character">,
+  cfg: Pick<GloamConfig, "character"> & Partial<Pick<GloamConfig, "worn">>,
   listing: string,
 ) {
   const req = buildRequest(
@@ -67,6 +67,7 @@ export function aimRequest(
     ANY_PRICE,
     cfg.character,
     listing,
+    cfg.worn,
   );
   req.query.stats = [
     {

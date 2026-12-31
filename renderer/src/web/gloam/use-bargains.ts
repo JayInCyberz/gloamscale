@@ -111,6 +111,7 @@ export const useBargains = createGlobalState(() => {
         want.slot ? cfg.value.character : null,
         // one nobody can buy on the spot is often bait
         want.slot ? listingTypeOf() : "securable",
+        cfg.value.worn,
       );
       const trade = body.query.filters.trade_filters!.filters;
       trade.indexed = { option: DAY };
