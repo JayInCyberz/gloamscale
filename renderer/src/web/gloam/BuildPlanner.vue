@@ -292,6 +292,14 @@
                 {{ yourHit.name }}</template
               >.
             </p>
+            <p
+              v-if="plannedShort.length"
+              class="max-w-xl text-ember-400"
+              data-test="planned-short"
+            >
+              At level {{ level }}: {{ plannedShort.join(" ") }} The damage
+              above counts it as working.
+            </p>
           </div>
 
           <slot-plan
@@ -434,6 +442,7 @@ const {
   level,
   old,
   plannedHit,
+  plannedShort,
   yourHit,
   pieceIn,
   wornIn,

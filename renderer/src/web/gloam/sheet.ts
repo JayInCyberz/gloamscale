@@ -208,7 +208,7 @@ export const craftFirst = (
 export const craftWhy = (a: CraftAdvice) => {
   const { steps, chance } = a.plan!;
   const how = `${steps.length > 1 ? "Start with" : "Use"} ${steps[0].use}`;
-  return `Craft on it, works ${roughly(chance)}. ${how}`;
+  return `Craft on it, works ${roughly(chance)} times. ${how}`;
 };
 
 /** The one short reason on the tag */

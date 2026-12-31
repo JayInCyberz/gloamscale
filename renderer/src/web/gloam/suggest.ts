@@ -757,6 +757,23 @@ export const fallsShort = (cfg: GloamConfig) => {
   return ATTRS.some(([a]) => stats[`Req${a}`] > stats[a]);
 };
 
+/** What a planned build lacks of each attribute, one sentence each */
+export function shortLines(at: Attributes): string[] {
+  return ATTRS.flatMap(([a, name]) => {
+    const x = at[a];
+    if (!x || x.need <= x.have) return [];
+    const off = plainNames(x.off);
+    const many = off.length > 1 || off[0] === "your support gems";
+    const points = Math.ceil((x.need - x.have) / PER_POINT);
+    const need = `${Math.round(x.need)} ${name} and the build has ${Math.round(x.have)}`;
+    return [
+      off.length
+        ? `${sentence(listed(off))} ${many ? "need up to" : "needs"} ${need}, so ${many ? "they are" : "it is"} switched off. That is ${count(points, "attribute point")} on the passive tree.`
+        : `Something in it needs ${need}, so it is switched off. That is ${count(points, "attribute point")} on the passive tree.`,
+    ];
+  });
+}
+
 /** "Dexterity and Intelligence" */
 export const shortOf = (at: Attributes) =>
   ATTRS.filter(([a]) => at[a].need > at[a].have)

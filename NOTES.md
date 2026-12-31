@@ -1,3 +1,8 @@
+**1.163: What the goal build lacks**
+
+- New: the Build planner says when the goal build lacks Strength, Dexterity or Intelligence at its level, what that switches off, and how many attribute points on the passive tree make it up. Its damage counts what is switched off as working, so that number was too good before. (Build planner)
+- Fix: a very unlikely craft said "about 1 in Infinity". It says "under 1 in 1,000" now, and long odds get commas. (Crafting, slot planner, item page)
+
 **1.162: Nothing you use changed**
 
 - Fix: when a patch left your gems and passives alone, the Patch page said "None of your 1 gem changed." It says "Nothing you use changed: 1 gem looked at." now, and reads right for any count. (Patch)
