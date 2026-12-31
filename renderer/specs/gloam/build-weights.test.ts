@@ -1,0 +1,66 @@
+import { describe, expect, it, vi } from "vitest";
+import { buildWeights } from "@/web/gloam/build-weights";
+import { defaultGloam } from "@/web/gloam/config";
+
+const said = vi.hoisted(
+  () => ({}) as Record<string, { damage: number; survival: number } | null>,
+);
+vi.mock("@/web/gloam/line-gains", () => ({
+  linesGain: (_: unknown, [line]: string[]) => {
+    const key = Object.keys(said).find((k) => line.includes(k));
+    if (key && said[key] === null) return undefined;
+    return key ? said[key] : { damage: 0, survival: 0 };
+  },
+}));
+const set = (to: typeof said) => {
+  for (const k of Object.keys(said)) delete said[k];
+  Object.assign(said, to);
+};
+
+describe("priorities worked out on the build", () => {
+  it("gives the most to what adds the most", () => {
+    set({
+      "Melee Skills": { damage: 0.3, survival: 0 },
+      "Attack Speed": { damage: 0.1, survival: 0 },
+      "maximum Life": { damage: 0, survival: 0.04 },
+      "Armour": { damage: 0, survival: 0.005 },
+    });
+    const cfg = defaultGloam();
+    const { weights, left } = buildWeights(cfg);
+    expect(left).toBe(0);
+    // one far ahead doesn't push the others down
+    expect(weights).toMatchObject({
+      meleeLevel: 5,
+      attackSpeed: 5,
+      life: 2,
+      armourStat: 0,
+      critChance: 0,
+    });
+    // these have no number, so they stay yours
+    expect(weights.moveSpeed).toBe(cfg.weights.moveSpeed);
+    expect(weights.physPct).toBe(cfg.weights.physPct);
+  });
+  it("keeps a resistance under its goal up", () => {
+    set({
+      "Attack Speed": { damage: 0.1, survival: 0 },
+      "Critical Hit": { damage: 0.1, survival: 0 },
+      "Resistance": { damage: 0, survival: 0.02 },
+    });
+    const cfg = defaultGloam();
+    cfg.res = { ...cfg.res, cold: 10, fire: 75 };
+    cfg.weights.fireRes = 4;
+    const { weights } = buildWeights(cfg);
+    expect(weights.coldRes).toBe(5);
+    expect(weights.fireRes).toBe(1);
+    // three short is no reason to look for more
+    cfg.res = { ...cfg.res, cold: 72 };
+    expect(buildWeights(cfg).weights.coldRes).toBe(1);
+  });
+  it("changes nothing before all of it is known", () => {
+    set({ "Attack Speed": null });
+    const cfg = defaultGloam();
+    const r = buildWeights(cfg);
+    expect(r.left).toBe(1);
+    expect(r.weights).toEqual(cfg.weights);
+  });
+});
