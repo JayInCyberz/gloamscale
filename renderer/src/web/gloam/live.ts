@@ -80,6 +80,7 @@ import { askFor, coinsOf, sayAsk } from "./coins";
 import { isPlainJewel, jewelFit, sayJewel } from "./jewel-gains";
 import { linesOf } from "./line-gains";
 import { coinCall, isCoin } from "./prospero";
+import { COIN, sayTrend, trendsOf } from "./trends";
 import { useCoins } from "./use-coins";
 import { useCombos } from "./use-combos";
 
@@ -101,8 +102,14 @@ const AGAIN_MS = 60_000;
 export const useLive = createGlobalState(() => {
   const leagues = useLeagues();
   const { toEx, divToEx, fmtEx, fmtRange, listTag, rates, itemEx } = useMoney();
-  const { findPriceByQuery, dbVersion, kept, updatedAt, queuePricesFetch } =
-    usePoeninja();
+  const {
+    listExchange,
+    findPriceByQuery,
+    dbVersion,
+    kept,
+    updatedAt,
+    queuePricesFetch,
+  } = usePoeninja();
 
   /** null before the first check and when the item can't be read */
   const item = shallowRef<ParsedItem | null>(null);
@@ -538,7 +545,14 @@ export const useLive = createGlobalState(() => {
       if (had?.ex !== Math.round(p.list)) saveConfig();
     }
   });
+  const trends = computed(() =>
+    trendsOf(dbVersion.value ? listExchange() : []),
+  );
   const trend = computed(() => {
+    if (inBulk.value && item.value) {
+      const { refName } = item.value.info;
+      return COIN.has(refName) ? "" : sayTrend(trends.value.get(refName));
+    }
     const b = before.value;
     const p = price.value;
     if (!b || !p) return "";
