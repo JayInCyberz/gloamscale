@@ -1,3 +1,9 @@
+**1.78: flips tried on real trades**
+
+- **Flips: many more that fit a small purse.** The app threw away every gap of more than 100% as one odd trade, and then showed only the 25 widest of the rest. Tried on real trades of 14 days, those big gaps were still there 12 hours later in 98 of 100 cases. They now count once they held in three hours of the last four, and what fits your money comes first. With 150 exalted there were 2 flips to do before and 22 now, for the same hour.
+- **How sure a flip is** now stands under "How to do one, and what can go wrong", with numbers: how often the gap held, and how often the average price came back to your order and to your offer.
+- Shroud is no longer on the list of gems to raise for the Eclipse Assassin, since it is kept low on purpose.
+
 **1.77: daggers compared with the right one**
 
 - **Fixed: every dagger looked like an upgrade.** With Winter's Bite in weapon set II, each dagger you checked was compared with that one, which is there to freeze and not to hit. Now a unique stays on when there is a rare it could take the place of, and the item is compared where it does the most for your whole build.

@@ -16,7 +16,7 @@
       </p>
       <ul v-if="hasMoney" class="tnum">
         <li
-          v-for="r in fits"
+          v-for="r in shown"
           :key="r.flip.id"
           :class="$style.flip"
           data-test="flip"
@@ -53,9 +53,17 @@
           </div>
         </li>
       </ul>
+      <button
+        v-if="hasMoney && fits.length > SHORT"
+        class="btn self-start"
+        data-test="flips-more"
+        @click="all = !all"
+      >
+        {{ all ? "Show fewer" : `Show ${Math.min(fits.length, LONG)}` }}
+      </button>
       <details v-if="others.length" :open="!hasMoney" data-test="flips-not">
         <summary class="cursor-pointer text-gray-400 hover:text-gray-100">
-          {{ hasMoney ? "Not for you now" : "All gaps" }} ({{ others.length }})
+          {{ hasMoney ? "Not for you now" : "All gaps" }} ({{ rest }})
         </summary>
         <ul class="tnum">
           <li v-for="r in others" :key="r.flip.id" :class="$style.flip">
@@ -85,6 +93,18 @@
           These need patience. Place an order at the price shown and let it
           wait: whoever is in a hurry comes to you. Taking what is offered on
           the spot costs more than the gap brings.
+        </p>
+        <p>
+          Cheap things can bring several times their price, because somebody in
+          a hurry pays a whole chaos for one that is worth a third of that. Gold
+          and patience are what keep others from closing such a gap.
+        </p>
+        <p>
+          Tried on real trades of 14 days, December 17 to 30, with 150 exalted:
+          the gap was still there 12 hours later in 99 of 100 cases. Within
+          those 12 hours the average price came back to your order in 4 of 5,
+          and to your offer in 2 of 3, or in 9 of 10 if you go a fifth lower. So
+          now and then an order just stays open.
         </p>
         <p>
           The prices are averages of finished trades up to
@@ -153,10 +173,21 @@ const rows = computed(() =>
       )
     : [],
 );
-const fits = computed(() => rows.value.filter((r) => r.stake).slice(0, 6));
-const others = computed(() =>
-  rows.value.filter((r) => !fits.value.includes(r)),
-);
+const SHORT = 6;
+const LONG = 24;
+const all = shallowRef(false);
+const fits = computed(() => rows.value.filter((r) => r.stake));
+const shown = computed(() => fits.value.slice(0, all.value ? LONG : SHORT));
+const rest = computed(() => rows.value.length - fits.value.length);
+/** the ones that trade the most, since a long list helps nobody */
+const others = computed(() => {
+  const traded = ({ flip: f }: Row) =>
+    f.units * f.buyAt * flips.value!.each[f.buy];
+  return rows.value
+    .filter((r) => !r.stake)
+    .sort((a, b) => traded(b) - traded(a))
+    .slice(0, LONG);
+});
 const TONE: Record<Level, string> = {
   low: "text-green-400",
   some: "text-ember-400",

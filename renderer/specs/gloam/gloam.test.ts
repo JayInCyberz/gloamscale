@@ -279,6 +279,11 @@ describe("flips", () => {
     });
     expect(f.profit).toBeCloseTo(0.2);
   });
+  it("believes a gap of more than 100% once it was there in three", () => {
+    const wide = hour(24);
+    expect(findFlips([wide, wide, hour(8), hour(8)], {})).toHaveLength(0);
+    expect(findFlips([wide, wide, hour(8), wide], {})[0].profit).toBeCloseTo(2);
+  });
 });
 
 describe("a price to list at", () => {

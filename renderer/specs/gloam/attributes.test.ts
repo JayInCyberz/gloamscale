@@ -165,7 +165,7 @@ describe("gem levels", () => {
       "Shadow Assault",
       "Eclipse",
     ]);
-    expect(raise(() => undefined)[0]).toBe("Shroud");
+    expect(raise(() => undefined)).toEqual(["Eclipse", "Shadow Assault"]);
   });
 });
 

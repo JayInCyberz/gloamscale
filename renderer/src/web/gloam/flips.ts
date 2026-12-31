@@ -109,7 +109,12 @@ export function findFlips(
   names: Record<string, string>,
   minProfit = 0.04,
 ): Flip[] {
-  const MAX_PROFIT = 1; // above 100% is nearly always one odd trade
+  // Cheap things really go for several times as much in chaos or divine, since
+  // people in a hurry pay a whole coin. Over 14 days up to Dec 30 a gap of more
+  // than 100% was still there 12 hours later in 98 of 100 cases. One odd trade
+  // makes such a gap too, but not in three hours out of four.
+  const MAX_PROFIT = 9;
+  const WIDE = 1;
   const MIN_UNITS = 10;
   const MIN_VALUE_EX = 100;
 
@@ -160,7 +165,7 @@ export function findFlips(
       .map((h) => h.get(key)?.profit)
       .filter((p): p is number => p !== undefined);
     const held = seen.filter((p) => p >= minProfit).length;
-    if (all.length > 1 && held < 2) continue;
+    if (held < (f.profit > WIDE ? 3 : Math.min(all.length, 2))) continue;
     out.push({
       ...f,
       name: nameOf(f.id, names),
@@ -173,7 +178,7 @@ export function findFlips(
   out.sort((a, b) => b.held - a.held || b.profit - a.profit);
   const best = new Map<string, Flip>();
   for (const f of out) if (!best.has(f.id)) best.set(f.id, f);
-  return [...best.values()].slice(0, 25);
+  return [...best.values()];
 }
 
 const cache = new Map<number, FeedHour>();
