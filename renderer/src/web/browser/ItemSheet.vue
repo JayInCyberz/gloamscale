@@ -366,6 +366,8 @@
           </p>
           <p v-if="brings" class="tnum mt-1 text-gray-300" data-test="brings">
             All of it together: {{ sayGain(brings)
+            }}{{
+              fit.slot?.startsWith("Set II ") ? " while you hold that set" : ""
             }}<template v-if="cost && both(brings) > 0"
               >. At {{ fmtEx(cost) }} that is
               {{ sayRate(brings, cost, itemEx("Divine Orb")) }}</template
@@ -497,6 +499,9 @@
       <div>
         <section v-if="canCraft">
           <h2>Crafting</h2>
+          <p v-if="tooWeak" class="mb-1 text-gray-100" data-test="craft-weak">
+            {{ tooWeak }} Craft on it only once you have that, or to sell it.
+          </p>
           <craft-card
             v-if="fit.usable"
             :item="item"
@@ -510,7 +515,8 @@
             :worth="deal?.list ?? null"
             :slope="deal?.slope"
           />
-          <p v-if="!anyCraft" class="text-gray-400">{{ noCraft }}</p>
+          <jewel-next v-if="nextJewel" :item="item" />
+          <p v-else-if="!anyCraft" class="text-gray-400">{{ noCraft }}</p>
           <button
             v-else
             class="btn mt-2"
@@ -647,6 +653,7 @@ import CoinBox from "../gloam/CoinBox.vue";
 import { sayBelt } from "../gloam/belt";
 import { sayKeyOrGem } from "../gloam/keys-gems";
 import { sayUnidentified } from "../gloam/unidentified";
+import JewelNext from "../gloam/JewelNext.vue";
 import KeyBox from "../gloam/KeyBox.vue";
 import { sayCombine } from "../gloam/combine";
 import { useNeeds } from "../gloam/use-needs";
@@ -773,6 +780,9 @@ const lacks = computed(() => {
     sayLack(l, ownName(rawText)),
   );
 });
+const tooWeak = computed(
+  () => lacks.value.find((l) => l.startsWith("You can't use")) ?? "",
+);
 /** the same as a guess by your class, while your attributes aren't known */
 const foreign = computed(() => {
   const f = fit.value;
@@ -802,7 +812,9 @@ const roomLine = computed(() => {
   if (r.locked) return "It can't be changed any more.";
   return r.prefixes + r.suffixes
     ? `Room for ${[r.prefixes && say(r.prefixes, "prefix"), r.suffixes && say(r.suffixes, "suffix")].filter(Boolean).join(" and ")}.`
-    : "No room for more mods.";
+    : item.value?.rarity === ItemRarity.Magic
+      ? "Full for a magic item. As a rare it can hold more."
+      : "No room for more mods.";
 });
 const low = computed(() => lowRolls(rows.value));
 const divine = computed(() => itemEx("Divine Orb"));
@@ -840,6 +852,13 @@ const anyCraft = computed(() => {
     saleFor(item.value!, worth, deal.value?.slope) != null
   );
 });
+const nextJewel = computed(
+  () =>
+    item.value != null &&
+    isPlainJewel(item.value) &&
+    !item.value.isCorrupted &&
+    !item.value.isMirrored,
+);
 const noCraft = computed(() =>
   room.value?.locked
     ? "It can't be changed any more."

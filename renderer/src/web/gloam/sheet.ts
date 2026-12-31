@@ -1,5 +1,6 @@
 // The item sheet on the browser page, and the few words of the tag in the game.
 // No Vue here, so the rules can be tested alone.
+import { ModifierType } from "@/parser/modifiers";
 import { isCoin } from "./prospero";
 import { ItemCategory, ItemRarity, ParsedItem } from "@/parser";
 import {
@@ -113,13 +114,18 @@ export function modRows(
               }
             : null,
           sell: rate(mod.stats[i].stat.ref, mod.info.type, pull),
-          you: !fit.usable
-            ? null
-            : adds >= 1.5
-              ? "good"
-              : adds >= 0.5
-                ? "average"
-                : "bad",
+          // what only a unique does has no score, which doesn't make it bad
+          you:
+            !fit.usable ||
+            (item.rarity === ItemRarity.Unique &&
+              mod.info.type !== ModifierType.Implicit &&
+              Math.abs(adds) < 0.01)
+              ? null
+              : adds >= 1.5
+                ? "good"
+                : adds >= 0.5
+                  ? "average"
+                  : "bad",
           dead: fit.usable ? uselessFor(line.text, style) : null,
         };
       });

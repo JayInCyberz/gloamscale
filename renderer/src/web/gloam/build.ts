@@ -1130,7 +1130,7 @@ function judged(
       "KEEP",
       `Better than your ${slotWords(fit.slot!)} (${fit.wornName})${
         fit.damage != null && fit.damage >= 0.02
-          ? `, about ${Math.round(fit.damage * 100)}% more ${fit.whole ? "damage" : "weapon damage"}`
+          ? `, about ${Math.round(fit.damage * 100)}% more ${fit.whole ? "damage" : "weapon damage"}${fit.slot!.startsWith("Set II ") ? " while you hold that set" : ""}`
           : ""
       }.`,
     );
