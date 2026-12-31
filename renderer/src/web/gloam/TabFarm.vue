@@ -100,7 +100,17 @@
                 <span class="block text-gray-100">{{
                   p.farm.rate == null ? "not tracked" : `${p.farm.rate} div/h`
                 }}</span>
-                <span class="block text-gray-500">estimate</span>
+                <span
+                  v-if="moved[p.farm.id]"
+                  class="block"
+                  :class="
+                    moved[p.farm.id]! < 0 ? 'text-red-400' : 'text-green-400'
+                  "
+                  data-test="moved"
+                  >prices {{ moved[p.farm.id]! < 0 ? "down" : "up" }}
+                  {{ Math.round(Math.abs(moved[p.farm.id]!) * 100) }}%</span
+                >
+                <span v-else class="block text-gray-500">estimate</span>
               </span>
               <span class="tnum w-24 text-right">
                 <span class="block text-gray-100">{{ cost(p) }}</span>
@@ -133,6 +143,17 @@
               <p class="tnum text-gray-400">
                 Start: {{ p.farm.startNote }}. Income: {{ p.farm.rateNote }}.
                 {{ p.farm.doubt }}
+                <template v-if="moved[p.farm.id]"
+                  >What it sells on the exchange has
+                  {{ moved[p.farm.id]! < 0 ? "lost" : "gained" }}
+                  {{ Math.round(Math.abs(moved[p.farm.id]!) * 100) }}% in
+                  divines since that was written. If most of the income is from
+                  there, count on about
+                  {{
+                    Math.round(p.farm.rate! * (1 + moved[p.farm.id]!) * 10) / 10
+                  }}
+                  div/h.
+                </template>
                 <template v-if="p.farm.dangerIsGuess"
                   >The danger rating is this app's guess.</template
                 >
@@ -254,6 +275,7 @@ import { needRes } from "./style";
 import ItemArt from "@/web/ui/ItemArt.vue";
 import { computed, ref, toRef } from "vue";
 import { AppConfig } from "../Config";
+import { usePoeninja } from "../background/Prices";
 import AtlasView from "./AtlasView.vue";
 import EndgameView from "./EndgameView.vue";
 import RitualView from "./RitualView.vue";
@@ -261,6 +283,8 @@ import SessionView from "./SessionView.vue";
 import BossSheets from "./BossSheets.vue";
 import { ELEMENTS } from "./config";
 import {
+  FARMS,
+  goodsMoved,
   ageText,
   bestTier,
   FarmPick,
@@ -280,6 +304,11 @@ const cfg = computed(() => AppConfig().gloam);
 const { toEx, fmtEx } = useMoney();
 const stale = isStale();
 
+const { listExchange, dbVersion } = usePoeninja();
+const moved = computed(() => {
+  const rows = dbVersion.value ? listExchange() : [];
+  return Object.fromEntries(FARMS.map((f) => [f.id, goodsMoved(f, rows)]));
+});
 const tier = computed(() => bestTier(cfg.value));
 function setTier(n: number) {
   cfg.value.farmTier = Math.max(0, Math.min(16, n));

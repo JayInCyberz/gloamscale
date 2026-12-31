@@ -1,6 +1,7 @@
 // Where to farm, from Conquerors of Wraeclast (1.0) guides read on 29 December 2026.
 // Money figures belong to the people who published them. The order and the
 // resistance limits are this app's own rule of thumb.
+import type { ExchangeRow } from "@/web/background/Prices";
 import { Element, ELEMENTS, GloamConfig } from "./config";
 import { tierLevel, type XpLimit } from "./xp";
 
@@ -105,6 +106,8 @@ export interface Farm {
   /** divines an hour the source reports, null when nobody tracked it */
   rate: number | null;
   rateNote: string;
+  /** what it sells on the currency exchange, by name */
+  goods?: RegExp;
   tablets: string;
   steps: string[];
   /** where the sources disagree or are thin */
@@ -115,6 +118,7 @@ export interface Farm {
 export const FARMS: Farm[] = [
   {
     id: "essence",
+    goods: /\bEssence of\b/,
     art: "Greater Essence of the Body",
     name: "Essences while you climb",
     tier: 1,
@@ -184,6 +188,8 @@ export const FARMS: Farm[] = [
   },
   {
     id: "abyss-depths",
+    goods:
+      /^Kulemak's Invitation$|^Omen of (Abyssal|Light|the (Sovereign|Liege|Blackblooded)|(Sin|Dex)\w+ Necromancy|Putrefaction)/,
     art: "Abyss Tablet",
     name: "Abyss, going into the Depths",
     tier: 11,
@@ -205,6 +211,8 @@ export const FARMS: Farm[] = [
   },
   {
     id: "abyss-chests",
+    goods:
+      /^Kulemak's Invitation$|^(Preserved|Ancient|Gnawed) (Rib|Cranium|Collarbone|Vertebrae|Jawbone)$/,
     art: "Kulemak's Invitation",
     name: "Abyss chests with Ulaman",
     tier: 15,
@@ -226,6 +234,7 @@ export const FARMS: Farm[] = [
   },
   {
     id: "breach",
+    goods: /\bCatalyst$/,
     art: "Breach Tablet",
     name: "Breach on cheap tablets",
     tier: 15,
@@ -247,6 +256,7 @@ export const FARMS: Farm[] = [
   },
   {
     id: "ritual",
+    goods: /^Omen of /,
     art: "Ritual Tablet",
     name: "Ritual for Omens",
     tier: 15,
@@ -396,3 +406,31 @@ export const ageText = (date: string, now = Date.now()) => {
 /** the newest page decides: past three weeks the whole list needs a fresh look */
 export const isStale = (now = Date.now()) =>
   Math.min(...Object.values(SOURCES).map((s) => ageDays(s.date, now))) > 21;
+
+/** measured on real trades: smaller moves come and go from day to day */
+const NOTABLE = 0.1;
+/**
+ * How far the prices of what a farm sells moved since its income was logged, in
+ * divines as the income is: -0.2 = 20% less. What more of is traded counts for
+ * more. null when nothing much moved or it isn't known.
+ */
+export function goodsMoved(
+  farm: Farm,
+  rows: Array<Pick<ExchangeRow, "name" | "points" | "volume">>,
+  now = Date.now(),
+): number | null {
+  if (!farm.goods || farm.rate == null) return null;
+  const days = ageDays(SOURCES[farm.sources[0]].date, now);
+  let [sum, all] = [0, 0];
+  for (const r of rows) {
+    const last = r.points.at(-1);
+    // the history goes back a week, an older log is held against its first day
+    const then = r.points[Math.max(0, r.points.length - 1 - days)];
+    if (!farm.goods.test(r.name) || last == null || then == null) continue;
+    if (last <= -100 || then <= -100) continue;
+    sum += r.volume * Math.log((100 + last) / (100 + then));
+    all += r.volume;
+  }
+  const moved = all ? Math.exp(sum / all) - 1 : 0;
+  return days > 0 && Math.abs(moved) >= NOTABLE ? moved : null;
+}
