@@ -1,3 +1,7 @@
+**1.179: How to play reads your character**
+
+- Fixed: "No charm against freeze" said you have low cold resistance even when yours was capped. Now it shows only below 75%, and with your number ("Your cold resistance is -26%"). The maps and bosses table no longer shows a weapon set row when both say set I, and the Winter's Bite opener marks Whirling Blades when you don't have it yet. (Character, How to play)
+
 **1.178: Runes for attributes count your sockets**
 
 - Fixed: "Get 45 more Intelligence" left out runes because it only ever counted three sockets, and "Or 12 from each Greater Adept Rune" was offered when your one free socket could not cover the shortfall. It now counts your empty sockets, says how many runes it takes ("Or 4 Greater Resolve Runes in empty sockets: 12 each"), and the sockets Dexterity would fill are not offered again for Intelligence. (What to fix)

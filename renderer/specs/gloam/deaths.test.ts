@@ -215,6 +215,29 @@ describe("how to play", () => {
     cfg.worn = [{ slot: "Set II main hand", name: "Winter's Bite", mods: [] }];
     expect(coachFor(cfg)!.bosses[2].skill).toBe("Winter's Bite");
   });
+  it("goes by your cold resistance and leaves out what doesn't differ", () => {
+    const cfg = withSkills([skill("Eclipse")]);
+    const freeze = () =>
+      coachFor(cfg)!.mistakes.find((m) => /freeze/.test(m.text))?.why;
+    expect(freeze()).toMatch(/^With low cold resistance/);
+    cfg.res.cold = -26;
+    expect(freeze()).toMatch(/^Your cold resistance is -26%/);
+    cfg.res.cold = 75;
+    expect(freeze()).toBeUndefined();
+    const sets = () =>
+      coachFor(cfg)!.differ.find((d) => d.what === "Weapon set");
+    expect(sets()).toBeUndefined();
+    cfg.character!.skills.push(skill("Ethereal Knives", [2]));
+    expect(sets()!.bosses).toBe("Set II for the knives, by itself");
+  });
+  it("marks Whirling Blades for the Winter's Bite opener", () => {
+    const cfg = withSkills([skill("Eclipse")]);
+    cfg.worn = [{ slot: "Set II main hand", name: "Winter's Bite", mods: [] }];
+    const step = coachFor(cfg)!.bosses.find(
+      (s) => s.skill === "Whirling Blades",
+    )!;
+    expect(step.missing).toBe("Cut it from an uncut skill gem.");
+  });
   it("has nothing to say about other builds", () => {
     expect(isEclipse(withSkills([skill("Eclipse")], "Infiltrator"))).toBe(
       false,

@@ -2,7 +2,7 @@
 // on 30 and 31 December 2026. Where only one of them says something, it is not a
 // step but a tip, except the Winter's Bite opener, which is Kami-Labs' alone. For a build nobody wrote up here it says so.
 import type { Source } from "./farms";
-import type { GloamConfig, SkillInfo } from "./config";
+import { RES_CAP, type GloamConfig, type SkillInfo } from "./config";
 import { baseClass } from "./kit";
 import { classNow } from "./profiles";
 
@@ -71,7 +71,8 @@ const OWN: Record<string, string> = {
 /** the ones to look for on it; others use Shroud too */
 const GEMS: Record<string, string> = {
   ...OWN,
-  Shroud: "Cut it from an uncut skill gem.",
+  "Shroud": "Cut it from an uncut skill gem.",
+  "Whirling Blades": "Cut it from an uncut skill gem.",
 };
 
 export const has = (skills: SkillInfo[], name: string) =>
@@ -244,6 +245,12 @@ export function coachFor(cfg: GloamConfig): Coach | null {
     );
   }
 
+  const cold = cfg.res.cold;
+  const freeze =
+    cold == null
+      ? "With low cold resistance you freeze often, and a frozen Shadow is an easy target."
+      : `Your cold resistance is ${cold}%, so you freeze often, and a frozen Shadow is an easy target.`;
+
   return {
     maps,
     bosses,
@@ -274,7 +281,7 @@ export function coachFor(cfg: GloamConfig): Coach | null {
         maps: "No kill, no Shroud: use Bloodstalker or walk off",
         bosses: "Step out in Stealth and refill Glory, don't stand and hit",
       },
-    ],
+    ].filter((d) => d.maps !== d.bosses),
     swap,
     mistakes: [
       {
@@ -301,10 +308,10 @@ export function coachFor(cfg: GloamConfig): Coach | null {
             },
           ]
         : []),
-      {
-        text: "No charm against freeze",
-        why: "With low cold resistance you freeze often, and a frozen Shadow is an easy target.",
-      },
+      // capped, the charm is not what you miss
+      ...(cold == null || cold < RES_CAP
+        ? [{ text: "No charm against freeze", why: freeze }]
+        : []),
     ],
   };
 }
