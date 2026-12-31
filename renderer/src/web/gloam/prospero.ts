@@ -46,7 +46,7 @@ export function cannotWear(cfg: GloamConfig): string {
 export interface CoinRow extends CoinMod {
   gain: Gain;
 }
-const shieldless = (cfg: GloamConfig) =>
+export const shieldless = (cfg: GloamConfig) =>
   !cfg.worn.some((w) => /Shield|Targe|Buckler/i.test(w.category ?? ""));
 
 /** What each mod does for you, the most first; `left`: still being tried */

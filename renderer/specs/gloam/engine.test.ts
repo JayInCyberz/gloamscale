@@ -295,6 +295,34 @@ describe("the damage engine", () => {
     );
   });
 
+  it("puts one rune over another, and takes one out", () => {
+    const { skills } = open(
+      xmlOf(read("pob-import.txt")).replaceAll("Rune: None", "Rune: Iron Rune"),
+    );
+    const { group, active } = named(skills, "Shadow Assault");
+    const at = { group, active };
+    const slots = ["Helmet", "Body armour", "Gloves", "Boots"];
+    const all = pob.ask({ do: "inside", ...at, list: slots });
+    const i = all.findIndex((r) => r.some((x) => x !== "None"));
+    expect(i).toBeGreaterThanOrEqual(0);
+    const [slot, runes] = [slots[i], all[i]];
+    const n = runes.findIndex((x) => x !== "None");
+    const [same, gone, life, past] = pob.ask({
+      do: "runesGuard",
+      ...at,
+      list: [
+        { slot, rune: runes[n], at: n + 1 },
+        { slot, rune: "None", at: n + 1 },
+        { slot, rune: "Perfect Body Rune", at: n + 1 },
+        { slot, rune: "Body Rune", at: 9 },
+      ],
+    });
+    expect(same).toBeCloseTo(0, 9);
+    expect(life).toBeGreaterThan(gone as number);
+    expect(past).toBe(false);
+    expect(pob.ask({ do: "inside", ...at, list: slots })).toEqual(all);
+  });
+
   describe("gems and passive points", () => {
     const data = openTree(
       JSON.parse(read("../../public/data/gloam/passive-tree.json")) as RawTree,

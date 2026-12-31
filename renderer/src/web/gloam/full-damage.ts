@@ -16,6 +16,7 @@ import type {
   EngineSkill,
   EngineSupport,
   GemSwap,
+  RuneSwap,
   PointSwap,
   SkillAsk,
 } from "@ipc/engine";
@@ -121,7 +122,7 @@ type Job = {
   /** what is asked, one of the kind's list */
   what: SkillAsk["list"][number];
 };
-type Known = number | null | EngineSupport[] | EngineOther;
+type Known = number | null | string[] | EngineSupport[] | EngineOther;
 
 /** by build: what its skills do */
 const builds = shallowReactive(new Map<string, EngineOpened>());
@@ -384,6 +385,26 @@ export const lineAdds = (
   /** "linesGuard": to what it takes to kill you instead */
   kind: "lines" | "linesGuard" = "lines",
 ) => about(cfg, skill, { kind, what: line }, line) as number | null | undefined;
+
+/** The runes in a piece you wear, "None" for an empty socket */
+export const runesIn = (cfg: GloamConfig, skill: EngineSkill, slot: string) =>
+  about(cfg, skill, { kind: "inside", what: slot }, slot) as
+    string[] | null | undefined;
+
+/** What another rune in a socket does; null when the engine doesn't know it */
+export const runeAdds = (
+  cfg: GloamConfig,
+  skill: EngineSkill,
+  swap: RuneSwap,
+  /** "runesGuard": to what it takes to kill you instead */
+  kind: "runes" | "runesGuard" = "runes",
+) =>
+  about(
+    cfg,
+    skill,
+    { kind, what: swap },
+    `${swap.slot}/${swap.at}=${swap.rune}`,
+  ) as number | null | undefined;
 
 /** What another gem, or another level of one, does for a skill */
 export const gemAdds = (cfg: GloamConfig, skill: EngineSkill, swap: GemSwap) =>
