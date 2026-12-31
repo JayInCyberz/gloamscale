@@ -1,3 +1,8 @@
+**1.166: How you hold up**
+
+- New: Your damage says how your character holds up: life and energy shield, the resistances under the cap, Spirit your buffs lack, and the kind of hit that would kill you soonest. (Character, Your damage)
+- New: when your buffs ask for more Spirit than you have, What to fix says "Free 25 Spirit" and how. Before, only spare Spirit was mentioned. (Character, What to fix)
+
 **1.165: How the goal build holds up**
 
 - New: under the goal build's damage, the Build planner says how it holds up: its life and energy shield, which of fire, cold and lightning are under the cap of 75%, Spirit its buffs ask for beyond what it has, and the one kind of hit that would kill it soonest. (Build planner)

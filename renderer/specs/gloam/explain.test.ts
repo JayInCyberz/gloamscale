@@ -265,6 +265,13 @@ describe("how a planned build holds up", () => {
     );
     expect(holdsUp({ ...s, life: 0 })).toEqual([]);
   });
+  it("speaks to you about your own character", () => {
+    expect(holdsUp(s, true)).toEqual([
+      "You have 1,191 life. Fire at 22% and cold at -26% are under the cap of 75%.",
+      "Your buffs ask for 30 more Spirit than you have, so not all of them can be on.",
+      "Your weak spot is cold damage: one cold hit of about 991 kills you from full.",
+    ]);
+  });
 });
 
 describe("builds to try", () => {

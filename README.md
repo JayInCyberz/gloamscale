@@ -1,4 +1,4 @@
-# Gloamscale 1.165
+# Gloamscale 1.166
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -486,6 +486,7 @@ does not update by itself: import again, or use Took it.
 
 - It needs a character read in with 1.58 or later. After an older version, read yours in once more. Until then the app uses the simpler estimate below.
 - Pick the enemy it counts against, and how many minions you have. **Go by this one** picks the skill that all advice goes by.
+- **How you hold up:** your life and energy shield, the resistances under the cap, Spirit your buffs lack and the kind of hit that would kill you soonest.
 - **What one more good mod adds** tries a good roll of each mod that fits how you play, best first.
 - The item sheet, best buys, bargains, gear plan and Gear what-if use the same numbers. A piece is counted at the quality yours has. Pieces you save with "I wear this" count from then on.
 - Some skills show damage "a use", because you don't repeat them.
