@@ -357,6 +357,8 @@ export function rankFarms(s: {
   return FARMS.map((farm) => {
     const blockers: string[] = [];
     if (farm.tier > s.tier) blockers.push(`tier ${farm.tier} waystones`);
+    // no waystone at all yet: still in the campaign
+    else if (!s.tier) blockers.push("the campaign done");
     const needs = resNeeds(s.res, farm.danger);
     for (const el of ELEMENTS) {
       if (needs[el] != null) blockers.push(`${needs[el]}% ${el} res`);

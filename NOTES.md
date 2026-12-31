@@ -1,3 +1,8 @@
+**1.113: One press for the game's log**
+
+- Pages that need the game's log (bosses, map times, XP) have a button for it, where they sent you to Settings before.
+- Where to farm no longer says "Do now" to someone who is still in the campaign.
+
 **1.112: Every empty weapon socket**
 
 - A weapon with two empty sockets was sent for one rune. The step, its price and the shopping list count both now.
