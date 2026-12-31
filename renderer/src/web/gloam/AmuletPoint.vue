@@ -24,7 +24,7 @@
       The list could not be loaded. Press Ctrl + R to try again.
     </p>
     <p v-else-if="engine.error" class="text-gray-400">
-      Your build could not be worked out. It is tried again in a minute.
+      {{ sayTrouble() }}
     </p>
     <p v-else-if="found.left" class="tnum text-gray-400">
       Trying them on your build, {{ found.left }} to go. This can take a minute.
@@ -118,7 +118,7 @@ import { computed, shallowRef } from "vue";
 import { AppConfig } from "../Config";
 import SwitchedOff from "./SwitchedOff.vue";
 import { type Aim, loadAnoints, pickAnoints, rankAnoints } from "./anoint";
-import { engine } from "./full-damage";
+import { engine, sayTrouble } from "./full-damage";
 import { both, sayGain } from "./gains";
 import { SEEN } from "./line-gains";
 import { playOf } from "./style";

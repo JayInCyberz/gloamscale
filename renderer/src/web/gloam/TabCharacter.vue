@@ -118,6 +118,7 @@
               cold and lightning resistance and 100 Spirit. To be exact, read
               your character panel in with Ctrl + 9.
             </p>
+            <old-patch class="mt-2" :version="cfg.myTree?.spec.version" />
             <p v-if="who?.unread.length" class="mt-2 text-red-400">
               Could not read: {{ who.unread.join(", ") }}.
             </p>
@@ -400,6 +401,7 @@ import { Element, ELEMENTS, RES_CAP, WornItem } from "./config";
 import { wornFrom } from "./build";
 import { baseClass, untouched } from "./kit";
 import DamageView from "./DamageView.vue";
+import OldPatch from "./OldPatch.vue";
 import { codeFrom, ninjaCharacter, PobError, readCharacter } from "./pob";
 import { classNow, titleOf } from "./profiles";
 import { freshWeights, playOf, needRes } from "./style";

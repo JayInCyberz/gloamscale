@@ -23,7 +23,7 @@
         opened
           ? "None of your skills does damage that can be worked out."
           : engine.error
-            ? "This build could not be worked out. It is tried again in a minute."
+            ? sayTrouble()
             : "Working it out. The first time takes some seconds."
       }}
     </p>
@@ -147,6 +147,7 @@ import {
   supportsFor,
   supportsOf,
   totalOf,
+  sayTrouble,
 } from "./full-damage";
 import { signed } from "./gains";
 import { buyOf, textOf, WAITS, worthHaving } from "./gems";

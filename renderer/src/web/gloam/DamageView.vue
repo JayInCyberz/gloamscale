@@ -34,9 +34,12 @@
         </div>
         <p v-if="!opened" class="mt-1 text-gray-300" data-test="damage-wait">
           <template v-if="engine.error">
-            This build could not be worked out, so the pages use the simpler
-            estimate for now. It is tried again in a minute.
-            <span class="block text-gray-500">{{ firstLine }}</span>
+            {{ sayTrouble() }} Until then the pages use the simpler estimate.
+            <span
+              v-if="!engine.error.startsWith(MADE_FOR)"
+              class="block text-gray-500"
+              >{{ firstLine }}</span
+            >
           </template>
           <template v-else>
             Working it out. The first time takes some seconds.
@@ -158,7 +161,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import type { EngineSkill } from "@ipc/engine";
+import { type EngineSkill, MADE_FOR } from "@ipc/engine";
 import { AppConfig, saveConfig } from "../Config";
 import { slotWords } from "./config";
 import {
@@ -171,6 +174,7 @@ import {
   pickSkill,
   skillsOf,
   totalOf,
+  sayTrouble,
 } from "./full-damage";
 import { signed } from "./gains";
 import { go } from "./nav";

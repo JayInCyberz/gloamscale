@@ -14,7 +14,7 @@
       Which are best in what I wear?
     </button>
     <p v-else-if="engine.error" class="text-gray-400">
-      Your build could not be worked out. It is tried again in a minute.
+      {{ sayTrouble() }}
     </p>
     <p v-else-if="found.left" class="tnum text-gray-400">
       Trying them in what you wear, {{ found.left }} to go.
@@ -84,7 +84,7 @@
 import { computed, shallowRef } from "vue";
 import { AppConfig } from "../Config";
 import SwitchedOff from "./SwitchedOff.vue";
-import { engine } from "./full-damage";
+import { engine, sayTrouble } from "./full-damage";
 import { sayGain } from "./gains";
 import { rankRunes, type RuneSlot } from "./rune-swaps";
 import { playOf } from "./style";

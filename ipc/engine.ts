@@ -151,6 +151,17 @@ export interface CatalystSwap {
   name: string;
 }
 
+/** The passive tree of the game's own patch, as Path of Building names it. It
+ * goes with the engine and passive-tree.json; a build on another can't be worked out. */
+export const TREE_NOW = "1_0";
+/** "0.5" of a tree that isn't the game's own any more, "" for one that is */
+export const olderPatch = (version: string | undefined) => {
+  const tree = version?.replace(/[^\d_].*/, "");
+  return tree && tree !== TREE_NOW ? tree.replace("_", ".") : "";
+};
+/** How the engine's answer starts for such a build */
+export const MADE_FOR = "Made for patch ";
+
 /** What can be asked about a skill, one answer for each in the list */
 export type SkillAsk =
   | { do: "compare"; list: EnginePiece[][] }

@@ -1,12 +1,14 @@
 import { parentPort } from "worker_threads";
 import * as Comlink from "comlink";
 import nodeEndpoint from "comlink/dist/umd/node-adapter";
-import type {
-  DamageAnswer,
-  DamageAsk,
-  EngineOpened,
+import {
+  type DamageAnswer,
+  type DamageAsk,
+  type EngineOpened,
+  MADE_FOR,
+  olderPatch,
 } from "../../../ipc/engine";
-import { openEngine, withCampaign, xmlOf } from "./engine";
+import { openEngine, treeOf, withCampaign, xmlOf } from "./engine";
 
 let engine: ReturnType<typeof openEngine> | undefined;
 let open: { key: string; opened: EngineOpened } | undefined;
@@ -20,6 +22,8 @@ const WorkerBody = {
       open = undefined;
       const { code, ...rest } = a.build;
       const xml = withCampaign(xmlOf(code));
+      const old = olderPatch(treeOf(xml));
+      if (old) throw new Error(MADE_FOR + old);
       open = { key, opened: ask({ do: "open", xml, ...rest }) };
     }
     return {

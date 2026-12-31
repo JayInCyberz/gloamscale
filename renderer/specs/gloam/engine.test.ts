@@ -6,10 +6,11 @@ import { beforeAll, describe, expect, it } from "vitest";
 import {
   type Engine,
   openEngine,
+  treeOf,
   withCampaign,
   xmlOf,
 } from "../../../main/src/pob/engine";
-import type { EngineSkill } from "../../../ipc/engine";
+import { type EngineSkill, olderPatch, TREE_NOW } from "../../../ipc/engine";
 import { linesFor } from "@/web/gloam/what-adds";
 import type { PlayStyle } from "@/web/gloam/style";
 import { newTree, pathTo } from "@/web/gloam/tree-edit";
@@ -58,6 +59,17 @@ describe("the damage engine", () => {
     const grant = "Grants Lesser Vitae Affinity";
     const without = life("+50 to maximum Life");
     expect(life(`+50 to maximum Life\r\n${grant}`)).toBeGreaterThan(without);
+  });
+
+  it("knows a build that was made for an older patch", () => {
+    const now = JSON.parse(
+      read("../../public/data/gloam/passive-tree.json"),
+    ).version;
+    expect(TREE_NOW).toBe(now);
+    const xml = `<Tree activeSpec="2"><Spec treeVersion="1_0"></Spec><Spec title="x" treeVersion="0_5"></Spec></Tree>`;
+    expect(olderPatch(treeOf(xml))).toBe("0.5");
+    expect(olderPatch(treeOf(read("pob-mixed.xml")))).toBe("");
+    expect(olderPatch(undefined)).toBe("");
   });
 
   it("tries quality on a ring, for the kinds of mod it has", () => {
