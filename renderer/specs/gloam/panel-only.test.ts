@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { defaultGloam } from "@/web/gloam/config";
-import { suggest } from "@/web/gloam/suggest";
+import { resNeeds, ringFor, suggest } from "@/web/gloam/suggest";
 
 /** read from the character panel, with no gear known */
 const panel = (res: [number, number, number, number], level = 84) => {
@@ -27,4 +27,12 @@ it("has advice for a character known only by its panel", () => {
 it("says nothing when all is on target, or nothing is known", () => {
   expect(suggest(panel([75, 75, 75, 40]))).toEqual([]);
   expect(suggest(defaultGloam())).toEqual([]);
+});
+it("puts the resistance you need most first, and starts a ring from it", () => {
+  expect(resNeeds(panel([38, 41, 2, 16]))[0]).toBe("lightning");
+  expect(ringFor(panel([38, 41, 2, 16]))).toBe("Topaz Ring");
+  expect(ringFor(panel([20, 75, 75, 40]))).toBe("Ruby Ring");
+  // one or two short is on target
+  expect(resNeeds(panel([74, 75, 73, 40]))).toEqual([]);
+  expect(ringFor(defaultGloam())).toBe("Sapphire Ring");
 });

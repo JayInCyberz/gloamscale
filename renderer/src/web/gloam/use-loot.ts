@@ -6,7 +6,6 @@ import { ITEM_BY_REF, UNIQUE_NS_NAMES } from "@/assets/data";
 import { AppConfig, saveConfig } from "../Config";
 import { Host } from "../background/IPC";
 import { usePoeninja } from "../background/Prices";
-import { ELEMENTS } from "./config";
 import { KITS } from "./kit";
 import {
   BASES,
@@ -25,13 +24,13 @@ import {
   Wanted,
   weaponsOf,
 } from "./loot";
-import { playOf, needRes } from "./style";
+import { playOf } from "./style";
 import { charRows, classNow, titleOf } from "./profiles";
 import { chanceBases } from "./bases";
 import { gemsIn, trashIn, uniqueBases, White } from "./lean";
 import { OwnTarget, ownRows } from "./own";
 import { useOwn } from "./use-own";
-import { goalOf } from "./suggest";
+import { resNeeds } from "./suggest";
 import { buildNow } from "./builds";
 import { liftRows, liftsFrom } from "./coins";
 import { useCoins } from "./use-coins";
@@ -112,12 +111,7 @@ export const useLoot = createGlobalState(() => {
       bases: [...new Set(bases)].sort(),
     };
   });
-  const short = computed(() =>
-    ELEMENTS.filter((el) => {
-      const now = needRes(cfg.value)[el];
-      return now != null && now < goalOf(el);
-    }),
-  );
+  const short = computed(() => resNeeds(cfg.value));
 
   const { listExchange, listPriced, dbVersion } = usePoeninja();
   const { rates, divToEx } = useMoney();

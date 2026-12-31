@@ -1,3 +1,8 @@
+**1.119: Rings to craft for what you lack**
+
+- Craft a piece started every ring from a Sapphire Ring. It starts from the ring for the resistance you need most now, or the best built in for your build when that is known.
+- The loot filter page names the resistances you lack with the most needed first, and no longer counts one or two percent as short.
+
 **1.118: Finds you may need yourself**
 
 - While your gear isn't read in, a find that lifts your lowest resistance was only called "List it" or "Skip". The verdict now says what it gives and to hold it against the piece you wear first.

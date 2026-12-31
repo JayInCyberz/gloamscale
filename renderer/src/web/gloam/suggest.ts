@@ -201,13 +201,7 @@ function plan(
   }
   const gap = (el: Element) =>
     res[el] == null ? 0 : Math.max(0, goalOf(el) - res[el]!);
-  /** most needed first */
-  const needs = () =>
-    ELEMENTS.filter((el) => gap(el) >= 3).sort(
-      (a, b) =>
-        (cfg.weights[RES_KEY[b]] ?? 0) * (gap(b) / goalOf(b)) -
-        (cfg.weights[RES_KEY[a]] ?? 0) * (gap(a) / goalOf(a)),
-    );
+  const needs = () => resNeeds(cfg, res);
 
   // only the character panel was read in, so nothing is known of the gear
   if (!character && !cfg.worn.length)
@@ -606,6 +600,29 @@ function bestRune(
     buy: best.name,
   };
 }
+
+/** The resistances short of their goal, the most needed first */
+export function resNeeds(
+  cfg: GloamConfig,
+  res: GloamConfig["res"] | Res = needRes(cfg),
+): Element[] {
+  const gap = (el: Element) =>
+    res[el] == null ? 0 : Math.max(0, 1 - res[el]! / goalOf(el));
+  const need = (el: Element) => (cfg.weights[RES_KEY[el]] ?? 0) * gap(el);
+  return ELEMENTS.filter((el) => gap(el) * goalOf(el) >= 3).sort(
+    (a, b) => need(b) - need(a),
+  );
+}
+
+const RES_RING: Record<Element, string> = {
+  fire: "Ruby Ring",
+  cold: "Sapphire Ring",
+  lightning: "Topaz Ring",
+  chaos: "Amethyst Ring",
+};
+/** The plain ring that starts with the resistance you need most */
+export const ringFor = (cfg: GloamConfig): string =>
+  RES_RING[resNeeds(cfg)[0] ?? "cold"];
 
 /** What still can be said with nothing but your resistances: runes that lift the
  * lowest, then the slots where a cheap piece costs you the least */

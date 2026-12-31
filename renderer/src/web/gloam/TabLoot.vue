@@ -205,7 +205,7 @@ const groups = computed(() =>
 );
 const ringText = computed(() =>
   short.value.length
-    ? `, and rings with ${short.value.join(" or ")} resistance`
+    ? `, and rings with ${short.value.join(", ").replace(/, ([^,]*)$/, " or $1")} resistance`
     : "",
 );
 const wantedText = computed(() => {
