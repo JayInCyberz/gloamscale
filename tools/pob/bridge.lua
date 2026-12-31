@@ -651,6 +651,13 @@ function DO.supports(a)
 		end
 	end
 	table.sort(names)
+	-- a part at a time, so that something quick can go in between
+	local part = type(a.list[1]) == "table" and a.list[1]
+	if part then
+		local some = {}
+		for i, name in ipairs(names) do if i % part.of == part.at then some[#some + 1] = name end end
+		names = some
+	end
 	a.list = {}
 	for i, name in ipairs(names) do a.list[i] = { on = name } end
 	local more, out = each(a, socket), {}

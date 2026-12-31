@@ -566,6 +566,13 @@ describe("the damage engine", () => {
       const s = start(bare);
       const at = { group: s.group, active: s.active };
       const [list] = pob.ask({ do: "supports", ...at, list: [null] });
+      // in parts it finds the same ones
+      const parts = [0, 1].flatMap((n) =>
+        pob.ask({ do: "supports", ...at, list: [{ at: n, of: 2 }] }),
+      );
+      expect(parts.every((p) => p.length < list.length)).toBe(true);
+      const names = (l: typeof list) => l.map((x) => x.name).sort();
+      expect(names(parts.flat())).toEqual(names(list));
       const conc = list.find((x) => x.name === "Concentrated Area")!;
       expect(conc.more).toBeGreaterThan(0.2);
       expect(list.map((x) => x.name)).not.toContain("Rapid Attacks I");
