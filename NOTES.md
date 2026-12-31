@@ -1,3 +1,9 @@
+**1.157: The README knows what the app does now**
+
+- Fix: the README that comes with the download still said 1.41 at the top. It names the version you have now, and a test keeps it that way.
+- New: the README has a section on what the Item page says about everything that isn't gear: currency, runes, emotions, jewels, gems, flasks, charms, boss keys, trial keys, relics, unidentified uniques, parts to put together and Prospero's Coins.
+- New: the README says where prices come from when poe.ninja is down or has none.
+
 **1.156: New daggers held against the right hand**
 
 - Fix: a new dagger was often held against your second weapon set, because a little there grows by a big percentage ("646% more damage"). What the second set does counts beside your main skill now, so the app names the hand where the dagger helps most. (Item page, tag)
