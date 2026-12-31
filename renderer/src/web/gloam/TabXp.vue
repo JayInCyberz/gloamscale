@@ -134,8 +134,8 @@ import UiToggle from "@/web/ui/UiToggle.vue";
 import { AppConfig } from "../Config";
 import { useClientLog } from "../client-log/client-log";
 import type { XpWidget } from "../leveling/widget";
-import { bestTier } from "./farms";
-import { playOf } from "./style";
+import { bestTier, xpLimit } from "./farms";
+import { needRes, playOf } from "./style";
 import { advise, DEATH, tierLevel, xpShare } from "./xp";
 import { useMoney } from "./useMoney";
 import { CAMPAIGN } from "./campaign";
@@ -147,6 +147,7 @@ const xp = computed(() =>
   advise(
     level.value,
     bestTier({ level: level.value, farmTier: cfg.value.farmTier }) || 16,
+    xpLimit(needRes(cfg.value)),
   ),
 );
 const { itemEx, fmtEx } = useMoney();

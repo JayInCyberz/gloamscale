@@ -2,7 +2,7 @@
 // Money figures belong to the people who published them. The order and the
 // resistance limits are this app's own rule of thumb.
 import { Element, ELEMENTS, GloamConfig } from "./config";
-import { tierLevel } from "./xp";
+import { tierLevel, type XpLimit } from "./xp";
 
 export interface Source {
   name: string;
@@ -308,6 +308,21 @@ export function comfort(res: GloamConfig["res"]): {
   const steps = [step(50, -30), step(75, 0), step(75, 30)];
   const at = steps.findIndex((s) => s.length);
   return at < 0 ? { limit: 5, need: [] } : { limit: at + 2, need: steps[at] };
+}
+
+/** How far up the tiers your resistances carry you, by the same steps as the farms */
+export function xpLimit(res: GloamConfig["res"]): XpLimit | null {
+  // chaos alone rarely kills you on the way up
+  const { limit, need: short } = comfort({ ...res, chaos: null });
+  if (limit > 3 || !short.length) return null;
+  const els = short
+    .map((n) => n.el)
+    .join(", ")
+    .replace(/, ([^,]*)$/, " and $1");
+  return {
+    tier: limit < 3 ? 5 : 10,
+    until: `until ${els} ${short.length > 1 ? "are" : "is"} at ${short[0].to}%`,
+  };
 }
 
 /** everything still missing before a farm of this danger is sensible */

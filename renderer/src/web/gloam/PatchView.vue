@@ -154,6 +154,7 @@
 
 <script setup lang="ts">
 // What the last game update did to your build, and what is out of date here
+import { needRes } from "./style";
 import { computed, onMounted, shallowRef, watch } from "vue";
 import { AppConfig } from "../Config";
 import { Host } from "../background/IPC";
@@ -252,7 +253,7 @@ const terms = computed((): Term[] => {
     FARMS.find((f) => f.id === c.atlas.farm) ??
     rankFarms({
       tier: bestTier(c),
-      res: c.res,
+      res: needRes(c),
       budgetEx: c.budgetEx || 0,
       toEx,
     })[0]?.farm;

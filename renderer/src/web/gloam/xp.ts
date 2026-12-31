@@ -35,8 +35,19 @@ export interface XpAdvice {
   why: string;
 }
 
+/** What keeps you from going as high as you could; made by xpLimit in farms.ts */
+export interface XpLimit {
+  tier: number;
+  /** "Run tier 5 until ..." */
+  until: string;
+}
+
 /** `most`: the highest tier you can run; the advice stays within it */
-export function advise(level: number, most = 16): XpAdvice {
+export function advise(
+  level: number,
+  most = 16,
+  limit?: XpLimit | null,
+): XpAdvice {
   const b = band(level);
   const tiers = Array.from({ length: 16 }, (_, i) => {
     const area = tierLevel(i + 1);
@@ -48,6 +59,17 @@ export function advise(level: number, most = 16): XpAdvice {
   if (full.length) {
     const top = full[full.length - 1];
     const best = Math.min(top, most || top);
+    // a death takes more than the higher tier brings
+    const safe = limit ? Math.max(full[0], limit.tier) : best;
+    if (safe < best) {
+      return {
+        low: Math.max(1, level - b),
+        high: level + b,
+        tiers,
+        text: `Run tier ${safe} ${limit!.until}. Full XP starts at tier ${full[0]}.`,
+        why: "You could go higher, but a death costs more XP than a higher tier brings. Where to stop is this app's rule of thumb: go up when you hardly ever die, down when you do.",
+      };
+    }
     text =
       full.length > 1 && best > full[0]
         ? `Run tier ${best}. Full XP starts at tier ${full[0]}.`

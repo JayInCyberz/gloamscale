@@ -1,3 +1,8 @@
+**1.107: A tier you survive**
+
+- The waystone tier the app tells you to run for XP minds your resistances. At level 74 with cold at -26% it said tier 10; it says tier 5 now, until your resistances are at 50%, since a death costs more than a higher tier brings. On XP and campaign, Home and in Tonight's plan.
+- Fixed: Home and Upgrade goals asked builds that are immune to chaos for chaos resistance before some farms.
+
 **1.106: Which flips come next**
 
 - Flips that are not for you now say from how much money they are, and the ones nearest to your purse come first. Before, that list began with things that cost hundreds of chaos.
