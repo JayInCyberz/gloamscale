@@ -1165,7 +1165,7 @@ function judged(
   const gear =
     item.rarity === ItemRarity.Rare || item.rarity === ItemRarity.Magic;
   if (searched) {
-    return !gear || fit.market >= DECENT
+    return !gear || item.category === ItemCategory.Relic || fit.market >= DECENT
       ? say(
           "SELL",
           "Nobody put one like it up in the past 24 hours. Ask a price you like and lower it a little each day.",
@@ -1176,6 +1176,9 @@ function judged(
         );
   }
   if (!gear) return say("CHECK", "No price yet. Look it up.");
+  // their mods only count inside the Trial, so the scores know none of them
+  if (item.category === ItemCategory.Relic)
+    return say("CHECK", "Relics have mods of their own. Look it up.");
   if (fit.market >= 40)
     return say("SELL", "In-demand mods. Look it up for a price to list at.");
   if (fit.market < JUNK && !fit.upgrade)

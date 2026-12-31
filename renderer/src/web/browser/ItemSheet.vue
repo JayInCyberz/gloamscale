@@ -816,6 +816,7 @@ const NO_CRAFT = new Set<ItemCategory | undefined>([
   ItemCategory.Charm,
   ItemCategory.Waystone,
   ItemCategory.Map,
+  ItemCategory.Relic,
 ]);
 const canCraft = computed(
   () =>
