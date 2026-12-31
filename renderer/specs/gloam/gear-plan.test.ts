@@ -365,6 +365,15 @@ describe("with the game's data", () => {
       expect(armour.string).toMatch(/Resistances?$/);
     }
   });
+  it("searches for the resistances you lack most", () => {
+    const cfg = defaultGloam();
+    cfg.res = { fire: 38, cold: 41, lightning: 2, chaos: 16 };
+    cfg.character = { level: 74, skills: [], stats: {} } as never;
+    const keys = wantsFor(cfg)[0].any.map((s) => s.key);
+    expect(keys).toEqual(["lightRes", "fireRes"]);
+    cfg.res = { fire: 75, cold: 75, lightning: 75, chaos: 16 };
+    expect(wantsFor(cfg)[0].any.map((s) => s.key)).toEqual(["chaosRes"]);
+  });
   it("searches each open slot once for two useful resistances", async () => {
     const c = await readCharacter(
       readFileSync("specs/gloam/pob-import.txt", "utf8"),

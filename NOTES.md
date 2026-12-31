@@ -1,3 +1,7 @@
+**1.100: The gear plan searches for what you lack**
+
+- The cheapest gear plan searched the market only for pieces with cold or chaos resistance. It now asks for the two resistances you lack most, so with lightning lowest it finds lightning rings too.
+
 **1.99: The lowest resistance comes first**
 
 - **The lowest resistance comes first.** The app started everyone on Shadow with cold and chaos far ahead of lightning and fire, from numbers of 28 December. So a character at 2% lightning was sent for more cold. Now all start level, how short you are decides, and settings nobody changed are brought up to date by themselves. Priorities you set yourself stay.
