@@ -1,3 +1,14 @@
+**1.64: plan your build, piece by piece**
+
+- **Build planner,** under Character, Build. Paste a build, copy your own character, or start from nothing. You see the gear laid out like in the game, with your weapon sets, skills, supports and passive tree, and what the whole build would do for your damage, survival and resistances.
+- **What to get next** lists the pieces you are missing, the one that helps you most first.
+- **Press a piece for the way there,** in three steps: a cheap stand-in, one on the way, and the real one. Each step says whether to buy or craft it and why. "Find one" makes one trade search, only when you press it.
+- **The craft, step by step:** what to use, how often it works, when to go on, when to stop and wear it, when to list it instead, when to throw it away, and how much to spend before you buy it finished. Also how to finish a half-made one, and which uniques do the job.
+- **Several builds for each character,** twelve at most, one press apart. The checklist, the passive tree and the followed link go with the one you open.
+- **Each build has its own loot filter.** Open another build and its filter is written by itself; then reload it in the game. It also lights up the uniques your build is missing, and the white bases for its rares from item level 80.
+- Copy your plan as a Path of Building code at any time.
+- The odds are rough, because the game doesn't publish them. Pressing "Pick the best mods for me" goes by your priorities.
+
 **1.63: it follows you through the game**
 
 - **The tag says what an item does for you.** When a find would make you stronger, a new line under the price shows it: "+12% damage, −3% survival vs your left ring". No line means it wouldn't.

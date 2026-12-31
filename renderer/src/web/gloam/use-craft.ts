@@ -2,6 +2,7 @@ import { shallowRef } from "vue";
 import type { ParsedItem } from "@/parser";
 import { AppConfig } from "@/web/Config";
 import { usePoeninja } from "@/web/background/Prices";
+import { type AimMod, craftToward, halfDone, type Rung } from "./aim";
 import type { FitResult } from "./build";
 import {
   adviseCraft,
@@ -83,8 +84,31 @@ export function useCraft() {
       ),
     );
   }
+  /** the mods you are after, on a white base or by finishing an item */
+  function towardFor(
+    at: { base: string; itemClass: string; itemLevel: number; mods: AimMod[] },
+    rung: Rung,
+    basePrice: number,
+  ) {
+    if (!ready.value) return null;
+    const { base, itemClass, itemLevel, mods } = at;
+    const ids = mods.map((m) => [m.id, m.level]);
+    return once(about("aim", base, itemLevel, ids, rung, basePrice), () => ({
+      craft: craftToward(
+        base,
+        itemClass,
+        itemLevel,
+        mods,
+        rung,
+        itemEx,
+        basePrice,
+      ),
+      half: halfDone(base, itemClass, itemLevel, mods, rung, itemEx),
+    }));
+  }
   return {
     ready,
+    towardFor,
     craftFor,
     saleFor,
     scratchFor,

@@ -145,7 +145,12 @@ const AT_ONCE = 8;
 /** answers kept; past this the oldest go */
 const KEPT = 2000;
 const failed = new Map<string, number>();
-let wanted: Asked | null = null;
+/** the latest state of you, and of the build on the planner beside you */
+const wanted: Record<"you" | "plan", Asked | null> = { you: null, plan: null };
+const latest = () => [wanted.you, wanted.plan].filter((w) => w != null);
+const want = (cfg: GloamConfig, base: Asked) => {
+  wanted[cfg.character?.planned ? "plan" : "you"] = base;
+};
 let jobs: Job[] = [];
 const queued = new Set<string>();
 let timer: ReturnType<typeof setTimeout> | null = null;
@@ -168,6 +173,7 @@ export function setSend(s: Send) {
   failed.clear();
   jobs = [];
   queued.clear();
+  wanted.you = wanted.plan = null;
 }
 
 function soon() {
@@ -176,17 +182,20 @@ function soon() {
 async function work() {
   engine.busy = true;
   try {
-    while (jobs.length || (wanted && !builds.has(wanted.key))) {
+    const next = () => latest().find((w) => !builds.has(w.key));
+    while (jobs.length || next()) {
       // an older state of the build is of no use any more
-      if (wanted) {
-        const { key } = wanted;
-        for (const j of jobs) if (j.base.key !== key) queued.delete(j.key);
-        jobs = jobs.filter((j) => j.base.key === key);
+      const keys = latest().map((w) => w.key);
+      if (keys.length) {
+        const old = (j: Job) => !keys.includes(j.base.key);
+        for (const j of jobs) if (old(j)) queued.delete(j.key);
+        jobs = jobs.filter((j) => !old(j));
       }
       const [first] = jobs;
-      const base = first?.base ?? wanted;
+      const base = first?.base ?? next();
       if (!base) break;
       const same = (j: Job) =>
+        j.base.key === first.base.key &&
         j.skill === first.skill &&
         j.second === first.second &&
         j.kind === first.kind;
@@ -214,9 +223,11 @@ async function work() {
       if (!said.ok) {
         failed.set(base.key, Date.now());
         engine.error = said.error;
-        for (const j of jobs) queued.delete(j.key);
-        jobs = [];
-        if (wanted?.key === base.key) wanted = null;
+        const its = (j: Job) => j.base.key === base.key;
+        for (const j of jobs) if (its(j)) queued.delete(j.key);
+        jobs = jobs.filter((j) => !its(j));
+        for (const who of ["you", "plan"] as const)
+          if (wanted[who]?.key === base.key) wanted[who] = null;
         continue;
       }
       engine.error = "";
@@ -252,13 +263,13 @@ function openedOf(
   const base = { build, key };
   const opened = builds.get(key);
   if (!opened && Date.now() - (failed.get(key) ?? 0) > AGAIN) {
-    wanted = base;
+    want(cfg, base);
     soon();
   }
   return { base, opened };
 }
 
-function ask(job: Job): Known | undefined {
+function ask(cfg: GloamConfig, job: Job): Known | undefined {
   const known = answers.get(job.key);
   if (
     known === undefined &&
@@ -267,7 +278,7 @@ function ask(job: Job): Known | undefined {
   ) {
     queued.add(job.key);
     jobs.push(job);
-    wanted = job.base;
+    want(cfg, job.base);
     soon();
   }
   return known;
@@ -290,7 +301,7 @@ function about(
   if (!at?.opened) return undefined;
   const minions = minionsOf(skill, cfg);
   const key = `${at.base.key}|${skill.group}.${skill.active}x${minions}${q.second ? "II" : ""}|${q.kind} ${id}`;
-  return ask({ key, base: at.base, skill, minions, ...q });
+  return ask(cfg, { key, base: at.base, skill, minions, ...q });
 }
 
 export type Full = (pieces: EnginePiece[], set?: 1 | 2) => number | undefined;

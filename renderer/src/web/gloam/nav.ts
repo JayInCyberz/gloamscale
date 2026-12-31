@@ -14,6 +14,7 @@ export const views = reactive({
     | "craft"
     | "log"
     | "build"
+    | "planner"
     | "damage",
   farm: "where" as "where" | "atlas" | "tablets" | "bosses" | "pace" | "ritual",
   market: "selling" as
@@ -38,6 +39,8 @@ export interface Page {
   hint: string;
   /** other words that should find it */
   also?: string;
+  /** takes the whole width of the window */
+  wide?: true;
 }
 /** Pages you use together. The first is the main one; on a wide window another
  * one stands beside it */
@@ -106,6 +109,15 @@ export const AREAS: Area[] = [
       {
         name: "Build",
         pages: [
+          {
+            ...character(
+              "planner",
+              "Build planner",
+              "make or paste a build, see it as in the game, and how to get each piece",
+              "bis best in slot craft path paper doll inventory pob export create own build",
+            ),
+            wide: true,
+          },
           character(
             "build",
             "Build checklist",

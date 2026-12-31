@@ -3,9 +3,10 @@ import { computed, shallowRef } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import { AppConfig, saveConfig } from "../Config";
 import { Host } from "../background/IPC";
-import { ELEMENTS, Lane, TreeSpec } from "./config";
+import { ELEMENTS, Lane, TargetTree, TreeSpec } from "./config";
 import { wornFrom } from "./build";
-import { freshWeights, styleOf } from "./style";
+import { buildId, edited, openNew, shelve } from "./builds";
+import { styleOf } from "./style";
 import { pieceOf } from "./guide";
 import { BuildState, diffBuild, markOf, sameStage } from "./build-diff";
 import { findCode, linkName, PobError, readBuild, readTrees } from "./pob";
@@ -152,19 +153,24 @@ export const useTree = createGlobalState(() => {
         as,
         name ?? (link ? linkName(link) : "Pasted build"),
       );
-      adopt(build);
-      cfg.value.follow = link
-        ? {
-            link,
-            name: name ?? linkName(link),
-            checkedAt: Date.now(),
-            mark: markOf(build),
-            news: null,
-          }
-        : null;
-      const c = cfg.value;
-      // priorities you never touched were only a guess until now
-      freshWeights(c);
+      openNew(cfg.value, {
+        guide: build.guide,
+        // a build without a tree of its own leaves the target you had
+        tree:
+          build.tree ??
+          (JSON.parse(
+            JSON.stringify(cfg.value.targetTree),
+          ) as TargetTree | null),
+        follow: link
+          ? {
+              link,
+              name: name ?? linkName(link),
+              checkedAt: Date.now(),
+              mark: markOf(build),
+              news: null,
+            }
+          : null,
+      });
       saveConfig();
       return found.others;
     }
@@ -207,13 +213,19 @@ export const useTree = createGlobalState(() => {
             name,
             importedAt,
             className: build.className,
+            level: build.level,
+            code,
             ascendancy: build.ascendancy,
             skillSets: build.skillSets,
             skillPick: build.skillPick,
             gearSets: build.gearSets.map((s) => ({
               title: s.title,
               unread: s.unread,
-              gear: s.gear.map((g) => pieceOf(wornFrom(g.item, g.slot, g))),
+              at: s.at,
+              gear: s.gear.map((g) => ({
+                ...pieceOf(wornFrom(g.item, g.slot, g)),
+                text: g.item.rawText,
+              })),
             })),
             gearPick: build.gearPick,
             done: [],
@@ -286,6 +298,8 @@ export const useTree = createGlobalState(() => {
     );
     const { guide: g, targetTree: t } = cfg.value;
     if (build.guide && g) {
+      build.guide.id = buildId(g);
+      build.guide.name = g.name;
       build.guide.done = g.done;
       build.guide.skillPick = sameStage(
         build.guide.skillSets,
@@ -298,6 +312,7 @@ export const useTree = createGlobalState(() => {
         build.guide.gearPick,
       );
     }
+    if (edited(g)) shelve(cfg.value, `${g!.name}, with your changes`);
     if (build.tree && t) {
       build.tree.pick = sameStage(
         build.tree.specs,
@@ -307,6 +322,26 @@ export const useTree = createGlobalState(() => {
     }
     adopt(build);
     cfg.value.follow = { ...f, mark, news: null };
+    saveConfig();
+  }
+  /** A build read before 1.64 lacks its full items: look them up once more */
+  async function fillIn() {
+    const { follow: f, guide: g } = cfg.value;
+    if (!f || !g || g.code) return;
+    const { code } = await findCode(f.link, (url) => Host.proxy(url));
+    const build = await buildOf(code, "guide", f.name);
+    const now = cfg.value.guide;
+    // when it changed meanwhile, the checklist tells you and you decide
+    if (markOf(build) !== f.mark || now?.name !== g.name || !build.guide)
+      return;
+    cfg.value.guide = {
+      ...build.guide,
+      id: buildId(g),
+      importedAt: g.importedAt,
+      done: g.done,
+      skillPick: g.skillPick,
+      gearPick: g.gearPick,
+    };
     saveConfig();
   }
   /** Stay with what you have; the next change is told again */
@@ -354,6 +389,7 @@ export const useTree = createGlobalState(() => {
     looking,
     takeNews,
     skipNews,
+    fillIn,
     setMine,
     take,
     PobError,

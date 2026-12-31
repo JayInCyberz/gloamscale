@@ -1,5 +1,6 @@
 <template>
   <div class="flex flex-col gap-4">
+    <build-pick />
     <section v-if="!guide || changing">
       <h3 class="font-poe-sc mb-1 text-lg text-gray-100">
         {{ guide ? "Follow another build" : "Pick a build to compare with" }}
@@ -230,6 +231,7 @@
 </template>
 
 <script setup lang="ts">
+import BuildPick from "./BuildPick.vue";
 import { computed, shallowRef, watch } from "vue";
 import { AppConfig, saveConfig } from "../Config";
 import { usePoeninja } from "../background/Prices";

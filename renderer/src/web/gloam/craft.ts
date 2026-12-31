@@ -66,7 +66,7 @@ export function loadCraftData(): Promise<void> {
   return loading;
 }
 
-interface Mod {
+export interface Mod {
   side: Side;
   group: string;
   level: number;
@@ -92,8 +92,9 @@ export interface OtherWay extends CraftPlan {
 
 /** The branches of a way: what to do after each step */
 export interface Route {
-  /** for you to wear, to sell on, or from a bare base */
-  kind: "wear" | "sell" | "new";
+  /** for you to wear, to sell on, from a bare base; for the mods you named, from
+   * a base or from an item that has most of them */
+  kind: "wear" | "sell" | "new" | "aim" | "half";
   /** one for each step */
   branches: Branch[];
   /** what it is worth to begin with, in the same points as `Branch.from` */
@@ -221,12 +222,17 @@ function gearOf(kind: string, weapon: boolean) {
 const classOf = (item: ParsedItem) =>
   /^Item Class: (.+)$/m.exec(item.rawText)?.[1].trim() ?? "";
 
-const landing = (setAt: number, itemClass: string, weapon: boolean) =>
+export const landing = (setAt: number, itemClass: string, weapon: boolean) =>
   DATA!.mods
     .filter((m) => canSpawn(m, DATA!.sets[setAt][1]))
     .map((m) => toMod(m, itemClass, weapon));
 
-const idOf = (m: { side: Side; group: string }) => `${m.side}|${m.group}`;
+/** where a base stands in the tables, null when it isn't in them */
+export const setAtOf = (base: string): number | null =>
+  DATA?.bases[base] ?? null;
+
+export const idOf = (m: { side: Side; group: string }) =>
+  `${m.side}|${m.group}`;
 
 interface OnItem extends Mod {
   locked: boolean;
@@ -300,11 +306,11 @@ export function fitWorth(
 const pullAll = (lines: ScoredMod[]) =>
   lines.reduce((a, m) => a + m.demand * m.quality, 0);
 
-function toolsFor(
+export function toolsFor(
   setAt: number,
   all: Mod[],
   ilvl: number,
-  vec: (lines: ScoredMod[]) => Vec,
+  vec: (lines: ScoredMod[], m: Mod) => Vec,
   priceOf: (name: string) => number | null,
   itemClass: string,
   weapon: boolean,
@@ -314,7 +320,7 @@ function toolsFor(
     side: m.side,
     group: m.group,
     level: m.level,
-    v: vec(m.lines),
+    v: vec(m.lines, m),
   });
   const pools = new Map<number, Piece[]>();
   const named = (list: CraftData["essences"]) =>
@@ -350,7 +356,7 @@ const hasBone = (steps: Step[]) =>
  * Plays every way out, then the best few again with more runs, so a lucky streak
  * doesn't choose.
  */
-function pickWay(
+export function pickWay(
   ways: Way[],
   tryOut: (w: Way, runs: number) => Outcome,
   net: (o: Outcome) => number,
@@ -374,7 +380,13 @@ function pickWay(
 }
 type Tried = ReturnType<typeof pickWay>[number];
 
-const planOf = ({ way, chance, worse, cost, most }: Tried): CraftPlan => ({
+export const planOf = ({
+  way,
+  chance,
+  worse,
+  cost,
+  most,
+}: Tried): CraftPlan => ({
   steps: way.steps,
   chance,
   worse,
@@ -382,7 +394,7 @@ const planOf = ({ way, chance, worse, cost, most }: Tried): CraftPlan => ({
   most,
 });
 /** One for each other idea, not the same one with one orb more */
-function otherWays(tried: Tried[]): OtherWay[] {
+export function otherWays(tried: Tried[]): OtherWay[] {
   const idea = (t: Tried) =>
     t.way.steps
       .map(
@@ -409,7 +421,7 @@ function otherWays(tried: Tried[]): OtherWay[] {
 }
 
 /** What to do after each step of the pick */
-function routeOf(
+export function routeOf(
   kind: Route["kind"],
   pick: Tried,
   ways: Way[],
@@ -941,7 +953,7 @@ export function fromScratch(
       : [],
   };
 }
-const NOT_WEAPON =
+export const NOT_WEAPON =
   /^(Amulet|Belt|Body Armour|Boots|Buckler|Focus|Gloves|Helmet|Jewel|Quiver|Ring|Shield)$/;
 
 /** One line for the price window */
@@ -976,6 +988,8 @@ export function onMiss(
     wear: "stop and check it: list it, keep it or skip it",
     sell: "stop and list it for what a new check says",
     new: "start over on a new base",
+    aim: "throw it away and start on a new base",
+    half: "stop, list it for what a check says and look for another one",
   }[r.kind];
   const b = r.branches[i];
   if (i === r.branches.length - 1) {
@@ -993,6 +1007,12 @@ export function onMiss(
 }
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 function needs(r: Route, from: number) {
+  if (r.kind === "aim" || r.kind === "half") {
+    const n = Math.max(1, Math.ceil(from - 0.01));
+    return n === 1
+      ? "it has at least one of your mods"
+      : `it has ${n} or more of your mods`;
+  }
   if (r.kind !== "sell") {
     if (r.before < 0.1 && from < 0.5) return "a mod you can use landed";
     return `its fit is ${Math.floor(from * 10) / 10} or more`;
