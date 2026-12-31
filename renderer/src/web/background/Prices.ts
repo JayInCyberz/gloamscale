@@ -341,7 +341,26 @@ export const usePoeninja = createGlobalState(() => {
     return ninjaLeague;
   }
 
+  // Pages ask for the same few hundred prices over and over, and each one is a
+  // search through megabytes of text. A new PRICES_DB starts this afresh.
+  let foundIn = PRICES_DB;
+  let found = new Map<string, ReturnType<typeof searchPrice>>();
   function findPriceByQuery(query: DbQuery) {
+    if (foundIn !== PRICES_DB) {
+      foundIn = PRICES_DB;
+      found = new Map();
+    }
+    const key = `${query.ns}|${query.name}|${query.variant ?? ""}`;
+    let hit = found.get(key);
+    if (hit === undefined) {
+      hit = searchPrice(query);
+      found.set(key, hit);
+    }
+    // each asker gets one of its own, so that none can change another's
+    return hit && { ...hit };
+  }
+
+  function searchPrice(query: DbQuery) {
     // NOTE: order of keys is important
     const searchString = JSON.stringify({
       name: query.name,
