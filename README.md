@@ -491,10 +491,13 @@ Price check a white, magic or rare piece. It plays out every way forward thousan
 
 Press **Ctrl + 0** at a Remnant in an Expedition. It takes one picture of the game, reads the rewards in it and puts prices beside them. The picture never leaves your PC and is not saved. Nothing on the floor is priced: your loot filter marks what sells while you run.
 
-- Click the Remnant, open its list of Runeshape Combinations, then press Ctrl + 0. Each reward shows its price for the whole stack, and the one that pays most is marked.
-- Monsters get the effects of the runes you use. A red note warns when a rune is dangerous for your resistances, and a safer reward is marked if there is one. Keep your resistances up to date under Character, Priorities.
+- Click the Remnant, open its list of Runeshape Combinations, then press Ctrl + 0. Each reward shows its price for the whole stack.
+- **Pays most** marks the one that brings in the most money. **Best for your build** marks the rune that helps your character most, by the resistance you lack most and your priorities. If it adds "cheaper to buy", take the money and buy that rune.
+- Prices are what half of all sales on the game's Currency Exchange went for, over the last 4 to 12 hours, whatever they were paid with. If those sales don't load, it uses poe.ninja's prices and says so. A price you set yourself always wins.
+- **Rarely sells** means less than one an hour is sold. The price is a guess then, and it is never marked as the best.
+- Monsters get the effects of the runes you use. A red note warns when a rune is dangerous for your resistances, and a safer reward is marked if one is worth at least a quarter as much. Keep your resistances up to date under Character, Priorities.
 - The rune in the gold frame also works on the Remnants after it. The note says what it passes on.
-- Rewards nobody trades, such as a skill, show "no market price". A rune it can't make out gets no warning, so have a look yourself.
+- Random uniques, skills and uncut gems without a level have no price. A rune it can't make out gets no warning, so have a look yourself.
 
 It reads English names only. Notes on the runes follow a guide from [ConquestCapped](https://conquestcapped.com/guides/path-of-exile-2/expedition-remnants-runes/), 12 December 2026.
 

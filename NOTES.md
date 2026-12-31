@@ -1,3 +1,13 @@
+**1.67: right prices at the Remnant**
+
+- **Expedition rewards are priced by what they really sold for,** from the game's own Currency Exchange over the last hours. One price per rune was not enough: a rune that sells for 2 exalted is now and then bought for a whole chaos or divine, and that made cheap runes look like the best pick.
+- **"Pays most" and "best for your build" are two marks now.** The second one says what the rune does for you, by the resistance you lack most and your priorities, and whether it is cheaper to take the money and buy it.
+- **"Rarely sells"** stands beside a price made by a handful of sales. Such a reward is never marked as the one that pays most.
+- When there is no price it says why: a random unique, or an uncut gem whose level the list doesn't show.
+- A row only counts as a reward and a stack size a Remnant can really offer, so a misread number no longer changes the price.
+- "Safer pick" is only shown when it is worth at least a quarter of the best one.
+- The first press in an hour can take a moment longer while it fetches the sales.
+
 **1.66: which endgame path to take, and why**
 
 - **Endgame paths,** a new page under Farm. On top it says what to focus on now, for your resistances and your waystone tier: the next step in the Fortress, one league path beside it, and which atlas points to take for both. Tick a step and it moves on.
