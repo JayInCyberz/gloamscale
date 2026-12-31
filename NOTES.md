@@ -1,3 +1,7 @@
+**1.110: One step for free support sockets**
+
+- What to fix named every skill with a free support socket as a step of its own, up to three in a row. It is one step now, with the skill that hits first, and it says that a support matters less on a buff.
+
 **1.109: Gem levels you can pay for**
 
 - What to fix always named the highest gem level you can use, even when it costs far more than your budget. The level below often costs a hundredth. It now names the highest level your budget covers, and says so when a higher one would fit you.

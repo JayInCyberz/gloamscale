@@ -152,6 +152,7 @@ export const inText = (slot: string) => {
 };
 
 const NONE: PriceOf = () => null;
+const isHit = (skill: string) => factsOf(skill)?.kinds.has("Hit") ?? false;
 /** `priceOf` in exalted, so that runes fit the budget */
 export function suggest(
   cfg: GloamConfig,
@@ -469,12 +470,26 @@ function plan(
         buy: uncutFor(s.name, s.to),
       });
     }
-    for (const s of character.skills.filter((s) => s.supports.length < 2)) {
+    // what you hit with first: a buff often goes without one
+    const thin = character.skills
+      .filter((s) => s.supports.length < 2)
+      .sort((a, b) => Number(isHit(b.name)) - Number(isHit(a.name)));
+    if (thin.length) {
+      const [one] = thin;
+      const many = thin.length > 1;
+      const has = many
+        ? "Each has a free socket."
+        : `It has ${one.supports.length || "none"}.`;
+      const first = !isHit(one.name)
+        ? " On a buff it matters less than on a skill you hit with."
+        : many
+          ? ` Start with ${one.name}, because it hits.`
+          : "";
       out.push({
-        id: `support-${s.name}`,
+        id: `support-${one.name}`,
         group: "skill",
-        title: `Add a support to ${s.name}`,
-        why: `It has ${s.supports.length || "none"}. Every skill gem starts with 2 support sockets.`,
+        title: `Add ${many ? "supports" : "a support"} to ${listed(thin.map((s) => s.name))}`,
+        why: `${has}${first} Every skill gem starts with 2 support sockets.`,
         because:
           "A support works on top of your gear and tree, so filling an empty socket is often the cheapest boost there is.",
         gains: [],
