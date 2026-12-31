@@ -230,7 +230,6 @@ const about = (s: Sale) =>
   ]
     .filter(Boolean)
     .join(", ");
-const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 const day = (at: number) =>
   new Date(at).toLocaleDateString([], { day: "numeric", month: "short" });
 

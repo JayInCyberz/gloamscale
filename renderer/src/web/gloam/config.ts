@@ -323,6 +323,10 @@ export interface AtlasConfig {
   taken: number[];
   /** points you said are still locked in your game */
   shut: number[];
+  /** steps of the endgame paths you ticked off, see endgame.ts */
+  done?: string[];
+  /** the league path you chose to work on, null = the app's pick */
+  path?: string | null;
 }
 
 export interface PriceAlert {

@@ -76,7 +76,11 @@
                 <p v-if="s.node.o" class="text-gray-300">
                   <template v-if="pick(s)"
                     >Choose <b class="text-ember-400">{{ pick(s)!.n }}</b>:
-                    {{ pick(s)!.s }}</template
+                    {{ pick(s)!.s
+                    }}<span v-if="safer(s)" class="text-gray-400">
+                      Safer while your resistances are low. The guide's pick is
+                      {{ safer(s) }}, and you can switch any time.</span
+                    ></template
                   >
                   <template v-else
                     >Your choice: {{ s.node.o.map((o) => o.n).join(", ") }}. You
@@ -85,6 +89,13 @@
                 </p>
                 <p v-else class="text-gray-400">
                   {{ (s.node.s ?? []).join(". ") }}
+                </p>
+                <p
+                  v-if="whyOf(s.node.n)"
+                  class="text-gray-300"
+                  data-test="atlas-why"
+                >
+                  <b>Why.</b> {{ whyOf(s.node.n) }}
                 </p>
                 <p v-if="s.goal !== s.node" class="text-gray-500">
                   On the way to {{ s.goal.n }}
@@ -184,6 +195,9 @@
             <template v-if="over">
               <p class="text-gray-100">{{ over.n }}</p>
               <p v-for="s in over.s" :key="s">{{ s }}</p>
+              <p v-if="whyOf(over.n)" class="text-gray-300">
+                {{ whyOf(over.n) }}
+              </p>
               <p v-for="o in over.o" :key="o.n">
                 <span class="text-gray-200">{{ o.n }}</span>: {{ o.s }}
               </p>
@@ -225,7 +239,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, shallowRef } from "vue";
+import { computed, ref, shallowRef, watch } from "vue";
 import { AppConfig } from "../Config";
 import {
   ATLAS_SOURCES,
@@ -240,8 +254,11 @@ import {
   TreeId,
   TREES,
 } from "./atlas";
+import { whyOf } from "./endgame";
 import { ageText, FARMS } from "./farms";
+import { wanted } from "./nav";
 import { useAtlas } from "./use-atlas";
+import { useEndgame } from "./use-endgame";
 
 const SHORT = 6;
 const atlas = useAtlas();
@@ -251,7 +268,17 @@ const cfg = computed(() => AppConfig().gloam);
 const stale = atlasStale();
 const note = computed(() => FARM_PLANS[farm.value.id].note);
 
+const { frail } = useEndgame();
 const shown = ref<TreeId>(farmTree.value ?? "main");
+/** opened from a path: show that path's tree, once */
+watch(
+  () => wanted.tree,
+  (id) => {
+    if (id in TREES) shown.value = id as TreeId;
+    wanted.tree = "";
+  },
+  { immediate: true },
+);
 function pickFarm(id: string) {
   cfg.value.atlas.farm = id;
   shown.value = farmTree.value ?? "main";
@@ -277,7 +304,12 @@ const list = computed(() =>
 const order = computed(
   () => new Map(list.value.map((s, i) => [s.node.i, i + 1])),
 );
-const pick = (s: AtlasStep) => pickFor(plan.value, s.node);
+const pick = (s: AtlasStep) => pickFor(plan.value, s.node, frail.value);
+/** what the guide takes, where the app says something safer */
+const safer = (s: AtlasStep) => {
+  const guide = pickFor(plan.value, s.node)?.n;
+  return guide === pick(s)?.n ? "" : guide;
+};
 const over = shallowRef<AtlasNode | null>(null);
 function click(n: AtlasNode) {
   if (n.k !== "s" && n.k !== "f") atlas.toggle(shown.value, n.i);

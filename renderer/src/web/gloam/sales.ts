@@ -176,7 +176,8 @@ const without = (list: Sale[], id?: string) =>
   id
     ? list.map((s) => {
         if (s.maybe?.id !== id) return s;
-        const { maybe: _, ...rest } = s;
+        const rest = { ...s };
+        delete rest.maybe;
         return rest;
       })
     : list;
@@ -433,7 +434,10 @@ export function unsell(list: Sale[], key: string, soldAt: number): Sale[] {
   return list.flatMap((s) => {
     if (s.key !== key || s.soldAt !== soldAt) return [s];
     if (again) return [];
-    const { soldAt: _, exact: __, read: ___, ...open } = s;
+    const open = { ...s };
+    delete open.soldAt;
+    delete open.exact;
+    delete open.read;
     return [open];
   });
 }

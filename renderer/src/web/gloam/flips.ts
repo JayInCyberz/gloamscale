@@ -179,7 +179,8 @@ export function findFlips(
 const cache = new Map<number, FeedHour>();
 let names: Record<string, string> | undefined;
 
-async function hour(id: number): Promise<FeedHour | null> {
+/** One finished hour, or null when it isn't out yet. A whole one is big: keep only what you need. */
+export async function fetchHour(id: number): Promise<FeedHour | null> {
   if (cache.has(id)) return cache.get(id)!;
   const res = await Host.proxy(
     `web.poecdn.com/api/currency-exchange/poe2/${id}`,
@@ -191,7 +192,12 @@ async function hour(id: number): Promise<FeedHour | null> {
   if (!Array.isArray(data.markets)) {
     throw new Error("GGG's feed changed its format.");
   }
-  if (!data.markets.length) return null; // not published yet
+  return data.markets.length ? data : null; // not published yet
+}
+
+async function hour(id: number): Promise<FeedHour | null> {
+  const data = await fetchHour(id);
+  if (!data) return null;
   cache.set(id, data);
   if (cache.size > HOURS + 1) cache.delete(Math.min(...cache.keys()));
   return data;

@@ -1,5 +1,5 @@
 // Which of your listings are in the game's Sales History, or in the trade
-// site's history page you pasted. The game writes nothing to its log when
+// site's history page you pasted. As far as known the game logs nothing when
 // something sells from a merchant tab, so these two are the only places that
 // tell. A sale is only marked by itself when there is no doubt about it.
 import type { ScreenLabel } from "../../../../ipc/types";

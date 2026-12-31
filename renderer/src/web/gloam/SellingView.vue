@@ -255,10 +255,21 @@
   </p>
 </template>
 
+<script lang="ts">
+import { shallowRef } from "vue";
+/** stays as you left it when you come back to the page */
+const view = {
+  todo: shallowRef(false),
+  order: shallowRef<
+    "todo" | "type" | "name" | "cheap" | "dear" | "old" | "young"
+  >("todo"),
+};
+</script>
+
 <script setup lang="ts">
 import ItemArt from "@/web/ui/ItemArt.vue";
 import { GLYPH } from "./sales";
-import { computed, reactive, shallowRef } from "vue";
+import { computed, reactive } from "vue";
 import { AppConfig, saveConfig } from "../Config";
 import FilterBar from "./FilterBar.vue";
 import HistoryBox from "./HistoryBox.vue";
@@ -341,7 +352,9 @@ const tick = (key: string) =>
   picked.has(key) ? picked.delete(key) : picked.add(key);
 function tickAll() {
   const all = ticked.value.length === rows.value.length;
-  for (const s of rows.value) all ? picked.delete(s.key) : picked.add(s.key);
+  for (const s of rows.value)
+    if (all) picked.delete(s.key);
+    else picked.add(s.key);
 }
 function soldTicked() {
   const at = Date.now();
@@ -424,16 +437,6 @@ const day1 = computed(() => soldSince(list.value, now.value - 864e5));
 const week = computed(() => soldSince(list.value, now.value - 7 * 864e5));
 const day = (at: number) =>
   new Date(at).toLocaleDateString([], { day: "numeric", month: "short" });
-</script>
-
-<script lang="ts">
-/** stays as you left it when you come back to the page */
-const view = {
-  todo: shallowRef(false),
-  order: shallowRef<
-    "todo" | "type" | "name" | "cheap" | "dear" | "old" | "young"
-  >("todo"),
-};
 </script>
 
 <style lang="postcss" module>

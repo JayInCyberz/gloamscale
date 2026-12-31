@@ -35,16 +35,22 @@
         {{ says }}
       </p>
       <p class="text-gray-500">
-        The game writes nothing to its log when something sells from a merchant
-        tab, so the app can't notice it by itself.
+        No tool found so far gets merchant tab sales from the game's log, so the
+        app can't notice them by itself.
       </p>
     </div>
   </details>
 </template>
 
+<script lang="ts">
+import { shallowRef } from "vue";
+/** stays open while you go from page to page */
+const opened = shallowRef(false);
+</script>
+
 <script setup lang="ts">
 // Where the game keeps what you sold, and how to get it in here
-import { computed, shallowRef } from "vue";
+import { computed } from "vue";
 import { ITEM_BY_REF } from "@/assets/data";
 import { AppConfig } from "../Config";
 import { entriesOf } from "./sold-scan";
@@ -78,8 +84,4 @@ async function read() {
       ? "Everything in it is marked as sold already."
       : "None of your listings is in it.";
 }
-</script>
-
-<script lang="ts">
-const opened = shallowRef(false);
 </script>
