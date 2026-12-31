@@ -6,7 +6,7 @@ import { ItemCategory, ItemRarity, ParsedItem } from "@/parser";
 import { ModifierType } from "@/parser/modifiers";
 import { WEAPON } from "@/parser/meta";
 import { compareWeapons, critNow, damageOf } from "./damage";
-import { fullOf } from "./full-damage";
+import { fullOf, secondShare } from "./full-damage";
 import { takesRunes } from "./gains";
 import { KITS } from "./kit";
 import { classNow } from "./profiles";
@@ -550,7 +550,10 @@ function bestSwap<T extends { slot: string }>(
   const known = worn.map(({ slot }) => {
     const damage = fullOf(cfg)([{ slot, text: item.rawText }]);
     const guard = damage === undefined ? damage : guardOf(item, slot, cfg);
-    return guard === undefined ? undefined : damage! + guard;
+    if (guard === undefined) return undefined;
+    // much more of the little you do with the second set is still little
+    const share = slot.startsWith("Set II ") ? secondShare(cfg) : 1;
+    return damage! * share + guard;
   });
   if (known.some((n) => n === undefined)) {
     // a weapon goes where it beats the one of its own kind the most

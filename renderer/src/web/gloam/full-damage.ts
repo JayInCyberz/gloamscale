@@ -407,6 +407,14 @@ export function fullOf(
     return num(about(cfg, skill, { kind, what: pieces, second }, id));
   };
 }
+/** What your second weapon set does beside your main skill: 1 = as much, 0 = no damage */
+export function secondShare(cfg: GloamConfig): number {
+  const skills = skillsOf(cfg)?.skills ?? [];
+  const main = pickSkill(skills, cfg);
+  const second = pickSkill(skills, cfg, 2);
+  if (!main || second?.set !== 2 || !totalOf(main, cfg)) return 0;
+  return Math.min(1, totalOf(second, cfg) / totalOf(main, cfg));
+}
 const num = (n: Known | undefined) => (typeof n === "number" ? n : undefined);
 
 /** What one more mod would add; null when the engine doesn't know the line */

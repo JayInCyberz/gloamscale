@@ -476,9 +476,23 @@ export const useLive = createGlobalState(() => {
         unidentified: Boolean(i.isUnidentified),
         white: whitePitch(i)?.brief,
       });
+      const lack = () => {
+        const short =
+          fit.value!.slot && !worn.value
+            ? shortLack(
+                lacksWith(AppConfig().gloam, fit.value!.slot, i.rawText) ?? [],
+              )
+            : "";
+        return short ? ` Mend this before you put it on: ${short}.` : "";
+      };
       if (craftFirst(v.kind, advice.value)) {
         const why = craftWhy(advice.value);
-        return { label: LABEL.KEEP, why: `${why}.`, brief: why, tone: "good" };
+        return {
+          label: LABEL.KEEP,
+          why: `${why}.${lack()}`,
+          brief: why,
+          tone: "good",
+        };
       }
       if (v.kind === "CHECK") {
         return {
@@ -488,15 +502,9 @@ export const useLive = createGlobalState(() => {
           tone: "mid",
         };
       }
-      const lack =
-        v.kind === "KEEP" && fit.value.slot && !worn.value
-          ? shortLack(
-              lacksWith(AppConfig().gloam, fit.value.slot, i.rawText) ?? [],
-            )
-          : "";
       return {
         label: LABEL[v.kind],
-        why: lack ? `${v.why} Mend this before you put it on: ${lack}.` : v.why,
+        why: v.kind === "KEEP" ? v.why + lack() : v.why,
         brief: short,
         tone: v.kind === "PASS" || v.kind === "SKIP" ? "low" : "good",
       };

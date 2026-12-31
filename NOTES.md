@@ -1,3 +1,8 @@
+**1.156: New daggers held against the right hand**
+
+- Fix: a new dagger was often held against your second weapon set, because a little there grows by a big percentage ("646% more damage"). What the second set does counts beside your main skill now, so the app names the hand where the dagger helps most. (Item page, tag)
+- Fix: "Craft on it" also says which attribute you are short of. (Item page, tag)
+
 **1.155: No more waiting on builds that can't be worked out**
 
 - Fix: with a build made for an older patch, trying a rune, catalyst, emotion, support or jewel said "Trying it" forever; it says right away that the build can't be worked out and why. (Item page; Character, Build, Gems and jewels, Craft)
