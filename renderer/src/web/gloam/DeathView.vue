@@ -184,7 +184,8 @@ const sayTook = (d: Death) =>
 const about = (d: Death) =>
   [
     placeName(d, zoneName(d.zone, zones.value)),
-    d.seconds != null && `over ${d.seconds} seconds`,
+    d.seconds != null &&
+      `over ${d.seconds} second${d.seconds === 1 ? "" : "s"}`,
     d.hits != null && `${d.hits} ${d.hits === 1 ? "hit" : "hits"}`,
   ]
     .filter(Boolean)

@@ -70,7 +70,7 @@ export function whiteAsks(b: WhiteBase) {
 export const whiteBasis = (item: ParsedItem, b: WhiteBase): string[] => [
   `white ${item.info.refName}`,
   b.level && !b.sockets ? `item level ${b.level}` : "any item level",
-  ...(b.sockets ? [`${b.sockets} sockets`] : []),
+  ...(b.sockets ? [`${b.sockets} socket${b.sockets === 1 ? "" : "s"}`] : []),
   ...(b.quality ? [`${b.quality}% quality`] : []),
 ];
 

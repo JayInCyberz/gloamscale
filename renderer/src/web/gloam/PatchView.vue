@@ -197,12 +197,18 @@ const known = computed(
 const summary = computed(() => {
   if (!kept.value?.before) return "This is the first look.";
   const n = forYou.value.length;
-  if (!known.value) return `${others.value.length} gems and passives changed.`;
+  if (!known.value) {
+    return others.value.length === 1
+      ? "1 gem or passive changed."
+      : `${others.value.length} gems and passives changed.`;
+  }
   return n
     ? `${n} thing${n === 1 ? "" : "s"} you use changed.`
     : `None of your ${[
-        mine.value.gems.size && `${mine.value.gems.size} gems`,
-        mine.value.passives.size && `${mine.value.passives.size} passives`,
+        mine.value.gems.size &&
+          `${mine.value.gems.size} gem${mine.value.gems.size === 1 ? "" : "s"}`,
+        mine.value.passives.size &&
+          `${mine.value.passives.size} passive${mine.value.passives.size === 1 ? "" : "s"}`,
       ]
         .filter(Boolean)
         .join(" and ")} changed.`;

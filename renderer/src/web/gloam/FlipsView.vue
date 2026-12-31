@@ -92,7 +92,8 @@
         </ul>
       </details>
       <p v-if="!flips.flips.length" class="text-gray-400">
-        No gap held up in the last {{ flips.hours }} hours.
+        No gap held up in the last
+        {{ flips.hours === 1 ? "hour" : `${flips.hours} hours` }}.
       </p>
       <why-box title="How to do one, and what can go wrong">
         <p>
