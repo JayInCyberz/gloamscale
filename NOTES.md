@@ -1,3 +1,10 @@
+**1.75: gem advice you can trust**
+
+- **Fixed: Ancestral Call looked far too good.** It boosts one strike every few seconds, but its number counted every strike as boosted. With SiahZ's Blade of Night it read +116% damage, and it is about 16%.
+- **Gems to buy next puts first what helps your real damage.** A 28% boost to a dash that does a small part of your damage no longer comes before a level of your main skill. Gems that leave your damage as it is say so.
+- **When all five supports are in.** If one of them adds no damage, the page names what would do more in its place, and by how much.
+- **Rakiata's Flow is explained** instead of being called useless: it counts on empowered hits only, which these numbers leave out.
+
 **1.74: the right main skill, and points that keep you alive**
 
 - **Fixed: the wrong main skill.** With SiahZ's own build read in, every damage number went by Bloodstalker, a skill with a cooldown that only happened to be first in the list. It now goes by Blade of Night. Checked on nine real builds. You can still say which one is yours under How you play.

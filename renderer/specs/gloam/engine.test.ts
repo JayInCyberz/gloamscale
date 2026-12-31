@@ -308,6 +308,32 @@ describe("the damage engine", () => {
       expect(none).toBe(0);
     });
 
+    it("counts a boost that comes every few seconds for its share", () => {
+      // a boosted strike turns the enemy's resistance around with this one
+      const gems = fs.readFileSync(path.join(__dirname, "pob-import.txt"));
+      const xml = xmlOf(gems.toString().trim())
+        .replace(/SupportGemLightningInfusion/g, "SupportGemRakiatasFlow")
+        .replace(
+          /nameSpec="Lightning Attunement"/g,
+          `nameSpec="Rakiata's Flow"`,
+        )
+        .replace(
+          /SupportAddedLightningDamagePlayer/g,
+          "SupportRakiatasFlowPlayer",
+        )
+        .replace(/ variantId="AddedLightningDamageSupport"/g, "");
+      const { skills } = open(xml);
+      const s = skills.find((x) => x.name === "Shadow Assault")!;
+      const [call] = pob.ask({
+        do: "gems",
+        group: s.group,
+        active: s.active,
+        list: [{ on: "Ancestral Call I" }],
+      }) as number[];
+      expect(s.supports).toContain("Rakiata's Flow");
+      expect(call).toBeGreaterThan(0.01);
+      expect(call).toBeLessThan(0.1);
+    });
     it("goes by your tree when it moved on since the import", () => {
       expect(start(bare, tree).own).toBeCloseTo(BASE, 6);
       expect(start(full, tree).own).toBeCloseTo(BASE, 6);
