@@ -1,7 +1,7 @@
 // Self-found characters can't trade, so nothing is worth "listing". An item is
 // for you, for crafting, or for the ground.
 import { ItemRarity, ParsedItem } from "@/parser";
-import { FitResult, slotWords, Verdict } from "./build";
+import { FitResult, isPair, slotWords, Verdict } from "./build";
 
 export function selfFound(item: ParsedItem, fit: FitResult): Verdict | null {
   const say = (kind: Verdict["kind"], why: string): Verdict => ({
@@ -29,7 +29,7 @@ export function selfFound(item: ParsedItem, fit: FitResult): Verdict | null {
   return say(
     "SKIP",
     fit.wornName
-      ? `Your ${slotWords(fit.slot!)} is better for you.`
+      ? `Your ${slotWords(fit.slot!)} ${isPair(fit.slot!) ? "are" : "is"} better for you.`
       : "Too little on it for your build.",
   );
 }

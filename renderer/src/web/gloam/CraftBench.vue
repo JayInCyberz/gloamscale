@@ -103,8 +103,8 @@
         <p class="tnum text-gray-300">
           Goal: a fit of {{ plan.goal
           }}<template v-if="plan.worn != null"
-            >, because your {{ slotWords(slot) }} has
-            {{ round(plan.worn) }}</template
+            >, because your {{ slotWords(slot) }}
+            {{ isPair(slot) ? "have" : "has" }} {{ round(plan.worn) }}</template
           ><template v-else
             >, a decent first piece. Import your character or save what you
             wear, and the goal is to beat that</template
@@ -227,7 +227,7 @@ import { computed, onMounted, shallowRef, watch } from "vue";
 import { AppConfig } from "../Config";
 import { useLeagues } from "../background/Leagues";
 import type { PriceCheckWidget } from "../overlay/interfaces";
-import { slotWords } from "./build";
+import { isPair, slotWords } from "./build";
 import { roughly, wornFit } from "./craft";
 import { startCraft } from "./use-craft-log";
 import CraftSteps from "./CraftSteps.vue";
