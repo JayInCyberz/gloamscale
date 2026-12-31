@@ -224,7 +224,8 @@ ${mods}`;
     // 60 physical at 20% quality and no increase: 50 bare
     expect(runesFor(w(60), 0, SHOP)[0].rune).toBe("Greater Storm Rune");
     expect(
-      runesFor(w(60), 0, SHOP).find((r) => r.rune === "Greater Iron Rune")!.adds,
+      runesFor(w(60), 0, SHOP).find((r) => r.rune === "Greater Iron Rune")!
+        .adds,
     ).toBeCloseTo(10.8);
     expect(runesFor(w(120), 0, SHOP)[0].rune).toBe("Greater Iron Rune");
     expect(runesFor(w(120), 100, SHOP)[0].rune).toBe("Greater Storm Rune");
@@ -239,5 +240,18 @@ Sapphire Ring
 Item Level: 78`),
       ),
     ).toBeNull();
+  });
+});
+
+describe("a weapon while the whole build isn't worked out", () => {
+  it("is held against its own kind and not the odd one in the other set", () => {
+    const cfg = defaultGloam();
+    const one = wornFrom(parse(dagger(0)), "Set I main hand");
+    cfg.worn = [
+      { ...one, name: "Own", damage: { ...one.damage!, phys: 10, ele: 5 } },
+      { ...one, ...worn("Set II main hand", w(1), "Spear"), name: "Odd" },
+    ];
+    const fit = evaluateFit(parse(dagger(20, "\n--------\nCorrupted")), cfg);
+    expect(fit.slot).toBe("Set I main hand");
   });
 });

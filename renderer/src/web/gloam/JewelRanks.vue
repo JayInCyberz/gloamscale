@@ -8,6 +8,9 @@
     >
       Which rolls are best for me?
     </button>
+    <p v-else-if="engine.error && found.left" class="text-gray-400">
+      {{ sayTrouble() }}
+    </p>
     <p v-else-if="found.left" class="tnum text-gray-400">
       Trying them on your build, {{ found.left }} to go.
     </p>
@@ -80,6 +83,7 @@
 import { computed, shallowRef } from "vue";
 import { AppConfig } from "../Config";
 import SwitchedOff from "./SwitchedOff.vue";
+import { engine, sayTrouble } from "./full-damage";
 import { both, sayGain } from "./gains";
 import { rankJewels, wornGains } from "./jewel-gains";
 import { bestOf, type JewelOdds, oddsOf } from "./jewel-odds";

@@ -552,7 +552,22 @@ function bestSwap<T extends { slot: string }>(
     const guard = damage === undefined ? damage : guardOf(item, slot, cfg);
     return guard === undefined ? undefined : damage! + guard;
   });
-  if (known.some((n) => n === undefined)) return worn[0];
+  if (known.some((n) => n === undefined)) {
+    // a weapon goes where it beats the one of its own kind the most
+    const mine = damageOf(item);
+    const rows = mine
+      ? compareWeapons(
+          mine,
+          item.category,
+          cfg.worn,
+          critNow(cfg.character?.stats, cfg.worn),
+        ).sort((a, b) => b.more - a.more)
+      : [];
+    const [best] = rows.flatMap(
+      (r) => worn.find((w) => w.slot === r.slot) ?? [],
+    );
+    return best ?? worn[0];
+  }
   return worn[known.indexOf(Math.max(...(known as number[])))];
 }
 

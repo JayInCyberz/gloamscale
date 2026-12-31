@@ -25,6 +25,9 @@
         >
           What would that do for my build?
         </button>
+        <p v-else-if="engine.error && found.left" class="mt-1 text-gray-400">
+          {{ sayTrouble() }}
+        </p>
         <p v-else-if="found.left" class="mt-1 text-gray-400">
           Trying every roll on your build, {{ found.left }} to go.
         </p>
@@ -57,6 +60,7 @@ const trying = shallowRef(false);
 import { computed } from "vue";
 import { ItemRarity, type ParsedItem } from "@/parser";
 import { AppConfig } from "../Config";
+import { engine, sayTrouble } from "./full-damage";
 import { sayGain } from "./gains";
 import { rankJewels } from "./jewel-gains";
 import { nextOrb, orbBrings } from "./jewel-odds";

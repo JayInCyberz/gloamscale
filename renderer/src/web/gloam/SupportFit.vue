@@ -22,7 +22,10 @@
       <p v-if="has.length" class="text-gray-100">
         You have it on {{ sayList(has) }}.
       </p>
-      <p v-if="!rows" class="text-gray-400">Trying it on your skills.</p>
+      <p v-if="engine.error && !rows" class="text-gray-400">
+        {{ sayTrouble() }}
+      </p>
+      <p v-else-if="!rows" class="text-gray-400">Trying it on your skills.</p>
       <p v-else-if="!rows.length && !has.length" class="text-gray-400">
         It adds no damage to your skills that the app can work out.
       </p>
@@ -58,7 +61,9 @@
 import { computed } from "vue";
 import { AppConfig } from "../Config";
 import {
+  engine,
   gemAdds,
+  sayTrouble,
   nameOf,
   skillsOf,
   supportsOf,

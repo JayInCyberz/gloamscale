@@ -1,7 +1,12 @@
 <template>
   <section v-if="cfg.character?.code && rune" data-test="augment-fit">
     <h2>On your build</h2>
-    <p v-if="found.left" class="text-gray-400">Trying it in what you wear.</p>
+    <p v-if="engine.error && found.left" class="text-gray-400">
+      {{ sayTrouble() }}
+    </p>
+    <p v-else-if="found.left" class="text-gray-400">
+      Trying it in what you wear.
+    </p>
     <p v-else-if="!found.slots.length" class="text-gray-300">
       It fits nothing you wear with a rune socket.
     </p>
@@ -39,7 +44,12 @@
   </section>
   <section v-else-if="cfg.character?.code && catalyst" data-test="catalyst-fit">
     <h2>On your rings and amulet</h2>
-    <p v-if="quality.left" class="text-gray-400">Trying it on what you wear.</p>
+    <p v-if="engine.error && quality.left" class="text-gray-400">
+      {{ sayTrouble() }}
+    </p>
+    <p v-else-if="quality.left" class="text-gray-400">
+      Trying it on what you wear.
+    </p>
     <p v-else-if="!quality.slots.length" class="text-gray-300">
       You wear no ring or amulet.
     </p>
@@ -74,6 +84,9 @@
     >
       What can I put on it with this?
     </button>
+    <p v-else-if="engine.error && points.left" class="text-gray-400">
+      {{ sayTrouble() }}
+    </p>
     <p v-else-if="points.left" class="tnum text-gray-400">
       Trying the points it is used for, {{ points.left }} to go.
     </p>
@@ -100,6 +113,7 @@ import { ITEM_BY_REF } from "@/assets/data";
 import { AppConfig } from "../Config";
 import { anoints, loadAnoints, pickAnoints, rankAnoints } from "./anoint";
 import { CATALYSTS, rankCatalysts } from "./catalysts";
+import { engine, sayTrouble } from "./full-damage";
 import { both, type Gain, sayGain } from "./gains";
 import { SEEN } from "./line-gains";
 import { outIsBlind, rankRunes } from "./rune-swaps";

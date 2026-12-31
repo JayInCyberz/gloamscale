@@ -38,6 +38,9 @@
       <p v-if="failed" class="text-red-400">
         The list of mods could not be loaded. Press Ctrl + R to try again.
       </p>
+      <p v-else-if="engine.error && found.left" class="text-gray-400">
+        {{ sayTrouble() }}
+      </p>
       <p v-else-if="found.left || !coinMods.length" class="tnum text-gray-400">
         Trying them on your build{{
           coinMods.length ? `, ${found.left} to go` : ""
@@ -103,6 +106,7 @@
 import { computed, shallowRef } from "vue";
 import { AppConfig } from "../Config";
 import SwitchedOff from "./SwitchedOff.vue";
+import { engine, sayTrouble } from "./full-damage";
 import { sayGain } from "./gains";
 import {
   cannotWear,
