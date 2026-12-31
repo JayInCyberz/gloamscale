@@ -11,11 +11,12 @@ import {
   leastOf,
   rungsFor,
 } from "@/web/gloam/aim";
-import { onMiss, setCraftData } from "@/web/gloam/craft";
+import { basesOf, onMiss, setCraftData } from "@/web/gloam/craft";
 import { weightsFor } from "@/web/gloam/kit";
 import { defaultGloam } from "@/web/gloam/build";
 import {
   baseOf,
+  basePicks,
   bestBase,
   setPieceData,
   uniqueNamed,
@@ -458,5 +459,34 @@ describe("the build as a Path of Building code", () => {
     const s = skills.find((x) => x.name === "Shadow Assault")!;
     expect(s.own).toBeGreaterThan(0);
     expect(s.supports).toEqual(["Rapid Attacks I"]);
+  });
+});
+
+describe("bases to craft on", () => {
+  const picks = (kind: string, level = 91) =>
+    basePicks(kind, basesOf(kind), "Assassin", level);
+  const all = (kind: string) => {
+    const { yours, others } = picks(kind);
+    return [...yours.map((b) => b.name), ...others];
+  };
+  it("leaves out what nobody can find as a white one", () => {
+    expect(all("Ring")).toContain("Sapphire Ring");
+    for (const n of ["Ring", "Golden Hoop"])
+      expect(all("Ring")).not.toContain(n);
+    expect(all("Helmet")).not.toContain("Golden Visage");
+    expect(all("Dagger")).not.toContain("Ethereal Blade");
+  });
+  it("puts the best for your class and level first", () => {
+    const { yours } = picks("Body Armour");
+    expect(yours.length).toBe(12);
+    // a Shadow has little strength
+    expect(yours.every((b) => b.needs[0] < 20)).toBe(true);
+    expect(picks("Body Armour", 10).yours.every((b) => b.level <= 10)).toBe(
+      true,
+    );
+  });
+  it("lists each once", () => {
+    const got = all("Boots");
+    expect(new Set(got).size).toBe(got.length);
   });
 });

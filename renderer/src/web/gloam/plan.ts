@@ -30,8 +30,8 @@ export const isOn = (p: Plan | null | undefined, now: number): p is Plan =>
   p != null && now - p.at < LASTS;
 
 export interface PlanStep {
-  id: "sell" | "buy" | "run" | "after";
-  verb: "Sell" | "Buy" | "Fix" | "Run" | "Then";
+  id: "sell" | "order" | "fix" | "buy" | "run" | "after";
+  verb: "Sell" | "Order" | "Buy" | "Fix" | "Run" | "Then";
   title: string;
   why: string;
   mins: number;
@@ -55,10 +55,25 @@ export interface PlanInput {
   checked: { count: number; ex: number };
   /** currency in your counted tabs that is losing value */
   falling: Array<{ name: string; ex: number }>;
+  /** gaps in the exchange that fit your purse, the best first */
+  flips: Array<{
+    name: string;
+    n: number;
+    pay: number;
+    buy: string;
+    get: number;
+    sell: string;
+    /** left over when things go badly, in exalted */
+    least: number;
+  }>;
+  /** what you bought to sell on and still have */
+  held: Array<{ name: string; n: number }>;
   /** what your searches found, best for the money first */
   bids: Bid[];
   /** the next piece or gem to look for */
   next: Suggestion | null;
+  /** the first of them that you can buy, when `next` costs nothing */
+  piece?: Suggestion | null;
   goal: Step | null;
   /** money you have, in exalted; 0 is also "you never said" */
   have: number;
@@ -112,6 +127,18 @@ export function planTonight(s: PlanInput): Tonight {
   const sell: string[] = [];
   let sellMins = 0;
   let to: Place = { tab: "market", view: "selling" };
+  if (s.held.length) {
+    to = { tab: "market", view: "flips" };
+    sell.unshift(
+      `${s.held
+        .slice(0, 2)
+        .map((h) => `${h.n} × ${h.name}`)
+        .join(
+          " and ",
+        )} from your flips ${s.held.length + s.held[0].n > 2 ? "are" : "is"} still to sell.`,
+    );
+    sellMins += 2;
+  }
   if (s.falling.length) {
     to = { tab: "market", view: "movers" };
     const names = s.falling.slice(0, 2).map((f) => f.name);
@@ -147,10 +174,24 @@ export function planTonight(s: PlanInput): Tonight {
           : `Reprice ${s.due.length} listings`
         : s.checked.count && s.checked.ex >= WORTH
           ? "List what you checked"
-          : `Sell your ${s.falling[0].name}`,
+          : `Sell your ${(s.falling[0] ?? s.held[0]).name}`,
       why: `${sell.join(" ")} Do it first, so it can sell while you play.`,
       mins: five(Math.min(sellMins, s.mins * 0.2)),
       to,
+    });
+  }
+
+  // ---- orders on the exchange fill while you play
+  const [flip] = s.flips;
+  if (flip && s.aim !== "xp") {
+    const more = s.flips.length - 1;
+    steps.push({
+      id: "order",
+      verb: "Order",
+      title: `${flip.n} × ${flip.name} for ${flip.pay} ${flip.buy}`,
+      why: `Once you have them, offer them for ${flip.get} ${flip.sell}. That leaves about ${s.fmtEx(flip.least)}. Orders wait at the exchange while you play.${more ? ` ${more === 1 ? "One more" : `${more} more`} like it under Flips.` : ""}`,
+      mins: 5,
+      to: { tab: "market", view: "flips" },
     });
   }
 
@@ -198,18 +239,7 @@ export function planTonight(s: PlanInput): Tonight {
           to: { tab: "character", view: "fix" },
         };
       }
-      if (s.next) {
-        return {
-          ...(!s.next.want && !s.next.buy && { verb: "Fix" as const }),
-          title: s.next.title,
-          why:
-            s.next.why +
-            (s.next.want
-              ? " Press Find offers there, and this list picks the best one you can pay for."
-              : ""),
-          to: { tab: "character", view: "fix" },
-        };
-      }
+      if (s.next) return fromFix(s.next);
     }
     if (s.aim !== "xp" && farm && (farm.startEx ?? 0) > 0) {
       return {
@@ -221,6 +251,11 @@ export function planTonight(s: PlanInput): Tonight {
     return null;
   })();
   if (buy) steps.push({ id: "buy", verb: "Buy", mins: 5, ...buy });
+  // a free fix comes first, but an evening for an upgrade names one as well
+  if (s.aim === "upgrade" && buy?.verb === "Fix" && s.piece) {
+    steps.at(-1)!.id = "fix";
+    steps.push({ id: "buy", verb: "Buy", mins: 5, ...fromFix(s.piece) });
+  }
 
   // ---- the evening itself
   const mins = Math.max(10, left());
@@ -277,6 +312,17 @@ export function planTonight(s: PlanInput): Tonight {
 
   return { steps, expect: expectOf(s, money) };
 }
+/** a line of What to fix as a step */
+const fromFix = (f: Suggestion) => ({
+  ...(!f.want && !f.buy && { verb: "Fix" as const }),
+  title: f.title,
+  why:
+    f.why +
+    (f.want
+      ? " Press Find one there, and this list picks the best one you can pay for."
+      : ""),
+  to: { tab: "character", view: "fix" } as Place,
+});
 const NONE: Rate = { from: "none", why: "nothing" };
 
 function expectOf(

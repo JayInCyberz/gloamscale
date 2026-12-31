@@ -149,7 +149,7 @@ export const FARMS: Farm[] = [
     selfFound: true,
     rate: 5.5,
     rateNote: "creators' own claims: 20 divine in 3 to 4 h, 23 in 5 h",
-    tablets: "None. Tablet mods only help when you kill monsters.",
+    tablets: "No tablets: their mods only help when you kill monsters.",
     steps: [
       "Make the waystone rare with an Orb of Alchemy and use a Logbook.",
       "Blow up the bright gold chest markers first, then the dim ones.",
@@ -172,7 +172,7 @@ export const FARMS: Farm[] = [
     startNote: "one Inscribed Ultimatum",
     rate: null,
     rateNote: "only the full 30 rounds were tracked",
-    tablets: "None. It does not use a waystone.",
+    tablets: "No tablets: it does not use a waystone.",
     steps: [
       "Buy one Inscribed Ultimatum at a time.",
       "Pick the modifier your build ignores and leave early if a round goes badly.",

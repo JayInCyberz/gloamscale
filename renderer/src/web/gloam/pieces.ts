@@ -137,6 +137,38 @@ export function basesFor(kind: string): Base[] {
     .sort((a, b) => b.level - a.level || a.name.localeCompare(b.name));
 }
 
+/** only ever found as a unique */
+const NEVER_WHITE = new Set(["Ring", "Golden Visage"]);
+export interface BasePick {
+  /** they suit your class and level, the best first */
+  yours: Base[];
+  /** the rest of what can be crafted on, by name */
+  others: string[];
+}
+/** Bases to craft on; `names` are the ones there are odds for */
+export function basePicks(
+  kind: string,
+  names: string[],
+  className: string,
+  level: number,
+): BasePick {
+  const known = names.filter(
+    (n) => !NEVER_WHITE.has(n) && ITEM_BY_REF("ITEM", n)?.length,
+  );
+  const have = new Set(known);
+  const armed = !/^(Ring|Amulet|Belt)$/.test(kind);
+  const yours = basesFor(kind)
+    .filter((b) => have.has(b.name) && b.level <= level && suits(b, className))
+    .sort((a, b) =>
+      armed
+        ? worthOf(b) - worthOf(a) || b.level - a.level
+        : a.name.localeCompare(b.name),
+    )
+    .slice(0, armed ? 12 : undefined);
+  const top = new Set(yours.map((b) => b.name));
+  return { yours, others: known.filter((n) => !top.has(n)) };
+}
+
 const AT = { str: 0, dex: 1, int: 2 };
 /** Asks only for attributes the class has plenty of */
 export function suits(base: Base, className: string): boolean {

@@ -93,7 +93,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, watch } from "vue";
 import { AppConfig, saveConfig } from "../Config";
 import { usePoeninja } from "../background/Prices";
 import { worth } from "./checked";
@@ -102,6 +102,8 @@ import { go } from "./nav";
 import { AIMS, isOn, Plan, planTonight, sayMins, TIMES } from "./plan";
 import { playOf } from "./style";
 import { trendsOf } from "./trends";
+import { useDeals } from "./use-deals";
+import { useFlips } from "./use-flips";
 import { useGoals } from "./use-goals";
 import { useLedger } from "./use-ledger";
 import { useOffers } from "./use-offers";
@@ -144,6 +146,32 @@ function clock() {
   saveConfig();
 }
 
+const { fits, keep } = useFlips();
+const { open: deals, purse } = useDeals();
+/** the ones with some risk are for those who look for them */
+const flips = computed(() =>
+  fits.value
+    .filter((r) => r.level === "low")
+    .slice(0, 6)
+    .map(({ flip, stake }) => ({
+      name: flip.name,
+      buy: flip.buy,
+      sell: flip.sell,
+      n: stake!.n,
+      pay: stake!.pay,
+      get: stake!.get,
+      least: stake!.least,
+    })),
+);
+const trades = computed(
+  () =>
+    on.value != null &&
+    on.value.aim !== "xp" &&
+    !playOf(cfg.value).ssf &&
+    purse.value.free > 0,
+);
+watch(trades, (yes) => yes && keep(), { immediate: true });
+
 /** you pay with these, so there is nothing to sell */
 const COIN = new Set(["Divine Orb", "Exalted Orb"]);
 const falling = computed(() => {
@@ -181,6 +209,12 @@ const tonight = computed(() => {
       due: ssf ? [] : sales.value.filter((s) => s.nudge.act),
       checked: ssf ? { count: 0, ex: 0 } : worth.value,
       falling: ssf ? [] : falling.value,
+      flips: ssf ? [] : flips.value,
+      held: ssf
+        ? []
+        : deals.value
+            .filter((d) => d.kind === "exchange")
+            .map(({ name, n }) => ({ name, n })),
       bids: ssf ? [] : bids.value,
       next:
         cfg.value.character || cfg.value.worn.length
@@ -189,6 +223,9 @@ const tonight = computed(() => {
             ? { ...fixes.value[0], want: undefined, buy: undefined }
             : (fixes.value[0] ?? null)
           : null,
+      piece: ssf
+        ? null
+        : (fixes.value.slice(1).find((f) => f.want || f.buy) ?? null),
       goal: ssf ? null : (goals.value[0] ?? null),
       have: have.value,
       rate: rate.value,
