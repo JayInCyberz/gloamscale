@@ -11,7 +11,7 @@ import {
   skillsOf,
   totalOf,
 } from "@/web/gloam/full-damage";
-import type { DamageAnswer, DamageAsk, EngineSkill } from "@ipc/engine";
+import type { DamageAnswer, DamageAsk, EngineSkill, EngineStats } from "@ipc/engine";
 
 const skill = (name: string, more: Partial<EngineSkill>): EngineSkill => ({
   name,
@@ -51,7 +51,7 @@ beforeEach(() => {
     asked.push(a);
     return Promise.resolve<DamageAnswer>({
       ok: true,
-      opened: { skills, unread: [], level: 90 },
+      opened: { skills, unread: [], level: 90, stats: {} as EngineStats },
       said: a.ask?.list.map((l, i) => (l === "odd" ? false : 0.1 * (i + 1))),
     });
   });

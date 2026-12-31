@@ -11,6 +11,9 @@
     </template>
     <template #craft><craft-bench /></template>
     <template #log><craft-log /></template>
+    <template #ideas><ideas-view /></template>
+    <template #why><why-view /></template>
+    <template #rules><rules-view /></template>
     <template #play><coach-view /></template>
     <template #deaths><death-view /></template>
     <template #fix>
@@ -382,6 +385,9 @@ import PatchView from "./PatchView.vue";
 import CraftBench from "./CraftBench.vue";
 import CraftLog from "./CraftLog.vue";
 import GearPlan from "./GearPlan.vue";
+import IdeasView from "./IdeasView.vue";
+import RulesView from "./RulesView.vue";
+import WhyView from "./WhyView.vue";
 import WhyBox from "./WhyBox.vue";
 import Panes from "./Panes.vue";
 import { useGearPlan } from "./use-gear-plan";

@@ -1,0 +1,317 @@
+// Builds few people play that someone has shown to work. Each was played to
+// endgame by the person named, and its code was opened and worked out in the
+// app's own damage engine (`checked`). Written by hand; goes stale with a patch,
+// so every entry carries its dates and the page says so.
+import type { GloamConfig } from "./config";
+import { deals, factsOf, type PlayStyle } from "./style";
+import { SKILL_ROWS } from "./skill-data";
+
+/** Share of characters of level 90 and up in the trade league, in percent */
+export const SHARES_FROM = {
+  site: "mgn.gg",
+  day: "2026-12-21",
+  of: 124_060,
+} as const;
+export const SHARES: Record<string, number> = {
+  "Master at Arms": 23.52,
+  "Acolyte of Chayula": 14.13,
+  "Infiltrator": 8.92,
+  "Deadeye": 5.85,
+  "Gemling Legionnaire": 5.77,
+  "Infernalist": 5.64,
+  "Titan": 4.55,
+  "Assassin": 4.32,
+  "Knight": 4.11,
+  "Blood Mage": 3.01,
+  "Ritualist": 2.39,
+  "Spirit Walker": 2.3,
+  "Stormweaver": 2,
+  "Pathfinder": 1.94,
+  "Lich": 1.82,
+  "Shaman": 1.63,
+  "Tactician": 1.61,
+  "Smith of Kitava": 1.23,
+  "Martial Artist": 1.08,
+  "Chronomancer": 0.92,
+  "Disciple of Varashta": 0.79,
+  "Amazon": 0.53,
+  "Oracle": 0.53,
+  "Witchhunter": 0.45,
+  "Warbringer": 0.44,
+  "Invoker": 0.31,
+  "Abyssal Lich": 0.18,
+};
+
+export interface OffMeta {
+  id: string;
+  name: string;
+  className: string;
+  ascendancy: string;
+  /** the skill it is built on */
+  main: string;
+  link: string;
+  by: string;
+  /** the level it was played to, and the day it was last seen */
+  level: number;
+  day: string;
+  /** what the maker or the site said it cost, if anything */
+  cost?: string;
+  how: string[];
+  needs: string;
+  weak: string;
+  /** Path of Building's numbers for the code as it is, by the app's engine */
+  checked?: { damage: number; pool: number; day: string };
+}
+
+export const OFF_META: OffMeta[] = [
+  {
+    id: "bonestorm-totem",
+    name: "Bonestorm totems",
+    className: "Shadow",
+    ascendancy: "Assassin",
+    main: "Bonestorm",
+    link: "https://pob.codes/b/jrGveZs5PBn",
+    by: "Salty_Warrior",
+    level: 93,
+    day: "2026-12-27",
+    cost: "about 4 exalted",
+    how: [
+      "Spell Totem casts Bonestorm for you, so you never stand still to channel it.",
+      "Bonestorm's shrapnel impales, which stores damage in the enemy, and an attack of yours pulls it out.",
+    ],
+    needs:
+      "Power or endurance charges: every totem costs three of them. Without a source there are no totems.",
+    weak: "Totems have to be placed again in every new pack, so it is slower in open maps than a build that runs.",
+  },
+  {
+    id: "bone-cage-totem",
+    name: "Bone Cage totems",
+    className: "Druid",
+    ascendancy: "Oracle",
+    main: "Bone Cage",
+    link: "https://poe.ninja/poe2/pob/3593f",
+    by: "Patrik3791",
+    level: 94,
+    day: "2026-12-30",
+    cost: "about 1.8 divine",
+    how: [
+      "Bone Cage raises its spikes around whoever casts it. Cast by a totem in the middle of a pack, the spikes are where the enemies are and not where you are.",
+      "The spikes pin what touches them, so the pack stands still while the totem goes on.",
+    ],
+    needs: "Power or endurance charges for the totems.",
+    weak: "Its damage a second is modest, so long boss fights take patience.",
+  },
+  {
+    id: "father-frost",
+    name: "Whispering Ice comets",
+    className: "Druid",
+    ascendancy: "Oracle",
+    main: "Comet",
+    link: "https://pobb.in/nJX-XFnQRsIO",
+    by: "Kelvynn PoE",
+    level: 96,
+    day: "2026-12-28",
+    cost: "about 2 divine, without its Mageblood",
+    how: [
+      "The Whispering Ice is a staff that gives 2% spell damage for every 10 intelligence, so attributes on gear and tree turn into damage.",
+      "Its Icestorm hits many times, each crit gives energy, and Cast on Critical turns that into comets.",
+      "The staff also lowers elemental resistances by more than half on hit, so no curse is needed for that.",
+    ],
+    needs: "The Whispering Ice, and as much intelligence as you can get.",
+    weak: "It lives on energy shield with 1 life. Until the comets have energy, nothing much happens.",
+  },
+  {
+    id: "screamcatcher",
+    name: "Screamcatcher bone cages",
+    className: "Sorceress",
+    ascendancy: "Disciple of Varashta",
+    main: "Bone Cage",
+    link: "https://pobb.in/crwFNKQmTo1l",
+    by: "SoloHood",
+    level: 93,
+    day: "2026-12-25",
+    how: [
+      "Screamcatcher lets off Eternal Screams whenever you pin something, and Bone Cage pins everything it touches.",
+      "Sine Aequo halves what it takes to pin, so the staff goes off on enemies that would otherwise shrug it off.",
+      "Pinned enemies are pacified by the staff, which makes this safer than it looks.",
+    ],
+    needs: "Screamcatcher. Sine Aequo makes it comfortable.",
+    weak: "The staff rules out elemental damage. What can't be pinned doesn't scream.",
+  },
+  {
+    id: "ice-nova",
+    name: "Ice Nova",
+    className: "Sorceress",
+    ascendancy: "Chronomancer",
+    main: "Ice Nova",
+    link: "https://pobb.in/G2oElSvtq9_J",
+    by: "bLut",
+    level: 95,
+    day: "2026-12-30",
+    cost: "about 39 exalted",
+    how: [
+      "Ice Nova bursts around you, or around a Frostbolt if you aim near one, so you can fight from a distance.",
+      "It chills and freezes whole packs, which is a defence as much as an attack.",
+    ],
+    needs: "A big energy shield, since you are often close.",
+    weak: "Enemies that resist cold, until something lowers their resistance.",
+  },
+  {
+    id: "shield-wall",
+    name: "Shield Wall and warcries",
+    className: "Warrior",
+    ascendancy: "Smith of Kitava",
+    main: "Shield Wall",
+    link: "https://pobb.in/mcWmWLYxz6D7",
+    by: "BitJoker",
+    level: 96,
+    day: "2026-12-25",
+    how: [
+      "Shield Wall puts a row of earth in the ground. Any warcry or slam of yours shatters all of it at once.",
+      "The damage comes from the shield, so the armour you want for defence is what you hit with.",
+    ],
+    needs: "A shield with a lot of armour, and warcries that are ready often.",
+    weak: "Two steps for every pack: wall, then shout.",
+  },
+  {
+    id: "crit-wall",
+    name: "Critical Shield Wall",
+    className: "Warrior",
+    ascendancy: "Warbringer",
+    main: "Shield Wall",
+    link: "https://poe2db.tw/pob/8C4uc23GU1",
+    by: "KawaiiSorrow",
+    level: 95,
+    day: "2026-12-15",
+    how: [
+      "The same wall, built for critical hits instead of plain damage.",
+      "Blood Magic pays for skills with life, so no point or mod has to go into mana.",
+    ],
+    needs: "Crit chance from the tree and a good shield.",
+    weak: "Skills cost life, so you hurt yourself a little in every fight.",
+  },
+  {
+    id: "infernal-step",
+    name: "Oro's Sacrifice Infernal Step",
+    className: "Warrior",
+    ascendancy: "Smith of Kitava",
+    main: "Infernal Step",
+    link: "https://pobb.in/XglcSB22iANl",
+    by: "Trypan",
+    level: 89,
+    day: "2026-12-14",
+    cost: "the sword was about 0.07 divine",
+    how: [
+      "Oro's Sacrifice carries the skill. Each use teleports you into an enemy and marks you with a flame.",
+      "Every flame raises the damage you do, the strikes you make and the damage you take. You ride it as high as your defences let you.",
+    ],
+    needs: "Oro's Sacrifice, from level 54, and fire resistance to stand your own fire.",
+    weak: "It hurts you by design. Not one for hardcore.",
+  },
+  {
+    id: "permafrost-frag",
+    name: "Freeze and shatter crossbow",
+    className: "Mercenary",
+    ascendancy: "Witchhunter",
+    main: "Fragmentation Rounds",
+    link: "https://pobb.in/2_w0lCGKSNgF",
+    by: "Bigdaddy",
+    level: 90,
+    day: "2026-12-13",
+    how: [
+      "Permafrost Bolts freeze very well. Fragmentation Rounds then use up the freeze for an explosion.",
+      "Two buttons, and each does nothing special without the other. It is a good first lesson in how skills feed each other.",
+    ],
+    needs: "A crossbow with good damage. Nothing unique.",
+    weak: "Bosses freeze slowly, so there the big explosion comes only now and then.",
+  },
+  {
+    id: "falling-thunder",
+    name: "Redflare Falling Thunder",
+    className: "Monk",
+    ascendancy: "Martial Artist",
+    main: "Falling Thunder",
+    link: "https://pobb.in/o4P5PTiMUMga",
+    by: "TovaDough",
+    level: 95,
+    day: "2026-12-18",
+    cost: "about 1.5 divine",
+    how: [
+      "Falling Thunder spends power charges to send lightning out of the slam.",
+      "Redflare Conduit gives charges on hit and room for three more, so the next slam is loaded by the last one.",
+    ],
+    needs: "Redflare Conduit.",
+    weak: "The body armour empties the charges when they are full and shocks you, so spend them before that.",
+  },
+  {
+    id: "rapid-shot",
+    name: "Rapid Shot",
+    className: "Mercenary",
+    ascendancy: "Gemling Legionnaire",
+    main: "Rapid Shot",
+    link: "https://pobb.in/nfiXNmDkzA8B",
+    by: "Tanjar",
+    level: 92,
+    day: "2026-12-30",
+    cost: "about 114 exalted",
+    how: [
+      "A crossbow with a big clip of heated bolts: hold the button and sweep.",
+      "Every bolt is a hit from the weapon, so flat damage on gear counts many times a second.",
+    ],
+    needs: "A fast crossbow with a lot of damage.",
+    weak: "It was played with chaos resistance at -30%. Fix that first.",
+  },
+  {
+    id: "silverfist",
+    name: "Mighty Silverfist companion",
+    className: "Huntress",
+    ascendancy: "Spirit Walker",
+    main: "Companion",
+    link: "https://pobb.in/f3GLc1f0S-id",
+    by: "Jrad",
+    level: 90,
+    day: "2026-12-29",
+    cost: "self-found, on ordinary rares",
+    how: [
+      "A tamed boss does the fighting. Your points go into the companion and into staying alive.",
+      "It was played in hardcore without trading, so it doesn't depend on any one item.",
+    ],
+    needs: "Taming the beast yourself, which is a small hunt.",
+    weak: "The companion decides whom it hits. You steer it, you don't aim it.",
+  },
+];
+
+/** your own class first, then the rarest */
+export const ordered = (list: OffMeta[], className: string) =>
+  [...list].sort(
+    (a, b) =>
+      Number(b.className === className) - Number(a.className === className) ||
+      (SHARES[a.ascendancy] ?? 0) - (SHARES[b.ascendancy] ?? 0),
+  );
+
+/**
+ * Skills your weapons can carry in place of your main one: they do damage by
+ * themselves, are used the same way and fit what you hold.
+ */
+export function othersFor(cfg: GloamConfig, s: PlayStyle): string[] {
+  if (!s.main || s.way === "minion") return [];
+  const own = new Set((cfg.character?.skills ?? []).map((x) => x.name));
+  const kind = s.way === "spell" ? "Spell" : "Attack";
+  return Object.keys(SKILL_ROWS).filter((name) => {
+    const f = factsOf(name)!;
+    if (own.has(name) || !deals(f) || !f.kinds.has(kind)) return false;
+    if (kind === "Spell" && f.kinds.has("Attack")) return false;
+    if (
+      ["Persistent", "CreatesMinion", "Meta", "Herald", "Travel"].some((k) =>
+        f.kinds.has(k),
+      )
+    )
+      return false;
+    return (
+      !f.weapons.length ||
+      (s.held.length > 0
+        ? f.weapons.some((w) => s.held.includes(w))
+        : f.weapons.some((w) => s.weapons.includes(w)))
+    );
+  });
+}

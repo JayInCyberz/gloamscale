@@ -15,6 +15,9 @@ export const views = reactive({
     | "log"
     | "build"
     | "planner"
+    | "ideas"
+    | "why"
+    | "rules"
     | "damage",
   farm: "where" as "where" | "atlas" | "tablets" | "bosses" | "pace" | "ritual",
   market: "selling" as
@@ -119,6 +122,12 @@ export const AREAS: Area[] = [
             wide: true,
           },
           character(
+            "ideas",
+            "Builds to try",
+            "builds few people play that still work, and other skills for your gear",
+            "off meta offmeta unusual fun reroll new class league starter ideas",
+          ),
+          character(
             "build",
             "Build checklist",
             "you beside the build you follow",
@@ -164,6 +173,18 @@ export const AREAS: Area[] = [
             "play",
             "How to play",
             "skill order in maps and on bosses, weapon swaps",
+          ),
+          character(
+            "why",
+            "Why it works",
+            "what each skill, support, passive and item of a build is there for",
+            "explain logic reason synergy understand learn",
+          ),
+          character(
+            "rules",
+            "How the game works",
+            "the rules of damage, ailments and defence, with examples",
+            "mechanics learn guide increased more crit armour evasion freeze shock",
           ),
           character(
             "deaths",
@@ -370,6 +391,9 @@ export const PAGE_ART: Record<string, string> = {
   "tree": "Diamond",
   "character/craft": "Orb of Alchemy",
   "character/log": "Blacksmith's Whetstone",
+  "character/ideas": "Orb of Chance",
+  "character/why": "Uncut Support Gem",
+  "character/rules": "Scroll of Wisdom",
   "character/play": "Thawing Charm",
   "character/deaths": "Lesser Life Flask",
   "build": "Orb of Augmentation",
@@ -424,6 +448,7 @@ export const wanted = reactive({
   boss: "",
   farm: "",
   sold: "",
+  rule: "",
   asked: 0,
 });
 export type Place =
@@ -462,6 +487,7 @@ export function show(to: Place, what?: string) {
     if (to.view === "bosses") wanted.boss = what;
     if (to.view === "where") wanted.farm = what;
     if (to.view === "sold") wanted.sold = what;
+    if (to.view === "rules") wanted.rule = what;
     wanted.asked += 1;
   }
   go(to);

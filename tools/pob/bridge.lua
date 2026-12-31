@@ -8,6 +8,7 @@ local SLOT = {
 	["Set III main hand"] = "Weapon 1 Set 3", ["Set III off hand"] = "Weapon 2 Set 3",
 	["Body armour"] = "Body Armour", ["Left ring"] = "Ring 1", ["Right ring"] = "Ring 2",
 }
+local body
 local function finite(n)
 	return type(n) == "number" and n == n and n < 1e300 and n > -1e300 and n or 0
 end
@@ -38,10 +39,12 @@ local function both(env, minions)
 	return own(o) + (o.Minion and own(o.Minion) * (minions or 1) or 0)
 end
 
-local function about(group, active, skill)
-	local env = work(group, active)
+--- `skill`: as the build lists it, when it was opened
+local function about(group, active, skill, set)
+	local env = work(group, active, set)
 	if not env then return nil end
 	local o, s = env.player.output, env.player.mainSkill
+	skill = skill or s
 	local m = o.Minion
 	local count = calcs.getActiveSkillCount(s)
 	local from = m and own(m) > 0 and m or o
@@ -78,7 +81,7 @@ local function about(group, active, skill)
 	setmetatable(out.supports, { __jsontype = "array" })
 	setmetatable(out.dots, { __jsontype = "object" })
 	setmetatable(out.types, { __jsontype = "object" })
-	return out
+	return out, s
 end
 
 -- -------------------------------------------------------------------- gear
@@ -214,6 +217,24 @@ local function grow(list, class)
 	end
 end
 
+-- ----------------------------------------------------------- staying alive
+
+--- What keeps you alive, as the build's own page of numbers has it
+function body()
+	local o = build.calcsTab.mainOutput or {}
+	local out = {}
+	for key, from in pairs{ life = "Life", shield = "EnergyShield", mana = "Mana", ward = "Ward",
+		armour = "Armour", evasion = "Evasion", evade = "EvadeChance", deflect = "DeflectChance",
+		block = "EffectiveBlockChance", phys = "PhysicalDamageReduction",
+		fire = "FireResist", cold = "ColdResist", lightning = "LightningResist", chaos = "ChaosResist",
+		maxPhys = "PhysicalMaximumHitTaken", maxFire = "FireMaximumHitTaken", maxCold = "ColdMaximumHitTaken",
+		maxLightning = "LightningMaximumHitTaken", maxChaos = "ChaosMaximumHitTaken",
+		pool = "TotalEHP", regen = "LifeRegenRecovery", spirit = "Spirit", spiritLeft = "SpiritUnreserved" } do
+		out[key] = finite(o[from])
+	end
+	return setmetatable(out, { __jsontype = "object" })
+end
+
 -- ---------------------------------------------------------------- commands
 
 local base = {}
@@ -237,12 +258,12 @@ function DO.open(a)
 	for i, g in ipairs(build.skillsTab.socketGroupList) do
 		if g.enabled and g.source ~= "Default Attack" then
 			for j, skill in ipairs(g.displaySkillList or {}) do
-				list[#list + 1] = about(i, j, skill)
+				list[#list + 1] = (about(i, j, skill))
 			end
 		end
 	end
 	return { skills = list, unread = unread, enemy = build.configTab.input.enemyIsBoss or "Pinnacle",
-		level = build.characterLevel }
+		level = build.characterLevel, stats = body() }
 end
 
 --- How much more the skill does with each set of pieces, 0.1 = 10% more
@@ -308,6 +329,54 @@ function DO.supports(a)
 	end
 	table.sort(out, function(x, y) return x.more > y.more or x.more == y.more and x.name < y.name end)
 	return { setmetatable(out, { __jsontype = "array" }) }
+end
+
+--- What other skills would do in place of this one, with its supports, on the same
+--- gear and tree. A support that doesn't fit does nothing, and is counted out.
+function DO.skills(a)
+	local g = build.skillsTab.socketGroupList[a.group]
+	local was, main = g.gemList, build.mainSocketGroup
+	local mine = g.displaySkillList and g.displaySkillList[a.active]
+	local old = mine and mine.activeEffect.srcInstance
+	local out = {}
+	for i, name in ipairs(a.list) do
+		out[i] = false
+		local id, gem = gemCalled(name)
+		if id and old then
+			local list = {}
+			for _, x in ipairs(was) do
+				list[#list + 1] = x == old and { level = old.level, quality = old.quality or 0, count = 1, enabled = true,
+					enableGlobal1 = true, enableGlobal2 = true, gemId = id, nameSpec = gem.name, skillId = gem.grantedEffectId } or x
+			end
+			pcall(function()
+				g.gemList = list
+				build.skillsTab:ProcessSocketGroup(g)
+				local best, last
+				for j = 1, 5 do
+					local x, skill = about(a.group, j, nil, a.set)
+					-- past the last one it gives the last again
+					if not x or skill.activeEffect.grantedEffect == last then break end
+					last = skill.activeEffect.grantedEffect
+					if x.gem == gem.name and not x.once and (not best or x.own > best.own) then
+						x.fits = 0
+						for _, e in ipairs(skill.effectList or {}) do
+							if e.grantedEffect.support and e.srcInstance then x.fits = x.fits + 1 end
+						end
+						best = x
+					end
+				end
+				if best and best.own > 0 then
+					out[i] = { name = name, own = best.own, fits = best.fits, cooldown = best.cooldown,
+						types = best.types, dots = best.dots }
+				end
+			end)
+			g.gemList = was
+			build.skillsTab:ProcessSocketGroup(g)
+			build.mainSocketGroup = main
+		end
+	end
+	work(a.group, a.active, a.set)
+	return out
 end
 
 --- The same for single lines, as if one more mod like it were on your gear

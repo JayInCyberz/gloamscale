@@ -57,6 +57,9 @@
           </select></label
         >
         <span class="flex-1" />
+        <button class="btn" data-test="planner-why" @click="explain">
+          Why it works
+        </button>
         <button class="btn" data-test="planner-export" @click="copyCode">
           {{ copied || "Copy as Path of Building code" }}
         </button>
@@ -398,6 +401,12 @@ import TreePlan from "./TreePlan.vue";
 import { num, useMoney } from "./useMoney";
 import { type Stage, usePlanner } from "./use-planner";
 import { GUIDE, useTree } from "./use-tree";
+import { whose } from "./why-whose";
+
+function explain() {
+  whose.value = "guide";
+  go({ tab: "character", view: "why" });
+}
 
 /** Make a build or paste one, see it as in the game, and get it piece by piece */
 const cfg = computed(() => AppConfig().gloam);
