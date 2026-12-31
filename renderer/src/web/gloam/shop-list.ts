@@ -18,6 +18,17 @@ export function needsOf(
   return [...by].map(([name, count]) => ({ name, count }));
 }
 
+/** What is left to buy once your counted stash tabs gave theirs */
+export function leftToBuy(
+  needs: Need[],
+  held: Map<string, number>,
+): Array<Need & { have: number }> {
+  return needs.map((n) => {
+    const have = Math.min(n.count, held.get(n.name) ?? 0);
+    return { ...n, count: n.count - have, have };
+  });
+}
+
 export interface Pay {
   coin: Money;
   /** whole coins to offer */

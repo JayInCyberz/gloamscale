@@ -76,8 +76,8 @@
           /><b class="text-gray-100">{{ t.name }}</b>
           <span class="tnum ml-2 text-gray-500"
             ><template v-if="by.on">{{ partOf(t.id).length }} of </template
-            >{{ t.list.length }} kinds, counted
-            {{ howLong(now - t.at) }} ago</span
+            >{{ t.list.length === 1 ? "1 kind" : `${t.list.length} kinds` }},
+            counted {{ howLong(now - t.at) }} ago</span
           >
         </button>
         <span v-if="t.unpriced" class="tnum text-gray-500"
@@ -101,9 +101,14 @@
           <tr v-for="r in partOf(t.id)" :key="r.key">
             <td class="py-0.5">
               <span class="flex items-center gap-2"
-                ><item-art :named="r.art ?? r.name" :size="1.5" />{{
-                  r.name
-                }}</span
+                ><item-art :named="r.art ?? r.name" :size="1.5" />{{ r.name
+                }}<span
+                  v-if="needOf(r.name)"
+                  class="text-green-400"
+                  data-test="need"
+                  >keep {{ Math.min(r.count, needOf(r.name)) }}, What to fix
+                  needs {{ needOf(r.name) > 1 ? "them" : "it" }}</span
+                ></span
               >
             </td>
             <td class="text-right text-gray-300">
@@ -159,6 +164,7 @@ import { amend, put, type Row } from "./ledger";
 import { howLong } from "./sales";
 import StackForm from "./StackForm.vue";
 import { useLedger } from "./use-ledger";
+import { useNeeds } from "./use-needs";
 import { useSales } from "./use-sales";
 import { num, useMoney } from "./useMoney";
 
@@ -166,6 +172,7 @@ const { book, tabs, stashEx, now, addTab, dropTab, recount, keepDay } =
   useLedger();
 const { fmtEx, divToEx } = useMoney();
 const { list: combos } = useCombos();
+const { needOf } = useNeeds();
 const held = computed(() => {
   if (playOf(AppConfig().gloam).ssf) return [];
   const counts = new Map<string, number>();

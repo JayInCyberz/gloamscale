@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CoinPrice } from "@/web/gloam/coins";
-import { needsOf, payFor } from "@/web/gloam/shop-list";
+import { leftToBuy, needsOf, payFor } from "@/web/gloam/shop-list";
 import { uncutFor } from "@/web/gloam/spirit-gems";
 
 const way = (coin: string, each: number, coinEx: number): CoinPrice =>
@@ -42,5 +42,17 @@ describe("shopping list", () => {
   it("knows which skills come from a Spirit gem", () => {
     expect(uncutFor("Ghost Dance", 19)).toBe("Uncut Spirit Gem (Level 19)");
     expect(uncutFor("Blade of Night", 19)).toBe("Uncut Skill Gem (Level 19)");
+  });
+
+  it("leaves out what the stash has", () => {
+    const needs = [
+      { name: "Greater Storm Rune", count: 3 },
+      { name: "Greater Desert Rune", count: 1 },
+    ];
+    const held = new Map([["Greater Storm Rune", 5]]);
+    expect(leftToBuy(needs, held)).toEqual([
+      { name: "Greater Storm Rune", count: 0, have: 3 },
+      { name: "Greater Desert Rune", count: 1, have: 0 },
+    ]);
   });
 });

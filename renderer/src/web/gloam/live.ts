@@ -83,6 +83,7 @@ import { coinCall, isCoin } from "./prospero";
 import { COIN, sayTrend, trendsOf } from "./trends";
 import { useCoins } from "./use-coins";
 import { useCombos } from "./use-combos";
+import { useNeeds } from "./use-needs";
 
 const LABEL = {
   BUY: "Buy",
@@ -492,6 +493,13 @@ export const useLive = createGlobalState(() => {
   // ---- a stack: which coin to ask for it
   const coins = useCoins();
   const { partOf } = useCombos();
+  const { needOf } = useNeeds();
+  /** on your What to fix list, so it is not for sale */
+  const need = computed(() =>
+    plan.value === "average" && item.value?.rarity !== ItemRarity.Unique
+      ? needOf(item.value!.info.refName)
+      : 0,
+  );
   const inBulk = computed(
     () =>
       plan.value === "average" &&
@@ -502,6 +510,10 @@ export const useLive = createGlobalState(() => {
     if (inBulk.value) void coins.load();
   });
   const askTip = computed(() => {
+    if (need.value)
+      return count.value > need.value
+        ? `Keep ${need.value}, What to fix needs them`
+        : "Keep, What to fix needs it";
     const p = price.value;
     if (!inBulk.value || !p || p.mid * count.value < WORTH_SAYING) return "";
     const made = partOf(item.value!.info.refName);
@@ -556,7 +568,9 @@ export const useLive = createGlobalState(() => {
   const trend = computed(() => {
     if (inBulk.value && item.value) {
       const { refName } = item.value.info;
-      return COIN.has(refName) ? "" : sayTrend(trends.value.get(refName));
+      return COIN.has(refName) || need.value
+        ? ""
+        : sayTrend(trends.value.get(refName));
     }
     const b = before.value;
     const p = price.value;
