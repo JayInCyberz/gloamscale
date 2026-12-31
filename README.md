@@ -1,4 +1,4 @@
-# Gloamscale 1.168
+# Gloamscale 1.169
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -73,6 +73,8 @@ The page opens in your browser when Gloamscale starts, unless one is open alread
 **Back to the old way:** Settings, Hotkeys, untick **Small tag in the game, full sheet in the browser**, or press the button at the bottom of the Item page. Ctrl + = then opens the full card again and Ctrl + - shows the tag.
 
 **Will it make you stronger?** When an item would, the tag has a line for it, such as "+12% damage, −3% survival vs your left ring". Damage is worked out for your whole build, survival from life, energy shield and resistances. It needs your character read in once.
+
+**Can you wear it?** A piece that beats yours says when you lack the level, Strength, Dexterity or Intelligence for it, such as "beats your boots, once you have 32 more Dexterity". It also says what it does to the attributes your gems and gear need: "With it on you have 86 of the 98 Dexterity you need, 12 short."
 
 ## It follows you
 

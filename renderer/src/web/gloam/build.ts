@@ -440,6 +440,10 @@ export interface FitResult {
   /** the mods that carry the value, best first */
   carrying: string[];
   dead: number;
+  /** what you lack to wear it, such as 32 more Dexterity */
+  lacks?: Array<{ name: string; more: number }>;
+  /** what wearing it does to the attributes you need, in a sentence */
+  wear?: string;
 }
 
 /** Everything worth keeping about a piece you wear */
@@ -723,7 +727,84 @@ export function evaluateFit(
       .slice(0, 3)
       .map(labelOf),
     dead: mods.filter((m) => m.demand * m.quality < 0.8).length,
+    ...(usable ? wearOf(item, mods, cfg, weakest) : {}),
   };
+}
+
+const ATTRS = [
+  ["str", "Str", "Strength"],
+  ["dex", "Dex", "Dexterity"],
+  ["int", "Int", "Intelligence"],
+] as const;
+const givesOf = (mods: ScoredMod[], key: string) =>
+  mods.reduce(
+    (n, m) => n + (m.key === key || m.key === "allAttr" ? m.value : 0),
+    0,
+  );
+const joined = (parts: string[]) =>
+  parts.join(", ").replace(/, ([^,]*)$/, " and $1");
+
+/**
+ * Whether you can wear it, and what it does to the attributes your gems and
+ * gear need. Its own attributes don't count towards its own requirement.
+ */
+export function wearOf(
+  item: ParsedItem,
+  mods: ScoredMod[],
+  cfg: GloamConfig,
+  swap?: { slot: string; mods: ScoredMod[] },
+): Pick<FitResult, "lacks" | "wear"> {
+  const stats = cfg.character?.stats;
+  if (!stats) return {};
+  const level = item.requires?.level ?? 0;
+  const lacks: NonNullable<FitResult["lacks"]> = [];
+  const needs: string[] = [];
+  const haves: number[] = [];
+  for (const [key, stat, name] of ATTRS) {
+    const need = item.requires?.[key] ?? 0;
+    const have = (stats[stat] ?? 0) - (swap ? givesOf(swap.mods, key) : 0);
+    if (need > have) {
+      lacks.push({ name, more: need - have });
+      needs.push(`${need} ${name}`);
+      haves.push(have);
+    }
+  }
+  // only worth saying when the piece you take off gave some of it
+  const off =
+    swap &&
+    ATTRS.some(
+      ([key, , name]) =>
+        lacks.some((l) => l.name === name) && givesOf(swap.mods, key) > 0,
+    )
+      ? ` with your ${slotWords(swap.slot)} off`
+      : "";
+  if (lacks.length)
+    return {
+      lacks,
+      wear: `It needs ${joined(needs)}, and${off} you have ${joined(haves.map(String))}, so ${joined(lacks.map((l) => `${l.more} more ${l.name}`))} first.`,
+    };
+  if (cfg.level && level > cfg.level)
+    return {
+      lacks: [{ name: "levels", more: level - cfg.level }],
+      wear: `It needs level ${level}, and you are ${cfg.level}.`,
+    };
+  // what your gems and gear ask for, with this one on in place of yours
+  const lines: string[] = [];
+  for (const [key, stat, name] of ATTRS) {
+    const need = stats[`Req${stat}`] ?? 0;
+    const now = stats[stat] ?? 0;
+    const after =
+      now - (swap ? givesOf(swap.mods, key) : 0) + givesOf(mods, key);
+    if (after === now || need <= Math.min(now, after)) continue;
+    lines.push(
+      after >= need
+        ? `With it on you have the ${need} ${name} you need, so what was switched off works again.`
+        : after > now
+          ? `With it on you have ${after} of the ${need} ${name} you need, ${need - after} short.`
+          : `With it on you have ${after} ${name}, ${need - after} short of the ${need} you need${now >= need ? ", so something you use switches off" : ""}.`,
+    );
+  }
+  return lines.length ? { wear: lines.join(" ") } : {};
 }
 
 export interface Listing {
@@ -1064,7 +1145,7 @@ function mendsYou(fit: FitResult): string {
 export function verdict(
   ...args: Parameters<typeof judged>
 ): ReturnType<typeof judged> {
-  const v = judged(...args);
+  const v = wearing(judged(...args), args[1]);
   const [, fit, , ask] = args;
   const mends = ask == null ? mendsYou(fit) : "";
   if (!mends || !["SELL", "SKIP", "CHECK"].includes(v.kind)) return v;
@@ -1076,6 +1157,13 @@ export function verdict(
       v.kind === "SELL" ? "If yours is better, sell this one." : v.why
     }`,
   };
+}
+
+/** a piece for you says whether you can wear it, and what it does to your attributes */
+function wearing(v: Verdict, fit: FitResult): Verdict {
+  if (!fit.wear || !fit.upgrade || !["KEEP", "BUY", "CHECK"].includes(v.kind))
+    return v;
+  return { ...v, why: `${v.why} ${fit.wear}` };
 }
 
 function judged(
