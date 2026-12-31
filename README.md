@@ -185,6 +185,8 @@ The menu has a button for each area: Character, Farm, Market, Loot and Setup. Th
 
 **Character > Play > Why it works** explains the build you follow or your own character: where the damage comes from, which skills feed each other, what each support, passive and unique is there for, how it stays alive, and what you can change without breaking it. **How the game works**, beside it, has the rules of combat. **Character > Build > Builds to try** has ten builds few people play, each played to the endgame by someone, and tries other skills on the gear you have.
 
+After a patch, run `tools/make-coins.py` for the mods of Prospero's Coins.
+
 After a patch, run `tools/make-why.py` and look over `mechanics.ts` and `offmeta.ts`, which are written by hand.
 
 ## Build planner

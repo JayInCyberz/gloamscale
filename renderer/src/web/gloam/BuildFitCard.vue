@@ -121,6 +121,7 @@
 </template>
 
 <script setup lang="ts">
+import { coinCall, isCoin, linesOf } from "./prospero";
 import { computed, shallowRef, watch } from "vue";
 import { ItemRarity, ParsedItem } from "@/parser";
 import { AppConfig, saveConfig } from "@/web/Config";
@@ -240,17 +241,26 @@ const craft = computed(() =>
 const alone = computed(() =>
   playOf(AppConfig().gloam).ssf ? selfFound(props.item, fit.value) : null,
 );
+/** a Prospero's Coin goes by what it does for you */
+const coin = computed(() => {
+  if (!isCoin(props.item) || price.value) return null;
+  const c = coinCall(AppConfig().gloam, linesOf(props.item.rawText));
+  const kind = { good: "KEEP", mid: "CHECK", low: "SKIP" } as const;
+  return { kind: kind[c.tone], why: c.why };
+});
 const own = computed(() =>
-  advice.value
-    ? { kind: KIND[advice.value.move], why: advice.value.why }
-    : (alone.value ??
-      verdict(
-        props.item,
-        fit.value,
-        price.value,
-        ask.value,
-        AppConfig().gloam.minSellEx,
-      )),
+  coin.value
+    ? coin.value
+    : advice.value
+      ? { kind: KIND[advice.value.move], why: advice.value.why }
+      : (alone.value ??
+        verdict(
+          props.item,
+          fit.value,
+          price.value,
+          ask.value,
+          AppConfig().gloam.minSellEx,
+        )),
 );
 // the same call as the tag
 const call = computed(() =>
@@ -260,7 +270,7 @@ const call = computed(() =>
 );
 
 const label = computed(() =>
-  advice.value ? advice.value.label : LABEL[call.value.kind],
+  advice.value && !coin.value ? advice.value.label : LABEL[call.value.kind],
 );
 
 // the tag and the separate window show the same listings

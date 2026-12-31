@@ -76,6 +76,7 @@ import { engine, meOf } from "./full-damage";
 import { gainOf } from "./gains";
 import { wearLine } from "./wear";
 import { askFor, coinsOf, sayAsk } from "./coins";
+import { coinCall, isCoin, linesOf } from "./prospero";
 import { useCoins } from "./use-coins";
 
 const LABEL = {
@@ -383,6 +384,10 @@ export const useLive = createGlobalState(() => {
           why: worst.length ? `${worst.join(", ")}.` : w.why,
           tone: w.tone,
         };
+      }
+      // it is worth what it does for you, whatever buyers want on gear
+      if (isCoin(i) && !price.value) {
+        return coinCall(AppConfig().gloam, linesOf(i.rawText));
       }
       if (isTablet(i) && !price.value) {
         const t = readTablet(i);

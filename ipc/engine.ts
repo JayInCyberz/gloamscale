@@ -143,8 +143,9 @@ export type SkillAsk =
   | { do: "compare"; list: EnginePiece[][] }
   /** the same for how much raw damage it takes to kill you */
   | { do: "guard"; list: EnginePiece[][] }
-  /** "10% increased Attack Speed" */
+  /** "10% increased Attack Speed"; the lines of one mod have a line break between */
   | { do: "lines"; list: string[] }
+  | { do: "linesGuard"; list: string[] }
   | { do: "gems"; list: GemSwap[] }
   | { do: "points"; list: PointSwap[] }
   | { do: "pointsGuard"; list: PointSwap[] }

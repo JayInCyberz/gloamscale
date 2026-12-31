@@ -53,7 +53,7 @@
           <th class="font-normal">Item</th>
           <th class="text-right font-normal">Price</th>
           <th class="w-20 pl-4 font-normal">7 days</th>
-          <th class="text-right font-normal">Change</th>
+          <th class="text-right font-normal">In divines</th>
           <th class="w-28 pl-4 font-normal">Sell or hold</th>
         </tr>
       </thead>
@@ -143,7 +143,9 @@
       Show more ({{ more }} left)
     </button>
     <p class="text-gray-500">
-      poe.ninja, refreshed about every half hour. "Hold" and "sell first" hold
+      poe.ninja, refreshed about every half hour. The change is counted in
+      divines, because the exalted itself loses worth: something that costs as
+      many exalted as last week can still be down. "Hold" and "sell first" hold
       the past three days against everything else, and a trend can turn at any
       time. Rares have no trend, because no two are the same.
     </p>
