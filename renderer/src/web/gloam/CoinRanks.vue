@@ -44,6 +44,7 @@
         }}.
       </p>
       <template v-else>
+        <switched-off />
         <div :class="$style.cols" class="mt-2">
           <div v-for="[side, title] in SIDES" :key="side">
             <h4 class="text-gray-400">{{ title }}</h4>
@@ -101,6 +102,7 @@
 <script setup lang="ts">
 import { computed, shallowRef } from "vue";
 import { AppConfig } from "../Config";
+import SwitchedOff from "./SwitchedOff.vue";
 import { sayGain } from "./gains";
 import {
   cannotWear,

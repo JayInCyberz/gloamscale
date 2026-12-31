@@ -30,6 +30,7 @@
       Trying them on your build, {{ found.left }} to go. This can take a minute.
     </p>
     <template v-else>
+      <switched-off />
       <p v-if="found.now" class="tnum text-gray-300">
         Now: {{ found.now.names.join(", ") }},
         {{
@@ -115,6 +116,7 @@
 <script setup lang="ts">
 import { computed, shallowRef } from "vue";
 import { AppConfig } from "../Config";
+import SwitchedOff from "./SwitchedOff.vue";
 import { type Aim, loadAnoints, pickAnoints, rankAnoints } from "./anoint";
 import { engine } from "./full-damage";
 import { both, sayGain } from "./gains";

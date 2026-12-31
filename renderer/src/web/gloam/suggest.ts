@@ -544,6 +544,12 @@ export const fallsShort = (cfg: GloamConfig) => {
   return ATTRS.some(([a]) => stats[`Req${a}`] > stats[a]);
 };
 
+/** "Dexterity and Intelligence" */
+export const shortOf = (at: Attributes) =>
+  ATTRS.filter(([a]) => at[a].need > at[a].have)
+    .map(([, name]) => name)
+    .join(" and ");
+
 /** What is switched off for want of an attribute, and the cheapest way to it */
 function attributeSteps(
   cfg: GloamConfig,

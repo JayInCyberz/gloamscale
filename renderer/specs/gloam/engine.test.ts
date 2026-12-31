@@ -46,6 +46,20 @@ describe("the damage engine", () => {
     expect(each("Contagion").own).toBeCloseTo(44.4, 2);
   });
 
+  it("knows what kind of mod a line is where the code or copy leaves it out", () => {
+    const life = (mod: string) =>
+      pob.ask({
+        do: "open",
+        xml: read("pob-mixed.xml"),
+        worn: [{ slot: "Left ring", text: ring(mod) }],
+        enemy: "Pinnacle",
+      }).stats!.life;
+    // the first bonus: 30 life with one worn piece that has a life mod
+    const grant = "Grants Lesser Vitae Affinity";
+    const without = life("+50 to maximum Life");
+    expect(life(`+50 to maximum Life\r\n${grant}`)).toBeGreaterThan(without);
+  });
+
   it("works a build out with a jewel that changes the points around it", () => {
     const tree = openTree(
       JSON.parse(read("../../public/data/gloam/passive-tree.json")) as RawTree,

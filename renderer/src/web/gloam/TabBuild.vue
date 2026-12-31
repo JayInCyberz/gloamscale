@@ -124,12 +124,8 @@
           it had, and stats without a percentage stayed as they were. Press it
           again after a big change to your gear.
         </template>
-        <span v-if="off" class="block text-ember-400">
-          Something you wear is switched off for want of {{ off }}. Fix that
-          first, under What to fix, or these numbers are about a build without
-          it.
-        </span>
       </p>
+      <switched-off v-if="trying" />
       <button
         v-if="cfg.character?.code"
         class="btn-main mr-2 mt-1"
@@ -165,7 +161,8 @@ import { computed, shallowRef, watch, watchEffect } from "vue";
 import UiToggle from "@/web/ui/UiToggle.vue";
 import { AppConfig } from "../Config";
 import { buildWeights } from "./build-weights";
-import { attributesOf, engine } from "./full-damage";
+import { engine } from "./full-damage";
+import SwitchedOff from "./SwitchedOff.vue";
 import { both, type Gain, signed } from "./gains";
 import { sameWeights, weightsFromBuild } from "./kit";
 import PlayBox from "./PlayBox.vue";
@@ -230,21 +227,6 @@ watchEffect(() => {
   if (!waiting.value || !trying.value || worked.value.left) return;
   waiting.value = false;
   cfg.value.weights = { ...worked.value.weights };
-});
-const off = computed(() => {
-  const at = trying.value ? attributesOf(cfg.value) : undefined;
-  return at
-    ? (
-        [
-          ["Str", "Strength"],
-          ["Dex", "Dexterity"],
-          ["Int", "Intelligence"],
-        ] as const
-      )
-        .filter(([a]) => at[a].need > at[a].have)
-        .map(([, name]) => name)
-        .join(" and ")
-    : "";
 });
 function takeBuild() {
   if (fromBuild.value) cfg.value.weights = fromBuild.value;

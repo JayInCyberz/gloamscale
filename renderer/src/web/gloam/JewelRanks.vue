@@ -12,6 +12,7 @@
       Trying them on your build, {{ found.left }} to go.
     </p>
     <template v-else>
+      <switched-off />
       <div :class="$style.cols">
         <div v-for="base in BASES" :key="base">
           <h4 class="text-lg text-gray-100">{{ base }}</h4>
@@ -49,6 +50,7 @@
 <script setup lang="ts">
 import { computed, shallowRef } from "vue";
 import { AppConfig } from "../Config";
+import SwitchedOff from "./SwitchedOff.vue";
 import { sayGain } from "./gains";
 import { rankJewels } from "./jewel-gains";
 

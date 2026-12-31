@@ -117,6 +117,74 @@ local function about(group, active, skill, set)
 	return out, s
 end
 
+-- -------------------------------------------------------------- kinds of mod
+
+local function bare(line)
+	return (line:gsub("%(%-?[%d%.]+%-%-?[%d%.]+%)", "#"):gsub("%d+%.?%d*", "#"):gsub("\n", " "):lower())
+end
+local kinds
+--- The kinds a line on this item belongs to (life, attack, critical ...), by the game's own list
+local function kindsOf(line, item)
+	if not kinds then
+		kinds = {}
+		for _, list in ipairs{ "Item", "Desecrated", "Exclusive", "Corruption", "Prospero's Coin" } do
+			for _, m in pairs(data.itemMods[list] or {}) do
+				for _, l in ipairs(m) do
+					l = bare(l)
+					kinds[l] = kinds[l] or {}
+					table.insert(kinds[l], m)
+				end
+			end
+		end
+	end
+	local sure, shared
+	for _, m in ipairs(kinds[bare(line)] or {}) do
+		local fits = false
+		for i, key in ipairs(m.weightKey or {}) do
+			if (m.weightVal[i] or 0) > 0 and item.base.tags[key] then fits = true end
+		end
+		if fits then sure = sure or m.modTags end
+		-- a line that several mods write is of the kinds they all have
+		local both = {}
+		for _, tag in ipairs(shared or m.modTags) do
+			if not shared or isValueInArray(m.modTags, tag) then both[#both + 1] = tag end
+		end
+		shared = both
+	end
+	return sure or shared
+end
+--- Many build codes and copied items leave the kinds out. Bonuses "per equipped item with a
+--- critical modifier" and the like then count for nothing, so they are added when read, and
+--- left out again when written: the engine takes them there for lines it has yet to boost.
+local Item = common.classes.Item
+local parse, write = Item.ParseRaw, Item.BuildRaw
+function Item:ParseRaw(...)
+	parse(self, ...)
+	if not self.base or not self.base.tags then return end
+	for _, l in ipairs(self.explicitModLines or {}) do
+		if #(l.modTags or {}) > 0 then return end
+	end
+	for _, l in ipairs(self.explicitModLines or {}) do
+		local own = kindsOf(l.line, self)
+		if own and #own > 0 then l.modTags, l.kindsByUs = own, true end
+	end
+	for i, l in ipairs(self.implicitModLines or {}) do
+		local own = (self.base.implicitModTypes or {})[i]
+		if own and #own > 0 and #(l.modTags or {}) == 0 then l.modTags, l.kindsByUs = own, true end
+	end
+end
+function Item:BuildRaw(...)
+	local kept = {}
+	for _, list in ipairs{ self.implicitModLines or {}, self.explicitModLines or {} } do
+		for _, l in ipairs(list) do
+			if l.kindsByUs then kept[l], l.modTags = l.modTags, {} end
+		end
+	end
+	local raw = write(self, ...)
+	for l, own in pairs(kept) do l.modTags = own end
+	return raw
+end
+
 -- -------------------------------------------------------------------- gear
 
 --- The piece as it would be on you: at the quality yours has, since that is cheap
