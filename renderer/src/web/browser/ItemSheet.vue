@@ -276,6 +276,13 @@
             }}{{ jewel.better ? ", which gives" : ", gives" }}
             {{ sayGain(jewel.weakest.gain) }}.
           </p>
+          <p v-if="jewel.empty" class="tnum text-gray-300">
+            {{
+              jewel.empty === 1
+                ? "An empty jewel socket on your tree can take it."
+                : `${jewel.empty} empty jewel sockets on your tree can take it.`
+            }}
+          </p>
         </section>
         <augment-fit :name="item.info.refName" />
         <support-fit :name="item.info.refName" :level="item.gemLevel" />
@@ -625,7 +632,7 @@ import {
 import { attributesOf, engine, lacksWith, meOf } from "../gloam/full-damage";
 import { ownName, sayForeign, sayLack } from "../gloam/lacks";
 import { both, gainOf, sayGain, sayRate } from "../gloam/gains";
-import { isPlainJewel, jewelFit } from "../gloam/jewel-gains";
+import { emptySockets, isPlainJewel, jewelFit } from "../gloam/jewel-gains";
 import ItemArt from "../ui/ItemArt.vue";
 import { toneOf } from "../ui/art";
 import { go } from "../gloam/nav";
@@ -658,6 +665,7 @@ import KeyBox from "../gloam/KeyBox.vue";
 import { sayCombine } from "../gloam/combine";
 import { useNeeds } from "../gloam/use-needs";
 import { useCombos } from "../gloam/use-combos";
+import { useTree } from "../gloam/use-tree";
 import MyPrice from "../gloam/MyPrice.vue";
 import { ownTarget } from "../gloam/own";
 import { num, useMoney } from "../gloam/useMoney";
@@ -735,9 +743,17 @@ const about = computed(() =>
 );
 
 const fit = computed(() => item.value && evaluateFit(item.value, cfg.value));
+const tree = useTree();
+watch(
+  () => item.value && isPlainJewel(item.value),
+  (yes) => {
+    if (yes) void tree.open();
+  },
+  { immediate: true },
+);
 const jewel = computed(() =>
   item.value && isPlainJewel(item.value)
-    ? jewelFit(cfg.value, item.value)
+    ? jewelFit(cfg.value, item.value, emptySockets(cfg.value, tree.data.value))
     : undefined,
 );
 /** what it does for you next to what you wear there */

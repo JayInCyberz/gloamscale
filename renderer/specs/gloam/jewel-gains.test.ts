@@ -1,14 +1,17 @@
+import { readFileSync } from "node:fs";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { init } from "@/assets/data";
 import { parseClipboard } from "@/parser";
 import { defaultGloam, type GloamConfig } from "@/web/gloam/config";
 import {
+  emptySockets,
   isPlainJewel,
   jewelFit,
   rankJewels,
   sayJewel,
   wornGains,
 } from "@/web/gloam/jewel-gains";
+import { openTree } from "@/web/gloam/tree";
 import { setupTests } from "../vitest.setup";
 
 // the engine's part: a percent of damage for each percent of attack speed
@@ -89,6 +92,41 @@ describe("a jewel on your whole build", () => {
     });
     const alone = jewelFit(cfg([]), jewel("Emerald"))!;
     expect(sayJewel(alone)).toContain("You wear no jewel yet");
+  });
+  it("keeps one for an empty socket, even below your weakest", () => {
+    const c = cfg([worn("Strong", 4), worn("Weak", 3)]);
+    const weaker = jewel("Emerald", "Rare", 2);
+    expect(jewelFit(c, weaker)).toMatchObject({ first: false, better: false });
+    const fit = jewelFit(c, weaker, 2)!;
+    expect(fit).toMatchObject({ first: true, empty: 2 });
+    expect(sayJewel(fit)).toBe(
+      "About +2% damage. You have 2 empty jewel sockets on your tree, so it goes straight in.",
+    );
+    expect(sayJewel(jewelFit(c, weaker, 1)!)).toContain(
+      "You have an empty jewel socket on your tree",
+    );
+  });
+  it("counts the sockets on your tree that hold nothing", () => {
+    const tree = openTree(
+      JSON.parse(readFileSync("public/data/gloam/passive-tree.json", "utf8")),
+    );
+    const [a, b] = [...tree.nodes.values()].filter((n) => n.kind === "j");
+    const c = cfg([{ ...worn("A", 2), node: a.id }]);
+    expect(emptySockets(c, tree)).toBeNull();
+    c.myTree = {
+      spec: {
+        title: "Mine",
+        version: "1_0",
+        classId: 4,
+        ascendancy: "Shadow1",
+        nodes: [a.id, b.id],
+        sets: {},
+        attrs: {},
+      },
+      at: 0,
+    };
+    expect(emptySockets(c, undefined)).toBeNull();
+    expect(emptySockets(c, tree)).toBe(1);
   });
   it("says nothing until everything is worked out", () => {
     say.ready = false;
