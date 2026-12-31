@@ -4,12 +4,12 @@ Jay had a Claude Duet thread keep Gloamscale going while this project's session 
 
 ## Where we are
 
-- **On main:** 1.174. Published is still 1.156 until Jay presses Run workflow.
+- **On main:** 1.175. Published is still 1.156 until Jay presses Run workflow.
 - **Merging:** Jay said yes to merging each version once its tests pass. Publishing stays his press.
 - **Pull requests are tested on GitHub** (#109): build and tests, no packaging.
 - **Jay's wishes (31 Dec):** fewer, bigger versions that a player notices; no README-only or wording-only pull requests; short messages.
 
-## What the Duet session did, 1.157 to 1.174
+## What the Duet session did, 1.157 to 1.175
 
 - 1.157 to 1.159: README brought up to date with the app.
 - 1.160 to 1.162: plural, "a/an" (new `words.ts` `aOrAn`) and Patch page wording.
@@ -26,6 +26,7 @@ Jay had a Claude Duet thread keep Gloamscale going while this project's session 
 - 1.172: `spareAttrs`, `keptAttrs` and `sayKept` in suggest.ts: a gear step's `want.must` keeps the attributes the replaced piece gives when you have none to spare (engine attributes, else ReqX from the import).
 - 1.173: `actPenalty` and `PENALTY_LEVEL` in ipc/engine.ts; below level 65 with no `resistancePenalty` input, `campaignPenalty` in pob.ts shifts the imported resistances (`info.penalty`, a note on the Character tab) and `inCampaign` in main/src/pob/engine.ts adds the input for the engine.
 - 1.174: `info.treePoints` (set on import in TabCharacter.vue by `countPoints`, main plus the most-used weapon set); `pointsAt` and `questPoints` in suggest.ts (Path of Building's acts table) give a "points" step after the attribute steps.
+- 1.175: `whyThisSlot` takes the target's `els`; it speaks of `els[0]` (the search's must) first and names `els[1]` as optional.
 
 ## Next
 

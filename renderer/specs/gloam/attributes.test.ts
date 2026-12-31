@@ -51,6 +51,33 @@ beforeAll(async () => {
   await init("en");
 });
 
+describe("why a piece of gear", () => {
+  it("speaks of the resistance its search asks for", () => {
+    const cfg = you();
+    cfg.character!.stats = {};
+    cfg.res = { fire: 30, cold: -10, lightning: -20, chaos: 0 };
+    const uniq = (slot: string) => ({
+      slot,
+      name: slot,
+      mods: [],
+      rarity: "Unique" as const,
+    });
+    cfg.worn = [
+      ...["Helmet", "Body armour", "Boots", "Belt", "Amulet"].map(uniq),
+      ...["Left ring", "Right ring", "Set I main hand"].map(uniq),
+      { slot: "Gloves", name: "Ash Grip", mods: [], rarity: "Rare" },
+    ];
+    const gloves = suggest(cfg).find((s) => s.id === "gear-Gloves")!;
+    const [first] = gloves.want!.must;
+    const el = first.key === "coldRes" ? "cold" : "lightning";
+    expect(gloves.because).toContain(`${el} hits do about`);
+    const other = el === "cold" ? "lightning" : "cold";
+    expect(gloves.because).toContain(
+      `On top of it the search takes ${other} resistance or life`,
+    );
+  });
+});
+
 describe("spare passive points", () => {
   const points = (treePoints: number | undefined, level = 74) => {
     const cfg = you();
