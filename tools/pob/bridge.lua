@@ -175,18 +175,30 @@ local function wear(pieces)
 	return back
 end
 
---- A rune in an empty socket of what you wear: { slot, rune }
+--- What you wear in a slot
+local function worn(slot)
+	local at = build.itemsTab.slots[SLOT[slot] or slot]
+	return at and build.itemsTab.items[at.selItemId], at
+end
+--- The runes in its sockets, "None" where there is none
+local function inside(slot)
+	local item = worn(slot)
+	local out = {}
+	for i = 1, item and item.itemSocketCount or 0 do out[i] = item.runes[i] or "None" end
+	return out
+end
+--- A rune in an empty socket of what you wear: { slot, rune }, or in the place of
+--- the one in socket `at`; "None" takes that one out
 local function rune(p)
 	local tab = build.itemsTab
-	local slot = tab.slots[SLOT[p.slot] or p.slot]
-	local old = slot and tab.items[slot.selItemId]
-	if not old or not data.itemMods.Runes[p.rune] then return nil end
+	local old, slot = worn(p.slot)
+	if not old or p.rune ~= "None" and not data.itemMods.Runes[p.rune] then return nil end
 	local item = new("Item"):Item(old:BuildRaw())
-	local free
-	for i = item.itemSocketCount or 0, 1, -1 do
+	local free = p.at
+	for i = p.at and 0 or item.itemSocketCount or 0, 1, -1 do
 		if not item.runes[i] or item.runes[i] == "None" then free = i end
 	end
-	if not free then return nil end
+	if not free or free > (item.itemSocketCount or 0) then return nil end
 	for i = 1, free do item.runes[i] = item.runes[i] or "None" end
 	item.runes[free] = p.rune
 	item:UpdateRunes()
@@ -400,6 +412,12 @@ function DO.gems(a) return each(a, socket) end
 function DO.points(a) return each(a, points) end
 function DO.pointsGuard(a) return each(a, points, true) end
 function DO.runes(a) return each(a, rune) end
+function DO.runesGuard(a) return each(a, rune, true) end
+function DO.inside(a)
+	local out = {}
+	for i, slot in ipairs(a.list) do out[i] = inside(slot) end
+	return out
+end
 
 --- Every support that fits the skill and what it adds in a socket of its own
 function DO.supports(a)

@@ -203,7 +203,7 @@ const nothing = computed(() => {
   }
   return at.value
     ? "No mix in this price range helps right now. Allow more to spend."
-    : "No free rune sockets help here. Search the market to find gear.";
+    : "No free rune sockets help here. Search the market to find gear, or try other runes in what you wear under Build, Gems and jewels.";
 });
 const further = computed(() => {
   if (!at.value) return "Runes alone don't get further.";

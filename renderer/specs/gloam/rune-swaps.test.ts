@@ -1,0 +1,105 @@
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { init } from "@/assets/data";
+import { defaultGloam } from "@/web/gloam/config";
+import {
+  pointless,
+  rankRunes,
+  runeDoes,
+  worthBuying,
+} from "@/web/gloam/rune-swaps";
+import { setupTests } from "../vitest.setup";
+
+const said = vi.hoisted(() => ({
+  runes: {} as Record<string, string[] | undefined>,
+  adds: {} as Record<string, number>,
+}));
+vi.mock("@/web/gloam/full-damage", () => ({
+  skillsOf: () => ({ skills: [{}] }),
+  pickSkill: () => ({}),
+  runesIn: (_: unknown, __: unknown, slot: string) => said.runes[slot],
+  runeAdds: (
+    _: unknown,
+    __: unknown,
+    s: { slot: string; rune: string; at: number },
+    kind = "runes",
+  ) =>
+    kind === "runes"
+      ? 0
+      : (said.adds[`${s.rune}@${s.at}`] ?? said.adds[s.rune] ?? 0),
+}));
+const PRICES: Record<string, number> = {
+  "Storm Rune": 4,
+  "Greater Storm Rune": 0.5,
+  "Body Rune": 0.2,
+  "Glacial Rune": 90,
+};
+const priceOf = (name: string) => PRICES[name] ?? null;
+const gloves = () => {
+  const cfg = defaultGloam();
+  cfg.budgetEx = 20;
+  cfg.worn = [{ slot: "Gloves", name: "x", mods: [], category: "Gloves" }];
+  return cfg;
+};
+
+describe("runes in what you wear", () => {
+  beforeAll(async () => {
+    setupTests();
+    await init("en");
+  });
+  it("replaces the one you would miss least, and names the cheap ones", () => {
+    said.runes = { Gloves: ["Desert Rune", "Iron Rune"] };
+    said.adds = {
+      "None@1": -0.05,
+      "None@2": -0.01,
+      "Greater Storm Rune": 0.06,
+      "Storm Rune": 0.05,
+      "Body Rune": 0.02,
+      "Glacial Rune": 0.5,
+    };
+    const { slots, left } = rankRunes(gloves(), priceOf);
+    expect(left).toBe(0);
+    expect(slots[0].out?.rune).toBe("Iron Rune");
+    // the plain Storm costs more than the greater one, the Glacial too much
+    expect(slots[0].tries.map((t) => t.rune)).toEqual([
+      "Greater Storm Rune",
+      "Body Rune",
+    ]);
+  });
+  it("fills an empty socket first, and leaves what no number shows", () => {
+    said.runes = { Gloves: ["Rune of Renown", "None"] };
+    said.adds = { "Body Rune": 0.02 };
+    const [slot] = rankRunes(gloves(), priceOf).slots;
+    expect(slot.out).toBeNull();
+    expect(slot.blind.map((b) => b.rune)).toEqual(["Rune of Renown"]);
+    said.runes = { Gloves: ["Rune of Renown", "Iron Rune"] };
+    said.adds = { "None@2": -0.03 };
+    expect(rankRunes(gloves(), priceOf).slots[0].out?.rune).toBe("Iron Rune");
+  });
+  it("waits until all is known", () => {
+    said.runes = {};
+    expect(rankRunes(gloves(), priceOf)).toEqual({ slots: [], left: 1 });
+  });
+  it("knows what isn't worth buying", () => {
+    expect(pointless("Storm Rune", 4, priceOf)).toBe(true);
+    expect(pointless("Greater Storm Rune", 0.5, priceOf)).toBe(false);
+    const t = (rune: string, survival: number, ex: number) => ({
+      rune,
+      does: "",
+      ex,
+      gain: { damage: 0, survival },
+    });
+    expect(
+      worthBuying([t("b", 0.1, 5), t("a", 0.2, 3), t("c", 0.05, 1)]).map(
+        (x) => x.rune,
+      ),
+    ).toEqual(["a", "c"]);
+  });
+  it("says what one does", () => {
+    expect(runeDoes("Greater Storm Rune", "Gloves")).toBe(
+      "+18% to Lightning Resistance",
+    );
+    expect(runeDoes("Craiceann's Rune of Warding", "Body Armour")).toBe(
+      "50% reduced effect of Curses on you",
+    );
+  });
+});

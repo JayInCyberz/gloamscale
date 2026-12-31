@@ -120,6 +120,13 @@ export interface PointSwap {
   on?: Array<[number, number]>;
   off?: number[];
 }
+export interface RuneSwap {
+  slot: string;
+  /** "None" takes one out */
+  rune: string;
+  /** the socket, from 1; left out it is the first empty one */
+  at?: number;
+}
 export interface EngineSupport {
   name: string;
   more: number;
@@ -149,8 +156,11 @@ export type SkillAsk =
   | { do: "gems"; list: GemSwap[] }
   | { do: "points"; list: PointSwap[] }
   | { do: "pointsGuard"; list: PointSwap[] }
-  /** one rune in an empty socket of what you wear */
-  | { do: "runes"; list: Array<{ slot: string; rune: string }> }
+  /** one rune in an empty socket of what you wear, or in the place of another */
+  | { do: "runes"; list: RuneSwap[] }
+  | { do: "runesGuard"; list: RuneSwap[] }
+  /** slots: the runes in each, "None" for an empty socket */
+  | { do: "inside"; list: string[] }
   /** names of skills to try in its place */
   | { do: "skills"; list: string[] }
   /** every support that fits; the list holds one thing of no meaning */
@@ -174,12 +184,14 @@ export type EngineAnswer<A extends EngineAsk> = A extends AskOpen
   ? EngineOpened
   : A extends { do: "supports" }
     ? [EngineSupport[]]
-    : A extends { do: "skills" }
-      ? Array<EngineOther | false>
-      : A extends AskSkill
-        ? /** 0.1 = 10% more; false when it can't be worked out */
-          Array<number | false>
-        : Record<string, number | string | undefined>;
+    : A extends { do: "inside" }
+      ? string[][]
+      : A extends { do: "skills" }
+        ? Array<EngineOther | false>
+        : A extends AskSkill
+          ? /** 0.1 = 10% more; false when it can't be worked out */
+            Array<number | false>
+          : Record<string, number | string | undefined>;
 
 /** What a page sends: the build every time, since the engine may have been closed */
 export interface DamageAsk {
@@ -190,6 +202,6 @@ export type DamageAnswer =
   | {
       ok: true;
       opened: EngineOpened;
-      said?: Array<number | false | EngineSupport[] | EngineOther>;
+      said?: Array<number | false | string[] | EngineSupport[] | EngineOther>;
     }
   | { ok: false; error: string };

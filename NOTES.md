@@ -1,3 +1,8 @@
+**1.90: runes and soul cores tried in what you wear**
+
+- **Runes and soul cores tried in what you wear.** Under Character, Build, Gems and jewels, one press puts everything you can pay for into each piece, in place of the rune you would miss least, and ranks it by damage and survival for your whole build. The price stands next to it.
+- It says so when no number can show what one of your runes does, such as faster Glory for Eclipse.
+
 **1.89: empty coin slots, and what your unique jewels add**
 
 - **What to fix names empty slots for Prospero's Coins** once you have the ascendancy point that opens them.
