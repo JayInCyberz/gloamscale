@@ -145,6 +145,12 @@ export interface EngineOther {
   dots: Record<string, number>;
 }
 
+export interface CatalystSwap {
+  slot: string;
+  /** "Reaver", without "Catalyst" */
+  name: string;
+}
+
 /** What can be asked about a skill, one answer for each in the list */
 export type SkillAsk =
   | { do: "compare"; list: EnginePiece[][] }
@@ -163,6 +169,9 @@ export type SkillAsk =
    * "" is none */
   | { do: "instil"; list: string[] }
   | { do: "instilGuard"; list: string[] }
+  /** a ring or your amulet at 20% quality of one catalyst, in place of what it has */
+  | { do: "catalyse"; list: CatalystSwap[] }
+  | { do: "catalyseGuard"; list: CatalystSwap[] }
   /** slots: the runes in each, "None" for an empty socket; for "Amulet" the
    * passive points instilled in it */
   | { do: "inside"; list: string[] }

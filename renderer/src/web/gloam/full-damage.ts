@@ -16,6 +16,7 @@ import type {
   EngineSkill,
   EngineSupport,
   GemSwap,
+  CatalystSwap,
   RuneSwap,
   PointSwap,
   SkillAsk,
@@ -415,6 +416,17 @@ export const instilAdds = (
   kind: "instil" | "instilGuard" = "instil",
 ) =>
   about(cfg, skill, { kind, what: point }, point) as number | null | undefined;
+
+/** What a ring or your amulet does at 20% quality of this catalyst */
+export const catalystAdds = (
+  cfg: GloamConfig,
+  skill: EngineSkill,
+  swap: CatalystSwap,
+  /** "catalyseGuard": to what it takes to kill you instead */
+  kind: "catalyse" | "catalyseGuard" = "catalyse",
+) =>
+  about(cfg, skill, { kind, what: swap }, `${swap.slot}=${swap.name}`) as
+    number | null | undefined;
 
 /** What another gem, or another level of one, does for a skill */
 export const gemAdds = (cfg: GloamConfig, skill: EngineSkill, swap: GemSwap) =>

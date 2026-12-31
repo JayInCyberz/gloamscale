@@ -1,7 +1,14 @@
+**1.95: Catalysts for your rings and amulet**
+
+- **Catalysts for your rings and amulet.** One press tries every catalyst on each of them and ranks them by damage and survival, with the price of four. Under Build, Gems and jewels.
+- Copy a catalyst and the Item page says what it does on each ring and on your amulet, against the quality they have now.
+- "Most for your money" counts catalysts too.
+- Fixed: the new note about something switched off said the numbers leave it out. They count it as if it worked, and the note says so now.
+
 **1.94: Bonuses per worn piece count again**
 
 - Fixed: many build codes leave out what kind each mod is (life, attack, critical and so on). Bonuses that count your worn pieces "with a critical modifier" then counted for nothing. The app now fills the kinds in from the game's own list. SiahZ's Blade of Night reads about 8% higher, and copied items and Prospero's Coins with such a bonus are judged rightly.
-- Fixed: when something you wear is switched off for want of an attribute, the lists that try things on your build say so, since their numbers are about a build without it.
+- Fixed: when something you wear is switched off for want of an attribute, the lists that try things on your build say so.
 
 **1.93: what a copied rune or emotion does for you**
 

@@ -4,6 +4,7 @@ import { createGlobalState } from "@vueuse/core";
 import { AppConfig } from "../Config";
 import { anoints, loadAnoints, pickAnoints, rankAnoints } from "./anoint";
 import { Bid, gainOf, pickOne, rankBids, survivalOf } from "./gains";
+import { PER_PIECE, rankCatalysts } from "./catalysts";
 import { outIsBlind, PLAIN, rankRunes } from "./rune-swaps";
 import { attributesOf, meOf, addsOf } from "./full-damage";
 import type { ShopResult } from "./shop";
@@ -97,7 +98,14 @@ export const useOffers = createGlobalState(() => {
       ? rankAnoints(cfg.value, itemEx, cfg.value.budgetEx || 1)
       : null;
   });
-  const left = computed(() => swaps.value.left + (points.value?.left ?? 0));
+  const quality = computed(() =>
+    trying.value
+      ? rankCatalysts(cfg.value, itemEx, cfg.value.budgetEx || 1)
+      : { slots: [], left: 0 },
+  );
+  const left = computed(
+    () => swaps.value.left + (points.value?.left ?? 0) + quality.value.left,
+  );
   const small = computed((): Bid[] => {
     if (left.value) return [];
     const best = pickOne(
@@ -121,6 +129,24 @@ export const useOffers = createGlobalState(() => {
             about: `${r.does}, ${s.out ? `in place of ${s.out.rune} (${s.out.does})` : "in the empty socket"}`,
           },
         ];
+      }),
+      ...quality.value.slots.flatMap((s): Bid[] => {
+        const r = pickOne(
+          s.rows.flatMap((r) => (r.ex == null ? [] : [{ ...r, ex: r.ex }])),
+        );
+        return r
+          ? [
+              {
+                id: `quality-${s.slot}`,
+                slot: `Quality on your ${s.slot.toLowerCase()}`,
+                name: r.name,
+                price: fmtEx(r.ex),
+                ex: r.ex,
+                gain: r.gain,
+                about: `About ${PER_PIECE} of them make its ${r.kind} mods 20% stronger.`,
+              },
+            ]
+          : [];
       }),
       ...(best
         ? [

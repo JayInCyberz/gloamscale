@@ -248,6 +248,35 @@ local function worn(slot)
 	local at = build.itemsTab.slots[SLOT[slot] or slot]
 	return at and build.itemsTab.items[at.selItemId], at
 end
+local CATALYSTS = {}
+for i, name in ipairs{ "Flesh", "Neural", "Carapace", "Uul-Netol's", "Xoph's", "Tul's", "Esh's",
+	"Chayula's", "Reaver", "Sibilant", "Skittering", "Adaptive", "Necrotic" } do CATALYSTS[name] = i end
+--- A ring or your amulet at 20% quality of one kind of catalyst: { slot, name }
+local function catalyse(p)
+	local tab = build.itemsTab
+	local old, slot = worn(p.slot)
+	if not old or old.corrupted or not CATALYSTS[p.name] then return nil end
+	local item = new("Item"):Item(old:BuildRaw())
+	for _, list in ipairs{ item.implicitModLines, item.explicitModLines } do
+		for _, l in ipairs(list) do
+			-- boosted already, and by how much each line was can't be told
+			if l.kindsByUs and (old.catalystQuality or 0) > 0 then return nil end
+			l.kindsByUs = nil
+		end
+	end
+	item.catalyst = CATALYSTS[p.name]
+	item.catalystQuality = math.max(20, old.catalystQuality or 0)
+	item:BuildAndParseRaw()
+	tab:AddItem(item, true)
+	slot:SetSelItemId(item.id)
+	return function()
+		slot:SetSelItemId(old.id)
+		tab.items[item.id] = nil
+		for i, id in ipairs(tab.itemOrderList) do
+			if id == item.id then table.remove(tab.itemOrderList, i) break end
+		end
+	end
+end
 --- Your amulet with another passive point instilled, by its name; "" for none
 local function instil(name)
 	local tab = build.itemsTab
@@ -513,6 +542,8 @@ function DO.runes(a) return each(a, rune) end
 function DO.runesGuard(a) return each(a, rune, true) end
 function DO.instil(a) return each(a, instil) end
 function DO.instilGuard(a) return each(a, instil, true) end
+function DO.catalyse(a) return each(a, catalyse) end
+function DO.catalyseGuard(a) return each(a, catalyse, true) end
 function DO.inside(a)
 	local out = {}
 	for i, slot in ipairs(a.list) do out[i] = inside(slot) end

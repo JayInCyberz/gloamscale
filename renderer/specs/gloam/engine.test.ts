@@ -60,6 +60,24 @@ describe("the damage engine", () => {
     expect(life(`+50 to maximum Life\r\n${grant}`)).toBeGreaterThan(without);
   });
 
+  it("tries quality on a ring, for the kinds of mod it has", () => {
+    const { skills } = pob.ask({
+      do: "open",
+      xml: read("pob-mixed.xml"),
+      worn: [{ slot: "Left ring", text: ring("+100 to maximum Life") }],
+      enemy: "Pinnacle",
+    });
+    const { group, active } = skills[0];
+    const list = ["Flesh", "Tul's", "Refined"].map((name) => ({
+      slot: "Left ring",
+      name,
+    }));
+    const got = pob.ask({ do: "catalyseGuard", group, active, list });
+    expect(got[0]).toBeGreaterThan(0);
+    expect(got[1]).toBe(0);
+    expect(got[2]).toBe(false);
+  });
+
   it("works a build out with a jewel that changes the points around it", () => {
     const tree = openTree(
       JSON.parse(read("../../public/data/gloam/passive-tree.json")) as RawTree,
