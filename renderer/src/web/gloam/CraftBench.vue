@@ -214,13 +214,16 @@
           isn't counted.
         </p>
       </template>
+      <p v-else-if="!shown" class="text-gray-400">
+        Trying every way to craft it. This takes a moment.
+      </p>
     </template>
   </div>
 </template>
 
 <script setup lang="ts">
 import { whyFailed } from "@/web/price-check/trade/common";
-import { computed, shallowRef, watch } from "vue";
+import { computed, onMounted, shallowRef, watch } from "vue";
 import { AppConfig } from "../Config";
 import { useLeagues } from "../background/Leagues";
 import type { PriceCheckWidget } from "../overlay/interfaces";
@@ -400,8 +403,11 @@ const level = shallowRef(75);
 const basePrice = shallowRef(1);
 const price = computed(() => Math.max(0, Number(basePrice.value) || 0));
 
+// trying every way out takes a moment, so the page shows itself first
+const shown = shallowRef(false);
+onMounted(() => setTimeout(() => (shown.value = true), 50));
 const plan = computed(() =>
-  base.value && kinds.value[slot.value]
+  shown.value && base.value && kinds.value[slot.value]
     ? bench.scratchFor(
         base.value,
         kinds.value[slot.value][1],

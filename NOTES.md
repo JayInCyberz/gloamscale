@@ -1,3 +1,8 @@
+**1.111: Craft a piece opens at once**
+
+- Craft a piece opens at once. It froze for about a second before, because it tried every way to craft first. The odds are the same.
+- Prices that were looked up once are remembered until new ones arrive, so pages with many prices have less to do.
+
 **1.110: One step for free support sockets**
 
 - What to fix named every skill with a free support socket as a step of its own, up to three in a row. It is one step now, with the skill that hits first, and it says that a support matters less on a buff.

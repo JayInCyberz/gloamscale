@@ -120,8 +120,18 @@ export const CRAFT_OMENS = [
   WHITTLE,
 ];
 
-const countOf = (mods: Piece[], side: Side) =>
-  mods.reduce((n, m) => (m.side === side ? n + 1 : n), 0);
+// These run millions of times while a page opens, so they are plain loops
+// that make nothing new.
+const countOf = (mods: Piece[], side: Side) => {
+  let n = 0;
+  for (let i = 0; i < mods.length; i += 1) if (mods[i].side === side) n += 1;
+  return n;
+};
+const clashes = (m: Piece, mods: Piece[]) => {
+  for (let i = 0; i < mods.length; i += 1)
+    if (mods[i].side === m.side && mods[i].group === m.group) return true;
+  return false;
+};
 
 /** A random mod that fits, or none */
 function draw(
@@ -131,20 +141,17 @@ function draw(
   dice: Dice,
   side?: Side,
 ): Piece | null {
-  const full = {
-    p: countOf(mods, "p") >= cap || side === "s",
-    s: countOf(mods, "s") >= cap || side === "p",
-  };
-  if (full.p && full.s) return null;
-  const ok = (m: Piece) =>
-    !full[m.side] &&
-    !mods.some((o) => o.side === m.side && o.group === m.group);
+  const noP = side === "s" || countOf(mods, "p") >= cap;
+  const noS = side === "p" || countOf(mods, "s") >= cap;
+  if (noP && noS) return null;
   // most tries hit at once; look at every one only when they don't
   for (let i = 0; i < 12 && pool.length; i += 1) {
     const m = pool[Math.floor(dice() * pool.length)];
-    if (ok(m)) return m;
+    if (!(m.side === "p" ? noP : noS) && !clashes(m, mods)) return m;
   }
-  const can = pool.filter(ok);
+  const can = pool.filter(
+    (m) => !(m.side === "p" ? noP : noS) && !clashes(m, mods),
+  );
   return can.length ? can[Math.floor(dice() * can.length)] : null;
 }
 

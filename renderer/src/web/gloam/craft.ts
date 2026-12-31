@@ -273,7 +273,9 @@ export function fitWorth(
   fixed: ScoredMod[],
 ) {
   const vec = (lines: ScoredMod[]): Vec => {
-    const v: Vec = [0, 0, 0, 0, 0];
+    // starts as fractions, or the engine keeps two kinds of list apart
+    const v: Vec = [0.5, 0.5, 0.5, 0.5, 0.5];
+    v.fill(0);
     for (const m of lines) {
       if (m.els.length) for (const el of m.els) v[EL_AT[el]] += m.value;
       else if (m.key) v[0] += (cfg.weights[m.key] ?? 0) * m.quality;
@@ -287,15 +289,15 @@ export function fitWorth(
       cfg.useCaps && base[el] != null
         ? Math.max(0, RES_CAP - base[el]!)
         : Infinity,
-  }));
+  })).filter((p) => p.each);
   const start = vec(fixed);
   const worth = (mods: Piece[]) => {
     let sum = start[0];
-    for (const m of mods) sum += m.v[0];
-    for (const { at, each, room } of per) {
-      if (!each) continue;
+    for (let i = 0; i < mods.length; i += 1) sum += mods[i].v[0];
+    for (let k = 0; k < per.length; k += 1) {
+      const { at, each, room } = per[k];
       let gain = start[at];
-      for (const m of mods) gain += m.v[at];
+      for (let i = 0; i < mods.length; i += 1) gain += mods[i].v[at];
       sum += each * Math.min(gain, room);
     }
     return sum;
