@@ -663,7 +663,7 @@ export function adviseCraft(
     `its fit reaches ${Math.round(goal * 10) / 10} (now ${before})`,
     "the steps above are used up",
   ];
-  if (sure.worse >= 0.05) stop.push("it got worse: don't chase it");
+  if (sure.worse >= 0.05) stop.push("it gets worse, rather than chase it back");
   return {
     kind: "try",
     title: "Worth a try",
@@ -985,7 +985,8 @@ export function roughly(chance: number): string {
   if (chance >= 0.95) return "nearly 10 in 10";
   if (chance >= 0.62) return `about ${Math.round(chance * 10)} in 10`;
   if (chance >= 0.4) return "about 1 in 2";
-  return `about 1 in ${Math.round(1 / chance)}`;
+  if (!(chance >= 0.001)) return "under 1 in 1,000";
+  return `about 1 in ${Math.round(1 / chance).toLocaleString("en-US")}`;
 }
 
 /** What to do when a step misses: go on, go on only with a good one, or stop */

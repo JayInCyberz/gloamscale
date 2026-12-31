@@ -16,6 +16,7 @@ import type {
   TreeSpec,
 } from "./config";
 import { meOf, pickSkill, skillsOf, totalOf } from "./full-damage";
+import { shortLines } from "./suggest";
 import { freeName, namesIn, openNew } from "./builds";
 import { baseClass, weightsFor } from "./kit";
 import { classNow } from "./profiles";
@@ -148,6 +149,12 @@ export const usePlanner = createGlobalState(() => {
           once: skill.once ?? false,
         }
       : null;
+  });
+  /** what the planned build lacks of each attribute, at the planned level */
+  const plannedShort = computed(() => {
+    const p = planned.value;
+    const at = p && skillsOf(p)?.attributes;
+    return at ? shortLines(at) : [];
   });
   const yourHit = computed(() => {
     const all = skillsOf(cfg.value)?.skills;
@@ -403,6 +410,7 @@ export const usePlanner = createGlobalState(() => {
     old,
     planned,
     plannedHit,
+    plannedShort,
     yourHit,
     build,
     pieceIn,

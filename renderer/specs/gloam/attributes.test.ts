@@ -1,7 +1,12 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { defaultGloam } from "@/web/gloam/config";
 import { mainSkill } from "@/web/gloam/style";
-import { type Attributes, shortOf, suggest } from "@/web/gloam/suggest";
+import {
+  type Attributes,
+  shortLines,
+  shortOf,
+  suggest,
+} from "@/web/gloam/suggest";
 import { tradeIdOf } from "@/web/gloam/shop";
 import { init } from "@/assets/data";
 import { setupTests } from "@specs/vitest.setup";
@@ -46,6 +51,21 @@ beforeAll(async () => {
 });
 
 describe("missing attributes", () => {
+  it("says what a planned build lacks", () => {
+    const fine = at(10, 10);
+    expect(
+      shortLines({
+        Str: fine,
+        Dex: at(72, 98, 0, ["Shadow Assault"]),
+        Int: at(40, 61, 0, ["Support gems", "Ornate Knife,Main Hand"]),
+      }),
+    ).toEqual([
+      "Shadow Assault needs 98 Dexterity and the build has 72, so it is switched off. That is 6 attribute points on the passive tree.",
+      "Your support gems and Ornate Knife need up to 61 Intelligence and the build has 40, so they are switched off. That is 5 attribute points on the passive tree.",
+    ]);
+    expect(shortLines({ Str: fine, Dex: fine, Int: fine })).toEqual([]);
+  });
+
   it("names each attribute something you use is switched off for", () => {
     const fine = { need: 10, have: 10 };
     const at = { Str: fine, Dex: { need: 98, have: 72 }, Int: fine };

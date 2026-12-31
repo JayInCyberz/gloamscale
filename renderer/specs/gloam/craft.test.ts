@@ -190,5 +190,8 @@ describe("what an orb can add", () => {
     expect(roughly(0.5)).toBe("about 1 in 2");
     expect(roughly(0.71)).toBe("about 7 in 10");
     expect(roughly(0.99)).toBe("nearly 10 in 10");
+    expect(roughly(0.0004)).toBe("under 1 in 1,000");
+    expect(roughly(0)).toBe("under 1 in 1,000");
+    expect(roughly(0.0012)).toBe("about 1 in 833");
   });
 });
