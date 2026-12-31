@@ -11,6 +11,11 @@
       It needs the pieces you wear.
     </p>
     <template v-else-if="shown">
+      <p v-if="unseen" class="text-gray-400" data-test="plan-unseen">
+        It plans with the {{ cfg.worn.length }}
+        {{ cfg.worn.length > 1 ? "pieces" : "piece" }} read in so far, and
+        leaves the other slots as they are.
+      </p>
       <div class="mt-1 flex items-center gap-3">
         <label class="flex items-center gap-1 text-gray-400"
           >Spend at most
@@ -173,11 +178,12 @@ import ItemArt from "../ui/ItemArt.vue";
 import { glyphOfSlot } from "../ui/art";
 import { AppConfig, saveConfig } from "../Config";
 import { ELEMENTS } from "./config";
-import { goalOf } from "./suggest";
+import { goalOf, unseenSlots } from "./suggest";
 import { useGearPlan } from "./use-gear-plan";
 import { useMoney } from "./useMoney";
 
 const cfg = computed(() => AppConfig().gloam);
+const unseen = computed(() => unseenSlots(cfg.value).length);
 const { fmtEx } = useMoney();
 const { plans, unknown, stale, at, step, error, search, stop, searches } =
   useGearPlan();

@@ -139,6 +139,16 @@
               This goes by your resistances alone. Read in your character above,
               and it names the piece to replace, your gems and your runes.
             </p>
+            <p v-else-if="unseen" class="mb-1 text-gray-300" data-test="unseen">
+              {{
+                unseen > 1
+                  ? `${unseen} pieces aren't read in, so for those`
+                  : "One piece isn't read in, so for that one"
+              }}
+              this goes by your resistances alone. Price check
+              {{ unseen > 1 ? "each one" : "it" }} in the game and say "I wear
+              this" on the Item page.
+            </p>
             <p v-if="!plan.length" class="text-gray-400">
               Nothing stands out: no slot is far behind{{
                 lacking ? "" : " and your resistances are on target"
@@ -416,7 +426,7 @@ import { classNow, titleOf } from "./profiles";
 import { freshWeights, playOf, needRes } from "./style";
 import { useProfiles } from "./use-profiles";
 import SheetBox from "./SheetBox.vue";
-import { goalOf, maxGemLevel, Suggestion, Want } from "./suggest";
+import { goalOf, maxGemLevel, Suggestion, unseenSlots, Want } from "./suggest";
 import BestBuys from "./BestBuys.vue";
 import BuildCheck from "./BuildCheck.vue";
 import BuildPlanner from "./BuildPlanner.vue";
@@ -450,6 +460,8 @@ const who = computed(() => cfg.value.character);
 const hasCharacter = computed(
   () => who.value != null || cfg.value.worn.length > 0,
 );
+/** saved piece by piece: how many are still missing */
+const unseen = computed(() => unseenSlots(cfg.value).length);
 const heading = computed(() =>
   who.value
     ? `Level ${Math.max(who.value.level, cfg.value.level)} ${
