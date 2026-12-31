@@ -147,3 +147,16 @@ export function sayCombine(c: Combo, name: string): string {
   const these = [n > 1 ? `${n} of these` : "it", ...rest].join(" and ");
   return `Make ${these} into ${c.to} first, ${c.where}: it sells for about ${Math.round(c.gain * 100)}% more.`;
 }
+
+/** What you hold enough of to put together, the most gain first; in divines */
+export function heldCombos(list: Combo[], countOf: (name: string) => number) {
+  return list
+    .map((c) => {
+      const sets = Math.min(
+        ...c.from.map((f) => Math.floor(countOf(f.name) / f.n)),
+      );
+      return { c, sets, more: sets * (c.brings - c.cost) };
+    })
+    .filter((h) => h.sets > 0)
+    .sort((a, b) => b.more - a.more);
+}

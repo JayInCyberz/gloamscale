@@ -1,3 +1,9 @@
+**1.140: What you hold, put together**
+
+- New: the stash count names what you hold that sells for more once put together, and how much more. (Market, Stash)
+- Fix: a page opened before the first prices had arrived could keep leaving out what counts with them, such as "Put together and sell". Everything that converts money follows the prices now. (All pages with prices)
+- Fix: Craft a piece started a ring, amulet or belt from the base you wear, even an Iron Ring. It starts from the one with the best built-in line for your build now. (Character, Craft)
+
 **1.139: Put it together before you sell it**
 
 - New: check a part that sells for more once put together, such as a Shattered Triskelion, and the app says to do that first and how much more it brings. (Item page, and the tag when it is 20% or more)

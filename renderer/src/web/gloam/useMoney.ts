@@ -42,6 +42,9 @@ export function useMoney() {
 
   function toEx(amount: number, currency: string): number | null {
     if (currency === "exalted") return amount;
+    // what counts with it follows the next prices, also the very first ones
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    dbVersion.value;
     const unit = inDiv(currency);
     const ex = inDiv("exalted");
     return unit && ex ? (amount * unit) / ex : null;
