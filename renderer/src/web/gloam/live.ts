@@ -84,6 +84,7 @@ import { COIN, sayTrend, trendsOf } from "./trends";
 import { useCoins } from "./use-coins";
 import { useCombos } from "./use-combos";
 import { useNeeds } from "./use-needs";
+import { aOrAn } from "./words";
 
 const LABEL = {
   BUY: "Buy",
@@ -140,7 +141,7 @@ export const useLive = createGlobalState(() => {
       if (left <= 0) return "Searches are free again. Press for the price.";
       const why = p.ours
         ? `No search free for ${sayWait(left)}.`
-        : `The trade site wants a ${sayWait(left)} break.`;
+        : `The trade site wants ${aOrAn(sayWait(left))} break.`;
       return why + failed.value;
     },
     set: (text: string) => {

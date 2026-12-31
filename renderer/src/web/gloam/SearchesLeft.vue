@@ -6,7 +6,7 @@
       @click="open = !open"
     >
       <span v-if="rest" class="text-ember-400"
-        >The trade site wants a {{ rest }} break</span
+        >The trade site wants {{ aOrAn(rest) }} break</span
       >
       <span v-else class="text-gray-400"
         >Trade site searches:
@@ -55,6 +55,7 @@ import {
   searchesLeft,
 } from "@/web/price-check/trade/common";
 import { AppConfig, saveConfig } from "../Config";
+import { aOrAn } from "./words";
 
 const SHARES: Array<[number, string]> = [
   [0, "nothing"],

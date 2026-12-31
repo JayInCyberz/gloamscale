@@ -62,7 +62,7 @@
               </p>
               <p class="text-gray-400">{{ b.buy }}</p>
               <p v-if="b.orb" class="text-gray-500">
-                If no socket is free, add a {{ b.orb.name }},
+                If no socket is free, add {{ aOrAn(b.orb.name) }},
                 {{ b.orb.ex == null ? "no price yet" : fmtEx(b.orb.ex) }}
               </p>
               <p v-if="b.dear" class="text-red-400">over your budget</p>
@@ -311,6 +311,7 @@ import { socketsOf } from "./tree";
 import { useGems } from "./use-gems";
 import { useMoney } from "./useMoney";
 import { useTree } from "./use-tree";
+import { aOrAn } from "./words";
 
 const SHORT = 6;
 const cfg = computed(() => AppConfig().gloam);

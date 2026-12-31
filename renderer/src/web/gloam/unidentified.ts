@@ -1,5 +1,6 @@
 import { ITEMS_ITERATOR } from "@/assets/data";
 import { ItemRarity, ParsedItem } from "@/parser";
+import { aOrAn } from "./words";
 
 const known = new Map<string, string[]>();
 /** Every unique that is made on this base */
@@ -30,7 +31,7 @@ export function sayUnidentified(
     u.ex ? `${u.name} (${fmt(u.ex)})` : u.name;
   if (!can.length) return "";
   if (can.length === 1)
-    return `Only one unique is made on a ${base}: ${say(can[0])}.`;
+    return `Only one unique is made on ${aOrAn(base)}: ${say(can[0])}.`;
   const shown = can.slice(0, MOST).map(say);
   const rest = can.length - shown.length;
   const last = rest ? `${rest} more` : shown.pop()!;

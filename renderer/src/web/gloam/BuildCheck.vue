@@ -184,8 +184,8 @@
       </section>
       <template v-if="found && (cfg.character || cfg.worn.length)">
         <p v-if="found.otherClass" class="text-red-400">
-          Your character is a {{ cfg.character!.className }} and this build is a
-          {{ guide.className }}.
+          Your character is {{ aOrAn(cfg.character!.className) }} and this build
+          is {{ aOrAn(guide.className) }}.
         </p>
         <p v-if="missingPart" class="text-ember-400">{{ missingPart }}</p>
 
@@ -290,6 +290,7 @@ import { canChange, linkName } from "./pob";
 import { classNow } from "./profiles";
 import { useMoney } from "./useMoney";
 import { GUIDE, useTree } from "./use-tree";
+import { aOrAn } from "./words";
 
 const cfg = computed(() => AppConfig().gloam);
 const guide = computed(() => cfg.value.guide);
