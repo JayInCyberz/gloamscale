@@ -421,6 +421,7 @@ function plan(
 
   // 3. new pieces, one at a time, each counting on the ones before it
   const rolls = cheapRolls(level);
+  const spare = spareAttrs(cfg, now);
   // a ring that brings an attribute is spoken for already
   const asked = gearSlots(out);
   const left = new Set(
@@ -465,6 +466,9 @@ function plan(
       return to === from ? [] : [{ el, from, to }];
     });
     const kind = CATEGORY[slot] ?? kindFor(slot, worn, style)!;
+    const want = wantFor(slot, kind, els, rolls, style);
+    const keep = keptAttrs(item, spare);
+    want.must.push(...keep);
     out.push({
       id: `gear-${slot}`,
       group: "gear",
@@ -472,17 +476,18 @@ function plan(
         ? `Replace your ${inText(slot)}`
         : `Fill your empty ${inText(slot)} slot`,
       why: whyWeak(item, slot),
-      because: whyThisSlot(
-        gains,
-        n,
-        forDamage(slot, kind)
-          ? roleOf(kind) === "hit"
-            ? "Your weapon's own numbers are the base every attack starts from."
-            : "It holds more damage mods than any other slot."
-          : "",
-      ),
+      because:
+        whyThisSlot(
+          gains,
+          n,
+          forDamage(slot, kind)
+            ? roleOf(kind) === "hit"
+              ? "Your weapon's own numbers are the base every attack starts from."
+              : "It holds more damage mods than any other slot."
+            : "",
+        ) + sayKept(keep, item),
       gains,
-      want: wantFor(slot, kind, els, rolls, style),
+      want,
     });
   }
 
@@ -838,6 +843,44 @@ export const shortOf = (at: Attributes) =>
   ATTRS.filter(([a]) => at[a].need > at[a].have)
     .map(([, name]) => name)
     .join(" and ");
+
+/** what you have of each attribute beyond what your gems and gear ask for;
+ * null when it isn't known */
+function spareAttrs(cfg: GloamConfig, now?: Attributes) {
+  const stats = cfg.character?.stats ?? {};
+  const one = (a: (typeof ATTRS)[number][0]) =>
+    now?.[a]
+      ? now[a].have - now[a].need
+      : stats[a] != null && stats[`Req${a}`] != null
+        ? stats[a] - stats[`Req${a}`]
+        : null;
+  return { str: one("Str"), dex: one("Dex"), int: one("Int") };
+}
+
+/** The attributes a piece gives that you can't do without, to ask of the
+ * piece that takes its place */
+function keptAttrs(
+  item: WornItem | undefined,
+  spare: ReturnType<typeof spareAttrs>,
+): WantedStat[] {
+  return (["str", "dex", "int"] as const).flatMap((k) => {
+    const gives = Math.floor(givesOf(item, k));
+    const left = spare[k];
+    return gives > 0 && left != null && left - gives < 0
+      ? [{ key: k, label: STAT_LABELS[k], min: gives }]
+      : [];
+  });
+}
+
+const sayKept = (keep: WantedStat[], item?: WornItem) =>
+  keep.length
+    ? ` The search asks for the ${listed(keep.map((k) => `${k.min} ${ATTR_NAME[k.key]}`))} your ${item?.name ?? "old piece"} gives too, because you need ${keep.length > 1 ? "them" : "it"}.`
+    : "";
+const ATTR_NAME: Record<string, string> = {
+  str: "Strength",
+  dex: "Dexterity",
+  int: "Intelligence",
+};
 
 /** more of one attribute than this is rare on a cheap ring */
 const CHEAP_ATTR = 27;
