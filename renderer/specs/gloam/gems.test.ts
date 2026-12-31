@@ -14,7 +14,7 @@ import {
   worthHaving,
 } from "@/web/gloam/gems";
 import { readCharacter } from "@/web/gloam/pob";
-import { levelToBuy, suggest } from "@/web/gloam/suggest";
+import { gemAsks, gemAttrs, levelToBuy, suggest } from "@/web/gloam/suggest";
 import { openTree, socketsOf } from "@/web/gloam/tree";
 import { jewelRequest } from "@/web/gloam/use-gems";
 
@@ -101,6 +101,39 @@ describe("which gem level to buy", () => {
     ]);
     expect(steps[0].why).toMatch(/level 14, but that one costs more/);
     expect(steps[3].why).toMatch(/more than your budget, so it can wait/);
+  });
+});
+
+describe("what a gem level asks of your attributes", () => {
+  it("works it out as Path of Building does", () => {
+    expect(gemAttrs("Whirling Blades", 17)).toEqual({
+      str: 0,
+      dex: 70,
+      int: 70,
+    });
+    expect(gemAttrs("Whirling Blades", 20)).toEqual({
+      str: 0,
+      dex: 86,
+      int: 86,
+    });
+    // low levels ask for nothing below 8
+    expect(gemAttrs("Whirling Blades", 1)).toEqual({ str: 0, dex: 0, int: 0 });
+  });
+  it("says what you lack before you raise it", () => {
+    const stats = { Str: 56, Dex: 72, Int: 33 };
+    expect(gemAsks("Whirling Blades", 17, stats)).toBe(
+      "At level 17 it needs 70 Dexterity and 70 Intelligence, and you have 33, so 37 more Intelligence first.",
+    );
+    expect(gemAsks("Whirling Blades", 5, stats)).toMatch(/which you have/);
+    expect(gemAsks("Whirling Blades", 17, {})).toBe(
+      "At level 17 it needs 70 Dexterity and 70 Intelligence.",
+    );
+  });
+  it("puts it in the step that raises the gem", () => {
+    const cfg = who([skill("Whirling Blades", 9, ["a", "b"])], 74);
+    cfg.character!.stats = { Str: 56, Dex: 72, Int: 33 };
+    const step = suggest(cfg).find((s) => s.id === "gem-Whirling Blades")!;
+    expect(step.why).toMatch(/so \d+ more Intelligence first\.$/);
   });
 });
 

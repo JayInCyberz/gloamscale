@@ -10,7 +10,7 @@ import { gemTier } from "./guide";
 import { rollsFor } from "./jewel-wish";
 import { SUPPORT_ROWS } from "./skill-data";
 import { deals, factsOf, mainSkill, styleOf } from "./style";
-import { levelToBuy, maxGemLevel, needsLevel } from "./suggest";
+import { gemAsks, levelToBuy, maxGemLevel, needsLevel } from "./suggest";
 
 export const GEM_SOURCES = [
   COACH_SOURCES.ninth,
@@ -265,17 +265,22 @@ export function gemBuys(
       const known = real?.adds(s.name, { on: s.name, level: to.n });
       const sure = known && known.more > SOME;
       const hits = eclipse ? share >= 0.35 : grows > 0;
+      // only worth saying here when it holds you back
+      const asks = gemAsks(s.name, to.n, who.stats);
+      const lacks = / first\.$/.test(asks) ? ` ${asks}` : "";
       add({
         id: `level-${s.name}`,
         title: `${s.name} to level ${to.n}`,
         gem: s.name,
         buy: uncutFor(s.name, to.n),
         ex: to.ex,
-        what: sure
-          ? `${percent(known.more)} more damage from ${known.of ?? "it"}. It is level ${s.level} now.`
-          : hits
-            ? `About ${Math.round(damage * 100)}% more damage from it. It is level ${s.level} now.`
-            : `It is level ${s.level} now.${known ? " Your damage stays the same, only its own effect grows." : ""}`,
+        what:
+          (sure
+            ? `${percent(known.more)} more damage from ${known.of ?? "it"}. It is level ${s.level} now.`
+            : hits
+              ? `About ${Math.round(damage * 100)}% more damage from it. It is level ${s.level} now.`
+              : `It is level ${s.level} now.${known ? " Your damage stays the same, only its own effect grows." : ""}`) +
+          lacks,
         why:
           to.n < to.can
             ? `You can use level ${to.can}, but that one costs more than your budget.`

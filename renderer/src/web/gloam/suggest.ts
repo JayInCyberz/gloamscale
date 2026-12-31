@@ -34,7 +34,16 @@ import {
 } from "./runes";
 import { signed } from "./gains";
 import { emptyCoins } from "./coin-slots";
-import { fitOf, forYou, resOf, RES_KEY, RES_TOP, STAT_LABELS } from "./build";
+import {
+  attrsShort,
+  fitOf,
+  forYou,
+  resOf,
+  RES_KEY,
+  RES_TOP,
+  STAT_LABELS,
+} from "./build";
+import { GEM_ATTRS } from "./gem-data";
 import { aOrAn } from "./words";
 
 export { CHAOS_GOAL };
@@ -109,6 +118,45 @@ const GEM_REQ = [
 export const needsLevel = (gem: number) => GEM_REQ[gem - 1] ?? 100;
 export const maxGemLevel = (level: number) =>
   GEM_REQ.filter((req) => req <= level).length;
+
+/** the Strength, Dexterity and Intelligence a skill gem of this level asks
+ * for, the way Path of Building works it out */
+export function gemAttrs(
+  skill: string,
+  gemLevel: number,
+): { str: number; dex: number; int: number } {
+  const w = GEM_ATTRS[skill] ?? [0, 0, 0];
+  const at = needsLevel(Math.min(Math.max(1, Math.floor(gemLevel)), 20));
+  const one = (multi: number) => {
+    if (!multi) return 0;
+    const req = Math.round((5 + (at - 3) * 1.7) * (multi / 100) ** 0.9) + 4;
+    return req < 8 ? 0 : req;
+  };
+  return { str: one(w[0]), dex: one(w[1]), int: one(w[2]) };
+}
+
+/** what a gem at a new level asks of your attributes, in a sentence */
+export function gemAsks(
+  skill: string,
+  gemLevel: number,
+  stats: Record<string, number>,
+): string {
+  const req = gemAttrs(skill, gemLevel);
+  const names = [
+    ["str", "Strength"],
+    ["dex", "Dexterity"],
+    ["int", "Intelligence"],
+  ] as const;
+  const asks = names.filter(([k]) => req[k] > 0);
+  if (!asks.length) return "";
+  const needs = listed(asks.map(([k, n]) => `${req[k]} ${n}`));
+  // a character read before its attributes were kept
+  if (!("Dex" in stats)) return `At level ${gemLevel} it needs ${needs}.`;
+  const lack = attrsShort(req, stats);
+  return lack.length
+    ? `At level ${gemLevel} it needs ${needs}, and you have ${listed(lack.map((l) => String(l.have)))}, so ${listed(lack.map((l) => `${l.more} more ${l.name}`))} first.`
+    : `At level ${gemLevel} it needs ${needs}, which you have.`;
+}
 
 /**
  * The level to buy: the highest you can use that your budget covers, else the
@@ -489,7 +537,7 @@ function plan(
             : s.to < can
               ? `You can use level ${can}, but that one costs more than your budget. `
               : ""
-        }Use the uncut gem on it, and check its attribute requirement first.`,
+        }Use the uncut gem on it. ${gemAsks(s.name, s.to, character.stats) || "Check its attribute requirement first."}`,
         because: sayGrowth(s.name),
         gains: [],
         buy: uncutFor(s.name, s.to),

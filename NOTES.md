@@ -1,3 +1,8 @@
+**1.171: What a gem level asks of you**
+
+- New: What to fix now says what the next gem level needs, such as "At level 17 it needs 70 Dexterity and 70 Intelligence, and you have 33, so 37 more Intelligence first." Before, it only said to check the requirement. The numbers follow Path of Building's formula and each gem's own attribute share. (What to fix, Raise a gem)
+- New: Gems to buy adds the same line when a gem level you'd buy needs more attributes than you have. (Gems, Gems to buy)
+
 **1.170: What you can wear, everywhere**
 
 - New: in the Build planner, What to get next says when you lack the attributes for a goal piece, such as "Set I main hand: Storm Dagger, needs 26 more Dexterity and 45 more Intelligence". It counts what the piece you take off gives. (Build planner, What to get next)
