@@ -1,3 +1,8 @@
+**1.158: The README says what Gems and jewels and Most for your money do now**
+
+- Fix: the README said Most for your money leaves out armour, evasion and runes. With your whole build worked out it counts them, and the README says so now.
+- New: the README names everything on Gems and jewels that is tried on your build: jewel rolls, Prospero's Coins, runes and soul cores, the point on your amulet and catalysts.
+
 **1.157: The README knows what the app does now**
 
 - Fix: the README that comes with the download still said 1.41 at the top. It names the version you have now, and a test keeps it that way.

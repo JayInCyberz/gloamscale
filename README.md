@@ -1,4 +1,4 @@
-# Gloamscale 1.157
+# Gloamscale 1.158
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -219,12 +219,13 @@ Bases and uniques come from Path of Building for PoE2 (MIT). How to refresh them
 
 ## Most for your money
 
-Character, **What to fix**. Everything the gear plan and **Find one** turn up is ranked by the damage and survival it adds for each exalted, or for each divine once it costs one.
+Character, **What to fix**. Everything the gear plan and **Find one** turn up is ranked by the damage and survival it adds for each exalted, or for each divine once it costs one. **Try runes, catalysts and the point on my amulet** puts those in the same list, tried on your whole build.
 
 - **Survival** is how much raw damage it takes to kill you: life and energy shield over what your resistances let through, for equal parts physical, fire, cold, lightning and chaos. Read in your character to have your life in it.
 - **Damage** is that of your whole build, see **Your damage** below. When that isn't known, it is your weapon's hits with the new piece's flat damage, attack speed, crit and melee levels in place of the old one's.
 - A piece that costs you 5% or more of either is left out of the ranking.
-- They are estimates to compare pieces with. Armour, evasion, runes, base defences and special effects are not in them.
+- With your whole build worked out, armour, evasion, block and energy shield of the piece itself count too, and a piece with empty sockets is counted with the runes you have in the old one.
+- Until then they are rougher estimates, which leave out armour, evasion, runes, base defences and special effects.
 
 ## Flips: currency trades sized to your money
 
@@ -263,6 +264,12 @@ No flip is certain. An order can sit unfilled, and prices can turn while you wai
 - **Supports by damage** tries every support that fits a skill in your own build: what it adds in a free socket, and in place of the support that does the least. It counts damage only, so read what a support does before you buy it. Lineage supports are marked "one of a kind".
 - When a skill may have no free socket, it adds the price of the Jeweller's Orb.
 - It counts your jewel sockets, finds the empty ones, and names the jewel to replace first. **Find one** searches the trade site once, for a jewel with rolls you can use.
+- **Which rolls are best for me?** tries every roll of a new Emerald, Sapphire and Ruby on your build, for damage and for survival. To roll one yourself, each jewel says how many tries it takes on average to beat your weakest one, what that costs, and when to go on or take the next one. If a finished one costs less, buy that.
+- **Prospero's Coins**, for the two slots the ascendancy point Prospero's Blade opens: **Which mods are best for me?** tries every prefix and suffix a coin can have on your build, and the page says when a coin slot is empty.
+- **Runes and soul cores**: **Which are best in what I wear?** puts each one you can pay for into each piece, in place of the rune you would miss least.
+- **A passive point on your amulet**: **Which point is best for me?** tries every notable that three Liquid Emotions can put on it, with the emotions in order and what they cost. A corrupted amulet can't take one, so that list is for your next.
+- **Quality for your rings and amulet**: **Which catalysts are best for me?** tries every catalyst on each of them.
+- All of these are ranked by damage and survival on your whole build, with the price beside them.
 - What a gem does besides damage is a rule of thumb. Check the attributes a gem asks for before you buy it.
 
 ## Deaths: what keeps killing you
