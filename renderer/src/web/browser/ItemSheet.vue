@@ -271,15 +271,21 @@
           </h2>
           <p>
             <b :class="fit.upgrade ? 'text-green-400' : 'text-gray-100'">{{
-              fit.upgrade ? "Upgrade for you" : "No upgrade"
+              !fit.upgrade
+                ? fit.blind
+                  ? "Little for your build"
+                  : "No upgrade"
+                : fit.blind
+                  ? "Suits your build"
+                  : "Upgrade for you"
             }}</b><span class="tnum text-gray-400"
               >, fit {{ fit.score
               }}<template v-if="fit.wornScore != null">
                 against {{ fit.wornScore }}</template
-              ><template v-else
-                >. Read in your character, or save what you wear, to
-                compare</template
-              >.</span
+              ><template v-else-if="fit.blind"
+                >. The app doesn't know what you wear there: read in your
+                character, or save that piece, to compare</template
+              ><template v-else>. You wear nothing there</template>.</span
             >
             <span
               v-if="engine.busy && !fit.whole"
@@ -321,9 +327,11 @@
           </table>
           <p v-if="fit.res.length" class="tnum mt-1 text-gray-300">
             {{
-              fit.wornScore == null
+              fit.blind
                 ? "Your resistances if the old one gave none:"
-                : "Your resistances after the swap:"
+                : fit.wornScore == null
+                  ? "Your resistances with it on:"
+                  : "Your resistances after the swap:"
             }}
             {{
               fit.res

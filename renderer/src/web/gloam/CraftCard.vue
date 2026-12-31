@@ -31,7 +31,7 @@
         <span v-if="advice.plan.worse >= 0.05" class="text-red-400"
           >Gets worse {{ roughly(advice.plan.worse) }} times.</span
         >
-        <span v-if="fit.wornScore == null" class="text-gray-400">
+        <span v-if="fit.blind" class="text-gray-400">
           Save what you wear to compare it with that.</span
         >
       </p>
