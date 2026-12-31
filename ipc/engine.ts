@@ -270,7 +270,13 @@ export type DamageAnswer =
       ok: true;
       opened: EngineOpened;
       said?: Array<
-        number | false | string[] | EngineSupport[] | EngineOther | EngineBuff
+        | number
+        | false
+        | string[]
+        | EngineSupport[]
+        | EngineOther
+        | EngineBuff
+        | EngineLack[]
       >;
     }
   | { ok: false; error: string };

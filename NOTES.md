@@ -1,3 +1,7 @@
+**1.115: The build of 1.114 mended**
+
+- The app can be built for publishing again: a type check in 1.114 stopped it.
+
 **1.114: Upgrades that switch something off**
 
 - An item that looks like an upgrade can take away an attribute the rest of your gear lives on, or ask for more than you have. In the game that switches things off. The item page now says what would be switched off and how much you are short, and the small tag names the attribute.
