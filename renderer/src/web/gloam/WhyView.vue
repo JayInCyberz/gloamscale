@@ -137,7 +137,7 @@
                     }}</span>
                   </p>
                   <p class="text-gray-400">
-                    {{ u.lines.length ? `${u.lines.join(". ")}.` : u.says }}
+                    {{ u.text }}
                   </p>
                 </td>
                 <td class="tnum text-right">{{ without(u.name) }}</td>
@@ -151,7 +151,7 @@
                 <b class="text-gray-100">{{ u.name }}</b>{{
                   u.job ? `, ${u.job.toLowerCase()}` : ""
                 }}.
-                {{ u.lines.length ? `${u.lines.join(". ")}.` : u.says }}
+                {{ u.text }}
               </p>
             </why-box>
           </div>

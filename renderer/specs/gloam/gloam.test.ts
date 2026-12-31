@@ -752,6 +752,11 @@ describe("farms and tablets", () => {
   });
   it("opens everything for a finished character, best first", () => {
     const res = { cold: 75, chaos: 40, lightning: 75, fire: 75 };
+    // 21.2 exalted to start isn't out of reach with 20
+    const near = rankFarms({ tier: 16, res, budgetEx: 20, toEx: () => 21.2 });
+    expect(near.every((p) => !p.blockers.includes("a bigger budget"))).toBe(
+      true,
+    );
     const picks = rankFarms({ tier: 16, res, budgetEx: 1e5, toEx });
     expect(picks.every((p) => !p.blockers.length)).toBe(true);
     expect(picks[0].farm.id).toBe("expedition-full");

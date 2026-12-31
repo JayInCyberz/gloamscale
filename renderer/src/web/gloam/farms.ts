@@ -330,6 +330,8 @@ export interface FarmPick {
   startEx: number | null;
 }
 
+/** prices move more than this in a day, so a budget isn't a hard line */
+const NEAR = 1.25;
 export function rankFarms(s: {
   tier: number;
   res: GloamConfig["res"];
@@ -344,7 +346,7 @@ export function rankFarms(s: {
       if (needs[el] != null) blockers.push(`${needs[el]}% ${el} res`);
     }
     const startEx = s.toEx(...farm.start);
-    if (!farm.selfFound && startEx != null && startEx > s.budgetEx * 1.05) {
+    if (!farm.selfFound && startEx != null && startEx > s.budgetEx * NEAR) {
       blockers.push("a bigger budget");
     }
     return { farm, blockers, startEx };

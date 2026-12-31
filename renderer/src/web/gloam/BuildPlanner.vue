@@ -339,7 +339,10 @@
                     />
                     <span class="min-w-0 flex-1">
                       <span class="block text-gray-100"
-                        >{{ r.slot }}: {{ r.name }}</span
+                        >{{ r.slot }}: {{ r.name
+                        }}<span v-if="r.needs" class="text-gray-400"
+                          >, from level {{ r.needs }}</span
+                        ></span
                       >
                       <span class="block text-gray-400">{{ r.about }}</span>
                     </span>
@@ -359,6 +362,14 @@
                   </button>
                 </li>
               </ol>
+              <p
+                v-if="road.some((r) => r.gain && both(r.gain) < 0)"
+                class="mt-1 text-gray-400"
+              >
+                A minus means it makes you weaker on its own today. Such a piece
+                pays once the skills and gear it is made for are in, so get it
+                last.
+              </p>
             </template>
             <p v-if="gearSet?.unread.length" class="text-ember-400">
               Could not read from the build: {{ gearSet.unread.join(", ") }}.
@@ -392,6 +403,7 @@ import {
   SLOTS,
   spotsFor,
 } from "./planner";
+import { baseOf, uniqueNamed } from "./pieces";
 import { classNow } from "./profiles";
 import BuildPick from "./BuildPick.vue";
 import { buildId, buildNow, SHELF } from "./builds";
@@ -636,6 +648,7 @@ const road = computed(() => {
     const found = Object.entries(cfg.value.planner.found).find(
       ([k, f]) => k === `${slot}|best` && Date.now() - f.at < 24 * 3600_000,
     )?.[1];
+    const needs = (unique ? uniqueNamed(goal.name) : baseOf(card.base))?.level;
     return [
       {
         slot,
@@ -644,12 +657,12 @@ const road = computed(() => {
         about: unique
           ? card.base
           : aim
-            ? `${aim.mods
+            ? `${[...new Set(aim.mods.map((m) => m.label))]
                 .slice(0, 4)
-                .map((m) => m.label)
                 .join(", ")}${p ? `. You have ${p.has} of ${p.of}` : ""}`
             : "",
         gain: w && gainOf(me, slot, w.mods, null, goal.text),
+        needs: needs && needs > cfg.value.level ? needs : null,
         ex: unique ? uniqueEx(goal.name) : (found?.ex ?? null),
       },
     ];

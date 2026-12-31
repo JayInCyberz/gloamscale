@@ -38,7 +38,9 @@
           >
             Trade site
           </button>
+          <!-- what you can pay today needs no saving -->
           <button
+            v-if="b.ex > AppConfig().gloam.budgetEx || has(b.name, b.slot)"
             class="block w-full text-right text-gray-400 underline hover:text-gray-100"
             data-test="save-up"
             @click="save(b)"

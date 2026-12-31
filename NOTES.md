@@ -1,3 +1,12 @@
+**1.84: advice that fits your level**
+
+- **Campaign bonuses:** a "Tick all" button, so you only untick what you skipped (Farm, XP and campaign).
+- **Where to farm:** a farm that costs a little more than your budget is no longer ruled out. With 20 exalted, Essences was marked "needs a bigger budget" at 21.2.
+- **Build planner:** says from which level you can wear a piece, explains why a piece can show a minus, and no longer names the same stat twice.
+- **How to play:** marks Shroud when your character doesn't have it yet.
+- **Why it works:** a support whose only number is its price now says what it does as well (Second Wind, Fork, Fist of War and more).
+- **What to fix:** "Save up for it" only shows on what costs more than your budget.
+
 **1.83: the build checklist knows your level and budget**
 
 - **Build checklist: the right skill first.** A build code points at its first skill group until its maker picks one, so SiahZ's build began with "Get Bloodstalker". It begins with Blade of Night now, the skill that does the damage.
