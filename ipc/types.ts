@@ -243,9 +243,14 @@ export interface ScreenLabel {
 }
 
 export interface ScreenRead {
-  /** hover: the tooltip of the item under the cursor. none: neither that nor a list */
-  kind: "remnant" | "hover" | "none";
+  /**
+   * hover: the tooltip of the item under the cursor. sales: the Sales History of
+   * your merchant. none: none of these
+   */
+  kind: "remnant" | "hover" | "sales" | "none";
   labels: ScreenLabel[];
+  /** none: every line there was, only to look for names of your own listings */
+  rest?: ScreenLabel[];
   /** hover: the number under the item, its cost in Tribute at a Ritual */
   cost?: number | null;
 }

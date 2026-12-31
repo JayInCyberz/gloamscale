@@ -274,7 +274,7 @@ export const AREAS: Area[] = [
             "selling",
             "Selling",
             "your listings, and what to reprice",
-            "checked listed",
+            "checked listed filter by type sold history mark",
           ),
           market(
             "sold",

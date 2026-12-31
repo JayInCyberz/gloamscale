@@ -1,3 +1,24 @@
+**1.68: find anything in your lists, and let the app find what sold**
+
+- **Filter by type of item** on Selling: Belts, Helmets, Rings and so on, each with how many you have. Search by any words in the name, mods or price, or pick a mod and the least it must have, such as Cold Resistance at least 30.
+- **Tick several and press Sold once.** "Tick all" takes only what the filter shows, and Undo brings them all back. You can also sort by type, name, price or age.
+- **Sold items, found for you.** Open Sales History at your merchant in the game, keep the cursor off the list and press Ctrl + 0, once for each page. Your rares in it are marked as sold. Uniques, magic items and stacks have namesakes, so they wait under "Probably sold" for one press.
+- **Or paste the trade site's history page** under Selling, "Let the app find what sold". There everything waits for your yes, and the price it really went for is taken over. It also helps to tell apart listings that lost their names.
+- **After a face-to-face trade** with a buyer whose whisper was waiting, that item comes up as probably sold. This needs "read client log".
+- It can't notice a sale all by itself: no tool found so far gets merchant tab sales from the game's log.
+- **The same filter** is on Sold, Checked, Stash (it looks through all your tabs at once), session loot, finished crafts and your own prices. Prices and Trends can be narrowed down by type, and Prices now shows more than the first 40.
+- The Sales History reader was tried on drawn windows, not on the real one. If it misses items, send a screenshot of that window.
+
+**1.67: right prices at the Remnant**
+
+- **Expedition rewards are priced by what they really sold for,** from the game's own Currency Exchange over the last hours. One price per rune was not enough: a rune that sells for 2 exalted is now and then bought for a whole chaos or divine, and that made cheap runes look like the best pick.
+- **"Pays most" and "best for your build" are two marks now.** The second one says what the rune does for you, by the resistance you lack most and your priorities, and whether it is cheaper to take the money and buy it.
+- **"Rarely sells"** stands beside a price made by a handful of sales. Such a reward is never marked as the one that pays most.
+- When there is no price it says why: a random unique, or an uncut gem whose level the list doesn't show.
+- A row only counts as a reward and a stack size a Remnant can really offer, so a misread number no longer changes the price.
+- "Safer pick" is only shown when it is worth at least a quarter of the best one.
+- The first press in an hour can take a moment longer while it fetches the sales.
+
 **1.66: which endgame path to take, and why**
 
 - **Endgame paths,** a new page under Farm. On top it says what to focus on now, for your resistances and your waystone tier: the next step in the Fortress, one league path beside it, and which atlas points to take for both. Tick a step and it moves on.

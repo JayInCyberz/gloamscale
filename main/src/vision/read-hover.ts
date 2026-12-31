@@ -6,7 +6,7 @@ import { crop, ocrPrep, resize, type RgbaImage } from "./picture";
 import type { ReadPage } from "./tess";
 
 /** Light text on a dark tooltip */
-const INK = { channel: "max", lo: 60, hi: 200 } as const;
+export const INK = { channel: "max", lo: 60, hi: 200 } as const;
 const TALL = 1900;
 
 export interface Point {

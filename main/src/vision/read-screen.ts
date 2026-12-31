@@ -1,11 +1,11 @@
-// One picture of the game in; out come the rewards of an open Remnant list, or
-// the item under the cursor in a window. What lies on the floor is left alone.
+// One picture of the game in; out come the rewards of an open Remnant list, the
+// item under the cursor in a window, or your Sales History. What lies on the floor is left alone.
 // Runs once per key press, in a worker, and keeps nothing.
 import type { ScreenLabel, ScreenRead } from "../../../ipc/types";
 import { crop, ocrPrep, resize, type RgbaImage } from "./picture";
 import { findList, type Row } from "./remnant-rows";
 import { readRunes, type RowRunes } from "./runes";
-import { readHover, type Point } from "./read-hover";
+import { INK, readHover, toLines, type Point } from "./read-hover";
 import type { ReadLine, ReadPage } from "./tess";
 
 /** Bigger pictures are made smaller first: it reads as well, and faster */
@@ -71,15 +71,34 @@ export function readScreen(
       })),
     };
   }
-  if (hover?.at) {
-    const got = readHover(full, hover.at, hover.page);
-    // the names of drops have neither a tooltip nor a price in Tribute
-    const tooltip = got.labels.some((l) => TOOLTIP.test(l.text));
-    if (got.labels.length && (tooltip || got.cost != null)) {
-      return { kind: "hover", ...got };
-    }
+  if (!hover) return { kind: "none", labels: [] };
+  const got = hover.at && readHover(full, hover.at, hover.page);
+  const titled = got?.labels.some(isSales);
+  if (got && !titled && got.labels.some((l) => TOOLTIP.test(l.text))) {
+    return { kind: "hover", ...got };
   }
-  return { kind: "none", labels: [] };
+  const labels = readAll(full, hover.page);
+  if (titled || labels.some(isSales)) return { kind: "sales", labels };
+  // the names of drops have neither a tooltip nor a price in Tribute
+  if (got?.labels.length && got.cost != null) return { kind: "hover", ...got };
+  return { kind: "none", labels: [], rest: labels };
+}
+
+const isSales = (l: ScreenLabel) => /\bsales?\s*h[il1]st[o0]ry\b/i.test(l.text);
+
+/** Every line on the screen, for the list of what you sold */
+function readAll(full: RgbaImage, page: ReadPage): ScreenLabel[] {
+  const { width: W, height: H } = full;
+  const k = H > 1900 ? 1900 / H : H < 1400 ? 1500 / H : 1;
+  const img =
+    k === 1 ? full : resize(full, Math.round(W * k), Math.round(H * k));
+  return toLines(page(ocrPrep(img, INK))).map((l) => ({
+    text: l.text,
+    x0: l.x0 / img.width,
+    x1: l.x1 / img.width,
+    y0: l.y0 / img.height,
+    y1: l.y1 / img.height,
+  }));
 }
 
 function readPanel(img: RgbaImage, rows: Row[], read: ReadLine): ScreenLabel[] {

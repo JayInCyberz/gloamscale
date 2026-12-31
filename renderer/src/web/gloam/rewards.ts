@@ -2,6 +2,7 @@
 // Remnant with the runes they need, and the item under the cursor.
 import type { ScreenLabel, ScreenRead } from "../../../../ipc/types";
 import type { Element, GloamConfig } from "./config";
+import type { RuneFit } from "./rune-fit";
 import { goalOf } from "./suggest";
 
 export interface Book {
@@ -38,7 +39,7 @@ export function makeBook(
 }
 
 /** Letters to change to get from a to b, or more than `max` */
-function distance(a: string, b: string, max: number): number {
+export function distance(a: string, b: string, max: number): number {
   if (Math.abs(a.length - b.length) > max) return max + 1;
   let row = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; i++) {
@@ -62,16 +63,20 @@ const digits = (s: string) => s.replace(/\D/g, "");
 
 /** The one name this can be. Two that fit equally well count as none. */
 export function findName(text: string, book: Book) {
+  return nearestIn(text, book.names);
+}
+
+function nearestIn<T>(text: string, names: Map<string, T>): T | null {
   const key = plain(text);
   if (key.length < 3) return null;
-  const exact = book.names.get(key);
+  const exact = names.get(key);
   if (exact) return exact;
   const max = Math.floor(key.length / 7);
   if (!max) return null;
-  let best: { name: string; ex: number | null } | null = null;
+  let best: T | null = null;
   let least = max + 1;
   let ties = 0;
-  for (const [k, v] of book.names) {
+  for (const [k, v] of names) {
     // "Level 19" is not a slip for "Level 18"
     if (digits(k) !== digits(key)) continue;
     const d = distance(key, k, max);
@@ -81,11 +86,69 @@ export function findName(text: string, book: Book) {
   return ties === 1 ? best : null;
 }
 
-/** "6x Regal Orb" to 6 and the name. A slip like "Ix" or "lx" is a one. */
+/** "6x Regal Orb" to 6 and the name. A slip like "Ix" or "lx" is a one, "1O" a ten. */
 export function splitStack(text: string): { stack: number; name: string } {
-  const m = /^\W*([0-9]{1,3}|[Il|])\s?[xX]\s+(\S.*)$/.exec(text.trim());
+  const m = /^\W*([0-9IlO|]{1,3})\s?[xX]\s*(\S.*)$/.exec(text.trim());
   if (!m) return { stack: 1, name: text.trim() };
-  return { stack: Number(m[1]) || 1, name: m[2] };
+  const n = m[1].replace(/[Il|]/g, "1").replace(/O/g, "0");
+  return { stack: Number(n) || 1, name: m[2] };
+}
+
+/** Every reward a Remnant can offer, by plain name, with the stacks it comes in */
+export type RewardTable = Map<
+  string,
+  { name: string; stacks: Array<{ count: number; runes: number }> }
+>;
+
+export function makeTable(
+  rewards: Array<{ id: string; refReward: string; count: number }>,
+): RewardTable {
+  const table: RewardTable = new Map();
+  for (const { id, refReward: name, count } of rewards) {
+    const row = table.get(plain(name)) ?? { name, stacks: [] };
+    // "4SlotGemcuttersPrism3" takes four runes
+    row.stacks.push({ count, runes: parseInt(id) || 0 });
+    table.set(plain(name), row);
+  }
+  return table;
+}
+
+/**
+ * The reward a row is. Only what a Remnant can offer counts, so a slip can't
+ * turn one into another item, and a stack that doesn't exist was misread.
+ */
+export function rewardIn(l: ScreenLabel, table: RewardTable, book: Book) {
+  const { stack, name } = splitStack(l.text);
+  const row = nearestIn(name, table);
+  if (!row) {
+    // a reward newer than the table; but "(Level 9)" may be a 19 cut short
+    const hit = /\(level/i.test(name) ? null : book.names.get(plain(name));
+    return { stack, name: hit?.name ?? name };
+  }
+  if (row.stacks.some((s) => s.count === stack)) {
+    return { stack, name: row.name };
+  }
+  const size = l.runes?.length ?? 0;
+  const fits = row.stacks.filter((s) => s.runes === size);
+  // the smallest it can be, rather than a promise that is too good
+  const counts = (fits.length ? fits : row.stacks).map((s) => s.count);
+  return { stack: Math.min(...counts), name: row.name };
+}
+
+/** Why there is no price, in the player's words */
+export function whyNone(name: string): string {
+  if (/^uncut /i.test(name) && !/level/i.test(name)) {
+    return "price depends on its level";
+  }
+  if (/unique /i.test(name)) return "a random unique";
+  if (/random currency/i.test(name)) return "random currency";
+  return "no market price";
+}
+
+/** What one of them is worth. `thin`: hardly any are sold, so don't count on it. */
+export interface Worth {
+  ex: number;
+  thin: boolean;
 }
 
 export type Tone = "best" | "good" | "low";
@@ -100,6 +163,10 @@ export interface PriceTag {
   stack: number;
   tone: Tone;
   notes: RuneNote[];
+  /** too few are sold for the price to mean much */
+  thin?: boolean;
+  /** what it does for your build */
+  fit?: RuneFit | null;
 }
 
 function uniqueNamed(text: string, book: Book) {
@@ -148,36 +215,66 @@ export interface Answer {
   read: number;
   /** a safer reward, when the best one is dangerous for you */
   safer: PriceTag | null;
+  /** the one that helps your character most, whatever it sells for */
+  build: PriceTag | null;
+  /** it costs less than half of what the best paying one brings in */
+  buildCheap: boolean;
 }
 
-/** The rewards of a Remnant, the one that pays most marked */
+export interface RewardHelp {
+  table: RewardTable;
+  /** for one, by its full name */
+  worth: (name: string) => Worth | null;
+  fit: (name: string) => RuneFit | null;
+}
+
+/** The rewards of a Remnant: which one pays most, and which helps you most */
 export function priceRewards(
   read: ScreenRead,
   book: Book,
   minSellEx: number,
   res: GloamConfig["res"],
+  help: RewardHelp,
 ): Answer {
   const tags = read.labels.map((l): PriceTag => {
-    const { stack, name } = splitStack(l.text);
-    const hit = findName(name, book);
-    const ex = hit?.ex == null ? null : hit.ex * stack;
+    const { stack, name } = rewardIn(l, help.table, book);
+    const one = help.worth(name);
+    const ex = one && one.ex * stack;
     return {
       x: l.x1,
       y: (l.y0 + l.y1) / 2,
       stack,
-      name: hit?.name ?? name,
+      name,
       ex,
-      tone: ex != null && ex >= minSellEx ? "good" : "low",
+      thin: one?.thin ?? false,
+      tone: ex != null && !one!.thin && ex >= minSellEx ? "good" : "low",
       notes: runeNotes(l.runes ?? [], res),
+      fit: help.fit(name),
     };
   });
-  const ranked = tags.filter((t) => t.ex != null).sort((a, b) => b.ex! - a.ex!);
+  // a price made by two or three sales is no reason to pick anything
+  const ranked = tags
+    .filter((t) => t.ex != null && !t.thin)
+    .sort((a, b) => b.ex! - a.ex!);
   const [top] = ranked;
   if (ranked.length > 1) top.tone = "best";
   const risky = (t: PriceTag) => t.notes.some((n) => n.risk);
+  // one worth next to nothing is no alternative
   const safer =
-    top && risky(top) ? (ranked.find((t) => !risky(t)) ?? null) : null;
-  return { kind: read.kind, tags, read: tags.length, safer };
+    top && risky(top)
+      ? (ranked.find((t) => !risky(t) && t.ex! >= top.ex! / 4) ?? null)
+      : null;
+  const build = tags.reduce<PriceTag | null>(
+    (best, t) => (t.fit && t.fit.points > (best?.fit?.points ?? 0) ? t : best),
+    null,
+  );
+  const buildCheap =
+    !!build &&
+    build !== top &&
+    build.ex != null &&
+    !build.thin &&
+    build.ex / build.stack < top.ex! / 2;
+  return { kind: read.kind, tags, read: tags.length, safer, build, buildCheap };
 }
 
 export interface RuneNote {

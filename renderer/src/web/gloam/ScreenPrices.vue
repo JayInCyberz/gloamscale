@@ -1,5 +1,5 @@
 <template>
-  <div v-if="state" :class="$style.layer" data-test="screen-prices">
+  <div v-if="state || slow" :class="$style.layer" data-test="screen-prices">
     <template v-if="answer">
       <div
         v-for="(t, i) in answer.tags"
@@ -12,12 +12,21 @@
         }"
       >
         <b class="tnum">
-          {{ t.ex == null ? "no market price" : fmtEx(t.ex) }}
+          {{
+            t.ex == null
+              ? whyNone(t.name)
+              : `${t.thin ? "about " : ""}${fmtEx(t.ex)}`
+          }}
         </b>
+        <span v-if="t.thin" class="text-gray-400">rarely sells</span>
         <span v-if="t.stack > 1 && t.ex != null" class="tnum text-gray-400">
           {{ fmtEx(t.ex / t.stack) }} each
         </span>
         <span v-if="t.tone === 'best'" :class="$style.best">pays most</span>
+        <span v-if="t === answer.build" :class="$style.build">
+          best for your build: {{ t.fit!.text
+          }}{{ answer.buildCheap ? ", cheaper to buy" : "" }}
+        </span>
         <span v-if="t === answer.safer" :class="$style.safe">safer pick</span>
         <span
           v-for="n in t.notes.slice(0, 2)"
@@ -57,7 +66,7 @@
 
 <script setup lang="ts">
 import ItemArt from "@/web/ui/ItemArt.vue";
-import { computed, shallowRef } from "vue";
+import { computed, shallowRef, watch } from "vue";
 import {
   ITEM_BY_REF,
   ITEM_NS_NAMES,
@@ -73,17 +82,32 @@ import {
   type Book,
   hovered,
   makeBook,
+  makeTable,
+  plain,
   priceRewards,
+  type RewardTable,
+  whyNone,
+  type Worth,
 } from "./rewards";
+import {
+  type HourSales,
+  LEAST_HOURS,
+  loadSales,
+  soldFor,
+} from "./reward-prices";
+import { runeFit } from "./rune-fit";
+import { useLeagues } from "@/web/background/Leagues";
 import { useLedger } from "./use-ledger";
 import { useMoney } from "./useMoney";
 import type { OwnEx } from "./own";
 import { useOwn } from "./use-own";
+import { entriesFrom, namesIn, sayScan } from "./sold-scan";
+import { useSales } from "./use-sales";
 
 const { listPriced, queuePricesFetch, dbVersion } = usePoeninja();
 const { divToEx, fmtEx } = useMoney();
 
-const STAY = { remnant: 20_000, hover: 9000, none: 5000 };
+const STAY = { remnant: 20_000, hover: 9000, sales: 9000, none: 5000 };
 const CALL = {
   Take: "text-green-400",
   Defer: "text-ember-400",
@@ -136,25 +160,63 @@ function theBook(): Book {
   return made;
 }
 
+/** what came of reading your Sales History */
+const history = shallowRef("");
+const { selectedId } = useLeagues();
+const sales = shallowRef<HourSales[]>([]);
+let table: RewardTable = new Map();
+/** how long the prices may keep you waiting before poe.ninja's do */
+const PATIENCE = 4000;
+
+async function readySales() {
+  const league = selectedId.value;
+  if (!table.size) {
+    const url = `${import.meta.env.BASE_URL}data/remnants.json`;
+    table = makeTable((await (await fetch(url)).json()).rewards);
+  }
+  if (!league) return;
+  const got = await loadSales(league);
+  if (league === selectedId.value) sales.value = got;
+}
+watch(selectedId, () => (sales.value = []));
+
+/** Your own price, else what it really sold for, else poe.ninja's */
+function worthOf(name: string): Worth | null {
+  const own = inEx.value.find((o) => o.kind === "drop" && o.key === name);
+  if (own) return { ex: own.ex, thin: false };
+  if (name === "Exalted Orb") return { ex: 1, thin: false };
+  const sold = soldFor(name, sales.value);
+  if (sold) return sold;
+  const ex = theBook().names.get(plain(name))?.ex;
+  // none sold in all these hours, whatever a page says it is worth
+  return ex ? { ex, thin: sales.value.length >= LEAST_HOURS } : null;
+}
+
 const line = computed(() => {
+  if (history.value) return history.value;
+  if (slow.value) return "Reading the screen…";
   if (state.value === "failed") return "Couldn't read the screen. Try again.";
+  if (state.value === "looking") return "Getting the latest prices...";
   const a = answer.value;
   if (!a) return null;
   if (
-    !names?.made ||
-    ![...names.made.names.values()].some((n) => n.ex != null)
+    !(a.kind === "remnant" && sales.value.length) &&
+    ![...(names?.made.names.values() ?? [])].some((n) => n.ex != null)
   ) {
     return "No prices loaded yet. Try again in a moment.";
   }
   if (a.kind === "remnant") {
-    return a.tags.some((t) => t.ex != null)
+    if (!a.tags.some((t) => t.ex != null)) {
+      return "None of these rewards has a market price.";
+    }
+    return sales.value.length
       ? null
-      : "None of these rewards has a market price.";
+      : "Real sales didn't load, so these are poe.ninja's prices. They can be far off for runes. Try again in a moment.";
   }
   if (a.read) return null;
   return a.kind === "hover"
     ? "No name here this key prices. For your own gear use the price key."
-    : "Nothing to compare here. Open a Remnant's list of rewards, or hold the cursor on a Ritual favour.";
+    : "Nothing to read here. Open a Remnant's list of rewards or your merchant's Sales History, or hold the cursor on a Ritual favour.";
 });
 
 function clear() {
@@ -162,12 +224,35 @@ function clear() {
   state.value = null;
   answer.value = null;
   board.value = false;
+  history.value = "";
+  slow.value = false;
+  clearTimeout(waiting);
+}
+
+const slow = shallowRef(false);
+let waiting: ReturnType<typeof setTimeout> | undefined;
+const { readHistory, open } = useSales();
+/** Without the window's title nothing is marked, only asked */
+async function sold(e: ScreenRead): Promise<boolean> {
+  const entries = entriesFrom(e.kind === "sales" ? e.labels : (e.rest ?? []));
+  const titled = e.kind === "sales";
+  // one name can be a tooltip or a line in the chat
+  if (!titled && namesIn(open.value, entries) < 2) return false;
+  history.value = sayScan(await readHistory(entries, titled));
+  return true;
 }
 
 /** A window with pictures: the one under the cursor, and the board it is on */
 function hover(e: ScreenRead) {
   const hit = hovered(e, theBook());
-  answer.value = { kind: "hover", tags: [], read: hit ? 1 : 0, safer: null };
+  answer.value = {
+    kind: "hover",
+    tags: [],
+    read: hit ? 1 : 0,
+    safer: null,
+    build: null,
+    buildCheap: false,
+  };
   if (!hit) return;
   const { name, ex, stack, cost, label: l } = hit;
   answer.value.tags.push({
@@ -190,19 +275,50 @@ function hover(e: ScreenRead) {
   saveConfig();
 }
 
-MainProcess.onEvent("MAIN->CLIENT::screen-read", (e) => {
-  clear();
+function remnant(e: ScreenRead) {
+  const { minSellEx, res } = AppConfig().gloam;
+  answer.value = priceRewards(e, theBook(), minSellEx, res, {
+    table,
+    worth: worthOf,
+    fit: (name) =>
+      runeFit(ITEM_BY_REF("ITEM", name)?.[0].augment, AppConfig().gloam),
+  });
+}
+
+let press = 0;
+let ready: Promise<void> = Promise.resolve();
+
+MainProcess.onEvent("MAIN->CLIENT::screen-read", async (e) => {
   if (e.state === "looking") {
+    clear();
+    press++;
     queuePricesFetch();
+    waiting = setTimeout(() => (slow.value = true), 700);
+    ready = readySales().catch((err) =>
+      console.warn("No sales from the exchange feed", err),
+    );
     return;
   }
+  const mine = press;
+  if (e.state === "done" && e.kind === "remnant") {
+    clearTimeout(waiting);
+    slow.value = false;
+    state.value = "looking";
+    // prices that change while you choose are worse than a short wait
+    await Promise.race([
+      ready,
+      new Promise((resolve) => setTimeout(resolve, PATIENCE)),
+    ]);
+    if (mine !== press) return;
+  }
+  clear();
   if (e.state === "done") {
-    const cfg = AppConfig().gloam;
-    if (e.kind === "hover") {
-      hover(e);
-    } else {
-      answer.value = priceRewards(e, theBook(), cfg.minSellEx, cfg.res);
-    }
+    if (e.kind === "hover") hover(e);
+    else if (e.kind === "sales" || e.rest?.length) {
+      const had = await sold(e);
+      if (mine !== press) return;
+      if (!had) remnant({ kind: "none", labels: [] });
+    } else remnant(e);
   }
   if (e.state === "done" && Host.isElectron) {
     // for the check-up: how much of it had a price
@@ -256,6 +372,9 @@ MainProcess.onEvent("MAIN->CLIENT::screen-read", (e) => {
 .best,
 .safe {
   @apply font-semibold text-green-400;
+}
+.build {
+  @apply font-semibold text-ember-400;
 }
 .risk {
   @apply text-red-400;

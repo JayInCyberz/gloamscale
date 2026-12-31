@@ -19,6 +19,8 @@ export const logRules = {
   died: (_name: string, _at: number) => {},
   /** every line that means something */
   parsed: (_event: ClientLogEvent) => {},
+  /** a trade with another player went through */
+  traded: (_at: number) => {},
   /** every line, with when it was written */
   heard: (_text: string, _at: number) => {},
 };
@@ -44,6 +46,7 @@ export const useClientLog = createGlobalState(() => {
 
     const data = parseClientLogText(text, datetime, millisNum, logParseVersion);
     if (text[0] === "@") logRules.heard(text, data.ts);
+    if (text === ": Trade accepted.") logRules.traded(data.ts);
     updateRefsFromData(data);
     logRun(data);
     logWhere(data);

@@ -217,6 +217,8 @@ export function checkUp(h: Health, p: PageFacts, now: number): Row[] {
     () => {
       const n = h.priced;
       const took = `${((h.screen!.ms ?? 0) / 1000).toFixed(1)} s`;
+      if (h.screen!.kind === "sales")
+        return ["ok", `Your Sales History, read in ${took}.`];
       if (!n || n.at < h.screen!.at - 2000) {
         return ["wait", `Read in ${took}. The prices are still missing.`];
       }

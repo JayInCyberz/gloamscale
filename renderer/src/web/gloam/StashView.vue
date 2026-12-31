@@ -41,18 +41,29 @@
       whole tab at once.
     </p>
 
-    <section v-for="t in tabs" :key="t.id" :class="$style.tab">
+    <filter-bar
+      :by="by"
+      says="Find something in any tab"
+      :none="!by.shown.length"
+    />
+    <section
+      v-for="t in tabs"
+      v-show="!by.on || partOf(t.id).length"
+      :key="t.id"
+      :class="$style.tab"
+    >
       <div class="flex items-baseline gap-3">
         <button
           class="flex-1 text-left"
-          :aria-expanded="open === t.id"
+          :aria-expanded="isOpen(t.id)"
           @click="open = open === t.id ? '' : t.id"
         >
           <i
             class="fas fa-fw mr-1 text-gray-500"
-            :class="open === t.id ? 'fa-chevron-down' : 'fa-chevron-right'"
+            :class="isOpen(t.id) ? 'fa-chevron-down' : 'fa-chevron-right'"
           /><b class="text-gray-100">{{ t.name }}</b>
           <span class="tnum ml-2 text-gray-500"
+            ><template v-if="by.on">{{ partOf(t.id).length }} of </template
             >{{ t.list.length }} kinds, counted
             {{ howLong(now - t.at) }} ago</span
           >
@@ -73,9 +84,9 @@
           <i class="fas fa-times" />
         </button>
       </div>
-      <table v-if="open === t.id" class="tnum mt-2 w-full">
+      <table v-if="isOpen(t.id)" class="tnum mt-2 w-full">
         <tbody>
-          <tr v-for="r in t.list" :key="r.key">
+          <tr v-for="r in partOf(t.id)" :key="r.key">
             <td class="py-0.5">
               <span class="flex items-center gap-2"
                 ><item-art :named="r.art ?? r.name" :size="1.5" />{{
@@ -125,6 +136,9 @@
 import { computed, shallowRef } from "vue";
 import ItemArt from "../ui/ItemArt.vue";
 import { AppConfig } from "../Config";
+import FilterBar from "./FilterBar.vue";
+import { typeOfItem } from "./item-type";
+import { useFilter } from "./use-filter";
 import type { PriceCheckWidget } from "@/web/overlay/interfaces";
 import { amend, put, type Row } from "./ledger";
 import { howLong } from "./sales";
@@ -140,6 +154,19 @@ const { open: listed } = useSales();
 const selling = computed(() => listed.value.reduce((a, s) => a + s.ex, 0));
 const name = shallowRef("");
 const open = shallowRef("");
+const by = useFilter(
+  "stash",
+  () => tabs.value.flatMap((t) => t.list.map((r) => ({ tab: t.id, r }))),
+  ({ r }) => ({ name: r.name, type: typeOfItem(r.name, r.art) }),
+);
+/** while you look for something every tab that has it is open */
+const isOpen = (id: string) => by.on || open.value === id;
+const parts = computed(() => {
+  const out = new Map<string, Array<(typeof by.shown)[number]["r"]>>();
+  for (const { tab, r } of by.shown) out.set(tab, [...(out.get(tab) ?? []), r]);
+  return out;
+});
+const partOf = (id: string) => parts.value.get(id) ?? [];
 const target = computed(() => {
   const to = book.value.countTo;
   return to?.to === "tab" ? tabs.value.find((t) => t.id === to.id) : undefined;

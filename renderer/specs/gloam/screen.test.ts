@@ -8,7 +8,10 @@ import { picture } from "./png";
 import {
   findName,
   makeBook,
+  makeTable,
   priceRewards,
+  rewardIn,
+  type RewardHelp,
   runeNotes,
   splitStack,
 } from "@/web/gloam/rewards";
@@ -76,7 +79,7 @@ describe("reading the screen", () => {
       { x: 0.3, y: 0.3 },
       { x: 0.6, y: 0.7 },
     ]) {
-      expect(readScreen(img, line, { page, at })).toEqual({
+      expect(readScreen(img, line, { page, at })).toMatchObject({
         kind: "none",
         labels: [],
       });
@@ -132,6 +135,84 @@ describe("naming and pricing what was read", () => {
     })),
   });
 
+  const help = (over: Partial<RewardHelp> = {}): RewardHelp => ({
+    table: new Map(),
+    worth: (name) => {
+      const ex = findName(name, book)?.ex;
+      return ex ? { ex, thin: false } : null;
+    },
+    fit: () => null,
+    ...over,
+  });
+
+  it("takes a row only for a reward and a stack that exist", () => {
+    const table = makeTable([
+      { id: "2SlotArmourersScrap2", refReward: "Armourer's Scrap", count: 2 },
+      { id: "3SlotArmourersScrap6", refReward: "Armourer's Scrap", count: 6 },
+      { id: "9SlotDivineOrb10", refReward: "Divine Orb", count: 10 },
+      { id: "4SlotDivineOrb1", refReward: "Divine Orb", count: 1 },
+      { id: "3SlotEternalMarch1", refReward: "Eternal March", count: 1 },
+      {
+        id: "5Slot",
+        refReward: "Uncut Skill Gem (Level 19)",
+        count: 1,
+      },
+    ]);
+    const other = makeBook(
+      ["Eternal Mark", "Uncut Skill Gem (Level 9)", "New Orb"],
+      [],
+      [],
+    );
+    const is = (text: string, ...runes: string[]) => {
+      const { stack, name } = rewardIn(row(text, ...runes), table, other);
+      return `${stack} ${name}`;
+    };
+    expect(is("1Ox Divine Orb")).toBe("10 Divine Orb");
+    expect(is("7x Divine Orb", "Cold", "Time", "Rage", "Moon")).toBe(
+      "1 Divine Orb",
+    );
+    expect(is("8x Armourers Scrap", "Cold", "Time", "Rage")).toBe(
+      "6 Armourer's Scrap",
+    );
+    expect(is("8x Armourer's Scrap")).toBe("2 Armourer's Scrap");
+    expect(is("1x Eternal Marc")).toBe("1 Eternal March");
+    expect(is("Uncut Skill Gem (Level9)")).toBe("1 Uncut Skill Gem (Level9)");
+    expect(is("4x New Orb")).toBe("4 New Orb");
+  });
+
+  it("tells what pays from what helps you, and trusts no rare sale", () => {
+    const worth: RewardHelp["worth"] = (name) =>
+      ({
+        "Lesser Charging Rune": { ex: 184, thin: true },
+        "Masterwork Rune": { ex: 220, thin: false },
+        "Storm Rune": { ex: 5, thin: false },
+        "Iron Rune": { ex: 30, thin: false },
+      })[name] ?? null;
+    const fit = (name: string) =>
+      name === "Storm Rune" ? { points: 1, text: "+14% res" } : null;
+    const list = (...names: string[]) =>
+      priceRewards(
+        { kind: "remnant", labels: names.map((n) => row(n, "Stone")) },
+        book,
+        1,
+        NONE,
+        help({ worth, fit }),
+      );
+    const got = list(
+      "1x Lesser Charging Rune",
+      "1x Storm Rune",
+      "1x Iron Rune",
+    );
+    expect(got.tags.map((t) => t.tone)).toEqual(["low", "good", "best"]);
+    expect(got.build).toBe(got.tags[1]);
+    expect(got.buildCheap).toBe(true);
+    // nothing else has a price to hold against it
+    expect(list("1x Storm Rune", "1x Skyfall").buildCheap).toBe(false);
+    expect(list("1x Lesser Charging Rune", "1x Skyfall").tags[0].tone).toBe(
+      "low",
+    );
+  });
+
   it("marks the reward that pays most, and a safer one", () => {
     const got = priceRewards(
       {
@@ -146,6 +227,7 @@ describe("naming and pricing what was read", () => {
       book,
       1,
       { ...NONE, chaos: -15 },
+      help(),
     );
     expect(got.tags.map((t) => t.tone)).toEqual(["low", "best", "good", "low"]);
     expect(got.tags[1].notes).toEqual([
@@ -154,6 +236,22 @@ describe("naming and pricing what was read", () => {
     expect(got.safer).toBe(got.tags[2]);
     expect(got.tags[2].notes[0].text).toBe("passed on: rarer monsters");
     expect(got.tags[3].ex).toBeNull();
+    // a fifteenth of the money is no safer pick
+    expect(
+      priceRewards(
+        {
+          kind: "remnant",
+          labels: [
+            row("1x Greater Regal Orb", "Toxic"),
+            row("1x Regal Orb", "Stone"),
+          ],
+        },
+        book,
+        1,
+        { ...NONE, chaos: -15 },
+        help(),
+      ).safer,
+    ).toBeNull();
   });
 
   it("warns only about what you lack", () => {
