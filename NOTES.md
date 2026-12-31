@@ -1,3 +1,9 @@
+**1.154: Jewels and supports judged rightly**
+
+- Fix: a jewel that helps your build was called "Skip" while you wear no jewel yet; it says "Keep", with what it adds. (Item page, tag)
+- Fix: a support that costs damage on purpose, such as Meat Shield for your minions, was named as the one to swap out, with a big gain. It never is now. (Item page; Gems and jewels)
+- Fix: "No mods that buyers look for" also showed on items with a good mod; it says "Too little on it" now.
+
 **1.153: What one more orb does for a jewel**
 
 - New: check a jewel with room for more and the page says which orb adds the next mod, and with one press how many of the rolls it can get help your build and by how much. Before, it said "Leave it" for every jewel. (Item page, Crafting)

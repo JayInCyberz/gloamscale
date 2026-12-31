@@ -247,7 +247,7 @@ export function brief(
     case "SKIP":
       return has.priced
         ? "Sells for less than your minimum"
-        : "No mods that buyers want";
+        : "Too little that buyers want";
     default:
       return v.why;
   }

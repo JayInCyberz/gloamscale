@@ -147,6 +147,7 @@ import {
   supportsFor,
   supportsOf,
   totalOf,
+  toSwap,
   sayTrouble,
 } from "./full-damage";
 import { signed } from "./gains";
@@ -180,7 +181,7 @@ const picked = computed({
 });
 
 const own = computed(() => supportsOf(cfg.value, skill.value!));
-const weakest = computed(() => own.value.filter((s) => !WAITS[s.name]).at(-1));
+const weakest = computed(() => toSwap(own.value));
 
 const found = computed(() => supportsFor(cfg.value, skill.value!));
 const all = computed(() => worthHaving(found.value ?? []));

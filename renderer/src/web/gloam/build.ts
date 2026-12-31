@@ -1181,7 +1181,7 @@ function judged(
         )
       : say(
           "SKIP",
-          "Nobody sells one like it, and buyers don't look for its mods.",
+          "Nobody sells one like it, and buyers look for more than it has.",
         );
   }
   if (!gear) return say("CHECK", "No price yet. Look it up.");
@@ -1191,6 +1191,6 @@ function judged(
   if (fit.market >= 40)
     return say("SELL", "In-demand mods. Look it up for a price to list at.");
   if (fit.market < JUNK && !fit.upgrade)
-    return say("SKIP", "No mods that buyers look for.");
+    return say("SKIP", "Too little on it that buyers look for.");
   return say("CHECK", "Middling mods. Look it up to settle it.");
 }
