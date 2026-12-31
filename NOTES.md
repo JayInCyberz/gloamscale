@@ -1,3 +1,8 @@
+**1.98: Bases by your own attributes**
+
+- Craft a piece offers the bases your own attributes allow, not only those usual for your class. A Ritualist in armour and energy shield got only evasion pieces before.
+- How to play the Eclipse build has two more things that go wrong, from Maxroll's guide: Eclipse on a boss with no Shades out, and Nightmare in maps, since minions take you out of Stealth.
+
 **1.97: The best base for your own mods**
 
 - **Which base to craft on, by your own build.** Craft a piece puts the mods you have now on every weapon or armour base you can use and tries each on your whole build. Before, weapon bases went by raw damage alone.

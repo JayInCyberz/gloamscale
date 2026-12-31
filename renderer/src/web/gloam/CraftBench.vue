@@ -232,6 +232,7 @@ import CraftWays from "./CraftWays.vue";
 import { Offer, shop } from "./shop";
 import { categoryOf, HANDS, suggest, wantIn } from "./suggest";
 import { WEAPON_KINDS } from "./weapons";
+import { attributesOf } from "./full-damage";
 import { canRebase, rankBases, sayBuiltIn } from "./base-gains";
 import { both, type Gain, sayGain, signed } from "./gains";
 import { linesGain, SEEN } from "./line-gains";
@@ -334,6 +335,15 @@ const adds = computed(() => {
   }
   return out;
 });
+/** your attributes, or what the piece you wear asks for where that is more */
+const haveNow = computed((): [number, number, number] | undefined => {
+  const at = attributesOf(cfg.value);
+  if (!at) return undefined;
+  const needs = baseOf(worn(slot.value)?.base ?? "")?.needs ?? [0, 0, 0];
+  return [at.Str.have, at.Dex.have, at.Int.have].map((n, i) =>
+    Math.max(n, needs[i]),
+  ) as [number, number, number];
+});
 const suited = computed(() => {
   const kind = kinds.value[slot.value]?.[0] ?? "";
   const names = bench.bases(kind);
@@ -343,6 +353,7 @@ const suited = computed(() => {
     names,
     cfg.value.character?.className ?? "",
     mine.value,
+    haveNow.value,
   );
 });
 const picks = computed(() => ({

@@ -1,5 +1,5 @@
 // How to play the build, in the order you press things. Written from guides read
-// on 30 December 2026. Where only one of them says something, it is not a
+// on 30 and 31 December 2026. Where only one of them says something, it is not a
 // step but a tip, except the Winter's Bite opener, which is Kami-Labs' alone. For a build nobody wrote up here it says so.
 import type { Source } from "./farms";
 import type { GloamConfig, SkillInfo } from "./config";
@@ -36,6 +36,11 @@ export const COACH_SOURCES = {
     name: "ExpCarry",
     url: "https://expcarry.com/poe-2-blade-of-night-assassin-build",
     date: "2026-12-20",
+  },
+  maxroll: {
+    name: "Maxroll",
+    url: "https://maxroll.gg/poe2/build-guides/eclipse-blade-of-night-assassin",
+    date: "2026-12-30",
   },
 } satisfies Record<string, Source>;
 
@@ -284,6 +289,18 @@ export function coachFor(cfg: GloamConfig): Coach | null {
         text: "Blade of Night in a narrow corridor",
         why: "It may swing on the spot instead of dashing. Use Shadow Assault there.",
       },
+      {
+        text: "Eclipse on a boss with no Shades out",
+        why: "Use Shadow Assault a few times first. Every Shade repeats your hits, so the free seconds of Eclipse do more.",
+      },
+      ...(has(skills, "Nightmare")
+        ? [
+            {
+              text: "Nightmare in maps",
+              why: "Minions take you out of Stealth when they hit something. Keep it for bosses.",
+            },
+          ]
+        : []),
       {
         text: "No charm against freeze",
         why: "With low cold resistance you freeze often, and a frozen Shadow is an easy target.",
