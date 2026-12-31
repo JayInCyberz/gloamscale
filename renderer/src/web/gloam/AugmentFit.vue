@@ -1,0 +1,124 @@
+<template>
+  <section v-if="cfg.character?.code && rune" data-test="augment-fit">
+    <h2>On your build</h2>
+    <p v-if="found.left" class="text-gray-400">Trying it in what you wear.</p>
+    <p v-else-if="!found.slots.length" class="text-gray-300">
+      It fits nothing you wear with a rune socket.
+    </p>
+    <table v-else class="tnum w-full">
+      <tr v-for="s in found.slots" :key="s.slot">
+        <td class="py-1 pr-3 align-top">
+          <span class="text-gray-100">{{ s.slot }}</span>
+          <span class="block text-gray-400">
+            <template v-if="!s.tries.length"
+              >has one, or can't take it</template
+            >
+            <template v-else>
+              {{ s.tries[0].does }},
+              {{
+                s.out
+                  ? `in place of ${s.out.rune}${outIsBlind(s) ? ", whose worth no number shows" : ""}`
+                  : "in the empty socket"
+              }}
+            </template>
+          </span>
+        </td>
+        <td
+          v-if="s.tries.length"
+          class="whitespace-nowrap py-1 text-right align-top"
+          :class="tone(s.tries[0].gain)"
+        >
+          {{ say(s.tries[0].gain) }}
+        </td>
+      </tr>
+    </table>
+    <p v-if="!found.left && found.slots.length" class="mt-1 text-gray-400">
+      A new rune destroys the one it replaces. The app counts it against the one
+      you would miss least.
+    </p>
+  </section>
+  <section v-else-if="cfg.character?.code && liquid" data-test="liquid-fit">
+    <h2>On your amulet</h2>
+    <button
+      v-if="!trying"
+      class="btn"
+      data-test="liquid-try"
+      @click="trying = true"
+    >
+      What can I put on it with this?
+    </button>
+    <p v-else-if="points.left" class="tnum text-gray-400">
+      Trying the points it is used for, {{ points.left }} to go.
+    </p>
+    <p v-else-if="!best.length" class="text-gray-300">
+      Nothing up to {{ fmtEx(cfg.budgetEx || 1) }} that helps your build.
+    </p>
+    <ul v-else class="tnum">
+      <li v-for="b in best" :key="b.id" class="py-1">
+        <span class="text-gray-100">{{ b.name }}</span>,
+        <span class="text-green-400">{{ sayGain(b.gain) }}</span>{{
+          b.ex == null ? "" : `, ${fmtEx(b.ex)} for all three`
+        }}
+        <span class="block text-gray-400"
+          >{{ b.liquids.join(", then ") }}. {{ b.stats.join(", ") }}</span
+        >
+      </li>
+    </ul>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { computed, shallowRef, watch } from "vue";
+import { ITEM_BY_REF } from "@/assets/data";
+import { AppConfig } from "../Config";
+import { anoints, loadAnoints, pickAnoints, rankAnoints } from "./anoint";
+import { both, type Gain, sayGain } from "./gains";
+import { SEEN } from "./line-gains";
+import { outIsBlind, rankRunes } from "./rune-swaps";
+import { playOf } from "./style";
+import { useMoney } from "./useMoney";
+
+const props = defineProps<{ name: string }>();
+const { fmtEx, itemEx } = useMoney();
+const cfg = computed(() => AppConfig().gloam);
+const rune = computed(
+  () => (ITEM_BY_REF("ITEM", props.name)?.[0]?.augment?.length ?? 0) > 0,
+);
+const found = computed(() =>
+  rune.value
+    ? rankRunes(cfg.value, itemEx, props.name)
+    : { slots: [], left: 0 },
+);
+const liquid = computed(() => / Liquid |^Liquid /.test(props.name));
+const trying = shallowRef(false);
+watch(
+  () => props.name,
+  () => (trying.value = false),
+);
+watch(
+  liquid,
+  (is) =>
+    is &&
+    loadAnoints().catch((e) => console.warn("No list of amulet points", e)),
+  { immediate: true },
+);
+const points = computed(() =>
+  trying.value && anoints.value.length
+    ? rankAnoints(
+        cfg.value,
+        itemEx,
+        playOf(cfg.value).ssf ? null : cfg.value.budgetEx || 1,
+        props.name,
+      )
+    : { rows: [], left: 1 },
+);
+const best = computed(() => pickAnoints(points.value.rows, "both").slice(0, 4));
+const say = (g: Gain) =>
+  Math.abs(both(g)) > SEEN ? sayGain(g) : "no difference";
+const tone = (g: Gain) =>
+  both(g) > SEEN
+    ? "text-green-400"
+    : both(g) < -SEEN
+      ? "text-red-400"
+      : "text-gray-400";
+</script>

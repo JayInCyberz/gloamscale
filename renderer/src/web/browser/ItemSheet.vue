@@ -253,6 +253,7 @@
             {{ sayGain(jewel.weakest.gain) }}.
           </p>
         </section>
+        <augment-fit :name="item.info.refName" />
         <section v-if="fit.usable && fit.own">
           <h2>You wear this</h2>
           <p class="text-gray-300">
@@ -587,6 +588,7 @@ import { styleOf } from "../gloam/style";
 import WhyBox from "../gloam/WhyBox.vue";
 import VersusTable from "../gloam/VersusTable.vue";
 import WrongPrice from "../gloam/WrongPrice.vue";
+import AugmentFit from "../gloam/AugmentFit.vue";
 import CoinBox from "../gloam/CoinBox.vue";
 import MyPrice from "../gloam/MyPrice.vue";
 import { ownTarget } from "../gloam/own";

@@ -62,6 +62,10 @@ describe("a passive point on the amulet", () => {
     // without trading a price says nothing
     expect(rankAnoints(you(), () => null, null).rows[0].name).toBe("Dear");
   });
+  it("tries just the points one emotion is used for", () => {
+    const { rows } = rankAnoints(you(), priceOf, 100, "Envy");
+    expect(rows.map((r) => r.name)).toEqual(["Better"]);
+  });
   it("says what the one you have is worth", () => {
     said.now = ["Cheap"];
     said.adds[""] = [0, -0.04];

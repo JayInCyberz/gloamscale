@@ -91,6 +91,8 @@ export const PLAIN = /^((Lesser|Greater|Perfect) )?\w+ Rune$/;
 export function rankRunes(
   cfg: GloamConfig,
   priceOf: PriceOf,
+  /** just this one, whatever it costs and does */
+  only?: string,
 ): { slots: RuneSlot[]; left: number } {
   const skill = pickSkill(skillsOf(cfg)?.skills ?? [], cfg);
   if (!skill) return { slots: [], left: 1 };
@@ -110,7 +112,7 @@ export function rankRunes(
   };
   const pieces = RUNE_SLOTS.flatMap((slot) => {
     const w = cfg.worn.find((x) => x.slot === slot);
-    if (!w?.category) return [];
+    if (!w?.category || (only && !linesFor(only, w.category).length)) return [];
     const runes = runesIn(cfg, skill, slot);
     if (runes === undefined) left++;
     return runes?.length ? [{ slot, category: w.category, runes }] : [];
@@ -139,7 +141,7 @@ export function rankRunes(
       )[0] ??
       blind[0];
     if (!from) return [];
-    const tries = allRunes().flatMap((rune): RuneTry[] => {
+    const tries = (only ? [only] : allRunes()).flatMap((rune): RuneTry[] => {
       if (rune === from.rune || (mine.has(rune) && !PLAIN.test(rune)))
         return [];
       const lines = linesFor(rune, category);
@@ -147,11 +149,14 @@ export function rankRunes(
       const does = runeDoes(rune, category);
       // the engine lets you block with bare hands
       if (noBlock && /Block chance/.test(does)) return [];
-      const ex = priceOf(rune);
-      if (ex == null || ex > (cfg.budgetEx || 1)) return [];
-      if (pointless(rune, ex, priceOf)) return [];
+      const ex = priceOf(rune) ?? (only ? 0 : null);
+      if (ex == null) return [];
+      if (!only && ex > (cfg.budgetEx || 1)) return [];
+      if (!only && pointless(rune, ex, priceOf)) return [];
       const g = gain(slot, rune, from.at);
-      return g && both(g) > 0.005 ? [{ rune, does, gain: g, ex }] : [];
+      return g && (only || both(g) > 0.005)
+        ? [{ rune, does, gain: g, ex }]
+        : [];
     });
     return [
       {

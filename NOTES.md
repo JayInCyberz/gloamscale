@@ -1,3 +1,8 @@
+**1.93: what a copied rune or emotion does for you**
+
+- **Copy a rune, soul core or idol and the Item page says what it does for you** in each piece you wear, in damage and survival, against the rune it would replace.
+- **Copy a Liquid Emotion and it finds the best points for your amulet that use it**, with the other two emotions and the price of all three.
+
 **1.92: runes and the amulet point under Most for your money**
 
 - **Runes and the point on your amulet stand beside gear under Most for your money.** On What to fix, one press tries them on your whole build, and the list shows which one gives most for its price.
