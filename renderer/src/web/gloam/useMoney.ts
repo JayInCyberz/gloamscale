@@ -89,7 +89,18 @@ export function useMoney() {
     return div ? divToEx(div) : null;
   }
 
-  return { toEx, divToEx, fmtEx, fmtRange, listTag, rates, itemEx };
+  /** average of a unique in exalted */
+  function uniqueEx(name: string, base: string): number | null {
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    dbVersion.value;
+    const div = (
+      findPriceByQuery({ ns: "UNIQUE", name, variant: base }) ??
+      findPriceByQuery({ ns: "UNIQUE", name })
+    )?.primaryValue;
+    return div ? divToEx(div) : null;
+  }
+
+  return { uniqueEx, toEx, divToEx, fmtEx, fmtRange, listTag, rates, itemEx };
 }
 
 export function num(n: number): string {
