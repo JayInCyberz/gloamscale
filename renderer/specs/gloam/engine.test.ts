@@ -10,7 +10,12 @@ import {
   withCampaign,
   xmlOf,
 } from "../../../main/src/pob/engine";
-import { type EngineSkill, olderPatch, TREE_NOW } from "../../../ipc/engine";
+import {
+  type EngineLack,
+  type EngineSkill,
+  olderPatch,
+  TREE_NOW,
+} from "../../../ipc/engine";
 import { linesFor } from "@/web/gloam/what-adds";
 import type { PlayStyle } from "@/web/gloam/style";
 import { newTree, pathTo } from "@/web/gloam/tree-edit";
@@ -201,6 +206,32 @@ describe("the damage engine", () => {
     expect(blade.fits).toBeGreaterThan(0);
     // a dagger can't fire a crossbow
     expect([wrong, none]).toEqual([false, false]);
+    expect(pob.ask({ do: "compare", ...at, list: [[]] })).toEqual([0]);
+  });
+
+  it("says what a piece would switch off for want of an attribute", () => {
+    const { skills } = open(xmlOf(read("pob-import.txt")));
+    const s = skills.filter((x) => x.own > 0).sort((a, b) => b.own - a.own)[0];
+    const at = { group: s.group, active: s.active };
+    const boots = `Item Class: Boots\nRarity: Rare\nFar Step\nVaal Greaves\n--------\nItem Level: 80\n--------\n+30 to maximum Life`;
+    const [same, heavy, bare] = pob.ask({
+      do: "lacks",
+      ...at,
+      list: [
+        [],
+        [{ slot: "Boots", text: boots }],
+        [{ slot: "Body armour", text: null }],
+      ],
+    });
+    expect(same).toEqual([]);
+    // the boots ask for more Strength than it has
+    expect(heavy).toMatchObject([
+      { attr: "Str", before: 0, off: ["Far Step, Vaal Greaves"] },
+    ]);
+    // the robe gave Dexterity that others live on
+    expect(bare).toMatchObject([{ attr: "Dex", before: 26 }]);
+    expect((bare as EngineLack[])[0].off).toContain("Eclipse");
+    // and nothing sticks: the build is as it was
     expect(pob.ask({ do: "compare", ...at, list: [[]] })).toEqual([0]);
   });
 

@@ -334,6 +334,17 @@
               {{ sayRate(brings, cost, itemEx("Divine Orb")) }}</template
             >.
           </p>
+          <p
+            v-for="l in lacks"
+            :key="l"
+            class="mt-1 text-ember-400"
+            data-test="lacks"
+          >
+            {{ l }} The numbers here count it as if it worked.
+          </p>
+          <p v-if="tooHigh" class="mt-1 text-ember-400" data-test="too-high">
+            You can wear it from level {{ tooHigh }}.
+          </p>
           <damage-lines :key="text" :item="item" :fit="fit" roomy />
           <why-box v-if="scored.length" title="Where the fit score comes from">
             <table class="tnum w-full" data-test="fit-rows">
@@ -565,7 +576,8 @@ import {
   slotWords,
   wornFrom,
 } from "../gloam/build";
-import { engine, meOf } from "../gloam/full-damage";
+import { engine, lacksWith, meOf } from "../gloam/full-damage";
+import { ownName, sayLack } from "../gloam/lacks";
 import { both, gainOf, sayGain, sayRate } from "../gloam/gains";
 import { isPlainJewel, jewelFit } from "../gloam/jewel-gains";
 import ItemArt from "../ui/ItemArt.vue";
@@ -680,6 +692,21 @@ const brings = computed(() => {
     scoreMods(item.value),
     f.damage,
     item.value.rawText,
+  );
+});
+/** the level it asks for, when you aren't there yet */
+const tooHigh = computed(() => {
+  const asks = item.value?.requires?.level ?? 0;
+  const mine = Math.max(cfg.value.level, cfg.value.character?.level ?? 0);
+  return fit.value?.usable && mine > 1 && asks > mine ? asks : null;
+});
+/** attributes it would leave you short of */
+const lacks = computed(() => {
+  const f = fit.value;
+  if (!item.value || !f?.usable || f.own || !f.slot) return [];
+  const { rawText } = item.value;
+  return (lacksWith(cfg.value, f.slot, rawText) ?? []).map((l) =>
+    sayLack(l, ownName(rawText)),
   );
 });
 const dear = computed(() => (deal.value?.listed ? deal.value.list : null));

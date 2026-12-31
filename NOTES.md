@@ -1,3 +1,9 @@
+**1.114: Upgrades that switch something off**
+
+- An item that looks like an upgrade can take away an attribute the rest of your gear lives on, or ask for more than you have. In the game that switches things off. The item page now says what would be switched off and how much you are short, and the small tag names the attribute.
+- "Most for your money" says the same of each offer and puts such offers last.
+- The item page says from which level you can wear a piece that is still too high for you.
+
 **1.113: One press for the game's log**
 
 - Pages that need the game's log (bosses, map times, XP) have a button for it, where they sent you to Settings before.

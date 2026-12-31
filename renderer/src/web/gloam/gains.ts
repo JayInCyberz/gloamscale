@@ -228,11 +228,13 @@ export interface Bid {
   link?: string;
   /** the mods, or what to do with it */
   about: string;
+  /** what it would switch off for want of an attribute */
+  lack?: string;
 }
 
 /**
  * Best for the money first. One per slot, the two rings apart, and nothing that
- * makes you clearly weaker on one side.
+ * makes you clearly weaker on one side. What would switch something off goes last.
  */
 export function rankBids(bids: Bid[], most = 6): Bid[] {
   const good = bids.filter(
@@ -245,7 +247,10 @@ export function rankBids(bids: Bid[], most = 6): Bid[] {
   const slots = new Set<string>();
   const used = new Set<string>();
   return good
-    .sort((a, b) => rate(b) - rate(a))
+    .sort(
+      (a, b) =>
+        Number(Boolean(a.lack)) - Number(Boolean(b.lack)) || rate(b) - rate(a),
+    )
     .filter((b) => {
       if (slots.has(b.slot) || used.has(b.id)) return false;
       slots.add(b.slot);

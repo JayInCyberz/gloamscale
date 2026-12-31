@@ -488,8 +488,8 @@ end
 -- ----------------------------------------------------------- requirements
 
 --- What is switched off because you lack an attribute, the furthest off first
-local function lacking()
-	local env = build.calcsTab.mainEnv
+local function lacking(env)
+	env = env or build.calcsTab.mainEnv
 	local o, out = env.player.output, {}
 	for _, attr in ipairs{ "Str", "Dex", "Int" } do
 		local have, need, off = finite(o[attr]), finite(o["Req" .. attr]), {}
@@ -586,6 +586,31 @@ local function each(a, change, hurt)
 end
 function DO.compare(a) return each(a, wear) end
 function DO.guard(a) return each(a, wear, true) end
+--- What pieces would switch off, for want of an attribute that they take away or ask
+--- for themselves. Only what gets worse: { { attr, have, need, off } }
+function DO.lacks(a)
+	local env = work(a.group, a.active, a.set, nil, true)
+	local was, out = env and lacking(env), {}
+	for i, pieces in ipairs(a.list) do
+		out[i] = false
+		local back = was and wear(pieces)
+		if back then
+			local with, list = work(a.group, a.active, a.set, nil, true), {}
+			back()
+			for _, attr in ipairs{ "Str", "Dex", "Int" } do
+				local x, y, old = with and lacking(with)[attr], was[attr], {}
+				if x and x.need > x.have and x.need - x.have > math.max(0, y.need - y.have) then
+					for _, name in ipairs(y.off) do old[name] = true end
+					local new = setmetatable({}, { __jsontype = "array" })
+					for _, name in ipairs(x.off) do if not old[name] then new[#new + 1] = name end end
+					list[#list + 1] = { attr = attr, have = x.have, need = x.need, off = new, before = math.max(0, y.need - y.have) }
+				end
+			end
+			out[i] = setmetatable(list, { __jsontype = "array" })
+		end
+	end
+	return out
+end
 function DO.gems(a) return each(a, socket) end
 function DO.points(a) return each(a, points) end
 function DO.pointsGuard(a) return each(a, points, true) end

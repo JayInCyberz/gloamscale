@@ -72,8 +72,9 @@ import { howLong, whenOf } from "./sales";
 import { kindOf, withLesson } from "./learn";
 import { useTree } from "./use-tree";
 import { versus } from "./versus";
-import { engine, meOf } from "./full-damage";
+import { engine, lacksWith, meOf } from "./full-damage";
 import { gainOf } from "./gains";
+import { shortLack } from "./lacks";
 import { wearLine } from "./wear";
 import { askFor, coinsOf, sayAsk } from "./coins";
 import { isPlainJewel, jewelFit, sayJewel } from "./jewel-gains";
@@ -504,7 +505,8 @@ export const useLive = createGlobalState(() => {
     const gain = gainOf(meOf(cfg), f.slot, scoreMods(i), f.damage, i.rawText);
     // the whole build is worked out a moment later: no guess that then jumps
     const soon = !gain.whole && engine.busy;
-    return wearLine(soon ? { ...gain, damage: null } : gain, f.slot);
+    const lack = shortLack(lacksWith(cfg, f.slot, i.rawText) ?? []);
+    return wearLine(soon ? { ...gain, damage: null } : gain, f.slot, lack);
   });
 
   // ---- earlier prices

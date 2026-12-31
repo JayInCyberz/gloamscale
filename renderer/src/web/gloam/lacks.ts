@@ -1,0 +1,29 @@
+// A piece that looks like an upgrade can take away an attribute that others need,
+// or ask for more than you have. What is short is switched off in the game, and
+// the numbers don't show it: the engine counts it as if it worked.
+import type { EngineLack } from "@ipc/engine";
+import { ATTRS, listed, plainNames } from "./suggest";
+
+const nameOf = (attr: EngineLack["attr"]) =>
+  ATTRS.find(([a]) => a === attr)![1];
+
+/** `own`: the name of the piece itself */
+export function sayLack(l: EngineLack, own: string): string {
+  const name = nameOf(l.attr);
+  const have = Math.round(l.have);
+  const short = Math.ceil(l.need - l.have);
+  const off = plainNames(l.off);
+  if (off.includes(own))
+    return `You can't use it yet: you would have ${have} ${name}, ${short} too few.`;
+  if (off.length)
+    return `It leaves you ${short} ${name} short, which switches off ${listed(off)}.`;
+  return `You are short of ${name} already, and it takes ${Math.ceil(short - l.before)} more: ${short} short in all.`;
+}
+/** For the tag: "34 Dexterity short" */
+export const shortLack = (list: EngineLack[]) =>
+  list
+    .map((l) => `${Math.ceil(l.need - l.have)} ${nameOf(l.attr)} short`)
+    .join(", ");
+/** the first line of its name, as the engine calls it */
+export const ownName = (text: string) =>
+  (/^Rarity: .*\r?\n(.*)/m.exec(text)?.[1] ?? "").split(",")[0].trim();
