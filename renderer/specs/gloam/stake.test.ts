@@ -140,9 +140,13 @@ describe("what can go wrong", () => {
       levelOf(flipRisks(flip(more), trend));
     expect(of({ held: 3 })).toBe("some");
     expect(of({ held: 2, worst: -0.02 })).toBe("high");
-    expect(of({ drift: -0.08, worst: 0.1 })).toBe("high");
+    expect(of({ drift: -0.08, worst: 0.1 })).toBe("some");
+    expect(of({ drift: -0.08, worst: 0.1, held: 3 })).toBe("high");
     expect(of({ units: 20 })).toBe("some");
-    expect(of({}, { call: "sell" } as never)).toBe("some");
+    // what fell behind did as well as the rest, what ran far ahead did not
+    expect(of({}, { call: "sell", ahead: -0.4 } as never)).toBe("low");
+    expect(of({}, { call: "hold", ahead: 0.2 } as never)).toBe("low");
+    expect(of({}, { call: "hold", ahead: 0.4 } as never)).toBe("some");
     // a fall that is small next to the gap is no reason to stay away
     expect(of({ drift: -0.08, worst: 0.6 })).toBe("low");
   });

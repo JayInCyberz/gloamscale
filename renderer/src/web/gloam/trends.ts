@@ -21,6 +21,9 @@ export interface Trend {
   /** 0.1 = 10% over the last three days and the last one */
   three: number | null;
   day: number | null;
+  /** the same three days, less what everything did; only when it is traded
+   * enough to say */
+  ahead?: number;
 }
 /** What everything did, to hold one thing's move against */
 export interface Drift {
@@ -88,26 +91,27 @@ export function trendOf(
       "Too little of it is traded: for things like this, the past days said nothing about the next ones.",
     );
   const ahead = at.three - drift.three;
+  const rest = { ...at, ahead };
   const both = `It ${moved(at.three)} in three days, and most things ${moved(drift.three)}.`;
   if (ahead <= -FAR)
     return {
       call: "sell",
       say: "Sell first",
       why: `${both} What fell behind like this mostly fell further behind, by about 7% in the next three days.`,
-      ...at,
+      ...rest,
     };
   if (ahead >= FAR)
     return {
       call: "hold",
       say: "Hold",
       why: `${both} What ran ahead like this mostly stayed ahead, by about 5% more in the next three days. One in three was lower by then all the same.`,
-      ...at,
+      ...rest,
     };
   return {
     call: "either",
     say: "Either way",
     why: `${both} It goes with the rest, so sell when you need the money.`,
-    ...at,
+    ...rest,
   };
 }
 /** The same for everything there is, each held against the others */

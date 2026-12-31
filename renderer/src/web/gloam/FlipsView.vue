@@ -113,6 +113,12 @@
           now and then an order just stays open.
         </p>
         <p>
+          The warnings were tried on 14,500 gaps of those two weeks. Of 100
+          without a warning 6 would have lost money 12 hours later. When the gap
+          wasn't there in every hour it was 17, and when it lost in the worst
+          hour 26.
+        </p>
+        <p>
           The prices are averages of finished trades up to
           {{ clock(flips.asOf) }}. Before you order, hold Alt over the market
           ratio at the exchange to see the open orders. If the gap is gone,

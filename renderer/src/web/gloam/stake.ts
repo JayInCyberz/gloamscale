@@ -12,6 +12,15 @@ const OF_HOUR = 0.05;
 export const LEAST_EX = 0.5;
 const pct = (x: number) => `${Math.round(Math.abs(x) * 100)}%`;
 
+/** this far ahead of everything else in three days, a gap closed more often */
+const RAN = 0.3;
+/**
+ * What can go wrong, tried on 14,500 gaps of December 17 to 31: how many would
+ * have lost money 12 hours later. Without any of these 6 in 100; not there in
+ * every hour 17, a loss in the worst hour 26, a fall within the hours 12, ran
+ * far ahead 14 against 9. What lost value over the week did as well as the rest,
+ * so that isn't named.
+ */
 export function flipRisks(f: Flip, trend: Trend | null): Reason[] {
   const out: Reason[] = [];
   if (f.of < 3) {
@@ -31,13 +40,13 @@ export function flipRisks(f: Flip, trend: Trend | null): Reason[] {
   // a fall only matters next to what the gap leaves
   if (f.drift <= -0.05 && -f.drift > f.worst / 2) {
     out.push({
-      weight: 2,
+      weight: 1,
       text: `Its price fell ${pct(f.drift)} within these hours.`,
     });
-  } else if (trend?.call === "sell") {
+  } else if ((trend?.ahead ?? 0) >= RAN) {
     out.push({
       weight: 1,
-      text: "It is losing value this week, so don't get stuck with it.",
+      text: `It rose ${pct(trend!.ahead!)} more than the rest in three days, and such a gap closes more often.`,
     });
   }
   if (f.units < 60) {

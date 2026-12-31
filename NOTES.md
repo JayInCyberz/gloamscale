@@ -1,3 +1,8 @@
+**1.126: Flip warnings that hold up**
+
+- The warnings on flips were tried on 14,500 gaps of two weeks of real trades. "It is losing value this week" is gone: those flips did as well as the rest. A thing that rose 30% more than everything else in three days gets a warning, because its gap closed more often. A price that fell within the last hours counts as some risk, not as a reason to stay away.
+- The page says what the warnings are worth: without one, 6 in 100 would have lost money 12 hours later; with a loss in the worst hour, 26.
+
 **1.125: A ring for the attribute you lack**
 
 - When gear or gems are switched off for want of an attribute, What to fix also offers a search for a ring or amulet that brings it, in place of the worst one you wear. The search also asks for a resistance you lack or life. It is only offered when a cheap one can do it and the old one holds nothing else up.
