@@ -153,7 +153,7 @@ const AGAIN = 60_000;
 /** so that a change to the settings doesn't wait behind a long list */
 const AT_ONCE = 8;
 /** answers kept; past this the oldest go */
-const KEPT = 2000;
+const KEPT = 6000;
 const failed = new Map<string, number>();
 /** the latest state of you, and of the build on the planner beside you */
 const wanted: Record<"you" | "plan", Asked | null> = { you: null, plan: null };
@@ -405,6 +405,16 @@ export const runeAdds = (
     { kind, what: swap },
     `${swap.slot}/${swap.at}=${swap.rune}`,
   ) as number | null | undefined;
+
+/** What another passive point on your amulet does, in place of its own */
+export const instilAdds = (
+  cfg: GloamConfig,
+  skill: EngineSkill,
+  point: string,
+  /** "instilGuard": to what it takes to kill you instead */
+  kind: "instil" | "instilGuard" = "instil",
+) =>
+  about(cfg, skill, { kind, what: point }, point) as number | null | undefined;
 
 /** What another gem, or another level of one, does for a skill */
 export const gemAdds = (cfg: GloamConfig, skill: EngineSkill, swap: GemSwap) =>

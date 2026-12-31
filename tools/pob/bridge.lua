@@ -180,10 +180,40 @@ local function worn(slot)
 	local at = build.itemsTab.slots[SLOT[slot] or slot]
 	return at and build.itemsTab.items[at.selItemId], at
 end
---- The runes in its sockets, "None" where there is none
+--- Your amulet with another passive point instilled, by its name; "" for none
+local function instil(name)
+	local tab = build.itemsTab
+	local old, slot = worn("Amulet")
+	if not old or name ~= "" and not build.spec.tree.notableMap[name:lower()] then return nil end
+	local item = new("Item"):Item(old:BuildRaw())
+	for i = #item.enchantModLines, 1, -1 do
+		if item.enchantModLines[i].line:match("^Allocates ") then table.remove(item.enchantModLines, i) end
+	end
+	if name ~= "" then
+		table.insert(item.enchantModLines, { line = "Allocates " .. name, enchant = true, modTags = {} })
+	end
+	item:BuildAndParseRaw()
+	tab:AddItem(item, true)
+	slot:SetSelItemId(item.id)
+	return function()
+		slot:SetSelItemId(old.id)
+		tab.items[item.id] = nil
+		for i, id in ipairs(tab.itemOrderList) do
+			if id == item.id then table.remove(tab.itemOrderList, i) break end
+		end
+	end
+end
+--- The runes in its sockets, "None" where there is none; for an amulet the
+--- passive points instilled in it
 local function inside(slot)
 	local item = worn(slot)
 	local out = {}
+	if slot == "Amulet" then
+		for _, l in ipairs(item and item.enchantModLines or {}) do
+			out[#out + 1] = l.line:match("^Allocates (.+)")
+		end
+		return out
+	end
 	for i = 1, item and item.itemSocketCount or 0 do out[i] = item.runes[i] or "None" end
 	return out
 end
@@ -413,6 +443,8 @@ function DO.points(a) return each(a, points) end
 function DO.pointsGuard(a) return each(a, points, true) end
 function DO.runes(a) return each(a, rune) end
 function DO.runesGuard(a) return each(a, rune, true) end
+function DO.instil(a) return each(a, instil) end
+function DO.instilGuard(a) return each(a, instil, true) end
 function DO.inside(a)
 	local out = {}
 	for i, slot in ipairs(a.list) do out[i] = inside(slot) end

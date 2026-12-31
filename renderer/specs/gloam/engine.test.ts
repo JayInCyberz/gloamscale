@@ -323,6 +323,20 @@ describe("the damage engine", () => {
     expect(pob.ask({ do: "inside", ...at, list: slots })).toEqual(all);
   });
 
+  it("instils another passive point in the amulet", () => {
+    const { skills } = open(xmlOf(read("pob-import.txt")));
+    const { group, active } = named(skills, "Shadow Assault");
+    const at = { group, active };
+    const list = ["", "Defiance", "No such point"];
+    const was = pob.ask({ do: "inside", ...at, list: ["Amulet"] });
+    const [, point, none] = pob.ask({ do: "instilGuard", ...at, list });
+    expect(point).toBeGreaterThan(0);
+    expect(none).toBe(false);
+    // and yours is on it again afterwards
+    expect(pob.ask({ do: "inside", ...at, list: ["Amulet"] })).toEqual(was);
+    expect(pob.ask({ do: "compare", ...at, list: [[]] })).toEqual([0]);
+  });
+
   describe("gems and passive points", () => {
     const data = openTree(
       JSON.parse(read("../../public/data/gloam/passive-tree.json")) as RawTree,
