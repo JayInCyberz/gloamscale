@@ -14,7 +14,9 @@ import { useBargains } from "./use-bargains";
 import { useGearPlan } from "./use-gear-plan";
 import { useOffers } from "./use-offers";
 import { num, useMoney } from "./useMoney";
-import { inShort, Swaps, whatIf } from "./whatif";
+import { lacksOf } from "./full-damage";
+import { sayLack } from "./lacks";
+import { DROPS, inShort, Swaps, whatIf } from "./whatif";
 
 export interface Candidate {
   id: string;
@@ -171,9 +173,25 @@ export const useWhatIf = createGlobalState(() => {
       chosen.value.map(({ slot, piece }) => [slot, piece?.worn ?? null]),
     );
     const r = whatIf(me.value, swaps, rerune.value);
+    const sure = chosen.value.some((c) => c.piece && !c.piece.worn.text)
+      ? undefined
+      : lacksOf(
+          cfg.value,
+          chosen.value.map(({ slot, piece }) => ({
+            slot,
+            text: piece?.worn.text ?? null,
+          })),
+        );
+    const names = chosen.value.flatMap((c) => (c.piece ? [c.piece.name] : []));
+    const said = sure
+      ? [
+          ...sure.map((l) => sayLack(l, names)),
+          ...r.warnings.filter((w) => !w.includes(DROPS)),
+        ]
+      : r.warnings;
     return {
       ...r,
-      warnings: [...hands.value, ...r.warnings],
+      warnings: [...hands.value, ...said],
       short: inShort(r),
     };
   });

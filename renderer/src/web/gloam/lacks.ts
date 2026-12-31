@@ -7,17 +7,20 @@ import { ATTRS, listed, plainNames } from "./suggest";
 const nameOf = (attr: EngineLack["attr"]) =>
   ATTRS.find(([a]) => a === attr)![1];
 
-/** `own`: the name of the piece itself */
-export function sayLack(l: EngineLack, own: string): string {
+/** `own`: the name of the piece itself, or of all those you try on together */
+export function sayLack(l: EngineLack, own: string | string[]): string {
   const name = nameOf(l.attr);
   const have = Math.round(l.have);
   const short = Math.ceil(l.need - l.have);
   const off = plainNames(l.off);
-  if (off.includes(own))
-    return `You can't use it yet: you would have ${have} ${name}, ${short} too few.`;
+  const many = Array.isArray(own);
+  const heavy = off.filter((n) => (many ? own.includes(n) : own === n));
+  const it = many ? "this" : "it";
+  if (heavy.length)
+    return `You can't use ${many ? listed(heavy) : "it"} yet: you would have ${have} ${name}, ${short} too few.`;
   if (off.length)
-    return `It leaves you ${short} ${name} short, which switches off ${listed(off)}.`;
-  return `You are short of ${name} already, and it takes ${Math.ceil(short - l.before)} more: ${short} short in all.`;
+    return `${many ? "This" : "It"} leaves you ${short} ${name} short, which switches off ${listed(off)}.`;
+  return `You are short of ${name} already, and ${it} takes ${Math.ceil(short - l.before)} more: ${short} short in all.`;
 }
 /** For the tag: "34 Dexterity short" */
 export const shortLack = (list: EngineLack[]) =>

@@ -511,25 +511,26 @@ export const otherSkill = (
     EngineOther | null | undefined;
 
 /**
- * What a piece would switch off for want of an attribute: one it takes away, or
- * one it asks for itself. undefined: not known, or not yet.
+ * What pieces would switch off for want of an attribute: one they take away, or
+ * one they ask for themselves. undefined: not known, or not yet.
  */
-export function lacksWith(cfg: GloamConfig, slot: string, text: string) {
-  const second = slot.startsWith("Set II ");
+export function lacksOf(cfg: GloamConfig, what: EnginePiece[]) {
+  const second = what.every((p) => p.slot.startsWith("Set II "));
   const skill = pickSkill(
     skillsOf(cfg)?.skills ?? [],
     cfg,
     second ? 2 : undefined,
   );
   if (!skill) return undefined;
-  const what = [{ slot, text }];
   return about(
     cfg,
     skill,
     { kind: "lacks", what, second },
-    `${slot}=${hash(text)}`,
+    what.map((p) => `${p.slot}=${hash(p.text ?? "")}`).join("|"),
   ) as EngineLack[] | null | undefined;
 }
+export const lacksWith = (cfg: GloamConfig, slot: string, text: string) =>
+  lacksOf(cfg, [{ slot, text }]);
 
 /** One more buff that takes Spirit; null when you can't use or pay for it */
 export const buffAdds = (
