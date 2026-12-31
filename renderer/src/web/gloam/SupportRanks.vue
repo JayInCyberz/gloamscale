@@ -44,12 +44,14 @@
                 v-if="s === weakest && own.length > 1"
                 class="text-gray-500"
                 >, does the least</span
-              ></span
+              ><span v-if="WAITS[s.name]" class="block text-gray-500">{{
+                WAITS[s.name]
+              }}</span></span
             >
             <span
               class="tnum"
-              :class="s.adds > 0.0005 ? 'text-green-400' : 'text-gray-500'"
-              >{{ say(s.adds) }}</span
+              :class="s.more > 0.0005 ? 'text-green-400' : 'text-gray-500'"
+              >{{ say(s.more) }}</span
             >
           </li>
         </ul>
@@ -143,10 +145,11 @@ import {
   pickSkill,
   skillsOf,
   supportsFor,
+  supportsOf,
   totalOf,
 } from "./full-damage";
 import { signed } from "./gains";
-import { buyOf, textOf, worthHaving } from "./gems";
+import { buyOf, textOf, WAITS, worthHaving } from "./gems";
 import { gemTier } from "./guide";
 import { useMoney } from "./useMoney";
 import WhyBox from "./WhyBox.vue";
@@ -175,18 +178,8 @@ const picked = computed({
   },
 });
 
-const own = computed(() =>
-  skill
-    .value!.supports.flatMap((name) => {
-      const less = gemAdds(cfg.value, skill.value!, { off: name });
-      // what is gone without it, told as what it adds
-      return less === undefined || less <= -1
-        ? []
-        : [{ name, adds: 1 / (1 + less) - 1 }];
-    })
-    .sort((a, b) => b.adds - a.adds),
-);
-const weakest = computed(() => own.value[own.value.length - 1]);
+const own = computed(() => supportsOf(cfg.value, skill.value!));
+const weakest = computed(() => own.value.filter((s) => !WAITS[s.name]).at(-1));
 
 const found = computed(() => supportsFor(cfg.value, skill.value!));
 const all = computed(() => worthHaving(found.value ?? []));

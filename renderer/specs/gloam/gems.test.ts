@@ -70,6 +70,8 @@ describe("what to buy next, by real damage", () => {
     { name: "Rapid Attacks II", more: 0.04 },
   ];
   const buys = gemBuys(cfg, price, {
+    part: () => undefined,
+    least: () => undefined,
     best: (name) => (name === "Shadow Assault" ? best : undefined),
     adds: (name, { on, off, level }) =>
       name !== "Shadow Assault"
@@ -98,6 +100,48 @@ describe("what to buy next, by real damage", () => {
   });
   it("drops a written tip that would cost you damage", () => {
     expect(at("support-Shadow Assault-Concentrated Area")).toBeUndefined();
+  });
+  it("says what to try once five supports are in and one does nothing", () => {
+    const five = ["Rapid Attacks II", "Close Combat II", "Embitter", "A", "B"];
+    const buysFor = (more: number) =>
+      gemBuys(who([skill("Shadow Assault", 20, five)]), price, {
+        part: () => 1,
+        least: () => ({ name: "Embitter", more }),
+        best: () => best,
+        adds: (_, { on, off }) => ({
+          more: on === "Heavy Swing" && off === "Embitter" ? 0.4 : 0,
+        }),
+      }).filter((b) => b.id.startsWith("swap"));
+    expect(buysFor(-0.1).map((b) => b.title)).toEqual([
+      "Try Heavy Swing on Shadow Assault, in place of Embitter",
+    ]);
+    expect(buysFor(0.1)).toEqual([]);
+    // its worth hangs on empowered hits, so nothing here can be judged
+    five[3] = "Rakiata's Flow";
+    expect(buysFor(-0.1)).toEqual([]);
+  });
+  it("puts a level of a skill that hardly hits behind the others", () => {
+    const five = ["a", "b", "c", "d", "e"];
+    const list = (part: number) =>
+      gemBuys(
+        who([
+          skill("Shadow Assault", 12, five),
+          skill("Whirling Blades", 12, five),
+        ]),
+        price,
+        {
+          part: (n) => (n === "Whirling Blades" ? part : 1),
+          least: () => undefined,
+          best: () => [],
+          adds: (n, { level }) => ({
+            more: level ? (n === "Whirling Blades" ? 0.28 : 0.05) : 0,
+          }),
+        },
+      )
+        .filter((b) => b.id.startsWith("level"))
+        .map((b) => b.gem);
+    expect(list(1)[0]).toBe("Whirling Blades");
+    expect(list(0.05)[0]).toBe("Shadow Assault");
   });
   it("keeps the lowest tier of those that do the same", () => {
     const list = [

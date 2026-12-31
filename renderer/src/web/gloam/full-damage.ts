@@ -21,7 +21,7 @@ import type {
 } from "@ipc/engine";
 import type { GloamConfig, TreeSpec } from "./config";
 import type { Me } from "./gains";
-import type { GemGains } from "./gems";
+import { WAITS, type GemGains } from "./gems";
 import { lanesOf } from "./tree";
 import { mainSkill, playOf, styleOf } from "./style";
 
@@ -384,6 +384,22 @@ export const gemAdds = (cfg: GloamConfig, skill: EngineSkill, swap: GemSwap) =>
     ),
   );
 
+/** The supports on a skill and what each adds, the most first; none until all are known */
+export function supportsOf(cfg: GloamConfig, skill: EngineSkill) {
+  const all = skill.supports.map((name) => ({
+    name,
+    less: gemAdds(cfg, skill, { off: name }),
+  }));
+  if (all.some((s) => s.less === undefined)) return [];
+  return (
+    all
+      .filter((s) => s.less! > -1)
+      // what is gone without it, told as what it adds
+      .map((s) => ({ name: s.name, more: 1 / (1 + s.less!) - 1 }))
+      .sort((a, b) => b.more - a.more)
+  );
+}
+
 /** Every support that fits a skill and that you don't have on it, best first */
 export const supportsFor = (cfg: GloamConfig, skill: EngineSkill) =>
   about(cfg, skill, { kind: "supports", what: null }, "") as
@@ -438,6 +454,19 @@ export const gemGains = (cfg: GloamConfig): GemGains => ({
     if (!main) return undefined;
     const more = gemAdds(cfg, main, { ...swap, group: skill.group });
     return more === undefined ? undefined : { more, of: nameOf(main) };
+  },
+  part(name) {
+    const skill = skillOf(cfg, name);
+    const main = skill && pickSkill(skillsOf(cfg)!.skills, cfg);
+    if (!main || !totalOf(main, cfg)) return undefined;
+    return totalOf(skill, cfg) / totalOf(main, cfg);
+  },
+  least(name) {
+    const skill = skillOf(cfg, name);
+    if (!skill || !totalOf(skill, cfg)) return undefined;
+    return supportsOf(cfg, skill)
+      .filter((s) => !WAITS[s.name])
+      .pop();
   },
   best(name) {
     const skill = skillOf(cfg, name);

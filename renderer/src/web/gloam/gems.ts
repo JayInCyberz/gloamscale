@@ -188,6 +188,10 @@ export interface GemGains {
     skill: string,
     swap: { on: string; off?: string; level?: number },
   ) => { more: number; of?: string } | undefined;
+  /** 0.1 = the skill does a tenth of what your main one does */
+  part: (skill: string) => number | undefined;
+  /** the support on it that adds the least, and what it adds */
+  least: (skill: string) => SupportGain | undefined;
   /** supports the skill doesn't have, the most damage first */
   best: (skill: string) => SupportGain[] | undefined;
 }
@@ -196,6 +200,11 @@ export interface SupportGain {
   more: number;
   lineage?: boolean;
 }
+/** Supports the engine counts as nothing, since they wait for something it can't see */
+export const WAITS: Record<string, string> = {
+  "Rakiata's Flow":
+    "Counts on empowered hits only, which are not in this. On those, fire, cold and lightning do far more than shown here",
+};
 const percent = (n: number) => `${pretty(Math.abs(n) * 100)}%`;
 const pretty = (n: number) =>
   n < 10 ? Math.round(n * 10) / 10 : Math.round(n);
@@ -249,7 +258,8 @@ export function gemBuys(
     if (known != null) return known;
     if (mains.includes(name) || name === main) return 1;
     const f = factsOf(name);
-    return f && deals(f) && !f.kinds.has("Persistent") ? 0.3 : 0.15;
+    const guess = f && deals(f) && !f.kinds.has("Persistent") ? 0.3 : 0.15;
+    return Math.min(guess, real?.part(name) || 1);
   };
 
   for (const s of skills) {
@@ -274,7 +284,7 @@ export function gemBuys(
           ? `${percent(known.more)} more damage from ${known.of ?? "it"}. It is level ${s.level} now.`
           : hits
             ? `About ${Math.round(damage * 100)}% more damage from it. It is level ${s.level} now.`
-            : `It is level ${s.level} now.`,
+            : `It is level ${s.level} now.${known ? " Your damage stays the same, only its own effect grows." : ""}`,
         why:
           to.n < to.can
             ? `You can use level ${to.can}, but that one costs more than your budget.`
@@ -365,6 +375,38 @@ export function gemBuys(
               : w.worth * share * (mine ? 0.35 : 1),
       });
     }
+  }
+
+  // five supports, and one of them adds nothing: say what would
+  const full5 = skills.find((s) => s.name === main && s.supports.length >= 5);
+  const least =
+    full5 && !guide && !full5.supports.some((n) => WAITS[n])
+      ? real?.least(full5.name)
+      : undefined;
+  if (full5 && least && least.more <= SOME) {
+    const [swap] = cuttable(real?.best(full5.name) ?? [])
+      // a skill you can't always press is a choice of its own
+      .filter((x) => !/only be used/.test(textOf(x.name)))
+      .slice(0, 4)
+      .map((x) => ({
+        name: x.name,
+        more:
+          real?.adds(full5.name, { on: x.name, off: least.name })?.more ?? 0,
+        ex: priceOf(buyOf(x.name)),
+      }))
+      .filter((x) => x.more >= 0.05)
+      .sort((a, b) => b.more - a.more);
+    if (swap)
+      add({
+        id: `swap-${full5.name}`,
+        title: `Try ${swap.name} on ${full5.name}, in place of ${least.name}`,
+        gem: swap.name,
+        buy: buyOf(swap.name),
+        ex: swap.ex,
+        what: `${percent(swap.more)} more damage. ${textOf(swap.name)}`,
+        why: `${least.name} adds no damage there. If you have it for something else, such as freezing or comfort, keep it.`,
+        worth: swap.more * 100,
+      });
   }
 
   for (const [name, why] of [

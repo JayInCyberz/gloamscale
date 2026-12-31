@@ -8,12 +8,43 @@ local SLOT = {
 	["Set III main hand"] = "Weapon 1 Set 3", ["Set III off hand"] = "Weapon 2 Set 3",
 	["Body armour"] = "Body Armour", ["Left ring"] = "Ring 1", ["Right ring"] = "Ring 2",
 }
+local CALL = "ancestral_call_spirit_strike_interval_ms"
 local body
 local function finite(n)
 	return type(n) == "number" and n == n and n < 1e300 and n > -1e300 and n or 0
 end
 
 -- ---------------------------------------------------------------- one skill
+
+--- Ancestral Call boosts one strike every few seconds, and Path of Building lets
+--- what hangs on a boost count for every strike. This counts it for its share.
+local function seldom(env, over)
+	local o = env.player.output
+	local part = o.AncestralCallUptimeRatio
+	if not part or part >= 100 then return end
+	local kept = {}
+	for _, gem in ipairs(env.player.mainSkill.effectList) do
+		for _, set in ipairs(gem.grantedEffect.support and gem.grantedEffect.statSets or {}) do
+			local map = set.statMap[CALL]
+			if map and #map > 1 then
+				kept[#kept + 1] = { map, map[2] }
+				map[2] = nil
+			end
+		end
+	end
+	if #kept == 0 then return end
+	local ok, plain = pcall(function()
+		local env = calcs.initEnv(build, "CALCULATOR", over)
+		env.triggerSourceCache = {}
+		calcs.perform(env, true)
+		return env.player.output
+	end)
+	for _, k in ipairs(kept) do k[1][2] = k[2] end
+	if not ok then return end
+	for _, key in ipairs{ "CombinedDPS", "AverageDamage" } do
+		if o[key] and plain[key] then o[key] = plain[key] + (o[key] - plain[key]) * part / 100 end
+	end
+end
 
 --- Everything a skill does a second: hits, ailments, damage over time, its minions.
 --- `set`: with those weapons, instead of the ones it is used with; `with`: other passive points;
@@ -28,6 +59,7 @@ local function work(group, active, set, with, hurt)
 		local env = calcs.initEnv(build, "CALCULATOR", over)
 		env.triggerSourceCache = {}
 		calcs.perform(env, not hurt)
+		seldom(env, over)
 		return env
 	end)
 	g.mainActiveSkill = was

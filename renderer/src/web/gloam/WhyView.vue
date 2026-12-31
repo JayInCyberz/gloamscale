@@ -345,6 +345,7 @@
 </template>
 
 <script setup lang="ts">
+import { WAITS } from "./gems";
 // Why a build is the way it is, for the one you follow or your own character.
 import { computed, onMounted, shallowRef } from "vue";
 import { AppConfig } from "../Config";
@@ -478,7 +479,10 @@ const say = (n: number | undefined) =>
       : n < -0.004
         ? `${Math.round(-n * 100)}% more without, so there for something else`
         : "no change in damage";
-const without = (name: string) => say(supportLoss(name));
+const without = (name: string) => {
+  const n = supportLoss(name);
+  return n !== undefined && WAITS[name] ? WAITS[name] : say(n);
+};
 const pointLoss = (p: Point) => {
   if (!now.value) return undefined;
   const n = pointsAdd(now.value, { off: [p.id] }, p.set === 2);
@@ -514,7 +518,10 @@ const keep = computed(() =>
 const free = computed(() =>
   mainSupports.value
     // damage that needs a condition can show nothing here
-    .filter((x) => x.job !== "Damage" && x.n !== undefined && x.n < IDLE)
+    .filter(
+      (x) =>
+        x.job !== "Damage" && !WAITS[x.name] && x.n !== undefined && x.n < IDLE,
+    )
     .map((x) => x.name),
 );
 const rules = computed(() =>
