@@ -62,7 +62,13 @@
                   "
                 >
                   <option value="">
-                    {{ s.worn ? `${s.worn}, as now` : "Empty" }}
+                    {{
+                      s.worn
+                        ? `${s.worn}, as now`
+                        : cfg.character
+                          ? "Empty"
+                          : "Not read in"
+                    }}
                   </option>
                   <option v-for="c in s.list" :key="c.id" :value="c.id">
                     {{ c.name }}, {{ c.base

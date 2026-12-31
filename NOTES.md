@@ -1,3 +1,9 @@
+**1.122: Life and energy shield off your panel**
+
+- Reading the character panel now takes your life and energy shield from the top of it. The number under "Energy Shield" was never read, and life was forgotten unless a full character had been read in. Upgrades, offers and the tag weigh survival with them now, where they went by resistances alone.
+- Undo gives those numbers back too, and each character keeps its own.
+- Gear what-if says "Not read in" for a slot the app knows nothing about, where it said "Empty".
+
 **1.121: Advice while your gear is half read in**
 
 - With only some pieces saved by "I wear this", What to fix said almost nothing about the others, less than with none saved. It now keeps its advice for the slots that aren't read in: runes, a ring and a belt for your lowest resistances. It also says how many pieces are missing.
