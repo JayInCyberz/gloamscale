@@ -910,3 +910,9 @@ export function wayIn(
   }
   return whole;
 }
+
+/** the boss this lets you in to */
+export const bossBehind = (name: string): Boss | undefined =>
+  BOSSES.find((b) =>
+    [...(b.wayIn ?? []), ...(b.halves ?? [])].some(([part]) => part === name),
+  );

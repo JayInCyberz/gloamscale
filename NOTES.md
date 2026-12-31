@@ -1,3 +1,7 @@
+**1.142: What a key opens**
+
+- New: check a boss key, such as a Faded Crisis Fragment, and the Item page says which boss it lets you in to, what else that takes, what one try costs, and to sell it while your resistances are too low for the fight. (Item page)
+
 **1.141: An evening for an upgrade names one**
 
 - Fix: with only your character panel read in, Tonight's plan for "An upgrade" named no upgrade and took it off "Do next" as well. It names the first step of What to fix now, such as three Greater Storm Runes for an empty socket, and what it does for your resistances. (Home)
