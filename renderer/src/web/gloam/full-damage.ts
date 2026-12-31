@@ -216,7 +216,9 @@ async function work() {
         for (const j of jobs) if (old(j)) queued.delete(j.key);
         jobs = jobs.filter((j) => !old(j));
       }
-      const [first] = jobs;
+      // going through every support takes seconds a skill, all else far less,
+      // so it goes last and a part at a time
+      const first = jobs.find((j) => j.kind !== "supports") ?? jobs[0];
       const base = first?.base ?? next();
       if (!base) break;
       const same = (j: Job) =>
@@ -224,7 +226,9 @@ async function work() {
         j.skill === first.skill &&
         j.second === first.second &&
         j.kind === first.kind;
-      const now = first ? jobs.filter(same).slice(0, AT_ONCE) : [];
+      const now = first
+        ? jobs.filter(same).slice(0, first.kind === "supports" ? 1 : AT_ONCE)
+        : [];
       jobs = jobs.filter((j) => !now.includes(j));
       let said: DamageAnswer;
       try {
@@ -503,9 +507,29 @@ export function supportsOf(cfg: GloamConfig, skill: EngineSkill) {
 }
 
 /** Every support that fits a skill and that you don't have on it, best first */
-export const supportsFor = (cfg: GloamConfig, skill: EngineSkill) =>
-  about(cfg, skill, { kind: "supports", what: null }, "") as
-    EngineSupport[] | null | undefined;
+export function supportsFor(
+  cfg: GloamConfig,
+  skill: EngineSkill,
+): EngineSupport[] | null | undefined {
+  // all parts are asked for before the first one is waited for
+  const parts = Array.from({ length: PARTS }, (_, at) =>
+    about(
+      cfg,
+      skill,
+      { kind: "supports", what: { at, of: PARTS } },
+      String(at),
+    ),
+  ) as Array<EngineSupport[] | null | undefined>;
+  if (parts.includes(undefined)) return undefined;
+  const found = parts.filter((p) => p != null);
+  return found.length
+    ? found
+        .flat()
+        .sort((a, b) => b.more - a.more || a.name.localeCompare(b.name))
+    : null;
+}
+/** a second each, so an item you check in the game never waits long */
+const PARTS = 5;
 
 /** Another skill in this one's place, on the same gear, tree and supports */
 export const otherSkill = (

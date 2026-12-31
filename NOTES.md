@@ -1,3 +1,8 @@
+**1.134: Your item goes first**
+
+- Fix: "Which rolls are best for me?" took about 35 seconds because it waited behind a long search for better supports. It takes about 12 now, and so do the other lists that try things on your whole build. (Character, Build, Gems and jewels)
+- Fix: an item you check in the game could wait up to 5 seconds behind that same search. The search is cut into parts of about a second, and your item goes first. (Item page and tag)
+
 **1.133: Roll a jewel yourself**
 
 - New: roll a jewel yourself. Under "Which rolls are best for me?" each jewel says how many tries it takes on average to beat your weakest one, what that costs, and when to go on with a jewel or take the next one. If a finished one costs less, buy that. (Character, Build, Gems and jewels)

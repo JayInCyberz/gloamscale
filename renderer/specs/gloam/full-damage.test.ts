@@ -10,6 +10,7 @@ import {
   pickSkill,
   setSend,
   skillsOf,
+  supportsFor,
   totalOf,
 } from "@/web/gloam/full-damage";
 import type {
@@ -65,6 +66,26 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 const wait = () => vi.advanceTimersByTimeAsync(200);
 const on = (slot: string) => [{ slot, text: `a ${slot}` }];
+
+describe("the order of the questions", () => {
+  it("answers quick ones before the long search for supports", async () => {
+    skillsOf(cfg);
+    await wait();
+    asked = [];
+    supportsFor(cfg, skills[0]);
+    supportsFor(cfg, skills[1]);
+    lineAdds(cfg, skills[0], "one");
+    lineAdds(cfg, skills[0], "two");
+    await wait();
+    // five parts for each of the two skills
+    expect(asked.map((a) => a.ask?.do)).toEqual([
+      "lines",
+      ...Array(10).fill("supports"),
+    ]);
+    expect(asked[2].ask!.list).toEqual([{ at: 1, of: 5 }]);
+    expect(asked[0].ask!.list).toEqual(["one", "two"]);
+  });
+});
 
 describe("the damage of your whole build", () => {
   it("is unknown at first, then answered, and asked once", async () => {

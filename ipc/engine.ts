@@ -144,6 +144,12 @@ export interface EngineSupport {
   lineage?: boolean;
 }
 
+/** One of so many parts of the long search, counted from 0 */
+export interface SupportPart {
+  at: number;
+  of: number;
+}
+
 /** Another skill in this one's place, on the same gear, tree and supports */
 export interface EngineOther {
   name: string;
@@ -227,7 +233,7 @@ export type SkillAsk =
   /** buffs that take Spirit; false for one you can't use or pay for */
   | { do: "buffs"; list: BuffTry[] }
   /** every support that fits; the list holds one thing of no meaning */
-  | { do: "supports"; list: [null] };
+  | { do: "supports"; list: [null] | [SupportPart] };
 export type AskSkill = SkillAsk & {
   group: number;
   active: number;
