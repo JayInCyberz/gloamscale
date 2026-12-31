@@ -1,7 +1,7 @@
 <template>
   <p v-if="off" class="text-ember-400" data-test="switched-off">
-    Something you use is switched off for want of {{ off }}, so these numbers
-    are about a build without it. Fix that first, under What to fix.
+    Something you use is switched off for want of {{ off }}. These numbers count
+    it as if it worked, so fix that first, under What to fix.
   </p>
 </template>
 

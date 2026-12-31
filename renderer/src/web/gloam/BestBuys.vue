@@ -8,7 +8,7 @@
         data-test="try-small"
         @click="trySmall"
       >
-        Try runes and the point on my amulet
+        Try runes, catalysts and the point on my amulet
       </button>
       <span v-else-if="engine.error" class="text-gray-400"
         >Your build could not be worked out. It is tried again in a
@@ -19,8 +19,8 @@
         go. This can take a minute.</span
       >
       <span v-else class="text-gray-400"
-        >Runes and the amulet point are in the list. More of them under Build,
-        Gems and jewels.</span
+        >Runes, catalysts and the amulet point are in the list. More of them
+        under Build, Gems and jewels.</span
       >
     </p>
     <switched-off v-if="trying && !left" />
