@@ -59,6 +59,8 @@ export function rankAnoints(
   cfg: GloamConfig,
   priceOf: PriceOf,
   most: number | null,
+  /** just the points that take this one */
+  liquid?: string,
 ): AnointRank {
   const none: AnointRank = { rows: [], blind: [], now: null, left: 1 };
   const skill = pickSkill(skillsOf(cfg)?.skills ?? [], cfg);
@@ -83,6 +85,7 @@ export function rankAnoints(
   const mine = new Set(cfg.myTree?.spec.nodes ?? []);
   const can = anoints.value.flatMap((a) => {
     if (mine.has(a.id) || names?.includes(a.name)) return [];
+    if (liquid && !a.liquids.includes(liquid)) return [];
     const each = a.liquids.map((l) => costs.get(l) ?? null);
     const ex = each.includes(null)
       ? null

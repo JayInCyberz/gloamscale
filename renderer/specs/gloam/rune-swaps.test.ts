@@ -77,6 +77,14 @@ describe("runes in what you wear", () => {
     said.adds = { "None@2": -0.03 };
     expect(rankRunes(gloves(), priceOf).slots[0].out?.rune).toBe("Iron Rune");
   });
+  it("tries just one, whatever it costs and does", () => {
+    said.runes = { Gloves: ["Iron Rune"] };
+    said.adds = { "None@1": -0.05, "Glacial Rune": -0.02 };
+    const { slots } = rankRunes(gloves(), priceOf, "Glacial Rune");
+    expect(slots[0].tries.map((t) => [t.rune, t.gain.survival])).toEqual([
+      ["Glacial Rune", -0.02],
+    ]);
+  });
   it("waits until all is known", () => {
     said.runes = {};
     expect(rankRunes(gloves(), priceOf)).toEqual({ slots: [], left: 1 });
