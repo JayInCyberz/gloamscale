@@ -1,3 +1,8 @@
+**1.130: Unknown is not empty**
+
+- Fix: a find was called "Upgrade for you" while the app doesn't know what you wear there. It says "Suits your build" now and to hold it against yours, also for weapons and before you buy someone's. (Item page and tag)
+- A slot that is really empty in the character you read in: what fits it says "Keep", and a second ring goes in the free place instead of on top of the first. (Item page and tag)
+
 **1.129: Mods buyers want**
 
 - Fix: some mods buyers look for counted as almost nothing: "+1 to Shade Limit" on daggers, crit damage for spells on wands, staves and foci, damage with bow skills on quivers, block chance on shields. They count now in the verdict, the crafting advice and the good mods named on a find. (Item page and tag)

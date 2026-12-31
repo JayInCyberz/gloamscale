@@ -226,7 +226,15 @@ describe("verdict", () => {
     const none = { ...fit, upgrade: false };
     const price = priceFromListings(asks(10, 12, 14, 300))!;
     expect(price).toMatchObject({ low: 10, count: 3 });
-    expect(verdict(item, fit, price, 5, 1).kind).toBe("BUY");
+    // beats what you wear; without knowing that, only the price speaks for it
+    const sure = { ...fit, upgrade: true, blind: false };
+    expect(verdict(item, sure, price, 5, 1).kind).toBe("BUY");
+    const blind = { ...fit, upgrade: true, blind: true };
+    expect(verdict(item, blind, price, 5, 1).kind).toBe("FLIP");
+    expect(verdict(item, blind, price, 12, 1)).toMatchObject({
+      kind: "CHECK",
+      why: expect.stringMatching(/^A fair price, .* before you buy\.$/),
+    });
     expect(verdict(item, none, price, 5, 1).kind).toBe("FLIP");
     expect(verdict(item, none, price, 13, 1).kind).toBe("PASS");
     expect(verdict(item, none, price, null, 1).kind).toBe("SELL");
@@ -262,11 +270,40 @@ describe("verdict", () => {
     // too cheap to list is no reason to leave it
     const cheap = priceFromListings(asks(...Array(8).fill(0.2)));
     expect(verdict(item, fit, cheap, null, 1).kind).toBe("CHECK");
-    // your own is known, or it is someone's to buy: as before
+    // no resistance to name, yet good enough to wear
+    expect(verdict(item, { ...fit, res: [] }, price, null, 1).why).toMatch(
+      /^It suits your build well\. Hold it against your left ring first/,
+    );
+    // your own is known: as before
     expect(
-      verdict(item, { ...fit, wornScore: 9 }, cheap, null, 1).why,
+      verdict(item, { ...fit, wornScore: 9, blind: false }, cheap, null, 1).why,
     ).not.toMatch(/Hold it/);
-    expect(verdict(item, fit, price, 5, 1).kind).toBe("BUY");
+  });
+  it("keeps what fills a slot known to be empty", () => {
+    const item = parse(RING);
+    const c = defaultGloam();
+    c.character = {
+      importedAt: 0,
+      level: 80,
+      className: "Shadow",
+      ascendancy: "",
+      stats: {},
+      skills: [],
+      unread: [],
+      geared: ["Left ring"],
+    };
+    c.worn = [{ ...wornFrom(item, "Left ring"), name: "Other", text: "" }];
+    const fit = evaluateFit(item, c);
+    expect(fit).toMatchObject({ slot: "Right ring", blind: false, own: false });
+    expect(
+      verdict(item, { ...fit, upgrade: true }, null, null, 1),
+    ).toMatchObject({
+      kind: "KEEP",
+      why: expect.stringContaining("nothing as your right ring"),
+    });
+    // read in long ago, nobody knows what was empty
+    delete c.character.geared;
+    expect(evaluateFit(item, c).slot).toBe("Left ring");
   });
 });
 

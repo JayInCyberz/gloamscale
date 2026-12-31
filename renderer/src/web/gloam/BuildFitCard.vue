@@ -82,12 +82,20 @@
             fit.own
               ? "You wear this"
               : fit.upgrade
-                ? "Upgrade for you"
+                ? fit.blind
+                  ? "Suits your build"
+                  : "Upgrade for you"
                 : "No upgrade"
           }}</b>: fit {{ fit.score
           }}<template v-if="fit.wornScore != null"
             >, worn {{ fit.wornScore }} ({{ fit.slot }})</template
-          ><template v-else>, no worn item saved</template
+          ><template v-else
+            >,
+            {{
+              fit.blind
+                ? "the piece you wear there isn't known"
+                : `your ${slotWords(fit.slot ?? "")} is empty`
+            }}</template
           ><template v-if="fit.weaker">. Weaker with your whole build</template>
         </span>
         <ui-popover trigger="click" placement="bottom">
