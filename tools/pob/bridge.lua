@@ -143,6 +143,33 @@ local function wear(pieces)
 	return back
 end
 
+--- A rune in an empty socket of what you wear: { slot, rune }
+local function rune(p)
+	local tab = build.itemsTab
+	local slot = tab.slots[SLOT[p.slot] or p.slot]
+	local old = slot and tab.items[slot.selItemId]
+	if not old or not data.itemMods.Runes[p.rune] then return nil end
+	local item = new("Item"):Item(old:BuildRaw())
+	local free
+	for i = item.itemSocketCount or 0, 1, -1 do
+		if not item.runes[i] or item.runes[i] == "None" then free = i end
+	end
+	if not free then return nil end
+	for i = 1, free do item.runes[i] = item.runes[i] or "None" end
+	item.runes[free] = p.rune
+	item:UpdateRunes()
+	item:BuildAndParseRaw()
+	tab:AddItem(item, true)
+	slot:SetSelItemId(item.id)
+	return function()
+		slot:SetSelItemId(old.id)
+		tab.items[item.id] = nil
+		for i, id in ipairs(tab.itemOrderList) do
+			if id == item.id then table.remove(tab.itemOrderList, i) break end
+		end
+	end
+end
+
 -- -------------------------------------------------------- gems and points
 
 local function gemCalled(name)
@@ -339,6 +366,8 @@ function DO.compare(a) return each(a, wear) end
 function DO.guard(a) return each(a, wear, true) end
 function DO.gems(a) return each(a, socket) end
 function DO.points(a) return each(a, points) end
+function DO.pointsGuard(a) return each(a, points, true) end
+function DO.runes(a) return each(a, rune) end
 
 --- Every support that fits the skill and what it adds in a socket of its own
 function DO.supports(a)

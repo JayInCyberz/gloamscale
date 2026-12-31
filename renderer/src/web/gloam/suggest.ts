@@ -16,6 +16,7 @@ import type { EngineAttribute } from "@ipc/engine";
 import {
   ATTR_RUNES,
   CAST_RUNES,
+  HIT_RUNES,
   IRON_PCT,
   IRON_SPELL,
   pickRune,
@@ -23,6 +24,7 @@ import {
   resRune,
   type RuneShop,
 } from "./runes";
+import { signed } from "./gains";
 import { fitOf, forYou, resOf, RES_KEY, RES_TOP, STAT_LABELS } from "./build";
 
 /** the build's guide aims for 30 to 40%, so chaos past this is not chased */
@@ -123,10 +125,12 @@ export function suggest(
   priceOf?: PriceOf,
   /** your attributes by the engine; else those the import came with */
   now?: Attributes,
+  /** the engine's word on runes and gem levels */
+  adds?: Adds,
 ): Suggestion[] {
   // a rune is wasted on a piece that is about to be replaced
-  const replaced = gearSlots(plan(cfg, null, priceOf, now));
-  return plan(cfg, replaced, priceOf, now);
+  const replaced = gearSlots(plan(cfg, null, priceOf, now, adds));
+  return plan(cfg, replaced, priceOf, now, adds);
 }
 const gearSlots = (steps: Suggestion[]) =>
   new Set(steps.flatMap((s) => (s.want ? [s.want.slot] : [])));
@@ -137,6 +141,7 @@ function plan(
   replaced: Set<string> | null,
   priceOf?: PriceOf,
   now?: Attributes,
+  adds?: Adds,
 ): Suggestion[] {
   const out: Suggestion[] = [];
   const style = styleOf(cfg);
@@ -235,6 +240,11 @@ function plan(
     const role = roleOf(item.category ?? "Dagger");
     if (role !== "hit" && role !== "cast") continue;
     runed.add(slot);
+    const real = adds && bestRune(slot, role, empty, shop, adds.rune);
+    if (real) {
+      out.push(real);
+      continue;
+    }
     if (role === "cast") {
       const el =
         style.hits.find((h): h is keyof typeof CAST_RUNES => h in CAST_RUNES) ??
@@ -358,13 +368,28 @@ function plan(
     const can = maxGemLevel(level);
     const behind = character.skills
       .filter((s) => can - s.level >= 2)
-      .sort((a, b) => a.level - b.level);
+      .map((s) => ({ ...s, more: adds?.level(s.name, can) }))
+      // one you move or hide with is often kept low on purpose, for its
+      // requirements, when its own damage is not what kills
+      .filter(
+        (s) =>
+          s.more === undefined ||
+          s.more > 0.003 ||
+          !factsOf(s.name)?.kinds.has("Hit"),
+      )
+      .sort((a, b) => (b.more ?? 0) - (a.more ?? 0) || a.level - b.level);
     for (const s of behind.slice(0, 3)) {
       out.push({
         id: `gem-${s.name}`,
         group: "skill",
         title: `Raise ${s.name} to level ${can}`,
-        why: `It is level ${s.level}. Use a higher uncut gem on it, and check its attribute requirement first.`,
+        why: `It is level ${s.level}. ${
+          s.more === undefined
+            ? ""
+            : s.more > 0.003
+              ? `That gives your main skill ${signed(s.more)} damage. `
+              : "Your damage stays the same, only its own effect grows. "
+        }Use a higher uncut gem on it, and check its attribute requirement first.`,
         because: sayGrowth(s.name),
         gains: [],
       });
@@ -415,6 +440,46 @@ function plan(
   return out.sort((a, b) => order[a.group] - order[b.group]);
 }
 
+export interface Adds {
+  rune: RuneAdds;
+  /** 0.1 = your main skill does 10% more with that gem at that level */
+  level: (gem: string, level: number) => number | undefined;
+}
+/** 0.1 = 10% more damage from that rune */
+export type RuneAdds = (slot: string, rune: string) => number | undefined;
+/** The rune for a weapon by what it does for your whole build; null until all
+ * of them are known, or when none does anything */
+function bestRune(
+  slot: string,
+  role: "hit" | "cast",
+  empty: number,
+  shop: RuneShop,
+  adds: RuneAdds,
+): Suggestion | null {
+  const kinds =
+    role === "cast"
+      ? [...Object.values(CAST_RUNES), IRON_SPELL]
+      : [...Object.values(HIT_RUNES), IRON_PCT];
+  const all = kinds.flatMap((k) => {
+    const rune = pickRune(k, shop);
+    return rune ? [{ name: rune.name, more: adds(slot, rune.name) }] : [];
+  });
+  if (!all.length || all.some((r) => r.more === undefined)) return null;
+  const [best, ...rest] = all.sort((a, b) => b.more! - a.more!);
+  if (best.more! < 0.002) return null;
+  return {
+    id: `rune-${slot}`,
+    group: "cheap",
+    title: `Put ${/^[AEIOU]/.test(best.name) ? "an" : "a"} ${best.name} in your ${inText(slot)}`,
+    why: `${empty > 1 ? `${empty} sockets are empty.` : "The socket is empty."} It gives ${signed(best.more!)} damage${empty > 1 ? " for each" : ""}, with your whole build counted.`,
+    because: rest.length
+      ? `Tried one after the other on your build: ${rest.map((r) => `${r.name} ${r.more! < 0.0005 ? "nothing" : signed(r.more!)}`).join(", ")}.`
+      : "An empty socket on a weapon is damage you already paid for.",
+    gains: [],
+    buy: best.name,
+  };
+}
+
 export type Attributes = Record<"Str" | "Dex" | "Int", EngineAttribute>;
 const ATTRS = [
   ["Str", "Strength"],
@@ -424,6 +489,7 @@ const ATTRS = [
 /** what an attribute point on the passive tree gives */
 const PER_POINT = 5;
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+const sentence = (s: string) => s[0].toUpperCase() + s.slice(1);
 const listed = (names: string[]) =>
   names.length > 3
     ? `${names.slice(0, 2).join(", ")} and ${names.length - 2} more`
@@ -459,11 +525,16 @@ function attributeSteps(
       ? pickRune(ATTR_RUNES[stat], shop)
       : null;
     // "Dread Bite, Ornate Knife": its own name will do
-    const off = [...new Set(at.off.map((n) => n.split(",")[0]))];
+    const off = [...new Set(at.off.map((n) => n.split(",")[0]))].map((n) =>
+      n === "Support gems" ? "your support gems" : n,
+    );
+    const many = off.length > 1 || off[0] === "your support gems";
     const have = `${Math.round(at.need)} and you have ${Math.round(at.have)}`;
     const why = [
       off.length
-        ? `${listed(off)} ${off.length > 1 ? "need up to" : "needs"} ${have}, so ${off.length > 1 ? "they are" : "it is"} switched off.`
+        ? sentence(
+            `${listed(off)} ${many ? "need up to" : "needs"} ${have}, so ${many ? "they are" : "it is"} switched off.`,
+          )
         : `Something you use needs ${have}, so it is switched off.`,
       spare
         ? `Change ${count(spare.n, "attribute point")} on the passive tree from ${spare.called} to ${name}: you have ${Math.round(spare.o.have)} ${spare.called} and need ${Math.round(spare.o.need)}.${spare.n < points ? ` ${count(points - spare.n, "more point")} to go after that.` : ""}`

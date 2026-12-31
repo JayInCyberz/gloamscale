@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { defaultGloam } from "@/web/gloam/config";
+import { mainSkill } from "@/web/gloam/style";
 import { type Attributes, suggest } from "@/web/gloam/suggest";
 import { takesRunes } from "@/web/gloam/gains";
 
@@ -64,10 +65,95 @@ describe("missing attributes", () => {
   });
 });
 
+describe("the rune for a weapon", () => {
+  const armed = () => {
+    const cfg = you();
+    cfg.worn.push({
+      slot: "Set I main hand",
+      name: "Dread Bite",
+      category: "Dagger",
+      rarity: "Unique",
+      mods: [],
+      sockets: { empty: 2, current: 2, max: 2 },
+    });
+    return cfg;
+  };
+  const rune = (more: Record<string, number>) =>
+    suggest(armed(), undefined, undefined, {
+      rune: (_, name) => more[name],
+      level: () => undefined,
+    }).find((s) => s.id === "rune-Set I main hand")!;
+  it("is the one that does most for the whole build", () => {
+    const s = rune({
+      "Greater Glacial Rune": 0.05,
+      "Greater Storm Rune": 0.12,
+      "Greater Desert Rune": 0.06,
+      "Greater Iron Rune": 0,
+    });
+    expect(s.title).toBe("Put a Greater Storm Rune in your main hand (set I)");
+    expect(s.why).toBe(
+      "2 sockets are empty. It gives +12% damage for each, with your whole build counted.",
+    );
+    expect(s.because).toContain("Greater Iron Rune nothing");
+  });
+  it("is an estimate until all of them are known", () => {
+    expect(rune({ "Greater Storm Rune": 0.12 }).why).not.toContain("whole");
+  });
+});
+
 describe("a find without runes", () => {
   it("is counted with yours, unless it can't take any", () => {
     expect(takesRunes("Sockets: S S \nItem Level: 80")).toBe(true);
     expect(takesRunes("+18% to Cold Resistance (rune)")).toBe(false);
     expect(takesRunes("Item Level: 80\nCorrupted\n")).toBe(false);
   });
+});
+
+describe("gem levels", () => {
+  const skill = (name: string, level: number) => ({
+    name,
+    level,
+    quality: 0,
+    supports: ["a", "b"],
+    sets: [1, 2],
+  });
+  it("puts what helps your damage first and leaves out what is low on purpose", () => {
+    const cfg = you();
+    cfg.level = cfg.character!.level = 91;
+    cfg.character!.skills = [
+      skill("Shroud", 9),
+      skill("Eclipse", 12),
+      skill("Shadow Assault", 17),
+    ];
+    const raise = (level: (gem: string) => number | undefined) =>
+      suggest(cfg, undefined, undefined, { rune: () => undefined, level })
+        .filter((s) => s.id.startsWith("gem-"))
+        .map((s) => s.id.slice(4));
+    expect(raise((g) => (g === "Shadow Assault" ? 0.2 : 0))).toEqual([
+      "Shadow Assault",
+      "Eclipse",
+    ]);
+    expect(raise(() => undefined)[0]).toBe("Shroud");
+  });
+});
+
+describe("the main skill", () => {
+  it("isn't one with a cooldown only because it is the first in the list", () => {
+    const cfg = you();
+    const five = ["a", "b", "c", "d", "e"];
+    cfg.character!.skills = [
+      { ...skillOf("Bloodstalker"), supports: five },
+      { ...skillOf("Blade of Night"), supports: five },
+    ];
+    cfg.character!.main = ["Bloodstalker"];
+    expect(mainSkill(cfg)).toBe("Blade of Night");
+    cfg.play = { main: "Bloodstalker", ssf: false, hard: false };
+    expect(mainSkill(cfg)).toBe("Bloodstalker");
+  });
+});
+const skillOf = (name: string) => ({
+  name,
+  level: 18,
+  quality: 0,
+  sets: [1, 2],
 });

@@ -138,6 +138,33 @@ describe("the damage engine", () => {
     expect(life).toBeGreaterThan(plain + 0.03);
   });
 
+  it("tries runes in the empty sockets you have, and what points do for survival", () => {
+    const { skills } = open(xmlOf(read("pob-import.txt")));
+    const s = skills
+      .filter((x) => x.own > 0 && !x.once)
+      .sort((a, b) => b.own - a.own)[0];
+    const at = { group: s.group, active: s.active };
+    const put = (slot: string, rune: string) => ({ slot, rune });
+    const list = [
+      put("Set I main hand", "Greater Storm Rune"),
+      put("Set I main hand", "Greater Iron Rune"),
+      put("Helmet", "Greater Storm Rune"),
+      put("Left ring", "Greater Storm Rune"),
+      put("Helmet", "No Such Rune"),
+    ];
+    const [storm, iron, helmet, ring, none] = pob.ask({
+      do: "runes",
+      ...at,
+      list,
+    });
+    expect(storm).toBeGreaterThan(iron as number);
+    expect(iron).toBeGreaterThan(0.02);
+    expect(helmet).toBeCloseTo(0, 6);
+    expect([ring, none]).toEqual([false, false]);
+    expect(pob.ask({ do: "compare", ...at, list: [[]] })).toEqual([0]);
+    expect(pob.ask({ do: "pointsGuard", ...at, list: [{}] })).toEqual([0]);
+  });
+
   it("says which gear is switched off for want of an attribute", () => {
     const { attributes } = open(xmlOf(read("pob-import.txt")));
     expect(attributes!.Dex).toMatchObject({ have: 72, need: 98 });

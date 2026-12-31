@@ -147,6 +147,9 @@ export type SkillAsk =
   | { do: "lines"; list: string[] }
   | { do: "gems"; list: GemSwap[] }
   | { do: "points"; list: PointSwap[] }
+  | { do: "pointsGuard"; list: PointSwap[] }
+  /** one rune in an empty socket of what you wear */
+  | { do: "runes"; list: Array<{ slot: string; rune: string }> }
   /** names of skills to try in its place */
   | { do: "skills"; list: string[] }
   /** every support that fits; the list holds one thing of no meaning */

@@ -154,6 +154,7 @@
                   aria-label="Order by"
                   data-test="tree-by"
                 >
+                  <option value="both">most damage and survival first</option>
                   <option value="damage">most damage first</option>
                   <option value="priorities">by your priorities</option>
                 </select>
@@ -179,13 +180,15 @@
                   ><template v-if="whyOf(s)"
                     >{{ sentence(whyOf(s)) }}. </template
                   ><span
-                    v-if="adds(s) !== undefined"
+                    v-if="adds(s)"
                     class="tnum"
                     :class="
-                      adds(s)! > 0.0005 ? 'text-green-400' : 'text-gray-500'
+                      both(adds(s)!) > 0.0005
+                        ? 'text-green-400'
+                        : 'text-gray-500'
                     "
                     data-test="tree-damage"
-                    >{{ sayDamage(adds(s)!) }}</span
+                    >{{ sentence(sayGain(adds(s)!)) }}</span
                   ><span v-else class="tnum text-gray-500"
                     >Value {{ s.rate.toFixed(1) }} a point</span
                   >
@@ -232,7 +235,9 @@
 
           <template v-if="strong.length">
             <h3 class="font-poe-sc mt-4 text-lg text-gray-100">
-              Most damage near you
+              {{
+                by === "damage" ? "Most damage near you" : "Strongest near you"
+              }}
             </h3>
             <p class="leading-snug text-gray-400">
               Within five points of your tree, best for each point first.
@@ -254,7 +259,7 @@
               </div>
               <p class="leading-snug text-gray-400">
                 <span class="tnum text-green-400">{{
-                  sayDamage(p.more)
+                  sentence(sayGain(p.gain))
                 }}</span>{{
                   inBuildText({ path: p.path, inBuild: inBuild(p.path) })
                 }}
@@ -314,7 +319,7 @@
                 >
                   {{ about(id).name
                   }}<span v-if="loss(id)" class="tnum text-red-400"
-                    >, {{ sayDamage(loss(id)!) }}</span
+                    >, {{ sayGain(loss(id)!) }}</span
                   >
                 </li>
               </ol>
@@ -351,9 +356,10 @@
           <p class="mt-4 leading-snug text-gray-500">
             <template v-if="real"
               >Damage is what {{ real }} gains from all points of a step
-              together, worked out with Path of Building's rules. Points that
-              only count in some moments can show less than they give. "Value"
-              is a rule of thumb from your Priorities.</template
+              together, and survival how much more it takes to kill you, worked
+              out with Path of Building's rules. Points that only count in some
+              moments can show less than they give. "Value" is a rule of thumb
+              from your Priorities.</template
             ><template v-else
               >Values are a rule of thumb from your Priorities, not a damage
               simulation.</template
@@ -382,7 +388,8 @@ import {
   TreeNode,
 } from "./tree";
 import { nameOf, pickSkill, pointsAdd, skillsOf } from "./full-damage";
-import { signed } from "./gains";
+import type { PointSwap } from "@ipc/engine";
+import { both, type Gain, sayGain } from "./gains";
 import { classNow } from "./profiles";
 import { playOf } from "./style";
 import { GUIDE, useTree } from "./use-tree";
@@ -484,28 +491,33 @@ const real = computed(() => {
   return skill ? nameOf(skill) : "";
 });
 const by = computed({
-  get: () => playOf(cfg.value).treeBy ?? "damage",
+  get: () => playOf(cfg.value).treeBy ?? "both",
   set: (to) => {
     cfg.value.play = {
       ...playOf(cfg.value),
-      treeBy: to === "priorities" ? to : undefined,
+      treeBy: to === "both" ? undefined : to,
     };
     saveConfig();
   },
 });
+/** what points bring; survival only when it counts, since it takes as long again */
+function bring(swap: PointSwap, second = false): Gain | undefined {
+  const damage = pointsAdd(cfg.value, swap, second);
+  const survival =
+    by.value === "damage"
+      ? null
+      : pointsAdd(cfg.value, swap, second, "pointsGuard");
+  return damage === undefined || survival === undefined
+    ? undefined
+    : { damage, survival, whole: true };
+}
 function adds(s: Step) {
   if (!real.value || s.lane === 3) return undefined;
-  return pointsAdd(
-    cfg.value,
-    { on: s.path.map((p) => [p.id, p.lane]) },
-    s.lane === 2,
-  );
+  return bring({ on: s.path.map((p) => [p.id, p.lane]) }, s.lane === 2);
 }
-const sayDamage = (n: number) =>
-  Math.abs(n) > 0.0005 ? `${signed(n)} damage` : "No damage";
-/** by damage; what adds none keeps the order of your priorities behind it */
+/** by what it adds; what adds nothing keeps the order of your priorities behind it */
 const ranked = (list: Step[]) => {
-  if (by.value !== "damage" || !real.value) return inOrder(list);
+  if (by.value === "priorities" || !real.value) return inOrder(list);
   const known = list.map((s) => ({ s, more: adds(s) }));
   if (known.some((k) => k.more === undefined && k.s.lane !== 3))
     return inOrder(list);
@@ -513,7 +525,7 @@ const ranked = (list: Step[]) => {
   return inOrder(
     known.map(({ s, more }) => ({
       ...s,
-      value: Math.max(0, more ?? 0) * 100 + old.get(s)! * 0.001,
+      value: Math.max(0, more ? both(more) : 0) * 100 + old.get(s)! * 0.001,
     })),
   );
 };
@@ -525,14 +537,14 @@ const around = computed(() =>
 const strong = computed(() =>
   bestNear(
     around.value.flatMap((p) => {
-      const more = pointsAdd(cfg.value, { on: p.path.map((id) => [id, 0]) });
-      return more === undefined ? [] : [{ ...p, more }];
+      const gain = bring({ on: p.path.map((id) => [id, 0]) });
+      return gain ? [{ ...p, gain, more: both(gain) }] : [];
     }),
   ),
 );
 const loss = (id: number) => {
-  const n = real.value && pointsAdd(cfg.value, { off: [id] });
-  return n && n < -0.0005 ? n : undefined;
+  const n = real.value ? bring({ off: [id] }) : undefined;
+  return n && both(n) < -0.0005 ? n : undefined;
 };
 const inBuild = (path: number[]) =>
   path.filter((id) => target.value?.nodes.includes(id)).length;

@@ -784,10 +784,10 @@ export function nearPoints(
     .map(([goal]) => ({ goal, path: walk(seen, goal) }));
 }
 /** The best for each point spent, leaving out what shares its way with a better one */
-export function bestNear(
-  found: Array<NearPoint & { more: number }>,
+export function bestNear<T extends NearPoint & { more: number }>(
+  found: T[],
   many = 5,
-): Array<NearPoint & { more: number }> {
+): T[] {
   const rate = (p: NearPoint & { more: number }) => p.more / p.path.length;
   const out: typeof found = [];
   const used = new Set<number>();
