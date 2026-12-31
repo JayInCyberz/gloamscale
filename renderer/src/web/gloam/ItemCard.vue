@@ -5,6 +5,12 @@
     data-test="item-card"
   >
     <header>
+      <item-art
+        :named="card.rarity === 'Unique' ? card.name : card.base"
+        :size="5"
+        quiet
+        bare
+      />
       <p>{{ card.name }}</p>
       <p v-if="card.base && card.base !== card.name">{{ card.base }}</p>
     </header>
@@ -29,6 +35,7 @@
 </template>
 
 <script setup lang="ts">
+import ItemArt from "@/web/ui/ItemArt.vue";
 import { computed } from "vue";
 import type { Card } from "./planner";
 

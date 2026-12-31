@@ -39,6 +39,7 @@
     </div>
     <template v-if="current.item">
       <p class="text-base leading-tight text-gray-100">
+        <item-art :named="current.item" :size="1.75" quiet />
         {{ current.item }}
         <b v-if="current.price" class="tnum whitespace-nowrap text-ember-400">
           {{ current.price }}</b
@@ -73,6 +74,7 @@
 </template>
 
 <script setup lang="ts">
+import ItemArt from "@/web/ui/ItemArt.vue";
 import {
   computed,
   nextTick,

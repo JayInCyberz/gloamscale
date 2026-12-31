@@ -61,6 +61,7 @@
         <ol>
           <li v-for="r in listed" :key="r.id">
             <button :class="$style.row" :data-row="r.id" @click="go(r.to)">
+              <item-art :named="PAGE_ART[keyOf(r.to)]" :size="2.25" quiet />
               <span
                 class="w-20 shrink-0"
                 :class="r.now ? 'text-ember-400' : 'text-gray-500'"
@@ -99,17 +100,24 @@
         <div :class="$style.quick">
           <div v-for="p in quick" :key="p.key" :class="$style.card">
             <button
-              class="min-w-0 flex-1 p-2 text-left"
+              class="flex min-w-0 flex-1 items-center gap-2.5 p-2 text-left"
               :data-page="p.key"
               @click="go(p.to)"
             >
-              <span class="block text-base leading-snug text-gray-100"
-                >{{ p.name
-                }}<span v-if="badges[p.key]" class="tnum ml-2 text-ember-400">{{
-                  badges[p.key]
-                }}</span></span
-              >
-              <span class="block leading-snug text-gray-400">{{ p.hint }}</span>
+              <item-art :named="PAGE_ART[p.key]" :size="2.75" quiet />
+              <span class="min-w-0 flex-1">
+                <span class="block text-base leading-snug text-gray-100"
+                  >{{ p.name
+                  }}<span
+                    v-if="badges[p.key]"
+                    class="tnum ml-2 text-ember-400"
+                    >{{ badges[p.key] }}</span
+                  ></span
+                >
+                <span class="block leading-snug text-gray-400">{{
+                  p.hint
+                }}</span>
+              </span>
             </button>
             <button
               class="self-start p-2 text-xs"
@@ -159,6 +167,7 @@
 </template>
 
 <script setup lang="ts">
+import ItemArt from "@/web/ui/ItemArt.vue";
 import { computed, shallowRef, watch } from "vue";
 import { AppConfig, saveConfig } from "../Config";
 import { useClientLog } from "../client-log/client-log";
@@ -167,7 +176,7 @@ import { Element, ELEMENTS } from "./config";
 import { bestTier, rankFarms } from "./farms";
 import { compareBuild } from "./guide";
 import { homeRows } from "./home";
-import { go } from "./nav";
+import { go, keyOf, PAGE_ART } from "./nav";
 import { isOn } from "./plan";
 import NowBox from "./NowBox.vue";
 import TonightPlan from "./TonightPlan.vue";

@@ -61,7 +61,8 @@ export function openTree(raw: RawTree): TreeData {
   for (const n of raw.nodes) {
     nodes.set(n.i, {
       id: n.i,
-      name: n.n,
+      // the game's data calls the class starts SIX, MARAUDER and so on
+      name: n.c?.join(" and ") || n.n,
       stats: n.s ?? [],
       x: n.x,
       y: n.y,

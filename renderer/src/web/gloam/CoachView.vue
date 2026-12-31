@@ -15,6 +15,7 @@
           <ol>
             <li v-for="(s, i) in p.steps" :key="i" :class="$style.step">
               <span class="tnum" :class="$style.num">{{ i + 1 }}</span>
+              <item-art :named="s.skill" :size="2.25" quiet />
               <div>
                 <p>
                   <b :class="s.missing ? 'text-gray-400' : 'text-gray-100'">{{
@@ -94,6 +95,7 @@
             <h3 class="font-poe-sc text-lg text-gray-100">{{ r.name }}</h3>
             <p class="text-gray-400">{{ r.how }}</p>
             <div v-for="s in r.skills" :key="s.name" :class="$style.step">
+              <item-art :named="s.name" :size="2.25" quiet />
               <div>
                 <p>
                   <b class="text-gray-100">{{ s.name }}</b>
@@ -140,6 +142,7 @@
 </template>
 
 <script setup lang="ts">
+import ItemArt from "@/web/ui/ItemArt.vue";
 import { computed } from "vue";
 import { AppConfig } from "../Config";
 import { COACH_SOURCES, coachFor, setsOf } from "./coach";

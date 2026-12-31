@@ -150,6 +150,7 @@
                   :aria-label="`How many ${r.name}`"
                   @change="recount(r, $event)"
                 />
+                <item-art class="mr-1" :named="r.name" :size="1.6" quiet />
                 {{ r.name }}
               </td>
               <td class="text-right text-gray-100">
@@ -184,6 +185,7 @@
 </template>
 
 <script setup lang="ts">
+import ItemArt from "@/web/ui/ItemArt.vue";
 import { computed } from "vue";
 import { AppConfig } from "../Config";
 import { amend, perMap, put, type Row } from "./ledger";

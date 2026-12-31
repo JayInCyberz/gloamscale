@@ -88,6 +88,8 @@ export type Cost = [amount: number, currency: "exalted" | "chaos" | "divine"];
 
 export interface Farm {
   id: string;
+  /** an item that stands for it: what opens or feeds it */
+  art: string;
   name: string;
   /** lowest waystone tier worth doing it on; 0 needs no waystone */
   tier: number;
@@ -113,6 +115,7 @@ export interface Farm {
 export const FARMS: Farm[] = [
   {
     id: "essence",
+    art: "Greater Essence of the Body",
     name: "Essences while you climb",
     tier: 1,
     danger: 2,
@@ -135,6 +138,7 @@ export const FARMS: Farm[] = [
   },
   {
     id: "expedition-chests",
+    art: "Expedition Logbook",
     name: "Grand Expedition, chests only",
     tier: 6,
     danger: 2,
@@ -159,6 +163,7 @@ export const FARMS: Farm[] = [
   },
   {
     id: "trial",
+    art: "Inscribed Ultimatum",
     name: "Trial of Chaos, short runs",
     tier: 0,
     danger: 3,
@@ -179,6 +184,7 @@ export const FARMS: Farm[] = [
   },
   {
     id: "abyss-depths",
+    art: "Abyss Tablet",
     name: "Abyss, going into the Depths",
     tier: 11,
     tierIsGuess: true,
@@ -199,6 +205,7 @@ export const FARMS: Farm[] = [
   },
   {
     id: "abyss-chests",
+    art: "Kulemak's Invitation",
     name: "Abyss chests with Ulaman",
     tier: 15,
     danger: 4,
@@ -219,6 +226,7 @@ export const FARMS: Farm[] = [
   },
   {
     id: "breach",
+    art: "Breach Tablet",
     name: "Breach on cheap tablets",
     tier: 15,
     danger: 4,
@@ -239,6 +247,7 @@ export const FARMS: Farm[] = [
   },
   {
     id: "ritual",
+    art: "Ritual Tablet",
     name: "Ritual for Omens",
     tier: 15,
     danger: 4,
@@ -259,6 +268,7 @@ export const FARMS: Farm[] = [
   },
   {
     id: "expedition-full",
+    art: "Expedition Tablet",
     name: "Grand Expedition, fully invested",
     tier: 15,
     danger: 4,

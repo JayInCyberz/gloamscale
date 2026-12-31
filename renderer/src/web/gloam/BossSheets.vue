@@ -28,6 +28,7 @@
           :aria-expanded="open === b.boss.id"
           @click="open = open === b.boss.id ? '' : b.boss.id"
         >
+          <item-art :named="b.boss.art" :size="2.75" quiet />
           <span class="min-w-0 flex-1">
             <span class="block text-gray-100">{{ b.boss.name }}</span>
             <span class="block text-gray-500">{{ b.boss.where }}</span>
@@ -89,6 +90,7 @@
 </template>
 
 <script setup lang="ts">
+import ItemArt from "@/web/ui/ItemArt.vue";
 import { computed, nextTick, ref, toRef, watch } from "vue";
 import { wanted } from "./nav";
 import { AppConfig } from "../Config";

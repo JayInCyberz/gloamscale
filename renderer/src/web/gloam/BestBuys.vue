@@ -19,6 +19,12 @@
       <tr v-for="(b, i) in bids" :key="b.id + b.slot" data-test="best-buy">
         <td class="whitespace-nowrap text-gray-400">{{ b.slot }}</td>
         <td class="text-gray-100">
+          <item-art
+            class="float-left mr-2"
+            :named="b.name"
+            :glyph="glyphOfSlot(b.slot)"
+            :size="2.25"
+          />
           {{ b.name }}
           <span v-if="b.about" class="block text-gray-400">{{ b.about }}</span>
         </td>
@@ -95,6 +101,8 @@
 </template>
 
 <script setup lang="ts">
+import ItemArt from "@/web/ui/ItemArt.vue";
+import { glyphOfSlot } from "@/web/ui/art";
 import { computed } from "vue";
 import { Bid, sayGain, sayRate } from "./gains";
 import { useGoals } from "./use-goals";

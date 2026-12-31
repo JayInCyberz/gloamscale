@@ -39,6 +39,17 @@
         <div>
           <table class="w-full" :class="$style.table">
             <tr v-for="s in rows" :key="s.slot" data-test="whatif-slot">
+              <td class="w-9">
+                <item-art
+                  v-if="s.look"
+                  :named="
+                    s.look.rarity === 'Unique' ? s.look.name : s.look.base
+                  "
+                  :rarity="s.look.rarity"
+                  :size="1.75"
+                  quiet
+                />
+              </td>
               <td class="w-32 whitespace-nowrap text-gray-400">{{ s.slot }}</td>
               <td>
                 <select
@@ -183,6 +194,7 @@
 
 <script setup lang="ts">
 import { computed, shallowRef } from "vue";
+import ItemArt from "../ui/ItemArt.vue";
 import UiCheckbox from "../ui/UiCheckbox.vue";
 import { AppConfig } from "../Config";
 import { RES_CAP } from "./config";
@@ -208,12 +220,17 @@ const {
 } = useWhatIf();
 
 const rows = computed(() =>
-  SLOTS.map((slot) => ({
-    slot,
-    worn: cfg.value.worn.find((w) => w.slot === slot)?.name ?? "",
-    list: choices(slot),
-    piece: chosen.value.find((c) => c.slot === slot)?.piece,
-  })),
+  SLOTS.map((slot) => {
+    const worn = cfg.value.worn.find((w) => w.slot === slot);
+    const piece = chosen.value.find((c) => c.slot === slot)?.piece;
+    return {
+      slot,
+      worn: worn?.name ?? "",
+      list: choices(slot),
+      piece,
+      look: piece?.worn ?? worn,
+    };
+  }),
 );
 const twoSets = computed(() =>
   cfg.value.worn.some((w) => w.slot.startsWith("Set II ") && w.damage),

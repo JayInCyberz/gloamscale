@@ -140,6 +140,8 @@ export interface Attack {
 }
 export interface Boss {
   id: string;
+  /** an item that stands for it: what opens or feeds it */
+  art: string;
   name: string;
   /** league or place, and how you get in */
   where: string;
@@ -152,6 +154,7 @@ export interface Boss {
 export const BOSSES: Boss[] = [
   {
     id: "ash",
+    art: "Ancient Crisis Fragment",
     name: "Arbiter of Ash",
     where: "Burning Monolith, Crisis Fragments",
     group: "Pinnacle",
@@ -193,6 +196,7 @@ export const BOSSES: Boss[] = [
   },
   {
     id: "divinity",
+    art: "Origin Core",
     name: "Arbiter of Divinity",
     where: "Origin Tower, Origin Core",
     group: "Pinnacle",
@@ -226,6 +230,7 @@ export const BOSSES: Boss[] = [
   },
   {
     id: "xesht",
+    art: "Breachlord Sac",
     name: "Xesht",
     where: "Breach, Breachlord Sac",
     group: "Pinnacle",
@@ -273,6 +278,7 @@ export const BOSSES: Boss[] = [
   },
   {
     id: "king",
+    art: "An Audience with the King",
     name: "King in the Mists",
     where: "Ritual, An Audience with the King",
     group: "Pinnacle",
@@ -318,6 +324,7 @@ export const BOSSES: Boss[] = [
   },
   {
     id: "bodach",
+    art: "Call of the Shadows",
     name: "The Bodach",
     where: "Ritual, five Call of the Shadows",
     group: "Pinnacle",
@@ -359,6 +366,7 @@ export const BOSSES: Boss[] = [
   },
   {
     id: "olroth",
+    art: "Expedition Logbook",
     name: "Olroth",
     where: "Expedition, before The Aberration",
     group: "Pinnacle",
@@ -399,6 +407,7 @@ export const BOSSES: Boss[] = [
   },
   {
     id: "aberration",
+    art: "The Triskelion Reforged",
     name: "The Aberration",
     where: "Expedition, Triskelion Reforged",
     group: "Pinnacle",
@@ -436,6 +445,7 @@ export const BOSSES: Boss[] = [
   },
   {
     id: "tangmazu",
+    art: "Raven's Reflection",
     name: "Tangmazu, the Raven Trickster",
     where: "Delirium, Raven's Reflection",
     group: "Pinnacle",
@@ -473,6 +483,7 @@ export const BOSSES: Boss[] = [
   },
   {
     id: "kulemak",
+    art: "Kulemak's Invitation",
     name: "Vessel of Kulemak",
     where: "Abyss, Kulemak's Invitation",
     group: "Pinnacle",
@@ -519,6 +530,7 @@ export const BOSSES: Boss[] = [
   },
   {
     id: "atziri",
+    art: "Temple Tablet",
     name: "Atziri, the Red Queen",
     where: "Vaal Temple, Royal Access Chamber",
     group: "Pinnacle",
@@ -562,6 +574,7 @@ export const BOSSES: Boss[] = [
   },
   {
     id: "sevira",
+    art: "Sevira's First Signet",
     name: "Sevira, Sovereign of Silas",
     where: "Sanguar Sanctuary, three signets",
     group: "Pinnacle",
@@ -611,6 +624,7 @@ export const BOSSES: Boss[] = [
   },
   {
     id: "geonor",
+    art: "Ancient Crisis Fragment",
     name: "Count Geonor",
     where: "Iron Citadel",
     group: "Citadels",
@@ -647,6 +661,7 @@ export const BOSSES: Boss[] = [
   },
   {
     id: "jamanra",
+    art: "Faded Crisis Fragment",
     name: "Jamanra, the Abomination",
     where: "Copper Citadel",
     group: "Citadels",
@@ -685,6 +700,7 @@ export const BOSSES: Boss[] = [
   },
   {
     id: "doryani",
+    art: "Weathered Crisis Fragment",
     name: "Doryani",
     where: "Stone Citadel",
     group: "Citadels",
@@ -730,6 +746,7 @@ export const BOSSES: Boss[] = [
   },
   {
     id: "trialmaster",
+    art: "Victorious Fate",
     name: "The Trialmaster",
     where: "Trial of Chaos, three Fates",
     group: "Trials",
@@ -769,6 +786,7 @@ export const BOSSES: Boss[] = [
   },
   {
     id: "zarokh",
+    art: "Djinn Barya",
     name: "Zarokh, the Temporal",
     where: "Trial of the Sekhemas, four floors",
     group: "Trials",

@@ -1,3 +1,13 @@
+**1.65: real game pictures everywhere**
+
+- **The drawings are gone wherever the game's own picture can be had.** About 500 items had no picture address in the app, so they showed a line drawing. They now show the real thing: gems, runes, omens, tablets, uniques and bases.
+- **Pictures on the pages that had only text:** the price bar, crafting steps, deals, selling, sold items, alerts, supports, farms, bosses, the way to play, build check, gear what-if, session loot and the tag's trade window.
+- **The passive tree shows its icons** when you zoom in, and beside the points to take next.
+- **Bigger pieces on your character's gear,** laid out as in the game.
+- Bosses are shown by the item that opens the fight, because no boss portraits are published.
+- About 125 items new in 1.0, mostly gems, have no published picture yet. They show a grey picture of the same kind of item. For a base or gem the app remembers its picture once it sees one in a trade listing.
+- Pictures still load only while you look at them and are not part of the download. Most come from GGG's image server, the new ones from GitHub. "Game pictures" under the palette button turns them off.
+
 **1.64: plan your build, piece by piece**
 
 - **Build planner,** under Character, Build. Paste a build, copy your own character, or start from nothing. You see the gear laid out like in the game, with your weapon sets, skills, supports and passive tree, and what the whole build would do for your damage, survival and resistances.

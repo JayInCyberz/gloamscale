@@ -37,6 +37,7 @@
             :class="$style.row"
             data-test="support-own"
           >
+            <item-art :named="s.name" category="Gem" :size="1.75" />
             <span class="flex-1 text-gray-100"
               >{{ s.name
               }}<span
@@ -75,6 +76,12 @@
         </thead>
         <tr v-for="r in rows" :key="r.name" data-test="support-row">
           <td>
+            <item-art
+              class="float-left mr-2"
+              :named="r.name"
+              category="Gem"
+              :size="2.25"
+            />
             <b class="text-gray-100">{{ r.name }}</b>
             <span v-if="r.lineage" class="text-ember-400"> one of a kind</span>
             <span v-if="r.over" class="text-gray-500">
@@ -125,6 +132,7 @@
 </template>
 
 <script setup lang="ts">
+import ItemArt from "@/web/ui/ItemArt.vue";
 import { computed, shallowRef } from "vue";
 import type { EngineSkill } from "@ipc/engine";
 import { AppConfig } from "../Config";

@@ -23,6 +23,8 @@ export interface Buy {
   title: string;
   /** what to buy: "Uncut Skill Gem (Level 13)" */
   buy: string;
+  /** the gem you get out of it, for its picture */
+  gem?: string;
   ex: number | null;
   /** a socket orb it also takes when every socket is full */
   orb?: { name: string; ex: number | null };
@@ -265,6 +267,7 @@ export function gemBuys(
       add({
         id: `level-${s.name}`,
         title: `${s.name} to level ${to.n}`,
+        gem: s.name,
         buy: uncut(to.n),
         ex: to.ex,
         what: sure
@@ -343,6 +346,7 @@ export function gemBuys(
       const buy = buyOf(w.name);
       add({
         id: `support-${s.name}-${w.name}`,
+        gem: w.name,
         title: mine
           ? `${w.name} on ${s.name}, in place of ${mineName(s, family)}`
           : `${w.name} on ${s.name}`,
@@ -372,6 +376,7 @@ export function gemBuys(
     add({
       id: `get-${name}`,
       title: `Get ${name}`,
+      gem: name,
       buy: uncut(buy.n),
       ex: buy.ex,
       what: "Cut it from this gem.",
@@ -384,6 +389,7 @@ export function gemBuys(
     add({
       id: "get-Eclipse",
       title: "Get Eclipse",
+      gem: "Eclipse",
       buy: uncut(buy.n),
       ex: buy.ex,
       what: "While it runs, every attack counts as made from Stealth.",

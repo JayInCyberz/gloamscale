@@ -25,7 +25,7 @@ function drawItem(s) {
   const out = [];
   const name = el("div", "", el("b", "", i.name), i.base && el("span", "dim", i.base));
   const head = el("div", `head r-${/^(rare|magic|unique)$/i.test(i.rarity) ? i.rarity.toLowerCase() : "plain"}`, name);
-  if (i.icon.startsWith("https://web.poecdn.com/")) {
+  if (/^https:\/\/(web\.poecdn|raw\.githubusercontent)\.com\//.test(i.icon)) {
     const img = el("img");
     img.alt = "";
     img.onerror = () => img.remove();

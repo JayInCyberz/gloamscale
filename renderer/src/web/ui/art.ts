@@ -1,8 +1,9 @@
-// Pictures of items. The app ships none of the game's art: a picture loads from
-// the game's own image server while you look at it, and there is a drawing of
-// our own for when it can't.
+// Pictures of items. The app ships none of the game's art: a picture loads
+// while you look at it, from the game's own image server. The few that have no
+// address there come from the game data that the PoE community keeps on GitHub
+// (tools/make-art.py). A drawing of our own only shows when nothing loads.
 import { shallowRef } from "vue";
-import { ITEM_BY_REF } from "@/assets/data";
+import { ITEM_BY_REF, ITEM_BY_TRANSLATED } from "@/assets/data";
 import { ItemCategory } from "@/parser/meta";
 
 export const MISSING = "/images/404.svg";
@@ -18,6 +19,33 @@ export function currencyArt(ref: string) {
   return hasArt(icon) ? icon : MISSING;
 }
 
+// ---- addresses seen in trade listings, for items the app has no picture of
+const SEEN = "gloam.art";
+const seen = shallowRef<Record<string, string>>(
+  (() => {
+    try {
+      return JSON.parse(localStorage.getItem(SEEN) ?? "{}");
+    } catch {
+      return {};
+    }
+  })(),
+);
+/** a listing shows its picture, so remember it for the next time */
+export function learnArt(name?: string, icon?: string) {
+  if (!name || !icon?.startsWith("https://web.poecdn.com/")) return;
+  if (seen.value[name] === icon) return;
+  const item =
+    ITEM_BY_TRANSLATED("ITEM", name)?.[0] ??
+    ITEM_BY_TRANSLATED("GEM", name)?.[0];
+  if (!item || hasArt(item.icon) || seen.value[item.refName] === icon) return;
+  seen.value = { ...seen.value, [item.refName]: icon };
+  try {
+    localStorage.setItem(SEEN, JSON.stringify(seen.value));
+  } catch {
+    // full: it is only a picture
+  }
+}
+
 /** What is known of an item from its English name alone */
 export function lookOf(name: string) {
   for (const ns of ["ITEM", "UNIQUE", "GEM"] as const) {
@@ -26,7 +54,7 @@ export function lookOf(name: string) {
     const hit = all.find((i) => hasArt(i.icon)) ?? all[0];
     const base = hit.unique ? ITEM_BY_REF("ITEM", hit.unique.base)?.[0] : hit;
     return {
-      icon: hit.icon,
+      icon: hasArt(hit.icon) ? hit.icon : (seen.value[name] ?? hit.icon),
       category: ns === "GEM" ? "Gem" : (base?.craftable?.category ?? null),
       rarity: ns === "UNIQUE" ? "Unique" : null,
     };
@@ -123,6 +151,30 @@ export function glyphOfSlot(slot: string): Glyph {
   ).find(([word]) => s.includes(word));
   return hit?.[1] ?? "item";
 }
+
+/** One of each kind, for a slot that is empty or an item without a picture */
+export const KIND_ART: Record<Glyph, string> = {
+  ring: "Iron Ring",
+  amulet: "Crimson Amulet",
+  belt: "Rawhide Belt",
+  helmet: "Rusted Greathelm",
+  chest: "Rusted Cuirass",
+  gloves: "Stocky Mitts",
+  boots: "Rough Greaves",
+  blade: "Glass Shank",
+  bow: "Crude Bow",
+  staff: "Ashen Staff",
+  mace: "Wooden Club",
+  shield: "Splintered Tower Shield",
+  quiver: "Broadhead Quiver",
+  jewel: "Ruby",
+  flask: "Lesser Life Flask",
+  gem: "Uncut Skill Gem",
+  coin: "Exalted Orb",
+  map: "Waystone (Tier 1)",
+  rune: "Iron Rune",
+  item: "",
+};
 
 /** Which of the game's colors an item wears */
 export function toneOf(rarity?: string | null, category?: string | null) {

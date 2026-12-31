@@ -129,6 +129,7 @@
               borderColor: t.edge,
             }"
           >
+            <item-art :named="d.name" :size="1.3" quiet bare />
             {{ d.name }} <b>{{ fmtEx(d.ex) }}</b>
           </li>
           <li v-if="t.drops.length > 10">
@@ -158,6 +159,7 @@
 </template>
 
 <script setup lang="ts">
+import ItemArt from "@/web/ui/ItemArt.vue";
 import { computed, shallowRef } from "vue";
 import { saveConfig } from "../Config";
 import { usePoeninja } from "../background/Prices";

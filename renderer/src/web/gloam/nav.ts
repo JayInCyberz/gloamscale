@@ -357,6 +357,46 @@ export function pathOf(key: string): string {
     : "";
 }
 
+/** The picture beside each page on Home: an item that belongs to what it does */
+export const PAGE_ART: Record<string, string> = {
+  "character/fix": "Assassin Garb",
+  "character/goal": "Mirror of Kalandra",
+  "character/whatif": "Sapphire Ring",
+  "character/damage": "Glass Shank",
+  "character/planner": "Hexed Blade",
+  "character/build": "Hinekora's Lock",
+  "character/gems": "Uncut Skill Gem",
+  "character/patch": "Arcanist's Etcher",
+  "tree": "Diamond",
+  "character/craft": "Orb of Alchemy",
+  "character/log": "Blacksmith's Whetstone",
+  "character/play": "Thawing Charm",
+  "character/deaths": "Lesser Life Flask",
+  "build": "Orb of Augmentation",
+  "farm/where": "Waystone (Tier 15)",
+  "farm/atlas": "Overseer Tablet",
+  "farm/bosses": "Origin Core",
+  "farm/ritual": "An Audience with the King",
+  "farm/pace": "Exalted Orb",
+  "xp": "Waystone (Tier 1)",
+  "market/selling": "Divine Orb",
+  "market/sold": "Regal Orb",
+  "market/buyers": "Chaos Orb",
+  "market/prices": "Orb of Transmutation",
+  "market/alerts": "Orb of Chance",
+  "market/flips": "Gemcutter's Prism",
+  "market/bargains": "Fracturing Orb",
+  "farm/tablets": "Breach Tablet",
+  "market/checked": "Scroll of Wisdom",
+  "market/movers": "Omen of Light",
+  "market/stash": "Glassblower's Bauble",
+  "loot": "Perfect Jeweller's Orb",
+  "regex": "Ritual Tablet",
+  "health": "Scroll of Wisdom",
+  "setup": "Artificer's Orb",
+  "phone": "Vaal Orb",
+};
+
 /** The pages offered on Home: pinned ones, then those you used last, and a few
  * to begin with while there are none */
 const STARTERS = [
