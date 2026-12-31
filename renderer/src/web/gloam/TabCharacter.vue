@@ -254,6 +254,7 @@
             >
               {{ all ? "Show less" : `Show ${plan.length - FIRST} more` }}
             </button>
+            <shop-list v-if="!ssf" :steps="affordable" />
             <p
               v-if="lacking && !plan.some((s) => s.group === 'gear')"
               class="mt-1 text-gray-300"
@@ -415,6 +416,7 @@ import PatchView from "./PatchView.vue";
 import CraftBench from "./CraftBench.vue";
 import CraftLog from "./CraftLog.vue";
 import GearPlan from "./GearPlan.vue";
+import ShopList from "./ShopList.vue";
 import IdeasView from "./IdeasView.vue";
 import RulesView from "./RulesView.vue";
 import WhyView from "./WhyView.vue";
@@ -450,6 +452,10 @@ const heading = computed(() =>
     : "Your character",
 );
 const { found: results, steps: plan, forget } = useOffers();
+/** a gem level you can use can still cost more than you want to spend */
+const affordable = computed(() =>
+  plan.value.filter((s) => s.buy && (itemEx(s.buy) ?? 0) <= cfg.value.budgetEx),
+);
 // says which of your things are switched off, see attributesOf
 watchEffect(() => who.value && skillsOf(cfg.value));
 const { fmtEx, itemEx, toEx, rates } = useMoney();
