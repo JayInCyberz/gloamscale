@@ -211,6 +211,34 @@ describe("verdict", () => {
       ).kind,
     ).toBe("SKIP");
   });
+  it("says to hold it against yours when it mends what you lack", () => {
+    const item = parse(RING);
+    const res = [
+      { el: "cold" as const, now: 41, after: 68, gain: 27 },
+      { el: "lightning" as const, now: 2, after: 24, gain: 22 },
+    ];
+    const fit = {
+      ...evaluateFit(item, defaultGloam()),
+      upgrade: true,
+      wornScore: null,
+      slot: "Left ring",
+      res,
+    };
+    const price = priceFromListings(asks(10, 12, 14))!;
+    const v = verdict(item, fit, price, null, 1);
+    expect(v.kind).toBe("SELL");
+    expect(v.why).toBe(
+      "It gives +22% lightning, and you have 2%. Hold it against your left ring first. If yours is better, sell this one.",
+    );
+    // too cheap to list is no reason to leave it
+    const cheap = priceFromListings(asks(...Array(8).fill(0.2)));
+    expect(verdict(item, fit, cheap, null, 1).kind).toBe("CHECK");
+    // your own is known, or it is someone's to buy: as before
+    expect(
+      verdict(item, { ...fit, wornScore: 9 }, cheap, null, 1).why,
+    ).not.toMatch(/Hold it/);
+    expect(verdict(item, fit, price, 5, 1).kind).toBe("BUY");
+  });
 });
 
 describe("xp", () => {
