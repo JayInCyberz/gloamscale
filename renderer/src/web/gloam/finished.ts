@@ -16,6 +16,12 @@ import { EXPLICIT, listingTypeOf, PSEUDO, tradeIdOf } from "./shop";
 
 type TradeRequest = ReturnType<typeof createTradeRequest>;
 
+/** crits of spells have filters of their own */
+const SPELL_KEYS: Record<string, string> = {
+  critChance: "spellCrit",
+  critDamage: "spellCritDamage",
+};
+
 /** the mods the trade search has a filter for */
 export const searchable = (key: string | null) =>
   key != null && (key in PSEUDO || key in EXPLICIT);
@@ -30,12 +36,17 @@ export function finishedRequest(
   listingType: string,
 ): TradeRequest | null {
   const category = CATEGORY_TO_TRADE_ID.get(item.category!);
+  const forSpells = (text: string) =>
+    /\bfor Spells\b|\bSpell Damage Bonus\b/.test(text);
   // a weapon's own crit chance is another filter than the one known here
-  const usable = (key: string | null) =>
-    searchable(key) && !(key === "critChance" && WEAPON.has(item.category!));
-  const has = craft.has.filter((m) => usable(m.key));
+  const usable = (key: string | null, text: string) =>
+    searchable(key) &&
+    (key !== "critChance" || !WEAPON.has(item.category!) || forSpells(text));
+  const nameOf = (key: string, text: string) =>
+    forSpells(text) ? (SPELL_KEYS[key] ?? key) : key;
+  const has = craft.has.filter((m) => usable(m.key, m.text));
   const hope = craft.wanted.filter(
-    (w) => usable(w.key) && !has.some((m) => m.key === w.key),
+    (w) => usable(w.key, w.best) && !has.some((m) => m.key === w.key),
   );
   if (!category || has.length < 2 || !hope.length) return null;
   const filter = (key: string, min: number) => ({
@@ -48,12 +59,16 @@ export function finishedRequest(
       stats: [
         {
           type: "and",
-          filters: has.map((m) => filter(m.key!, m.value * 0.9)),
+          filters: has.map((m) =>
+            filter(nameOf(m.key!, m.text), m.value * 0.9),
+          ),
         },
         {
           type: "count",
           value: { min: 1 },
-          filters: hope.map((w) => filter(w.key!, w.value * 0.6)),
+          filters: hope.map((w) =>
+            filter(nameOf(w.key!, w.best), w.value * 0.6),
+          ),
         },
       ],
       filters: {

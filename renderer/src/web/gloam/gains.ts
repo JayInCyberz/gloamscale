@@ -42,8 +42,13 @@ export const levelKey = (s?: PlayStyle) =>
 
 /** mods that count the same wherever they are */
 const ES = /to maximum Energy Shield$/i;
+/** crits of spells do nothing for the weapon hits counted here */
+const FOR_SPELLS = /Critical (Hit Chance for Spells|Spell Damage Bonus)/;
 export const sum = (mods: ScoredMod[], key: string) =>
-  mods.reduce((a, m) => (m.key === key ? a + m.value : a), 0);
+  mods.reduce(
+    (a, m) => (m.key === key && !FOR_SPELLS.test(m.text) ? a + m.value : a),
+    0,
+  );
 export const resIn = (mods: ScoredMod[], el: Element) =>
   mods.reduce((a, m) => (m.els.includes(el) ? a + m.value : a), 0);
 export const esIn = (mods: ScoredMod[]) =>
