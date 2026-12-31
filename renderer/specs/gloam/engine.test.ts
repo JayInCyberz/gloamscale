@@ -3,7 +3,12 @@
 import fs from "fs";
 import path from "path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { type Engine, openEngine, xmlOf } from "../../../main/src/pob/engine";
+import {
+  type Engine,
+  openEngine,
+  withCampaign,
+  xmlOf,
+} from "../../../main/src/pob/engine";
 import type { EngineSkill } from "../../../ipc/engine";
 import { linesFor } from "@/web/gloam/what-adds";
 import type { PlayStyle } from "@/web/gloam/style";
@@ -57,6 +62,40 @@ describe("the damage engine", () => {
     const { skills, stats } = open(xml);
     expect(skills.length).toBeGreaterThan(3);
     expect(stats.life).toBeGreaterThan(0);
+  });
+
+  it("counts the campaign's bonuses when the code leaves them out", () => {
+    const bare = xmlOf(read("pob-import.txt"));
+    const off = [
+      "Act 1ClearfellBeira",
+      "Act 1FreythornKing In The Mists",
+      "Act 1Ogham ManorCandlemass",
+      "Act 2Spires of DesharSisters of Garukhan Shrine",
+      "Act 3Azak BogIgnagduk",
+      "Act 3Jiquani&apos;s MachinariumBlackjaw",
+      "Act 4Eye of HinekoraSilent Hall",
+      "Interlude 2Khari CrossingMolten Shrine",
+      "Interlude 3Kriar VillageLythara",
+    ].map((n) => `<Input boolean="false" name="quest${n}"/>`);
+    const said = (list: string[]) =>
+      bare.replace('<ConfigSet id="1">', `$&${list.join("")}`);
+    const now = open(bare).stats;
+    // none at all, and all switched off, are a code that doesn't know
+    for (const xml of [bare, said(off)]) {
+      const { stats } = open(withCampaign(xml));
+      expect(stats.cold - now.cold).toBe(10);
+      expect(stats.fire - now.fire).toBe(10);
+      expect(stats.spirit - now.spirit).toBe(100);
+      expect(stats.life).toBeGreaterThan(now.life);
+    }
+    // one of them is somebody's word
+    const some = open(withCampaign(said(off.slice(0, 1)))).stats;
+    expect(some.cold).toBe(now.cold);
+    expect(some.fire - now.fire).toBe(10);
+    // twice is once, and in the campaign nothing is assumed
+    expect(withCampaign(withCampaign(bare))).toBe(withCampaign(bare));
+    const young = bare.replace('level="74"', 'level="40"');
+    expect(withCampaign(young)).toBe(young);
   });
 
   it("says what keeps the build alive", () => {

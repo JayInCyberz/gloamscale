@@ -33,6 +33,47 @@ export function xmlOf(code: string): string {
     .toString("utf8");
 }
 
+/** What the campaign gives everyone, as nodes of the passive tree, and the name
+ * that older versions of Path of Building keep each under in the settings */
+const CAMPAIGN: Array<[node: number, name: string]> = [
+  [34570, "ClearfellBeira"],
+  [46213, "FreythornKing In The Mists"],
+  [17386, "Ogham ManorCandlemass"],
+  [49308, "Sisters of Garukhan Shrine"],
+  [14354, "Azak BogIgnagduk"],
+  [49123, "MachinariumBlackjaw"],
+  [9654, "Eye of HinekoraSilent Hall"],
+  [48343, "Khari CrossingMolten Shrine"],
+  [55625, "Kriar VillageLythara"],
+];
+/** by then the campaign is over */
+const FINISHED = 65;
+/**
+ * Many codes say nothing of the campaign's bonuses, or that none was taken. The
+ * engine would then count 10% less of three resistances and 100 less spirit.
+ */
+export function withCampaign(xml: string): string {
+  const level = Number(/<Build\b[^>]*\blevel="(\d+)"/.exec(xml)?.[1]);
+  if (!(level >= FINISHED)) return xml;
+  const off = [...xml.matchAll(/<Input\b[^>]*>/g)]
+    .map(([tag]) => tag)
+    .filter((tag) => /boolean="false"/.test(tag));
+  const skipped = CAMPAIGN.filter(([, name]) =>
+    off.some((tag) => tag.includes(`${name}"`)),
+  );
+  // all of them switched off is a site that didn't know, not a choice
+  const add =
+    skipped.length === CAMPAIGN.length
+      ? CAMPAIGN
+      : CAMPAIGN.filter((c) => !skipped.includes(c));
+  return xml.replace(/(<Spec\b[^>]*\snodes=")([^"]*)"/g, (all, head, nodes) => {
+    const own = new Set(nodes.split(",").map(Number));
+    return !nodes || CAMPAIGN.some(([n]) => own.has(n))
+      ? all
+      : `${head}${[nodes, ...add.map(([n]) => n)].join(",")}"`;
+  });
+}
+
 export async function openEngine(dir: string): Promise<Engine> {
   const all = zlib.brotliDecompressSync(
     fs.readFileSync(path.join(dir, "engine.br")),

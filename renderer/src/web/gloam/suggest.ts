@@ -426,17 +426,32 @@ function plan(
   const rough = [...ARMOUR, "Set I main hand", "Set I off hand"].filter((s) => {
     const w = worn.get(s);
     return (
-      w?.quality != null && w.quality < 20 && !w.corrupted && !replaced?.has(s)
+      w?.quality != null &&
+      w.quality < 20 &&
+      !w.corrupted &&
+      !replaced?.has(s) &&
+      // on what you cast with it does nothing for your own spells
+      !(isHand(s) && w.category && roleOf(w.category) === "cast")
     );
   });
   if (rough.length) {
+    const arms = rough.filter(
+      (s) => isHand(s) && roleOf(worn.get(s)!.category ?? "Dagger") === "hit",
+    );
+    const coat = arms.length < rough.length;
+    const using = [
+      coat && "Scraps for armour",
+      arms.length && `${coat ? "whetstones" : "Whetstones"} for weapons`,
+    ]
+      .filter(Boolean)
+      .join(", ");
     out.push({
       id: "quality",
       group: "cheap",
       title: "Bring gear you will keep to 20% quality",
-      why: `Below 20%: ${rough.map(inText).join(", ")}. Scraps for armour, whetstones for weapons.`,
+      why: `Below 20%: ${rough.map(inText).join(", ")}. ${using}.`,
       because:
-        "Quality multiplies the piece's own numbers, mods included: 20% on a weapon is 20% more of its physical damage. It is last because new gear would waste it.",
+        "Quality multiplies the piece's own numbers, mods included: 20% on a weapon is 20% more of its physical damage. Skip a piece you mean to replace, because the quality goes with it.",
       gains: [],
     });
   }

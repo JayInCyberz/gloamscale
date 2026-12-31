@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { mainSkill } from "@/web/gloam/style";
 import { defaultGloam, type GloamConfig } from "@/web/gloam/config";
 import {
   buildOf,
@@ -87,6 +88,27 @@ describe("the damage of your whole build", () => {
     fullOf(cfg)(on("Set II Weapon"));
     await wait();
     expect(asked.at(-1)!.ask!.group).toBe(2);
+  });
+
+  it("words go by the same skill as the numbers, once they are known", async () => {
+    const gem = (name: string, supports: number) => ({
+      name,
+      level: 19,
+      supports: Array(supports).fill("x"),
+    });
+    cfg.character = {
+      code: "two spells",
+      skills: [gem("Ice Nova", 5), gem("Spark", 2)],
+      stats: {},
+      main: [],
+    } as never as GloamConfig["character"];
+    expect(mainSkill(cfg)).toBe("Ice Nova");
+    skillsOf(cfg);
+    await wait();
+    expect(mainSkill(cfg)).toBe("Spark");
+    // but what you or the build say comes first
+    cfg.character = { ...cfg.character!, main: ["Ice Nova"] };
+    expect(mainSkill(cfg)).toBe("Ice Nova");
   });
 
   it("goes by the skill itself, not by a finishing blow of its gem", () => {

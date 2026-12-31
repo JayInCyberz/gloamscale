@@ -6,6 +6,8 @@ export interface CampaignBonus {
   what: string;
   gives: string;
   res: boolean;
+  /** what the passive tree lists it under; the weapon set points have none */
+  node?: number;
 }
 
 export const CAMPAIGN: CampaignBonus[] = [
@@ -16,6 +18,7 @@ export const CAMPAIGN: CampaignBonus[] = [
     what: "Kill Beira of the Rotten Pack",
     gives: "+10% cold resistance",
     res: true,
+    node: 34570,
   },
   {
     id: "crowbell",
@@ -32,6 +35,7 @@ export const CAMPAIGN: CampaignBonus[] = [
     what: "Kill The King in the Mists, use the Gembloom Skull",
     gives: "+30 Spirit",
     res: false,
+    node: 46213,
   },
   {
     id: "una",
@@ -48,6 +52,7 @@ export const CAMPAIGN: CampaignBonus[] = [
     what: "Kill Candlemass",
     gives: "+20 maximum life",
     res: false,
+    node: 17386,
   },
   {
     id: "kabala",
@@ -64,6 +69,7 @@ export const CAMPAIGN: CampaignBonus[] = [
     what: "Place both relics in the altar",
     gives: "Charm slot, plus a charm bonus you pick",
     res: false,
+    node: 22820,
   },
   {
     id: "letter",
@@ -80,6 +86,7 @@ export const CAMPAIGN: CampaignBonus[] = [
     what: "Use the Sisters of Garukhan shrine",
     gives: "+10% lightning resistance",
     res: true,
+    node: 49308,
   },
   {
     id: "silverfist",
@@ -96,6 +103,7 @@ export const CAMPAIGN: CampaignBonus[] = [
     what: "Bring Corpse-snake Venom to Servi",
     gives: "Pick stun threshold, ailment threshold or mana regeneration",
     res: false,
+    node: 52660,
   },
   {
     id: "blackjaw",
@@ -104,6 +112,7 @@ export const CAMPAIGN: CampaignBonus[] = [
     what: "Kill Blackjaw, use the Flame Core",
     gives: "+10% fire resistance",
     res: true,
+    node: 49123,
   },
   {
     id: "bog",
@@ -112,6 +121,7 @@ export const CAMPAIGN: CampaignBonus[] = [
     what: "Kill Ignagduk, use the Gemrot Skull",
     gives: "+30 Spirit",
     res: false,
+    node: 14354,
   },
   {
     id: "heart",
@@ -144,6 +154,7 @@ export const CAMPAIGN: CampaignBonus[] = [
     what: "Tasalio's Test: pick the tattoo",
     gives: "+5% cold resistance (or +5 Intelligence)",
     res: true,
+    node: 61559,
   },
   {
     id: "tawhoa",
@@ -152,6 +163,7 @@ export const CAMPAIGN: CampaignBonus[] = [
     what: "Tawhoa's Test: pick the tattoo",
     gives: "+5% lightning resistance (or +5 Dexterity)",
     res: true,
+    node: 30762,
   },
   {
     id: "ngamahu",
@@ -160,6 +172,7 @@ export const CAMPAIGN: CampaignBonus[] = [
     what: "Ngamahu's Test: pick the tattoo",
     gives: "+5% fire resistance (or +5 Strength)",
     res: true,
+    node: 7855,
   },
   {
     id: "navali",
@@ -168,6 +181,7 @@ export const CAMPAIGN: CampaignBonus[] = [
     what: "Pay respects at Navali's Rest",
     gives: "5% increased maximum mana",
     res: false,
+    node: 9654,
   },
   {
     id: "shark",
@@ -176,6 +190,7 @@ export const CAMPAIGN: CampaignBonus[] = [
     what: "Kill the Great White One, see Kaimana",
     gives: "Pick one of two defence bonuses",
     res: false,
+    node: 61963,
   },
   {
     id: "justice",
@@ -184,6 +199,7 @@ export const CAMPAIGN: CampaignBonus[] = [
     what: "Use the Goddess of Justice statue",
     gives: "30% more from life or mana flasks",
     res: false,
+    node: 64768,
   },
   {
     id: "vial",
@@ -192,6 +208,7 @@ export const CAMPAIGN: CampaignBonus[] = [
     what: "Destroy the Roach Nests, drink the Mysterious Vial",
     gives: "5% increased maximum life",
     res: false,
+    node: 48343,
   },
   {
     id: "thrax",
@@ -208,6 +225,7 @@ export const CAMPAIGN: CampaignBonus[] = [
     what: "Use the Gemcrust Skull",
     gives: "+40 Spirit",
     res: false,
+    node: 55625,
   },
   {
     id: "armando",
@@ -234,3 +252,10 @@ export const CAMPAIGN: CampaignBonus[] = [
     res: false,
   },
 ];
+
+/** Which of them a passive tree says you took; none when it lists no such thing,
+ * because then it only doesn't know */
+export const takenIn = (nodes: Iterable<number>): string[] => {
+  const own = new Set(nodes);
+  return CAMPAIGN.filter((c) => c.node && own.has(c.node)).map((c) => c.id);
+};

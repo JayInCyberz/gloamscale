@@ -1,3 +1,4 @@
+import { takenIn } from "@/web/gloam/campaign";
 import { readFileSync } from "node:fs";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { setupTests } from "@specs/vitest.setup";
@@ -560,6 +561,39 @@ describe("path of building", () => {
   });
 });
 
+describe("a code without the campaign's bonuses", () => {
+  const quests = (on: boolean) =>
+    Array.from(
+      { length: 9 },
+      (_, i) => `<Input boolean="${on && !i}" name="questAct ${i}"/>`,
+    ).join("");
+  const read = async (more: string, level = 74) =>
+    readCharacter(
+      (await decodePob(pob("import")))
+        .replace('<ConfigSet id="1">', `$&${more}`)
+        .replace('level="74"', `level="${level}"`),
+    );
+  it("gets them added when all are switched off, and says so", async () => {
+    const as = await read("");
+    const got = await read(quests(false));
+    expect(got.res.cold! - as.res.cold!).toBe(10);
+    expect(got.res.chaos).toBe(as.res.chaos);
+    expect(got.info.stats.Spirit - as.info.stats.Spirit).toBe(100);
+    expect(got.info.bonuses).toBe(true);
+  });
+  it("is left alone when one is on, or in the campaign", async () => {
+    for (const c of [await read(quests(true)), await read(quests(false), 40)]) {
+      expect(c.res).toEqual((await read("")).res);
+      expect(c.info.bonuses).toBeUndefined();
+    }
+  });
+});
+
+it("ticks the campaign bonuses that the tree says you took", () => {
+  expect(takenIn([1, 34570, 55625])).toEqual(["beira", "blight"]);
+  expect(takenIn([1, 2])).toEqual([]);
+});
+
 describe("what to fix first", () => {
   const load = async () => {
     const c = await readCharacter(pob("import"));
@@ -569,6 +603,17 @@ describe("what to fix first", () => {
     cfg.worn = c.gear.map((g) => wornFrom(g.item, g.slot, g));
     return cfg;
   };
+  it("asks for quality only where it helps, with the right orb", async () => {
+    const cfg = await load();
+    const why = (category: string, slot = "Set I main hand") =>
+      suggest({
+        ...cfg,
+        worn: [{ slot, base: "x", quality: 0, category, mods: [] } as never],
+      }).find((s) => s.id === "quality")?.why;
+    expect(why("Staff")).toBeUndefined();
+    expect(why("Dagger")).toContain("Whetstones for weapons");
+    expect(why("Dagger")).not.toContain("Scraps");
+  });
   it("starts with cold and chaos, keeps uniques, and wastes no rune", async () => {
     const steps = suggest(await load());
     const gear = steps.filter((s) => s.want);

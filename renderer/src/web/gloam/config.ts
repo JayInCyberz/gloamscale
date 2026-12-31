@@ -132,6 +132,8 @@ export interface CharacterInfo {
   code?: string;
   /** the slots that had something in them then */
   geared?: string[];
+  /** the code left out the campaign's bonuses, so they were added */
+  bonuses?: true;
   /** not you but the build on the planner; never saved */
   planned?: true;
 }

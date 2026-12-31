@@ -2,6 +2,7 @@
 // page that gives advice asks here, so the advice fits any build. What a skill is
 // comes from the game's own data (skill-data.ts). It stays careful: with a skill
 // it doesn't know, it makes no claim about what is useless.
+import { shallowReactive } from "vue";
 import { isEclipse } from "./coach";
 import {
   DEFAULT_WEIGHTS,
@@ -106,11 +107,24 @@ export interface PlayStyle {
 export const playOf = (cfg: Pick<GloamConfig, "play">): PlayConfig =>
   cfg.play ?? { main: null, ssf: false, hard: false };
 
-/** The skill the damage comes from: yours to say, then the import, then a guess */
+/** by build code: the skill the damage engine found to be the strongest */
+const strongest = shallowReactive(new Map<string, string>());
+export function setStrongest(code: string, skill: string) {
+  if (strongest.get(code) === skill) return;
+  if (strongest.size > 20) strongest.clear();
+  strongest.set(code, skill);
+}
+
+/** The skill the damage comes from: yours to say, then the import, then the
+ * engine's word, then a guess */
 export function mainSkill(cfg: GloamConfig): string | null {
   const skills = cfg.character?.skills ?? [];
   const said = playOf(cfg).main;
   if (said && skills.some((s) => s.name === said)) return said;
+  // the numbers go by this one then, so the words have to as well
+  const found =
+    !cfg.character?.main?.length && strongest.get(cfg.character?.code ?? "");
+  if (found && skills.some((s) => s.name === found)) return found;
   // Path of Building points at the first group until someone picks one, so that
   // alone doesn't make a skill you use now and then the one you fight with
   const first = cfg.character?.main?.[0] === skills[0]?.name;
