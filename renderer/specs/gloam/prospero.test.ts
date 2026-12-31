@@ -15,6 +15,7 @@ import {
 } from "@/web/gloam/prospero";
 import { linesOf } from "@/web/gloam/line-gains";
 import { modRows } from "@/web/gloam/sheet";
+import { suggest } from "@/web/gloam/suggest";
 import { setupTests } from "../vitest.setup";
 
 const TEXT = `Item Class: Prospero's Coins
@@ -117,5 +118,22 @@ describe("Prospero's Coins", () => {
     const feeds = feeding([eclipse]);
     expect(feeds.map((f) => f.lines[0])).toContain("+1 to Shade Limit");
     expect(feeds.length).toBeLessThan(10);
+  });
+});
+
+describe("empty coin slots", () => {
+  it("are named under What to fix once the point is taken", () => {
+    const step = (coins: string[][] | undefined, nodes: number[]) => {
+      const cfg = defaultGloam();
+      cfg.character = who({ ascendancy: "Assassin", coins });
+      cfg.myTree = tree(nodes);
+      return suggest(cfg).find((s) => s.id === "coins")?.title;
+    };
+    expect(step([], [1053])).toContain("two empty slots");
+    expect(step([["x"]], [1053])).toContain("second");
+    expect(step([["x"], ["y"]], [1053])).toBeUndefined();
+    expect(step([], [1])).toBeUndefined();
+    // read in before the app knew coins
+    expect(step(undefined, [1053])).toBeUndefined();
   });
 });

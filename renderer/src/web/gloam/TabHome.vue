@@ -198,8 +198,12 @@ import { advise } from "./xp";
 
 const cfg = computed(() => AppConfig().gloam);
 const res = computed(() => needRes(cfg.value));
-// so that it can name what is switched off, and not say "something"
-watchEffect(() => fallsShort(cfg.value) && skillsOf(cfg.value));
+// so that it can name what is switched off, and not say "something", and which
+// of your gems is worth a higher level
+watchEffect(() => {
+  const first = () => suggest(cfg.value)[0]?.id ?? "";
+  if (fallsShort(cfg.value) || first().startsWith("gem-")) skillsOf(cfg.value);
+});
 const { toEx, fmtEx, itemEx } = useMoney();
 const { asked } = useProfiles();
 const { found: buildCheck } = useBuildCheck();

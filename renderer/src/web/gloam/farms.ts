@@ -295,8 +295,9 @@ export function comfort(res: GloamConfig["res"]): {
   limit: number;
   need: Array<{ el: Element; to: number }>;
 } {
+  // a point or two short is no reason to stay away from a farm
   const below = (n: number) =>
-    ELEMENTS.filter((e) => e !== "chaos" && res[e] != null && res[e]! < n);
+    ELEMENTS.filter((e) => e !== "chaos" && res[e] != null && res[e]! < n - 2);
   const chaos = res.chaos;
   const step = (el: number, ch: number) => [
     ...below(el).map((e) => ({ el: e, to: el })),

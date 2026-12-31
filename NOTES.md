@@ -1,3 +1,10 @@
+**1.89: empty coin slots, and what your unique jewels add**
+
+- **What to fix names empty slots for Prospero's Coins** once you have the ascendancy point that opens them.
+- **Unique and Time-Lost jewels show what their own lines add** to damage and survival. They read "not judged" before.
+- Home names the gem whose next levels help your main skill most. Before the damage engine had run, it could name a small skill instead.
+- A farm is no longer ruled out because a resistance is one or two percent under the cap.
+
 **1.88: jewellery bases for your build, and no chaos hunt for the immune**
 
 - **Rings, amulets and belts to craft on are ranked by what is built into them for your build.** The base list on Craft a piece shows it in damage and survival, best first.

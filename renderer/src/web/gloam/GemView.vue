@@ -121,7 +121,15 @@
               <p class="text-gray-400">{{ j.lines.join(", ") }}</p>
             </div>
             <div class="w-60 shrink-0 text-right">
-              <p v-if="!j.judged" class="text-gray-400">not judged</p>
+              <template v-if="!j.judged">
+                <template v-if="ownGain(j)">
+                  <p class="tnum text-green-400">{{ sayGain(ownGain(j)!) }}</p>
+                  <p class="text-gray-400">
+                    from its own lines; what it does to the tree isn't counted
+                  </p>
+                </template>
+                <p v-else class="text-gray-400">not judged</p>
+              </template>
               <template v-else>
                 <p v-if="gainAt(j.node)" class="tnum text-green-400">
                   {{ sayGain(gainAt(j.node)!) }}
@@ -282,7 +290,7 @@ import { gemGains, skillsOf } from "./full-damage";
 import { both, sayGain } from "./gains";
 import { wornGains } from "./jewel-gains";
 import JewelRanks from "./JewelRanks.vue";
-import { linesGain } from "./line-gains";
+import { linesGain, SEEN } from "./line-gains";
 import { go } from "./nav";
 import SupportRanks from "./SupportRanks.vue";
 import { socketsOf } from "./tree";
@@ -340,6 +348,11 @@ const tone = (j: Judged) =>
 const gains = computed(() => (exact.value ? wornGains(cfg.value) : undefined));
 const gainAt = (node: number) =>
   gains.value?.find((g) => g.jewel.node === node)?.gain;
+/** a unique or a Time-Lost one, by what stands on it */
+function ownGain(j: { lines: string[] }) {
+  const gain = exact.value ? linesGain(cfg.value, j.lines) : undefined;
+  return gain && both(gain) >= SEEN ? gain : null;
+}
 const weakest = computed(
   () => gains.value?.[0]?.jewel ?? sockets.value?.weakest ?? null,
 );

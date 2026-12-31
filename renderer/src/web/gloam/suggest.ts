@@ -31,6 +31,7 @@ import {
   type RuneShop,
 } from "./runes";
 import { signed } from "./gains";
+import { emptyCoins } from "./coin-slots";
 import { fitOf, forYou, resOf, RES_KEY, RES_TOP, STAT_LABELS } from "./build";
 
 /** the build's guide aims for 30 to 40%, so chaos past this is not chased */
@@ -187,6 +188,22 @@ function plan(
       why: "You hold none of the kinds it works with, in either weapon set.",
       because:
         "The game lets you socket the gem anyway and only greys the skill out, which is easy to miss.",
+      gains: [],
+    });
+  }
+
+  const coins = emptyCoins(cfg);
+  if (coins) {
+    out.push({
+      id: "coins",
+      group: "cheap",
+      title:
+        coins > 1
+          ? "Put Prospero's Coins in your two empty slots"
+          : "Put a second Prospero's Coin in",
+      why: "Your ascendancy point Prospero's Blade opens two slots, and unique bosses drop the coins. Gems and jewels shows which mods do most for you.",
+      because:
+        "A coin only adds, so any you find beats an empty slot. A better one can take its place later.",
       gains: [],
     });
   }
