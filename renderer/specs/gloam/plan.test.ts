@@ -188,13 +188,23 @@ describe("orders and pieces", () => {
     expect(got.why).toContain("4 × Greater Rune from your flips are");
   });
   it("names a piece to buy after a fix that costs nothing", () => {
-    const fix = { title: "Get 35 Strength", why: "It is off." } as never;
-    const piece = { title: "New boots", why: "Weak.", want: {} } as never;
+    const fix = {
+      title: "Get 35 Strength",
+      why: "It is off.",
+      gains: [],
+    } as never;
+    const piece = {
+      title: "New boots",
+      why: "Weak.",
+      want: {},
+      gains: [{ el: "cold", from: 2, to: 30 }],
+    } as never;
     const s = input({ aim: "upgrade", next: fix, piece });
     const ids = planTonight(s).steps.map((x) => `${x.id} ${x.verb}`);
     expect(ids).toContain("fix Fix");
     expect(ids).toContain("buy Buy");
     expect(step(s, "buy")!.title).toBe("New boots");
+    expect(step(s, "buy")!.why).toContain("Cold 2% to 30%. Weak.");
   });
   it("never opens a sentence with a stray None", () => {
     for (const f of input().farms) expect(f.farm.tablets).not.toMatch(/^None/);

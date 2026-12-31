@@ -216,13 +216,11 @@ const tonight = computed(() => {
             .filter((d) => d.kind === "exchange")
             .map(({ name, n }) => ({ name, n })),
       bids: ssf ? [] : bids.value,
+      // nothing to search or buy when you play self-found
       next:
-        cfg.value.character || cfg.value.worn.length
-          ? // nothing to search or buy when you play self-found
-            fixes.value[0] && ssf
-            ? { ...fixes.value[0], want: undefined, buy: undefined }
-            : (fixes.value[0] ?? null)
-          : null,
+        fixes.value[0] && ssf
+          ? { ...fixes.value[0], want: undefined, buy: undefined }
+          : (fixes.value[0] ?? null),
       piece: ssf
         ? null
         : (fixes.value.slice(1).find((f) => f.want || f.buy) ?? null),

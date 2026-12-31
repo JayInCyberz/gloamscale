@@ -317,6 +317,10 @@ const fromFix = (f: Suggestion) => ({
   ...((!f.want || f.group === "cheap") && !f.buy && { verb: "Fix" as const }),
   title: f.title,
   why:
+    f.gains
+      .map((g) => `${cap(g.el)} ${g.from}% to ${g.to}%. `)
+      .slice(0, 2)
+      .join("") +
     f.why +
     (f.want && f.group !== "cheap"
       ? " Press Find one there, and this list picks the best one you can pay for."

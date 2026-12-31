@@ -1,3 +1,7 @@
+**1.141: An evening for an upgrade names one**
+
+- Fix: with only your character panel read in, Tonight's plan for "An upgrade" named no upgrade and took it off "Do next" as well. It names the first step of What to fix now, such as three Greater Storm Runes for an empty socket, and what it does for your resistances. (Home)
+
 **1.140: What you hold, put together**
 
 - New: the stash count names what you hold that sells for more once put together, and how much more. (Market, Stash)
