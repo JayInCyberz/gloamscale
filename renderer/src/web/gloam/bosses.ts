@@ -158,6 +158,8 @@ export interface Boss {
   attacks: Attack[];
 }
 
+/** opens much more than a boss, so it is no key to one */
+export const LOGBOOK = "Expedition Logbook";
 export const BOSSES: Boss[] = [
   {
     id: "ash",
@@ -385,6 +387,8 @@ export const BOSSES: Boss[] = [
     id: "olroth",
     art: "Expedition Logbook",
     name: "Olroth",
+    // poe2db.tw/us/Olroths_Saga: the next Logbook then surely has him
+    wayIn: [["Olroth's Saga"], [LOGBOOK]],
     where: "Expedition, before The Aberration",
     group: "Pinnacle",
     types: ["cold", "physical"],
@@ -914,5 +918,7 @@ export function wayIn(
 /** the boss this lets you in to */
 export const bossBehind = (name: string): Boss | undefined =>
   BOSSES.find((b) =>
-    [...(b.wayIn ?? []), ...(b.halves ?? [])].some(([part]) => part === name),
+    [...(b.wayIn ?? []), ...(b.halves ?? [])].some(
+      ([part]) => part === name && part !== LOGBOOK,
+    ),
   );

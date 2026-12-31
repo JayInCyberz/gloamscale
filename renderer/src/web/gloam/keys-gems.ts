@@ -1,6 +1,7 @@
 // Uncut gems and trial keys you check: what they are good for with your
 // character. Both used to come with nothing but a price.
-import type { ParsedItem } from "@/parser";
+import { ItemCategory, ParsedItem } from "@/parser";
+import { LOGBOOK } from "./bosses";
 import type { GloamConfig } from "./build";
 import { SPIRIT_GEMS } from "./spirit-gems";
 import { mainSkill } from "./style";
@@ -51,6 +52,12 @@ function sayTrial(item: ParsedItem, priceOf: PriceEx): string {
   return `It is a way into the Trial of Chaos${n ? `, ${n} rounds long` : ""}. Take the modifiers your build ignores, and leave with what you have if a round goes badly. ${points}${fate ? ` The word on it says it can end with a ${fate}${worth ? `, worth ${worth}` : ""}.` : ""}`;
 }
 
+const HONOUR = /([\d.]+)(?:\([^)]*\))?% to Honour Resistance/;
+function sayRelic(item: ParsedItem): string {
+  const has = HONOUR.exec(item.rawText)?.[1];
+  return `It only works in the Trial of the Sekhemas. Honour resistance makes every hit cost you less Honour, so look for that first: ${has ? `this one has ${has}%, and ` : ""}the best roll is 40%.`;
+}
+
 /** Empty for anything else */
 export function sayKeyOrGem(
   item: ParsedItem,
@@ -59,6 +66,9 @@ export function sayKeyOrGem(
   priceOf: PriceEx,
 ) {
   const name = item.info.refName;
+  if (item.category === ItemCategory.Relic) return sayRelic(item);
+  if (name === LOGBOOK)
+    return "On the atlas, at a Logbook Expedition, it uncovers a stretch of ocean with Grand Expeditions in it. Their chests need no strong character.";
   return name === "Djinn Barya" || name === "Inscribed Ultimatum"
     ? sayTrial(item, priceOf)
     : sayGem(name, cfg, level);

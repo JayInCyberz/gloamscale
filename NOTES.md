@@ -1,3 +1,8 @@
+**1.149: Relics, sagas and logbooks**
+
+- Fix: every relic without a price was called "Skip, no mods that buyers look for", although the app knows none of a relic's mods. It says to look it up now, and to go for Honour resistance if you keep one for yourself. (Item page, tag)
+- New: Olroth has a way in with a price: Olroth's Saga and an Expedition Logbook. Check the saga or a Logbook and the app says what it is for. (Farm, Bosses; Item page)
+
 **1.148: What gems and trial keys are good for**
 
 - New: check an uncut gem and the app says whether your level can use it and which of your skills it would lift. Check a Djinn Barya or an Inscribed Ultimatum and it says where it leads, how long it is, how many ascendancy points it can give, and which Fate it can end with and what that sells for. Before, they only had a price. (Item page)

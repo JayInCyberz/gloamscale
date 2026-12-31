@@ -46,6 +46,8 @@ describe("uncut gems and trial keys", () => {
     expect(
       say(key("Inscribed Ultimatum", { ultimatumHint: "Deadly" })),
     ).toMatch(/ 6 ascendancy points .* Deadly Fate, worth 105 ex\.$/);
+    const relic = { category: "Relic", rawText: "+8% to Honour Resistance" };
+    expect(say({ ...gem("Urn Relic"), ...relic })).toContain("has 8%, and");
     expect(say(gem("Chaos Orb"))).toBe("");
   });
 });
