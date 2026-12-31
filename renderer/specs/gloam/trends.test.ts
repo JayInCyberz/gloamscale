@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { driftOf, savings, trendOf, trendsOf } from "@/web/gloam/trends";
+import {
+  divineHours,
+  driftOf,
+  savings,
+  trendOf,
+  trendsOf,
+} from "@/web/gloam/trends";
 
 const falls = [0, -5, -9, -14, -18, -22, -27];
 const rises = [0, 2, 5, 8, 12, 16, 20];
@@ -52,4 +58,10 @@ it("warns when exalted loses its worth", () => {
     /lost 5% against the divine/,
   );
   expect(savings(trendOf([0, 0, 0, 0, 0, 0, 0]))).toBeNull();
+});
+it("names the hours a divine is cheap in the player's own clock", () => {
+  const t = divineHours(Date.UTC(2026, 11, 31, 12), "America/New_York");
+  expect(t.replace(/\u202f/g, " ")).toMatch(
+    /between 11:00 AM and 6:00 PM than between 1:00 AM and 8:00 AM/,
+  );
 });

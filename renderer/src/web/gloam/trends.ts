@@ -121,3 +121,21 @@ export function savings(ex: Trend): string | null {
   if (ex.three == null || ex.three > -0.03) return null;
   return `Exalted lost ${pct(ex.three)} against the divine in three days. Keep savings in divines and change to exalted when you buy.`;
 }
+
+const clock = (utc: number, day: number, zone?: string) =>
+  new Date(day - (day % 86400e3) + utc * 3600e3).toLocaleTimeString([], {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: zone,
+  });
+/**
+ * When on the day a divine is cheap, in the player's own clock. Read off every
+ * hour of the exchange from 18 to 30 December 2026: 16 to 23 UTC stood above
+ * the mornings around it, 6 to 13 UTC, on 12 of 12 days, by about 5% in
+ * exalted and in chaos alike. Other things showed no such hours. Measure it
+ * again when a new league starts.
+ */
+export function divineHours(now = Date.now(), zone?: string): string {
+  const at = (h: number) => clock(h, now, zone);
+  return `A divine cost about 5% more between ${at(16)} and ${at(23)} than between ${at(6)} and ${at(13)}, your time, on each of the 12 days checked (December 18 to 30). So change divines into exalted or chaos in the first, and buy divines in the second. Other things had no better hours.`;
+}

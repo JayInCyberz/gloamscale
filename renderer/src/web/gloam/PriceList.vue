@@ -6,6 +6,7 @@
       <span v-if="saving" class="block text-gray-100" data-test="saving">{{
         saving
       }}</span>
+      <span class="block" data-test="divine-hours">{{ divineHours() }}</span>
     </p>
     <div class="flex items-center gap-4">
       <input
@@ -164,7 +165,7 @@ import { wanted } from "./nav";
 import CoinBox from "./CoinBox.vue";
 import { playOf } from "./style";
 import TrendChart from "./TrendChart.vue";
-import { savings, THIN, trendsOf } from "./trends";
+import { divineHours, savings, THIN, trendsOf } from "./trends";
 import { useLedger } from "./use-ledger";
 import { num, useMoney } from "./useMoney";
 

@@ -1,3 +1,7 @@
+**1.108: When a divine is cheap**
+
+- Market, Trends says at which hours a divine is cheap. On each of 12 days of real exchange trades a divine cost about 5% more in the American afternoon than in the early morning, in exalted and in chaos alike, shown in your own time. Other things showed no such hours, so the page says that too.
+
 **1.107: A tier you survive**
 
 - The waystone tier the app tells you to run for XP minds your resistances. At level 74 with cold at -26% it said tier 10; it says tier 5 now, until your resistances are at 50%, since a death costs more than a higher tier brings. On XP and campaign, Home and in Tonight's plan.
