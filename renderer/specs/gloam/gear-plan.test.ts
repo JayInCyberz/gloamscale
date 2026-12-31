@@ -214,6 +214,20 @@ describe("gear plan", () => {
     expect(best.ex).toBe(33);
     expect(cheaper!.ex).toBe(3);
   });
+  it("fills the deepest hole first when it can't fill them all", () => {
+    const priceOf = (name: string) => (/^Greater/.test(name) ? 1 : null);
+    const { best } = plan({
+      res: res(-26, 30, 13, 22),
+      worn: [
+        { ...worn("Helmet", {}), sockets: { empty: 2, current: 2, max: 2 } },
+        { ...worn("Boots", {}), sockets: { empty: 2, current: 2, max: 2 } },
+      ],
+      pieces: {},
+      priceOf,
+    });
+    const { cold, lightning, fire } = best.after;
+    expect(Math.min(cold, lightning, fire)).toBeGreaterThanOrEqual(22);
+  });
   it("finds what trying every mix finds", () => {
     let seed = 7;
     const rnd = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
@@ -246,10 +260,13 @@ describe("gear plan", () => {
       const input = { res: start, worn: gear, pieces, priceOf: () => null };
       const { best } = plan(input);
       const score = (after: Res, ex: number) => {
+        const hole = (goal: number, now: number) => {
+          const gap = Math.max(0, goal - now);
+          return gap + (gap * gap) / goal;
+        };
         const gap = (r: Res) =>
-          (Math.max(0, 75 - r.cold) + Math.max(0, 30 - r.chaos) * 2.5) * 5.5 +
-          Math.max(0, 75 - r.lightning) * 2.5 +
-          Math.max(0, 75 - r.fire) * 1.5;
+          (hole(75, r.cold) + hole(75, r.lightning) + hole(75, r.fire)) * 4.5 +
+          hole(30, r.chaos) * 2.5 * 3.5;
         return gap(after) + (0.1 * gap(start) * ex) / 50;
       };
       let top = Infinity;

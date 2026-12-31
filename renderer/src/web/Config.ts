@@ -7,6 +7,7 @@ import type { StashSearchWidget } from "./stash-search/widget";
 import type { ItemCheckWidget } from "./item-check/widget";
 import { registry as widgetRegistry } from "./overlay/widget-registry.js";
 import { GloamConfig, defaultGloam } from "./gloam/config";
+import { levelRes } from "./gloam/kit";
 import { mergeChanges } from "./merge";
 
 const _config = shallowRef<Config | null>(null);
@@ -149,6 +150,7 @@ export async function initConfig() {
 /** Settings of any version, with everything a newer one added */
 function readyConfig(config: Config): Config {
   const upgraded = upgradeConfig(config);
+  if (upgraded.gloam) levelRes(upgraded.gloam);
   upgraded.gloam = {
     ...defaultGloam(),
     // who used it before the guided setup came needs none
