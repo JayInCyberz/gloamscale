@@ -129,7 +129,8 @@ describe("the rune for a weapon", () => {
       "Greater Desert Rune": 0.06,
       "Greater Iron Rune": 0,
     });
-    expect(s.title).toBe("Put a Greater Storm Rune in your main hand (set I)");
+    expect(s.title).toBe("Put 2 Greater Storm Runes in your main hand (set I)");
+    expect(s.count).toBe(2);
     expect(s.why).toBe(
       "2 sockets are empty. It gives +12% damage for each, with your whole build counted.",
     );
