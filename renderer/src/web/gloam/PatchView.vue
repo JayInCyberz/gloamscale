@@ -165,7 +165,7 @@ import { COACH_SOURCES } from "./coach";
 import { FARMS, SOURCES } from "./farms";
 import { useFarms } from "./use-farms";
 import { go, type Place } from "./nav";
-import { agedOf, Part, readNotes, Term } from "./patch";
+import { agedOf, Part, patchSummary, readNotes, Term } from "./patch";
 import { classNow } from "./profiles";
 import { useLedger } from "./use-ledger";
 import { usePatch } from "./use-patch";
@@ -194,25 +194,16 @@ watch(kept, (k) => k && saw(), { immediate: true });
 const known = computed(
   () => mine.value.gems.size > 0 || mine.value.passives.size > 0,
 );
-const summary = computed(() => {
-  if (!kept.value?.before) return "This is the first look.";
-  const n = forYou.value.length;
-  if (!known.value) {
-    return others.value.length === 1
-      ? "1 gem or passive changed."
-      : `${others.value.length} gems and passives changed.`;
-  }
-  return n
-    ? `${n} thing${n === 1 ? "" : "s"} you use changed.`
-    : `None of your ${[
-        mine.value.gems.size &&
-          `${mine.value.gems.size} gem${mine.value.gems.size === 1 ? "" : "s"}`,
-        mine.value.passives.size &&
-          `${mine.value.passives.size} passive${mine.value.passives.size === 1 ? "" : "s"}`,
-      ]
-        .filter(Boolean)
-        .join(" and ")} changed.`;
-});
+const summary = computed(() =>
+  patchSummary({
+    first: !kept.value?.before,
+    known: known.value,
+    forYou: forYou.value.length,
+    others: others.value.length,
+    gems: mine.value.gems.size,
+    passives: mine.value.passives.size,
+  }),
+);
 const sayDay = (d: string) =>
   new Date(`${d}T12:00`).toLocaleDateString([], {
     day: "numeric",

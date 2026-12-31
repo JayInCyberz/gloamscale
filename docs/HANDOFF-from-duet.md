@@ -7,10 +7,15 @@ How this work runs, as Jay set it: small finished versions, one pull request eac
 ## Where we are
 
 - **On main:** 1.161 (merged 31 Dec, Jay's yes). Published is still 1.156 until Jay presses Run workflow.
+- **Waiting to merge:** 1.162 (#112), made in a refresh with nobody there, so it waits for the next merge on Jay's yes.
 - **Merging:** Jay said yes on 31 Dec to merging each version once its tests pass. Publishing stays his press.
 - **Tests:** packages are installed in the Duet session now; build and the full vitest suite (1,490 tests) passed before each merge.
 - **Pull requests are now tested on GitHub too** (#109), so a red test shows before a merge.
 - **Next:** app fixes again, found by reading items and pages the way the nonstop session did.
+
+## 1.162: Nothing you use changed (#112)
+
+- The Patch page's top line moved out of `PatchView.vue` into `patchSummary` in `patch.ts`, tested in `patch.test.ts`. With nothing of yours changed it says "Nothing you use changed: 1 gem and 41 passives looked at." in place of "None of your 1 gem changed."
 
 ## 1.161: An Invoker, not a Invoker (#111)
 

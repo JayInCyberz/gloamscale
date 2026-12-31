@@ -8,6 +8,7 @@ import {
   Mine,
   newGems,
   patchOf,
+  patchSummary,
   readNotes,
   shift,
 } from "@/web/gloam/patch";
@@ -158,4 +159,26 @@ it("says which data is older than the patch", () => {
   expect(of("2026-12-29")).toBe("ok");
   expect(of("2026-12-29", "2026-12-20")).toBe("partly");
   expect(of("2026-12-20")).toBe("old");
+});
+
+describe("the line over the patch changes", () => {
+  const p = {
+    first: false,
+    known: true,
+    forYou: 0,
+    others: 9,
+    gems: 1,
+    passives: 0,
+  };
+  it("reads right for one of anything", () => {
+    expect(patchSummary(p)).toBe("Nothing you use changed: 1 gem looked at.");
+    expect(patchSummary({ ...p, gems: 6, passives: 41 })).toBe(
+      "Nothing you use changed: 6 gems and 41 passives looked at.",
+    );
+    expect(patchSummary({ ...p, forYou: 1 })).toBe("1 thing you use changed.");
+    expect(patchSummary({ ...p, known: false, others: 1 })).toBe(
+      "1 gem or passive changed.",
+    );
+    expect(patchSummary({ ...p, first: true })).toBe("This is the first look.");
+  });
 });
