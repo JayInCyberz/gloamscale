@@ -11,6 +11,10 @@
       :class="{ 'py-0.5': roomy }"
     >
       <span class="w-3 text-gray-500">{{ i + 1 }}</span>
+      <span class="flex shrink-0 gap-1">
+        <item-art :named="s.use" :size="1.5" quiet />
+        <item-art v-if="s.omen" :named="s.omen" :size="1.5" quiet />
+      </span>
       <span class="min-w-0 flex-1 text-gray-100"
         >{{ s.use
         }}<span v-if="s.omen" class="text-ember-400"> with {{ s.omen }}</span
@@ -57,6 +61,7 @@
 </template>
 
 <script setup lang="ts">
+import ItemArt from "@/web/ui/ItemArt.vue";
 import { computed } from "vue";
 import type { Step } from "./bench";
 import { CraftPlan, omenLine, onMiss, roughly, Route, stepDoes } from "./craft";

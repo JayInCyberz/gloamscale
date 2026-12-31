@@ -39,6 +39,12 @@
           </td>
           <template v-else>
             <td>
+              <item-art
+                class="float-left mr-2"
+                :named="s.art ?? s.name"
+                :glyph="GLYPH[s.kind ?? 'other']"
+                :size="2.25"
+              />
               <span class="text-gray-100">{{ s.name }}</span>
               <span class="block text-gray-500">{{
                 s.bare
@@ -137,6 +143,8 @@
 </template>
 
 <script setup lang="ts">
+import ItemArt from "@/web/ui/ItemArt.vue";
+import { GLYPH } from "./sales";
 import { computed, shallowRef } from "vue";
 import { AppConfig, saveConfig } from "../Config";
 import { ENOUGH, Kind, KIND, percent } from "./learn";

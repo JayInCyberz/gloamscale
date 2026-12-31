@@ -73,6 +73,7 @@
           data-test="alert"
         >
           <td :class="a.hit ? 'text-ember-400' : 'text-gray-100'">
+            <item-art class="mr-1.5" :named="a.name" :size="1.75" quiet />
             {{ fullName(a) }}
           </td>
           <td class="text-gray-400">
@@ -111,6 +112,7 @@
 </template>
 
 <script setup lang="ts">
+import ItemArt from "@/web/ui/ItemArt.vue";
 import { computed, shallowRef } from "vue";
 import { PricedRow, usePoeninja } from "../background/Prices";
 import { alertKey, fullName, inWanted, reached } from "./alerts";

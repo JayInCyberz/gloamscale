@@ -2,6 +2,17 @@
 // that yourself. No Vue here, so the rules can be tested alone.
 import { Rates, toListPrice } from "./build";
 import type { Kind } from "./learn";
+import type { Glyph } from "../ui/art";
+
+/** what stands for a sale from before its base was saved */
+export const GLYPH: Record<Kind, Glyph> = {
+  weapon: "blade",
+  armour: "chest",
+  jewellery: "ring",
+  jewel: "jewel",
+  map: "map",
+  other: "coin",
+};
 
 export interface Sale {
   key: string;
@@ -31,6 +42,8 @@ export interface Sale {
   est?: number;
   thin?: boolean;
   kind?: Kind;
+  /** the English name of the base or unique, for its picture */
+  art?: string;
   league?: string;
   /** earlier prices it didn't sell at: over the app's in log, and how long */
   tried?: Array<{ over: number; hours: number; at: number }>;
@@ -56,6 +69,7 @@ export type Seen = Pick<
   | "est"
   | "thin"
   | "kind"
+  | "art"
   | "league"
 >;
 

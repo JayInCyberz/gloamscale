@@ -8,8 +8,15 @@
       @click="open = !open"
     >
       <span v-for="r in rates" :key="r.from + r.to" class="whitespace-nowrap">
-        <span class="text-gray-400">1 {{ r.from }} = </span
-        ><b class="text-gray-100">{{ num(r.now) }} {{ r.to }}</b>
+        <span class="text-gray-400"
+          >1
+          <item-art :named="COIN_NAME[r.from]" :size="1.35" quiet bare />
+          {{ r.from }} = </span
+        ><b class="text-gray-100"
+          >{{ num(r.now) }}
+          <item-art :named="COIN_NAME[r.to]" :size="1.35" quiet bare />
+          {{ r.to }}</b
+        >
         <span class="ml-2 text-gray-400">{{ change(r) }}</span>
       </span>
       <span
@@ -97,6 +104,7 @@
 </template>
 
 <script setup lang="ts">
+import ItemArt from "@/web/ui/ItemArt.vue";
 import { computed, onUnmounted, shallowRef, watch } from "vue";
 import { usePoeninja } from "../background/Prices";
 import { COIN_NAME, keepIn, moved, Rate, ratesOf } from "./rates";

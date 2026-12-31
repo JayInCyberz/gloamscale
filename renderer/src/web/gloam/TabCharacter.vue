@@ -133,6 +133,7 @@
                 data-test="step"
               >
                 <span :class="$style.num" class="tnum">{{ i + 1 }}</span>
+                <item-art v-if="s.buy" :named="s.buy" :size="2.25" quiet />
                 <div class="min-w-0 flex-1">
                   <p class="text-gray-100">{{ s.title }}</p>
                   <p class="text-gray-400">{{ s.why }}</p>

@@ -1,18 +1,20 @@
 <template>
   <span
-    :class="$style.art"
+    v-if="!quiet || src"
+    :class="[$style.art, { [$style.bare]: bare }]"
     :data-rarity="tone"
     :style="{ '--size': `${size}rem` }"
     aria-hidden="true"
     data-test="item-art"
   >
     <img
-      v-if="pictures && hasArt(src) && failed !== src"
+      v-if="src"
       :src="src"
+      :class="{ [$style.kind]: src !== own }"
       alt=""
       referrerpolicy="no-referrer"
       loading="lazy"
-      @error="failed = src!"
+      @error="failed = [...failed, src]"
     />
     <svg v-else viewBox="0 0 32 32"><path :d="GLYPHS[drawn]" /></svg>
   </span>
@@ -25,6 +27,7 @@ import {
   glyphOf,
   GLYPHS,
   hasArt,
+  KIND_ART,
   lookOf,
   pictures,
   toneOf,
@@ -40,6 +43,10 @@ const props = withDefaults(
     glyph?: Glyph;
     /** rem */
     size?: number;
+    /** shows nothing rather than a stand-in */
+    quiet?: boolean;
+    /** no frame, for in a line of text */
+    bare?: boolean;
   }>(),
   {
     named: "",
@@ -50,11 +57,22 @@ const props = withDefaults(
     size: 2,
   },
 );
-const failed = shallowRef("");
+const failed = shallowRef<string[]>([]);
 const known = computed(() => (props.named ? lookOf(props.named) : null));
-const src = computed(() => props.icon || known.value?.icon);
 const kind = computed(() => props.category || known.value?.category);
 const drawn = computed(() => props.glyph ?? glyphOf(kind.value));
+const own = computed(() =>
+  hasArt(props.icon) ? props.icon : known.value?.icon,
+);
+/** its own picture, else one of the same kind in grey */
+const src = computed(() =>
+  pictures.value
+    ? [own.value, lookOf(KIND_ART[drawn.value])?.icon]
+        .slice(0, props.quiet ? 1 : 2)
+        .filter(hasArt)
+        .find((s) => !failed.value.includes(s))
+    : undefined,
+);
 const tone = computed(() =>
   toneOf(props.rarity || known.value?.rarity, kind.value),
 );
@@ -95,10 +113,21 @@ const tone = computed(() =>
     --line: var(--r-gem);
   }
 
+  &.bare {
+    padding: 0;
+    border: 0;
+    background: none;
+    vertical-align: -0.2em;
+  }
+
   img {
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
+  }
+  .kind {
+    filter: grayscale(1) brightness(0.75);
+    opacity: 0.55;
   }
   svg {
     width: 82%;

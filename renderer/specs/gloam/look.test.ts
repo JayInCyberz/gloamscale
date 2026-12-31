@@ -9,11 +9,16 @@ import {
   glyphOf,
   glyphOfSlot,
   hasArt,
+  KIND_ART,
   lookOf,
   MISSING,
   toneOf,
 } from "@/web/ui/art";
 import { THEMES } from "@/web/gloam/themes";
+import { AREAS, PAGE_ART } from "@/web/gloam/nav";
+import { BOSSES } from "@/web/gloam/bosses";
+import { FARMS } from "@/web/gloam/farms";
+import { bc1, openSheet } from "@/web/ui/tree-art";
 import { ItemCategory } from "@/parser/meta";
 
 const root = join(__dirname, "../..");
@@ -94,6 +99,59 @@ describe("pictures", () => {
     expect(glyphOfSlot("Left ring")).toBe("ring");
     for (const d of Object.values(GLYPHS))
       expect(d).toMatch(/^M[\d .A-Za-z-]+$/);
+  });
+
+  it("finds a real picture for everything a page points at", () => {
+    const pages = AREAS.flatMap((a) => a.groups.flatMap((g) => g.pages));
+    const bare = [
+      ...pages.map((p) => [p.key, PAGE_ART[p.key]]),
+      ...BOSSES.map((b) => [b.name, b.art]),
+      ...FARMS.map((f) => [f.name, f.art]),
+      ...Object.entries(KIND_ART).filter(([kind]) => kind !== "item"),
+    ].filter(([, name]) => !name || !hasArt(lookOf(name)?.icon));
+    expect(bare).toEqual([]);
+  });
+
+  it("knows nearly every item by sight", () => {
+    const list = readFileSync(join(root, "public/data/en/items.ndjson"), "utf8")
+      .trim()
+      .split("\n")
+      .map((l) => JSON.parse(l) as { refName?: string; icon: string });
+    const none = list.filter((i) => i.refName && !hasArt(i.icon));
+    // 1.0 pictures nobody has published yet, see tools/make-art.py
+    expect(none.length).toBeLessThan(120);
+    for (const i of list.filter((l) => hasArt(l.icon)))
+      expect(i.icon).toMatch(
+        /^https:\/\/(web\.poecdn\.com\/gen\/image|raw\.githubusercontent\.com\/repoe-fork\/poe2)\//,
+      );
+    // a dagger build's own daggers
+    for (const n of ["Hexed Blade", "Glass Shank", "Ornate Knife"])
+      expect(hasArt(lookOf(n)?.icon), n).toBe(true);
+  });
+
+  it("reads the picture sheets of the passive tree", () => {
+    // red and blue, then: red, blue, two parts red, two parts blue
+    const block = [0x00, 0xf8, 0x1f, 0x00, 0b11100100, 0, 0, 0];
+    const px = [...bc1(new Uint8Array(block), 0, 4)];
+    expect(px.slice(0, 4)).toEqual([255, 0, 0, 255]);
+    expect(px.slice(4, 8)).toEqual([0, 0, 255, 255]);
+    expect(px.slice(8, 12)).toEqual([170, 0, 85, 255]);
+    expect(px.slice(12, 16)).toEqual([85, 0, 170, 255]);
+    expect(() => openSheet(new Uint8Array([1, 2, 3]))).toThrow();
+
+    const art = JSON.parse(
+      readFileSync(join(root, "public/data/gloam/tree-art.json"), "utf8"),
+    ) as { from: string; nodes: Record<string, number[]> };
+    // layers move when the sheets are made again, so the address is one commit
+    expect(art.from).toMatch(/\/[\da-f]{40}\//);
+    const tree = JSON.parse(
+      readFileSync(join(root, "public/data/gloam/passive-tree.json"), "utf8"),
+    ) as { nodes: Array<{ i: number; k?: string; c?: string[] }> };
+    // the data has a "TEMP" picture on a class start
+    expect(tree.nodes.filter((n) => n.c && art.nodes[n.i])).toEqual([]);
+    const shown = tree.nodes.filter((n) => !["s", "j"].includes(n.k ?? ""));
+    const drawn = shown.filter((n) => art.nodes[n.i]);
+    expect(drawn.length / shown.length).toBeGreaterThan(0.9);
   });
 
   it("ships only drawings of its own", () => {

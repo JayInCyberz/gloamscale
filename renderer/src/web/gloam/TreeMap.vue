@@ -38,6 +38,7 @@ import type { Lane, TreeSpec } from "./config";
 import { lanesOf, nodeAt, startOf, TreeData, TreeNode } from "./tree";
 import { AppConfig } from "../Config";
 import { useTree } from "./use-tree";
+import { passiveArt, passiveSheets } from "../ui/tree-art";
 
 const props = defineProps<{
   data: TreeData;
@@ -71,6 +72,9 @@ function colors() {
 }
 let COLOR = colors();
 const SIZE = { "": 34, "a": 30, "n": 58, "j": 62, "k": 86, "s": 90 };
+/** half the width of a point's picture, and the least it takes on screen */
+const ART = { "": 50, "a": 44, "n": 78, "j": 62, "k": 112, "s": 90 };
+const LEAST = 4.5;
 
 const box = shallowRef<HTMLElement>();
 const canvas = shallowRef<HTMLCanvasElement>();
@@ -186,12 +190,69 @@ function draw() {
     c.stroke();
   }
 
+  /** around a point the search found */
+  const ring = (n: TreeNode, r: number) => {
+    c.beginPath();
+    c.arc(n.x, n.y, r + 3.5 * px, 0, 7);
+    c.strokeStyle = COLOR.hit;
+    c.lineWidth = 2 * px;
+    c.stroke();
+  };
   for (const n of visible.value) {
     if (!inside(n)) continue;
     const mine = has(n.id);
     const want = wants(n.id);
     const marked = mine || want || route.has(n.id) || props.hits.has(n.id);
     const r = Math.max(SIZE[n.kind], (marked ? 2.6 : 0.7) * px);
+    const extra = compare && mine && !want;
+    // close enough to see it: the game's own picture, in the colour of its state
+    const half = ART[n.kind];
+    const art = half * scale >= LEAST ? passiveArt(n.id) : null;
+    if (art) {
+      c.save();
+      c.beginPath();
+      c.arc(n.x, n.y, half, 0, 7);
+      c.clip();
+      c.globalAlpha = marked ? 1 : 0.45;
+      c.drawImage(art, n.x - half, n.y - half, half * 2, half * 2);
+      c.restore();
+      c.beginPath();
+      c.arc(n.x, n.y, half, 0, 7);
+      c.strokeStyle = extra
+        ? COLOR.extra
+        : mine
+          ? COLOR.have
+          : want
+            ? COLOR.todo
+            : COLOR.dot;
+      c.lineWidth = Math.max((marked ? 2 : 1) * px, marked ? 14 : 8);
+      c.stroke();
+      if (extra) {
+        c.beginPath();
+        c.moveTo(n.x - half * 0.7, n.y - half * 0.7);
+        c.lineTo(n.x + half * 0.7, n.y + half * 0.7);
+        c.stroke();
+      }
+      if (props.hits.has(n.id)) ring(n, half);
+      continue;
+    }
+    // a socket has no picture of its own: an empty hole with a rim
+    if (n.kind === "j" && half * scale >= LEAST && !extra) {
+      const rim = mine ? COLOR.have : want ? COLOR.todo : COLOR.dot;
+      c.beginPath();
+      c.arc(n.x, n.y, half, 0, 7);
+      c.fillStyle = COLOR.back;
+      c.fill();
+      c.strokeStyle = rim;
+      c.lineWidth = Math.max((marked ? 2 : 1) * px, marked ? 14 : 8);
+      c.stroke();
+      c.beginPath();
+      c.arc(n.x, n.y, half * 0.55, 0, 7);
+      c.lineWidth = Math.max(px, 5);
+      c.stroke();
+      if (props.hits.has(n.id)) ring(n, half);
+      continue;
+    }
     c.beginPath();
     if (n.kind === "k") {
       c.moveTo(n.x, n.y - r);
@@ -202,7 +263,6 @@ function draw() {
     } else if (n.kind === "j") {
       c.rect(n.x - r * 0.75, n.y - r * 0.75, r * 1.5, r * 1.5);
     } else c.arc(n.x, n.y, r, 0, 7);
-    const extra = compare && mine && !want;
     c.fillStyle = extra
       ? COLOR.back
       : mine
@@ -225,13 +285,7 @@ function draw() {
       c.lineTo(n.x - d, n.y + d);
       c.stroke();
     }
-    if (props.hits.has(n.id)) {
-      c.beginPath();
-      c.arc(n.x, n.y, r + 3.5 * px, 0, 7);
-      c.strokeStyle = COLOR.hit;
-      c.lineWidth = 2 * px;
-      c.stroke();
-    }
+    if (props.hits.has(n.id)) ring(n, r);
   }
 
   // weapon set numbers and the order of the lit points
@@ -400,6 +454,7 @@ watch(
   [
     view,
     size,
+    passiveSheets,
     () => AppConfig().gloam.theme,
     lines,
     visible,

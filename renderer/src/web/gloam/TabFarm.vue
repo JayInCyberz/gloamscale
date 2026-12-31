@@ -87,6 +87,7 @@
               :aria-expanded="open === p.farm.id"
               @click="open = open === p.farm.id ? '' : p.farm.id"
             >
+              <item-art :named="p.farm.art" :size="2.75" quiet />
               <span class="min-w-0 flex-1">
                 <span class="block text-gray-100">{{ p.farm.name }}</span>
                 <span v-if="p.blockers.length" class="block text-ember-400"
@@ -183,12 +184,13 @@
           :aria-expanded="tab === t.type"
           @click="tab = tab === t.type ? '' : t.type"
         >
-          <span class="flex w-full items-baseline gap-2">
+          <span class="flex w-full items-center gap-2">
+            <item-art :named="`${t.type} Tablet`" :size="1.75" quiet />
             <span class="w-20 text-gray-100">{{ t.type }}</span>
             <span class="flex-1">{{ t.use }}</span>
             <span class="text-gray-500">{{ t.adds }}</span>
           </span>
-          <span v-if="tab === t.type" class="tnum block pl-[5.5rem]">
+          <span v-if="tab === t.type" class="tnum block pl-[7.75rem]">
             <span
               v-for="x in linesFor(t.type)"
               :key="x.ref"
@@ -241,6 +243,7 @@
 </template>
 
 <script setup lang="ts">
+import ItemArt from "@/web/ui/ItemArt.vue";
 import { computed, ref, toRef } from "vue";
 import { AppConfig } from "../Config";
 import AtlasView from "./AtlasView.vue";

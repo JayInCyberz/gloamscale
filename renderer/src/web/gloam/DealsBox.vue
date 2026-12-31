@@ -7,6 +7,7 @@
     </p>
     <ul>
       <li v-for="d in open" :key="d.id" :class="$style.row" data-test="deal">
+        <item-art :named="d.name" :size="2" quiet />
         <span class="min-w-0 flex-1 text-gray-100"
           >{{ d.n > 1 ? `${d.n} × ` : "" }}{{ d.name }}
           <span class="block text-gray-500"
@@ -80,6 +81,7 @@
 </template>
 
 <script setup lang="ts">
+import ItemArt from "@/web/ui/ItemArt.vue";
 // What you bought to sell on. The app can't see your trades, so you press.
 import { computed, reactive } from "vue";
 import { type Deal, dealBooks, type DealKind, made, sayDeals } from "./deals";

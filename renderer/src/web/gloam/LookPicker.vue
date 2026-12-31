@@ -30,9 +30,10 @@
       <label :class="$style.art">
         <input v-model="cfg.art" type="checkbox" @change="saveConfig()" />
         <span
-          >Item pictures
+          >Game pictures
           <span class="block text-gray-500"
-            >They load from the game's own image server.</span
+            >They load from the game's own image server, and the few it doesn't
+            have from GitHub.</span
           ></span
         >
       </label>

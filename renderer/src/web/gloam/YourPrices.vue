@@ -52,6 +52,7 @@
         class="tnum flex flex-wrap items-center gap-2 text-gray-300"
         data-test="own-row"
       >
+        <item-art :named="o.name" :size="1.6" quiet />
         <span class="text-gray-100">{{
           o.kind === "white" ? `White ${o.name}` : o.name
         }}</span>
@@ -75,6 +76,7 @@
 </template>
 
 <script setup lang="ts">
+import ItemArt from "@/web/ui/ItemArt.vue";
 // Every price of your own, and a place to set one without the item at hand
 import { computed, shallowRef } from "vue";
 import { ITEM_BY_REF, UNIQUE_NS_NAMES } from "@/assets/data";

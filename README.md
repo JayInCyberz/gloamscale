@@ -23,7 +23,7 @@ It never reads the game's memory, changes game files other than writing its own 
 
 **It stays on your PC:** your characters, gear, prices you checked, sales and settings. There is no account, no server of ours and no tracking. It answers only this PC, unless you turn on the phone view.
 
-**It asks these sites:** the official trade site (the item's mods you search for, on your press), poe.ninja directly and through the relay of Exiled Exchange 2's author (currency prices), GGG's public exchange feed, GitHub (updates), GGG's image server (item pictures), and the build link you paste. It never asks for your password or a session cookie. If you sign in to the trade site inside the app, that sign-in stays in the app's own browser storage and goes only to that site.
+**It asks these sites:** the official trade site (the item's mods you search for, on your press), poe.ninja directly and through the relay of Exiled Exchange 2's author (currency prices), GGG's public exchange feed, GitHub (updates, and the pictures GGG's image server gives no address for), GGG's image server (item pictures), and the build link you paste. It never asks for your password or a session cookie. If you sign in to the trade site inside the app, that sign-in stays in the app's own browser storage and goes only to that site.
 
 **The rules, as they are**
 
@@ -100,7 +100,7 @@ The palette button at the top right changes it, in the browser and in the game a
 
 - **Eclipse** is black and gold, **Vaal** dried blood and embers, **Gloam** the teal of earlier versions.
 - Items show their picture and their rarity color on the cursor tag, the item sheet, the market lists and your gear.
-- Pictures load from GGG's own image server while you look at them. None of them are in the app. Turn **Item pictures** off under the palette button and you get plain drawings instead, which also stand in when a picture can't load.
+- Pictures load from GGG's own image server while you look at them, and where that gives no address, from the RePoE and Path of Building projects on GitHub. None of them are in the app. An item without a published picture shows a grey one of the same kind. Turn **Game pictures** off under the palette button and you get plain drawings instead, which also stand in when a picture can't load.
 
 ## Your characters
 
@@ -310,7 +310,7 @@ Open **Setup > Phone**. It shows the item you just checked, what you have on sal
 
 - **It is off until you turn it on.** While off, nothing on your network can reach Gloamscale.
 - **Pairing:** press Pair a phone and point the phone's camera at the square, or type the six numbers. A code is good for one phone and five minutes, and five wrong tries end it.
-- **What opens:** one address on your home network, port 47818, with that one page. A phone can look, never change or press anything. Settings, characters, seller and account names, whispers and copied item text are never sent. Item pictures load from GGG's image server.
+- **What opens:** one address on your home network, port 47818, with that one page. A phone can look, never change or press anything. Settings, characters, seller and account names, whispers and copied item text are never sent. Item pictures load from GGG's image server and GitHub.
 - The connection isn't encrypted. Someone on the same network could read along or copy a phone's pairing, and would see what the phone sees. Use it at home, not on public Wi-Fi.
 - **Remove** a phone at any time. It stops at once. Turning the view off closes the address.
 - Windows asks once whether Gloamscale may use your network. Allow private networks only.

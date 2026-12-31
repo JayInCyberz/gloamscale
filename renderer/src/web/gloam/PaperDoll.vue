@@ -27,7 +27,7 @@
         <template v-else>
           <item-art
             :glyph="glyphOfSlot(c.slot)"
-            :size="c.size * 0.6"
+            :size="c.size * 0.75"
             class="opacity-40"
           />
         </template>
@@ -81,9 +81,9 @@ const emit = defineEmits<{
 const both = computed(() => props.sets.length > 1);
 /** rem, by how much room the slot has */
 const SIZE: Record<string, number> = {
-  main: 6,
-  off: 6,
-  body: 6,
+  main: 11,
+  off: 11,
+  body: 8.5,
   helmet: 5.6,
   gloves: 5.6,
   boots: 5.6,

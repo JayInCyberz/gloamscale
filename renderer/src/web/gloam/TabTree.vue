@@ -165,7 +165,8 @@
                 data-test="tree-step"
                 @click="light(keyOf(s), ids(s))"
               >
-                <div class="flex items-baseline gap-2">
+                <div class="flex items-center gap-2">
+                  <passive-art :node="s.goal" :size="1.9" />
                   <b class="min-w-0 flex-1 font-semibold text-gray-100">{{
                     about(s.goal).name
                   }}</b>
@@ -366,6 +367,7 @@
 </template>
 
 <script setup lang="ts">
+import PassiveArt from "@/web/ui/PassiveArt.vue";
 import { computed, shallowRef, watch } from "vue";
 import { AppConfig, saveConfig } from "../Config";
 import type { Lane } from "./config";

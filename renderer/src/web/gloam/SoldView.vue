@@ -80,6 +80,12 @@
             </td>
             <template v-else>
               <td class="text-gray-100">
+                <item-art
+                  class="float-left mr-2"
+                  :named="s.art ?? s.name"
+                  :glyph="GLYPH[s.kind ?? 'other']"
+                  :size="2.25"
+                />
                 {{ s.name }}
                 <span v-if="s.mods?.length" class="block text-gray-400">{{
                   s.mods.join(", ")
@@ -154,6 +160,8 @@
 </template>
 
 <script setup lang="ts">
+import ItemArt from "@/web/ui/ItemArt.vue";
+import { GLYPH } from "./sales";
 // Everything you sold, to search and to put right
 import { computed, reactive, shallowRef, toRef, watch } from "vue";
 import { KIND } from "./learn";

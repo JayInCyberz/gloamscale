@@ -25,6 +25,7 @@ import {
 } from "./common";
 import { checkFor, fitSearch, pointsOf, USUAL_LIMIT } from "./complexity";
 import { useMoney } from "@/web/gloam/useMoney";
+import { learnArt } from "@/web/ui/art";
 import {
   pseudoStatByRef,
   CLIENT_STRINGS as _$,
@@ -1565,6 +1566,9 @@ function nameToQuery(name: string, filters: ItemFilters) {
  * @returns item to display on ui
  */
 function parseFetchResult(result: FetchResult): PricingResult["displayItem"] {
+  // a unique wears its own picture, not the one of its base
+  if (result.item.rarity !== ItemRarity.Unique)
+    learnArt(result.item.baseType, result.item.icon);
   /* Components on the trade site:
   Name block
   ------

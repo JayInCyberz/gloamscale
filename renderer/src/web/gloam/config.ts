@@ -392,7 +392,7 @@ export interface GloamConfig {
   checkButton: number | null;
   /** the look of every window, see themes.ts */
   theme: Theme;
-  /** pictures of items, from the game's image server */
+  /** pictures from the game, loaded while you look at them */
   art: boolean;
   /** how solid the overlay is, 0.3 to 1 */
   opacity: number;

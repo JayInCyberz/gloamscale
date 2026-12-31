@@ -541,6 +541,7 @@ export const useLive = createGlobalState(() => {
         key: hash(itemKey(i)),
         name: count.value > 1 ? `${title.value} ×${count.value}` : titleOf(i),
         mods: mainMods(i),
+        art: i.info.refName,
         amount: t.amount,
         currency: t.currency,
         ex: t.ex,

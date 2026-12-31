@@ -43,6 +43,7 @@
         :class="f.key === newest ? 'text-gray-100' : 'text-gray-300'"
       >
         <b class="w-12" :class="CALL[f.call]">{{ f.call }}</b>
+        <item-art :named="f.name" :size="1.4" quiet bare />
         <span class="flex-1">{{ f.name }}</span>
         <span>{{ f.total == null ? "no price" : fmtEx(f.total) }}</span>
         <span class="w-24 text-right text-gray-500">{{
@@ -55,6 +56,7 @@
 </template>
 
 <script setup lang="ts">
+import ItemArt from "@/web/ui/ItemArt.vue";
 import { computed, shallowRef } from "vue";
 import {
   ITEM_BY_REF,

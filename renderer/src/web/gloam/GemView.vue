@@ -43,6 +43,7 @@
             data-test="gem-buy"
           >
             <span class="tnum" :class="$style.num">{{ i + 1 }}</span>
+            <item-art :named="b.gem ?? b.buy" :size="2.4" quiet />
             <div class="min-w-0 flex-1">
               <p>
                 <b :class="b.dear ? 'text-gray-400' : 'text-gray-100'">{{
@@ -107,6 +108,12 @@
           >
             <div class="min-w-0 flex-1">
               <p>
+                <item-art
+                  class="float-left mr-2"
+                  :named="j.base"
+                  :size="2"
+                  quiet
+                />
                 <span class="text-gray-100">{{ j.name }}</span>
                 <span class="ml-2 text-gray-500">{{ j.base }}</span>
               </p>
@@ -250,6 +257,7 @@
 </template>
 
 <script setup lang="ts">
+import ItemArt from "@/web/ui/ItemArt.vue";
 import { computed, shallowRef } from "vue";
 import { AppConfig, saveConfig } from "../Config";
 import { isEclipse } from "./coach";

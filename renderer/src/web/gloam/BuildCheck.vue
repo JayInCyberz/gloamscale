@@ -178,6 +178,7 @@
                 :aria-label="`Done: ${c.todo}`"
                 @change="tick(c.todo, true)"
               />
+              <item-art v-if="c.buy" :named="c.buy.name" :size="2" quiet />
               <div class="min-w-0 flex-1">
                 <p class="text-gray-100">{{ c.todo }}</p>
                 <p v-if="c.why" class="text-gray-400">{{ c.why }}</p>
@@ -207,9 +208,15 @@
 
         <section v-if="found.same.length">
           <h3 class="font-poe-sc text-lg text-gray-100">Already right</h3>
-          <p class="text-gray-300">
-            {{ found.same.map((c) => c.name).join(", ") }}
-          </p>
+          <ul class="mt-1 flex flex-wrap gap-x-4 gap-y-1.5 text-gray-300">
+            <li
+              v-for="c in found.same"
+              :key="c.id"
+              class="flex items-center gap-1.5"
+            >
+              <item-art v-bind="lookFor(c)" :size="2" quiet />{{ c.name }}
+            </li>
+          </ul>
           <p v-for="c in found.same.filter((x) => x.why)" :key="c.id">
             <span class="text-gray-400">{{ c.name }}: {{ c.why }}</span>
           </p>
@@ -231,11 +238,12 @@
 </template>
 
 <script setup lang="ts">
+import ItemArt from "@/web/ui/ItemArt.vue";
 import BuildPick from "./BuildPick.vue";
 import { computed, shallowRef, watch } from "vue";
 import { AppConfig, saveConfig } from "../Config";
 import { usePoeninja } from "../background/Prices";
-import { compareBuild } from "./guide";
+import { type Check, compareBuild } from "./guide";
 import { canChange, linkName } from "./pob";
 import { classNow } from "./profiles";
 import { useMoney } from "./useMoney";
@@ -254,6 +262,17 @@ const total = computed(() =>
 const unread = computed(
   () => guide.value?.gearSets[guide.value.gearPick]?.unread ?? [],
 );
+/** a skill by its own name, a slot by what the build wears there */
+function lookFor(c: Check) {
+  if (c.kind === "skill") return { named: c.name };
+  const g = guide.value;
+  const piece = g?.gearSets[g.gearPick]?.gear.find((x) => x.slot === c.name);
+  if (!piece) return {};
+  return {
+    named: piece.rarity === "Unique" ? piece.name : piece.base,
+    rarity: piece.rarity,
+  };
+}
 const missingPart = computed(() => {
   const g = guide.value!;
   if (!g.skillSets.length)
