@@ -132,6 +132,8 @@ export interface CharacterInfo {
   code?: string;
   /** the slots that had something in them then */
   geared?: string[];
+  /** not you but the build on the planner; never saved */
+  planned?: true;
 }
 export interface WornJewel {
   /** the socket, a point of the tree */
@@ -175,8 +177,14 @@ export interface GuidePiece {
   rarity: string;
   category?: string;
   mods: Array<{ key: string; value: number }>;
+  /** the whole item as the game copies it, since 1.64 */
+  text?: string;
+  /** you changed it on the planner */
+  own?: true;
 }
 export interface GuideBuild {
+  /** stays the same when a newer version is read; missing means importedAt */
+  id?: string;
   name: string;
   importedAt: number;
   className: string;
@@ -187,10 +195,22 @@ export interface GuideBuild {
     skills: SkillInfo[];
     /** the skills of the group the build's damage is worked out for */
     main: string[];
+    /** which one of the code it is; missing before 1.64 */
+    at?: number;
+    /** you changed it on the planner */
+    own?: true;
   }>;
   skillPick: number;
-  gearSets: Array<{ title: string; gear: GuidePiece[]; unread: string[] }>;
+  gearSets: Array<{
+    title: string;
+    gear: GuidePiece[];
+    unread: string[];
+    at?: number;
+  }>;
   gearPick: number;
+  /** the code it came from: jewels and settings the planner doesn't show */
+  code?: string;
+  level?: number;
   /** ticked by hand; a fresh import of your character clears it */
   done: string[];
 }
@@ -218,6 +238,8 @@ export interface LootConfig {
     own?: string[];
     /** priced by you, but not a name the filter knows */
     unknown?: string[];
+    /** what the build was still missing; missing before 1.64 */
+    wanted?: string;
   } | null;
 }
 
@@ -231,6 +253,35 @@ export interface Follow {
   mark: string;
   /** the build as it is now, until you take it over or not */
   news: { at: number; lines: string[]; mark: string; code: string } | null;
+}
+
+/** A build you put aside, with everything that belongs to it */
+export interface SavedPlan {
+  at: number;
+  guide: GuideBuild;
+  tree: TargetTree | null;
+  follow: Follow | null;
+  /** its loot filter; the folder is the same for all */
+  loot?: Omit<LootConfig, "folder" | "failed">;
+}
+/** What the planner remembers */
+export interface PlannerConfig {
+  /** your other builds, the last one you had open first */
+  shelf: SavedPlan[];
+  /** what a search found, by slot and step; a day old at most */
+  found: Record<string, FoundPrice>;
+}
+export interface FoundPrice {
+  at: number;
+  /** what was asked for, so a changed aim doesn't keep an old price */
+  asked: string;
+  /** the cheapest one that is good enough, in exalted */
+  ex: number | null;
+  price: string;
+  has: string[];
+  link: string;
+  /** how many listings there were */
+  total: number;
 }
 
 /** What each character has of its own; everything else is shared */
@@ -253,6 +304,7 @@ export const PER_CHAR = [
   "loot",
   "goals",
   "play",
+  "planner",
 ] as const;
 export type Defaults = Pick<GloamConfig, (typeof PER_CHAR)[number]>;
 export interface SavedChar {
@@ -397,6 +449,7 @@ export interface GloamConfig {
   targetTree: TargetTree | null;
   guide: GuideBuild | null;
   follow: Follow | null;
+  planner: PlannerConfig;
   /** the poe.ninja page of your own character */
   myLink: string;
   loot: LootConfig;
@@ -419,10 +472,10 @@ export interface GloamConfig {
     before: { res: Record<Element, number | null>; level: number };
     unclear: Element[];
   } | null;
-  /** write the loot filter again for another character, or some levels later */
+  /** write the loot filter again for another character or build, or some levels later */
   autoLoot: boolean;
   /** who the filter in the game's folder was made for; null = none yet */
-  filterOf: { char: string; level: number } | null;
+  filterOf: { char: string; level: number; build?: string } | null;
 }
 
 export const defaultGloam = (): GloamConfig => ({
@@ -492,6 +545,7 @@ export const defaultGloam = (): GloamConfig => ({
   targetTree: null,
   guide: null,
   follow: null,
+  planner: { shelf: [], found: {} },
   myLink: "",
   loot: { strict: null, gear: true, folder: "", saved: null },
   atlas: { farm: null, taken: [], shut: [] },

@@ -2,7 +2,11 @@
   <div ref="root" class="flex flex-col gap-4">
     <area-nav><slot name="actions" /></area-nav>
     <div :class="{ [$style.two]: both }">
-      <div v-for="(col, i) in columns" :key="i" :class="$style.col">
+      <div
+        v-for="(col, i) in columns"
+        :key="i"
+        :class="[$style.col, { [$style.whole]: wide(col.shown) }]"
+      >
         <div
           v-if="col.choices.length > 1 || both"
           class="mb-3 flex flex-wrap gap-4 border-b border-gray-700"
@@ -37,7 +41,7 @@
 import { computed, reactive, shallowRef, watch } from "vue";
 import { useElementSize } from "@vueuse/core";
 import AreaNav from "./AreaNav.vue";
-import type { Group } from "./nav";
+import type { Group, Page } from "./nav";
 import { useNav } from "./use-nav";
 
 const props = defineProps<{ tab: "character" | "farm" | "market" }>();
@@ -58,6 +62,10 @@ watch(current, (g) => {
   if (mine(g)) group.value = g!;
 });
 const shown = shallowRef(here.value);
+/** needs the whole width, so nothing stands beside it */
+const wide = (key: string) =>
+  group.value.pages.some((p) => p.key === key && p.wide);
+const mainOf = (pages: Page[]) => pages.find((p) => !p.wide) ?? pages[0];
 /** the page last open at the side of each group */
 const side = reactive(new Map<string, string>());
 watch(
@@ -66,23 +74,30 @@ watch(
     const { name, pages } = group.value;
     if (!pages.some((p) => p.key === key)) return;
     shown.value = key;
-    if (key !== pages[0].key) side.set(name, key);
+    if (key !== mainOf(pages).key && !wide(key)) side.set(name, key);
   },
   { immediate: true },
 );
 
 const both = computed(
-  () => width.value >= WIDE && group.value.pages.length > 1,
+  () =>
+    width.value >= WIDE &&
+    !wide(shown.value) &&
+    group.value.pages.filter((p) => !p.wide).length > 1,
 );
 const columns = computed(() => {
   const { name, pages } = group.value;
-  const [main, ...rest] = pages;
+  const main = mainOf(pages);
+  const rest = pages.filter((p) => p !== main && !p.wide);
   if (!both.value) {
     const now = pages.find((p) => p.key === shown.value) ?? main;
     return [{ choices: pages, shown: now.key }];
   }
   return [
-    { choices: [main], shown: main.key },
+    {
+      choices: pages.filter((p) => p === main || p.wide),
+      shown: main.key,
+    },
     { choices: rest, shown: side.get(name) ?? rest[0].key },
   ];
 });
@@ -97,6 +112,9 @@ const columns = computed(() => {
 .col {
   min-width: 0;
   max-width: 64rem;
+}
+.whole {
+  max-width: 110rem;
 }
 .part {
   @apply -mb-px border-b-2 border-transparent pb-1.5 leading-none text-gray-400;

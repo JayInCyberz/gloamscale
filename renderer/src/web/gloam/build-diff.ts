@@ -15,7 +15,11 @@ export function markOf({ guide, tree }: BuildState): string {
       guide.className,
       guide.ascendancy,
       guide.skillSets.map((s) => [s.title, s.skills]),
-      guide.gearSets.map((s) => [s.title, s.gear]),
+      guide.gearSets.map((s) => [
+        s.title,
+        // the item's text came later, and says nothing the rest doesn't
+        s.gear.map(({ text: _, own: _own, ...g }) => g),
+      ]),
     ],
     tree?.specs.map((s) => [s.title, s.nodes, s.sets]),
   ]);

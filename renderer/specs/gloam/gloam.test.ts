@@ -1336,6 +1336,27 @@ describe("loot filter", () => {
       expect(u.show).toBe(true);
     }
   });
+  it("lights up what the open build is still missing", () => {
+    const text = makeFilter(
+      base(0),
+      drops,
+      tiers,
+      {
+        ...needs,
+        short: [],
+        wanted: { uniques: ["Ruby Ring"], bases: ["Topaz Ring", "No Such"] },
+      },
+      new Date(0),
+    );
+    const [first, second] = text.split("\n\n").slice(1);
+    expect(first).toContain("missing: uniques");
+    expect(first).toContain('BaseType == "Ruby Ring"');
+    expect(first).toContain("Rarity Unique");
+    expect(second).toContain('BaseType == "Topaz Ring"\n');
+    expect(second).toContain("ItemLevel >= 80");
+    // the game refuses a filter with a name it doesn't know
+    expect(text).not.toContain("No Such");
+  });
   it("in strict mode hides what your class can't use and won't sell", () => {
     const strict = (i: number, level = 80) =>
       read(

@@ -1,0 +1,230 @@
+// Bases and uniques for the build planner, from Path of Building's tables
+// (tools/make-pieces.mjs). No Vue here.
+import { ITEM_BY_REF } from "@/assets/data";
+import { baseClass, KITS } from "./kit";
+import { settleRolls, toClipboard } from "./pob";
+import { WEAPON_KINDS } from "./weapons";
+
+type RawBase = [
+  kind: string,
+  level: number,
+  needs: [number, number, number],
+  implicits: string[],
+  numbers: number[],
+];
+type RawUnique = [string, string, number, string[], string[], 1?];
+export interface PieceData {
+  bases: Record<string, RawBase>;
+  uniques: RawUnique[];
+}
+let DATA: PieceData | null = null;
+export const setPieceData = (data: PieceData) => {
+  DATA = data;
+};
+let loading: Promise<void> | null = null;
+export function loadPieceData(): Promise<void> {
+  loading ??= fetch(`${import.meta.env.BASE_URL}data/gloam/pieces.json`)
+    .then((r) => r.json())
+    .then(setPieceData)
+    .catch((e) => {
+      loading = null;
+      throw e;
+    });
+  return loading;
+}
+
+/** kind in the tables to the game's item class */
+export const ITEM_CLASSES: Record<string, string> = {
+  "Helmet": "Helmets",
+  "Body Armour": "Body Armours",
+  "Gloves": "Gloves",
+  "Boots": "Boots",
+  "Amulet": "Amulets",
+  "Ring": "Rings",
+  "Belt": "Belts",
+  "Targe": "Targes",
+  "Tower Shield": "Tower Shields",
+  "Crest Shield": "Crest Shields",
+  ...Object.fromEntries(Object.values(WEAPON_KINDS)),
+};
+
+export interface Base {
+  name: string;
+  kind: string;
+  level: number;
+  /** strength, dexterity, intelligence */
+  needs: [number, number, number];
+  implicits: string[];
+  numbers: number[];
+}
+export interface Unique {
+  name: string;
+  base: string;
+  kind: string;
+  level: number;
+  implicits: string[];
+  explicits: string[];
+  /** it comes in several kinds, and this is one of them */
+  varies: boolean;
+}
+const toBase = (name: string, b: RawBase): Base => ({
+  name,
+  kind: b[0],
+  level: b[1],
+  needs: b[2],
+  implicits: b[3],
+  numbers: b[4],
+});
+export const baseOf = (name: string): Base | null => {
+  const b = DATA?.bases[name];
+  return b ? toBase(name, b) : null;
+};
+export const itemClassOf = (base: string): string =>
+  ITEM_CLASSES[baseOf(base)?.kind ?? ""] ?? "";
+
+const MAIN: Array<string> = [
+  "Dagger",
+  "Claw",
+  "Bow",
+  "Crossbow",
+  "Spear",
+  "Flail",
+  "Talisman",
+  "Quarterstaff",
+  "One Hand Sword",
+  "Two Hand Sword",
+  "One Hand Mace",
+  "Two Hand Mace",
+  "One Hand Axe",
+  "Two Hand Axe",
+  "Wand",
+  "Staff",
+  "Sceptre",
+];
+const OFF = [
+  "Dagger",
+  "Claw",
+  "Wand",
+  "Sceptre",
+  "Focus",
+  "Quiver",
+  "Buckler",
+  "Targe",
+  "Tower Shield",
+  "Crest Shield",
+  "One Hand Sword",
+  "One Hand Mace",
+  "One Hand Axe",
+];
+/** What can go in a slot */
+export function kindsIn(slot: string): string[] {
+  if (/main hand$/.test(slot)) return MAIN;
+  if (/off hand$/.test(slot)) return OFF;
+  if (/ring$/.test(slot)) return ["Ring"];
+  if (slot === "Body armour") return ["Body Armour"];
+  return [slot];
+}
+const HOLDS_BOTH = /^(Bow|Crossbow|Staff|Quarterstaff|Talisman|Two Hand .*)$/;
+/** It leaves no room in the other hand, a quiver aside */
+export const bothHands = (kind: string) => HOLDS_BOTH.test(kind);
+
+/** the ones a rune made differ only in their built-in lines */
+const PLAIN = /^(?!Rune(forged|mastered|father))/;
+export function basesFor(kind: string): Base[] {
+  return Object.entries(DATA?.bases ?? {})
+    .filter(([name, b]) => b[0] === kind && PLAIN.test(name))
+    .map(([name, b]) => toBase(name, b))
+    .sort((a, b) => b.level - a.level || a.name.localeCompare(b.name));
+}
+
+const AT = { str: 0, dex: 1, int: 2 };
+/** Asks only for attributes the class has plenty of */
+export function suits(base: Base, className: string): boolean {
+  const kit = KITS[baseClass(className)];
+  if (!kit) return true;
+  const own = kit.stats.map((s) => AT[s]);
+  return base.needs.every((n, i) => n < 20 || own.includes(i));
+}
+const worthOf = (b: Base) =>
+  /^(One|Two) Hand|^(Dagger|Claw|Bow|Crossbow|Spear|Flail|Talisman|Quarterstaff)$/.test(
+    b.kind,
+  )
+    ? (b.numbers[0] ?? 0) * (b.numbers[2] ?? 1)
+    : // energy shield comes in smaller numbers than armour and evasion
+      (b.numbers[0] ?? 0) + (b.numbers[1] ?? 0) + 3 * (b.numbers[2] ?? 0);
+
+/** what a ring or amulet starts from when nothing else is known */
+const COMMON = ["Sapphire Ring", "Crimson Amulet"];
+/** The base to begin with: the most armour or damage that this level can use */
+export function bestBase(
+  kind: string,
+  className: string,
+  level: number,
+): Base | null {
+  const can = basesFor(kind).filter((b) => b.level <= Math.max(1, level));
+  const fit = can.filter((b) => suits(b, className));
+  return (
+    can.find((b) => COMMON.includes(b.name)) ??
+    [...(fit.length ? fit : can)].sort(
+      (a, b) => worthOf(b) - worthOf(a) || b.level - a.level,
+    )[0] ??
+    null
+  );
+}
+
+/** Every unique for a slot that this class and level can wear */
+export function uniquesFor(
+  slot: string,
+  className: string,
+  level: number,
+  /** the kinds you use in that hand; all when left out */
+  kinds = kindsIn(slot),
+): Unique[] {
+  return (DATA?.uniques ?? []).flatMap((u) => {
+    const base = baseOf(u[1]);
+    if (!base || !kinds.includes(base.kind)) return [];
+    if (u[2] > level || !suits(base, className)) return [];
+    return [toUnique(u, base)];
+  });
+}
+const toUnique = (u: RawUnique, base: Base): Unique => ({
+  name: u[0],
+  base: u[1],
+  kind: base.kind,
+  level: u[2],
+  implicits: u[3],
+  explicits: u[4],
+  varies: u[5] === 1,
+});
+export function uniqueNamed(name: string): Unique | null {
+  const u = DATA?.uniques.find((x) => x[0] === name);
+  const base = u && baseOf(u[1]);
+  return u && base ? toUnique(u, base) : null;
+}
+
+/** An item as the game would copy it, with middle rolls; null for an unknown base */
+export function textOf(it: {
+  rarity: "Rare" | "Unique";
+  name: string;
+  base: string;
+  itemLevel?: number;
+  implicits: string[];
+  explicits: Array<{ line: string; kind?: "p" | "s" }>;
+}): string | null {
+  if (!ITEM_BY_REF("ITEM", it.base)?.length) return null;
+  return toClipboard({
+    rarity: it.rarity,
+    name: it.name,
+    base: it.base,
+    itemLevel: it.itemLevel ?? 82,
+    sockets: 0,
+    defences: [],
+    implicits: it.implicits
+      .filter((l) => !/^Grants Skill/i.test(l))
+      .map(settleRolls),
+    runes: [],
+    enchants: [],
+    explicits: it.explicits.map((m) => ({ ...m, line: settleRolls(m.line) })),
+    corrupted: false,
+  });
+}

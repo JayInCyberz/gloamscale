@@ -4,6 +4,7 @@ import { ITEM_BY_REF } from "@/assets/data";
 import { ParsedItem, parseClipboard } from "@/parser";
 import { ItemCategory } from "@/parser/meta";
 import { magicBasetype } from "@/parser/magic-name";
+import { SKILL_ROWS, SUPPORT_ROWS } from "./skill-data";
 import { placeLine } from "./tiers";
 import type {
   CharacterInfo,
@@ -67,7 +68,7 @@ function checkRoot(xml: string) {
 
 // ----------------------------------------------------------------- the XML
 
-interface Node {
+export interface Node {
   tag: string;
   attr: Record<string, string>;
   text: string;
@@ -88,7 +89,7 @@ const unescape = (s: string) =>
     return n <= 0x10ffff ? String.fromCodePoint(n) : "";
   });
 
-function parseXml(xml: string): Node {
+export function parseXml(xml: string): Node {
   const root: Node = { tag: "", attr: {}, text: "", kids: [] };
   const stack = [root];
   const token =
@@ -113,14 +114,14 @@ function parseXml(xml: string): Node {
   return root;
 }
 
-const kid = (n: Node | undefined, tag: string) =>
+export const kid = (n: Node | undefined, tag: string) =>
   n?.kids.find((k) => k.tag === tag);
-const kids = (n: Node | undefined, tag: string) =>
+export const kids = (n: Node | undefined, tag: string) =>
   n?.kids.filter((k) => k.tag === tag) ?? [];
 
 // --------------------------------------------------------------- the items
 
-const ITEM_CLASS: Partial<Record<ItemCategory, string>> = {
+export const ITEM_CLASS: Partial<Record<ItemCategory, string>> = {
   [ItemCategory.Helmet]: "Helmets",
   [ItemCategory.BodyArmour]: "Body Armours",
   [ItemCategory.Gloves]: "Gloves",
@@ -362,7 +363,7 @@ export function readPobItem(raw: string): PobItem | null {
 
 // ----------------------------------------------------------- the character
 
-const SLOT: Record<string, string> = {
+export const SLOT: Record<string, string> = {
   "Weapon 1": "Set I main hand",
   "Weapon 2": "Set I off hand",
   "Weapon 1 Swap": "Set II main hand",
@@ -570,6 +571,7 @@ function readJewels(root: Node): WornJewel[] {
   });
 }
 
+const SUPPORTS = new Set(SUPPORT_ROWS.map(([name]) => name));
 function readSkills(set: Node | undefined) {
   // `at` counts every group, as the build's main group does
   return kids(set, "Skill").flatMap<{ at: number; skills: SkillInfo[] }>(
@@ -582,7 +584,12 @@ function readSkills(set: Node | undefined) {
       )
         return [];
       const gems = kids(group, "Gem").filter((g) => g.attr.enabled !== "false");
-      const isSupport = (g: Node) => /\/SupportGem/.test(g.attr.gemId ?? "");
+      // a code this app wrote has names only
+      const isSupport = (g: Node) =>
+        g.attr.gemId
+          ? /\/SupportGem/.test(g.attr.gemId)
+          : SUPPORTS.has(g.attr.nameSpec) &&
+            (g !== gems[0] || !SKILL_ROWS[g.attr.nameSpec]);
       const supports = gems.filter(isSupport).map((g) => g.attr.nameSpec);
       const skills = gems
         .filter((g) => !isSupport(g) && g.attr.nameSpec)
@@ -601,9 +608,15 @@ function readSkills(set: Node | undefined) {
 export interface PobBuild {
   className: string;
   ascendancy: string;
+  level: number;
   skillSets: GuideBuild["skillSets"];
   skillPick: number;
-  gearSets: Array<{ title: string; gear: PobGear[]; unread: string[] }>;
+  gearSets: Array<{
+    title: string;
+    gear: PobGear[];
+    unread: string[];
+    at: number;
+  }>;
   gearPick: number;
 }
 /** Skills and gear of someone else's build, every stage of it; empty lists when it has none */
@@ -617,6 +630,7 @@ export async function readBuild(input: string): Promise<PobBuild> {
   const skillSets = skills.sets.map((s, i) => {
     const groups = readSkills(s);
     return {
+      at: i,
       title: setTitle(s, i),
       skills: groups.flatMap((g) => g.skills),
       // the number belongs to the set in use, so other stages don't have one
@@ -631,6 +645,7 @@ export async function readBuild(input: string): Promise<PobBuild> {
   const usedSkills = skillSets.filter((s) => s.skills.length);
   const items = gearSetsOf(root);
   const gearSets = items.sets.map((s, i) => ({
+    at: i,
     title: setTitle(s, i),
     ...readGear(root, s),
     active: i === items.active,
@@ -639,7 +654,9 @@ export async function readBuild(input: string): Promise<PobBuild> {
   return {
     className: build?.attr.className ?? "",
     ascendancy: build?.attr.ascendClassName ?? "",
-    skillSets: usedSkills.map(({ title, skills, main }) => ({
+    level: Number(build?.attr.level) || 1,
+    skillSets: usedSkills.map(({ title, skills, main, at }) => ({
+      at,
       title,
       skills,
       main,
@@ -648,7 +665,8 @@ export async function readBuild(input: string): Promise<PobBuild> {
       0,
       usedSkills.findIndex((s) => s.active),
     ),
-    gearSets: usedGear.map(({ title, gear, unread }) => ({
+    gearSets: usedGear.map(({ title, gear, unread, at }) => ({
+      at,
       title,
       gear,
       unread,

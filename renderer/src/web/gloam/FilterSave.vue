@@ -44,6 +44,7 @@
 // Writes the loot filter into the game's folder and says how to switch it on.
 import { computed, shallowRef, watch } from "vue";
 import { usePoeninja } from "../background/Prices";
+import { buildId } from "./builds";
 import { charRows, titleOf } from "./profiles";
 import { FilterError, useLoot } from "./use-loot";
 
@@ -62,7 +63,13 @@ const rows = computed(() => charRows(cfg.value));
 /** the file in the game was made for someone else */
 const other = computed(() => {
   const made = cfg.value.filterOf;
-  if (!made || made.char === cfg.value.charId) return null;
+  if (!made) return null;
+  if (made.char === cfg.value.charId) {
+    const p = cfg.value.planner.shelf.find(
+      (x) => buildId(x.guide) === made.build,
+    );
+    return p ? p.guide.name : null;
+  }
   const r = rows.value.find((x) => x.id === made.char);
   return r ? titleOf(r) : "a character you removed";
 });

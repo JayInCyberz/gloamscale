@@ -3,6 +3,7 @@
     <template #goal><goal-view /></template>
     <template #whatif><what-if-view /></template>
     <template #damage><damage-view /></template>
+    <template #planner><build-planner /></template>
     <template #build><build-check /></template>
     <template #gems><gem-view /></template>
     <template #patch>
@@ -375,6 +376,7 @@ import SheetBox from "./SheetBox.vue";
 import { goalOf, maxGemLevel, Suggestion, Want } from "./suggest";
 import BestBuys from "./BestBuys.vue";
 import BuildCheck from "./BuildCheck.vue";
+import BuildPlanner from "./BuildPlanner.vue";
 import PatchView from "./PatchView.vue";
 import CraftBench from "./CraftBench.vue";
 import CraftLog from "./CraftLog.vue";

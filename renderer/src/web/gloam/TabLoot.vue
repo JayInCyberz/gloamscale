@@ -61,8 +61,11 @@
             />
             Highlight rares your build can wear
           </label>
-          <p v-if="loot.gear" class="mt-1 leading-snug text-gray-400">
+          <p v-if="loot.gear" class="mt-1 max-w-md leading-snug text-gray-400">
             {{ weapons.join(", ") }}, {{ yours }} pieces{{ ringText }}.
+            <span v-if="wantedText" data-test="loot-wanted">{{
+              wantedText
+            }}</span>
           </p>
           <label class="mt-3 flex items-center gap-2">
             <input
@@ -81,11 +84,13 @@
           </p>
         </div>
         <div class="flex-1" />
-        <div class="w-80">
+        <div class="w-80 shrink-0">
           <p class="mb-1 text-gray-400">
             For
-            <b class="text-gray-100">{{ me }}</b>, {{ cls }}, level {{ level }}
+            <b class="text-gray-100">{{ me }}</b>, {{ cls }}, level {{ level
+            }}<template v-if="cfg.guide">, {{ cfg.guide.name }}</template>
           </p>
+          <build-pick class="mb-2" />
           <filter-save />
           <label class="mt-2 flex items-start gap-2 leading-snug">
             <input
@@ -94,8 +99,8 @@
               data-test="loot-auto"
               @change="setAuto(!cfg.autoLoot)"
             />
-            Write it again by itself when I switch character, gain 5 levels, set
-            a price, or drops change value
+            Write it again by itself when I switch character or build, gain 5
+            levels, set a price, or drops change value
           </label>
         </div>
       </section>
@@ -157,6 +162,7 @@ import { computed, shallowRef } from "vue";
 import { saveConfig } from "../Config";
 import { usePoeninja } from "../background/Prices";
 import { LootConfig } from "./config";
+import BuildPick from "./BuildPick.vue";
 import { BASES } from "./loot";
 import FilterSave from "./FilterSave.vue";
 import YourPrices from "./YourPrices.vue";
@@ -175,6 +181,7 @@ const {
   weapons,
   not,
   short,
+  wanted,
   tiers,
   drops,
   ready,
@@ -194,6 +201,16 @@ const ringText = computed(() =>
     ? `, and rings with ${short.value.join(" or ")} resistance`
     : "",
 );
+const wantedText = computed(() => {
+  const { uniques, bases } = wanted.value;
+  return [
+    uniques.length && `uniques on ${uniques.join(", ")}`,
+    bases.length && `white bases of item level 80 or more: ${bases.join(", ")}`,
+  ]
+    .filter(Boolean)
+    .map((t, i) => (i ? `Also ${t}.` : `For your build too: ${t}.`))
+    .join(" ");
+});
 const NAMES = {
   armour: "armour",
   evasion: "evasion",

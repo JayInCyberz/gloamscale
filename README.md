@@ -181,6 +181,20 @@ The app and the browser page open on **Home**. It lists what needs you, most pre
 
 The menu has a button for each area: Character, Farm, Market, Loot and Setup. The row under it shows the parts of that area. A menu button brings you back to the part you left open there; press it again for the first part. In a wide browser window a page shows two things side by side, such as what to fix and your upgrade goals; in a small window and in the game you switch between them. Ctrl + K finds every one by name.
 
+## Build planner
+
+**Character > Build > Build planner** is where you make a build, or paste one, and work towards it.
+
+- **Start** from a Path of Building code or link, from a copy of your own character, or from nothing with a class. "Fill the gear with the best rares" picks bases and mods by your priorities, or by the class when it isn't yours, and caps the elemental resistances first.
+- **Gear** is laid out like in the game: what you wear now, what to wear on the way, and the goal. Hover a slot for the item. The corner shows how many of its mods you already have.
+- **Press a slot** for the way there. Each of the three steps says whether to buy or craft and why. The craft tells you at every step when to go on, stop, list it or throw it away. Its odds are rough: the game doesn't publish them, so every tier counts as equally likely.
+- **Find one** makes one trade search and reads the ten cheapest. Nothing is searched without a press.
+- **Skills** and **Passive tree** can be changed too. The app doesn't check gem levels or attribute requirements.
+- **Several builds:** a character can have twelve. The open one is what the checklist, the passive tree and the priorities go by.
+- **Loot filter:** each build keeps its own filter settings. When you open another build, its filter is written while the overlay runs, and you reload it in the game. The filter also lights up the uniques the build is missing and the white bases for its rares.
+
+Bases and uniques come from Path of Building for PoE2 (MIT). How to refresh them after a patch is at the top of `tools/make-pieces.mjs`.
+
 ## Build checklist
 
 **Character > Build > Build checklist** puts your skills, supports and gear beside SiahZ's build and lists what is missing or different, most important first. Read in your character, then press **Load SiahZ's build**, or paste any Path of Building (PoE2) code.
@@ -590,7 +604,7 @@ Check-up > **Backup**, on the browser page. **Save a backup** puts your characte
 
 ## Credits and licence
 
-MIT. Exiled Exchange 2 by Kvan7, a fork of Awakened PoE Trade, Copyright (c) 2020 Alexander Drozdov. See LICENSE. Mod tiers, item names, the atlas tree and what a patch changed from RePoE. Passive tree, crafting mods and the damage engine from Path of Building (PoE2), Copyright (c) 2016 David Gowor; its licence and that of Lua, which it runs on, are in the `pob` folder. Base loot filter by NeverSink, Copyright (c) 2026 NeverSink. Finding the Remnant list on screen is adapted from Scalpel Expedition, Copyright (c) 2026 portlek. Rune shapes and how to compare them come from poe2pricer, Copyright (c) 2026 saxe78. Test pictures of the list from Scalpel Expedition and poe2-remnant-appraiser. All MIT. Text is read by Tesseract, Apache licence 2.0, in the `ocr` folder. What each part of a trade search costs was measured by ExileWorth, Copyright (c) 2026 ExileWorth contributors, MIT. The pairing square is drawn by qrcode-generator, Copyright (c) 2009 Kazuhiko Arase, MIT.
+MIT. Exiled Exchange 2 by Kvan7, a fork of Awakened PoE Trade, Copyright (c) 2020 Alexander Drozdov. See LICENSE. Mod tiers, item names, the atlas tree and what a patch changed from RePoE. Passive tree, crafting mods, bases, uniques and the damage engine from Path of Building (PoE2), Copyright (c) 2016 David Gowor; its licence and that of Lua, which it runs on, are in the `pob` folder. Base loot filter by NeverSink, Copyright (c) 2026 NeverSink. Finding the Remnant list on screen is adapted from Scalpel Expedition, Copyright (c) 2026 portlek. Rune shapes and how to compare them come from poe2pricer, Copyright (c) 2026 saxe78. Test pictures of the list from Scalpel Expedition and poe2-remnant-appraiser. All MIT. Text is read by Tesseract, Apache licence 2.0, in the `ocr` folder. What each part of a trade search costs was measured by ExileWorth, Copyright (c) 2026 ExileWorth contributors, MIT. The pairing square is drawn by qrcode-generator, Copyright (c) 2009 Kazuhiko Arase, MIT.
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
 

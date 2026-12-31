@@ -22,6 +22,7 @@ import {
   stepsOf,
   strictFor,
   tiersFor,
+  Wanted,
   weaponsOf,
 } from "./loot";
 import { playOf } from "./style";
@@ -31,6 +32,7 @@ import { gemsIn, trashIn, uniqueBases, White } from "./lean";
 import { OwnTarget, ownRows } from "./own";
 import { useOwn } from "./use-own";
 import { goalOf } from "./suggest";
+import { buildNow } from "./builds";
 import { useMoney } from "./useMoney";
 
 export class FilterError extends Error {
@@ -74,15 +76,40 @@ export const useLoot = createGlobalState(() => {
       cls.value,
     ),
   );
-  const not = computed(() =>
-    notFor(
-      cls.value,
-      // the pieces you wear now say more than those of a build to come
-      (cfg.value.worn.length ? cfg.value.worn : theirs.value).map(
-        (x) => x.base ?? "",
+  /** hidden only when neither you nor the build wears it */
+  const not = computed(() => {
+    const [yours, build] = [cfg.value.worn, theirs.value].map((list) =>
+      notFor(
+        cls.value,
+        list.map((x) => x.base ?? ""),
       ),
-    ),
-  );
+    );
+    return yours.filter((d) => build.includes(d));
+  });
+  /** what the build has and you don't wear yet */
+  const wanted = computed((): Wanted => {
+    const left = theirs.value.filter(
+      (g) =>
+        !cfg.value.worn.some(
+          (w) =>
+            w.name === g.name && (g.rarity === "Unique" || w.base === g.base),
+        ),
+    );
+    const uniques = left.flatMap((g) =>
+      g.rarity === "Unique"
+        ? (ITEM_BY_REF("UNIQUE", g.name)?.[0]?.unique?.base ?? [])
+        : [],
+    );
+    // white belts for Orbs of Chance have a price of their own
+    const chance = chanceBases();
+    const bases = left.flatMap((g) =>
+      g.rarity === "Rare" && !chance.includes(g.base) ? g.base : [],
+    );
+    return {
+      uniques: [...new Set(uniques)].sort(),
+      bases: [...new Set(bases)].sort(),
+    };
+  });
   const short = computed(() =>
     ELEMENTS.filter((el) => {
       const now = cfg.value.res[el];
@@ -130,8 +157,11 @@ export const useLoot = createGlobalState(() => {
       loot.value.gear,
       loot.value.gear ? short.value : [],
       loot.value.gear && Math.min(65, level.value),
+      loot.value.gear && wanted.value,
     ]),
   );
+
+  const wantedKey = computed(() => JSON.stringify(wanted.value));
 
   const busy = shallowRef(false);
 
@@ -286,10 +316,13 @@ export const useLoot = createGlobalState(() => {
         at: Date.now(),
         level: level.value,
         choices: choices.value,
+        build: buildNow(cfg.value),
+        wanted: wantedKey.value,
       };
       const needs = {
         level: level.value,
         gear: loot.value.gear,
+        wanted: loot.value.gear ? wanted.value : null,
         short: short.value,
         own: own.value,
         weapons: weapons.value,
@@ -328,8 +361,8 @@ export const useLoot = createGlobalState(() => {
         console.warn("Not in the filter:", left.map((d) => d.name).join(", "));
       }
       const c = cfg.value;
-      c.filterOf = { char: who, level: made.level };
-      if (c.charId === who) {
+      c.filterOf = { char: who, level: made.level, build: made.build };
+      if (c.charId === who && buildNow(c) === made.build) {
         delete c.loot.failed;
         Object.assign(c.loot, {
           folder: at,
@@ -337,6 +370,7 @@ export const useLoot = createGlobalState(() => {
             at: made.at,
             ...steppedOn,
             choices: made.choices,
+            wanted: made.wanted,
             unknown: left
               .map((d) => d.name)
               .filter((n) => ownNames.value.includes(n)),
@@ -360,6 +394,8 @@ export const useLoot = createGlobalState(() => {
     weapons,
     not,
     short,
+    wanted,
+    wantedKey,
     minEx,
     tiers,
     drops,
@@ -407,6 +443,7 @@ export function keepFilter() {
   const loot = useLoot();
   const { kept, queuePricesFetch } = usePoeninja();
   const { cfg, level, ready, save, busy, moved, movedByYou, movedFar } = loot;
+  const { wantedKey } = loot;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let again: ReturnType<typeof setTimeout> | undefined;
   let failures = 0;
@@ -415,10 +452,14 @@ export function keepFilter() {
   if (!cfg.value.filterOf && cfg.value.loot.saved) {
     cfg.value.filterOf = { char: cfg.value.charId, level: level.value };
   }
+  // before 1.64 a filter didn't know its build: it was made for the open one
+  if (cfg.value.filterOf && cfg.value.filterOf.build == null) {
+    cfg.value.filterOf.build = buildNow(cfg.value);
+  }
   const on = () => cfg.value.autoLoot && cfg.value.filterOf != null;
 
   /** null when the file can stay as it is */
-  function due(): { title: string; text: string } | null {
+  function due(): { title: string; text: string; wait?: number } | null {
     const made = cfg.value.filterOf;
     // prices from an earlier time would undo a newer file
     if (!on() || !made || !ready.value || busy.value || kept.value) return null;
@@ -429,12 +470,29 @@ export function keepFilter() {
         text: reloadHow(),
       };
     }
+    const build = cfg.value.guide?.name;
+    if (made.build !== buildNow(cfg.value)) {
+      return {
+        title: build
+          ? `Loot filter written for ${build}`
+          : "Loot filter written without a build",
+        text: reloadHow(),
+      };
+    }
     const { saved } = cfg.value.loot;
     if (!saved) return null;
     if (!saved.own) {
       return {
         title: "Loot filter written again for this version",
         text: reloadHow(),
+      };
+    }
+    // you may still be picking pieces
+    if (cfg.value.loot.gear && build && saved.wanted !== wantedKey.value) {
+      return {
+        title: `Loot filter written again for ${build}`,
+        text: `What it lights up for your build changed. ${reloadHow()}`,
+        wait: 6e4,
       };
     }
     const yours = movedByYou.value;
@@ -454,6 +512,8 @@ export function keepFilter() {
   watch(
     [
       () => cfg.value.charId,
+      () => buildNow(cfg.value),
+      wantedKey,
       level,
       ready,
       () => cfg.value.autoLoot,
@@ -463,7 +523,9 @@ export function keepFilter() {
     ],
     () => {
       clearTimeout(timer);
-      if (due() && Date.now() >= holdUntil) timer = setTimeout(write, 1500);
+      const news = due();
+      if (news && Date.now() >= holdUntil)
+        timer = setTimeout(write, news.wait ?? 1500);
     },
     { immediate: true },
   );
@@ -489,6 +551,14 @@ export function keepFilter() {
       say("The loot filter could not be written", why, "fa-gem", 12_000);
     }
   }
+  // another build or character needs its filter now, and that needs prices
+  watch(
+    () => [cfg.value.charId, buildNow(cfg.value)].join(),
+    () => {
+      if (on()) queuePricesFetch();
+    },
+    { immediate: true },
+  );
   // while you only farm nothing else asks for new prices
   setInterval(() => {
     if (on()) queuePricesFetch();

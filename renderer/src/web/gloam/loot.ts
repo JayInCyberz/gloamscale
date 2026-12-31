@@ -148,7 +148,40 @@ const DEFENCES: Record<Defence, [string, string]> = {
 };
 const notIn = (n: FilterNeeds): Defence[] => n.not ?? ["armour"];
 
+/** Base types the build has and you don't: under its uniques, and to craft on */
+export interface Wanted {
+  uniques: string[];
+  bases: string[];
+}
+/** the best tiers need a base from about here */
+const CRAFT_LEVEL = 80;
+function wantedBlocks(wanted: Wanted, known: Set<string>): string[] {
+  const block = (what: string, names: string[], rules: string[]) => {
+    const list = names.filter((n) => known.has(n));
+    return list.length
+      ? [
+          [
+            `Show # Your build is missing: ${what}`,
+            `BaseType == ${quote(list)}`,
+            ...rules,
+          ].join("\n\t"),
+        ]
+      : [];
+  };
+  return [
+    ...block("uniques", wanted.uniques, ["Rarity Unique", ...GEAR_LOOK]),
+    ...block("white bases to craft on", wanted.bases, [
+      "Rarity Normal",
+      `ItemLevel >= ${CRAFT_LEVEL}`,
+      ...colors(YOURS),
+      "MinimapIcon 2 Green Diamond",
+    ]),
+  ];
+}
+
 export interface FilterNeeds {
+  /** what the open build is still missing */
+  wanted?: Wanted | null;
   level: number;
   /** highlight rares the build wears */
   gear: boolean;
@@ -399,7 +432,7 @@ export function makeFilter(
 # github.com/NeverSinkDev/NeverSink-Filter-for-PoE2, MIT License, Copyright (c) 2026 NeverSink.
 # The licence text is in LICENSE-Gloamscale.txt.
 
-${blocks.join("\n\n")}
+${[...(needs.wanted ? wantedBlocks(needs.wanted, known) : []), ...blocks].join("\n\n")}
 
 # ==================== BASE FILTER ====================
 
