@@ -1,0 +1,119 @@
+// Flasks and charms you check: what one does for you, and which would do more.
+// Numbers from poe2db.tw/us/Life_Flasks, Mana_Flasks and Charms, 2026-12-31.
+import { ItemCategory, ParsedItem } from "@/parser";
+import { Element, ELEMENTS, GloamConfig } from "./build";
+import { needRes, styleOf } from "./style";
+import { goalOf, takeLess } from "./suggest";
+
+type Tier = [name: string, level: number, amount: number, seconds: number];
+const FLASKS: Record<"Life" | "Mana", Tier[]> = {
+  Life: [
+    ["Ultimate", 60, 920, 3],
+    ["Transcendent", 50, 840, 4],
+    ["Gargantuan", 40, 710, 5],
+    ["Colossal", 30, 450, 4],
+    ["Giant", 23, 340, 4],
+    ["Grand", 16, 260, 5],
+    ["Greater", 10, 150, 4],
+    ["Medium", 4, 90, 5],
+    ["Lesser", 1, 50, 3],
+  ],
+  Mana: [
+    ["Ultimate", 60, 310, 3],
+    ["Transcendent", 50, 285, 3.5],
+    ["Gargantuan", 40, 185, 2],
+    ["Colossal", 30, 165, 2.5],
+    ["Giant", 23, 165, 3.5],
+    ["Grand", 16, 110, 2.5],
+    ["Greater", 10, 90, 2.5],
+    ["Medium", 4, 70, 3],
+    ["Lesser", 1, 50, 2],
+  ],
+};
+
+/** the charm for each resistance, and how much it adds while it lasts */
+const RES_CHARM: Record<Element, [name: string, adds: number, level: number]> =
+  {
+    fire: ["Ruby Charm", 25, 5],
+    cold: ["Sapphire Charm", 25, 5],
+    lightning: ["Topaz Charm", 25, 5],
+    chaos: ["Amethyst Charm", 18, 40],
+  };
+const AGAINST: Record<string, string> = {
+  "Thawing Charm":
+    "The moment you freeze it frees you and keeps you free for a few seconds. You can do nothing while frozen, so one of your charms should be this.",
+  "Stone Charm":
+    "The moment you are stunned it makes you immune to stuns for a few seconds.",
+  "Silver Charm": "It takes slows off you for a few seconds.",
+  "Staunching Charm": "It ends bleeding, which hurts most while you move.",
+  "Antidote Charm": "It ends poison.",
+  "Dousing Charm": "It puts out ignites, the burning after a fire hit.",
+  "Grounding Charm": "It ends shock, which makes every hit do more to you.",
+  "Cleansing Charm": "It takes curses off you for a few seconds.",
+  "Golden Charm":
+    "It is for loot: more rarity for a second when you kill a rare or a boss.",
+};
+
+const amountOf = (text: string) => {
+  const m = /([\d.,]+)(?: \(augmented\))? (Life|Mana) over ([\d.]+)/.exec(text);
+  if (!m) return null;
+  const kind = m[2] as "Life" | "Mana";
+  return { kind, amount: Number(m[1].replace(/,/g, "")), seconds: +m[3] };
+};
+
+function sayFlask(item: ParsedItem, cfg: GloamConfig, level: number): string {
+  const has = amountOf(item.rawText);
+  if (!has) return "";
+  const { kind, amount, seconds } = has;
+  if (kind === "Life" && styleOf(cfg).ci)
+    return "Your build has 1 life and lives on energy shield, so a life flask does nothing for you.";
+  const own = item.info.refName;
+  const best = FLASKS[kind].find(([, at]) => at <= level);
+  if (!best || !FLASKS[kind].some(([n]) => own === `${n} ${kind} Flask`))
+    return "";
+  const [name, , most, over] = best;
+  if (own === `${name} ${kind} Flask`)
+    return `It is the best kind of ${kind.toLowerCase()} flask you can use at level ${level}.`;
+  const at = FLASKS[kind].find(([n]) => own === `${n} ${kind} Flask`)![1];
+  if (at > level) return `You can use it from level ${at}.`;
+  const what = `At level ${level} you can use the ${name} ${kind} Flask: ${most} ${kind.toLowerCase()} in ${over} seconds, where this one gives ${amount} in ${seconds}.`;
+  return amount < most
+    ? `${what} Even a white one without mods is better.`
+    : `${what} With a mod like this one's it would give more still.`;
+}
+
+function sayCharm(name: string, cfg: GloamConfig, level: number): string {
+  const { ci } = styleOf(cfg);
+  if (ci && (name === "Amethyst Charm" || name === "Staunching Charm"))
+    return "Chaos Inoculation makes you immune to that already.";
+  const el = (Object.keys(RES_CHARM) as Element[]).find(
+    (e) => RES_CHARM[e][0] === name,
+  );
+  if (!el) return AGAINST[name] ?? "";
+  const res = needRes(cfg);
+  const have = res[el];
+  if (have == null) return "";
+  const adds = RES_CHARM[el][1];
+  const lacks = (e: Element) => goalOf(e) - (res[e] ?? goalOf(e));
+  const first = ELEMENTS.filter((e) => RES_CHARM[e][2] <= level).sort(
+    (a, b) => lacks(b) - lacks(a),
+  )[0];
+  // what the other one would do for you, if that is more
+  const other =
+    lacks(first) > lacks(el) && lacks(first) > 0
+      ? ` You lack more ${first} resistance, so a ${RES_CHARM[first][0]} does more for you.`
+      : "";
+  if (have >= goalOf(el) && el !== "chaos")
+    return `Your ${el} resistance is at its cap already, so it adds nothing.${other}`;
+  const helps = `When ${el} hits you, it adds ${adds}% for a few seconds. ${takeLess(el, have, have + adds)}`;
+  return first === el
+    ? `${helps} It is the charm for the resistance you lack most.`
+    : `${helps}${other}`;
+}
+
+/** Empty for anything else, and where nothing sure can be said */
+export function sayBelt(item: ParsedItem, cfg: GloamConfig, level: number) {
+  if (item.category === ItemCategory.Flask) return sayFlask(item, cfg, level);
+  if (item.category !== ItemCategory.Charm) return "";
+  return sayCharm(item.info.refName, cfg, level).trim();
+}
