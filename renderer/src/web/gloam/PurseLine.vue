@@ -3,14 +3,16 @@
     <label v-if="!brief || !(purse.free + purse.tied)">
       <span class="mb-1 block text-gray-400">Currency in hand</span>
       <input
-        v-model.lazy.number="cfg.purse.amount"
+        :value="cfg.purse.amount || ''"
+        placeholder="0"
         type="number"
         min="0"
         step="any"
         class="w-24 text-right"
         :class="$style.field"
         data-test="purse-amount"
-        @change="saveConfig()"
+        @input="!brief && setAmount($event)"
+        @change="(setAmount($event), saveConfig())"
       />
       <select
         v-model="cfg.purse.coin"
@@ -73,6 +75,11 @@ const say = (ex: number) => {
   return each ? `${num(ex / each)} ${coin}` : `${num(ex)} exalted`;
 };
 const room = computed(() => roomFor(purse.value));
+/** at once, except where the field goes away once there is a number in it */
+function setAmount(e: Event) {
+  const { value } = e.target as HTMLInputElement;
+  cfg.value.purse.amount = Math.max(0, Number(value) || 0);
+}
 function setGold(e: Event) {
   const { value } = e.target as HTMLInputElement;
   cfg.value.gold = value === "" ? null : Math.max(0, Number(value) || 0);

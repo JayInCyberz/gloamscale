@@ -1,3 +1,11 @@
+**1.70: ask for the right currency**
+
+- **Which currency to ask for a stack.** The exchange only deals in whole coins, so cheap things often bring far more in chaos than in exalted. Today a Greater Glacial Rune brings 0.48 exalted when sold for exalted, and about 2 when you offer 11 for 1 chaos. The app now says so: on the item page, under each row in Prices, and on the tag in the game when it is worth more than a few exalted.
+- **It counts finished trades only,** from the last 4 hours of the game's own exchange. Checked on 14 past hours, the coin it named kept trading in the hour after nearly every time, and was the worse pick in about 1 of 20. Place it as an order and give it time.
+- **Fixed: 92 things the exchange trades had no proper name,** among them about 80 lineage support gems, the Expedition Logbook, Simulacrum and Sacred Bloom, so Flips and prices could show them wrongly.
+- **Currency in hand counts while you type,** without leaving the field.
+- Farms you fill in yourself start at "0 or X ex" instead of an empty price.
+
 **1.69: check an item before you buy it**
 
 - **Check an item before you buy it.** Copy one on the trade site, press Ctrl + V anywhere on the browser page, and you get its full sheet: what it is worth, what it does for your build next to what you wear, and what could be crafted on it. Type in what the seller asks, and it says Buy, Flip or Pass.

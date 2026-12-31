@@ -297,7 +297,8 @@ open.value ||= picks.value[0]?.farm.id ?? "";
 const cost = (p: FarmPick) =>
   p.startEx == null
     ? `${p.farm.start[0]} ${p.farm.start[1]}`
-    : fmtEx(p.startEx);
+    : // you can wait for the drop instead of buying it
+      `${p.farm.selfFound ? "0 or " : ""}${fmtEx(p.startEx)}`;
 const list = (words: string[]) =>
   words.length < 2
     ? words.join("")

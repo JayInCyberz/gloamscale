@@ -75,6 +75,8 @@ import { versus } from "./versus";
 import { engine, meOf } from "./full-damage";
 import { gainOf } from "./gains";
 import { wearLine } from "./wear";
+import { askFor, coinsOf, sayAsk } from "./coins";
+import { useCoins } from "./use-coins";
 
 const LABEL = {
   BUY: "Buy",
@@ -86,6 +88,8 @@ const LABEL = {
   CHECK: "",
 };
 
+/** a stack below this many exalted needs no advice */
+const WORTH_SAYING = 3;
 /** a second press on a piece you wear within this time looks it up after all */
 const AGAIN_MS = 60_000;
 
@@ -447,6 +451,25 @@ export const useLive = createGlobalState(() => {
     },
   );
   const tone = computed(() => call.value?.tone ?? "mid");
+
+  // ---- a stack: which coin to ask for it
+  const coins = useCoins();
+  const inBulk = computed(
+    () =>
+      plan.value === "average" &&
+      item.value?.rarity !== ItemRarity.Unique &&
+      !playOf(AppConfig().gloam).ssf,
+  );
+  watch([item, inBulk], () => {
+    if (inBulk.value) void coins.load();
+  });
+  const askTip = computed(() => {
+    const p = price.value;
+    if (!inBulk.value || !p || p.mid * count.value < WORTH_SAYING) return "";
+    const list = coinsOf(item.value!.info.refName, coins.hours.value);
+    const ask = askFor(list, count.value);
+    return ask?.more ? sayAsk(ask, count.value) : "";
+  });
 
   /** what it does for you, beside the piece it would replace */
   const wear = computed(() => {
@@ -955,6 +978,7 @@ export const useLive = createGlobalState(() => {
     sure,
     trend,
     wear,
+    askTip,
     fullKey,
     checkMode,
     glance,
