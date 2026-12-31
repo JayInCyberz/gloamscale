@@ -533,6 +533,13 @@ export const JEWEL_STATS: Record<string, JewelStat> = {
     10,
     /^#% increased Attack Speed( with Daggers)?$/,
   ),
+  coldPen: stat(
+    "explicit.stat_3417711605",
+    "Cold penetration",
+    9,
+    10,
+    /^Damage Penetrates #% Cold Resistance$/,
+  ),
   dagger: stat(
     "explicit.stat_3586984690",
     "Damage with daggers",
@@ -659,10 +666,16 @@ export interface JewelKind {
   why: string;
 }
 /** What a new jewel can roll now. Older ones on sale can have more. */
-export function jewelKinds(cfg: GloamConfig): JewelKind[] {
+export function jewelKinds(
+  cfg: GloamConfig,
+  /** a good part of your damage is cold, by the damage engine */
+  cold = false,
+): JewelKind[] {
   if (!isEclipse(cfg)) return kindsByStyle(cfg);
   const s = cfg.character?.stats ?? {};
   const shield = (s.EnergyShield ?? 0) > (s.Life ?? 0) * 0.5;
+  // on SiahZ's build it does four times what dagger damage does
+  const pen = cold ? ["coldPen"] : [];
   return [
     {
       base: "Emerald",
@@ -672,7 +685,7 @@ export function jewelKinds(cfg: GloamConfig): JewelKind[] {
     },
     {
       base: "Sapphire",
-      before: shield ? ["dagger", "es"] : ["dagger"],
+      before: [...pen, "dagger", ...(shield ? ["es"] : [])],
       after: ["critDamage", "shade"],
       why: shield
         ? "Dagger damage, and energy shield for a character that lives on it."

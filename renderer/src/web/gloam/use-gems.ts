@@ -10,6 +10,7 @@ import {
   requestTradeResultList,
 } from "@/web/price-check/trade/pathofexile-trade";
 import type { GloamConfig } from "./config";
+import { pickSkill, skillsOf } from "./full-damage";
 import { JewelKind, jewelKinds, jewelStats, judgeJewel, Judged } from "./gems";
 import { buildRequest, listingTypeOf, readListing } from "./shop";
 import { ItemCategory } from "@/parser";
@@ -72,7 +73,14 @@ export const useGems = createGlobalState(() => {
   const leagues = useLeagues();
   const { toEx } = useMoney();
   const cfg = computed(() => AppConfig().gloam);
-  const kinds = computed(() => jewelKinds(cfg.value));
+  const cold = computed(() => {
+    const skills = skillsOf(cfg.value)?.skills;
+    const types = skills && pickSkill(skills, cfg.value)?.types;
+    if (!types) return false;
+    const all = Object.values(types).reduce((a, n) => a + n, 0);
+    return (types.Cold ?? 0) > all / 4;
+  });
+  const kinds = computed(() => jewelKinds(cfg.value, cold.value));
   const found = shallowReactive<Record<string, JewelSearch>>({});
 
   async function look(kind: JewelKind) {

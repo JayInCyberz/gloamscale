@@ -293,6 +293,15 @@ describe("with the real data", () => {
     expect(JSON.stringify(body.query.filters)).toContain('"option":"jewel"');
     expect(JSON.stringify(body.query.filters)).toContain('"max":30');
   });
+  it("asks for cold penetration when your damage is cold", () => {
+    const cfg = who([]);
+    const sapphire = (cold: boolean) =>
+      jewelKinds(cfg, cold).find((k) => k.base === "Sapphire")!;
+    expect(sapphire(true).before[0]).toBe("coldPen");
+    expect(sapphire(false).before).not.toContain("coldPen");
+    const body = jewelRequest(sapphire(true), cfg, 2, "securable");
+    expect(JSON.stringify(body.query.stats)).toContain("stat_3417711605");
+  });
   it("reads jewels out of a code and finds the tree's sockets", async () => {
     const tree = openTree(
       JSON.parse(readFileSync("public/data/gloam/passive-tree.json", "utf8")),

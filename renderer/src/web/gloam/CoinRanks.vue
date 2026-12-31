@@ -104,12 +104,12 @@ import { AppConfig } from "../Config";
 import { sayGain } from "./gains";
 import {
   cannotWear,
-  coinGain,
   coinMods,
   feeding,
   loadCoinMods,
   rankCoins,
 } from "./prospero";
+import { linesGain } from "./line-gains";
 import WhyBox from "./WhyBox.vue";
 
 const SIDES = [
@@ -122,7 +122,7 @@ const no = computed(() => cannotWear(cfg.value));
 const worn = computed(() =>
   (cfg.value.character?.coins ?? []).map((lines) => ({
     lines,
-    gain: coinGain(cfg.value, lines),
+    gain: linesGain(cfg.value, lines),
   })),
 );
 const trying = shallowRef(false);

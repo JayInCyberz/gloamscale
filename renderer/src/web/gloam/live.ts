@@ -76,7 +76,9 @@ import { engine, meOf } from "./full-damage";
 import { gainOf } from "./gains";
 import { wearLine } from "./wear";
 import { askFor, coinsOf, sayAsk } from "./coins";
-import { coinCall, isCoin, linesOf } from "./prospero";
+import { isPlainJewel, jewelFit, sayJewel } from "./jewel-gains";
+import { linesOf } from "./line-gains";
+import { coinCall, isCoin } from "./prospero";
 import { useCoins } from "./use-coins";
 
 const LABEL = {
@@ -418,6 +420,22 @@ export const useLive = createGlobalState(() => {
           brief: alone.why,
           tone: { KEEP: "good", CHECK: "mid" }[alone.kind as string] ?? "low",
         };
+      }
+      // one that sells for more than you want to spend is better sold
+      if (
+        isPlainJewel(i) &&
+        !tag.value &&
+        (price.value?.list ?? 0) <= AppConfig().gloam.budgetEx
+      ) {
+        const jewel = jewelFit(AppConfig().gloam, i);
+        if (jewel?.better) {
+          return {
+            label: LABEL.KEEP,
+            why: sayJewel(jewel),
+            brief: `Better than your ${jewel.weakest!.jewel.name}`,
+            tone: "good",
+          };
+        }
       }
       const v = verdict(
         i,

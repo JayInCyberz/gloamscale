@@ -4,9 +4,8 @@
 import { shallowRef } from "vue";
 import type { ParsedItem } from "@/parser";
 import type { GloamConfig, SkillInfo } from "./config";
-import { lineAdds, pickSkill, skillsOf } from "./full-damage";
 import { both, type Gain, sayGain } from "./gains";
-import { settleRolls } from "./pob";
+import { linesGain, SEEN } from "./line-gains";
 
 const COIN = "Prospero's Coin";
 /** the ascendancy point that opens the two slots */
@@ -34,20 +33,6 @@ export function loadCoinMods(): Promise<void> {
 
 export const isCoin = (item: ParsedItem) => item.info.refName === COIN;
 
-/** The mods of a copied coin: what stands under the item level */
-export function linesOf(raw: string): string[] {
-  const parts = raw.split(/\r?\n-{4,}\r?\n/);
-  const at = parts.findIndex((p) => /^Item Level:/m.test(p));
-  return (parts[at + 1] ?? "")
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter((l) => l && !/^[{(]/.test(l) && !/^Corrupted$/.test(l))
-    .map(settleRolls);
-}
-
-/** "(18-28)% increased" in the middle of its range */
-const middle = (lines: string[]) => lines.map((l) => settleRolls(l));
-
 /** Can this character wear one? "" when it can, or nobody knows */
 export function cannotWear(cfg: GloamConfig): string {
   const who = cfg.character;
@@ -59,22 +44,9 @@ export function cannotWear(cfg: GloamConfig): string {
     : "";
 }
 
-/** undefined while it is worked out; a null inside: the numbers can't show it */
-export function coinGain(cfg: GloamConfig, lines: string[]): Gain | undefined {
-  const skill = pickSkill(skillsOf(cfg)?.skills ?? [], cfg);
-  if (!skill || !lines.length) return undefined;
-  const text = middle(lines).join("\n");
-  const damage = lineAdds(cfg, skill, text);
-  const survival = lineAdds(cfg, skill, text, "linesGuard");
-  return damage === undefined || survival === undefined
-    ? undefined
-    : { damage, survival, whole: true };
-}
-
 export interface CoinRow extends CoinMod {
   gain: Gain;
 }
-const SEEN = 0.002;
 const shieldless = (cfg: GloamConfig) =>
   !cfg.worn.some((w) => /Shield|Targe|Buckler/i.test(w.category ?? ""));
 
@@ -88,7 +60,7 @@ export function rankCoins(cfg: GloamConfig): {
   const rows = coinMods.value.flatMap((m): CoinRow[] => {
     // the engine lets you block with bare hands
     if (noBlock && m.lines.some((l) => /\bBlock/.test(l))) return [];
-    const gain = coinGain(cfg, m.lines);
+    const gain = linesGain(cfg, m.lines);
     if (!gain) left++;
     return gain && both(gain) > SEEN ? [{ ...m, gain }] : [];
   });
@@ -126,17 +98,17 @@ export function coinCall(cfg: GloamConfig, lines: string[]): CoinCall {
       "Read in your character under What to fix, and this says what the coin does for you.",
     );
   }
-  const gain = coinGain(cfg, lines);
+  const gain = linesGain(cfg, lines);
   if (!gain) return mid("Trying it on your build.");
   const does = `About ${sayGain(gain)}`;
   const blank = lines.filter((l) => {
-    const g = coinGain(cfg, [l]);
+    const g = linesGain(cfg, [l]);
     return g && Math.abs(both(g)) <= SEEN;
   });
   const rest = blank.length
     ? ` Not in that number: ${blank.join(", ")}. Judge that by what it does.`
     : "";
-  const mine = (cfg.character.coins ?? []).map((c) => coinGain(cfg, c));
+  const mine = (cfg.character.coins ?? []).map((c) => linesGain(cfg, c));
   if (mine.some((g) => !g)) return mid("Trying it on your build.");
   if (!cfg.character.coins) {
     return mid(
