@@ -91,6 +91,14 @@ export const categoryOf = (slot: string, cfg: GloamConfig) =>
     ? kindFor(slot, new Map(cfg.worn.map((w) => [w.slot, w])), styleOf(cfg))
     : null);
 const ARMOUR = ["Helmet", "Body armour", "Gloves", "Boots"];
+/** what everybody wears; an off hand can be empty on purpose */
+const SLOTS = [HANDS[0], ...Object.keys(CATEGORY)];
+/** Slots nothing is known of. With an import a slot that isn't there is empty;
+ * without one its piece was only never saved. */
+export const unseenSlots = (cfg: GloamConfig) =>
+  cfg.character
+    ? []
+    : SLOTS.filter((slot) => !cfg.worn.some((w) => w.slot === slot));
 
 /** character level each gem level asks for, the same for every skill gem in 1.0 */
 const GEM_REQ = [
@@ -203,9 +211,7 @@ function plan(
     res[el] == null ? 0 : Math.max(0, goalOf(el) - res[el]!);
   const needs = () => resNeeds(cfg, res);
 
-  // only the character panel was read in, so nothing is known of the gear
-  if (!character && !cfg.worn.length)
-    return replaced ? blindSteps(cfg, level, res, needs, gap, priceOf) : [];
+  const unseen = new Set(unseenSlots(cfg));
 
   // 1. requirements that switch gear or gems off
   out.push(
@@ -289,6 +295,8 @@ function plan(
       });
     }
   }
+  const blind: Blind = { cfg, level, unseen, res, needs, gap, priceOf };
+  if (replaced) out.push(...blindRunes(blind));
   for (const slot of replaced ? ["Set I main hand", "Set I off hand"] : []) {
     const empty = worn.get(slot)?.sockets?.empty;
     if (!empty || replaced!.has(slot)) continue;
@@ -422,6 +430,8 @@ function plan(
       want: wantFor(slot, kind, els, rolls, style),
     });
   }
+
+  if (replaced) out.push(...blindGear(blind));
 
   // 4. skills
   if (character) {
@@ -624,20 +634,30 @@ const RES_RING: Record<Element, string> = {
 export const ringFor = (cfg: GloamConfig): string =>
   RES_RING[resNeeds(cfg)[0] ?? "cold"];
 
-/** What still can be said with nothing but your resistances: runes that lift the
- * lowest, then the slots where a cheap piece costs you the least */
-function blindSteps(
-  cfg: GloamConfig,
-  level: number,
-  res: Res,
-  needs: () => Element[],
-  gap: (el: Element) => number,
-  priceOf?: PriceOf,
-): Suggestion[] {
+interface Blind {
+  cfg: GloamConfig;
+  level: number;
+  unseen: Set<string>;
+  res: Res;
+  needs: () => Element[];
+  gap: (el: Element) => number;
+  priceOf?: PriceOf;
+}
+/** What still can be said of armour that isn't read in: runes that lift the
+ * lowest resistance */
+function blindRunes(b: Blind): Suggestion[] {
+  const { cfg, level, unseen, res, needs, gap, priceOf } = b;
   const out: Suggestion[] = [];
   const shop: RuneShop = { level, budget: cfg.budgetEx || 1, priceOf };
+  const armour = ARMOUR.filter((slot) => unseen.has(slot));
+  const at = armour.length === 1 ? armour[0] : "armour";
+  const where = armour
+    .map(inText)
+    .join(", ")
+    .replace(/, ([^,]*)$/, " or $1");
   // four sockets is what most have to spare; each goes to what is lowest by then
-  for (let i = 0; i < 4; i += 1) {
+  const room = armour.length + Number(unseen.has("Body armour"));
+  for (let i = 0; i < Math.min(4, room); i += 1) {
     const pick = needs()
       .map((el) => ({ el, rune: resRune(el, gap(el), shop) }))
       .find((p) => p.rune);
@@ -650,7 +670,7 @@ function blindSteps(
     const same = out.find((s) => s.buy === name);
     if (same) {
       same.count = (same.count ?? 1) + 1;
-      same.title = putIn(name, same.count, "armour");
+      same.title = putIn(name, same.count, at);
       const [g] = same.gains;
       g.to = to;
       same.because = `${needFirst(el, g.from)} ${takeLess(el, g.from, to)}`;
@@ -659,20 +679,28 @@ function blindSteps(
     out.push({
       id: `rune-Armour-${el}`,
       group: "cheap",
-      title: putIn(name, 1, "armour"),
-      why: "In an empty socket of your helmet, body armour, gloves or boots. In a full one it destroys the rune that was there.",
+      title: putIn(name, 1, at),
+      why: `In an empty socket of your ${where}. In a full one it destroys the rune that was there.`,
       because: `${needFirst(el, from)} ${takeLess(el, from, to)}`,
       gains: [{ el, from, to }],
       buy: name,
     });
   }
+  return out;
+}
+
+/** And the slots where a cheap piece costs you the least */
+function blindGear({ cfg, level, unseen, res, needs }: Blind): Suggestion[] {
+  const out: Suggestion[] = [];
   const rolls = cheapRolls(level);
+  const ring = ["Left ring", "Right ring"].find((slot) => unseen.has(slot));
   for (const [slot, kind, what] of [
-    ["Left ring", ItemCategory.Ring, "ring"],
-    ["Belt", ItemCategory.Belt, "belt"],
+    [ring, ItemCategory.Ring, "ring"],
+    [unseen.has("Belt") && "Belt", ItemCategory.Belt, "belt"],
   ] as const) {
+    if (!slot) continue;
     const els = needs()
-      .filter((el) => el !== "chaos" || slot === "Left ring")
+      .filter((el) => el !== "chaos" || slot !== "Belt")
       .slice(0, 2);
     if (!els.length) break;
     const gains = els.map((el) => {
@@ -685,7 +713,7 @@ function blindSteps(
       id: `gear-${slot}`,
       group: "gear",
       title: `Look for a ${what} with ${els.join(" and ")} resistance`,
-      why: `Your ${what} isn't read in, so this counts as if it gave no resistance. Take one that gives more than yours does.`,
+      why: `Your ${unseen.has("Left ring") ? what : inText(slot)} isn't read in, so this counts as if it gave no resistance. Take one that gives more than yours does.`,
       because:
         "Rings and belts have no armour or evasion of their own, so a cheap one with the right resistances costs you the least.",
       gains,

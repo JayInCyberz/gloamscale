@@ -34,7 +34,17 @@ it("looks for the lowest resistance first", () => {
   const cfg = defaultGloam();
   cfg.level = 74;
   cfg.res = { fire: 38, cold: 41, lightning: 2, chaos: 16 };
-  cfg.worn = [{ slot: "Left ring", name: "R", mods: [], rarity: "Rare" }];
+  // armour is saved too, or its empty sockets would come first
+  const armour = ["Helmet", "Body armour", "Gloves", "Boots"].map((slot) => ({
+    slot,
+    name: slot,
+    mods: [],
+    rarity: "Unique",
+  }));
+  cfg.worn = [
+    { slot: "Left ring", name: "R", mods: [], rarity: "Rare" },
+    ...armour,
+  ];
   const ring = suggest(cfg).find((s) => s.want?.slot === "Left ring")!;
   expect(ring.want!.must[0].key).toBe("lightRes");
 });

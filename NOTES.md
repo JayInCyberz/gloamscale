@@ -1,3 +1,8 @@
+**1.121: Advice while your gear is half read in**
+
+- With only some pieces saved by "I wear this", What to fix said almost nothing about the others, less than with none saved. It now keeps its advice for the slots that aren't read in: runes, a ring and a belt for your lowest resistances. It also says how many pieces are missing.
+- The cheapest gear plan says when it knows only a few of your pieces.
+
 **1.120: Craft bases for your class**
 
 - With no gear read in, Craft a piece offered every class the heaviest strength armour as "good at your level". It goes by the character's class now: evasion and energy shield bases for a Shadow.
