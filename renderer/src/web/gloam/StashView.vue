@@ -41,6 +41,18 @@
       whole tab at once.
     </p>
 
+    <section v-if="held.length" data-test="stash-combine">
+      <p class="text-gray-100">Put these together before you sell them:</p>
+      <p v-for="h in held" :key="h.c.to" class="tnum text-gray-300">
+        {{
+          h.c.from.map((f) => `${num(f.n * h.sets)} ${f.name}`).join(" and ")
+        }}
+        into {{ num(h.sets) }} {{ h.c.to }}, {{ h.c.where }}:
+        <span class="text-green-400"
+          >about {{ fmtEx(divToEx(h.more) ?? 0) }} more</span
+        >
+      </p>
+    </section>
     <filter-bar
       :by="by"
       says="Find something in any tab"
@@ -136,7 +148,10 @@
 import { computed, shallowRef } from "vue";
 import ItemArt from "../ui/ItemArt.vue";
 import { AppConfig } from "../Config";
+import { heldCombos } from "./combine";
 import FilterBar from "./FilterBar.vue";
+import { playOf } from "./style";
+import { useCombos } from "./use-combos";
 import { typeOfItem } from "./item-type";
 import { useFilter } from "./use-filter";
 import type { PriceCheckWidget } from "@/web/overlay/interfaces";
@@ -149,7 +164,16 @@ import { num, useMoney } from "./useMoney";
 
 const { book, tabs, stashEx, now, addTab, dropTab, recount, keepDay } =
   useLedger();
-const { fmtEx } = useMoney();
+const { fmtEx, divToEx } = useMoney();
+const { list: combos } = useCombos();
+const held = computed(() => {
+  if (playOf(AppConfig().gloam).ssf) return [];
+  const counts = new Map<string, number>();
+  for (const t of tabs.value)
+    for (const r of t.list)
+      if (r.live) counts.set(r.name, (counts.get(r.name) ?? 0) + r.count);
+  return heldCombos(combos.value, (name) => counts.get(name) ?? 0);
+});
 const { open: listed } = useSales();
 const selling = computed(() => listed.value.reduce((a, s) => a + s.ex, 0));
 const name = shallowRef("");

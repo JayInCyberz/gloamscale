@@ -392,8 +392,9 @@ watch(
     const own = worn(slot.value)?.base;
     base.value =
       [
-        own,
+        // of jewellery the base is little more than its built-in line
         armed.value ? undefined : bestBuilt.value?.name,
+        own,
         usual(kinds.value[slot.value]?.[0]),
       ].find((b) => b && bases.value.includes(b)) ??
       bases.value[0] ??

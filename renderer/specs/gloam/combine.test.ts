@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { combos, recipes, sayCombine } from "@/web/gloam/combine";
+import { combos, heldCombos, recipes, sayCombine } from "@/web/gloam/combine";
 
 const flat = [0, 0, 0, 0, 0, 0, 0];
 const row = (
@@ -75,5 +75,12 @@ describe("put together and sell", () => {
     expect(sayCombine(core, "Origin Spark")).toContain(
       "Make it and Origin Cradle into Origin Core first",
     );
+  });
+  it("finds what you hold enough of", () => {
+    const list = at(0.1, 0.36);
+    const [held] = heldCombos(list, () => 8);
+    expect(held.sets).toBe(2);
+    expect(held.more).toBeCloseTo(0.12);
+    expect(heldCombos(list, () => 2)).toEqual([]);
   });
 });
