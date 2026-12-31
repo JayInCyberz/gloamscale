@@ -78,7 +78,7 @@
               >Put together there, they make the {{ b.wayIn.whole.name }}, which
               costs {{ fmtEx(b.wayIn.whole.ex) }} as one piece.</template
             >
-            <template v-if="b.gaps.length">{{
+            <template v-if="b.gaps.length && !playOf(AppConfig().gloam).ssf">{{
               " Until your resistances are up, sell what you find of it."
             }}</template>
           </p>
@@ -118,7 +118,7 @@
 
 <script setup lang="ts">
 import LogButton from "./LogButton.vue";
-import { needRes } from "./style";
+import { needRes, playOf } from "./style";
 import ItemArt from "@/web/ui/ItemArt.vue";
 import { computed, nextTick, ref, toRef, watch } from "vue";
 import { wanted } from "./nav";
