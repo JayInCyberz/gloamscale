@@ -23,7 +23,7 @@ import type { GloamConfig, TreeSpec } from "./config";
 import type { Me } from "./gains";
 import { WAITS, type GemGains } from "./gems";
 import { lanesOf } from "./tree";
-import { mainSkill, playOf, styleOf } from "./style";
+import { mainSkill, playOf, setStrongest, styleOf } from "./style";
 
 export const ENEMIES: Array<[Enemy, string]> = [
   ["None", "Normal monsters"],
@@ -69,6 +69,19 @@ export const totalOf = (s: EngineSkill, cfg: GloamConfig) =>
 /** "Skeletal Sniper", not "Skeletal Sniper Minion" */
 export const nameOf = (s: EngineSkill) => s.name.replace(/ Minion$/, "");
 
+const strongestOf = (
+  list: EngineSkill[],
+  total = (s: EngineSkill) => s.own + s.minion * Math.max(1, s.count),
+) =>
+  list
+    .filter((s) => total(s) > 0)
+    // what a single use does can't be compared with damage a second
+    .sort(
+      (a, b) =>
+        Number(a.once ?? false) - Number(b.once ?? false) ||
+        total(b) - total(a),
+    )[0] ?? null;
+
 /**
  * The skill to go by; `set` 2: the best one you use with the other weapons. When
  * none is kept for those, your main one, as it does with them in hand.
@@ -79,14 +92,7 @@ export function pickSkill(
   set?: number,
 ): EngineSkill | null {
   const best = (list: EngineSkill[]) =>
-    list
-      .filter((s) => totalOf(s, cfg) > 0)
-      // what a single use does can't be compared with damage a second
-      .sort(
-        (a, b) =>
-          Number(a.once ?? false) - Number(b.once ?? false) ||
-          totalOf(b, cfg) - totalOf(a, cfg),
-      )[0] ?? null;
+    strongestOf(list, (s) => totalOf(s, cfg));
   // when nobody said which one it is, the strongest is a better guess
   const main =
     playOf(cfg).main || cfg.character?.main?.length ? mainSkill(cfg) : null;
@@ -235,6 +241,8 @@ async function work() {
       }
       engine.error = "";
       builds.set(base.key, said.opened);
+      const top = strongestOf(said.opened.skills);
+      if (top) setStrongest(base.build.code, top.gem ?? nameOf(top));
       const out = said.said ?? [];
       now.forEach((j, i) => {
         const n = out[i];

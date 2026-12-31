@@ -108,6 +108,16 @@
             <p v-if="error && !importing" class="mt-2 text-red-400">
               {{ error }}
             </p>
+            <p
+              v-if="who?.bonuses"
+              class="mt-2 text-gray-400"
+              data-test="bonuses"
+            >
+              The code says you took none of the campaign's bonuses, which can't
+              be at level {{ who.level }}. The app counts them: +10% to fire,
+              cold and lightning resistance and 100 Spirit. To be exact, read
+              your character panel in with Ctrl + 9.
+            </p>
             <p v-if="who?.unread.length" class="mt-2 text-red-400">
               Could not read: {{ who.unread.join(", ") }}.
             </p>
@@ -385,6 +395,7 @@ import { AppConfig, saveConfig } from "../Config";
 import { Host } from "../background/IPC";
 import { useLeagues } from "../background/Leagues";
 import { useClientLog } from "../client-log/client-log";
+import { takenIn } from "./campaign";
 import { Element, ELEMENTS, RES_CAP, WornItem } from "./config";
 import { wornFrom } from "./build";
 import { baseClass, untouched } from "./kit";
@@ -538,6 +549,9 @@ async function load(text: string) {
       if (found.res[el] != null) c.res[el] = Math.round(found.res[el]!);
     }
     if (c.guide) c.guide.done = [];
+    c.campaignDone = [
+      ...new Set([...c.campaignDone, ...takenIn(found.tree?.nodes ?? [])]),
+    ];
     if (found.tree) c.myTree = { spec: found.tree, at: Date.now() };
     c.level = found.info.level;
     freshWeights(c, !own);

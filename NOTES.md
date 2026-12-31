@@ -1,3 +1,10 @@
+**1.80: campaign bonuses that a build code leaves out**
+
+- Some Path of Building codes leave out what the campaign gives everyone, SiahZ's among them. The app read those builds with 10% too little fire, cold and lightning resistance and 100 too little Spirit. It adds them now, in every number worked out for your build, and says so under What to fix.
+- When a code does say which campaign bonuses you took, they are ticked off for you under XP and campaign, so what is left is what you really missed.
+- The words and the numbers go by the same main skill. With some builds the text said one skill and the damage was another's.
+- What to fix asks for quality only where it helps, names the right orb for it, and no longer says your weapons aren't saved when you hold a caster's staff.
+
 **1.79: Tonight's plan and crafting, read with a real build**
 
 - Tonight's plan names one order to put in at the currency exchange when a low risk one fits your money, and reminds you of what you bought to sell on.

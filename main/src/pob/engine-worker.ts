@@ -6,7 +6,7 @@ import type {
   DamageAsk,
   EngineOpened,
 } from "../../../ipc/engine";
-import { openEngine, xmlOf } from "./engine";
+import { openEngine, withCampaign, xmlOf } from "./engine";
 
 let engine: ReturnType<typeof openEngine> | undefined;
 let open: { key: string; opened: EngineOpened } | undefined;
@@ -19,7 +19,7 @@ const WorkerBody = {
     if (open?.key !== key) {
       open = undefined;
       const { code, ...rest } = a.build;
-      const xml = xmlOf(code);
+      const xml = withCampaign(xmlOf(code));
       open = { key, opened: ask({ do: "open", xml, ...rest }) };
     }
     return {

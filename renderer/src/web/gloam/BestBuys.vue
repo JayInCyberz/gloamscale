@@ -91,7 +91,11 @@
           >your weapon's hits, with the flat damage, attack speed, crit and
           melee levels of the new piece in place of the old one's.
           <template v-if="!armed">
-            Your weapons aren't saved yet, so it isn't counted.</template
+            {{
+              holds
+                ? "What you hold has no hits of its own, so damage isn't counted until your whole build is worked out."
+                : "Your weapons aren't saved yet, so it isn't counted."
+            }}</template
           ></template
         >
       </p>
@@ -115,6 +119,8 @@ import ItemArt from "@/web/ui/ItemArt.vue";
 import { glyphOfSlot } from "@/web/ui/art";
 import { computed } from "vue";
 import { Bid, sayGain, sayRate } from "./gains";
+import { AppConfig } from "../Config";
+import { attributesOf } from "./full-damage";
 import { useGoals } from "./use-goals";
 import { useOffers } from "./use-offers";
 import { num, useMoney } from "./useMoney";
@@ -125,7 +131,14 @@ const { me, offers, bids } = useOffers();
 const divine = computed(() => rates().divine);
 const life = computed(() => me.value.stats?.Life);
 const es = computed(() => me.value.stats?.EnergyShield);
-const whole = computed(() => bids.value.some((b) => b.gain.whole));
+const whole = computed(
+  () =>
+    bids.value.some((b) => b.gain.whole) ||
+    attributesOf(AppConfig().gloam) != null,
+);
+const holds = computed(() =>
+  me.value.worn.some((w) => w.slot.startsWith("Set I ")),
+);
 const armed = computed(() =>
   me.value.worn.some((w) => w.slot.startsWith("Set I ") && w.damage),
 );

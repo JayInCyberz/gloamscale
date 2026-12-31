@@ -699,6 +699,8 @@ export async function readCharacter(input: string): Promise<PobCharacter> {
     if (Number.isFinite(n)) stats[attr.stat] = n;
   }
 
+  const bonuses = addCampaign(root, Number(build.attr.level) || 1, stats);
+
   const { sets, active } = gearSetsOf(root);
   const { gear, unread } = readGear(root, sets[active]);
   const skillSets = skillSetsOf(root);
@@ -740,8 +742,44 @@ export async function readCharacter(input: string): Promise<PobCharacter> {
       main: groups.find((g) => g.at === mainAt)?.skills.map((s) => s.name),
       unread,
       jewels: readJewels(root),
+      ...(bonuses && { bonuses: true as const }),
     },
   };
+}
+
+/** What the campaign gives everyone and the numbers of a build can lack. The
+ * engine adds the same, see withCampaign in main/src/pob/engine.ts. */
+const LACKED: Record<string, number> = {
+  ColdResist: 10,
+  FireResist: 10,
+  LightningResist: 10,
+  Spirit: 100,
+  SpiritUnreserved: 100,
+};
+/**
+ * Some codes come with every campaign bonus switched off, which nobody can be at
+ * that level: SiahZ's has 94 more spirit in use than there is. Then they are added.
+ */
+function addCampaign(
+  root: Node,
+  level: number,
+  stats: Record<string, number>,
+): boolean {
+  if (level < 65) return false;
+  const config = kid(root, "Config");
+  const sets = kids(config, "ConfigSet");
+  const used =
+    sets.find((s) => s.attr.id === config?.attr.activeConfigSet) ?? config;
+  const quests = kids(used, "Input").filter(
+    (n) => n.attr.boolean && /^quest/.test(n.attr.name),
+  );
+  if (quests.length < 9 || quests.some((q) => q.attr.boolean !== "false")) {
+    return false;
+  }
+  for (const [key, more] of Object.entries(LACKED)) {
+    if (stats[key] != null) stats[key] += more;
+  }
+  return true;
 }
 
 const KEPT_STATS = [
