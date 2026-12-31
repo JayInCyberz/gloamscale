@@ -31,7 +31,11 @@ const info = (more: Partial<PriceInfo>): PriceInfo => ({
 
 describe("when something is underpriced", () => {
   it("needs a real margin at the list price and a quick sale above cost", () => {
-    expect(judge(3, info({}))).toMatchObject({ call: "bargain", profit: 7 });
+    expect(judge(3, info({}))).toMatchObject({
+      call: "bargain",
+      profit: 7,
+      least: 4,
+    });
     expect(judge(8, info({})).call).toBe("fair");
     // a quick sale would lose money
     expect(judge(7.5, info({})).call).toBe("fair");

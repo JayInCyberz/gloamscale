@@ -2,6 +2,7 @@
 // it can load early.
 import { emptyPurse, type Goal, type Pace, type Purse } from "./goals";
 import type { Craft } from "./craft-log";
+import type { Deal } from "./deals";
 import type { Death } from "./deaths";
 import type { Recap } from "./recap";
 import type { Wrong } from "./wrong";
@@ -360,6 +361,10 @@ export interface GloamConfig {
   /** what you have time for tonight */
   plan: Plan | null;
   crafts: Craft[];
+  /** bought to sell on, newest first */
+  deals: Deal[];
+  /** gold for exchange fees; null = you never said */
+  gold: number | null;
   /** newest first, of every character */
   deaths: Death[];
   /** where you dragged them, in % of the screen; null = their usual place */
@@ -462,6 +467,8 @@ export const defaultGloam = (): GloamConfig => ({
   plan: null,
   patch: null,
   crafts: [],
+  deals: [],
+  gold: null,
   deaths: [],
   checkAt: null,
   settingsAt: null,

@@ -1,3 +1,14 @@
+**1.61: safer trades, also with little currency**
+
+- **Flips are sized to your money.** Type in the currency you have and each one says how many to buy, what to pay and ask in whole coins, what is likely left, what is left when it goes badly, and the gold it takes.
+- **Each flip shows its risk and the reasons:** a gap that comes and goes, a falling price, few trades. Those too risky or too big for you are folded away, each with the reason. When none is worth it, the app says so.
+- **They are orders that wait.** The old page made it look as if you could buy and sell at those prices on the spot. You can't, and it now says so.
+- **A limit on what you put in:** at most a quarter of your money in one flip, and half in all deals together. The shares are larger while you have less than 150 exalted, or you couldn't start.
+- **Your deals:** press "I bought these" or "I bought it", then "Sold" with what you got. The app adds up what you really made, and warns you off a kind of trade that keeps losing you money.
+- **Bargains say what can go wrong:** up for hours while others passed, corrupted, few buyers for its mods, or too much of your money. Your own sales correct their prices too.
+- **"Flip" on an item is stricter.** It needs three sellers of something close to it, and a profit even when you sell it fast. Before, one odd listing could be enough.
+- No trade is certain. The flips were tried on three days of real exchange trades, but nobody can know whether your order gets filled.
+
 **1.60: easier to find your way**
 
 - **The menu went from eleven buttons to seven:** Item, Home, Character, Farm, Market, Loot and Setup. The row under it shows the parts of the one you are in, the same way on every page.

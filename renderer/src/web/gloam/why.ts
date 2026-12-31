@@ -121,7 +121,7 @@ export function whyCall(
     case "Buy":
       return "The price is fair or lower and it beats what you wear.";
     case "Flip":
-      return "It is up for well under what similar ones ask, so there is room to sell it on. Check the listings first: those are asks, not sales.";
+      return "It is up for well under what similar ones ask, and a quick sale still leaves a profit. Check the listings first: those are asks, not sales. Keep it to a quarter of your money at most.";
     case "Pass":
       return "At this price you neither gain by selling it on nor by wearing it.";
     default:

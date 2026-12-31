@@ -194,12 +194,26 @@ Character, **What to fix**. Everything the gear plan and **Find one** turn up is
 - A piece that costs you 5% or more of either is left out of the ranking.
 - They are estimates to compare pieces with. Armour, evasion, runes, base defences and special effects are not in them.
 
+## Flips: currency trades sized to your money
+
+**Market > Deals > Flips.** Type in the currency you have. The same amount counts under Upgrade goals.
+
+- Each flip orders something with one currency, offers it for another and changes that back. It says how many, for how many whole coins, and what is left: in a bad case first, then at the newest prices.
+- **These are orders that wait.** The prices are averages of finished trades. Buying and selling on the spot costs more than the gap brings.
+- **Risk** comes with its reasons. Those marked too risky, too big for your money or too small to pay are folded under "Not for you now".
+- One flip gets at most a quarter of your money, about half that with some risk, and all deals together half. Below 150 exalted it is twice that, and three quarters together. These are rules of thumb.
+- **Gold** for the whole round is shown where the fee is known, from guides of December 2026. Type in your gold and it stays within it.
+- **Your deals:** press **I bought these**, and **Sold** with what you got. After five finished ones of a kind, a bad record counts as a risk for the next.
+
+No flip is certain. An order can sit unfilled, and prices can turn while you wait.
+
 ## Bargains: underpriced items on a button press
 
 **Market > Deals > Bargains.** Choose **Flip** and a kind of item, or **Wear** for what your gear needs most, set the most you want to spend, and press **Look for bargains**.
 
 - It reads the cheapest offers, compares the three best with what other sellers ask for the same stats in the past 24 hours, and says **Underpriced**, **Fair price**, **Too dear** or **Can't say**, with the reason.
 - "Underpriced" needs enough similar offers and a margin that survives a quick sale. Most presses find none, and that is normal.
+- With **Flip**, each find lists what can go wrong, such as being up for hours while others passed, and says when it takes too much of your money. **I bought it** adds it to your deals.
 - It searches only when you press, and waits when the trade site's limit is near. Asking prices are not sales, so check an item with your price key before you resell it.
 
 ## How to play your build
@@ -527,7 +541,7 @@ Price check an item and press Search. The card gives the call and, when it is wo
 - It never asks more than a better one that is up for less. Dreamers far over the rest are left out, and so is bait: a cheap one that can't be bought on the spot.
 - One that has been up for most of a day counts for a bit less than it asks, since the fair ones are gone by then.
 - For weapons and armour the damage and defences count as on the item, not a second time through the mods behind them.
-- **List it**: it sells for your minimum or more, or it has good mods and too few like it to compare. **Keep**: it beats what you wear, or a few orbs could make it. **Skip**: buyers don't look for its mods, or similar ones go for under your minimum. Change that minimum under Character, Priorities. Items other people sell get Buy, Flip or Pass.
+- **List it**: it sells for your minimum or more, or it has good mods and too few like it to compare. **Keep**: it beats what you wear, or a few orbs could make it. **Skip**: buyers don't look for its mods, or similar ones go for under your minimum. Change that minimum under Character, Priorities. Items other people sell get Buy, Flip or Pass. Flip needs at least three sellers of something close to it, and a profit even at the quick-sale price.
 - With few or uneven listings it says so. Start at that price and drop it by a tenth each day it sits.
 - Prices step up from exalted to chaos to divine at the live poe.ninja rates. The list price is always a whole number of the biggest currency that lands within 5% of the price. From five coins up it rounds.
 - These are asking prices. Nobody outside GGG can see what items really sold for.
@@ -546,7 +560,7 @@ The app says why: a message appears in the game, and the start window (click the
 
 - Verdicts without listings are a guess from the mods. Press Search for real prices. Prices shift fast, so check the live trade site before you buy.
 - Stat weights are a starting guess: for the dual-dagger Eclipse Shadow Assassin, and from the skills you use for other characters. Change them under Character, Priorities.
-- Flips are hourly averages from GGG's public exchange feed. Gold fees are not counted.
+- Flips are hourly averages from GGG's public exchange feed, up to two hours old. Look at the open orders before you place yours.
 - It sends two things to the game, each on a press of yours: the copy of an item, and one line of chat, to a buyer or to reload the loot filter. The original's stash scrolling and automatic search typing are removed.
 - Pages you follow, poe.ninja characters and build codes are fetched only from those sites, and nothing about you is sent but the link itself.
 - Currency prices come from poe.ninja through the relay run by the author of Exiled Exchange 2.
