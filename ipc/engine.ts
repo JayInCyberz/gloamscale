@@ -286,3 +286,15 @@ export type DamageAnswer =
       >;
     }
   | { ok: false; error: string };
+
+/** The campaign's elemental resistance penalty at a character level, the way
+ * Path of Building ties levels to acts: none in act 1, 10% more each act after,
+ * 60% once the campaign is over */
+export function actPenalty(level: number): number {
+  const starts = [1, 16, 33, 46, 54, 61, 65];
+  const act = starts.filter((at) => level >= at).length || 1;
+  return -10 * (act - 1);
+}
+/** below this a code that names no penalty was most likely made in Path of
+ * Building, which counts the endgame's by default */
+export const PENALTY_LEVEL = 65;

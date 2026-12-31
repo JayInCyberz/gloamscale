@@ -6,6 +6,7 @@ import path from "path";
 import zlib from "zlib";
 import createLua from "../../pob/lua.js";
 import type { EngineAnswer, EngineAsk } from "../../../ipc/engine";
+import { actPenalty, PENALTY_LEVEL } from "../../../ipc/engine";
 
 interface Lua {
   HEAPU8: Uint8Array;
@@ -61,7 +62,7 @@ export function treeOf(xml: string): string | undefined {
  */
 export function withCampaign(xml: string): string {
   const level = Number(/<Build\b[^>]*\blevel="(\d+)"/.exec(xml)?.[1]);
-  if (!(level >= FINISHED)) return xml;
+  if (!(level >= FINISHED)) return inCampaign(xml, level);
   const off = [...xml.matchAll(/<Input\b[^>]*>/g)]
     .map(([tag]) => tag)
     .filter((tag) => /boolean="false"/.test(tag));
@@ -79,6 +80,23 @@ export function withCampaign(xml: string): string {
       ? all
       : `${head}${[nodes, ...add.map(([n]) => n)].join(",")}"`;
   });
+}
+
+/**
+ * A code for a character still in the campaign that names no resistance penalty
+ * was left at Path of Building's default, the endgame's 60%. Count the one for
+ * its act instead, as the game does.
+ */
+function inCampaign(xml: string, level: number): string {
+  if (
+    !(level < PENALTY_LEVEL) ||
+    /<Input\b[^>]*name="resistancePenalty"/.test(xml)
+  )
+    return xml;
+  const input = `<Input name="resistancePenalty" number="${actPenalty(level)}"/>`;
+  return /<ConfigSet\b/.test(xml)
+    ? xml.replace(/(<ConfigSet\b[^>]*[^/]>)/g, `$1${input}`)
+    : xml.replace(/(<Config\b[^>]*[^/]>)/, `$1${input}`);
 }
 
 export async function openEngine(dir: string): Promise<Engine> {

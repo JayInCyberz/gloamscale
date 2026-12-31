@@ -123,6 +123,16 @@
               cold and lightning resistance and 100 Spirit. To be exact, read
               your character panel in with Ctrl + 9.
             </p>
+            <p
+              v-if="who?.penalty != null"
+              class="mt-2 text-gray-400"
+              data-test="penalty"
+            >
+              The code names no resistance penalty, so Path of Building counted
+              the endgame's 60%. At level {{ who.level }} the game takes
+              {{ -who.penalty }}%, so the app counts that. To be exact, read
+              your character panel in with Ctrl + 9.
+            </p>
             <old-patch class="mt-2" :version="cfg.myTree?.spec.version" />
             <p v-if="who?.unread.length" class="mt-2 text-red-400">
               Could not read: {{ who.unread.join(", ") }}.

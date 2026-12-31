@@ -818,10 +818,41 @@ describe("a code without the campaign's bonuses", () => {
     expect(got.info.bonuses).toBe(true);
   });
   it("is left alone when one is on, or in the campaign", async () => {
-    for (const c of [await read(quests(true)), await read(quests(false), 40)]) {
-      expect(c.res).toEqual((await read("")).res);
+    for (const [c, as] of [
+      [await read(quests(true)), await read("")],
+      [await read(quests(false), 40), await read("", 40)],
+    ]) {
+      expect(c.res).toEqual(as.res);
       expect(c.info.bonuses).toBeUndefined();
     }
+  });
+});
+
+describe("a campaign code that names no resistance penalty", () => {
+  const read = async (more: string, level: number) =>
+    readCharacter(
+      (await decodePob(pob("import")))
+        .replace('<ConfigSet id="1">', `$&${more}`)
+        .replace('level="74"', `level="${level}"`),
+    );
+  it("counts the one for its act, not the endgame's", async () => {
+    const end = await read("", 74);
+    const act3 = await read("", 40);
+    // 22% fire with the endgame's 60%, 62% with act 3's 20%
+    expect(act3.res.fire! - end.res.fire!).toBe(40);
+    expect(act3.res.cold! - end.res.cold!).toBe(40);
+    expect(act3.res.chaos).toBe(end.res.chaos);
+    expect(act3.info.penalty).toBe(-20);
+    expect((await read("", 1)).res.fire! - end.res.fire!).toBe(60);
+    expect(end.info.penalty).toBeUndefined();
+  });
+  it("keeps the one the code names", async () => {
+    const own = await read(
+      '<Input name="resistancePenalty" number="-60"/>',
+      40,
+    );
+    expect(own.res).toEqual((await read("", 74)).res);
+    expect(own.info.penalty).toBeUndefined();
   });
 });
 
