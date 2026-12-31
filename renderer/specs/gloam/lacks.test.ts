@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { ownName, sayLack, shortLack } from "@/web/gloam/lacks";
+import { ownName, sayForeign, sayLack, shortLack } from "@/web/gloam/lacks";
 import { rankBids } from "@/web/gloam/gains";
 import { wearLine } from "@/web/gloam/wear";
 
@@ -49,4 +49,12 @@ it("puts an offer that switches something off behind the others", () => {
   });
   const list = rankBids([bid("best", 0.3, "x"), bid("sound", 0.1)]);
   expect(list.map((b) => b.id)).toEqual(["sound"]);
+});
+it("goes by the class while the attributes aren't known", () => {
+  expect(sayForeign({ str: 101 }, "Shadow")).toBe(
+    "It asks for 101 Strength, and a Shadow gets little of that. Look at your own number first.",
+  );
+  expect(sayForeign({ dex: 90, int: 60 }, "Shadow")).toBe("");
+  expect(sayForeign({ str: 20 }, "Shadow")).toBe("");
+  expect(sayForeign({ str: 101 }, "Warrior")).toBe("");
 });

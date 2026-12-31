@@ -2,6 +2,7 @@
 // or ask for more than you have. What is short is switched off in the game, and
 // the numbers don't show it: the engine counts it as if it worked.
 import type { EngineLack } from "@ipc/engine";
+import { KITS } from "./kit";
 import { ATTRS, listed, plainNames } from "./suggest";
 
 const nameOf = (attr: EngineLack["attr"]) =>
@@ -21,6 +22,24 @@ export function sayLack(l: EngineLack, own: string | string[]): string {
   if (off.length)
     return `${many ? "This" : "It"} leaves you ${short} ${name} short, which switches off ${listed(off)}.`;
   return `You are short of ${name} already, and ${it} takes ${Math.ceil(short - l.before)} more: ${short} short in all.`;
+}
+/** Your attributes aren't known: all there is to go by is what your class gets
+ * from its tree. "" when that is what the piece asks for. */
+export function sayForeign(
+  asks: { str?: number; dex?: number; int?: number } | undefined,
+  className: string,
+): string {
+  const kit = KITS[className];
+  if (!asks || !kit) return "";
+  const odd = (["str", "dex", "int"] as const)
+    .filter((a) => (asks[a] ?? 0) >= 40 && !kit.stats.includes(a))
+    .map((a) => {
+      const attr = `${a[0].toUpperCase()}${a.slice(1)}` as EngineLack["attr"];
+      return `${asks[a]} ${nameOf(attr)}`;
+    });
+  return odd.length
+    ? `It asks for ${listed(odd)}, and a ${className} gets little of that. Look at your own number first.`
+    : "";
 }
 /** For the tag: "34 Dexterity short" */
 export const shortLack = (list: EngineLack[]) =>
