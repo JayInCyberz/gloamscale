@@ -216,6 +216,29 @@ describe("priorities", () => {
     expect(freshWeights(cfg)).toBe(false);
     expect(cfg.weights.minionLevel).toBe(5);
   });
+  it("go by the defence your gear is built on, before it gets big", () => {
+    const blades = (stats: Record<string, number>) =>
+      who(
+        "Shadow",
+        [skill("Whirling Blades", 11, S3)],
+        {
+          worn: [piece("Set I main hand", "Dagger")],
+        },
+        stats,
+      );
+    // a level 74 Shadow in evasion gear, with 58 energy shield from one piece
+    const ev = styleOf(blades({ Life: 1191, Evasion: 1177, EnergyShield: 58 }));
+    expect(ev.evades).toBe(true);
+    expect(weightsForStyle(ev)).toMatchObject({ evasion: 2, es: 0 });
+    // half and half keeps both
+    const both = styleOf(
+      blades({ Life: 1191, Evasion: 900, EnergyShield: 200 }),
+    );
+    expect(weightsForStyle(both)).toMatchObject({ evasion: 2, es: 2 });
+    // too little of anything says nothing yet
+    const bare = styleOf(blades({ Life: 300, Evasion: 120, EnergyShield: 10 }));
+    expect(bare.evades).toBe(false);
+  });
   it("tell projectile levels from melee ones", () => {
     expect(weightsForStyle(styleOf(bow()))).toMatchObject({
       projLevel: 4,
