@@ -1,3 +1,8 @@
+**1.120: Craft bases for your class**
+
+- With no gear read in, Craft a piece offered every class the heaviest strength armour as "good at your level". It goes by the character's class now: evasion and energy shield bases for a Shadow.
+- Builds to try puts your own class first there too, as the page says it does.
+
 **1.119: Rings to craft for what you lack**
 
 - Craft a piece started every ring from a Sapphire Ring. It starts from the ring for the resistance you need most now, or the best built in for your build when that is known.

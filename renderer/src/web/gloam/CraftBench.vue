@@ -240,6 +240,7 @@ import { canRebase, rankBases, sayBuiltIn } from "./base-gains";
 import { both, type Gain, sayGain, signed } from "./gains";
 import { linesGain, SEEN } from "./line-gains";
 import { baseOf, basePicks, byBuiltIn, loadPieceData } from "./pieces";
+import { styleOf } from "./style";
 import { useCraft } from "./use-craft";
 import { num, useMoney } from "./useMoney";
 
@@ -356,7 +357,7 @@ const suited = computed(() => {
   return basePicks(
     kind,
     names,
-    cfg.value.character?.className ?? "",
+    styleOf(cfg.value).className,
     mine.value,
     haveNow.value,
   );
