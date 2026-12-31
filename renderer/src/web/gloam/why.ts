@@ -88,6 +88,8 @@ export function whyCall(
 ): string {
   switch (label) {
     case "Keep": {
+      if (fit.upgrade && fit.wornScore == null && fit.blind === false)
+        return `You wear nothing there, so all of it is a gain. It scores ${fit.score} for your build.`;
       if (!fit.upgrade || fit.wornScore == null)
         return "As it is, it is unlikely to sell for much, but a mod that matters can still land on it. A good result, times the chance of getting it, is worth more than the orbs cost.";
       const than = fit.slot ? slotWords(fit.slot) : "gear";
@@ -117,7 +119,7 @@ export function whyCall(
     case "Skip":
       return deal
         ? `Similar ones go for ${fmt(deal.list)}, under your minimum of ${fmt(minSellEx)}. At that price it takes a stash spot from something better. You can change the minimum under Character, Priorities.`
-        : "None of its mods is one buyers search for, it doesn't beat what you wear, and orbs are unlikely to save it.";
+        : `None of its mods is one buyers search for, ${fit.blind ? "it does little for your build" : "it doesn't beat what you wear"}, and orbs are unlikely to save it.`;
     case "Buy":
       return "The price is fair or lower and it beats what you wear.";
     case "Flip":

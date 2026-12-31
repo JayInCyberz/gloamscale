@@ -1,3 +1,7 @@
+**1.131: Unknown is not empty, on the whole Item page**
+
+- Fix: the Item page says "Suits your build" and not "Upgrade for you" on every line where the app doesn't know what you wear there, and says so when the slot is really empty. (Item page)
+
 **1.130: Unknown is not empty**
 
 - Fix: a find was called "Upgrade for you" while the app doesn't know what you wear there. It says "Suits your build" now and to hold it against yours, also for weapons and before you buy someone's. (Item page and tag)
