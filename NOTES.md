@@ -1,3 +1,10 @@
+**1.76: gear and shields the app didn't know**
+
+- **Fixed: gear the app didn't know counted as an empty slot.** Twelve bases were missing, among them Fists of Stone, the gloves every Martial Artist wears, and the runeforged Grand Regalia. They can now be read and judged. A piece that still can't be read is never called an empty slot.
+- **Fixed: builds with a tower shield were told they hold no shield**, for every skill that needs one.
+- Exceptional pieces without mods are read from a build code.
+- A step that lifts a resistance past the cap says that 75% counts.
+
 **1.75: gem advice you can trust**
 
 - **Fixed: Ancestral Call looked far too good.** It boosts one strike every few seconds, but its number counted every strike as boosted. With SiahZ's Blade of Night it read +116% damage, and it is about 16%.

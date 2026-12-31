@@ -41,7 +41,11 @@ export function factsOf(name: string): SkillFacts | null {
     f = row
       ? {
           kinds: new Set(row[0].split(" ")),
-          weapons: row[1] ? row[1].split(",") : [],
+          // a tower shield you wear goes by the plain name
+          weapons: row[1]
+            .split(",")
+            .filter((w) => w && w !== "Thrown Shield")
+            .map((w) => (w === "TowerShield" ? "Shield" : w)),
           grows: row[2],
           text: row[3],
           supports: row[4],

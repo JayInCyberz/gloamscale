@@ -155,6 +155,11 @@
                           g.to > g.from ? 'text-green-400' : 'text-red-400'
                         "
                         >{{ g.to }}%</b
+                      ><span
+                        v-if="g.to > RES_CAP && g.from < RES_CAP"
+                        class="text-gray-500"
+                      >
+                        ({{ RES_CAP }}% counts)</span
                       >
                     </span>
                   </p>
@@ -368,7 +373,7 @@ import { AppConfig, saveConfig } from "../Config";
 import { Host } from "../background/IPC";
 import { useLeagues } from "../background/Leagues";
 import { useClientLog } from "../client-log/client-log";
-import { Element, ELEMENTS, WornItem } from "./config";
+import { Element, ELEMENTS, RES_CAP, WornItem } from "./config";
 import { wornFrom } from "./build";
 import { baseClass, untouched } from "./kit";
 import DamageView from "./DamageView.vue";

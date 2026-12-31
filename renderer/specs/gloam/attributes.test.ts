@@ -65,6 +65,38 @@ describe("missing attributes", () => {
   });
 });
 
+describe("a slot the app can't read", () => {
+  it("isn't called empty", () => {
+    const cfg = you();
+    const empty = () => suggest(cfg).some((s) => /empty gloves/.test(s.title));
+    cfg.res = { cold: 0, fire: 0, lightning: 0, chaos: 0 };
+    expect(empty()).toBe(true);
+    cfg.character!.unread = ["Gloves (Plague Hold)"];
+    expect(empty()).toBe(false);
+  });
+});
+
+describe("a skill that asks for a shield", () => {
+  it("takes a tower shield for one", () => {
+    const cfg = you();
+    cfg.character!.skills = [
+      {
+        name: "Shield Wall",
+        level: 9,
+        quality: 0,
+        supports: ["a", "b"],
+        sets: [1],
+      },
+    ];
+    const hold = (category: string) => {
+      cfg.worn[1] = { slot: "Set I off hand", name: "z", mods: [], category };
+      return suggest(cfg).find((s) => s.id === "weapon-Shield Wall")?.title;
+    };
+    expect(hold("Shield")).toBeUndefined();
+    expect(hold("Dagger")).toBe("Shield Wall needs a shield");
+  });
+});
+
 describe("the rune for a weapon", () => {
   const armed = () => {
     const cfg = you();

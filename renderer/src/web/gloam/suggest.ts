@@ -177,7 +177,7 @@ function plan(
     out.push({
       id: `weapon-${skill}`,
       group: "cheap",
-      title: `${skill} needs ${needs.length > 3 ? "another weapon" : `a ${needs.map((n) => sayKindOf(n).toLowerCase()).join(" or ")}`}`,
+      title: `${skill} needs ${needs.every((n) => /Shield|Targe|Buckler/.test(n)) ? "a shield" : needs.length > 3 ? "another weapon" : `a ${needs.map((n) => sayKindOf(n).toLowerCase()).join(" or ")}`}`,
       why: "You hold none of the kinds it works with, in either weapon set.",
       because:
         "The game lets you socket the gem anyway and only greys the skill out, which is easy to miss.",
@@ -316,6 +316,8 @@ function plan(
       if (runed.has(slot)) continue;
       // without an import, a missing piece only means it was never saved
       if (!item && !character) continue;
+      // there is something, only what it is can't be told
+      if (!item && character!.unread.some((u) => u.startsWith(slot))) continue;
       const kind = CATEGORY[slot] ?? kindFor(slot, worn, style);
       if (!kind) continue;
       const base: Res = {};
