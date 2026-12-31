@@ -135,6 +135,14 @@ describe("why a build works", () => {
     expect(job("Life Leech III")).toBe("Keeps you alive");
     expect(job("Astral Projection")).toBe("Reach");
     expect(other.main).toBe(false);
+    // its only number is a price, so its text comes first
+    expect(supportWhy("Second Wind II", why).text).toMatch(
+      /^Supports .*extra uses.*40% less/,
+    );
+    expect(supportWhy("Execute III", why).text).toMatch(
+      /^Supported Skills deal 30% more/,
+    );
+    expect(supportWhy("Oisin's Oath", why).text).toMatch(/no text/);
     expect(supportWhy("No such support", why)).toMatchObject({
       job: "",
       lines: [],

@@ -56,12 +56,17 @@ export interface Coach {
   mistakes: Array<{ text: string; why: string }>;
 }
 
-/** skills that come from a gem, so a read-in character shows them */
-const GEMS: Record<string, string> = {
+/** gems that say you play this build; a read-in character shows them */
+const OWN: Record<string, string> = {
   "Blade of Night": "Cut it from an uncut skill gem, from level 6.",
   "Shadow Assault": "Cut it from an uncut skill gem, from level 14.",
   "Ethereal Knives": "Cut it from an uncut skill gem.",
   "Eclipse": "Needs a level 13 uncut skill gem, from about level 52.",
+};
+/** the ones to look for on it; others use Shroud too */
+const GEMS: Record<string, string> = {
+  ...OWN,
+  Shroud: "Cut it from an uncut skill gem.",
 };
 
 export const has = (skills: SkillInfo[], name: string) =>
@@ -73,9 +78,7 @@ export function isEclipse(cfg: GloamConfig): boolean {
   if (!who) return true;
   if (who.ascendancy === "Infiltrator") return false;
   // a Shadow without any of the build's skills plays something else
-  return (
-    !who.skills.length || Object.keys(GEMS).some((g) => has(who.skills, g))
-  );
+  return !who.skills.length || Object.keys(OWN).some((g) => has(who.skills, g));
 }
 
 const list = (names: string[]) =>

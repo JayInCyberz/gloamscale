@@ -205,7 +205,7 @@ describe("how to play", () => {
       .filter((s) => s.missing)
       .map((s) => s.skill);
     expect(new Set(missing)).toEqual(
-      new Set(["Blade of Night", "Ethereal Knives"]),
+      new Set(["Shroud", "Blade of Night", "Ethereal Knives"]),
     );
     expect(c.swap.title).toBe("Stay on set I for now");
   });

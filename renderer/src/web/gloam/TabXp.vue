@@ -91,8 +91,15 @@
           >{{ cfg.campaignDone.length }} of {{ CAMPAIGN.length }}</span
         >
         <div class="flex-1" />
+        <button class="btn" data-test="tick-all" @click="tickAll">
+          {{ allDone ? "Untick all" : "Tick all" }}
+        </button>
         <ui-toggle v-model="resOnly">Resistances only</ui-toggle>
       </div>
+      <p v-if="inMaps && !allDone" class="mb-1 text-gray-400">
+        Through the campaign already? Tick all, then untick what you skipped.
+        What stays open is still there to fetch, and it is free.
+      </p>
       <ul>
         <li v-for="c in shown" :key="c.id">
           <label :class="[$style.bonus, { [$style.done]: isDone(c.id) }]">
@@ -171,6 +178,13 @@ const shown = computed(() =>
   resOnly.value ? CAMPAIGN.filter((c) => c.res) : CAMPAIGN,
 );
 const isDone = (id: string) => cfg.value.campaignDone.includes(id);
+const allDone = computed(() => shown.value.every((c) => isDone(c.id)));
+function tickAll() {
+  const ids = shown.value.map((c) => c.id);
+  cfg.value.campaignDone = allDone.value
+    ? cfg.value.campaignDone.filter((x) => !ids.includes(x))
+    : [...new Set([...cfg.value.campaignDone, ...ids])];
+}
 function toggle(id: string) {
   cfg.value.campaignDone = isDone(id)
     ? cfg.value.campaignDone.filter((x) => x !== id)
