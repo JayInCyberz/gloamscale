@@ -130,6 +130,7 @@
     >
       {{ sayCombine(partOf(coinName)!, coinName) }}
     </p>
+    <key-box v-if="coinName" class="mt-2" :name="coinName" />
     <coin-box
       v-if="coinName && !ssf"
       class="mt-2"
@@ -625,6 +626,7 @@ import VersusTable from "../gloam/VersusTable.vue";
 import WrongPrice from "../gloam/WrongPrice.vue";
 import AugmentFit from "../gloam/AugmentFit.vue";
 import CoinBox from "../gloam/CoinBox.vue";
+import KeyBox from "../gloam/KeyBox.vue";
 import { sayCombine } from "../gloam/combine";
 import { useCombos } from "../gloam/use-combos";
 import MyPrice from "../gloam/MyPrice.vue";

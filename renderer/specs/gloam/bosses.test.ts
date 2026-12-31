@@ -7,6 +7,7 @@ import {
   LAUNCH,
   sourcesOf,
   wayIn,
+  bossBehind,
 } from "@/web/gloam/bosses";
 
 const boss = (id: string) => BOSSES.find((b) => b.id === id)!;
@@ -87,5 +88,10 @@ describe("what one try costs", () => {
     for (const b of BOSSES)
       for (const [name] of [...(b.wayIn ?? []), ...(b.halves ?? [])])
         expect(names).toContain(name);
+  });
+  it("knows what a key opens", () => {
+    expect(bossBehind("Faded Crisis Fragment")?.id).toBe("ash");
+    expect(bossBehind("Origin Spark")?.id).toBe("divinity");
+    expect(bossBehind("Chaos Orb")).toBeUndefined();
   });
 });
