@@ -1,3 +1,7 @@
+**1.143: Hold it or sell it, right where you check**
+
+- New: check a stack of currency, a bone, an omen or a rune, and the app says "Hold" or "Sell first" with the reason, as the price list does. It says nothing when it can't tell. (Item page, and the tag when it shows its details)
+
 **1.142: What a key opens**
 
 - New: check a boss key, such as a Faded Crisis Fragment, and the Item page says which boss it lets you in to, what else that takes, what one try costs, and to sell it while your resistances are too low for the fight. (Item page)
