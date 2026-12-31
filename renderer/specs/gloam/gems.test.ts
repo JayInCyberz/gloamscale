@@ -6,6 +6,7 @@ import { defaultGloam, GloamConfig, SkillInfo } from "@/web/gloam/config";
 import {
   emptySupports,
   gemBuys,
+  gemNeeds,
   jewelKinds,
   jewelSockets,
   judgeJewel,
@@ -44,6 +45,17 @@ const price = (name: string) => {
   if (/Skill/.test(name)) return 2 ** (n - 8);
   return /Lesser/.test(name) ? 1 : /Greater/.test(name) ? 20 : 400;
 };
+
+describe("the level a gem asks for", () => {
+  it("goes by the gem's level, for skills that come from a gem", () => {
+    expect(gemNeeds("Shadow Assault", 20)).toBe(90);
+    expect(gemNeeds("Shadow Assault", 13)).toBe(52);
+    expect(gemNeeds("Shadow Assault", 1)).toBe(0);
+    expect(gemNeeds("Explosive Shot", 16)).toBe(66);
+    // from the ascendancy, not a gem
+    expect(gemNeeds("Navira's Oasis", 20)).toBe(0);
+  });
+});
 
 describe("which gem level to buy", () => {
   it("takes the highest one the budget covers", () => {

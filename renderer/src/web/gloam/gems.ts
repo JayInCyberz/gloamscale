@@ -5,12 +5,12 @@ import { uncutFor } from "./spirit-gems";
 import { COACH_SOURCES, has, isEclipse } from "./coach";
 import type { GloamConfig, SkillInfo, WornJewel } from "./config";
 import { PER_LEVEL } from "./damage";
-import { SUPPORT_TIER } from "./gem-data";
+import { SKILL_GEMS, SUPPORT_TIER } from "./gem-data";
 import { gemTier } from "./guide";
 import { rollsFor } from "./jewel-wish";
 import { SUPPORT_ROWS } from "./skill-data";
 import { deals, factsOf, mainSkill, styleOf } from "./style";
-import { levelToBuy, maxGemLevel } from "./suggest";
+import { levelToBuy, maxGemLevel, needsLevel } from "./suggest";
 
 export const GEM_SOURCES = [
   COACH_SOURCES.ninth,
@@ -208,6 +208,13 @@ export function worthHaving(list: SupportGain[]): SupportGain[] {
 /** the ones of a kind cost more than the rest of a build, so they are no advice */
 const cuttable = (list: SupportGain[]) =>
   worthHaving(list).filter((s) => !s.lineage);
+/** The character level a skill gem of this level asks for; 0 for a skill that
+ * comes from an item or the ascendancy rather than a gem */
+export const gemNeeds = (skill: string, gemLevel: number) =>
+  SKILL_GEMS.has(skill) && gemLevel > 1
+    ? needsLevel(Math.min(Math.max(1, Math.floor(gemLevel)), 20))
+    : 0;
+
 export const textOf = (name: string) =>
   SUPPORT_ROWS.find(([n]) => n === name)?.[1] ?? "";
 export const buyOf = (name: string) =>

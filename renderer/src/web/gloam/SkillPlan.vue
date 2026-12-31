@@ -39,6 +39,11 @@
               <span class="tnum text-gray-400"
                 >level {{ s.level
                 }}<template v-if="hitOf(s)">, {{ hitOf(s) }}</template></span
+              ><span
+                v-if="tooHigh(s)"
+                class="tnum block text-red-400"
+                data-test="gem-too-high"
+                >needs character level {{ tooHigh(s) }}</span
               >
             </span>
           </button>
@@ -141,8 +146,8 @@
       </li>
     </ul>
     <p class="text-gray-500">
-      The app doesn't check gem level or attribute requirements here. Each
-      support can be in use once per character, except those that say otherwise.
+      A gem the plan's level {{ level }} can't use yet says so. Each support can
+      be in use once per character, except those that say otherwise.
     </p>
   </div>
 </template>
@@ -153,15 +158,28 @@ import ItemArt from "@/web/ui/ItemArt.vue";
 import type { SkillInfo } from "./config";
 import { skillOf, supportsFor, totalOf } from "./full-damage";
 import { signed } from "./gains";
-import { textOf } from "./gems";
+import { gemNeeds, textOf } from "./gems";
 import { SKILL_ROWS, SUPPORT_ROWS } from "./skill-data";
 import { factsOf } from "./style";
 import { num } from "./useMoney";
 import { MOST_SUPPORTS, usePlanner } from "./use-planner";
 
 /** The skills of the build and what sits in their sockets */
-const { skills, skillSet, planned, addSkill, dropSkill, setSkill, setMain } =
-  usePlanner();
+const {
+  skills,
+  skillSet,
+  planned,
+  level,
+  addSkill,
+  dropSkill,
+  setSkill,
+  setMain,
+} = usePlanner();
+/** the character level the gem asks for, when the plan's level is below it */
+function tooHigh(s: SkillInfo) {
+  const need = gemNeeds(s.name, s.level);
+  return need > level.value ? need : 0;
+}
 const open = shallowRef(-1);
 const names = Object.keys(SKILL_ROWS);
 const supports = new Set(SUPPORT_ROWS.map(([n]) => n));
