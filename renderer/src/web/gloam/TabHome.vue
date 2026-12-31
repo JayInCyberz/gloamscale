@@ -173,7 +173,7 @@ import { AppConfig, saveConfig } from "../Config";
 import { useClientLog } from "../client-log/client-log";
 import { pickFor, planFor, TREES } from "./atlas";
 import { Element, ELEMENTS } from "./config";
-import { bestTier, rankFarms } from "./farms";
+import { bestTier, rankFarms, xpLimit } from "./farms";
 import { attributesOf, addsOf } from "./full-damage";
 import { homeRows } from "./home";
 import { skillsOf } from "./full-damage";
@@ -310,12 +310,14 @@ const pathNext = computed(() => {
 const farms = computed(() =>
   rankFarms({
     tier: tier.value,
-    res: cfg.value.res,
+    res: needRes(cfg.value),
     budgetEx: cfg.value.budgetEx || 0,
     toEx,
   }),
 );
-const xp = computed(() => advise(cfg.value.level, tier.value || 16));
+const xp = computed(() =>
+  advise(cfg.value.level, tier.value || 16, xpLimit(needRes(cfg.value))),
+);
 /** the plan above has these already */
 const inPlan = (id: string) =>
   id === "sales" ||

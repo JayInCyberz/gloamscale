@@ -62,7 +62,7 @@ import {
   worthOf,
 } from "@/web/gloam/tree";
 import { buildRequest, EXPLICIT, tradeIdOf } from "@/web/gloam/shop";
-import { FARMS, isStale, rankFarms, SOURCES } from "@/web/gloam/farms";
+import { FARMS, isStale, rankFarms, SOURCES, xpLimit } from "@/web/gloam/farms";
 import { LINES, readTablet, readWaystone } from "@/web/gloam/maps";
 import { reprice, rivals, tagFromNote } from "@/web/gloam/reprice";
 import { hash, remember } from "@/web/gloam/history";
@@ -224,6 +224,19 @@ describe("xp", () => {
     // no advice to run what can't be opened yet
     expect(advise(99, 10).text).not.toContain("16");
     expect(advise(70, 10).text).toBe("Run tier 10. Full XP starts at tier 1.");
+    // a death costs more than a higher tier brings
+    const res = { fire: 22, cold: -26, lightning: 13, chaos: 0 };
+    expect(advise(74, 10, xpLimit(res)).text).toBe(
+      "Run tier 5 until cold, lightning and fire are at 50%. Full XP starts at tier 3.",
+    );
+    const near = { fire: 75, cold: 60, lightning: 75, chaos: -60 };
+    expect(advise(80, 16, xpLimit(near)).text).toMatch(
+      /^Run tier 10 until cold is at 75%/,
+    );
+    const capped = { ...near, cold: 75 };
+    expect(xpLimit(capped)).toBeNull();
+    // at a high level the lowest tier with full XP is as low as it goes
+    expect(advise(92, 16, xpLimit(res)).text).not.toContain("tier 5 ");
   });
 });
 

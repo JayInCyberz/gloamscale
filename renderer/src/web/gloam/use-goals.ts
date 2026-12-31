@@ -1,3 +1,4 @@
+import { needRes } from "./style";
 import { computed } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import { AppConfig, saveConfig } from "../Config";
@@ -45,7 +46,7 @@ export const useGoals = createGlobalState(() => {
     const c = cfg.value;
     const [pick] = rankFarms({
       tier: bestTier(c),
-      res: c.res,
+      res: needRes(c),
       budgetEx: c.budgetEx || 0,
       toEx,
     }).filter((p) => !p.blockers.length && p.farm.rate);
