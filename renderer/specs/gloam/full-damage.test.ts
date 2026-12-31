@@ -12,6 +12,7 @@ import {
   skillsOf,
   supportsFor,
   totalOf,
+  secondShare,
   toSwap,
 } from "@/web/gloam/full-damage";
 import type {
@@ -205,5 +206,13 @@ describe("the support to give up for another", () => {
     ];
     expect(toSwap(own)?.name).toBe("Culling Strike II");
     expect(toSwap(own.slice(2))).toBeUndefined();
+  });
+});
+
+describe("the second weapon set", () => {
+  it("counts for as much as its best skill does beside the main one", async () => {
+    expect(secondShare(cfg)).toBe(0);
+    await wait();
+    expect(secondShare(cfg)).toBeCloseTo(0.6);
   });
 });
