@@ -1,3 +1,8 @@
+**1.81: the loot filter knows what a drop brings in chaos**
+
+- The loot filter counts what a drop brings in chaos when that is clearly more than its average price, so things like an Essence of Opulence or a Boar Idol light up at what you can really get. Tried on 14 days of real trades: 12 hours later the buyers were still there in 98 of 100 cases, at about the same price. It leaves out what hardly anyone buys with chaos, and what takes a big stack for one chaos.
+- The loot page marks those prices "in chaos". Your own prices still win.
+
 **1.80: campaign bonuses that a build code leaves out**
 
 - Some Path of Building codes leave out what the campaign gives everyone, SiahZ's among them. The app read those builds with 10% too little fire, cold and lightning resistance and 100 too little Spirit. It adds them now, in every number worked out for your build, and says so under What to fix.

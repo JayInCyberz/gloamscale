@@ -120,6 +120,8 @@ export interface Priced {
   ex: number;
   /** place in the tiers */
   tier: number;
+  /** that much only when you ask chaos for it */
+  inChaos?: boolean;
 }
 /** Everything with a price, dearest first */
 export function rankDrops(
@@ -134,7 +136,7 @@ export function rankDrops(
       if (tier === -1 || !(ex > 0) || !Number.isFinite(ex)) return [];
       // hardly traded, so the price may be one person's wish
       if (tier < 2 && r.volume < 1) tier += 1;
-      return [{ name: r.name, ex, tier }];
+      return [{ name: r.name, ex, tier, ...(r.inChaos && { inChaos: true }) }];
     })
     .sort((a, b) => a.tier - b.tier || b.ex - a.ex);
 }

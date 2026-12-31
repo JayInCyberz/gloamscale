@@ -33,6 +33,8 @@ import { OwnTarget, ownRows } from "./own";
 import { useOwn } from "./use-own";
 import { goalOf } from "./suggest";
 import { buildNow } from "./builds";
+import { liftRows, liftsFrom } from "./coins";
+import { useCoins } from "./use-coins";
 import { useMoney } from "./useMoney";
 
 export class FilterError extends Error {
@@ -120,6 +122,7 @@ export const useLoot = createGlobalState(() => {
   const { listExchange, listPriced, dbVersion } = usePoeninja();
   const { rates, divToEx } = useMoney();
   const mine = useOwn();
+  const coins = useCoins();
   /** what must be reached to light up; 0 leaves gear and junk to NeverSink */
   const minEx = computed(
     () => loot.value.minEx ?? (playOf(cfg.value).ssf ? 0 : 10),
@@ -132,8 +135,38 @@ export const useLoot = createGlobalState(() => {
   const market = computed(() => {
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     dbVersion.value;
-    return { rows: listExchange(), div: divToEx(1) ?? 0, priced: listPriced() };
+    const div = divToEx(1) ?? 0;
+    return {
+      rows: liftRows(
+        listExchange(),
+        div,
+        loot.value.lifts,
+        coins.league.value ?? "",
+        Date.now(),
+      ),
+      div,
+      priced: listPriced(),
+    };
   });
+  /** what the last hours on the exchange say, looked up once an hour at most */
+  async function lookAtCoins() {
+    // self-found sells nothing
+    if (!minEx.value) return;
+    await coins.load();
+    const league = coins.league.value;
+    const div = divToEx(1);
+    if (!league || !div || !coins.hours.value.length) return;
+    const now = liftsFrom(
+      listExchange(),
+      div,
+      coins.hours.value,
+      loot.value.lifts,
+      league,
+      Date.now(),
+    );
+    loot.value.lifts = now;
+    saveConfig();
+  }
   const rows = computed(() => {
     const { rows, div } = market.value;
     return div ? ownRows(rows, mine.inEx.value, div) : [];
@@ -407,6 +440,7 @@ export const useLoot = createGlobalState(() => {
     stepName,
     busy,
     save,
+    lookAtCoins,
   };
 });
 
@@ -561,6 +595,13 @@ export function keepFilter() {
   );
   // while you only farm nothing else asks for new prices
   setInterval(() => {
-    if (on()) queuePricesFetch();
+    if (!on()) return;
+    queuePricesFetch();
+    loot.lookAtCoins();
   }, REFRESH_MS);
+  watch(
+    () => on() && ready.value && !kept.value,
+    (now) => now && loot.lookAtCoins(),
+    { immediate: true },
+  );
 }

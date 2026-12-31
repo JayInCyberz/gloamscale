@@ -122,6 +122,8 @@ export interface ExchangeRow {
   volume: number;
   change: number;
   points: Array<number | null>;
+  /** the value is what it brings in chaos, more than its average */
+  inChaos?: boolean;
 }
 
 export interface PricedRow {
