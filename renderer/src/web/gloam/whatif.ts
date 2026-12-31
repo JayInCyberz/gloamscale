@@ -108,6 +108,8 @@ export interface WhatIf {
   warnings: string[];
 }
 
+/** marks the warnings that go by sums; the engine's word is better */
+export const DROPS = "drops to";
 const ATTR = [
   ["str", "Str", "Strength"],
   ["dex", "Dex", "Dexterity"],
@@ -174,7 +176,7 @@ export function whatIf(me: Me, swaps: Swaps, rerune: boolean): WhatIf {
       const need = s[`Req${stat}`];
       if (need != null && s[stat] >= need && s[stat] + by < need) {
         warnings.push(
-          `${name} drops to ${Math.round(s[stat] + by)}, and something you use needs ${Math.round(need)}.`,
+          `${name} ${DROPS} ${Math.round(s[stat] + by)}, and something you use needs ${Math.round(need)}.`,
         );
       }
     }

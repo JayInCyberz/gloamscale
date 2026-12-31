@@ -20,6 +20,9 @@ it("says what a piece leaves you short of", () => {
   expect(sayLack({ ...lack, off: [] }, "Far Step")).toBe(
     "You are short of Dexterity already, and it takes 13 more: 39 short in all.",
   );
+  expect(sayLack(lack, ["Rift Stride", "Dread Bite"])).toBe(
+    "You can't use Rift Stride yet: you would have 59 Dexterity, 39 too few.",
+  );
   expect(ownName("Item Class: Boots\r\nRarity: Rare\r\nFar Step\r\nX")).toBe(
     "Far Step",
   );

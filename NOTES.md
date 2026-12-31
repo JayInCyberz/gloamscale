@@ -1,3 +1,7 @@
+**1.116: What a change of gear switches off**
+
+- Gear what-if names the pieces you couldn't use yet and what the change would switch off for want of an attribute. Before, it only said that something you use needs more.
+
 **1.115: The build of 1.114 mended**
 
 - The app can be built for publishing again: a type check in 1.114 stopped it.
