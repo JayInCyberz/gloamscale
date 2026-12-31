@@ -1,3 +1,7 @@
+**1.161: An Invoker, not a Invoker**
+
+- Fix: names that start with a vowel sound got "a" in front: "a Invoker", "a Amethyst Charm", "a Artificer's Orb", "The trade site wants a 8 s break". They get "an" now. (Build checklist, Character, Item page, Gems and jewels, the slot planner, flasks and charms, trial keys, unidentified uniques, the trade site's break)
+
 **1.160: One map, one piece**
 
 - Fix: counts of one read "1 maps", "1 pieces" or "1 listings have". They say "1 map", "1 piece" and "One listing has" now. (Farm session, Your gear on Character, the slot planner, white bases on the Item page, Flips, Patch, Deaths)

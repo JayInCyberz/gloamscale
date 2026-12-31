@@ -456,6 +456,7 @@ import { skillsOf } from "./full-damage";
 import { both, sayGain, sayRate } from "./gains";
 import { Offer, shop, ShopResult } from "./shop";
 import { num, useMoney } from "./useMoney";
+import { aOrAn } from "./words";
 
 /** as many steps as fit in your head; the rest unfolds */
 const FIRST = 5;
@@ -562,7 +563,7 @@ async function load(text: string) {
     const cls = baseClass(found.info.className);
     if (c.character && now && cls && cls !== now) {
       throw new PobError(
-        `This is a ${found.info.className}, and ${titleOf(me.value)} is a ${now}. Pick or add the right character at the top first. Nothing was changed.`,
+        `This is ${aOrAn(found.info.className)}, and ${titleOf(me.value)} is ${aOrAn(now)}. Pick or add the right character at the top first. Nothing was changed.`,
       );
     }
     keepStart(c);

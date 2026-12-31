@@ -4,6 +4,7 @@ import { ItemCategory, ParsedItem } from "@/parser";
 import { Element, ELEMENTS, GloamConfig } from "./build";
 import { needRes, styleOf } from "./style";
 import { goalOf, takeLess } from "./suggest";
+import { aOrAn } from "./words";
 
 type Tier = [name: string, level: number, amount: number, seconds: number];
 const FLASKS: Record<"Life" | "Mana", Tier[]> = {
@@ -101,7 +102,7 @@ function sayCharm(name: string, cfg: GloamConfig, level: number): string {
   // what the other one would do for you, if that is more
   const other =
     lacks(first) > lacks(el) && lacks(first) > 0
-      ? ` You lack more ${first} resistance, so a ${RES_CHARM[first][0]} does more for you.`
+      ? ` You lack more ${first} resistance, so ${aOrAn(RES_CHARM[first][0])} does more for you.`
       : "";
   if (have >= goalOf(el) && el !== "chaos")
     return `Your ${el} resistance is at its cap already, so it adds nothing.${other}`;

@@ -20,6 +20,7 @@ import {
 } from "./kit";
 import { classNow } from "./profiles";
 import { SKILL_ROWS } from "./skill-data";
+import { aOrAn } from "./words";
 
 export const HITS = ["Fire", "Cold", "Lightning", "Chaos", "Physical"] as const;
 export type Hit = (typeof HITS)[number];
@@ -245,7 +246,7 @@ export function styleOf(cfg: GloamConfig): PlayStyle {
 
 /** "Lightning Arrow, a ranged attack" */
 export function sayStyle(s: PlayStyle): string {
-  if (!s.main) return `a ${s.className}, before any skills are read in`;
+  if (!s.main) return `${aOrAn(s.className)}, before any skills are read in`;
   const what =
     s.way === "minion"
       ? "minions"

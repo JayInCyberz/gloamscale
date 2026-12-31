@@ -35,6 +35,7 @@ import {
 import { signed } from "./gains";
 import { emptyCoins } from "./coin-slots";
 import { fitOf, forYou, resOf, RES_KEY, RES_TOP, STAT_LABELS } from "./build";
+import { aOrAn } from "./words";
 
 export { CHAOS_GOAL };
 export const goalOf = (el: Element) => (el === "chaos" ? CHAOS_GOAL : RES_CAP);
@@ -225,7 +226,7 @@ function plan(
     out.push({
       id: `weapon-${skill}`,
       group: "cheap",
-      title: `${skill} needs ${needs.every((n) => /Shield|Targe|Buckler/.test(n)) ? "a shield" : needs.length > 3 ? "another weapon" : `a ${needs.map((n) => sayKindOf(n).toLowerCase()).join(" or ")}`}`,
+      title: `${skill} needs ${needs.every((n) => /Shield|Targe|Buckler/.test(n)) ? "a shield" : needs.length > 3 ? "another weapon" : aOrAn(needs.map((n) => sayKindOf(n).toLowerCase()).join(" or "))}`,
       why: "You hold none of the kinds it works with, in either weapon set.",
       because:
         "The game lets you socket the gem anyway and only greys the skill out, which is easy to miss.",
@@ -287,7 +288,7 @@ function plan(
         group: "cheap",
         title: isEmpty
           ? putIn(name, 1, slot)
-          : `Add a socket to your ${inText(slot)} for a ${name}`,
+          : `Add a socket to your ${inText(slot)} for ${aOrAn(name)}`,
         why: isEmpty
           ? "The socket is empty."
           : "An Artificer's Orb adds the socket.",
@@ -360,9 +361,9 @@ function plan(
         ? "An empty socket on a weapon is damage you already paid for."
         : best === iron
           ? `Its ${iron.pct}% increased physical damage beats what a cold, fire or lightning rune adds, because this weapon has a lot of physical damage.`
-          : `${/^[AEIOU]/.test(iron.rune) ? "An" : "A"} ${iron.rune} would add only about ${Math.round(iron.adds)}: its ${iron.pct}% joins the physical bonus the weapon has already, and counts from the bare weapon.${
+          : `${aOrAn(iron.rune).replace(/^a/, "A")} would add only about ${Math.round(iron.adds)}: its ${iron.pct}% joins the physical bonus the weapon has already, and counts from the bare weapon.${
               best.of === "lightning" && cold
-                ? ` If you want more freeze, take a ${cold.rune}, about ${Math.round(cold.adds)} cold.`
+                ? ` If you want more freeze, take ${aOrAn(cold.rune)}, about ${Math.round(cold.adds)} cold.`
                 : ""
             }`,
       gains: [],
@@ -718,7 +719,7 @@ function blindGear({ cfg, level, unseen, res, needs }: Blind): Suggestion[] {
     out.push({
       id: `gear-${slot}`,
       group: "gear",
-      title: `Look for a ${what} with ${els.join(" and ")} resistance`,
+      title: `Look for ${aOrAn(what)} with ${els.join(" and ")} resistance`,
       why: `Your ${unseen.has("Left ring") ? what : inText(slot)} isn't read in, so this counts as if it gave no resistance. Take one that gives more than yours does.`,
       because:
         "Rings and belts have no armour or evasion of their own, so a cheap one with the right resistances costs you the least.",

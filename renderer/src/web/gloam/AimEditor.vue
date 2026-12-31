@@ -139,6 +139,7 @@ import {
 } from "./planner";
 import { withHeadings } from "./pob";
 import { usePlanner } from "./use-planner";
+import { aOrAn } from "./words";
 
 /** Which base and which mods to go for in one slot */
 const props = defineProps<{ slotName: string }>();
@@ -180,7 +181,7 @@ const suitless = computed(() => {
     return `It needs level ${b.level}, and the build is level ${build.value.level}.`;
   return suits(b, build.value.className)
     ? ""
-    : `It needs attributes a ${build.value.className} has little of.`;
+    : `It needs attributes ${aOrAn(build.value.className)} has little of.`;
 });
 
 const picks = reactive<Record<SideId, Array<AimMod | null>>>({

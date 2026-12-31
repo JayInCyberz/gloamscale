@@ -7,6 +7,7 @@ import { SPIRIT_GEMS } from "./spirit-gems";
 import { mainSkill } from "./style";
 import { listed, needsLevel } from "./suggest";
 import { ascendancyPointsByAreaLevel } from "@/web/price-check/filters/create-item-filters";
+import { aOrAn } from "./words";
 
 type PriceEx = (name: string) => string;
 
@@ -49,7 +50,7 @@ function sayTrial(item: ParsedItem, priceOf: PriceEx): string {
   const hint = item.trials?.ultimatumHint;
   const fate = hint && `${hint} Fate`;
   const worth = fate && priceOf(fate);
-  return `It is a way into the Trial of Chaos${n ? `, ${n} rounds long` : ""}. Take the modifiers your build ignores, and leave with what you have if a round goes badly. ${points}${fate ? ` The word on it says it can end with a ${fate}${worth ? `, worth ${worth}` : ""}.` : ""}`;
+  return `It is a way into the Trial of Chaos${n ? `, ${n} rounds long` : ""}. Take the modifiers your build ignores, and leave with what you have if a round goes badly. ${points}${fate ? ` The word on it says it can end with ${aOrAn(fate)}${worth ? `, worth ${worth}` : ""}.` : ""}`;
 }
 
 const HONOUR = /([\d.]+)(?:\([^)]*\))?% to Honour Resistance/;

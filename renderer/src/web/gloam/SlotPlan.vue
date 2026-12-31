@@ -315,7 +315,7 @@
             Or finish one that is half done
           </h4>
           <p class="text-gray-300">
-            Look for a {{ aim.base }} with
+            Look for {{ aOrAn(aim.base) }} with
             {{
               half.has
                 .map((m) => m.label)
@@ -430,6 +430,7 @@ import { useGoals } from "./use-goals";
 import { num, useMoney } from "./useMoney";
 import { usePlanner } from "./use-planner";
 import WhyBox from "./WhyBox.vue";
+import { aOrAn } from "./words";
 
 /** One slot of the build: what is there, what should be, and how to get it */
 const props = defineProps<{ slotName: string }>();

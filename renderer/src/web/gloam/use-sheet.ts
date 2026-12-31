@@ -24,6 +24,7 @@ import { goalOf } from "./suggest";
 import { keepReading, keepStart } from "./progress";
 import { useProfiles } from "./use-profiles";
 import { say } from "./use-loot";
+import { aOrAn } from "./words";
 
 const unit = (c: SheetChange) =>
   (ELEMENTS as readonly string[]).includes(c.what) ? "%" : "";
@@ -98,7 +99,7 @@ export const useSheet = createGlobalState(() => {
     if (fits.length !== 1) {
       const me = titleOf(charRows(cfg).find((r) => r.now)!);
       throw new Error(
-        `This is ${/^[AEIOU]/.test(read.className) ? "an" : "a"} ${read.className}, and ${me} is a ${now}. Pick or add the right character first. Nothing was changed.`,
+        `This is ${aOrAn(read.className)}, and ${me} is ${aOrAn(now)}. Pick or add the right character first. Nothing was changed.`,
       );
     }
     turnTo(fits[0].id);

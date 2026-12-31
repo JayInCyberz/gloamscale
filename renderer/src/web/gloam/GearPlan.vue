@@ -181,6 +181,7 @@ import { ELEMENTS } from "./config";
 import { goalOf, unseenSlots } from "./suggest";
 import { useGearPlan } from "./use-gear-plan";
 import { useMoney } from "./useMoney";
+import { aOrAn } from "./words";
 
 const cfg = computed(() => AppConfig().gloam);
 const unseen = computed(() => unseenSlots(cfg.value).length);
@@ -226,7 +227,7 @@ function runeText(runes: Array<{ name: string }>) {
   const count = new Map<string, number>();
   for (const r of runes) count.set(r.name, (count.get(r.name) ?? 0) + 1);
   return [...count]
-    .map(([name, n]) => (n > 1 ? `${n} × ${name}` : `a ${name}`))
+    .map(([name, n]) => (n > 1 ? `${n} × ${name}` : aOrAn(name)))
     .join(" and ");
 }
 const clock = (t: number) =>

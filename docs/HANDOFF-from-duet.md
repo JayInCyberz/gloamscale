@@ -6,11 +6,17 @@ How this work runs, as Jay set it: small finished versions, one pull request eac
 
 ## Where we are
 
-- **On main:** 1.160 (merged 31 Dec, Jay's yes). Published is still 1.156 until Jay presses Run workflow.
+- **On main:** 1.161 (merged 31 Dec, Jay's yes). Published is still 1.156 until Jay presses Run workflow.
 - **Merging:** Jay said yes on 31 Dec to merging each version once its tests pass. Publishing stays his press.
 - **Tests:** packages are installed in the Duet session now; build and the full vitest suite (1,490 tests) passed before each merge.
 - **Pull requests are now tested on GitHub too** (#109), so a red test shows before a merge.
 - **Next:** app fixes again, found by reading items and pages the way the nonstop session did.
+
+## 1.161: An Invoker, not a Invoker (#111)
+
+- New `words.ts` with `aOrAn(word)`: "an" before a vowel sound, also "an 8 s" and "an 11 s"; "a unique", "a one hand mace". Tested in `words.test.ts`.
+- Used where a filled-in name followed a fixed "a": class names (`BuildCheck.vue`, `TabCharacter.vue`, `use-sheet.ts`, `style.ts`, `AimEditor.vue`, `lacks.ts`), charms (`belt.ts`), runes and orbs (`suggest.ts`, `GearPlan.vue`, `GemView.vue`), bases (`SlotPlan.vue`, `unidentified.ts`, `suggest.ts`), fates (`keys-gems.ts`), the trade site's break (`live.ts`, `SearchesLeft.vue`).
+- Left as they were, since they already check the first letter: `guide.ts` `aOr`, `style.ts` line ~363, `suggest.ts` ~170, `JewelNext.vue`, `JewelRanks.vue`.
 
 ## 1.160: One map, one piece (#110)
 

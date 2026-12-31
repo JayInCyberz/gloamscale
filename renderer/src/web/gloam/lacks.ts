@@ -4,6 +4,7 @@
 import type { EngineLack } from "@ipc/engine";
 import { KITS } from "./kit";
 import { ATTRS, listed, plainNames } from "./suggest";
+import { aOrAn } from "./words";
 
 const nameOf = (attr: EngineLack["attr"]) =>
   ATTRS.find(([a]) => a === attr)![1];
@@ -38,7 +39,7 @@ export function sayForeign(
       return `${asks[a]} ${nameOf(attr)}`;
     });
   return odd.length
-    ? `It asks for ${listed(odd)}, and a ${className} gets little of that. Look at your own number first.`
+    ? `It asks for ${listed(odd)}, and ${aOrAn(className)} gets little of that. Look at your own number first.`
     : "";
 }
 /** For the tag: "34 Dexterity short" */
