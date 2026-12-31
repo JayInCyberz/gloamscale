@@ -1,3 +1,7 @@
+**1.124: The skill that does the damage**
+
+- A build code made from your character points at the skill with the most gems, which can be a weak one: on a level 74 Assassin the app went by Whirling Blades with 37 damage a second, though Shadow Assault does 156. When another of your skills does at least three times as much, damage, advice and explanations go by that one. A skill you pick yourself under Your damage always wins.
+
 **1.123: Pieces your class can seldom wear**
 
 - The item page says when a piece asks for an attribute your class gets little of, such as 101 Strength on a Shadow, as long as your own attributes aren't known. With a character read in it already names what you are short of.

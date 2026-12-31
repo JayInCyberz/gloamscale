@@ -108,13 +108,26 @@ export interface PlayStyle {
 export const playOf = (cfg: Pick<GloamConfig, "play">): PlayConfig =>
   cfg.play ?? { main: null, ssf: false, hard: false };
 
-/** by build code: the skill the damage engine found to be the strongest */
-const strongest = shallowReactive(new Map<string, string>());
-export function setStrongest(code: string, skill: string) {
-  if (strongest.get(code) === skill) return;
-  if (strongest.size > 20) strongest.clear();
-  strongest.set(code, skill);
+/** by build code: the skill the damage engine found to be the strongest, and
+ * what each does a second */
+interface Lead {
+  skill: string;
+  does: Record<string, number>;
 }
+const strongest = shallowReactive(new Map<string, Lead>());
+export function setStrongest(
+  code: string,
+  skill: string,
+  does: Lead["does"] = {},
+) {
+  const was = strongest.get(code);
+  if (was?.skill === skill && JSON.stringify(was.does) === JSON.stringify(does))
+    return;
+  if (strongest.size > 20) strongest.clear();
+  strongest.set(code, { skill, does });
+}
+/** so many times as strong as the one the code points at, and that one was no choice */
+const FAR = 3;
 
 /** The skill the damage comes from: yours to say, then the import, then the
  * engine's word, then a guess */
@@ -124,7 +137,8 @@ export function mainSkill(cfg: GloamConfig): string | null {
   if (said && skills.some((s) => s.name === said)) return said;
   // the numbers go by this one then, so the words have to as well
   const found =
-    !cfg.character?.main?.length && strongest.get(cfg.character?.code ?? "");
+    !cfg.character?.main?.length &&
+    strongest.get(cfg.character?.code ?? "")?.skill;
   if (found && skills.some((s) => s.name === found)) return found;
   // Path of Building points at the first group until someone picks one, so that
   // alone doesn't make a skill you use now and then the one you fight with
@@ -138,7 +152,19 @@ export function mainSkill(cfg: GloamConfig): string | null {
         (!f.kinds.has("Persistent") || f.kinds.has("CreatesMinion")) &&
         !(first && f.kinds.has("Cooldown")),
     );
-  if (given) return given.name;
+  if (given) {
+    // an import points at the group with the most gems, whatever it does
+    const lead = strongest.get(cfg.character?.code ?? "");
+    const does = lead?.does[given.name] ?? 0;
+    const f = lead && factsOf(lead.skill);
+    return f &&
+      does > 0 &&
+      lead.does[lead.skill] >= FAR * does &&
+      !f.kinds.has("Cooldown") &&
+      skills.some((s) => s.name === lead.skill)
+      ? lead.skill
+      : given.name;
+  }
   // the one with the most supports and levels is the one you invested in
   const score = (s: SkillInfo) => {
     const f = factsOf(s.name);
