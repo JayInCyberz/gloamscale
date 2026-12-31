@@ -1,3 +1,9 @@
+**1.103: A shopping list**
+
+- What to fix has a shopping list: everything the steps ask you to buy on the currency exchange, added up, with what to offer in whole coins. It names the coin that costs least, which matters: a Greater Glacial Rune costs about four times as much in chaos as in exalted right now.
+- Fixed: for buffs and other skills that take Spirit, the app named an Uncut Skill Gem. They are cut from an Uncut Spirit Gem, which has its own price.
+- Steps that raise a gem show what the gem costs.
+
 **1.102: Priorities from your own build**
 
 - Priorities work themselves out when you read a character in: the app tries one good roll of each stat on your whole build. Until now they started from a rule of thumb for your class, unless you pressed a button for it. Priorities you set by hand stay, and beside a build you follow its own gear still says what counts.

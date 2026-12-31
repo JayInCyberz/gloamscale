@@ -1,6 +1,7 @@
 // Which gem level, support or jewel to buy next. The order of skills and supports
 // comes from the guides in coach.ts, read on 30 December 2026. Support numbers and
 // which jewel can roll what come from Path of Building's data of the same day.
+import { uncutFor } from "./spirit-gems";
 import { COACH_SOURCES, has, isEclipse } from "./coach";
 import type { GloamConfig, SkillInfo, WornJewel } from "./config";
 import { PER_LEVEL } from "./damage";
@@ -150,7 +151,6 @@ const ORB: Record<number, string> = {
 };
 
 type Price = (name: string) => number | null;
-const uncut = (level: number) => `Uncut Skill Gem (Level ${level})`;
 
 /** The level to buy: the highest you can use that your budget covers */
 export function levelToBuy(
@@ -158,7 +158,10 @@ export function levelToBuy(
   level: number,
   budget: number,
   priceOf: Price,
+  /** the skill it is for: some are cut from Spirit gems */
+  skill = "",
 ) {
+  const uncut = (n: number) => uncutFor(skill, n);
   const can = maxGemLevel(level);
   if (can <= now) return null;
   for (let n = can; n > now; n--) {
@@ -264,7 +267,7 @@ export function gemBuys(
 
   for (const s of skills) {
     const share = shareOf(s.name);
-    const to = levelToBuy(s.level, level, budget, priceOf);
+    const to = levelToBuy(s.level, level, budget, priceOf, s.name);
     // Shroud is kept low on purpose: more levels cost more mana
     if (to && !(eclipse && s.name === "Shroud")) {
       const up = to.n - s.level;
@@ -278,7 +281,7 @@ export function gemBuys(
         id: `level-${s.name}`,
         title: `${s.name} to level ${to.n}`,
         gem: s.name,
-        buy: uncut(to.n),
+        buy: uncutFor(s.name, to.n),
         ex: to.ex,
         what: sure
           ? `${percent(known.more)} more damage from ${known.of ?? "it"}. It is level ${s.level} now.`
@@ -424,7 +427,7 @@ export function gemBuys(
       id: `get-${name}`,
       title: `Get ${name}`,
       gem: name,
-      buy: uncut(buy.n),
+      buy: uncutFor(name, buy.n),
       ex: buy.ex,
       what: "Cut it from this gem.",
       why,
@@ -437,7 +440,7 @@ export function gemBuys(
       id: "get-Eclipse",
       title: "Get Eclipse",
       gem: "Eclipse",
-      buy: uncut(buy.n),
+      buy: uncutFor("Eclipse", buy.n),
       ex: buy.ex,
       what: "While it runs, every attack counts as made from Stealth.",
       why: "The whole build turns on it, so it comes before any upgrade.",

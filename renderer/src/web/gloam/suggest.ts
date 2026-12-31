@@ -1,5 +1,6 @@
 // What to fix first on an imported character. Rules of thumb; prices only pick
 // the runes.
+import { uncutFor } from "./spirit-gems";
 import { ItemCategory } from "@/parser/meta";
 import {
   Element,
@@ -416,9 +417,10 @@ function plan(
             : s.more > 0.003
               ? `That gives your main skill ${signed(s.more)} damage. `
               : "Your damage stays the same, only its own effect grows. "
-        }Use a higher uncut gem on it, and check its attribute requirement first.`,
+        }Use the uncut gem on it, and check its attribute requirement first.`,
         because: sayGrowth(s.name),
         gains: [],
+        buy: uncutFor(s.name, can),
       });
     }
     for (const s of character.skills.filter((s) => s.supports.length < 2)) {
