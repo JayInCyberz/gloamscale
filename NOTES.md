@@ -1,3 +1,10 @@
+**1.88: jewellery bases for your build, and no chaos hunt for the immune**
+
+- **Rings, amulets and belts to craft on are ranked by what is built into them for your build.** The base list on Craft a piece shows it in damage and survival, best first.
+- **Builds with Chaos Inoculation are no longer told to get chaos resistance.** They are immune to chaos, but What to fix, Home, the gear plan, the farm list, the loot filter and the boss pages still counted it as missing.
+- What to fix no longer says you are short of a resistance for the sake of one or two percent.
+- Amulets that come with one of several skills list them in plain words.
+
 **1.87: priorities worked out on your build**
 
 - **Priorities from your own build.** "Work them out on my build" tries one good roll of each stat on your whole build and sets the sliders by what it adds in damage and survival. The percentages stand next to them. Every fit score, search and list of upgrades goes by these sliders, and until now they came from a rule of thumb.

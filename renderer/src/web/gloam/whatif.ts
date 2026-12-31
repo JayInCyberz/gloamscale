@@ -191,6 +191,7 @@ export function whatIf(me: Me, swaps: Swaps, rerune: boolean): WhatIf {
   for (const r of res) {
     if (
       r.from != null &&
+      !(r.el === "chaos" && me.style?.ci) &&
       r.to! < r.from &&
       r.to! < (r.el === "chaos" ? 0 : RES_CAP) - 0.5 &&
       r.from - r.to! >= 5

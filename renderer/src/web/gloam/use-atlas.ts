@@ -1,4 +1,5 @@
 // The atlas tree view and the home page share this: the data, your marks, the plan.
+import { needRes } from "./style";
 import { computed, shallowRef } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import { AppConfig } from "../Config";
@@ -43,7 +44,7 @@ export const useAtlas = createGlobalState(() => {
     if (own) return own;
     return rankFarms({
       tier: bestTier(cfg.value),
-      res: cfg.value.res,
+      res: needRes(cfg.value),
       budgetEx: cfg.value.budgetEx || 0,
       toEx,
     })[0].farm;

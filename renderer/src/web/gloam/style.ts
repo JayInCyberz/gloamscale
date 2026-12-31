@@ -395,6 +395,11 @@ export function weightsForStyle(s: PlayStyle): Record<string, number> {
   if (s.ci) Object.assign(w, { life: 0, chaosRes: 0, es: 5 });
   return s.hard ? harder(w) : w;
 }
+/** Your resistances as far as they matter: with Chaos Inoculation chaos can't
+ * hurt you, so that one is left out like an unknown one */
+export const needRes = (cfg: GloamConfig): GloamConfig["res"] =>
+  styleOf(cfg).ci ? { ...cfg.res, chaos: null } : cfg.res;
+
 /** One death ends the character, so staying alive comes first */
 function harder(w: Record<string, number>) {
   for (const k of [

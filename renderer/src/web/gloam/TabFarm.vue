@@ -41,7 +41,7 @@
             <template v-for="el in ELEMENTS" :key="el"
               ><span
                 class="mr-2 whitespace-nowrap"
-                :class="(cfg.res[el] ?? 75) < 50 ? 'text-red-400' : ''"
+                :class="(needRes(cfg)[el] ?? 75) < 50 ? 'text-red-400' : ''"
                 >{{ el }}
                 {{ cfg.res[el] == null ? "?" : `${cfg.res[el]}%` }}</span
               ></template
@@ -247,6 +247,7 @@
 </template>
 
 <script setup lang="ts">
+import { needRes } from "./style";
 import ItemArt from "@/web/ui/ItemArt.vue";
 import { computed, ref, toRef } from "vue";
 import { AppConfig } from "../Config";
@@ -284,7 +285,7 @@ function setTier(n: number) {
 const picks = computed(() =>
   rankFarms({
     tier: tier.value,
-    res: cfg.value.res,
+    res: needRes(cfg.value),
     budgetEx: cfg.value.budgetEx || 0,
     toEx,
   }),

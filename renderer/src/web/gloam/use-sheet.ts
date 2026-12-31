@@ -1,5 +1,6 @@
 // Takes the numbers of the character panel over, from a key press in the game
 // or from a picture pasted on the page.
+import { needRes } from "./style";
 import { shallowRef } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import { readSummary } from "./deaths";
@@ -63,9 +64,10 @@ export const useSheet = createGlobalState(() => {
       unclear: missing,
     };
     saveConfig();
+    const res = needRes(cfg);
     const need = ELEMENTS.filter(
-      (el) => cfg.res[el] != null && cfg.res[el]! < goalOf(el),
-    ).map((el) => `${el} ${goalOf(el) - cfg.res[el]!}%`);
+      (el) => res[el] != null && res[el]! < goalOf(el),
+    ).map((el) => `${el} ${goalOf(el) - res[el]!}%`);
     return {
       title: changes.length
         ? cap(changes.map(changeText).join(", "))

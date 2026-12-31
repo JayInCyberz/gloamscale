@@ -19,7 +19,8 @@
               :label="`Good at level ${mine}`"
             >
               <option v-for="b in picks.yours" :key="b.name" :value="b.name">
-                {{ b.name }}
+                {{ b.name
+                }}{{ adds[b.name] ? `, ${signed(both(adds[b.name]!))}` : "" }}
               </option>
             </optgroup>
             <optgroup :label="picks.yours.length ? 'Others' : 'All'">
@@ -47,6 +48,21 @@
           >That changes how many mods fit on it, and the odds below don't count
           it.</template
         >
+      </p>
+      <p v-if="bestBuilt" class="text-gray-400" data-test="bench-best-built">
+        <template v-if="bestBuilt.name === base"
+          >No other base has more for your build built in:</template
+        >
+        <template v-else
+          >The best built in for your build is
+          <button
+            class="text-ember-400 underline"
+            @click="take(bestBuilt.name)"
+          >
+            {{ bestBuilt.name }}</button>:</template
+        >
+        {{ sayGain(bestBuilt.gain) }}, counted on top of all you wear now. Charm
+        slots, Spirit and skills it grants have no number here.
       </p>
       <p v-if="slot.startsWith('Set')" class="text-gray-400">
         The base decides most of a weapon's damage, and the fit below only
@@ -186,7 +202,9 @@ import CraftWays from "./CraftWays.vue";
 import { Offer, shop } from "./shop";
 import { categoryOf, HANDS, suggest, wantIn } from "./suggest";
 import { WEAPON_KINDS } from "./weapons";
-import { baseOf, basePicks, loadPieceData } from "./pieces";
+import { both, type Gain, sayGain, signed } from "./gains";
+import { linesGain, SEEN } from "./line-gains";
+import { baseOf, basePicks, byBuiltIn, loadPieceData } from "./pieces";
 import { useCraft } from "./use-craft";
 import { num, useMoney } from "./useMoney";
 
@@ -255,12 +273,40 @@ loadPieceData()
 const mine = computed(() =>
   Math.max(cfg.value.character?.level ?? 1, cfg.value.level),
 );
+/** what the built-in lines of rings, amulets and belts add to your build */
+const adds = computed(() => {
+  const kind = kinds.value[slot.value]?.[0] ?? "";
+  const out: Record<string, Gain | undefined> = {};
+  if (!pieces.value || !/^(Ring|Amulet|Belt)$/.test(kind)) return out;
+  for (const name of bench.bases(kind)) {
+    const it = baseOf(name);
+    if (!it?.implicits.length || it.level > mine.value) continue;
+    const gain = linesGain(cfg.value, it.implicits);
+    if (gain && Math.abs(both(gain)) >= SEEN) out[name] = gain;
+  }
+  return out;
+});
 const picks = computed(() => {
   const kind = kinds.value[slot.value]?.[0] ?? "";
   const names = bench.bases(kind);
-  return pieces.value
-    ? basePicks(kind, names, cfg.value.character?.className ?? "", mine.value)
-    : { yours: [], others: names };
+  if (!pieces.value) return { yours: [], others: names };
+  const got = basePicks(
+    kind,
+    names,
+    cfg.value.character?.className ?? "",
+    mine.value,
+  );
+  return {
+    ...got,
+    yours: byBuiltIn(got.yours, (n) =>
+      adds.value[n] ? both(adds.value[n]!) : 0,
+    ),
+  };
+});
+const bestBuilt = computed(() => {
+  const name = picks.value.yours[0]?.name;
+  const gain = name && adds.value[name];
+  return gain && both(gain) > 0 ? { name, gain } : null;
 });
 const bases = computed(() => [
   ...picks.value.yours.map((b) => b.name),
@@ -287,6 +333,10 @@ watch(
   },
   { immediate: true },
 );
+function take(name: string) {
+  base.value = name;
+  chosen = slot.value;
+}
 const level = shallowRef(75);
 const basePrice = shallowRef(1);
 const price = computed(() => Math.max(0, Number(basePrice.value) || 0));

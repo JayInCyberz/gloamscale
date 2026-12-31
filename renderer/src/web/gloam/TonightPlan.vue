@@ -100,7 +100,7 @@ import { worth } from "./checked";
 import { bestTier, comfort, type FarmPick } from "./farms";
 import { go } from "./nav";
 import { AIMS, isOn, Plan, planTonight, sayMins, TIMES } from "./plan";
-import { playOf } from "./style";
+import { playOf, needRes } from "./style";
 import { trendsOf } from "./trends";
 import { useDeals } from "./use-deals";
 import { useFlips } from "./use-flips";
@@ -205,7 +205,7 @@ const tonight = computed(() => {
       tier: tier.value,
       farms: props.farms,
       xp: props.xp,
-      weak: comfort(cfg.value.res).need.map((n) => n.el),
+      weak: comfort(needRes(cfg.value)).need.map((n) => n.el),
       due: ssf ? [] : sales.value.filter((s) => s.nudge.act),
       checked: ssf ? { count: 0, ex: 0 } : worth.value,
       falling: ssf ? [] : falling.value,

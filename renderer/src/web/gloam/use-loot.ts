@@ -25,7 +25,7 @@ import {
   Wanted,
   weaponsOf,
 } from "./loot";
-import { playOf } from "./style";
+import { playOf, needRes } from "./style";
 import { charRows, classNow, titleOf } from "./profiles";
 import { chanceBases } from "./bases";
 import { gemsIn, trashIn, uniqueBases, White } from "./lean";
@@ -114,7 +114,7 @@ export const useLoot = createGlobalState(() => {
   });
   const short = computed(() =>
     ELEMENTS.filter((el) => {
-      const now = cfg.value.res[el];
+      const now = needRes(cfg.value)[el];
       return now != null && now < goalOf(el);
     }),
   );

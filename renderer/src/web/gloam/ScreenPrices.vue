@@ -65,6 +65,7 @@
 </template>
 
 <script setup lang="ts">
+import { needRes } from "./style";
 import ItemArt from "@/web/ui/ItemArt.vue";
 import { computed, shallowRef, watch } from "vue";
 import {
@@ -276,13 +277,19 @@ function hover(e: ScreenRead) {
 }
 
 function remnant(e: ScreenRead) {
-  const { minSellEx, res } = AppConfig().gloam;
-  answer.value = priceRewards(e, theBook(), minSellEx, res, {
-    table,
-    worth: worthOf,
-    fit: (name) =>
-      runeFit(ITEM_BY_REF("ITEM", name)?.[0].augment, AppConfig().gloam),
-  });
+  const { minSellEx } = AppConfig().gloam;
+  answer.value = priceRewards(
+    e,
+    theBook(),
+    minSellEx,
+    needRes(AppConfig().gloam),
+    {
+      table,
+      worth: worthOf,
+      fit: (name) =>
+        runeFit(ITEM_BY_REF("ITEM", name)?.[0].augment, AppConfig().gloam),
+    },
+  );
 }
 
 let press = 0;

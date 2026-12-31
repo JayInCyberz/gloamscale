@@ -6,7 +6,7 @@ import { Host } from "../background/IPC";
 import { ELEMENTS, Lane, TargetTree, TreeSpec } from "./config";
 import { wornFrom } from "./build";
 import { buildId, edited, openNew, shelve } from "./builds";
-import { styleOf } from "./style";
+import { styleOf, needRes } from "./style";
 import { pieceOf } from "./guide";
 import { BuildState, diffBuild, markOf, sameStage } from "./build-diff";
 import { findCode, linkName, PobError, readBuild, readTrees } from "./pob";
@@ -61,7 +61,7 @@ export const useTree = createGlobalState(() => {
   const mine = computed(() => cfg.value.myTree?.spec ?? null);
   const needs = computed((): Needs => ({
     weights: cfg.value.weights,
-    res: { ...cfg.value.res },
+    res: { ...needRes(cfg.value) },
     style: styleOf(cfg.value),
   }));
   const className = computed(() => {
