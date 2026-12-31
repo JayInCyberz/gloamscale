@@ -208,7 +208,8 @@ async function hour(id: number): Promise<FeedHour | null> {
   return data;
 }
 
-export async function loadFlips(league: string) {
+/** The newest finished hours, the newest first */
+export async function loadHours(league: string) {
   names ??= (await (
     await fetch(`${import.meta.env.BASE_URL}data/gloam/exchange-names.json`)
   ).json()) as Record<string, string>;
@@ -226,7 +227,15 @@ export async function loadFlips(league: string) {
   if (!got.length) throw new Error("No finished hour is available yet.");
   if (!got[0].m.size)
     throw new Error(`No exchange trades found for ${league}.`);
-  const all = got.map((g) => g.m);
+  return {
+    hours: got.map((g) => g.m),
+    names,
+    asOf: (got[0].id + 3600) * 1000,
+  };
+}
+
+export async function loadFlips(league: string) {
+  const { hours: all, names, asOf } = await loadHours(league);
   const each = exEach(all[0]);
   return {
     flips: findFlips(all, names),
@@ -236,7 +245,7 @@ export async function loadFlips(league: string) {
       divine: each[DIV] ?? 0,
       chaos: each[CHAOS] ?? 0,
     } as Record<Money, number>,
-    hours: got.length,
-    asOf: (got[0].id + 3600) * 1000,
+    hours: all.length,
+    asOf,
   };
 }

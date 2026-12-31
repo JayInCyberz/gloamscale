@@ -33,6 +33,10 @@ const PAIRS: Array<[Coin, Coin]> = [
   ["chaos", "exalted"],
 ];
 
+/** said where prices are listed, while they come from the exchange's record */
+export const DOWN =
+  "poe.ninja's averages can't be reached. Until they can, prices are averages of finished trades from GGG's own exchange record, without the past week.";
+
 /** Empty until both prices are known */
 export function ratesOf(rows: ExchangeRow[]): Rate[] {
   const value = (coin: Coin) => {

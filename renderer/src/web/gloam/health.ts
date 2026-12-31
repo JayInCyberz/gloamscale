@@ -3,6 +3,7 @@
 import type { Health, Look } from "@ipc/health";
 import { scrub } from "@ipc/scrub";
 import type { UpdateInfo } from "@ipc/types";
+import { DOWN } from "./rates";
 
 export type State = "ok" | "bad" | "wait" | "off";
 export type Group = "game" | "press" | "data" | "files";
@@ -33,6 +34,8 @@ export interface PageFacts {
   league: string;
   leagues: { busy: boolean; error: string | null; count: number };
   prices: { busy: boolean; count: number; omens: number; bones: number };
+  /** the prices are from the exchange's record, the price server is down */
+  fromExchange?: boolean;
   /** omens the crafting advice names that have no price */
   noPrice: string[];
   flips: "busy" | { error: string } | { hours: number; asOf: number } | null;
@@ -315,7 +318,7 @@ export function checkUp(h: Health, p: PageFacts, now: number): Row[] {
     count ? "ok" : busy ? "wait" : "bad",
     "Currency and unique prices",
     count
-      ? `${count} prices loaded.`
+      ? `${count} prices loaded.` + (p.fromExchange ? ` ${DOWN}` : "")
       : busy
         ? "Loading."
         : "Nothing loaded. The price list may be down, or a firewall blocks it.",

@@ -108,6 +108,7 @@ export const useLive = createGlobalState(() => {
     dbVersion,
     kept,
     updatedAt,
+    uniquesAt,
     queuePricesFetch,
   } = usePoeninja();
 
@@ -251,7 +252,11 @@ export const useLive = createGlobalState(() => {
       (plan.value === "average" || item.value?.rarity === ItemRarity.Unique)
       ? priceFromAverage(
           average.value,
-          kept.value ? updatedAt.value : undefined,
+          kept.value
+            ? updatedAt.value
+            : item.value?.rarity === ItemRarity.Unique
+              ? uniquesAt.value
+              : undefined,
         )
       : null;
   });

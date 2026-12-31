@@ -1,3 +1,8 @@
+**1.145: Prices even when the price server is down**
+
+- New: all currency prices came from one server, and with it down for long the app had none. Then it now works them out itself from GGG's own record of finished exchange trades and says so: the rate of a divine, currency, runes, omens and keys. Uniques have no price in that record, so they keep their last one for a day. (Every page with prices; Setup, Check-up)
+- Fix: with "Self-found, I don't trade" on, Upgrade goals and Craft a piece no longer offer to buy. (Character)
+
 **1.144: No selling advice when you don't trade**
 
 - Fix: with "Self-found, I don't trade" on, the boss pages no longer say to sell the keys you find. (Farm, Bosses and Ritual)
