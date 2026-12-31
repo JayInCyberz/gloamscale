@@ -143,8 +143,8 @@
     >
       {{ sayCombine(partOf(coinName)!, coinName) }}
     </p>
-    <p v-if="belt" class="tnum mt-2 text-gray-300" data-test="belt">
-      {{ belt }}
+    <p v-if="goodFor" class="tnum mt-2 text-gray-300" data-test="good-for">
+      {{ goodFor }}
     </p>
     <key-box v-if="coinName" class="mt-2" :name="coinName" />
     <coin-box
@@ -643,6 +643,7 @@ import WrongPrice from "../gloam/WrongPrice.vue";
 import AugmentFit from "../gloam/AugmentFit.vue";
 import CoinBox from "../gloam/CoinBox.vue";
 import { sayBelt } from "../gloam/belt";
+import { sayKeyOrGem } from "../gloam/keys-gems";
 import KeyBox from "../gloam/KeyBox.vue";
 import { sayCombine } from "../gloam/combine";
 import { useNeeds } from "../gloam/use-needs";
@@ -741,9 +742,16 @@ const brings = computed(() => {
     item.value.rawText,
   );
 });
-const belt = computed(() => {
+/** what a flask, charm, uncut gem or trial key is good for */
+const goodFor = computed(() => {
   const at = cfg.value.character?.level || cfg.value.level;
-  return item.value && at > 1 ? sayBelt(item.value, cfg.value, at) : "";
+  const i = item.value;
+  if (!i || at <= 1 || (coinName.value && needOf(coinName.value))) return "";
+  const price = (name: string) => {
+    const ex = itemEx(name);
+    return ex ? fmtEx(ex) : "";
+  };
+  return sayBelt(i, cfg.value, at) || sayKeyOrGem(i, cfg.value, at, price);
 });
 /** the level it asks for, when you aren't there yet */
 const tooHigh = computed(() => {

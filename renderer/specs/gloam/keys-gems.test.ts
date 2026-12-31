@@ -1,0 +1,51 @@
+import { describe, expect, it } from "vitest";
+import type { ParsedItem } from "@/parser";
+import type { GloamConfig } from "@/web/gloam/build";
+import { defaultGloam } from "@/web/gloam/config";
+import { sayKeyOrGem } from "@/web/gloam/keys-gems";
+
+const say = (item: object, cfg: GloamConfig = defaultGloam(), level = 84) =>
+  sayKeyOrGem(item as ParsedItem, cfg, level, () => "105 ex");
+const gem = (refName: string) => ({ info: { refName } });
+const skill = (name: string, level: number) => ({
+  name,
+  level,
+  quality: 0,
+  supports: [],
+  sets: [1],
+});
+
+describe("uncut gems and trial keys", () => {
+  it("knows the level a gem asks for and which of yours it lifts", () => {
+    expect(say(gem("Uncut Skill Gem (Level 20)"))).toContain(
+      "needs character level 90, and you are 84",
+    );
+    expect(say(gem("Uncut Skill Gem (Level 19)"))).toContain("you can use it");
+    const cfg = {
+      ...defaultGloam(),
+      character: {
+        stats: {},
+        skills: [skill("Shadow Assault", 17), skill("Blade of Night", 19)],
+      },
+    } as unknown as GloamConfig;
+    expect(say(gem("Uncut Skill Gem (Level 19)"), cfg)).toBe(
+      "It would lift one of yours to level 19: Shadow Assault (now 17).",
+    );
+    expect(say(gem("Uncut Skill Gem (Level 16)"), cfg)).toContain("to sell");
+  });
+
+  it("says where a trial key leads", () => {
+    const key = (refName: string, trials: object) => ({
+      info: { refName },
+      areaLevel: 80,
+      trials,
+    });
+    expect(say(key("Djinn Barya", { numberOfTrials: 4 }))).toMatch(
+      /4 floors long.* 8 ascendancy points in all\. Zarokh/,
+    );
+    expect(
+      say(key("Inscribed Ultimatum", { ultimatumHint: "Deadly" })),
+    ).toMatch(/ 6 ascendancy points .* Deadly Fate, worth 105 ex\.$/);
+    expect(say(gem("Chaos Orb"))).toBe("");
+  });
+});
