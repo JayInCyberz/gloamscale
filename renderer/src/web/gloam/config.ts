@@ -17,12 +17,13 @@ export const ELEMENTS = ["cold", "chaos", "lightning", "fire"] as const;
 export type Element = (typeof ELEMENTS)[number];
 export const RES_CAP = 75;
 
-/** 0 = useless, 5 = needed now. Cold and chaos weigh most. */
+/** 0 = useless, 5 = needed now. How short each resistance is counts on top, so
+ * none of them starts ahead of the others. */
 export const DEFAULT_WEIGHTS: Record<string, number> = {
-  coldRes: 5,
-  chaosRes: 5,
-  lightRes: 2,
-  fireRes: 1,
+  coldRes: 4,
+  chaosRes: 3,
+  lightRes: 4,
+  fireRes: 4,
   meleeLevel: 3,
   projLevel: 0,
   skillLevel: 0,
@@ -375,6 +376,8 @@ export interface GloamConfig {
   res: Record<Element, number | null>;
   useCaps: boolean;
   weights: Record<string, number>;
+  /** the four resistances start level since 1.99, see levelRes in kit.ts */
+  levelRes?: true;
   play: PlayConfig;
   worn: WornItem[];
   /** below this many exalted an item is not worth a stash slot */
@@ -508,6 +511,7 @@ export const defaultGloam = (): GloamConfig => ({
   res: { cold: null, chaos: null, lightning: null, fire: null },
   useCaps: true,
   weights: { ...DEFAULT_WEIGHTS },
+  levelRes: true,
   play: { main: null, ssf: false, hard: false },
   worn: [],
   minSellEx: 1,

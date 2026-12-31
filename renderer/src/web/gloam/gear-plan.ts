@@ -289,10 +289,14 @@ export function planGear(input: PlanInput): GearPlans {
   const heed = ELEMENTS.map(
     (el) => ((input.weights[RES_KEY[el]] ?? 1) + 0.5) * (RES_CAP / goalOf(el)),
   );
+  // a big hole counts for more than two half as big, so that one element isn't
+  // filled to the cap while another stays near nothing
+  const hole = (gap: number, i: number) =>
+    gap > 0 ? (gap + (gap * gap) / target[ELEMENTS[i]]) * heed[i] : 0;
   const missing = ({ add }: Option) =>
-    add.reduce((n, x, i) => n + Math.max(0, room[i] - x) * heed[i], 0);
+    add.reduce((n, x, i) => n + hole(room[i] - x, i), 0);
   const now = ELEMENTS.reduce(
-    (n, el, i) => n + Math.max(0, target[el] - res[el]) * heed[i],
+    (n, el, i) => n + hole(target[el] - res[el], i),
     0,
   );
 

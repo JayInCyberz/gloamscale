@@ -178,6 +178,24 @@ export const sameWeights = (
   b: Record<string, number>,
 ) => Object.keys(DEFAULT_WEIGHTS).every((k) => (a[k] ?? 0) === (b[k] ?? 0));
 
+/** Up to 1.98 a Shadow began with cold and chaos far ahead of lightning and fire.
+ * Settings that still have just those numbers get the level ones, once. */
+export function levelRes(g: GloamConfig) {
+  if (g.levelRes) return;
+  const keys = ["coldRes", "chaosRes", "lightRes", "fireRes"];
+  const fix = (w?: Record<string, number>) => {
+    const had = keys.map((k) => w?.[k]).join();
+    const hard = had === "5,5,3,2";
+    if (!w || (had !== "5,5,2,1" && !hard)) return;
+    for (const k of keys) w[k] = DEFAULT_WEIGHTS[k] + (hard ? 1 : 0);
+  };
+  for (const at of [g, ...(g.chars ?? []).map((c) => c.data)]) {
+    fix(at?.weights);
+    fix(at?.play?.auto);
+  }
+  g.levelRes = true;
+}
+
 /** Nobody moved a slider since the app last filled them in */
 export const untouched = (
   cfg: Pick<GloamConfig, "weights" | "play">,

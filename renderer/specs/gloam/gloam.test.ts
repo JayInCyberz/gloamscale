@@ -614,11 +614,11 @@ describe("what to fix first", () => {
     expect(why("Dagger")).toContain("Whetstones for weapons");
     expect(why("Dagger")).not.toContain("Scraps");
   });
-  it("starts with cold and chaos, keeps uniques, and wastes no rune", async () => {
+  it("starts with the lowest resistance, keeps uniques, and wastes no rune", async () => {
     const steps = suggest(await load());
     const gear = steps.filter((s) => s.want);
     expect(gear[0].want!.slot).toBe("Right ring");
-    expect(gear[0].want!.must[0].key).toBe("coldRes");
+    expect(gear[0].want!.must[0].key).toBe("lightRes");
     expect(gear.some((s) => s.want!.slot === "Belt")).toBe(false);
     const runes = steps.filter((s) => s.id.startsWith("rune-"));
     expect(runes.length).toBeGreaterThan(0);
@@ -685,7 +685,7 @@ describe("what to fix first", () => {
     const want = suggest(cfg).find((s) => s.want)!.want!;
     const { query } = buildRequest(want, 20, cfg.character, "securable");
     expect(query.stats[0].filters[0]).toEqual({
-      id: "pseudo.pseudo_total_cold_resistance",
+      id: "pseudo.pseudo_total_lightning_resistance",
       value: { min: 20 },
     });
     expect(query.stats[1]).toMatchObject({ type: "count", value: { min: 1 } });

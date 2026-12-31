@@ -50,7 +50,7 @@ describe("priorities worked out on the build", () => {
     cfg.res = { ...cfg.res, cold: 10, fire: 75 };
     cfg.weights.fireRes = 4;
     const { weights } = buildWeights(cfg);
-    expect(weights.coldRes).toBe(5);
+    expect(weights.coldRes).toBe(cfg.weights.coldRes);
     expect(weights.fireRes).toBe(1);
     // three short is no reason to look for more
     cfg.res = { ...cfg.res, cold: 72 };

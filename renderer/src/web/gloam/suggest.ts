@@ -661,8 +661,11 @@ function target(
       ? 0
       : (weights[RES_KEY[el]] ?? 0) *
         (Math.min(roll(el), Math.max(0, goalOf(el) - base[el]!)) / RES_TOP[el]);
+  // of two that a good roll would both fill, the lower one goes first
+  const need = (el: Element) =>
+    worth(el) * (1 + Math.max(0, goalOf(el) - (base[el] ?? 0)) / goalOf(el));
   const els = ELEMENTS.filter((el) => worth(el) > 0.3)
-    .sort((a, b) => worth(b) - worth(a))
+    .sort((a, b) => need(b) - need(a))
     .slice(0, 2);
   const mods = els.map((el) => mod(RES_KEY[el], roll(el), 0.6));
   mods.push(

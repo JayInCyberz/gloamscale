@@ -1,3 +1,9 @@
+**1.99: The lowest resistance comes first**
+
+- **The lowest resistance comes first.** The app started everyone on Shadow with cold and chaos far ahead of lightning and fire, from numbers of 28 December. So a character at 2% lightning was sent for more cold. Now all start level, how short you are decides, and settings nobody changed are brought up to date by themselves. Priorities you set yourself stay.
+- A new ring or piece of armour is looked for with the resistance you lack most first, not in a fixed order.
+- The cheapest gear plan spreads runes over what is lowest, where it could fill cold to the cap and leave lightning near nothing.
+
 **1.98: Bases by your own attributes**
 
 - Craft a piece offers the bases your own attributes allow, not only those usual for your class. A Ritualist in armour and energy shield got only evasion pieces before.
