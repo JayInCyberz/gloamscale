@@ -51,6 +51,24 @@ export interface Sale {
   skip?: boolean;
   /** typed in as sold, so nobody knows how long it was up */
   typed?: boolean;
+  /** a sale that looks like this one; you say whether it is */
+  maybe?: Maybe;
+  /** sales you said were not this one */
+  denied?: string[];
+  /** marked by reading the game's Sales History, so it can be taken back */
+  read?: true;
+}
+/** Where a sale was seen that could be this listing */
+export interface Maybe {
+  /** listings that share it are candidates for the same one sale */
+  id: string;
+  at: number;
+  from: "history" | "trade";
+  /** what it went for, when that could be read */
+  amount?: number;
+  currency?: string;
+  /** the name as it stands there, or the buyer of a trade */
+  said: string;
 }
 
 const HOUR = 36e5;
@@ -117,6 +135,7 @@ export function see(
     ...(seen.est == null &&
       old?.est != null && { est: old.est, thin: old.thin, kind: old.kind }),
     ...(tried.length && { tried }),
+    ...(old?.denied && { denied: old.denied }),
     seenAt: now,
     at: old?.at ?? now,
     pricedAt: same ? old.pricedAt : now,
@@ -140,14 +159,65 @@ export function sell(
 ): Sale[] {
   const hit = list.find((s) => s.key === key && !s.soldAt);
   if (!hit) return list;
+  const { maybe, ...rest } = hit;
   return [
-    ...list.filter((s) => !s.soldAt && s !== hit),
+    ...without(
+      list.filter((s) => !s.soldAt && s !== hit),
+      maybe?.id,
+    ),
     ...newest([
-      { ...hit, soldAt: now, ...(exact && { exact }) },
+      { ...rest, soldAt: now, ...(exact && { exact }) },
       ...list.filter((s) => s.soldAt),
     ]),
   ];
 }
+/** That sale is accounted for, so it can't be another listing too */
+const without = (list: Sale[], id?: string) =>
+  id
+    ? list.map((s) => {
+        if (s.maybe?.id !== id) return s;
+        const { maybe: _, ...rest } = s;
+        return rest;
+      })
+    : list;
+
+export const sellAll = (list: Sale[], keys: string[], now: number): Sale[] =>
+  keys.reduce((l, key) => sell(l, key, now), list);
+
+/** It was that sale: at the price it went for, and with the name it had */
+export function confirm(list: Sale[], keys: string[], now: number): Sale[] {
+  return keys.reduce((l, key) => {
+    const s = l.find((x) => x.key === key && !x.soldAt);
+    if (!s?.maybe) return l;
+    return sell(l.with(l.indexOf(s), settled(s, s.maybe)), key, now);
+  }, list);
+}
+function settled(s: Sale, m: Maybe): Sale {
+  const next = { ...s };
+  if (s.bare && m.from === "history" && m.said !== s.name) {
+    next.name = m.said;
+    delete next.bare;
+  }
+  // in another currency its worth in exalted isn't known here
+  if (m.amount && s.amount > 0 && (m.currency ?? s.currency) === s.currency) {
+    next.ex = (s.ex * m.amount) / s.amount;
+    next.amount = m.amount;
+  }
+  return next;
+}
+export const sayMaybe = (m: Maybe) => `${m.said}|${m.amount}|${m.currency}`;
+/** Still there. The same sale doesn't come up for it again. */
+export const deny = (list: Sale[], key: string): Sale[] =>
+  list.map((s) => {
+    if (s.key !== key || s.soldAt || !s.maybe) return s;
+    const { maybe, ...rest } = s;
+    return maybe.from === "history"
+      ? { ...rest, denied: [...(s.denied ?? []), sayMaybe(maybe)].slice(-5) }
+      : rest;
+  });
+/** You just traded while a buyer waited for this one */
+export const suspect = (list: Sale[], key: string, maybe: Maybe): Sale[] =>
+  list.map((s) => (s.key === key && !s.soldAt ? { ...s, maybe } : s));
 const newest = (sold: Sale[]) =>
   [...sold].sort((a, b) => b.soldAt! - a.soldAt!).slice(0, KEEP_SOLD);
 const sorted = (list: Sale[]) => [
@@ -363,7 +433,7 @@ export function unsell(list: Sale[], key: string, soldAt: number): Sale[] {
   return list.flatMap((s) => {
     if (s.key !== key || s.soldAt !== soldAt) return [s];
     if (again) return [];
-    const { soldAt: _, exact: __, ...open } = s;
+    const { soldAt: _, exact: __, read: ___, ...open } = s;
     return [open];
   });
 }

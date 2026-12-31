@@ -18,12 +18,29 @@
         Only starred
       </label>
     </div>
+    <div
+      v-if="types.length > 1"
+      class="flex flex-wrap gap-1.5"
+      role="group"
+      aria-label="Type of item"
+    >
+      <button
+        v-for="t in ['', ...types]"
+        :key="t"
+        :class="$style.chip"
+        :aria-pressed="type === t"
+        data-test="price-type"
+        @click="type = t"
+      >
+        {{ t || "All" }}
+      </button>
+    </div>
     <p v-if="!rows.length" class="text-gray-400">
       {{
         loading()
           ? "Loading prices…"
-          : query
-            ? "Nothing by that name."
+          : query || type
+            ? "Nothing here fits that."
             : starredOnly
               ? "Star something in the list to keep it here."
               : "No prices loaded. Check your connection, then Refresh."
@@ -116,6 +133,9 @@
         </template>
       </tbody>
     </table>
+    <button v-if="more" class="btn self-start" @click="most += 60">
+      Show more ({{ more }} left)
+    </button>
     <p class="text-gray-500">
       poe.ninja, refreshed about every half hour. "Hold" and "sell now" follow
       the past week, and a trend can turn at any time. Rares have no trend,
@@ -130,6 +150,7 @@
 import { computed, shallowRef, toRef } from "vue";
 import ItemArt from "../ui/ItemArt.vue";
 import { AppConfig } from "../Config";
+import { orderOf, typeOfItem } from "./item-type";
 import { usePoeninja } from "../background/Prices";
 import { wanted } from "./nav";
 import TrendChart from "./TrendChart.vue";
@@ -147,8 +168,16 @@ const all = computed(() =>
   (dbVersion.value ? listExchange() : []).map((r) => ({
     ...r,
     trend: trendOf(r.points, r.volume),
+    type: typeOfItem(r.name),
   })),
 );
+const type = shallowRef("");
+const types = computed(() =>
+  [...new Set(all.value.map((r) => r.type))].sort(
+    (a, b) => orderOf(a) - orderOf(b),
+  ),
+);
+const most = shallowRef(40);
 /** you pay with these, so there is nothing to sell or hold */
 const COIN = new Set(["Divine Orb", "Exalted Orb"]);
 const openRow = shallowRef("");
@@ -173,9 +202,15 @@ const counts = computed(() => {
 const mineOf = (name: string) => counts.value.get(name) ?? 0;
 const onlyStarred = shallowRef(false);
 const starredOnly = computed(() => !props.trends && onlyStarred.value);
-const rows = computed(() => {
+const rows = computed(() => found.value.slice(0, most.value));
+const more = computed(() => found.value.length - rows.value.length);
+const found = computed(() => {
   const q = query.value.trim().toLowerCase();
-  const list = all.value.filter((r) => !q || r.name.toLowerCase().includes(q));
+  const list = all.value.filter(
+    (r) =>
+      (!type.value || r.type === type.value) &&
+      (!q || r.name.toLowerCase().includes(q)),
+  );
   if (starredOnly.value) return list.filter((r) => starred(r.name));
   if (props.trends) {
     // under half a divine a day the percentage is noise
@@ -195,7 +230,7 @@ const rows = computed(() => {
       ...big,
     ];
   }
-  return list.sort((a, b) => b.volume - a.volume).slice(0, 40);
+  return list.sort((a, b) => b.volume - a.volume);
 });
 
 const starred = (name: string) => AppConfig().gloam.watch.includes(name);
@@ -226,6 +261,16 @@ function spark(points: Array<number | null>) {
 </script>
 
 <style lang="postcss" module>
+.chip {
+  @apply rounded-full border border-gray-700 px-2.5 py-1 leading-none text-gray-300;
+
+  &:hover {
+    @apply border-ember-600 text-gray-100;
+  }
+  &[aria-pressed="true"] {
+    @apply border-ember-500 bg-ember-900 text-gray-100;
+  }
+}
 .press {
   cursor: pointer;
   &:hover {

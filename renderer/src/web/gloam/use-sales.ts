@@ -1,6 +1,8 @@
 import { computed, shallowRef } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import {
+  confirm,
+  deny,
   drop,
   edit,
   erase,
@@ -11,11 +13,14 @@ import {
   see,
   Seen,
   sell,
+  sellAll,
+  suspect,
   tidy,
   type,
   Typed,
   unsell,
 } from "./sales";
+import { type Entry, scan, type Scan } from "./sold-scan";
 import { learn, lessonFor, lessonsOf, Kind, Lore } from "./learn";
 import { AppConfig } from "@/web/Config";
 import { useLeagues } from "@/web/background/Leagues";
@@ -109,6 +114,34 @@ export const useSales = createGlobalState(() => {
     lesson,
     markSold: (key: string, exact = false) =>
       change((l, at) => sell(l, key, at, exact)),
+    /** several at once, all with this moment so one press takes them back */
+    markAll: (keys: string[], at: number) =>
+      change((l) => sellAll(l, keys, at)),
+    undoAll: (sales: Array<Pick<Sale, "key">>, soldAt: number) =>
+      change((l) => sales.reduce((all, s) => unsell(all, s.key, soldAt), l)),
+    /** the sale that was seen is this one, or it isn't */
+    confirm: (keys: string[]) => change((l, at) => confirm(l, keys, at)),
+    deny: (keys: string[]) => change((l) => keys.reduce(deny, l)),
+    /** you traded while a buyer waited for it */
+    traded: (key: string, buyer: string) =>
+      change((l, at) =>
+        suspect(l, key, {
+          id: `trade-${at.toString(36)}`,
+          at,
+          from: "trade",
+          said: buyer,
+        }),
+      ),
+    /** marks or asks about what stands in your sales history */
+    async readHistory(entries: Entry[], sure: boolean): Promise<Scan> {
+      let got: Scan = { list: [], sold: 0, ask: 0, known: 0 };
+      change((l, at) => {
+        got = scan(l, entries, at, sure);
+        return got.sold || got.ask ? got.list : l;
+      });
+      await last;
+      return got;
+    },
     mendSold: (
       key: string,
       soldAt: number,
@@ -124,6 +157,9 @@ export const useSales = createGlobalState(() => {
       ),
     correct: (key: string, soldAt: number | undefined, t: Typed) =>
       change((l, at) => edit(l, key, soldAt, t, at)),
+    eraseAll: (sales: Sale[]) =>
+      change((l) => sales.reduce((all, s) => erase(all, s.key, s.soldAt), l)),
+    restoreAll: (sales: Sale[]) => change((l) => sales.reduce(restore, l)),
     erase: (s: Sale) => change((l) => erase(l, s.key, s.soldAt)),
     restore: (s: Sale) => change((l) => restore(l, s)),
   };

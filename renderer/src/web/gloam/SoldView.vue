@@ -1,56 +1,41 @@
 <template>
   <div class="flex flex-col gap-3" data-test="sold-view">
-    <div class="flex flex-wrap items-center gap-2">
-      <input
-        v-model="text"
-        type="search"
-        placeholder="Search what you sold"
-        class="min-w-0 flex-1"
-        :class="$style.input"
-        aria-label="Search what you sold"
-        data-test="sold-search"
-      />
-      <select v-model="f.kind" :class="$style.input" aria-label="Type">
-        <option value="">Every type</option>
-        <option v-for="(says, k) in KIND" :key="k" :value="k">
-          {{ cap(says) }}
-        </option>
-      </select>
-      <select v-model="days" :class="$style.input" aria-label="When">
-        <option :value="1">Past 24 hours</option>
-        <option :value="7">Past 7 days</option>
-        <option :value="30">Past 30 days</option>
-        <option :value="0">All time</option>
-      </select>
-      <select v-model="f.by" :class="$style.input" aria-label="Order">
-        <option value="newest">Newest first</option>
-        <option value="dearest">Dearest first</option>
-        <option value="cheapest">Cheapest first</option>
-      </select>
-      <select
-        v-if="leagues.length > 1"
-        v-model="f.league"
-        :class="$style.input"
-        aria-label="League"
-      >
-        <option value="">Every league</option>
-        <option v-for="l in leagues" :key="l">{{ l }}</option>
-      </select>
-      <button
-        v-if="!adding"
-        class="btn"
-        data-test="sold-add"
-        @click="adding = true"
-      >
-        Add a sale
-      </button>
-    </div>
+    <button
+      v-if="!adding"
+      class="btn self-start"
+      data-test="sold-add"
+      @click="adding = true"
+    >
+      Add a sale
+    </button>
     <sale-form v-if="adding" sold @done="adding = false" />
     <p v-if="gone" class="text-gray-300">
       Removed {{ gone.name }}.
       <button class="btn ml-1" @click="back">Undo</button>
     </p>
 
+    <filter-bar :by="by" says="Search what you sold" :none="!hits.length">
+      <select v-model="days" :class="$style.input" aria-label="When">
+        <option :value="1">Past 24 hours</option>
+        <option :value="7">Past 7 days</option>
+        <option :value="30">Past 30 days</option>
+        <option :value="0">All time</option>
+      </select>
+      <select v-model="order" :class="$style.input" aria-label="Order">
+        <option value="newest">Newest first</option>
+        <option value="dearest">Dearest first</option>
+        <option value="cheapest">Cheapest first</option>
+      </select>
+      <select
+        v-if="leagues.length > 1"
+        v-model="league"
+        :class="$style.input"
+        aria-label="League"
+      >
+        <option value="">Every league</option>
+        <option v-for="l in leagues" :key="l">{{ l }}</option>
+      </select>
+    </filter-bar>
     <template v-if="hits.length">
       <div>
         <p class="tnum text-lg text-gray-100" data-test="sold-total">
@@ -143,11 +128,11 @@
         </button>
       </div>
     </template>
-    <p v-else-if="sold.length" class="text-gray-400">
-      Nothing you sold fits that.
-      <button class="btn ml-1" @click="clear">Show everything</button>
+    <p v-else-if="sold.length && !by.on" class="text-gray-400">
+      Nothing sold in that time.
+      <button class="btn ml-1" @click="reset">Show everything</button>
     </p>
-    <p v-else class="text-gray-400">
+    <p v-else-if="!sold.length" class="text-gray-400">
       Nothing here yet. Press Sold on a listing, or add a sale by hand.
     </p>
     <p class="text-gray-500">
@@ -163,7 +148,10 @@
 import ItemArt from "@/web/ui/ItemArt.vue";
 import { GLYPH } from "./sales";
 // Everything you sold, to search and to put right
-import { computed, reactive, shallowRef, toRef, watch } from "vue";
+import { computed, shallowRef, watch } from "vue";
+import FilterBar from "./FilterBar.vue";
+import { typeOfItem } from "./item-type";
+import { useFilter } from "./use-filter";
 import { KIND } from "./learn";
 import { wanted } from "./nav";
 import SaleForm from "./SaleForm.vue";
@@ -175,35 +163,47 @@ const { sold, now, undo, erase, restore, mendSold } = useSales();
 const { fmtEx, listTag } = useMoney();
 
 const days = shallowRef(0);
-const f = reactive<Omit<SoldFilter, "since" | "text">>({
-  kind: "",
-  league: "",
-  by: "newest",
-});
-// the search sends you here with a name
-const text = toRef(wanted, "sold");
-watch(
-  () => wanted.asked,
-  () => reset(),
-);
-function reset() {
-  Object.assign(f, { kind: "", league: "" });
-  days.value = 0;
-}
-function clear() {
-  reset();
-  text.value = "";
-}
-const leagues = computed(() => [
-  ...new Set(sold.value.flatMap((s) => s.league ?? [])),
-]);
-const hits = computed(() =>
+const league = shallowRef("");
+const order = shallowRef<SoldFilter["by"]>("newest");
+const inTime = computed(() =>
   findSold(sold.value, {
-    ...f,
-    text: text.value,
+    text: "",
+    kind: "",
+    league: league.value,
+    by: order.value,
     since: days.value ? now.value - days.value * 864e5 : 0,
   }),
 );
+const by = useFilter(
+  "sold",
+  () => inTime.value,
+  (s) => ({
+    name: s.name,
+    type: typeOfItem(s.name, s.art, s.kind),
+    mods: s.mods,
+    also: `${s.amount} ${s.currency}`,
+  }),
+);
+const hits = computed(() => by.shown);
+function reset() {
+  league.value = "";
+  days.value = 0;
+}
+// the search sends you here with a name
+watch(
+  () => wanted.asked,
+  () => {
+    if (!wanted.sold) return;
+    reset();
+    by.clear();
+    by.f.text = wanted.sold;
+    wanted.sold = "";
+  },
+  { immediate: true },
+);
+const leagues = computed(() => [
+  ...new Set(sold.value.flatMap((s) => s.league ?? [])),
+]);
 const all = computed(() => takings(hits.value));
 const most = shallowRef(50);
 

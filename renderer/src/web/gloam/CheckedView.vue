@@ -4,9 +4,10 @@
       Items you price check show up here, with a price for each.
     </p>
     <template v-else>
-      <table class="tnum w-full" data-test="checked">
+      <filter-bar :by="by" :none="!by.shown.length" />
+      <table v-if="by.shown.length" class="tnum w-full" data-test="checked">
         <tbody>
-          <tr v-for="c in checked" :key="c.key" :class="$style.row">
+          <tr v-for="c in by.shown" :key="c.key" :class="$style.row">
             <td>
               <span class="flex items-center gap-2">
                 <item-art
@@ -53,7 +54,7 @@
       </table>
       <div class="flex items-center gap-3">
         <p class="tnum flex-1 text-gray-300">
-          {{ worth.count }} to sell, about {{ fmtEx(worth.ex) }} together
+          {{ sum.count }} to sell, about {{ fmtEx(sum.ex) }} together
         </p>
         <button class="btn" @click="checked = []">Clear list</button>
       </div>
@@ -64,9 +65,13 @@
 <script setup lang="ts">
 // What you price checked today, and one press to say you put it up
 import ItemArt from "../ui/ItemArt.vue";
+import { computed } from "vue";
+import FilterBar from "./FilterBar.vue";
+import { typeOfItem } from "./item-type";
+import { useFilter } from "./use-filter";
 import { useLeagues } from "../background/Leagues";
 import { toListPrice } from "./build";
-import { Checked, checked, forget, worth } from "./checked";
+import { Checked, checked, forget, worthOf } from "./checked";
 import { hash } from "./history";
 import { kindOf } from "./learn";
 import { useSales } from "./use-sales";
@@ -75,6 +80,17 @@ import { useMoney } from "./useMoney";
 const leagues = useLeagues();
 const { fmtEx, listTag, rates } = useMoney();
 const { open, saw } = useSales();
+const by = useFilter(
+  "checked",
+  () => checked.value,
+  (c) => ({
+    name: c.name,
+    type: typeOfItem(c.name, c.item.info.refName),
+    mods: c.mods,
+    also: c.call,
+  }),
+);
+const sum = computed(() => worthOf(by.shown));
 const onSale = (key: string) => open.value.some((s) => s.key === hash(key));
 function listIt(c: Checked) {
   const { amount, currency } = toListPrice(c.ex!, rates());
