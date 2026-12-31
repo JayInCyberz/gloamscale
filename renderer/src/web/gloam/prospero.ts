@@ -5,11 +5,10 @@ import { shallowRef } from "vue";
 import type { ParsedItem } from "@/parser";
 import type { GloamConfig, SkillInfo } from "./config";
 import { both, type Gain, sayGain } from "./gains";
+import { BLADE, COIN_SLOTS } from "./coin-slots";
 import { linesGain, SEEN } from "./line-gains";
 
 const COIN = "Prospero's Coin";
-/** the ascendancy point that opens the two slots */
-const BLADE = 1053;
 
 export interface CoinMod {
   side: "p" | "s";
@@ -115,7 +114,7 @@ export function coinCall(cfg: GloamConfig, lines: string[]): CoinCall {
       `${does}.${rest} Read in your character again to compare it with your own coins.`,
     );
   }
-  if (mine.length < 2) {
+  if (mine.length < COIN_SLOTS) {
     return {
       label: "Put it in",
       why: `${does}, and you have a free slot for a coin.${rest}`,
