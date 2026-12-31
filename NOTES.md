@@ -1,3 +1,7 @@
+**1.125: A ring for the attribute you lack**
+
+- When gear or gems are switched off for want of an attribute, What to fix also offers a search for a ring or amulet that brings it, in place of the worst one you wear. The search also asks for a resistance you lack or life. It is only offered when a cheap one can do it and the old one holds nothing else up.
+
 **1.124: The skill that does the damage**
 
 - A build code made from your character points at the skill with the most gems, which can be a weak one: on a level 74 Assassin the app went by Whirling Blades with 37 damage a second, though Shadow Assault does 156. When another of your skills does at least three times as much, damage, advice and explanations go by that one. A skill you pick yourself under Your damage always wins.

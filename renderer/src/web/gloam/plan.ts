@@ -314,11 +314,11 @@ export function planTonight(s: PlanInput): Tonight {
 }
 /** a line of What to fix as a step */
 const fromFix = (f: Suggestion) => ({
-  ...(!f.want && !f.buy && { verb: "Fix" as const }),
+  ...((!f.want || f.group === "cheap") && !f.buy && { verb: "Fix" as const }),
   title: f.title,
   why:
     f.why +
-    (f.want
+    (f.want && f.group !== "cheap"
       ? " Press Find one there, and this list picks the best one you can pay for."
       : ""),
   to: { tab: "character", view: "fix" } as Place,

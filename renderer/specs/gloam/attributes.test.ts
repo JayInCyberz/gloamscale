@@ -1,7 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { defaultGloam } from "@/web/gloam/config";
 import { mainSkill } from "@/web/gloam/style";
 import { type Attributes, shortOf, suggest } from "@/web/gloam/suggest";
+import { tradeIdOf } from "@/web/gloam/shop";
+import { init } from "@/assets/data";
+import { setupTests } from "@specs/vitest.setup";
 import { takesRunes } from "@/web/gloam/gains";
 
 const you = (empty = 0) => {
@@ -35,6 +38,11 @@ const at = (have: number, need: number, nodes = 0, off: string[] = []) => ({
   need,
   nodes,
   off,
+});
+
+beforeAll(async () => {
+  await setupTests();
+  await init("en");
 });
 
 describe("missing attributes", () => {
@@ -196,4 +204,48 @@ const skillOf = (name: string) => ({
   level: 18,
   quality: 0,
   sets: [1, 2],
+});
+
+describe("a ring for a missing attribute", () => {
+  const ring = (slot: string, mods: Array<[string, number]>) => ({
+    slot,
+    name: slot,
+    rarity: "Rare",
+    mods: mods.map(([key, value]) => ({
+      text: "",
+      key,
+      els: [],
+      value,
+      quality: 0.5,
+      demand: 0,
+    })),
+  });
+  const withRings = (left: Array<[string, number]>) => {
+    const cfg = you();
+    cfg.worn.push(ring("Left ring", left), ring("Right ring", [["dex", 8]]));
+    return suggest(cfg);
+  };
+  it("offers a ring that brings it, for the worst one you wear", () => {
+    const steps = withRings([["life", 27]]);
+    const dex = steps.find((s) => s.id === "req-Dex")!;
+    // the right ring gives 8 already, so 34 would be asked of the new one
+    expect(dex.want).toMatchObject({
+      slot: "Left ring",
+      must: [{ key: "dex", min: 26 }],
+      anyMin: 1,
+    });
+    expect(dex.why).toContain("Or another ring in place of your left ring.");
+    expect(tradeIdOf("dex")).toMatch(/^pseudo\./);
+    // one ring, one step
+    expect(steps.filter((s) => s.want?.slot === "Left ring")).toHaveLength(1);
+  });
+  it("not when the old one holds something else up, or a cheap one can't", () => {
+    // 12 Intelligence to spare, and the ring gives 20
+    const steps = withRings([["int", 20]]);
+    expect(steps.find((s) => s.id === "req-Dex")!.want).toBeUndefined();
+    const far = you();
+    far.character!.stats.ReqDex = 120;
+    far.worn.push(ring("Left ring", []));
+    expect(suggest(far).find((s) => s.id === "req-Dex")!.want).toBeUndefined();
+  });
 });
