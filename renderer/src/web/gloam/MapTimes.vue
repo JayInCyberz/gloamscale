@@ -5,8 +5,9 @@
       {{
         AppConfig().readClientLog
           ? "Run a few maps, and this shows which ones go quickly for you and which kill you."
-          : 'Turn on "read client log" above, and each map you run is timed by itself.'
+          : "Each map you run can be timed by itself."
       }}
+      <log-button />
     </p>
     <template v-else>
       <p class="tnum text-gray-300">
@@ -79,6 +80,7 @@
 </template>
 
 <script setup lang="ts">
+import LogButton from "./LogButton.vue";
 import { computed, shallowRef } from "vue";
 import { AppConfig, saveConfig } from "../Config";
 import { readOldRuns, useWhere } from "./use-where";

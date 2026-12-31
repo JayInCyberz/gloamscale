@@ -11,9 +11,7 @@
         data-test="follow-bosses"
       />
       Open the sheet on the browser page by itself when I walk into the fight
-      <span v-if="!AppConfig().readClientLog" class="text-gray-500"
-        >(needs "read client log" in Settings)</span
-      >
+      <log-button>To know when, the app has to read the game's log.</log-button>
     </label>
     <section v-for="group in groups" :key="group.name">
       <h3 class="font-poe-sc mb-1 text-lg text-gray-100">{{ group.name }}</h3>
@@ -90,6 +88,7 @@
 </template>
 
 <script setup lang="ts">
+import LogButton from "./LogButton.vue";
 import { needRes } from "./style";
 import ItemArt from "@/web/ui/ItemArt.vue";
 import { computed, nextTick, ref, toRef, watch } from "vue";

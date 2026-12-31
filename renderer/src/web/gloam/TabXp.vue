@@ -59,8 +59,8 @@
         >.
       </p>
       <p v-else-if="!readLog" class="text-gray-500">
-        To follow your level and area automatically, turn on "read client log"
-        under Leveling in Settings.
+        The app can follow your level and area by itself.
+        <log-button />
       </p>
       <section data-test="death-cost">
         <h3 class="font-poe-sc text-lg text-gray-100">What a death costs</h3>
@@ -128,6 +128,7 @@
 </template>
 
 <script setup lang="ts">
+import LogButton from "./LogButton.vue";
 import ZoneNote from "./ZoneNote.vue";
 import { computed, ref } from "vue";
 import UiToggle from "@/web/ui/UiToggle.vue";

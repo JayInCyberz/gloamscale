@@ -68,9 +68,7 @@
       </p>
       <p v-if="!AppConfig().readClientLog" class="mt-1 text-gray-300">
         The app can note each death by itself, with the map and the time.
-        <button class="btn ml-1" @click="AppConfig().readClientLog = true">
-          Read the log
-        </button>
+        <log-button />
       </p>
       <p v-else-if="!named" class="mt-1 text-gray-300">
         Give your character its name in the menu at the top right. The log lists
@@ -147,6 +145,7 @@
 </template>
 
 <script setup lang="ts">
+import LogButton from "./LogButton.vue";
 import { computed } from "vue";
 import { useEventListener } from "@vueuse/core";
 import { AppConfig } from "../Config";
