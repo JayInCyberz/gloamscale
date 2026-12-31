@@ -123,6 +123,13 @@
       }}
     </p>
 
+    <p
+      v-if="coinName && !ssf && partOf(coinName)"
+      class="mt-2 text-green-400"
+      data-test="combine-first"
+    >
+      {{ sayCombine(partOf(coinName)!, coinName) }}
+    </p>
     <coin-box
       v-if="coinName && !ssf"
       class="mt-2"
@@ -618,11 +625,14 @@ import VersusTable from "../gloam/VersusTable.vue";
 import WrongPrice from "../gloam/WrongPrice.vue";
 import AugmentFit from "../gloam/AugmentFit.vue";
 import CoinBox from "../gloam/CoinBox.vue";
+import { sayCombine } from "../gloam/combine";
+import { useCombos } from "../gloam/use-combos";
 import MyPrice from "../gloam/MyPrice.vue";
 import { ownTarget } from "../gloam/own";
 import { num, useMoney } from "../gloam/useMoney";
 
 const props = defineProps<{ state?: PanelState }>();
+const { partOf } = useCombos();
 const emit = defineEmits<(e: "act", what: PanelAction) => void>();
 
 const TRUST = {

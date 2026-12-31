@@ -1,3 +1,8 @@
+**1.139: Put it together before you sell it**
+
+- New: check a part that sells for more once put together, such as a Shattered Triskelion, and the app says to do that first and how much more it brings. (Item page, and the tag when it is 20% or more)
+- Fix: the biggest moves of the week listed things a handful of trades had moved, with "Can't say" beside them. Only what is traded enough to say something is listed now. (Market, Trends)
+
 **1.138: Put together and sell**
 
 - New: things that sell for more put together than their parts cost, sized to your money. Only what paid on nearly every day of the past week is listed. On real trades of December 24 to 31 a Shattered Triskelion brought about 45% more once repaired (some 20 exalted each), three Liquid Envy about 13%, three Liquid Despair about 8%. (Market, Flips)

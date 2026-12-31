@@ -74,22 +74,16 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import ItemArt from "../ui/ItemArt.vue";
-import { usePoeninja } from "../background/Prices";
-import { combos } from "./combine";
+import { useCombos } from "./use-combos";
 import { useDeals } from "./use-deals";
 import { useMoney } from "./useMoney";
 import WhyBox from "./WhyBox.vue";
 
-const { listExchange, dbVersion } = usePoeninja();
+const { list } = useCombos();
 const { divToEx, fmtEx } = useMoney();
 const { purse } = useDeals();
 const hasMoney = computed(() => purse.value.free + purse.value.tied > 0);
 const ex = (div: number) => fmtEx(divToEx(div) ?? 0);
-const list = computed(() => {
-  const divine = divToEx(1);
-  if (!divine || !dbVersion.value) return [];
-  return combos(listExchange(), purse.value, divine);
-});
 </script>
 
 <style lang="postcss" module>

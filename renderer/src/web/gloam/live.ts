@@ -81,6 +81,7 @@ import { isPlainJewel, jewelFit, sayJewel } from "./jewel-gains";
 import { linesOf } from "./line-gains";
 import { coinCall, isCoin } from "./prospero";
 import { useCoins } from "./use-coins";
+import { useCombos } from "./use-combos";
 
 const LABEL = {
   BUY: "Buy",
@@ -478,6 +479,7 @@ export const useLive = createGlobalState(() => {
 
   // ---- a stack: which coin to ask for it
   const coins = useCoins();
+  const { partOf } = useCombos();
   const inBulk = computed(
     () =>
       plan.value === "average" &&
@@ -490,6 +492,10 @@ export const useLive = createGlobalState(() => {
   const askTip = computed(() => {
     const p = price.value;
     if (!inBulk.value || !p || p.mid * count.value < WORTH_SAYING) return "";
+    const made = partOf(item.value!.info.refName);
+    // worth more than the better coin, which it brings in one piece too
+    if (made && made.gain >= 0.2)
+      return `As ${made.to} ${Math.round(made.gain * 100)}% more`;
     const list = coinsOf(item.value!.info.refName, coins.hours.value);
     const ask = askFor(list, count.value);
     return ask?.more ? sayAsk(ask, count.value) : "";

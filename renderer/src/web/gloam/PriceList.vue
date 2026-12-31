@@ -228,11 +228,13 @@ const found = computed(() => {
   );
   if (starredOnly.value) return list.filter((r) => starred(r.name));
   if (props.trends) {
-    // under half a divine a day the percentage is noise
+    // a handful of trades moves these, so their percentage is noise
+    const known = (r: (typeof list)[number]) =>
+      r.volume >= THIN && r.trend.call !== "unsure";
     const own = (r: (typeof list)[number]) =>
       mineOf(r.name) > 0 || starred(r.name);
     const big = list
-      .filter((r) => !own(r) && r.volume >= THIN && Math.abs(r.change) < 1000)
+      .filter((r) => !own(r) && known(r) && Math.abs(r.change) < 1000)
       .sort((a, b) => Math.abs(b.change) - Math.abs(a.change))
       .slice(0, 25);
     return [
