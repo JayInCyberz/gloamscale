@@ -30,6 +30,8 @@ import {
   cardOf,
   fillSlots,
   LACK_WEIGHT,
+  type Wants,
+  wantsOf,
   kindIn,
   rarePiece,
   resBeside,
@@ -216,59 +218,88 @@ describe("bases, uniques and the best rare", () => {
     expect(res(none)).toBeGreaterThan(0);
     expect(res(full)).toBe(0);
   });
-  it("fills the attribute the build lacks, then stops weighing it", () => {
+  it("fills what the build lacks, then stops weighing it", () => {
     const cfg = defaultGloam();
     const build = { className: "Shadow", gear: [] as any[], level: 90 };
-    const slots = ["Left ring", "Right ring", "Amulet"];
-    const fill = (lack: { dex?: number }) => {
+    const fill = (wants: Wants, key: "dex" | "spirit", slots: string[]) => {
       build.gear = [];
       const asked: number[] = [];
       const got = fillSlots(
         slots,
-        lack,
+        wants,
         () => null,
         (slot, weights) => {
-          asked.push(weights.dex);
+          asked.push(weights[key]);
           const p = bestPiece(slot, build, { ...cfg, weights });
           if (p) build.gear = [...build.gear.filter((g) => g.slot !== slot), p];
           return p;
         },
         cfg.weights,
       );
-      const dex = [...got.values()].reduce(
-        (n, p) => n + (attrsOf(p).dex ?? 0),
+      const n = [...got.values()].reduce(
+        (n, p) => n + (attrsOf(p)[key] ?? 0),
         0,
       );
-      return { dex, asked };
+      return { n, asked };
     };
-    expect(fill({}).dex).toBe(0);
-    const short = fill({ dex: 26 });
-    expect(short.dex).toBeGreaterThanOrEqual(26);
+    const jewellery = ["Left ring", "Right ring", "Amulet"];
+    expect(fill({}, "dex", jewellery).n).toBe(0);
+    const short = fill({ dex: { need: 98, have: 72 } }, "dex", jewellery);
+    expect(short.n).toBeGreaterThanOrEqual(26);
     expect(short.asked[0]).toBe(LACK_WEIGHT);
     // once the pieces make the 26 up, the others go back to normal
     expect(short.asked.at(-1)).toBe(cfg.weights.dex);
-    // what a replaced piece gave has to be made up as well
+    // buffs that ask for more Spirit than the build has
+    expect(fill({}, "spirit", ["Amulet"]).n).toBe(0);
+    const spirit = fill({ spirit: { need: 60, have: 30 } }, "spirit", [
+      "Amulet",
+    ]);
+    expect(spirit.n).toBeGreaterThan(0);
+    expect(
+      wantsOf(
+        {
+          Str: { need: 5, have: 9 },
+          Dex: { need: 98, have: 72 },
+          Int: { need: 0, have: 33 },
+        },
+        { spirit: 30, spiritLeft: -30 },
+      ),
+    ).toMatchObject({
+      dex: { need: 98, have: 72 },
+      spirit: { need: 60, have: 30 },
+    });
+    expect(
+      wantsOf({} as any, { spirit: 38, spiritLeft: 38 }).spirit,
+    ).toBeUndefined();
+    // what a replaced piece gave has to be made up, even with some to spare
     const old = bestPiece("Amulet", build, {
       ...cfg,
       weights: { ...cfg.weights, dex: 15 },
     })!;
+    const gave = attrsOf(old).dex!;
+    expect(gave).toBeGreaterThan(10);
     const was: number[] = [];
-    fillSlots(
-      ["Amulet"],
-      {},
-      () => old,
-      (_, w) => (was.push(w.dex), null),
-      cfg.weights,
-    );
+    const swap = (have: number) =>
+      fillSlots(
+        ["Amulet"],
+        { dex: { need: 98, have } },
+        () => old,
+        (_, w) => (was.push(w.dex), null),
+        cfg.weights,
+      );
+    swap(98 + gave);
     expect(was[0]).toBe(cfg.weights.dex);
-    fillSlots(
-      ["Amulet"],
-      { dex: 1 },
-      () => old,
-      (_, w) => (was.push(w.dex), null),
-      cfg.weights,
-    );
+    swap(98 + gave - 1);
     expect(was[2]).toBe(LACK_WEIGHT);
+  });
+  it("gives a belt whose own line works with the weapon in hand", () => {
+    const cfg = defaultGloam();
+    const belt = (className: string) =>
+      bestPiece("Belt", { className, gear: [], level: 90 }, cfg)!.base;
+    expect(belt("Shadow")).not.toBe("Loaded Belt");
+    expect(belt("Shadow")).not.toBe("Invoking Belt");
+    expect(belt("Mercenary")).toBe("Loaded Belt");
+    expect(belt("Witch")).not.toBe("Forking Belt");
   });
   it("has at most three on each side, and reads as a real item", () => {
     const cfg = defaultGloam();
