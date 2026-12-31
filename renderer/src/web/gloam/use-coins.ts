@@ -33,5 +33,5 @@ export const useCoins = createGlobalState(() => {
     hours.value = [];
     asOf = 0;
   });
-  return { hours, busy, load };
+  return { hours, busy, load, league: selectedId };
 });

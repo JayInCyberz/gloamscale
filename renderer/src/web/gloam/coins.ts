@@ -5,6 +5,7 @@
 // Tried on 14 real hours (31 Dec 2026), four hours to pick by, the next two to
 // check: the coin picked brought more than the usual one in 94 of 100 cases,
 // a third more in the middle one.
+import type { ExchangeRow } from "../background/Prices";
 import type { Money } from "./flips";
 import type { HourSales } from "./reward-prices";
 
@@ -54,6 +55,63 @@ export function coinsOf(name: string, hours: HourSales[]): CoinPrice[] {
       perHour: s.units / last.length,
     }))
     .sort((a, b) => b.ex - a.ex);
+}
+
+/** Drops that bring clearly more in chaos than their average price says */
+export interface Lifts {
+  league: string;
+  /** by name: what one brings, in exalted, and when it was last seen to */
+  by: Record<string, { ex: number; at: number }>;
+}
+const LIFT = 1.25;
+/** so many have to be enough for one chaos: you find a few, not a stack of forty */
+const FEW = 5;
+/** and so many have to go this way in an hour, or yours may wait for a buyer */
+const BUSY = 20;
+/** a thin line of buyers comes and goes, and the filter shouldn't with it */
+const LIFT_LASTS = 12 * 36e5;
+const freshLifts = (l: Lifts | null | undefined, league: string, now: number) =>
+  Object.entries(l?.league === league ? l.by : {}).filter(
+    ([, x]) => now - x.at < LIFT_LASTS,
+  );
+export function liftsFrom(
+  rows: ExchangeRow[],
+  divEx: number,
+  hours: HourSales[],
+  old: Lifts | null | undefined,
+  league: string,
+  now: number,
+): Lifts {
+  const by = Object.fromEntries(freshLifts(old, league, now));
+  for (const r of rows) {
+    const c = coinsOf(r.name, hours).find((x) => x.coin === "chaos");
+    if (
+      c &&
+      c.perHour >= BUSY &&
+      c.each * FEW >= 1 &&
+      c.ex >= r.value * divEx * LIFT
+    ) {
+      by[r.name] = { ex: Math.round(c.ex * 10) / 10, at: now };
+    }
+  }
+  return { league, by };
+}
+/** The same rows, with those at what they bring in chaos */
+export function liftRows(
+  rows: ExchangeRow[],
+  divEx: number,
+  lifts: Lifts | null | undefined,
+  league: string,
+  now: number,
+): ExchangeRow[] {
+  const by = new Map(freshLifts(lifts, league, now));
+  if (!by.size || !divEx) return rows;
+  return rows.map((r) => {
+    const l = by.get(r.name);
+    return l && l.ex > r.value * divEx
+      ? { ...r, value: l.ex / divEx, inChaos: true }
+      : r;
+  });
 }
 
 export interface Ask {

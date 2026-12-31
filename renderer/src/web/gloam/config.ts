@@ -2,6 +2,7 @@
 // it can load early.
 import { emptyPurse, type Goal, type Pace, type Purse } from "./goals";
 import type { Craft } from "./craft-log";
+import type { Lifts } from "./coins";
 import type { Deal } from "./deals";
 import type { Death } from "./deaths";
 import type { Recap } from "./recap";
@@ -226,6 +227,8 @@ export interface LootConfig {
   own?: boolean;
   /** from maps on, only what can be worth this many exalted lights up; 0 is off, missing means 10 */
   minEx?: number;
+  /** drops that bring more in chaos, see coins.ts */
+  lifts?: Lifts;
   /** the game's folder, when it is not in the usual place */
   folder: string;
   /** why the app could not write it by itself; gone after a save that worked */

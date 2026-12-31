@@ -130,7 +130,9 @@
             }"
           >
             <item-art :named="d.name" :size="1.3" quiet bare />
-            {{ d.name }} <b>{{ fmtEx(d.ex) }}</b>
+            {{ d.name }} <b>{{ fmtEx(d.ex) }}</b><template v-if="d.inChaos">
+              in chaos</template
+            >
           </li>
           <li v-if="t.drops.length > 10">
             <button class="btn" @click="open = open === i ? null : i">
@@ -145,8 +147,9 @@
           >A filter can't tell what an unidentified item rolled, or which unique
           it is. So gear shows by its hidden tier: 4 or 5 of 5 on the best
           bases, 5 on others you can wear. A unique lights up when the dearest
-          one on its base gets there. Save again every day or two, prices move
-          fast.</template
+          one on its base gets there. "In chaos" means it only brings that much
+          when you ask chaos for it on the exchange, going by the trades of the
+          last hours. Save again every day or two, prices move fast.</template
         >
         <template v-else
           >Every other drop follows NeverSink's filter, and drops neither knows
@@ -160,7 +163,7 @@
 
 <script setup lang="ts">
 import ItemArt from "@/web/ui/ItemArt.vue";
-import { computed, shallowRef } from "vue";
+import { computed, shallowRef, watch } from "vue";
 import { saveConfig } from "../Config";
 import { usePoeninja } from "../background/Prices";
 import { LootConfig } from "./config";
@@ -187,9 +190,11 @@ const {
   tiers,
   drops,
   ready,
+  lookAtCoins,
 } = useLoot();
 const { fmtEx } = useMoney();
 usePoeninja().queuePricesFetch();
+watch(ready, (now) => now && lookAtCoins(), { immediate: true });
 
 const open = shallowRef<number | null>(null);
 const groups = computed(() =>
