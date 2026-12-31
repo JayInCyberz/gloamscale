@@ -9,6 +9,7 @@ import {
   jewelKinds,
   jewelSockets,
   judgeJewel,
+  textOf,
   worthHaving,
 } from "@/web/gloam/gems";
 import { readCharacter } from "@/web/gloam/pob";
@@ -374,5 +375,16 @@ Implicits: 0
     expect(held).toContain(socket);
     expect(near.length).toBe(2);
     expect(near[0].points).toBeGreaterThan(0);
+  });
+});
+
+describe("what a support gem does", () => {
+  it("is known for every support gem in the game's list", () => {
+    const gems = readFileSync("public/data/en/items.ndjson", "utf8")
+      .split("\n")
+      .filter((l) => l.includes('"Support Skill Gem"'))
+      .map((l) => JSON.parse(l).refName as string);
+    expect(gems.length).toBeGreaterThan(600);
+    expect(gems.filter((n) => !textOf(n))).toEqual([]);
   });
 });

@@ -92,7 +92,9 @@ for key, gem in gems.items():
 texts = {}
 for gem in gems.values():
     n = name_of(gem)
-    if n in used and gem.get("support_text"):
+    # those no skill recommends too: a build or a drop can still have them
+    out_of_game = (gem.get("base_item") or {}).get("release_state") == "unreleased"
+    if n and gem.get("support_text") and (n in used or not (out_of_game or n.startswith("[DNT"))):
         texts.setdefault(n, clean(gem["support_text"]))
 order = sorted(texts)
 at = {n: i for i, n in enumerate(order)}
