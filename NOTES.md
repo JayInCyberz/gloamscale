@@ -1,3 +1,7 @@
+**1.178: Runes for attributes count your sockets**
+
+- Fixed: "Get 45 more Intelligence" left out runes because it only ever counted three sockets, and "Or 12 from each Greater Adept Rune" was offered when your one free socket could not cover the shortfall. It now counts your empty sockets, says how many runes it takes ("Or 4 Greater Resolve Runes in empty sockets: 12 each"), and the sockets Dexterity would fill are not offered again for Intelligence. (What to fix)
+
 **1.177: Your defence before it gets big**
 
 - Fixed: a character counted as built on evasion or armour only past 2,500 of it. Below that, a Shadow in evasion gear had evasion weighted at nothing and energy shield at 2, so energy shield boots looked better than they are. Now the defence your gear is mostly built on counts from 300 up, and energy shield is left out when you have next to none of it. Jewels with increased evasion or armour count for you sooner too. (Priorities, price check, jewels)
