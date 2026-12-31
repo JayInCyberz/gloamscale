@@ -163,6 +163,8 @@ export function basePicks(
   names: string[],
   className: string,
   level: number,
+  /** strength, dexterity, intelligence: what you have, whatever your class */
+  own?: [number, number, number],
 ): BasePick {
   const known = names.filter(
     (n) => !NEVER_WHITE.has(n) && ITEM_BY_REF("ITEM", n)?.length,
@@ -170,7 +172,13 @@ export function basePicks(
   const have = new Set(known);
   const armed = !/^(Ring|Amulet|Belt)$/.test(kind);
   const yours = basesFor(kind)
-    .filter((b) => have.has(b.name) && b.level <= level && suits(b, className))
+    .filter(
+      (b) =>
+        have.has(b.name) &&
+        b.level <= level &&
+        (suits(b, className) ||
+          (own != null && b.needs.every((n, i) => n <= own[i]))),
+    )
     .sort((a, b) =>
       armed
         ? worthOf(b) - worthOf(a) || b.level - a.level

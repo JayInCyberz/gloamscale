@@ -485,6 +485,16 @@ describe("bases to craft on", () => {
       true,
     );
   });
+  it("counts the attributes you have, whatever your class", () => {
+    const strong = basePicks(
+      "Body Armour",
+      basesOf("Body Armour"),
+      "Assassin",
+      91,
+      [200, 0, 0],
+    );
+    expect(strong.yours.some((b) => b.needs[0] >= 20)).toBe(true);
+  });
   it("lists each once", () => {
     const got = all("Boots");
     expect(new Set(got).size).toBe(got.length);

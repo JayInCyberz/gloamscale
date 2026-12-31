@@ -70,7 +70,7 @@
       </div>
 
       <p class="text-gray-500">
-        From guides read on 30 December 2026:
+        From guides read on 30 and 31 December 2026:
         <template v-for="(s, i) in SOURCES" :key="s.url"
           ><template v-if="i">, </template
           ><button class="underline hover:text-gray-100" @click="open(s.url)">
