@@ -298,7 +298,7 @@ export function readPobItem(raw: string): PobItem | null {
     ? (lines.shift() ?? "")
     : rarity === "MAGIC"
       ? (magicBasetype(name) ?? name)
-      : name;
+      : name.replace(/^(Superior|Exceptional) /, "");
   const it: PobItem = {
     rarity,
     name,

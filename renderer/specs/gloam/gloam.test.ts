@@ -21,6 +21,8 @@ import {
   decodePob,
   rawCodeUrl,
   readCharacter,
+  readPobItem,
+  toClipboard,
   readTrees,
   settleRolls,
 } from "@/web/gloam/pob";
@@ -462,6 +464,21 @@ describe("path of building", () => {
     expect(dagger.name).toBe("Dread Bite");
     expect(dagger.sockets?.empty).toBe(2);
     expect(dagger.mods[0].text).toBe("Adds 12 to 21 Physical Damage");
+  });
+  it("reads pieces that only a few characters wear", () => {
+    const base = (raw: string) => {
+      const item = parseClipboard(toClipboard(readPobItem(raw)!)!);
+      return item._unsafeUnwrap().info.refName;
+    };
+    const rest = "\nItem Level: 80\nLevelReq: 0\nImplicits: 0\n";
+    expect(
+      base(
+        `Rarity: RARE\nPlague Hold\nFists of Stone${rest}+22% to Fire Resistance`,
+      ),
+    ).toBe("Fists of Stone");
+    expect(
+      base(`Rarity: NORMAL\nExceptional Runeforged Warlord Cuirass${rest}`),
+    ).toBe("Runeforged Warlord Cuirass");
   });
   it("reads items it wrote from known affixes", async () => {
     const [ring] = (await readCharacter(pob("crafted"))).gear;
