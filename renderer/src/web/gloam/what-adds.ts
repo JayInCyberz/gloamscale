@@ -9,7 +9,19 @@ export interface Try {
 }
 const t = (line: string, on: string): Try => ({ line, on });
 
-export function linesFor(s: PlayStyle): Try[] {
+/** What the damage engine calls damage that goes back to whoever hits you */
+export const THORNS = "Thorns";
+
+/** `lead` is the skill the damage engine found the most damage in */
+export function linesFor(s: PlayStyle, lead?: string): Try[] {
+  if (lead === THORNS) {
+    return [
+      t("101 to 152 Physical Thorns damage", "belt, body armour, shield"),
+      t("18% increased Thorns damage", "jewels"),
+      t("35% increased Critical Hit Chance", "amulet, jewels"),
+      t("35% increased Critical Damage Bonus", "amulet, gloves, jewels"),
+    ];
+  }
   if (s.way === "minion") {
     return [
       t("+2 to Level of all Minion Skills", "amulet, sceptre, helmet"),

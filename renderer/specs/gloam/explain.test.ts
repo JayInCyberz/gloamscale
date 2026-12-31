@@ -21,6 +21,7 @@ import { setPieceData } from "@/web/gloam/pieces";
 import { rawCodeUrl } from "@/web/gloam/pob";
 import { factsOf, styleOf } from "@/web/gloam/style";
 import { openTree, type TreeData } from "@/web/gloam/tree";
+import { linesFor, THORNS } from "@/web/gloam/what-adds";
 import type { WhyData } from "@/web/gloam/why-data";
 import type { EngineStats } from "@ipc/engine";
 import { init } from "@/assets/data";
@@ -60,6 +61,18 @@ const build = (...skills: Array<[string, ...string[]]>): GloamConfig => {
 };
 const feeds = (...skills: Array<[string, ...string[]]>) =>
   feedsOf(build(...skills), why);
+
+describe("a build that lives on Thorns", () => {
+  it("is told about Thorns and not about its weapon", () => {
+    const style = styleOf(defaultGloam());
+    const [said, ...rest] = sayDamage(style, THORNS);
+    expect(said).toMatch(/^Most of the damage comes from Thorns/);
+    expect(rest).toEqual([]);
+    const lines = linesFor(style, THORNS).map((l) => l.line);
+    expect(lines.some((l) => /to Attacks|Accuracy/.test(l))).toBe(false);
+    expect(lines).toContain("18% increased Thorns damage");
+  });
+});
 
 describe("the rules of the game", () => {
   it("has each once, and every text of the game it points to", () => {

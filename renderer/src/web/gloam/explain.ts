@@ -12,6 +12,7 @@ import { type Role, rolesOf } from "./roles";
 import { deals, factsOf, type PlayStyle, styleOf } from "./style";
 import { describe, lanesOf, type TreeData, type TreeNode } from "./tree";
 import { sayKindOf } from "./weapons";
+import { THORNS } from "./what-adds";
 import type { WhyData } from "./why-data";
 
 const list = (names: string[], word = "and") =>
@@ -23,7 +24,11 @@ const uniq = <T>(a: T[]) => [...new Set(a)];
 // ------------------------------------------------------------ in short
 
 /** Where the damage starts and what that means for gear */
-export function sayDamage(s: PlayStyle): string[] {
+export function sayDamage(s: PlayStyle, lead?: string): string[] {
+  if (lead === THORNS)
+    return [
+      `Most of the damage comes from Thorns, which strikes back at whoever hits you${s.main ? `, and not from ${s.main}` : ""}. It has numbers of its own: Thorns damage on the belt, body armour and shield, and what the tree and jewels add to it. The damage on your weapon does nothing for it.`,
+    ];
   if (!s.main) return [];
   const f = factsOf(s.main);
   if (!f) return [];

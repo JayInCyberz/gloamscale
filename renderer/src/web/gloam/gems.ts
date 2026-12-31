@@ -390,12 +390,17 @@ export function gemBuys(
       .slice(0, 4)
       .map((x) => ({
         name: x.name,
-        more:
-          real?.adds(full5.name, { on: x.name, off: least.name })?.more ?? 0,
+        ...(real?.adds(full5.name, { on: x.name, off: least.name }) ?? {
+          more: 0,
+          of: undefined,
+        }),
         ex: priceOf(buyOf(x.name)),
       }))
       .filter((x) => x.more >= 0.05)
       .sort((a, b) => b.more - a.more);
+    // most damage can come from something else, such as Thorns
+    const part = Math.min(1, real?.part(full5.name) ?? 1);
+    const from = swap?.of ?? (part < 0.9 ? full5.name : undefined);
     if (swap)
       add({
         id: `swap-${full5.name}`,
@@ -403,9 +408,9 @@ export function gemBuys(
         gem: swap.name,
         buy: buyOf(swap.name),
         ex: swap.ex,
-        what: `${percent(swap.more)} more damage. ${textOf(swap.name)}`,
+        what: `${percent(swap.more)} more damage${from ? ` from ${from}` : ""}. ${textOf(swap.name)}`,
         why: `${least.name} adds no damage there. If you have it for something else, such as freezing or comfort, keep it.`,
-        worth: swap.more * 100,
+        worth: swap.more * 100 * (swap.of ? 1 : part),
       });
   }
 

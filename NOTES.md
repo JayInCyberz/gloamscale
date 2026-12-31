@@ -1,3 +1,8 @@
+**1.101: Thorns builds**
+
+- Builds that live on Thorns, the damage that strikes back at whoever hits you, were told about their weapon. Your damage now tries Thorns mods in place of eight that do nothing, Why it works says where the damage comes from, and the jewel advice points to the list tried on your own build.
+- Gems to buy next says which skill a better support helps when most of your damage comes from something else, and ranks it by that skill's share.
+
 **1.100: The gear plan searches for what you lack**
 
 - The cheapest gear plan searched the market only for pieces with cold or chaos resistance. It now asks for the two resistances you lack most, so with lightning lowest it finds lightning rings too.

@@ -151,7 +151,12 @@
 
         <jewel-ranks />
 
-        <template v-if="kinds.length">
+        <p v-if="thorns" class="mt-2 text-gray-400" data-test="thorns-jewels">
+          Most of your damage comes from Thorns, which most rolls do nothing
+          for. Press “Which rolls are best for me?” to have each one tried on
+          your build.
+        </p>
+        <template v-else-if="kinds.length">
           <div :class="$style.cols" class="mt-3">
             <div v-for="k in kinds" :key="k.base" :data-test="`kind-${k.base}`">
               <div class="flex items-center justify-between gap-3">
@@ -289,7 +294,8 @@ import {
   jewelStats,
   Judged,
 } from "./gems";
-import { gemGains, skillsOf } from "./full-damage";
+import { gemGains, nameOf, pickSkill, skillsOf } from "./full-damage";
+import { THORNS } from "./what-adds";
 import { both, sayGain } from "./gains";
 import { wornGains } from "./jewel-gains";
 import JewelRanks from "./JewelRanks.vue";
@@ -319,6 +325,10 @@ const shown = computed(() =>
   all.value ? buys.value : buys.value.slice(0, SHORT),
 );
 const exact = computed(() => skillsOf(cfg.value) != null);
+const thorns = computed(() => {
+  const lead = pickSkill(skillsOf(cfg.value)?.skills ?? [], cfg.value);
+  return lead != null && nameOf(lead) === THORNS;
+});
 const bare = computed(() => emptySupports(cfg.value));
 
 const mine = computed(() => {
