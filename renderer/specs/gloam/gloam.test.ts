@@ -1629,7 +1629,7 @@ describe("loot filter", () => {
       expect(unique("Heavy Belt").title).toContain("Unique: 1 divine");
       // cheap ones stay for Orbs of Chance, without a sound
       expect(unique("Rawhide Belt").show).toBe(true);
-      expect(unique("Rawhide Belt").title).toContain("to disenchant");
+      expect(unique("Rawhide Belt").title).toContain("cheap");
       const named = read(base(3)).flatMap((b) =>
         b.rules.some(([w, , v]) => w === "Rarity" && v.join() === "Unique")
           ? b.rules.flatMap(([w, , v]) => (w === "BaseType" ? v : []))

@@ -347,9 +347,9 @@ Market > Prices > **Alerts**. Pick a currency, rune or unique, whether it should
 
 - Prices are poe.ninja averages, looked up about every half hour while Gloamscale runs. It doesn't search the trade site by itself, so rares can't be watched.
 
-## Price trends: sell now or hold
+## Price trends: sell first or hold
 
-**Market > Prices** lists the most traded currencies; tick **Only starred** for the ones you follow. **Market > Prices > Trends** shows what you have and starred first, then the week's biggest moves. Each has **Sell now**, **Hold**, **Either way** or **Can't say**; click a row for the chart and the reason. It follows the past seven days on poe.ninja, and a trend can turn at any time. Rares have none, because no two are the same.
+**Market > Prices** lists the most traded currencies; tick **Only starred** for the ones you follow. **Market > Prices > Trends** shows what you have and starred first, then the week's biggest moves. Each has **Sell first**, **Hold**, **Either way** or **Can't say**; click a row for the chart and the reason. It holds the past three days of each thing against everything else, since that is what told something about the next three when tried on this league's exchange. A trend can turn at any time. Rares have none, because no two are the same.
 
 ## Crafting log: does it pay?
 
@@ -526,7 +526,7 @@ Gloamscale and save. After a later save the reload button is enough.
 - Color, size and sound go up with the price: your number, then about a tenth of a divine, a third, 1 divine and 5 divine.
 - Useful orbs, runes and other stackables under your number stay in small text, without sound or beam. A stack worth it as a whole lights up. Scrolls of Wisdom, shards and things that sell for under a tenth of an exalted are hidden, the last ones only in stacks under five.
 - Tablets always show. Waystones more than one tier under the highest you set in Farm are hidden.
-- Uniques always show. One lights up when the dearest on its base reaches your number, one step lower if it can be a cheaper one too. The others are small and silent, for disenchanting toward an Orb of Chance.
+- Uniques always show. One lights up when the dearest on its base reaches your number, one step lower if it can be a cheaper one too. The others are small and silent.
 - Unidentified gear has no price. It shows by the game's hidden tier: 4 or 5 of 5 on the best bases, 5 on others you can wear. This is a rule of thumb, not a price.
 - White Heavy and Utility Belts always light up with a sound, in the campaign too. They count as 20 exalted until you price check one; that price then sets their step for three days, and a low one never hides them.
 - The labels are like parchment, and the lighter and hotter the label, the more it is worth: purple or red ink on parchment, then amber, brown and nearly black. A green edge marks rares your build can wear and rings with a resistance you lack. A blue edge means only identifying can tell. Gems are teal, cheap uniques faded.

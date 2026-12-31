@@ -71,7 +71,7 @@ const UNIQUE: Label = {
   edge: "48 27 13 255",
   size: 39,
 };
-/** a unique for the disenchanter */
+/** a unique that sells for little */
 export const CHEAP_UNIQUE: Label = {
   text: "200 118 58",
   back: "0 0 0 160",

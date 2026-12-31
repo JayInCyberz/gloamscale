@@ -143,9 +143,9 @@
       Show more ({{ more }} left)
     </button>
     <p class="text-gray-500">
-      poe.ninja, refreshed about every half hour. "Hold" and "sell now" follow
-      the past week, and a trend can turn at any time. Rares have no trend,
-      because no two are the same.
+      poe.ninja, refreshed about every half hour. "Hold" and "sell first" hold
+      the past three days against everything else, and a trend can turn at any
+      time. Rares have no trend, because no two are the same.
     </p>
   </div>
 </template>
@@ -162,7 +162,7 @@ import { wanted } from "./nav";
 import CoinBox from "./CoinBox.vue";
 import { playOf } from "./style";
 import TrendChart from "./TrendChart.vue";
-import { savings, THIN, trendOf } from "./trends";
+import { savings, THIN, trendsOf } from "./trends";
 import { useLedger } from "./use-ledger";
 import { num, useMoney } from "./useMoney";
 
@@ -174,13 +174,15 @@ const query = props.trends ? shallowRef("") : toRef(wanted, "price");
 const { listExchange, dbVersion, initialLoading: loading } = usePoeninja();
 const { divToEx, fmtEx } = useMoney();
 
-const all = computed(() =>
-  (dbVersion.value ? listExchange() : []).map((r) => ({
+const all = computed(() => {
+  const list = dbVersion.value ? listExchange() : [];
+  const trends = trendsOf(list);
+  return list.map((r) => ({
     ...r,
-    trend: trendOf(r.points, r.volume),
+    trend: trends.get(r.name)!,
     type: typeOfItem(r.name),
-  })),
-);
+  }));
+});
 const type = shallowRef("");
 const types = computed(() =>
   [...new Set(all.value.map((r) => r.type))].sort(
