@@ -87,7 +87,7 @@ import {
   rankBuffs,
   spareSpirit,
 } from "./spirit-buffs";
-import { levelToBuy } from "./gems";
+import { levelToBuy } from "./suggest";
 import { playOf } from "./style";
 import { useMoney } from "./useMoney";
 

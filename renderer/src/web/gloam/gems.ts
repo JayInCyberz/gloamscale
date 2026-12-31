@@ -10,7 +10,7 @@ import { gemTier } from "./guide";
 import { rollsFor } from "./jewel-wish";
 import { SUPPORT_ROWS } from "./skill-data";
 import { deals, factsOf, mainSkill, styleOf } from "./style";
-import { maxGemLevel } from "./suggest";
+import { levelToBuy, maxGemLevel } from "./suggest";
 
 export const GEM_SOURCES = [
   COACH_SOURCES.ninth,
@@ -151,25 +151,6 @@ const ORB: Record<number, string> = {
 };
 
 type Price = (name: string) => number | null;
-
-/** The level to buy: the highest you can use that your budget covers */
-export function levelToBuy(
-  now: number,
-  level: number,
-  budget: number,
-  priceOf: Price,
-  /** the skill it is for: some are cut from Spirit gems */
-  skill = "",
-) {
-  const uncut = (n: number) => uncutFor(skill, n);
-  const can = maxGemLevel(level);
-  if (can <= now) return null;
-  for (let n = can; n > now; n--) {
-    const ex = priceOf(uncut(n));
-    if (ex != null && ex <= budget) return { n, ex, can };
-  }
-  return { n: can, ex: priceOf(uncut(can)), can };
-}
 
 function merged(skills: SkillInfo[]): SkillInfo[] {
   const out = new Map<string, SkillInfo>();

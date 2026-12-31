@@ -1,3 +1,8 @@
+**1.109: Gem levels you can pay for**
+
+- What to fix always named the highest gem level you can use, even when it costs far more than your budget. The level below often costs a hundredth. It now names the highest level your budget covers, and says so when a higher one would fit you.
+- Gem steps go by what helps most for its price, and a gem you can't pay yet comes last.
+
 **1.108: When a divine is cheap**
 
 - Market, Trends says at which hours a divine is cheap. On each of 12 days of real exchange trades a divine cost about 5% more in the American afternoon than in the early morning, in exalted and in chaos alike, shown in your own time. Other things showed no such hours, so the page says that too.

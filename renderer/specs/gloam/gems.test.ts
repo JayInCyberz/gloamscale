@@ -9,10 +9,10 @@ import {
   jewelKinds,
   jewelSockets,
   judgeJewel,
-  levelToBuy,
   worthHaving,
 } from "@/web/gloam/gems";
 import { readCharacter } from "@/web/gloam/pob";
+import { levelToBuy, suggest } from "@/web/gloam/suggest";
 import { openTree, socketsOf } from "@/web/gloam/tree";
 import { jewelRequest } from "@/web/gloam/use-gems";
 
@@ -49,12 +49,35 @@ describe("which gem level to buy", () => {
     // level 60 can use 14, which costs 64; 12 costs 16
     expect(levelToBuy(9, 60, 30, price)).toEqual({ n: 12, ex: 16, can: 14 });
   });
-  it("names the highest when no price is known, or all are too dear", () => {
+  it("names the highest when no price is known, the cheapest when all are too dear", () => {
     expect(levelToBuy(9, 60, 30, () => null)).toMatchObject({ n: 14 });
-    expect(levelToBuy(9, 60, 1, price)).toEqual({ n: 14, ex: 64, can: 14 });
+    expect(levelToBuy(9, 60, 1, price)).toEqual({ n: 10, ex: 4, can: 14 });
   });
   it("asks for nothing once it is as high as it goes", () => {
     expect(levelToBuy(14, 60, 30, price)).toBeNull();
+  });
+  it("puts what helps most for its price first among the steps", () => {
+    const cfg = who(
+      [
+        skill("Shadow Assault", 8, ["a", "b"]),
+        skill("Ethereal Knives", 12, ["a", "b"]),
+        skill("Blade of Night", 9),
+      ],
+      60,
+    );
+    const steps = suggest(cfg, price, undefined, {
+      rune: () => undefined,
+      level: (gem) => (gem === "Ethereal Knives" ? 0.3 : 0.02),
+    }).filter((s) => s.group === "skill");
+    expect(steps.map((s) => s.title)).toEqual([
+      "Raise Shadow Assault to level 12",
+      "Raise Blade of Night to level 12",
+      "Add a support to Blade of Night",
+      // level 13 already costs more than the budget
+      "Raise Ethereal Knives to level 13",
+    ]);
+    expect(steps[0].why).toMatch(/level 14, but that one costs more/);
+    expect(steps[3].why).toMatch(/more than your budget, so it can wait/);
   });
 });
 
@@ -185,7 +208,7 @@ describe("what to buy next", () => {
     expect(at("support-Eclipse-Reprieve")).toBeUndefined();
   });
   it("still names a level that is too dear, at the end", () => {
-    expect(at("level-Shadow Assault")).toMatchObject({ ex: 64, dear: true });
+    expect(at("level-Shadow Assault")).toMatchObject({ ex: 32, dear: true });
   });
   it("moves what is over budget to the end", () => {
     const first = buys.findIndex((b) => b.dear);
