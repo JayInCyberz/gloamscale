@@ -35,7 +35,7 @@ const OTHERS: Recipe[] = [
   {
     from: [{ name: "Simulacrum Splinter", n: 300 }],
     to: "Simulacrum",
-    where: "in your bag, a full stack turns into one",
+    where: "in your bag",
   },
   {
     from: [
@@ -138,4 +138,12 @@ export function combos(rows: Row[], money: Money, divine: number): Combo[] {
     });
   }
   return out.sort((a, b) => +!a.times - +!b.times || b.gain - a.gain);
+}
+
+/** For somebody who holds a part: what to make of it before selling */
+export function sayCombine(c: Combo, name: string): string {
+  const rest = c.from.filter((f) => f.name !== name).map((f) => f.name);
+  const { n } = c.from.find((f) => f.name === name)!;
+  const these = [n > 1 ? `${n} of these` : "it", ...rest].join(" and ");
+  return `Make ${these} into ${c.to} first, ${c.where}: it sells for about ${Math.round(c.gain * 100)}% more.`;
 }
