@@ -208,6 +208,16 @@ export function perCoin(gain: number, ex: number, divine: number | null) {
   return { each: gain / each, coin: inDivine ? "divine" : "exalted" };
 }
 
+/** Of several things for one place, best first: the most you get before a coin
+ * buys less than half of what it buys with the best deal among them */
+export function pickOne<T extends { gain: Gain; ex: number }>(
+  list: T[],
+): T | undefined {
+  const rate = (t: T) => both(t.gain) / Math.max(t.ex, 0.5);
+  const top = Math.max(...list.map(rate));
+  return list.find((t) => rate(t) >= top / 2);
+}
+
 export interface Bid {
   id: string;
   slot: string;

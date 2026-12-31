@@ -1,8 +1,10 @@
 // What your searches found so far, for every slot, by what a coin of it buys.
-import { computed, shallowReactive } from "vue";
+import { computed, shallowReactive, shallowRef } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import { AppConfig } from "../Config";
-import { Bid, gainOf, rankBids, survivalOf } from "./gains";
+import { anoints, loadAnoints, pickAnoints, rankAnoints } from "./anoint";
+import { Bid, gainOf, pickOne, rankBids, survivalOf } from "./gains";
+import { outIsBlind, PLAIN, rankRunes } from "./rune-swaps";
 import { attributesOf, meOf, addsOf } from "./full-damage";
 import type { ShopResult } from "./shop";
 import { suggest } from "./suggest";
@@ -84,11 +86,69 @@ export const useOffers = createGlobalState(() => {
       ];
     }),
   );
+  // ---- other runes in what you wear, and the point on your amulet
+  const trying = shallowRef(false);
+  const swaps = computed(() =>
+    trying.value ? rankRunes(cfg.value, itemEx) : { slots: [], left: 0 },
+  );
+  const points = computed(() => {
+    const worn = cfg.value.worn.find((w) => w.slot === "Amulet");
+    return trying.value && worn && !worn.corrupted && anoints.value.length
+      ? rankAnoints(cfg.value, itemEx, cfg.value.budgetEx || 1)
+      : null;
+  });
+  const left = computed(() => swaps.value.left + (points.value?.left ?? 0));
+  const small = computed((): Bid[] => {
+    if (left.value) return [];
+    const best = pickOne(
+      pickAnoints(points.value?.rows ?? [], "both").flatMap((r) =>
+        r.ex == null ? [] : [{ ...r, ex: r.ex }],
+      ),
+    );
+    return [
+      ...swaps.value.slots.flatMap((s): Bid[] => {
+        const r = pickOne(s.tries);
+        if (!r || outIsBlind(s)) return [];
+        return [
+          {
+            // most of the others can be worn once
+            id: PLAIN.test(r.rune) ? `swap-${s.slot}` : r.rune,
+            slot: `${s.slot} rune`,
+            name: r.rune,
+            price: fmtEx(r.ex),
+            ex: r.ex,
+            gain: r.gain,
+            about: `${r.does}, ${s.out ? `in place of ${s.out.rune} (${s.out.does})` : "in the empty socket"}`,
+          },
+        ];
+      }),
+      ...(best
+        ? [
+            {
+              id: "amulet-point",
+              slot: "Point on your amulet",
+              name: best.name,
+              price: fmtEx(best.ex),
+              ex: best.ex,
+              gain: best.gain,
+              about: `${best.stats.join(", ")}. Take ${best.liquids.join(", then ")}.`,
+            },
+          ]
+        : []),
+    ];
+  });
+  function trySmall() {
+    trying.value = true;
+    loadAnoints().catch((e) => console.warn("No list of amulet points", e));
+  }
+
   const offers = computed(() => market.value.length);
-  const bids = computed(() => rankBids([...market.value, ...runes.value]));
+  const bids = computed(() =>
+    rankBids([...market.value, ...small.value, ...runes.value], 9),
+  );
 
   function forget() {
     for (const id in found) delete found[id];
   }
-  return { found, steps, me, offers, bids, forget };
+  return { found, steps, me, offers, bids, forget, trying, left, trySmall };
 });

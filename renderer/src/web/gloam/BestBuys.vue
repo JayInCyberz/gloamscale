@@ -1,6 +1,28 @@
 <template>
   <section data-test="best-buys">
     <h3 class="font-poe-sc text-lg text-gray-100">Most for your money</h3>
+    <p v-if="canTry" class="mb-1">
+      <button
+        v-if="!trying"
+        class="btn-main"
+        data-test="try-small"
+        @click="trySmall"
+      >
+        Try runes and the point on my amulet
+      </button>
+      <span v-else-if="engine.error" class="text-gray-400"
+        >Your build could not be worked out. It is tried again in a
+        minute.</span
+      >
+      <span v-else-if="left" class="tnum text-gray-400"
+        >Trying runes, soul cores and amulet points on your build, {{ left }} to
+        go. This can take a minute.</span
+      >
+      <span v-else class="text-gray-400"
+        >Runes and the amulet point are in the list. More of them under Build,
+        Gems and jewels.</span
+      >
+    </p>
     <p v-if="!bids.length" class="text-gray-400">
       {{
         offers
@@ -54,8 +76,9 @@
       </tr>
     </table>
     <p v-if="bids.length" class="mt-1 text-gray-500">
-      Damage and survival added up, divided by the price. Offers sell fast and
-      prices shift, so check a piece before you pay.
+      Damage and survival added up, divided by the price. Each counts alone, so
+      two of the same kind can give less together. Offers sell fast and prices
+      shift, so check a piece before you pay.
     </p>
     <why-box title="How damage and survival are worked out">
       <p>
@@ -122,14 +145,19 @@ import { glyphOfSlot } from "@/web/ui/art";
 import { computed } from "vue";
 import { Bid, sayGain, sayRate } from "./gains";
 import { AppConfig } from "../Config";
-import { attributesOf } from "./full-damage";
+import { attributesOf, engine } from "./full-damage";
+import { playOf } from "./style";
 import { useGoals } from "./use-goals";
 import { useOffers } from "./use-offers";
 import { num, useMoney } from "./useMoney";
 import WhyBox from "./WhyBox.vue";
 
 const { rates } = useMoney();
-const { me, offers, bids } = useOffers();
+const { me, offers, bids, trying, left, trySmall } = useOffers();
+const canTry = computed(() => {
+  const cfg = AppConfig().gloam;
+  return Boolean(cfg.character?.code) && !playOf(cfg).ssf;
+});
 const divine = computed(() => rates().divine);
 const life = computed(() => me.value.stats?.Life);
 const es = computed(() => me.value.stats?.EnergyShield);

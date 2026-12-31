@@ -1,7 +1,9 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { init } from "@/assets/data";
 import { defaultGloam } from "@/web/gloam/config";
+import { pickOne } from "@/web/gloam/gains";
 import {
+  outIsBlind,
   pointless,
   rankRunes,
   runeDoes,
@@ -101,5 +103,29 @@ describe("runes in what you wear", () => {
     expect(runeDoes("Craiceann's Rune of Warding", "Body Armour")).toBe(
       "50% reduced effect of Curses on you",
     );
+  });
+});
+
+describe("the one to buy", () => {
+  it("is the most you get before the money buys clearly less", () => {
+    const t = (rune: string, survival: number, ex: number) => ({
+      rune,
+      ex,
+      gain: { damage: null, survival },
+    });
+    const list = [t("dear", 0.2, 100), t("good", 0.14, 3), t("small", 0.03, 1)];
+    expect(pickOne(list)?.rune).toBe("good");
+    expect(pickOne([])).toBeUndefined();
+  });
+  it("never takes out a rune no number can judge without a word", () => {
+    const slot = (out: string | null) => ({
+      slot: "Gloves",
+      out: out ? { rune: out, does: "" } : null,
+      tries: [],
+      blind: [{ rune: "Rune of Renown", does: "" }],
+    });
+    expect(outIsBlind(slot("Rune of Renown"))).toBe(true);
+    expect(outIsBlind(slot("Iron Rune"))).toBe(false);
+    expect(outIsBlind(slot(null))).toBe(false);
   });
 });

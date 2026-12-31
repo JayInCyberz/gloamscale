@@ -16,6 +16,9 @@ export const RUNE_SLOTS = [
   "Gloves",
   "Boots",
 ];
+/** What comes out does something no number shows, so it may be there for that */
+export const outIsBlind = (s: RuneSlot) =>
+  s.blind.some((b) => b.rune === s.out?.rune);
 export interface RuneTry {
   rune: string;
   does: string;
@@ -82,7 +85,7 @@ export function worthBuying(tries: RuneTry[]): RuneTry[] {
     });
 }
 /** the plain ones may go in as often as you like */
-const PLAIN = /^((Lesser|Greater|Perfect) )?\w+ Rune$/;
+export const PLAIN = /^((Lesser|Greater|Perfect) )?\w+ Rune$/;
 
 /** undefined slots are left out; `left`: still being tried */
 export function rankRunes(
