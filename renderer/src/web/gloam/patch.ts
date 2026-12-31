@@ -194,3 +194,31 @@ export function agedOf(part: Part, patchDay: string): Aged {
           : `${fresh} of ${all} sources are newer than this patch`,
   };
 }
+
+const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+
+/** The line over the patch changes: how many of them touch you */
+export function patchSummary(p: {
+  first: boolean;
+  /** your gems or passives are read in */
+  known: boolean;
+  /** changes to what you use */
+  forYou: number;
+  /** changes to everything else */
+  others: number;
+  gems: number;
+  passives: number;
+}): string {
+  if (p.first) return "This is the first look.";
+  if (!p.known) {
+    return p.others === 1
+      ? "1 gem or passive changed."
+      : `${p.others} gems and passives changed.`;
+  }
+  if (p.forYou) return `${count(p.forYou, "thing")} you use changed.`;
+  const looked = [
+    p.gems && count(p.gems, "gem"),
+    p.passives && count(p.passives, "passive"),
+  ].filter(Boolean);
+  return `Nothing you use changed: ${looked.join(" and ")} looked at.`;
+}
