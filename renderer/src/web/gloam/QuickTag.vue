@@ -35,6 +35,13 @@
         </p>
         <p v-if="error" class="leading-tight text-red-400">{{ error }}</p>
         <p v-else-if="reason" :class="$style.reason">{{ reason }}</p>
+        <p
+          v-if="fewLeft != null && !error && (busy || price)"
+          class="tnum leading-tight text-gray-400"
+          data-test="few-left"
+        >
+          {{ fewLeft }} {{ fewLeft === 1 ? "search" : "searches" }} left for now
+        </p>
         <p v-if="hint" class="mt-1 leading-tight text-gray-400">
           Full sheet: open localhost:47817 in your browser
         </p>
@@ -102,6 +109,7 @@ const {
   item,
   busy,
   error,
+  fewLeft,
   fit,
   call,
   tone,
@@ -169,7 +177,7 @@ watch(
 );
 
 watch(
-  [at, item, big, small, call, busy, error, trend, hint],
+  [at, item, big, small, call, busy, error, trend, hint, fewLeft],
   () =>
     nextTick(() => {
       if (!at.value || !box.value) return;

@@ -359,7 +359,8 @@ describe("prices against a made-up market", () => {
       kind = what;
       const off: number[] = [];
       let used = 0;
-      for (let i = 0; i < 80; i++) {
+      // blades vary the most, so 80 of them say too little
+      for (let i = 0; i < (what === "dagger" ? 300 : 80); i++) {
         const { lines, fair } = piece(roll);
         if (fair < 3) continue;
         searches = [];
@@ -378,7 +379,7 @@ describe("prices against a made-up market", () => {
       expect(near).toBeGreaterThan(0.7);
       expect(off[off.length >> 1]).toBeGreaterThan(rareBlade ? 0.65 : 0.8);
       expect(off[off.length >> 1]).toBeLessThan(1.35);
-      expect(used / off.length).toBeLessThan(3.2);
+      expect(used / off.length).toBeLessThan(2.2);
     },
     120_000,
   );

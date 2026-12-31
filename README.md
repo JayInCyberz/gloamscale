@@ -119,7 +119,7 @@ The league sits at the top of the main window and the browser page. Pick another
 
 ## When the trade site says wait
 
-The site limits how often anyone may search. Gloamscale slows down before that and stops for as long as the site asks.
+The site limits how often anyone may search, and the game's own market most likely counts toward the same limit. Gloamscale therefore stops at two thirds of it, or at the share you pick on the line at the top of the browser page, and stops altogether for as long as the site asks. The overlay and the browser page share one count.
 
 - Until then you get the price from your own last check of that item, at most a day old, marked with its age. Without one you get the call from its mods and how long to wait.
 - After a short break it tries once more by itself for the item you are looking at.
@@ -130,7 +130,7 @@ The site limits how often anyone may search. Gloamscale slows down before that a
 
 Since 30 December 2026 the trade site gives every search points and refuses the ones above a limit ("Query is too complex"). That hit every price tool. Gloamscale stays under it:
 
-- One check sends one to four short searches, or up to five when nothing like it is up, each for some of the mods buyers pay for, and compares every listing with your item on all of them.
+- One check sends one or two short searches, or up to five when hardly anything like it is up, each for some of the mods buyers pay for, and compares every listing with your item on all of them.
 - What doesn't fit, such as "not corrupted" or your level, is checked on the listings that come back.
 - If the site lowers its limit, the app tries once more with a smaller search and remembers it.
 - When something does fail, the message says what: refused, too slow, no connection or a break.
@@ -154,7 +154,7 @@ Press Ctrl + = once. A bar at the top of the screen shows that check mode is on.
 The = key only stops reaching the game while the bar is showing. A left click would pick the item up, so that button is left alone. Pick another mouse button, or turn check mode off, under Settings, Hotkeys. Outside check mode you can still hold Ctrl and tap = from item to item.
 
 - Stacks show the poe.ninja average for the whole stack at once. Uniques show it until the live listings are in.
-- Rares and magic items get a live search, one to three seconds. Only a piece without any wanted mod is called without one, which saves the trade site's search limit.
+- Rares and magic items get a live search, one to three seconds. Only gear you wear (press twice for its price) and a piece without any wanted mod are called without one, which saves the trade site's search limit.
 - An item you looked at in the last ten minutes comes back at once.
 - Everything you check is added up under Market, **Checked**, with a price for each, until you close the app.
 - It needs a press per item on purpose. GGG lets a tool read the screen or clipboard only once per key press.

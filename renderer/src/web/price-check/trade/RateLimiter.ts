@@ -6,6 +6,9 @@ export class RateLimiter {
 
   private _destroyed = false;
 
+  /** how many of `max` the app leaves for others; see common.ts */
+  static leave: (max: number, window: number) => number = () => 0;
+
   constructor(
     public max: number,
     public window: number,
@@ -30,8 +33,15 @@ export class RateLimiter {
     }
   }
 
-  private push() {
-    const handle = new ResourceHandle(this.window * 1000, () => {
+  /** used up elsewhere: by another page of the app, or by the game itself */
+  fill(count: number, ageMs = 0) {
+    for (let i = 0; i < count; ++i) this.push(ageMs);
+  }
+
+  private push(ageMs = 0) {
+    const left = this.window * 1000 - ageMs;
+    if (left <= 0) return;
+    const handle = new ResourceHandle(left, () => {
       const idx = this.stack.indexOf(handle);
       if (idx !== -1) {
         this.stack.splice(idx, 1);
@@ -79,7 +89,7 @@ export class RateLimiter {
     {
       const now = Date.now();
       simulation = Array.from(limiters).map((l) => ({
-        max: l.max,
+        max: l.usable,
         window: l.window,
         stack: ignoreState
           ? []
@@ -123,8 +133,13 @@ export class RateLimiter {
     return !this.available;
   }
 
+  /** what the app allows itself */
+  get usable() {
+    return Math.max(this.max - RateLimiter.leave(this.max, this.window), 1);
+  }
+
   get available() {
-    return Math.max(this.max - this.stack.length, 0);
+    return Math.max(this.usable - this.stack.length, 0);
   }
 
   destroy() {

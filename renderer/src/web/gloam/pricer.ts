@@ -17,7 +17,7 @@ import {
   requestResults,
   requestTradeResultList,
 } from "@/web/price-check/trade/pathofexile-trade";
-import { RATE_LIMIT_RULES } from "@/web/price-check/trade/common";
+import { Pause, RATE_LIMIT_RULES } from "@/web/price-check/trade/common";
 import { RateLimiter } from "@/web/price-check/trade/RateLimiter";
 import { whiteAsks, WhiteBase, whiteBase, whiteBasis } from "./bases";
 import { scoreLine, scoreMods } from "./build";
@@ -470,6 +470,12 @@ const ENOUGH = 5;
  * came out as near or nearer.
  */
 const EMPTY = 2;
+/**
+ * More than two searches only while there are hardly any sellers. On made-up
+ * markets a third and a fourth cost up to half as many again and the prices
+ * came out no nearer.
+ */
+const FEW = 3;
 /** to see what weaker or older ones ask, a few will do */
 const SOME = 3;
 /** what the wider search may take on top, in ms */
@@ -485,6 +491,8 @@ export async function compareWith(
   most = 4,
   /** look further when nothing like it is up */
   widen = false,
+  /** no listings older than so many seconds; for when you ask once more */
+  maxAge?: number,
 ): Promise<Comparison> {
   const preset = presetOf(item, league);
   const isMap = item.category === ItemCategory.Map;
@@ -501,7 +509,7 @@ export async function compareWith(
   const unique = item.rarity === ItemRarity.Unique;
 
   const run = async (body: TradeRequest) => {
-    const list = await requestTradeResultList(body, league);
+    const list = await requestTradeResultList(body, league, maxAge);
     total = Math.max(total, list.total);
     // the cheapest, then a look further up where the better ones are
     for (const at of [0, 10, 30, 60]) {
@@ -514,6 +522,7 @@ export async function compareWith(
       }
       const page = await requestResults(list.id, ids, {
         accountName: AppConfig().accountName,
+        maxAge,
       });
       const read = compareAll(item, preset, traits, page, Boolean(wide));
       for (const l of page) {
@@ -558,6 +567,7 @@ export async function compareWith(
         if (i >= most) break;
         // two came back empty: the wider search tells more than a third
         if (widen && i >= EMPTY && !total) break;
+        if (i >= 2 && sellers(() => true) >= FEW) break;
         if (seen.size && Date.now() > until) {
           cut = true;
           break;
@@ -574,7 +584,7 @@ export async function compareWith(
         const wait = waitFor(RATE_LIMIT_RULES.SEARCH);
         if (Date.now() + wait > until) {
           // live.ts asks again by itself, and what was asked is remembered
-          throw new Error(`Retry after ${Math.ceil(wait / 1000)} seconds`);
+          throw new Pause(wait, true);
         }
         const body = white
           ? whiteRequest(item, preset, { quality: 0, sockets: 0, level: 0 })

@@ -42,6 +42,7 @@
     </div>
     <update-bar />
     <rates-bar v-if="connected" />
+    <searches-left v-if="connected" />
     <alert-toast />
     <div :class="$style.main">
       <main v-if="shown === 'item'" class="min-w-0 flex-1 overflow-y-auto">
@@ -86,6 +87,7 @@ import { useSheet } from "../gloam/use-sheet";
 import { go, spotOf } from "../gloam/nav";
 import { syncLevel } from "../gloam/use-level";
 import RatesBar from "../gloam/RatesBar.vue";
+import SearchesLeft from "../gloam/SearchesLeft.vue";
 import TabGuard from "../gloam/TabGuard.vue";
 import UpdateBar from "../gloam/UpdateBar.vue";
 

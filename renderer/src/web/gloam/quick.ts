@@ -6,13 +6,14 @@ import {
   PricingResult,
 } from "@/web/price-check/trade/pathofexile-trade";
 import { whiteBase } from "./bases";
-import { FitResult, JUNK } from "./build";
+import { FitResult, JUNK, nameOf, scoreMods } from "./build";
+import type { WornItem } from "./config";
 import { compareWith, Likeness, Wide } from "./pricer";
 import { isTablet, isWaystone, readTablet } from "./maps";
 
 /** How long the tag must stay open before a trade search goes out */
 export const DWELL_MS = 300;
-const KEEP_MS = 10 * 6e4;
+const KEEP_MS = 30 * 6e4;
 /** good enough for when the trade site can't be asked */
 const STALE_MS = 24 * 36e5;
 
@@ -59,6 +60,24 @@ export function planFor(
   return hasAverage ? "average" : "none";
 }
 
+/** The very piece your character wears. It isn't for sale, so nobody is asked. */
+export function isWorn(item: ParsedItem, worn: WornItem[]): boolean {
+  if (item.isUnidentified || !item.category) return false;
+  const sum = (mods: WornItem["mods"]) =>
+    mods
+      .map((m) => `${m.key} ${Math.round(m.value)}`)
+      .sort()
+      .join();
+  return worn.some((w) => {
+    if (w.text && itemKey({ rawText: w.text } as ParsedItem) === itemKey(item))
+      return true;
+    if (w.rarity !== item.rarity || w.name !== nameOf(item)) return false;
+    // a rare's name is its own, but others have the same unique or magic one
+    if (item.rarity === ItemRarity.Rare) return w.base === item.info.name;
+    return w.mods.length > 0 && sum(w.mods) === sum(scoreMods(item));
+  });
+}
+
 export interface Found {
   listings: PricingResult[];
   modsMatched: number | null;
@@ -94,11 +113,15 @@ export function stale(item: ParsedItem, now = Date.now()): Found | null {
 /** another league, other prices */
 export const forgetFound = () => found.clear();
 
-/** Up to four searches, close copies first. Most items need one. Up to three
- * wider ones follow, but only when nothing like it is up. */
-export async function look(item: ParsedItem, league: string): Promise<Found> {
+/** One or two searches, close copies first, and more only when hardly anybody
+ * sells one. Up to three wider ones follow when nothing like it is up. */
+export async function look(
+  item: ParsedItem,
+  league: string,
+  maxAge?: number,
+): Promise<Found> {
   const out = {
-    ...(await compareWith(item, league, 4, true)),
+    ...(await compareWith(item, league, 4, true, maxAge)),
     modsMatched: null,
     at: Date.now(),
   };

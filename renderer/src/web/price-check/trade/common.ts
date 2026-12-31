@@ -1,4 +1,6 @@
-import { shallowReactive } from "vue";
+import { shallowReactive, shallowRef } from "vue";
+import type { TradeKind, TradeNews } from "@ipc/types";
+import { MainProcess } from "@/web/background/IPC";
 import type { ItemFilters, StatFilter } from "../filters/interfaces";
 import { AppConfig } from "@/web/Config";
 import type { PriceCheckWidget } from "@/web/overlay/interfaces";
@@ -76,9 +78,53 @@ export const RATE_LIMIT_RULES = {
   // HISTORY: shallowReactive(new Set([new RateLimiter(1, 5)])),
 };
 
+/**
+ * The game's own market and the trade website most likely draw on the same
+ * allowance, so the app stops before the edge. The short windows only keep a
+ * search free, the long ones are what locks you out for minutes.
+ */
+const LONG = 30;
+RateLimiter.leave = (max, window) => {
+  const share = AppConfig()?.gloam?.leaveRoom ?? 0;
+  if (!share || max < 3) return 0;
+  return window < LONG ? (max >= 5 ? 1 : 0) : Math.round(max * share);
+};
+
+/** What the long limits still allow the app, once the site has said */
+export function searchesLeft(rules: Iterable<RateLimiter>) {
+  let least: { left: number; of: number; kept: number } | null = null;
+  for (const l of rules) {
+    if (l.window < LONG || (least && l.available >= least.left)) continue;
+    least = { left: l.available, of: l.usable, kept: l.max - l.usable };
+  }
+  return least;
+}
+
+/** Another page of the app asked the site, so this one counts it too */
+export function hearNews(news: TradeNews) {
+  const age = Math.max(0, Date.now() - news.at);
+  adjustRateLimits(RATE_LIMIT_RULES[news.kind], new Headers(news.headers), age);
+  if (news.wait) takeBreak(news.at + news.wait * 1000);
+}
+MainProcess.onEvent("MAIN->CLIENT::trade-news", hearNews);
+
+let caught: Promise<void> | undefined;
+/** What was asked before this page was opened */
+export const catchUp = () =>
+  (caught ??= (async () => {
+    try {
+      const res = await fetch("/proxy-limits", {
+        signal: AbortSignal.timeout(1000),
+      });
+      const all = (await res.json()) as Partial<Record<TradeKind, TradeNews>>;
+      Object.values(all).forEach(hearNews);
+    } catch {}
+  })());
+
 export function adjustRateLimits(
   clientLimits: Set<RateLimiter>,
   headers: Headers,
+  ageMs = 0,
 ): void {
   if (!headers.has("x-rate-limit-rules")) return;
 
@@ -88,6 +134,7 @@ export function adjustRateLimits(
     clientLimits,
     rules.map((rule) => headers.get(`x-rate-limit-${rule}`)!).join(","),
     rules.map((rule) => headers.get(`x-rate-limit-${rule}-state`)!).join(","),
+    ageMs,
   );
 }
 
@@ -95,24 +142,26 @@ function _adjustRateLimits(
   clientLimits: Set<RateLimiter>,
   limitStr: string,
   stateStr: string,
+  ageMs: number,
 ): void {
   /* eslint-disable @typescript-eslint/no-unused-expressions */
   const DEBUG = false;
   const DESYNC_FIX =
     AppConfig<PriceCheckWidget>("price-check")!.apiLatencySeconds;
 
-  const limitRuleState = stateStr
-    .split(",")
-    .map((rule) => rule.split(":"))
-    .map((rule) => Number(rule[0]));
-  const limitRule = limitStr
-    .split(",")
-    .map((rule) => rule.split(":"))
-    .map((rule, idx) => ({
-      max: Number(rule[0]),
-      window: Number(rule[1]) + DESYNC_FIX,
-      state: limitRuleState[idx],
-    }));
+  const states = stateStr.split(",").map((rule) => rule.split(":").map(Number));
+  const limitRule: Array<{ max: number; window: number; state: number }> = [];
+  for (const [idx, rule] of limitStr.split(",").entries()) {
+    const [max, seconds] = rule.split(":").map(Number);
+    const window = seconds + DESYNC_FIX;
+    const [state = 0, , penalty = 0] = states[idx] ?? [];
+    // locked out already, whoever used it up
+    if (penalty > 0) takeBreak(Date.now() - ageMs + penalty * 1000);
+    // the address and the account can have the same limit: the fuller one counts
+    const same = limitRule.find((r) => r.max === max && r.window === window);
+    if (same) same.state = Math.max(same.state, state);
+    else limitRule.push({ max, window, state });
+  }
 
   // destroy
   for (const limit of clientLimits) {
@@ -140,9 +189,7 @@ function _adjustRateLimits(
         console.error(
           `Rate limit state on Server is greater by ${Math.abs(delta)}. Bursting to prevent rate limiting.`,
         );
-      for (let i = 0; i < Math.min(delta, limit.available); ++i) {
-        limit.wait();
-      }
+      limit.fill(Math.min(delta, limit.max - limit.stack.length), ageMs);
     } else if (delta < 0) {
       DEBUG &&
         console.warn(
@@ -161,19 +208,37 @@ function _adjustRateLimits(
     clientLimits.add(rl);
     DEBUG && console.log("Add", rl.toString());
 
-    for (let i = 0; i < serverLimit.state; ++i) {
-      rl.wait();
-    }
+    rl.fill(serverLimit.state, ageMs);
   }
 }
 
 /** The site itself said stop. Asking again before then makes the break longer. */
-let breakUntil = 0;
+export const breakUntil = shallowRef(0);
+function takeBreak(until: number) {
+  breakUntil.value = Math.max(breakUntil.value, until);
+}
+
+/** No search now. `ours`: the app holds back by itself, the site didn't ask. */
+export class Pause extends Error {
+  constructor(
+    public ms: number,
+    public ours: boolean,
+  ) {
+    super(`Retry after ${Math.ceil(ms / 1000)} seconds`);
+  }
+}
+/** "42 s" or "1:41 min" */
+export function sayWait(ms: number) {
+  const s = Math.max(1, Math.ceil(ms / 1000));
+  return s <= 90
+    ? `${s} s`
+    : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} min`;
+}
 export function heedBreak(response: Response) {
   if (response.status !== 429) return;
   const wait = Number(response.headers.get("retry-after")) || 60;
-  breakUntil = Math.max(breakUntil, Date.now() + wait * 1000);
-  throw new Error(`Retry after ${wait} seconds`);
+  takeBreak(Date.now() + wait * 1000);
+  throw new Pause(wait * 1000, false);
 }
 
 export const TOO_COMPLEX = /too complex/i;
@@ -190,9 +255,8 @@ export class SiteError extends Error {
 
 /** The rest of a search must keep to a break as well */
 export function duringBreak() {
-  const left = breakUntil - Date.now();
-  if (left > 0)
-    throw new Error(`Retry after ${Math.ceil(left / 1000)} seconds`);
+  const left = breakUntil.value - Date.now();
+  if (left > 0) throw new Pause(left, false);
 }
 
 /** Not every answer is data: a check for bots or a repair notice is a page. */
@@ -217,8 +281,11 @@ export async function readAnswer<T>(response: Response): Promise<T> {
 /** What went wrong with a search, in words that say what to do about it */
 export function whyFailed(err: unknown): string {
   const text = err instanceof Error ? err.message : String(err);
-  const pause = /Retry after (\d+)/.exec(text)?.[1];
-  if (pause) return `The trade site wants a ${pause} s break.`;
+  if (err instanceof Pause) {
+    return err.ours
+      ? `No search free for ${sayWait(err.ms)}.`
+      : `The trade site wants a ${sayWait(err.ms)} break.`;
+  }
   if (TOO_COMPLEX.test(text)) {
     return "The trade site refused this search as too complex, even after it was cut down.";
   }
@@ -243,8 +310,9 @@ export function whyFailed(err: unknown): string {
 export function preventQueueCreation(
   targets: Array<{ count: number; limiters: Iterable<RateLimiter> }>,
 ) {
-  const estimatedMillis = Math.max(
-    breakUntil - Date.now(),
+  const site = breakUntil.value - Date.now();
+  const own = Math.max(
+    0,
     ...targets.map((target) => {
       const estimated = RateLimiter.estimateTime(target.count, target.limiters);
       const estimatedCleanState = RateLimiter.estimateTime(
@@ -258,9 +326,8 @@ export function preventQueueCreation(
     }),
   );
 
-  if (estimatedMillis >= 1500) {
-    throw new Error(`Retry after ${Math.ceil(estimatedMillis / 1000)} seconds`);
-  }
+  const wait = Math.max(site, own);
+  if (wait >= 1500) throw new Pause(wait, own > site);
 }
 // Disable since this is export for tests
 // eslint-disable-next-line @typescript-eslint/naming-convention

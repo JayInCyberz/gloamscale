@@ -8,6 +8,7 @@ import { useLeagues } from "@/web/background/Leagues";
 import {
   getTradeEndpoint,
   RATE_LIMIT_RULES,
+  searchesLeft,
 } from "@/web/price-check/trade/common";
 import {
   PricingResult,
@@ -113,9 +114,20 @@ export function pieceOf(
   };
 }
 
-/** Until the site allows one more search and its listings, or `on` says to stop */
+/**
+ * Until the site allows one more search and its listings, or `on` says to stop.
+ * These long lookups leave a quarter for the items you check meanwhile.
+ */
 export async function room(on = () => true) {
+  const roomy = () => {
+    const now = searchesLeft(RATE_LIMIT_RULES.SEARCH);
+    return !now || now.left > Math.floor(now.of / 4);
+  };
   while (on()) {
+    if (!roomy()) {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      continue;
+    }
     const ms = Math.max(
       RateLimiter.estimateTime(1, RATE_LIMIT_RULES.SEARCH),
       RateLimiter.estimateTime(1, RATE_LIMIT_RULES.FETCH),

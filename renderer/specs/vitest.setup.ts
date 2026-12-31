@@ -91,6 +91,7 @@ export const setupFetchMock = () => {
 
 // Mock Host.Proxy calls
 vi.mock("@/web/background/IPC", () => ({
+  MainProcess: { onEvent: vi.fn(), sendEvent: vi.fn() },
   Host: {
     proxy: vi.fn(async (url: string, init?: RequestInit) => {
       if (

@@ -89,13 +89,24 @@ let tray: AppTray;
     const poeWindow = new GameWindow();
     const appUpdater = new AppUpdater(eventPipe, logger);
     appUpdater.addRoutes(server);
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const _httpProxy = new HttpProxy(server, logger);
+    const { limit } = new HttpProxy(server, logger, (payload) =>
+      eventPipe.sendEventTo("broadcast", {
+        name: "MAIN->CLIENT::trade-news",
+        payload,
+      }),
+    );
     addDamageRoute(server, new DamageEngine(), (text) => logger.write(text));
     const gameLogWatcher = new GameLogWatcher(eventPipe, logger);
 
     startWindow = new StartWindow();
-    addStatusRoutes(server, logger, startWindow, poeWindow, gameLogWatcher);
+    addStatusRoutes(
+      server,
+      logger,
+      startWindow,
+      poeWindow,
+      gameLogWatcher,
+      limit,
+    );
     addHistoryRoutes(server, eventPipe);
     addLootFilterRoutes(server);
     const phone = new PhoneServer({

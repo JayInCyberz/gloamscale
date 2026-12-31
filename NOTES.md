@@ -1,3 +1,14 @@
+**1.62: fewer "rate limit" breaks, here and in the game**
+
+- **Searches are left for the game's market.** The game's own market most likely counts toward the same limit as the app, so the app now stops at two thirds of it. You can change that share, or turn it off, on the new line at the top of the browser page.
+- **Most items take one or two searches** where it was up to four. On made-up markets the prices came out as good. A piece hardly anybody sells can still take up to five.
+- **Gear you wear is not looked up any more.** The tag says "You wear this". Press again on it for a price.
+- **You see what is left:** the browser page shows how many searches are free, and the tag tells you when only a few are.
+- **Breaks count down** on the tag and the page. Up to two minutes, the item is then looked up by itself.
+- **The game and the browser page share one count.** Before, each kept its own, so together they could run past the limit.
+- **Answers are kept longer:** the same item for 30 minutes, the same search for 15. Refresh on the item sheet still asks for new ones.
+- **Check-up shows the count,** with how many of the searches were not made by the app.
+
 **1.61: safer trades, also with little currency**
 
 - **Flips are sized to your money.** Type in the currency you have and each one says how many to buy, what to pay and ask in whole coins, what is likely left, what is left when it goes badly, and the gold it takes.

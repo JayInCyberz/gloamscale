@@ -372,6 +372,8 @@ export interface GloamConfig {
   settingsAt: { x: number; y: number } | null;
   /** an item with a price tag is your own listing, so say how to reprice it */
   tagsAreMine: boolean;
+  /** the share of the trade site's searches left for the game's own market */
+  leaveRoom: number;
   /** your own sales move the prices */
   learn: boolean;
   /**
@@ -440,6 +442,7 @@ export const defaultGloam = (): GloamConfig => ({
   play: { main: null, ssf: false, hard: false },
   worn: [],
   minSellEx: 1,
+  leaveRoom: 1 / 3,
   campaignDone: [],
   level: 1,
   tab: "home",
