@@ -9,7 +9,13 @@ import {
   ScoredMod,
   WornItem,
 } from "./config";
-import { factsOf, type PlayStyle, styleOf, wrongWeapon } from "./style";
+import {
+  factsOf,
+  type PlayStyle,
+  styleOf,
+  wrongWeapon,
+  needRes,
+} from "./style";
 import { kindFor, roleOf, sayKindOf, wishFor } from "./weapons";
 import { runesFor, wornDamage } from "./damage";
 import type { EngineAttribute } from "@ipc/engine";
@@ -154,7 +160,7 @@ function plan(
   const worn = new Map(cfg.worn.map((w) => [w.slot, w]));
   const res: Res = {};
   for (const el of ELEMENTS) {
-    const now = cfg.res[el];
+    const now = needRes(cfg)[el];
     if (now != null) res[el] = now;
   }
   const gap = (el: Element) =>

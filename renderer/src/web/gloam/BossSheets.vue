@@ -90,6 +90,7 @@
 </template>
 
 <script setup lang="ts">
+import { needRes } from "./style";
 import ItemArt from "@/web/ui/ItemArt.vue";
 import { computed, nextTick, ref, toRef, watch } from "vue";
 import { wanted } from "./nav";
@@ -116,7 +117,7 @@ const groups = computed(() =>
     name,
     list: BOSSES.filter((b) => b.group === name).map((boss) => ({
       boss,
-      gaps: gaps(boss, AppConfig().gloam.res),
+      gaps: gaps(boss, needRes(AppConfig().gloam)),
       sources: sourcesOf(boss),
     })),
   })),

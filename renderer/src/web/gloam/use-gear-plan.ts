@@ -1,3 +1,4 @@
+import { styleOf } from "./style";
 import { whyFailed } from "@/web/price-check/trade/common";
 // The searches behind the gear plan. They run only when you press the button,
 // one after the other, and wait whenever the trade site's limit is near.
@@ -20,7 +21,7 @@ import { RES_KEY, resOf, runeRes, scoreMods, STAT_LABELS } from "./build";
 import { Element, ELEMENTS, GloamConfig } from "./config";
 import { GearPlans, Piece, PLAN_SLOTS, planGear, Res } from "./gear-plan";
 import { buildRequest, listingTypeOf, readListing } from "./shop";
-import { CATEGORY, cheapRolls, Want, WantedStat } from "./suggest";
+import { CATEGORY, CHAOS_GOAL, cheapRolls, Want, WantedStat } from "./suggest";
 import { num, useMoney } from "./useMoney";
 
 const levelOf = (cfg: GloamConfig) =>
@@ -162,7 +163,11 @@ export const useGearPlan = createGlobalState(() => {
     const c = cfg.value;
     if (unknown.value.length || !c.worn.length) return null;
     return planGear({
-      res: { ...c.res } as Res,
+      // what can't hurt you counts as there
+      res: {
+        ...c.res,
+        ...(styleOf(c).ci ? { chaos: CHAOS_GOAL } : {}),
+      } as Res,
       worn: c.worn,
       wholeCharacter: c.character != null,
       level: levelOf(c),

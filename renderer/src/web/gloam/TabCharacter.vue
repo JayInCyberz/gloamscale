@@ -402,7 +402,7 @@ import { baseClass, untouched } from "./kit";
 import DamageView from "./DamageView.vue";
 import { codeFrom, ninjaCharacter, PobError, readCharacter } from "./pob";
 import { classNow, titleOf } from "./profiles";
-import { freshWeights, playOf } from "./style";
+import { freshWeights, playOf, needRes } from "./style";
 import { useProfiles } from "./use-profiles";
 import SheetBox from "./SheetBox.vue";
 import { goalOf, maxGemLevel, Suggestion, Want } from "./suggest";
@@ -486,9 +486,10 @@ const gear = computed(() =>
 );
 
 /** resistances under your target, in words; "" also while no gear is known */
+// a point or two is nothing to go shopping for
 const lacking = computed(() =>
   cfg.value.worn.length
-    ? ELEMENTS.filter(short)
+    ? ELEMENTS.filter((el) => short(el) && goalOf(el) - res.value[el]! >= 3)
         .join(", ")
         .replace(/, ([^,]*)$/, " and $1")
     : "",
@@ -610,8 +611,9 @@ function wantText(w: Want) {
   if (!w.must.length) return `any ${w.anyMin} of ${some}`;
   return w.must.map(one).join(" and ") + (some ? `, with ${some}` : "");
 }
+const res = computed(() => needRes(cfg.value));
 const short = (el: Element) =>
-  cfg.value.res[el] != null && cfg.value.res[el]! < goalOf(el);
+  res.value[el] != null && res.value[el]! < goalOf(el);
 const width = (el: Element) =>
   Math.max(0, Math.min(100, ((cfg.value.res[el] ?? 0) / 75) * 100));
 

@@ -7,7 +7,7 @@ import { sayStep, type Step } from "./goals";
 import type { FarmPick } from "./farms";
 import type { Check } from "./guide";
 import type { Place } from "./nav";
-import { playOf } from "./style";
+import { playOf, needRes } from "./style";
 import type { Seen } from "./profiles";
 import type { Sale } from "./sales";
 import { goalOf, Suggestion } from "./suggest";
@@ -248,6 +248,7 @@ export function homeRows(s: HomeInput): Row[] {
   }
 
   // free resistance you may have walked past
+  const res = needRes(cfg);
   const missed = CAMPAIGN.filter(
     (c) =>
       c.res &&
@@ -255,8 +256,8 @@ export function homeRows(s: HomeInput): Row[] {
       ELEMENTS.some(
         (el) =>
           c.gives.toLowerCase().includes(el) &&
-          cfg.res[el] != null &&
-          cfg.res[el]! < goalOf(el),
+          res[el] != null &&
+          res[el]! < goalOf(el),
       ),
   );
   if (missed.length) {

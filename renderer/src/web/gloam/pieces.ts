@@ -67,12 +67,24 @@ export interface Unique {
   /** it comes in several kinds, and this is one of them */
   varies: boolean;
 }
+/** Path of Building's marks aren't words of the game, and an amulet that comes
+ * with one of several skills doesn't come with all of them. */
+export function plainLines(lines: string[]): string[] {
+  const said = lines.map((l) => l.replace(/^(\{(?!variant)\w+\})+/, ""));
+  const skills = said.flatMap(
+    (l) => /^\{variant:\d+\}Grants Skill: Level \S+ (.+)$/.exec(l)?.[1] ?? [],
+  );
+  const rest = said.filter((l) => !l.startsWith("{variant"));
+  return skills.length
+    ? [...rest, `one of these skills: ${skills.join(", ")}`]
+    : rest;
+}
 const toBase = (name: string, b: RawBase): Base => ({
   name,
   kind: b[0],
   level: b[1],
   needs: b[2],
-  implicits: b[3],
+  implicits: plainLines(b[3]),
   numbers: b[4],
 });
 export const baseOf = (name: string): Base | null => {
@@ -167,6 +179,15 @@ export function basePicks(
     .slice(0, armed ? 12 : undefined);
   const top = new Set(yours.map((b) => b.name));
   return { yours, others: known.filter((n) => !top.has(n)) };
+}
+
+/** Jewellery bases by what their built-in lines add to your build, the most
+ * first; the ones that add nothing keep their order behind them. */
+export function byBuiltIn<T extends { name: string }>(
+  bases: T[],
+  worth: (name: string) => number,
+): T[] {
+  return [...bases].sort((a, b) => worth(b.name) - worth(a.name));
 }
 
 const AT = { str: 0, dex: 1, int: 2 };

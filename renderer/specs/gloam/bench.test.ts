@@ -9,6 +9,7 @@ import {
   stepDoes,
 } from "@/web/gloam/craft";
 import { defaultGloam, ELEMENTS, fitOf, ScoredMod } from "@/web/gloam/build";
+import { byBuiltIn, plainLines } from "@/web/gloam/pieces";
 import { setTiers } from "@/web/gloam/tiers";
 
 const data = (name: string) =>
@@ -159,5 +160,33 @@ describe("from a bare base", () => {
   it("knows the bases of a slot", () => {
     expect(basesOf("Ring")).toContain("Sapphire Ring");
     expect(basesOf("Dagger").length).toBeGreaterThan(3);
+  });
+});
+
+describe("what a base has built in", () => {
+  it("puts the base first that adds the most, and leaves the rest in order", () => {
+    const adds: Record<string, number> = { C: 0.02, D: 0.05, A: -0.01 };
+    const bases = ["A", "B", "C", "D", "E"].map((name) => ({ name }));
+    expect(byBuiltIn(bases, (n) => adds[n] ?? 0).map((b) => b.name)).toEqual([
+      "D",
+      "C",
+      "B",
+      "E",
+      "A",
+    ]);
+  });
+  it("is in the words of the game", () => {
+    expect(
+      plainLines([
+        "-1 Prefix Modifier allowed",
+        "{variant:1}Grants Skill: Level (1-20) Blink",
+        "{variant:2}Grants Skill: Level (1-20) Wolf Pack",
+        "{unscalable}Has +1 to maximum Energy Shield per 2 player levels",
+      ]),
+    ).toEqual([
+      "-1 Prefix Modifier allowed",
+      "Has +1 to maximum Energy Shield per 2 player levels",
+      "one of these skills: Blink, Wolf Pack",
+    ]);
   });
 });

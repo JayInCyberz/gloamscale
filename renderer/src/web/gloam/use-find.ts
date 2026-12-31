@@ -1,3 +1,4 @@
+import { needRes } from "./style";
 import { computed, shallowRef } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import { AppConfig } from "../Config";
@@ -53,7 +54,7 @@ export const useFind = createGlobalState(() => {
         prices,
         farms: rankFarms({
           tier: bestTier(cfg),
-          res: cfg.res,
+          res: needRes(cfg),
           budgetEx: cfg.budgetEx || 0,
           toEx,
         }),

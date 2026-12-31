@@ -13,8 +13,7 @@
               :key="el"
               class="ml-3 whitespace-nowrap"
               :class="{
-                'text-red-400':
-                  cfg.res[el] != null && cfg.res[el]! < goalOf(el),
+                'text-red-400': res[el] != null && res[el]! < goalOf(el),
               }"
               >{{ el }}
               {{ cfg.res[el] == null ? "?" : `${cfg.res[el]}%` }}</span
@@ -167,6 +166,7 @@
 </template>
 
 <script setup lang="ts">
+import { needRes } from "./style";
 import ItemArt from "@/web/ui/ItemArt.vue";
 import { computed, shallowRef, watch, watchEffect } from "vue";
 import { AppConfig, saveConfig } from "../Config";
@@ -197,6 +197,7 @@ import { useTree } from "./use-tree";
 import { advise } from "./xp";
 
 const cfg = computed(() => AppConfig().gloam);
+const res = computed(() => needRes(cfg.value));
 // so that it can name what is switched off, and not say "something"
 watchEffect(() => fallsShort(cfg.value) && skillsOf(cfg.value));
 const { toEx, fmtEx, itemEx } = useMoney();

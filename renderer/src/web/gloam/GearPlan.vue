@@ -58,7 +58,7 @@
           <span class="tnum text-2xl leading-none text-gray-100"
             >about {{ fmtEx(shown.ex) }}</span
           >
-          <span v-for="el in ELEMENTS" :key="el" class="tnum">
+          <span v-for="el in counted" :key="el" class="tnum">
             <span class="capitalize text-gray-400">{{ el }}</span>
             {{ cfg.res[el] }}% to
             <b
@@ -167,6 +167,7 @@
 </template>
 
 <script setup lang="ts">
+import { needRes } from "./style";
 import { computed, shallowRef } from "vue";
 import ItemArt from "../ui/ItemArt.vue";
 import { glyphOfSlot } from "../ui/art";
@@ -193,8 +194,11 @@ const budget = computed({
     saveConfig();
   },
 });
+const counted = computed(() =>
+  ELEMENTS.filter((el) => needRes(cfg.value)[el] != null),
+);
 const nothing = computed(() => {
-  if (ELEMENTS.every((el) => cfg.value.res[el]! >= goalOf(el))) {
+  if (counted.value.every((el) => cfg.value.res[el]! >= goalOf(el))) {
     return "Your resistances are on target. Nothing to buy.";
   }
   return at.value
