@@ -24,6 +24,7 @@ import {
   freshWeights,
   mainSkill,
   sayStyle,
+  setStrongest,
   styleOf,
   uselessFor,
   weightsForStyle,
@@ -449,5 +450,46 @@ describe("the skill data", () => {
       expect(f.grows, name).toBeLessThan(0.4);
       for (const at of row[4]) expect(SUPPORT_ROWS[at], name).toBeDefined();
     }
+  });
+});
+
+describe("the skill the code points at", () => {
+  const skill = (name: string, supports: number): SkillInfo => ({
+    name,
+    level: 18,
+    quality: 0,
+    supports: Array(supports).fill("Rapid Attacks I"),
+    sets: [1],
+  });
+  const cfg = defaultGloam();
+  cfg.character = {
+    className: "Shadow",
+    level: 74,
+    code: "far",
+    main: ["Whirling Blades"],
+    skills: [skill("Whirling Blades", 3), skill("Shadow Assault", 2)],
+    stats: {},
+    unread: [],
+  } as never;
+  const does = (blades: number, assault: number) =>
+    setStrongest("far", "Shadow Assault", {
+      "Whirling Blades": blades,
+      "Shadow Assault": assault,
+    });
+  it("gives way to one that does several times as much", () => {
+    expect(mainSkill(cfg)).toBe("Whirling Blades");
+    does(37, 156);
+    expect(mainSkill(cfg)).toBe("Shadow Assault");
+    // twice as much can be a boss skill beside the one you clear with
+    does(80, 156);
+    expect(mainSkill(cfg)).toBe("Whirling Blades");
+    // the engine knows nothing of it, so there is nothing to compare
+    does(0, 156);
+    expect(mainSkill(cfg)).toBe("Whirling Blades");
+  });
+  it("unless you picked it yourself", () => {
+    does(37, 156);
+    cfg.play = { main: "Whirling Blades", ssf: false, hard: false };
+    expect(mainSkill(cfg)).toBe("Whirling Blades");
   });
 });

@@ -80,10 +80,8 @@ export const totalOf = (s: EngineSkill, cfg: GloamConfig) =>
 /** "Skeletal Sniper", not "Skeletal Sniper Minion" */
 export const nameOf = (s: EngineSkill) => s.name.replace(/ Minion$/, "");
 
-const strongestOf = (
-  list: EngineSkill[],
-  total = (s: EngineSkill) => s.own + s.minion * Math.max(1, s.count),
-) =>
+const perSecond = (s: EngineSkill) => s.own + s.minion * Math.max(1, s.count);
+const strongestOf = (list: EngineSkill[], total = perSecond) =>
   list
     .filter((s) => total(s) > 0)
     // what a single use does can't be compared with damage a second
@@ -260,7 +258,14 @@ async function work() {
       engine.error = "";
       builds.set(base.key, said.opened);
       const top = strongestOf(said.opened.skills);
-      if (top) setStrongest(base.build.code, top.gem ?? nameOf(top));
+      if (top) {
+        const does: Record<string, number> = {};
+        for (const s of said.opened.skills) {
+          const gem = s.gem ?? nameOf(s);
+          if (!s.once) does[gem] = Math.max(does[gem] ?? 0, perSecond(s));
+        }
+        setStrongest(base.build.code, top.gem ?? nameOf(top), does);
+      }
       const out = said.said ?? [];
       now.forEach((j, i) => {
         const n = out[i];
