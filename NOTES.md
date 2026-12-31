@@ -1,3 +1,7 @@
+**1.164: Gems the build can't use yet**
+
+- New: in the Build planner's skills, a gem whose level the plan's character level can't use yet says which level it needs, such as "needs character level 90" for a level 20 gem in a level 80 plan. Skills from your ascendancy or an item don't ask for one. (Build planner, Skills)
+
 **1.163: What the goal build lacks**
 
 - New: the Build planner says when the goal build lacks Strength, Dexterity or Intelligence at its level, what that switches off, and how many attribute points on the passive tree make it up. Its damage counts what is switched off as working, so that number was too good before. (Build planner)
