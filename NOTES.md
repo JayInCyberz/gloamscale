@@ -1,3 +1,7 @@
+**1.135: What farms sell, at today's prices**
+
+- New: farm incomes come from guides that are days old, and prices move. Each farm now says when what it sells on the currency exchange has risen or fallen 10% or more since its income was written down, and about what income that leaves. (Farm, Where to farm)
+
 **1.134: Your item goes first**
 
 - Fix: "Which rolls are best for me?" took about 35 seconds because it waited behind a long search for better supports. It takes about 12 now, and so do the other lists that try things on your whole build. (Character, Build, Gems and jewels)
