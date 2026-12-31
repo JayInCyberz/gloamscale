@@ -65,11 +65,12 @@ it("names the hours a divine is cheap in the player's own clock", () => {
   expect(t.replace(/\u202f/g, " ")).toMatch(
     /between 11:00 AM and 6:00 PM than between 1:00 AM and 8:00 AM/,
   );
-  it("says it in one line for a stack in your hands", () => {
-    expect(sayTrend(trendOf(rises))).toMatch(
-      /^Hold: it rose \d+% in three days, and most things /,
-    );
-    expect(sayTrend(trendOf([]))).toBe("");
-    expect(sayTrend(undefined)).toBe("");
-  });
+});
+
+it("says it in one line for a stack in your hands", () => {
+  expect(sayTrend(trendOf(rises))).toMatch(
+    /^Hold: it rose \d+% in three days, and most things /,
+  );
+  expect(sayTrend(trendOf([]))).toBe("");
+  expect(sayTrend(undefined)).toBe("");
 });
