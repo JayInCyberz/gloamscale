@@ -169,10 +169,23 @@ describe("missing attributes", () => {
     const now = { Str: at(56, 5), Int: at(90, 78), Dex: at(98, 98) };
     expect(step(now)).toBeUndefined();
   });
-  it("knows the runes for it when a socket is free", () => {
-    expect(step(undefined, 1)!.why).toContain(
-      "Or 12 from each Greater Adept Rune in an empty socket.",
+  it("knows the runes for it when there are sockets enough", () => {
+    expect(step(undefined, 3)!.why).toContain(
+      "Or 3 Greater Adept Runes in empty sockets: 12 each.",
     );
+    // one rune leaves you 14 short, so it is no way out
+    expect(step(undefined, 1)!.why).not.toMatch(/Rune/);
+    const cfg = you(1);
+    cfg.character!.stats!.ReqDex = 80;
+    const one = suggest(cfg).find((s) => s.id === "req-Dex")!;
+    expect(one.why).toContain(
+      "Or a Greater Adept Rune in an empty socket: it adds 12.",
+    );
+    // the sockets Dexterity takes are gone for Intelligence
+    const both = you(3);
+    both.character!.stats!.ReqInt = 100;
+    const int = suggest(both).find((s) => s.id === "req-Int")!;
+    expect(int.why).not.toMatch(/Rune/);
   });
 });
 

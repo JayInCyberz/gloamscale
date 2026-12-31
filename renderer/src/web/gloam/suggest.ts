@@ -985,6 +985,8 @@ function attributeSteps(
       ? { have: stats[a], need: stats[`Req${a}`], off: [], nodes: 0 }
       : null);
   const taken = new Set<string>();
+  // sockets one attribute's runes would fill are gone for the next
+  let free = cfg.worn.reduce((n, w) => n + (w.sockets?.empty ?? 0), 0);
   return ATTRS.flatMap(([stat, name]): Suggestion[] => {
     const at = of(stat);
     if (!at || at.need <= at.have) return [];
@@ -998,9 +1000,10 @@ function attributeSteps(
         : 0;
       return other !== stat && n > 0 ? [{ n, called, o: o! }] : [];
     }).sort((a, b) => b.n - a.n)[0];
-    const rune = cfg.worn.some((w) => w.sockets?.empty)
-      ? pickRune(ATTR_RUNES[stat], shop)
-      : null;
+    const rune = free ? pickRune(ATTR_RUNES[stat], shop) : null;
+    const runes = rune ? Math.ceil(short / rune.adds) : 0;
+    const fits = rune != null && runes <= free;
+    if (fits) free -= runes;
     const off = plainNames(at.off);
     const many = off.length > 1 || off[0] === "your support gems";
     const have = `${Math.round(at.need)} and you have ${Math.round(at.have)}`;
@@ -1025,8 +1028,10 @@ function attributeSteps(
       spare
         ? `Change ${count(spare.n, "attribute point")} on the passive tree from ${spare.called} to ${name}: you have ${Math.round(spare.o.have)} ${spare.called} and need ${Math.round(spare.o.need)}.${spare.n < points ? ` ${count(points - spare.n, "more point")} to go after that.` : ""}`
         : `${count(points, "attribute point")} on the passive tree ${points === 1 ? "fixes" : "fix"} it.`,
-      rune && rune.adds * 3 >= short
-        ? `Or ${rune.adds} from each ${rune.name} in an empty socket.`
+      rune && fits
+        ? runes === 1
+          ? `Or a ${rune.name} in an empty socket: it adds ${rune.adds}.`
+          : `Or ${runes} ${rune.name}s in empty sockets: ${rune.adds} each.`
         : "",
       want
         ? `Or another ${want.slot === "Amulet" ? "amulet" : "ring"} in place of your ${inText(want.slot)}.`
