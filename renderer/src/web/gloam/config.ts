@@ -74,6 +74,8 @@ export interface PlayConfig {
   minions?: Record<string, number>;
   /** the priorities the app filled in last, to tell them from yours */
   auto?: Record<string, number>;
+  /** what those were worked out for on the whole build, when they were */
+  worked?: string;
 }
 
 export interface WornItem {

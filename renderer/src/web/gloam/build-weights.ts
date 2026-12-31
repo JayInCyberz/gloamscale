@@ -5,7 +5,6 @@ import { ELEMENTS } from "./config";
 import { both, type Gain } from "./gains";
 import { linesGain } from "./line-gains";
 import { styleOf } from "./style";
-import { goalOf } from "./suggest";
 
 /** A good roll of each, on the gear that has it. What isn't here has no number
  * or, like % physical, counts only on the weapon it is on. */
@@ -37,9 +36,6 @@ const ROLL: Record<string, string> = {
   minionDmg: "Minions deal 40% increased Damage",
 };
 
-/** a small roll on any piece closes less than this */
-const FAR = 10;
-
 export interface BuildWeights {
   weights: Record<string, number>;
   /** what the roll does, by stat */
@@ -68,11 +64,10 @@ export function buildWeights(cfg: GloamConfig): BuildWeights {
     weights[key] = Math.max(0, Math.min(5, Math.round((5 * worth(g)) / top)));
   }
   for (const el of ELEMENTS) {
-    // far under the goal it is something to fix, whatever one roll of it adds
-    const now = cfg.res[el];
+    // at the cap one more roll adds nothing, but a piece without it would cost a
+    // lot. What is past the cap is left out wherever these are used.
     const key = RES_KEY[el];
-    if (now != null && goalOf(el) - now >= FAR)
-      weights[key] = Math.max(weights[key], cfg.weights[key] ?? 0);
+    weights[key] = Math.max(weights[key], cfg.weights[key] ?? 0);
   }
   return { weights, gains, left };
 }

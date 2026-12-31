@@ -109,6 +109,11 @@
         }}
         They follow your skills until you move one yourself.
       </p>
+      <p v-else-if="byItself" class="mt-2 text-gray-500" data-test="by-itself">
+        Worked out on your whole build when you read it in: what one good roll
+        of each adds in damage and survival, and resistances keep at least what
+        they started with. Move one yourself and they stay as you set them.
+      </p>
       <p v-if="trying" class="tnum mb-1 mt-2 text-gray-300" data-test="worked">
         <template v-if="engine.error">{{ sayTrouble() }}</template>
         <template v-else-if="worked.left"
@@ -117,9 +122,10 @@
         >
         <template v-else>
           Set. The percentages are what one good roll adds in damage and
-          survival together. A resistance far under its goal kept at least what
-          it had, and stats without a percentage stayed as they were. Press it
-          again after a big change to your gear.
+          survival together. Resistances kept at least what they had, because
+          losing one costs more than one more roll adds, and stats without a
+          percentage stayed as they were. Press it again after a big change to
+          your gear.
         </template>
       </p>
       <switched-off v-if="trying" />
@@ -158,6 +164,7 @@ import { computed, shallowRef, watch, watchEffect } from "vue";
 import UiToggle from "@/web/ui/UiToggle.vue";
 import { AppConfig } from "../Config";
 import { buildWeights } from "./build-weights";
+import { takeWorked, workedFor } from "./use-auto-weights";
 import { engine, sayTrouble } from "./full-damage";
 import SwitchedOff from "./SwitchedOff.vue";
 import { both, type Gain, signed } from "./gains";
@@ -180,6 +187,8 @@ function setRes(el: Element, text: string) {
 }
 function reset() {
   freshWeights(cfg.value, true);
+  // asked for by hand, so nothing takes their place
+  cfg.value.play.worked = workedFor(cfg.value);
 }
 const style = computed(() => styleOf(cfg.value));
 type Key = keyof typeof DEFAULT_WEIGHTS;
@@ -205,6 +214,12 @@ const idle = computed(() => KEYS.length - touched.value.size);
 const auto = computed(() =>
   sameWeights(cfg.value.weights, weightsForStyle(style.value)),
 );
+const byItself = computed(
+  () =>
+    !auto.value &&
+    cfg.value.play.worked != null &&
+    sameWeights(cfg.value.weights, cfg.value.play.auto ?? {}),
+);
 const fromBuild = computed(
   () => cfg.value.guide && weightsFromBuild(cfg.value.guide),
 );
@@ -223,7 +238,7 @@ function workOut() {
 watchEffect(() => {
   if (!waiting.value || !trying.value || worked.value.left) return;
   waiting.value = false;
-  cfg.value.weights = { ...worked.value.weights };
+  takeWorked(cfg.value, worked.value.weights);
 });
 function takeBuild() {
   if (fromBuild.value) cfg.value.weights = fromBuild.value;

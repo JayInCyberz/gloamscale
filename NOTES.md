@@ -1,3 +1,8 @@
+**1.102: Priorities from your own build**
+
+- Priorities work themselves out when you read a character in: the app tries one good roll of each stat on your whole build. Until now they started from a rule of thumb for your class, unless you pressed a button for it. Priorities you set by hand stay, and beside a build you follow its own gear still says what counts.
+- A capped resistance no longer drops to nearly nothing when priorities are worked out on your build. One more roll of it adds nothing, but a piece without it would take you under the cap.
+
 **1.101: Thorns builds**
 
 - Builds that live on Thorns, the damage that strikes back at whoever hits you, were told about their weapon. Your damage now tries Thorns mods in place of eight that do nothing, Why it works says where the damage comes from, and the jewel advice points to the list tried on your own build.
