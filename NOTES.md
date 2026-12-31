@@ -1,3 +1,8 @@
+**1.151: What a gem does for your skills**
+
+- New: check a skill or support gem and the app says what it does and which uncut gem it is cut from, with the price. For a support it tries the gem on your three strongest skills, in a free socket and in place of the one that does least. (Item page)
+- Fix: 173 support gems had no description, among them all that sell for divines. (Item page; Gems and jewels, Supports by damage)
+
 **1.150: Prices for what the list lacks**
 
 - New: what the price list lacks but the currency exchange trades gets its price from the exchange's own finished trades: any of the support gems, Logbooks or new things the list doesn't hold. Before, they said "No price yet". (Item page, tag, all pages with prices)

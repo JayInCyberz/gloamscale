@@ -81,7 +81,11 @@ export function useMoney() {
     // what shows it follows the next prices
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     dbVersion.value;
-    const div = findPriceByQuery({ ns: "ITEM", name })?.primaryValue;
+    // support gems that trade on the exchange are listed as gems
+    const div = (
+      findPriceByQuery({ ns: "ITEM", name }) ??
+      findPriceByQuery({ ns: "GEM", name })
+    )?.primaryValue;
     return div ? divToEx(div) : null;
   }
 
