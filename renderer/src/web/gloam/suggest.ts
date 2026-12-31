@@ -6,6 +6,7 @@ import {
   Element,
   ELEMENTS,
   GloamConfig,
+  CHAOS_GOAL,
   RES_CAP,
   ScoredMod,
   WornItem,
@@ -35,8 +36,7 @@ import { signed } from "./gains";
 import { emptyCoins } from "./coin-slots";
 import { fitOf, forYou, resOf, RES_KEY, RES_TOP, STAT_LABELS } from "./build";
 
-/** the build's guide aims for 30 to 40%, so chaos past this is not chased */
-export const CHAOS_GOAL = 30;
+export { CHAOS_GOAL };
 export const goalOf = (el: Element) => (el === "chaos" ? CHAOS_GOAL : RES_CAP);
 
 export interface WantedStat {

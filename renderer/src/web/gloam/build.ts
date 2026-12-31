@@ -17,6 +17,7 @@ import {
   Element,
   ELEMENTS,
   GloamConfig,
+  CHAOS_GOAL,
   RES_CAP,
   ScoredMod,
   slotWords,
@@ -994,8 +995,39 @@ export function readIn(ex: number, rates: Rates): { coin: Coin; each: number } {
 export const JUNK = 12;
 const DECENT = 25;
 
+/** What it gives of a resistance you are well short of, the shortest first, while
+ * the piece it would replace isn't known; "" when it isn't good enough to wear */
+function mendsYou(fit: FitResult): string {
+  if (!fit.upgrade || fit.wornScore != null) return "";
+  const [r] = fit.res
+    .map((r) => ({
+      ...r,
+      gap: (r.el === "chaos" ? CHAOS_GOAL : RES_CAP) - r.now,
+    }))
+    .filter((r) => r.gain >= 10 && r.gap >= 10)
+    .sort((a, b) => b.gap - a.gap);
+  return r ? `+${r.gain}% ${r.el}, and you have ${r.now}%` : "";
+}
+
 /** ask: the price tag on the item, in exalted, when it is someone's listing */
 export function verdict(
+  ...args: Parameters<typeof judged>
+): ReturnType<typeof judged> {
+  const v = judged(...args);
+  const [, fit, , ask] = args;
+  const mends = ask == null ? mendsYou(fit) : "";
+  if (!mends || !["SELL", "SKIP", "CHECK"].includes(v.kind)) return v;
+  const slot = slotWords((fit.slot ?? fit.slots[0])!);
+  return {
+    ...v,
+    kind: v.kind === "SKIP" ? "CHECK" : v.kind,
+    why: `It gives ${mends}. Hold it against your ${slot} first. ${
+      v.kind === "SELL" ? "If yours is better, sell this one." : v.why
+    }`,
+  };
+}
+
+function judged(
   item: ParsedItem,
   fit: FitResult,
   price: PriceInfo | null,

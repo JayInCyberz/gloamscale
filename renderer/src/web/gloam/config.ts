@@ -16,6 +16,8 @@ import { emptyLedger, type Ledger } from "./ledger";
 export const ELEMENTS = ["cold", "chaos", "lightning", "fire"] as const;
 export type Element = (typeof ELEMENTS)[number];
 export const RES_CAP = 75;
+/** the build's guide aims for 30 to 40%, so chaos past this is not chased */
+export const CHAOS_GOAL = 30;
 
 /** 0 = useless, 5 = needed now. How short each resistance is counts on top, so
  * none of them starts ahead of the others. */

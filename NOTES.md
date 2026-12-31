@@ -1,3 +1,8 @@
+**1.118: Finds you may need yourself**
+
+- While your gear isn't read in, a find that lifts your lowest resistance was only called "List it" or "Skip". The verdict now says what it gives and to hold it against the piece you wear first.
+- The item page no longer calls your resistances "after the swap" when it doesn't know what you wear there.
+
 **1.117: Advice from your panel alone**
 
 - What to fix had no advice when the app had only read your character panel. It now says which runes, ring and belt lift your lowest resistances, with prices and a search. Home shows the first of them.

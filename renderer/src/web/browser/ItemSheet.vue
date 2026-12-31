@@ -320,7 +320,11 @@
             </tr>
           </table>
           <p v-if="fit.res.length" class="tnum mt-1 text-gray-300">
-            Your resistances after the swap:
+            {{
+              fit.wornScore == null
+                ? "Your resistances if the old one gave none:"
+                : "Your resistances after the swap:"
+            }}
             {{
               fit.res
                 .map((r) => `${r.el} ${r.now}% to ${Math.min(r.after, 75)}%`)
