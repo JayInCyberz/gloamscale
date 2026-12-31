@@ -79,3 +79,51 @@ export function oddsOf(
   });
   return best;
 }
+
+export interface NextOrb {
+  orb: "Orb of Augmentation" | "Regal Orb" | "Exalted Orb";
+  /** where it can land */
+  sides: Array<"p" | "s">;
+}
+/** What adds the next mod to a jewel you have; null when it is full */
+export function nextOrb(
+  magic: boolean,
+  room: { prefixes: number; suffixes: number },
+): NextOrb | null {
+  const sides: NextOrb["sides"] = [
+    ...(room.prefixes ? (["p"] as const) : []),
+    ...(room.suffixes ? (["s"] as const) : []),
+  ];
+  if (magic)
+    return sides.length
+      ? { orb: "Orb of Augmentation", sides }
+      : { orb: "Regal Orb", sides: ["p", "s"] };
+  return sides.length ? { orb: "Exalted Orb", sides } : null;
+}
+
+/** What that orb brings on average, every roll as likely as the next */
+export function orbBrings(
+  rows: JewelRow[],
+  base: JewelBase,
+  sides: NextOrb["sides"],
+  /** the mods it has can't come twice */
+  has: string[],
+) {
+  const all = JEWEL_ROWS.filter(
+    ([side, on, , text]) =>
+      sides.includes(side) && on.includes(base) && !has.includes(text),
+  ).map(([, , , text, top]) => text.replace("#", String(top)));
+  const good = rows.filter(
+    (r) =>
+      sides.includes(r.side) && r.bases.includes(base) && all.includes(r.line),
+  );
+  return {
+    of: all.length,
+    /** those worth a word, at a middling roll */
+    good: good.filter((r) => both(r.gain) * MIDDLE >= 0.01).length,
+    mean: good.reduce((a, r) => a + both(r.gain) * MIDDLE, 0) / all.length,
+    best: good.length
+      ? good.reduce((a, r) => (both(r.gain) > both(a.gain) ? r : a))
+      : null,
+  };
+}

@@ -1,3 +1,10 @@
+**1.153: What one more orb does for a jewel**
+
+- New: check a jewel with room for more and the page says which orb adds the next mod, and with one press how many of the rolls it can get help your build and by how much. Before, it said "Leave it" for every jewel. (Item page, Crafting)
+- Fix: an upgrade for your second weapon set said "98% more damage" as if that counted always; it says "while you hold that set". (Item page, tag)
+- Fix: crafting advice for a piece you can't use yet says which attribute you need first. (Item page)
+- Fix: what only a unique does was rated "bad" for you, though no number shows it. A full magic item says it can hold more as a rare. (Item page)
+
 **1.152: What an unidentified unique can be**
 
 - New: check an unidentified unique and the app names everything it can turn out to be, with the prices, the dearest first. (Item page)

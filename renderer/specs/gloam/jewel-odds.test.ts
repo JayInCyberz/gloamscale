@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { JEWEL_ROWS } from "@/web/gloam/jewel-data";
 import type { JewelRow } from "@/web/gloam/jewel-gains";
-import { bestOf, MIDDLE, oddsOf } from "@/web/gloam/jewel-odds";
+import {
+  bestOf,
+  MIDDLE,
+  nextOrb,
+  oddsOf,
+  orbBrings,
+} from "@/web/gloam/jewel-odds";
 
 const pool = (side: "p" | "s") =>
   JEWEL_ROWS.filter(([s, on]) => s === side && on.includes("Emerald"));
@@ -39,5 +45,28 @@ describe("rolling a jewel yourself", () => {
   });
   it("says so when it never gets there", () => {
     expect(oddsOf(rows, "Emerald", 1, price)).toBeNull();
+  });
+});
+
+describe("one more orb on a jewel you have", () => {
+  it("names the orb that adds the next mod", () => {
+    const orb = (magic: boolean, prefixes: number, suffixes: number) =>
+      nextOrb(magic, { prefixes, suffixes })?.orb;
+    expect(orb(true, 0, 1)).toBe("Orb of Augmentation");
+    expect(orb(true, 0, 0)).toBe("Regal Orb");
+    expect(orb(false, 0, 1)).toBe("Exalted Orb");
+    expect(orb(false, 0, 0)).toBeUndefined();
+  });
+  it("leaves out what the jewel has already", () => {
+    const top = (at: number, damage: number) => ({
+      ...row("s", at, damage),
+      line: pool("s")[at][3].replace("#", String(pool("s")[at][4])),
+    });
+    const rows = [top(0, 0.05), top(1, 0.03)];
+    const all = orbBrings(rows, "Emerald", ["s"], []);
+    expect([all.of, all.good]).toEqual([pool("s").length, 2]);
+    const less = orbBrings(rows, "Emerald", ["s"], [pool("s")[0][3]]);
+    expect([less.of, less.good]).toEqual([pool("s").length - 1, 1]);
+    expect(less.best!.line).toBe(rows[1].line);
   });
 });
