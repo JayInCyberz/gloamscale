@@ -10,6 +10,8 @@ import {
   slotWords,
   WornItem,
 } from "./config";
+import { baseOf, uniqueNamed } from "./pieces";
+import { factsOf, mainSkill } from "./style";
 import { goalOf, maxGemLevel } from "./suggest";
 
 export interface Check {
@@ -23,7 +25,19 @@ export interface Check {
   weight: number;
   /** a unique to look up a price for */
   buy?: { name: string; variant?: string };
+  /** the unique it would replace, when selling that one pays a good part */
+  sells?: { name: string; ex: number };
+  /** more than you want to spend on a piece */
+  overBudget?: boolean;
 }
+/** what a unique costs in exalted, when known */
+export type PriceOf = (name: string) => number | null;
+/** a step you can't take yet goes behind the ones you can */
+const LATER = 45;
+const aOr = (w: string) => `${/^[AEIOU]/.test(w) ? "an" : "a"} ${w}`;
+/** gloves and boots are worn as a pair */
+const onePiece = (slot: string, base: string) =>
+  /^(gloves|boots)$/.test(slot) ? base : aOr(base);
 
 const ROMAN = /\s+(I|II|III|IV|V)$/;
 const TIER = ["", "I", "II", "III", "IV", "V"];
@@ -118,19 +132,40 @@ function gearCheck(
   goal: GuidePiece,
   mine: WornItem | undefined,
   cfg: GloamConfig,
+  priceOf: PriceOf,
 ): Check {
   const slot = slotWords(goal.slot);
   const base = { id: `gear-${goal.slot}`, kind: "gear", name: goal.slot };
   const offSet = /^Set I{2,} /.test(goal.slot);
+  const level = cfg.character?.level ?? Infinity;
+  /** what it takes to wear it, when that is more than you are */
+  const tooHigh = (needs?: number) => (needs && needs > level ? needs : 0);
+  const baseNeeds = tooHigh(baseOf(goal.base)?.level);
   if (goal.rarity === "Unique") {
     const has = mine?.rarity === "Unique" && mine.name === goal.name;
+    if (has) {
+      return { ...base, kind: "gear", todo: "", why: "", weight: 0 };
+    }
+    const needs = tooHigh(uniqueNamed(goal.name)?.level);
+    const price = priceOf(goal.name);
+    const own = mine?.rarity === "Unique" ? priceOf(mine.name) : null;
+    const overBudget = price != null && price > cfg.budgetEx;
     return {
       ...base,
       kind: "gear",
-      todo: has ? "" : `Get ${goal.name} for your ${slot}`,
-      why: has ? "" : mine ? `You wear ${mine.name}.` : "The slot is empty.",
-      weight: offSet ? 60 : 72,
+      todo: `Get ${goal.name} for your ${slot}`,
+      why: [
+        mine ? `You wear ${mine.name}.` : "The slot is empty.",
+        needs && `It needs level ${needs}.`,
+      ]
+        .filter(Boolean)
+        .join(" "),
+      weight: (offSet ? 60 : 72) - (needs || overBudget ? LATER : 0),
       buy: { name: goal.name },
+      ...(own && price && own >= price * 0.2
+        ? { sells: { name: mine!.name, ex: own } }
+        : {}),
+      ...(overBudget ? { overBudget } : {}),
     };
   }
   const label = (key: string) => STAT_LABELS[key] ?? key;
@@ -140,7 +175,7 @@ function gearCheck(
       ...base,
       kind: "gear",
       todo: `Fill your ${slot}`,
-      why: `The build wears a ${goal.base}${goal.mods.length ? ` with ${list(goal.mods.map((m) => m.key))}` : ""}.`,
+      why: `The build wears ${onePiece(slot, goal.base)}${goal.mods.length ? ` with ${list(goal.mods.map((m) => m.key))}` : ""}.${baseNeeds ? ` That one needs level ${baseNeeds}, so take a lower base for now.` : ""}`,
       weight: offSet ? 55 : 82,
     };
   }
@@ -148,8 +183,8 @@ function gearCheck(
     return {
       ...base,
       kind: "gear",
-      todo: `Change your ${slot} to a ${goal.base}`,
-      why: `You use ${mine.name}, another kind of item.`,
+      todo: `Change your ${slot} to ${onePiece(slot, goal.base)}`,
+      why: `You use ${mine.name}, another kind of item.${baseNeeds ? ` That base needs level ${baseNeeds}, so take a lower one of its kind for now.` : ""}`,
       weight: offSet ? 55 : 80,
     };
   }
@@ -192,7 +227,7 @@ function gearCheck(
       ? `Your ${slot} ${/^(gloves|boots)$/.test(slot) ? "lack" : "lacks"} ${list(missing)}`
       : "",
     why: missing.length
-      ? `${mine.name}. The build's piece is a ${goal.base}.`
+      ? `${mine.name}. The build's base is ${goal.base}${baseNeeds ? `, from level ${baseNeeds}` : ""}.`
       : "",
     weight: (offSet ? 20 : 35) + Math.min(30, worth * 2),
   };
@@ -210,7 +245,10 @@ export interface Compared {
   otherClass: boolean;
 }
 
-export function compareBuild(cfg: GloamConfig): Compared | null {
+export function compareBuild(
+  cfg: GloamConfig,
+  priceOf: PriceOf = () => null,
+): Compared | null {
   const { guide, character } = cfg;
   if (!guide) return null;
   const skills = guide.skillSets[guide.skillPick] ?? guide.skillSets[0];
@@ -218,13 +256,29 @@ export function compareBuild(cfg: GloamConfig): Compared | null {
   const checks: Check[] = [];
 
   const mySkills = merged(character?.skills ?? []);
+  // the code points at its first group until its maker picks one
+  const said = skills?.main[0];
+  const main =
+    said && !factsOf(said)
+      ? said
+      : character && skills
+        ? mainSkill({
+            ...cfg,
+            character: {
+              ...character,
+              code: guide.code,
+              skills: skills.skills,
+              main: skills.main,
+            },
+          })
+        : null;
   if (character && skills) {
     for (const goal of merged(skills.skills)) {
       checks.push(
         skillCheck(
           goal,
           mySkills.find((s) => s.name === goal.name),
-          skills.main.includes(goal.name),
+          goal.name === main,
           character.level,
         ),
       );
@@ -259,7 +313,8 @@ export function compareBuild(cfg: GloamConfig): Compared | null {
     );
     round(gear.gear, (g) => (w) => w.category === g.category);
     round(gear.gear, () => () => true);
-    for (const g of gear.gear) checks.push(gearCheck(g, found.get(g), cfg));
+    for (const g of gear.gear)
+      checks.push(gearCheck(g, found.get(g), cfg, priceOf));
   }
 
   const open = checks.filter((c) => c.todo);

@@ -1,3 +1,11 @@
+**1.83: the build checklist knows your level and budget**
+
+- **Build checklist: the right skill first.** A build code points at its first skill group until its maker picks one, so SiahZ's build began with "Get Bloodstalker". It begins with Blade of Night now, the skill that does the damage.
+- **Build checklist: what you can wear.** A piece that needs a higher level than yours says which level.
+- **Build checklist: what you can pay.** Uniques over your budget come after everything you can do now. If the unique you would replace pays for a good part of the new one, it says how much.
+- **Home: what is switched off.** When an attribute is too low, the step names the gear and gems that are switched off, where it used to say "something you use".
+- Wording: no more "a Azure Amulet" or "cost self-found".
+
 **1.82: tablets, waystones and charms read as what they are**
 
 - Item page: tablet mods are rated by what tablet buyers pay for. Before, every line of every tablet, waystone and charm read "bad", because they were judged like gear. Waystones, charms and uniques get no such rating now; the bar still shows how well each number rolled.

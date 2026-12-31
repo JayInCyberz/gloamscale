@@ -168,15 +168,16 @@
 
 <script setup lang="ts">
 import ItemArt from "@/web/ui/ItemArt.vue";
-import { computed, shallowRef, watch } from "vue";
+import { computed, shallowRef, watch, watchEffect } from "vue";
 import { AppConfig, saveConfig } from "../Config";
 import { useClientLog } from "../client-log/client-log";
 import { pickFor, planFor, TREES } from "./atlas";
 import { Element, ELEMENTS } from "./config";
 import { bestTier, rankFarms } from "./farms";
 import { attributesOf, addsOf } from "./full-damage";
-import { compareBuild } from "./guide";
 import { homeRows } from "./home";
+import { skillsOf } from "./full-damage";
+import { fallsShort } from "./suggest";
 import { go, keyOf, PAGE_ART } from "./nav";
 import { isOn } from "./plan";
 import NowBox from "./NowBox.vue";
@@ -184,6 +185,7 @@ import TonightPlan from "./TonightPlan.vue";
 import { goalOf, suggest } from "./suggest";
 import { inOrder } from "./tree";
 import { usePatch } from "./use-patch";
+import { useBuildCheck } from "./use-build-check";
 import { useProfiles } from "./use-profiles";
 import { useMoney } from "./useMoney";
 import { useSales } from "./use-sales";
@@ -195,8 +197,11 @@ import { useTree } from "./use-tree";
 import { advise } from "./xp";
 
 const cfg = computed(() => AppConfig().gloam);
+// so that it can name what is switched off, and not say "something"
+watchEffect(() => fallsShort(cfg.value) && skillsOf(cfg.value));
 const { toEx, fmtEx, itemEx } = useMoney();
 const { asked } = useProfiles();
+const { found: buildCheck } = useBuildCheck();
 const game = usePatch();
 const { steps: goals } = useGoals();
 const { open: sales, now } = useSales();
@@ -324,7 +329,7 @@ const rows = computed(() =>
       addsOf(cfg.value),
     ),
     passive: passive.value,
-    build: compareBuild(cfg.value)?.todo ?? [],
+    build: buildCheck.value?.todo ?? [],
     tier: tier.value,
     atlas: atlasNext.value,
     path: pathNext.value,
