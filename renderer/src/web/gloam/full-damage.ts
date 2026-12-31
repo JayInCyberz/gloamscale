@@ -87,7 +87,9 @@ export function pickSkill(
           Number(a.once ?? false) - Number(b.once ?? false) ||
           totalOf(b, cfg) - totalOf(a, cfg),
       )[0] ?? null;
-  const main = mainSkill(cfg);
+  // when nobody said which one it is, the strongest is a better guess
+  const main =
+    playOf(cfg).main || cfg.character?.main?.length ? mainSkill(cfg) : null;
   return (
     ((set && best(skills.filter((s) => s.set === set))) ||
       best(skills.filter((s) => nameOf(s) === main))) ??
@@ -302,6 +304,27 @@ export const attributesOf = (cfg: GloamConfig) => {
   return build ? builds.get(keyOf(build))?.attributes : undefined;
 };
 
+/** What a rune in an empty socket, or a gem at another level, adds to your damage.
+ * Waits like attributesOf. */
+export const addsOf = (cfg: GloamConfig) => {
+  const main = () =>
+    attributesOf(cfg) && pickSkill(skillsOf(cfg)?.skills ?? [], cfg);
+  return {
+    rune(slot: string, rune: string) {
+      const skill = main();
+      if (!skill) return undefined;
+      const what = { slot, rune };
+      return num(about(cfg, skill, { kind: "runes", what }, `${slot}=${rune}`));
+    },
+    level(gem: string, level: number) {
+      const skill = main();
+      const its = skill && skillOf(cfg, gem);
+      if (!its) return undefined;
+      return gemAdds(cfg, skill, { group: its.group, on: gem, level });
+    },
+  };
+};
+
 /** One question about a skill of yours. undefined: not yet; null: can't be said */
 function about(
   cfg: GloamConfig,
@@ -380,6 +403,8 @@ export function pointsAdd(
   cfg: GloamConfig,
   swap: PointSwap,
   second = false,
+  /** "pointsGuard": to what it takes to kill you instead */
+  kind: "points" | "pointsGuard" = "points",
 ): number | undefined {
   const skills = skillsOf(cfg)?.skills;
   const skill = skills && pickSkill(skills, cfg, second ? 2 : undefined);
@@ -388,7 +413,7 @@ export function pointsAdd(
     about(
       cfg,
       skill,
-      { kind: "points", what: swap, second },
+      { kind, what: swap, second },
       `${swap.on?.join(";") ?? ""}/${swap.off?.join(";") ?? ""}`,
     ),
   );

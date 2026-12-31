@@ -452,7 +452,7 @@ Shift + Space, then Tree.
   Any other code or share link works too: paste it and press Follow this build.
 - **Your own tree** comes along when you import your character in the Character tab. You can also paste
   a code and press This is my tree, or click points on the map to mark them as yours.
-- **Take next** lists what to take, most damage per point first or by your priorities, always joined to your tree. Click a row to see the
+- **Take next** lists what to take, most damage and survival per point first, damage alone, or by your priorities, always joined to your tree. Click a row to see the
   way on the map, numbered. Press Took it once you have the points.
 - **Set I and Set II** show what counts with each weapon set. Ascendancy points have their own list.
 - **Most damage near you** shows the points within five of your tree that add the most damage for what they cost.

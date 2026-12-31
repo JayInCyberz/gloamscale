@@ -107,13 +107,17 @@ export function mainSkill(cfg: GloamConfig): string | null {
   const skills = cfg.character?.skills ?? [];
   const said = playOf(cfg).main;
   if (said && skills.some((s) => s.name === said)) return said;
+  // Path of Building points at the first group until someone picks one, so that
+  // alone doesn't make a skill you use now and then the one you fight with
+  const first = cfg.character?.main?.[0] === skills[0]?.name;
   const given = (cfg.character?.main ?? [])
     .map((name) => ({ name, f: factsOf(name) }))
     .find(
       ({ f }) =>
         f &&
         deals(f) &&
-        (!f.kinds.has("Persistent") || f.kinds.has("CreatesMinion")),
+        (!f.kinds.has("Persistent") || f.kinds.has("CreatesMinion")) &&
+        !(first && f.kinds.has("Cooldown")),
     );
   if (given) return given.name;
   // the one with the most supports and levels is the one you invested in
@@ -124,10 +128,11 @@ export function mainSkill(cfg: GloamConfig): string | null {
       (f.kinds.has("Persistent") && !f.kinds.has("CreatesMinion")) ||
       f.kinds.has("Herald") ||
       f.kinds.has("Travel");
-    return s.supports.length * 4 + s.level + (aside ? -40 : 0);
+    const rare = f.kinds.has("Cooldown") ? -15 : 0;
+    return s.supports.length * 4 + s.level + rare + (aside ? -40 : 0);
   };
   const best = [...skills].sort((a, b) => score(b) - score(a))[0];
-  return best && score(best) >= -39 ? best.name : null;
+  return best && score(best) >= -54 ? best.name : null;
 }
 
 const INHAND = /^Set (I|II|III) (main|off) hand$/;

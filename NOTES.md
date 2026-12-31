@@ -1,3 +1,10 @@
+**1.74: the right main skill, and points that keep you alive**
+
+- **Fixed: the wrong main skill.** With SiahZ's own build read in, every damage number went by Bloodstalker, a skill with a cooldown that only happened to be first in the list. It now goes by Blade of Night. Checked on nine real builds. You can still say which one is yours under How you play.
+- **The passive tree goes by damage and survival together.** "Strongest near you" and "Take next" show both for every step, from your whole build. You can still go by damage alone or by your priorities.
+- **Weapon runes are tried one by one on your build.** What to fix says what the best one adds, such as +12% damage, and what the others would have given.
+- **Raising gems that do nothing for you is no longer advised.** What to fix says what a higher level gives your main skill, puts the best first, and leaves out travel and hiding skills that builds keep low on purpose.
+
 **1.73: trend advice that was put to the test**
 
 - **"Sell now" and "Hold" were tested, and changed.** Tried on 20 days of this league's exchange, the old rule was no better than a guess: what it told you to sell often rose. Its idea that a price which stops rising is about to fall was wrong most of the time.
