@@ -1,3 +1,7 @@
+**1.132: How far you came**
+
+- New: how far you came. Each time you read your character in (Ctrl + 9, poe.ninja or a build code), the numbers are kept, and What to fix says what changed since the time before, such as "lightning 2% to 45%, level 84 to 86". Click it for every reading. Each character has its own list. (Character, What to fix)
+
 **1.131: Unknown is not empty, on the whole Item page**
 
 - Fix: the Item page says "Suits your build" and not "Upgrade for you" on every line where the app doesn't know what you wear there, and says so when the slot is really empty. (Item page)

@@ -1,5 +1,6 @@
 // Settings of the Gloamscale panels. Imports nothing that needs the config, so
 // it can load early.
+import type { Reading } from "./progress";
 import { emptyPurse, type Goal, type Pace, type Purse } from "./goals";
 import type { Craft } from "./craft-log";
 import type { Lifts } from "./coins";
@@ -298,6 +299,7 @@ export interface FoundPrice {
 
 /** What each character has of its own; everything else is shared */
 export const PER_CHAR = [
+  "progress",
   "panelStats",
   "res",
   "useCaps",
@@ -382,6 +384,8 @@ export interface GloamConfig {
   /** life, energy shield and the like off the character panel, as long as no
    * character is read in; with one they are its own */
   panelStats?: Record<string, number>;
+  /** the numbers of each time you were read in, oldest first */
+  progress: Reading[];
   useCaps: boolean;
   weights: Record<string, number>;
   /** the four resistances start level since 1.99, see levelRes in kit.ts */
@@ -522,6 +526,7 @@ export const defaultGloam = (): GloamConfig => ({
   },
   res: { cold: null, chaos: null, lightning: null, fire: null },
   panelStats: {},
+  progress: [],
   useCaps: true,
   weights: { ...DEFAULT_WEIGHTS },
   levelRes: true,

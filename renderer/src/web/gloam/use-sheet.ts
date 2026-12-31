@@ -21,6 +21,7 @@ import { ELEMENTS } from "./config";
 import { baseClass } from "./kit";
 import { charRows, classNow, editChar, titleOf } from "./profiles";
 import { goalOf } from "./suggest";
+import { keepReading, keepStart } from "./progress";
 import { useProfiles } from "./use-profiles";
 import { say } from "./use-loot";
 
@@ -57,6 +58,7 @@ export const useSheet = createGlobalState(() => {
     }
     rightCharacter(read);
     const missing = ELEMENTS.filter((el) => read.res[el] == null);
+    keepStart(cfg);
     const { changes, before } = applySheet(cfg, read);
     cfg.sheet = {
       at: Date.now(),
@@ -65,6 +67,7 @@ export const useSheet = createGlobalState(() => {
       before,
       unclear: missing,
     };
+    keepReading(cfg);
     saveConfig();
     const res = needRes(cfg);
     const need = ELEMENTS.filter(
@@ -109,6 +112,8 @@ export const useSheet = createGlobalState(() => {
     cfg.level = s.before.level;
     if (s.before.stats) setStats(cfg, { ...s.before.stats });
     cfg.sheet = null;
+    if (cfg.progress.length > 1) keepReading(cfg);
+    else cfg.progress = [];
     saveConfig();
   }
 
