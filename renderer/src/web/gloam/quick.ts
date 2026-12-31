@@ -6,7 +6,8 @@ import {
   PricingResult,
 } from "@/web/price-check/trade/pathofexile-trade";
 import { whiteBase } from "./bases";
-import { FitResult, JUNK, nameOf, scoreMods } from "./build";
+import { FitResult, itemKey, JUNK, wornAs } from "./build";
+export { itemKey };
 import type { WornItem } from "./config";
 import { compareWith, Likeness, Wide } from "./pricer";
 import { isTablet, isWaystone, readTablet } from "./maps";
@@ -61,22 +62,8 @@ export function planFor(
 }
 
 /** The very piece your character wears. It isn't for sale, so nobody is asked. */
-export function isWorn(item: ParsedItem, worn: WornItem[]): boolean {
-  if (item.isUnidentified || !item.category) return false;
-  const sum = (mods: WornItem["mods"]) =>
-    mods
-      .map((m) => `${m.key} ${Math.round(m.value)}`)
-      .sort()
-      .join();
-  return worn.some((w) => {
-    if (w.text && itemKey({ rawText: w.text } as ParsedItem) === itemKey(item))
-      return true;
-    if (w.rarity !== item.rarity || w.name !== nameOf(item)) return false;
-    // a rare's name is its own, but others have the same unique or magic one
-    if (item.rarity === ItemRarity.Rare) return w.base === item.info.name;
-    return w.mods.length > 0 && sum(w.mods) === sum(scoreMods(item));
-  });
-}
+export const isWorn = (item: ParsedItem, worn: WornItem[]) =>
+  Boolean(wornAs(item, worn));
 
 export interface Found {
   listings: PricingResult[];
@@ -93,11 +80,6 @@ export interface Found {
   /** from an earlier check, because the site could not be asked now */
   stale?: boolean;
 }
-/** The item without its price tag, so a new tag doesn't make it a new item */
-export const itemKey = (item: ParsedItem) =>
-  item.rawText
-    .replace(/(?:\r?\n-+)?\r?\n(?:[^\r\n:]*: )?~(?:b\/o|price) [^\r\n]*/g, "")
-    .trim();
 
 const found = new Map<string, Found>();
 

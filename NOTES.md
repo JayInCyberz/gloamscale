@@ -1,3 +1,11 @@
+**1.77: daggers compared with the right one**
+
+- **Fixed: every dagger looked like an upgrade.** With Winter's Bite in weapon set II, each dagger you checked was compared with that one, which is there to freeze and not to hit. Now a unique stays on when there is a rare it could take the place of, and the item is compared where it does the most for your whole build.
+- **Fixed: "+274% damage" for a weapon in set II.** The second set is left out of that list when it holds a unique with a job of its own.
+- **A piece you wear says so**, instead of being compared with another one of yours.
+- **Fixed: crafting advice could go by the first guess.** It now follows once your whole build has been worked out, and the page says when a number is still a first guess.
+- "No Physical Damage" no longer counts as a good mod, nor does less of anything else you want.
+
 **1.76: gear and shields the app didn't know**
 
 - **Fixed: gear the app didn't know counted as an empty slot.** Twelve bases were missing, among them Fists of Stone, the gloves every Martial Artist wears, and the runeforged Grand Regalia. They can now be read and judged. A piece that still can't be read is never called an empty slot.

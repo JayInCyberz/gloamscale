@@ -7,6 +7,7 @@ import {
   defaultGloam as freshGloam,
   evaluateFit,
   priceFromListings,
+  scoreLine,
   scoreMods,
   priceFromAverage,
   readIn,
@@ -129,6 +130,41 @@ describe("build fit", () => {
   it("knows added damage on jewellery", () => {
     const mod = scoreMods(parse(RING)).find((m) => m.key === "flatLight");
     expect(mod?.value).toBe(20.5);
+  });
+  it("gives nothing for less of what you want", () => {
+    const line = (value: number) =>
+      scoreLine("Daggers", true, "#% increased Physical Damage", value, {
+        line: "x",
+        shown: "x",
+        second: false,
+      }).quality;
+    expect(line(-100)).toBe(0);
+    expect(line(100)).toBeGreaterThan(0.5);
+  });
+  it("leaves a unique on when it can take the place of a rare", () => {
+    const item = parse(RING);
+    const [first] = scoreMods(item);
+    const cfg = defaultGloam();
+    cfg.worn = [
+      { slot: "Left ring", name: "u", mods: [], rarity: "Unique" },
+      { slot: "Right ring", name: "r", mods: [first], rarity: "Rare" },
+    ];
+    expect(evaluateFit(item, cfg).slot).toBe("Right ring");
+    cfg.worn[1].rarity = "Unique";
+    expect(evaluateFit(item, cfg).slot).toBe("Left ring");
+  });
+  it("knows the piece you wear, and compares it with nothing else", () => {
+    const item = parse(RING);
+    const cfg = defaultGloam();
+    cfg.worn = [
+      { slot: "Left ring", name: "x", mods: [], rarity: "Rare" },
+      { ...wornFrom(item, "Right ring") },
+    ];
+    expect(evaluateFit(item, cfg)).toMatchObject({
+      slot: "Right ring",
+      own: true,
+      upgrade: false,
+    });
   });
   it("compares with the worn piece and never calls the same item an upgrade", () => {
     const item = parse(RING);

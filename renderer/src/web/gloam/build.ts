@@ -291,6 +291,8 @@ export function scoreLine(
         : 1;
   const top = best ?? rule?.[3] ?? other?.[3];
   let quality = clamp(top ? Math.abs(value) / top : jewel ? 0.7 : 0.3);
+  // less of something you want is no roll of it
+  if (rule && value < 0) quality = 0;
   if (as.second && !best) quality *= 0.5; // second half of a hybrid mod
   return {
     text: as.shown,
@@ -415,6 +417,8 @@ export interface FitResult {
   upgrade: boolean;
   /** its mods fit you better, yet the whole build gets weaker with it */
   weaker?: boolean;
+  /** it is the very piece you wear in `slot` */
+  own?: boolean;
   /** what you would deal next to now, 0.1 = 10% more; null when it isn't known */
   damage: number | null;
   /** worked out for your whole build; otherwise it is weapon against weapon */
@@ -515,6 +519,53 @@ export function openAffixes(item: ParsedItem): WornItem["open"] {
   return { prefixes: Math.max(0, 3 - p), suffixes: Math.max(0, 3 - s) };
 }
 
+/** The item without its price tag, so a new tag doesn't make it a new item */
+export const itemKey = (item: ParsedItem) =>
+  item.rawText
+    .replace(/(?:\r?\n-+)?\r?\n(?:[^\r\n:]*: )?~(?:b\/o|price) [^\r\n]*/g, "")
+    .trim();
+const guardOf = (item: ParsedItem, slot: string, cfg: GloamConfig) =>
+  fullOf(
+    cfg,
+    "guard",
+  )([{ slot, text: item.rawText, runes: takesRunes(item.rawText) }]);
+/** Where it does the most for your whole build; your weakest piece until that is known */
+function bestSwap<T extends { slot: string }>(
+  item: ParsedItem,
+  worn: T[],
+  cfg: GloamConfig,
+): T {
+  if (worn.length < 2) return worn[0];
+  const known = worn.map(({ slot }) => {
+    const damage = fullOf(cfg)([{ slot, text: item.rawText }]);
+    const guard = damage === undefined ? damage : guardOf(item, slot, cfg);
+    return guard === undefined ? undefined : damage! + guard;
+  });
+  if (known.some((n) => n === undefined)) return worn[0];
+  return worn[known.indexOf(Math.max(...(known as number[])))];
+}
+
+const sumOf = (mods: ScoredMod[]) =>
+  mods
+    .map((m) => `${m.key} ${Math.round(m.value)}`)
+    .sort()
+    .join();
+/** The piece of yours that this item is, or was before you crafted on it */
+export function wornAs<T extends WornItem>(
+  item: ParsedItem,
+  worn: T[],
+): T | undefined {
+  if (item.isUnidentified || !item.category) return undefined;
+  return worn.find((w) => {
+    if (w.text && itemKey({ rawText: w.text } as ParsedItem) === itemKey(item))
+      return true;
+    if (w.rarity !== item.rarity || w.name !== nameOf(item)) return false;
+    // a rare's name is its own, but others have the same unique or magic one
+    if (item.rarity === ItemRarity.Rare) return w.base === item.info.name;
+    return w.mods.length > 0 && sumOf(w.mods) === sumOf(scoreMods(item));
+  });
+}
+
 /** `slot`: compare with the piece in this slot instead of your weakest one */
 export function evaluateFit(
   item: ParsedItem,
@@ -547,7 +598,12 @@ export function evaluateFit(
     .sort((a, b) => a.fit - b.fit);
   // an empty slot is the first candidate, but only once some gear is saved
   const empty = slots.find((s) => !worn.some((w) => w.slot === s));
-  const weakest = worn[0];
+  const same = slot ? undefined : wornAs(item, worn);
+  const own = Boolean(same && sumOf(same.mods) === sumOf(mods));
+  // a unique is there for what only it does, so with a choice it stays on
+  const rares = worn.filter((w) => w.rarity !== "Unique");
+  const choice = slot || !rares.length ? worn : rares;
+  const weakest = same ?? bestSwap(item, usable ? choice : [choice[0]], cfg);
   const score = fitOf(
     forYou(mods, style),
     cfg.weights,
@@ -570,18 +626,7 @@ export function evaluateFit(
       ? fullOf(cfg)([{ slot: weakest.slot, text: item.rawText }])
       : undefined;
   const guard =
-    whole !== undefined
-      ? fullOf(
-          cfg,
-          "guard",
-        )([
-          {
-            slot: weakest.slot,
-            text: item.rawText,
-            runes: takesRunes(item.rawText),
-          },
-        ])
-      : undefined;
+    whole !== undefined ? guardOf(item, weakest.slot, cfg) : undefined;
   /** damage and survival of your whole build with it on, added up */
   const all =
     whole !== undefined && guard !== undefined ? whole + guard : undefined;
@@ -615,12 +660,14 @@ export function evaluateFit(
     // mods can look better on a weapon that hits softer, so its damage has a say
     upgrade:
       usable &&
+      !own &&
       (damage == null
         ? better
         : softer
           ? false
           : better || ((all ?? damage) >= 0.08 && score >= weakest.fit * 0.85)),
     weaker,
+    own,
     damage,
     whole: whole !== undefined,
     res,
