@@ -65,7 +65,7 @@
           </p>
         </section>
 
-        <template v-if="hasCharacter">
+        <template v-if="hasCharacter || plan.length">
           <section>
             <div class="mb-2 flex items-baseline gap-3">
               <h3 class="font-poe-sc text-lg text-gray-100">{{ heading }}</h3>
@@ -83,7 +83,11 @@
               >
                 {{ busy ? "Reading…" : "Refresh from poe.ninja" }}
               </button>
-              <button v-if="!importing" class="btn" @click="importing = true">
+              <button
+                v-if="hasCharacter && !importing"
+                class="btn"
+                @click="importing = true"
+              >
                 Update
               </button>
             </div>
@@ -131,12 +135,16 @@
                 >up to {{ cfg.budgetEx }} exalted a piece</span
               >
             </div>
+            <p v-if="!hasCharacter" class="mb-1 text-gray-300">
+              This goes by your resistances alone. Read in your character above,
+              and it names the piece to replace, your gems and your runes.
+            </p>
             <p v-if="!plan.length" class="text-gray-400">
               Nothing stands out: no slot is far behind{{
                 lacking ? "" : " and your resistances are on target"
               }}.
             </p>
-            <p v-if="plan.length" class="mb-1 text-gray-400">
+            <p v-else-if="hasCharacter" class="mb-1 text-gray-400">
               Free and cheap fixes come first, then the piece that helps most,
               then skills. Each step counts on the ones above being done.
             </p>
@@ -278,7 +286,7 @@
             </p>
           </section>
 
-          <template v-if="!ssf">
+          <template v-if="!ssf && hasCharacter">
             <gear-plan />
             <best-buys />
           </template>
@@ -449,7 +457,9 @@ const heading = computed(() =>
           ? who.value.ascendancy
           : who.value.className
       }`
-    : "Your character",
+    : hasCharacter.value || cfg.value.level < 2
+      ? "Your character"
+      : `Level ${cfg.value.level}`,
 );
 const { found: results, steps: plan, forget } = useOffers();
 /** a gem level you can use can still cost more than you want to spend */

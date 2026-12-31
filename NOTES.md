@@ -1,3 +1,7 @@
+**1.117: Advice from your panel alone**
+
+- What to fix had no advice when the app had only read your character panel. It now says which runes, ring and belt lift your lowest resistances, with prices and a search. Home shows the first of them.
+
 **1.116: What a change of gear switches off**
 
 - Gear what-if names the pieces you couldn't use yet and what the change would switch off for want of an attribute. Before, it only said that something you use needs more.
