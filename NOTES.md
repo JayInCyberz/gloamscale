@@ -1,3 +1,7 @@
+**1.181: Bloodstalker needs First Blood**
+
+- Fixed: How to play told you to use Bloodstalker whether or not you had it. It comes from the Assassin's ascendancy point First Blood, not from a gem, so it is now marked "You don't have it yet. Take the ascendancy point First Blood" until your tree has that point. (Character, How to play)
+
 **1.180: A jewel for your empty socket**
 
 - Fixed: a jewel weaker than the ones you wear was never marked Keep, even with a jewel socket on your tree standing empty. Now it counts the sockets you hold that have nothing in them, and a jewel that helps is a Keep: "You have an empty jewel socket on your tree, so it goes straight in." (Price check, item sheet)

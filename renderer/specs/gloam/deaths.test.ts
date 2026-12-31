@@ -1,7 +1,8 @@
 import path from "node:path";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { defaultGloam } from "@/web/gloam/config";
-import { coachFor, isEclipse, setsOf } from "@/web/gloam/coach";
+import { coachFor, FIRST_BLOOD, isEclipse, setsOf } from "@/web/gloam/coach";
 import {
   cheapestFix,
   Death,
@@ -229,6 +230,31 @@ describe("how to play", () => {
     expect(sets()).toBeUndefined();
     cfg.character!.skills.push(skill("Ethereal Knives", [2]));
     expect(sets()!.bosses).toBe("Set II for the knives, by itself");
+  });
+  it("marks Bloodstalker until your tree has First Blood", () => {
+    const cfg = withSkills([skill("Eclipse")]);
+    const blood = () =>
+      coachFor(cfg)!.maps.find((s) => s.skill === "Bloodstalker")!.missing;
+    expect(blood()).toBeUndefined();
+    const spec = {
+      title: "Mine",
+      version: "1_0",
+      classId: 4,
+      ascendancy: "Shadow1",
+      nodes: [1],
+      sets: {},
+      attrs: {},
+    };
+    cfg.myTree = { spec, at: 0 };
+    expect(blood()).toBe(
+      "Take the ascendancy point First Blood, which grants it.",
+    );
+    spec.nodes.push(FIRST_BLOOD);
+    expect(blood()).toBeUndefined();
+    const tree = JSON.parse(
+      readFileSync("public/data/gloam/passive-tree.json", "utf8"),
+    ) as { nodes: Array<{ i: number; n: string }> };
+    expect(tree.nodes.find((n) => n.i === FIRST_BLOOD)?.n).toBe("First Blood");
   });
   it("marks Whirling Blades for the Winter's Bite opener", () => {
     const cfg = withSkills([skill("Eclipse")]);

@@ -4,12 +4,12 @@ Jay had a Claude Duet thread keep Gloamscale going while this project's session 
 
 ## Where we are
 
-- **On main:** 1.180. Published is still 1.156 until Jay presses Run workflow.
+- **On main:** 1.181. Published is still 1.156 until Jay presses Run workflow.
 - **Merging:** Jay said yes to merging each version once its tests pass. Publishing stays his press.
 - **Pull requests are tested on GitHub** (#109): build and tests, no packaging.
 - **Jay's wishes (31 Dec):** fewer, bigger versions that a player notices; no README-only or wording-only pull requests; short messages.
 
-## What the Duet session did, 1.157 to 1.180
+## What the Duet session did, 1.157 to 1.181
 
 - 1.157 to 1.159: README brought up to date with the app.
 - 1.160 to 1.162: plural, "a/an" (new `words.ts` `aOrAn`) and Patch page wording.
@@ -32,6 +32,7 @@ Jay had a Claude Duet thread keep Gloamscale going while this project's session 
 - 1.178: `attributeSteps` counts empty sockets across `cfg.worn` and offers `ceil(short / adds)` attribute runes only when they fit; each attribute uses up the sockets its runes would fill.
 - 1.179: `coachFor` gives the freeze mistake only when `cfg.res.cold` is null or under `RES_CAP`, with the number when known; `differ` drops rows where maps and bosses match; `GEMS` has Whirling Blades.
 - 1.180: `emptySockets(cfg, treeData)` (jewel-gains.ts) counts held jewel sockets without a jewel; `jewelFit` takes it and sets `first` when one is free. live.ts and ItemSheet pass it.
+- 1.181: coach.ts `FIRST_BLOOD` (19530): the Bloodstalker step is missing when `cfg.myTree` lacks it.
 
 ## Next
 
