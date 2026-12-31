@@ -176,7 +176,7 @@ export function collect(s: FindInput): Hit[] {
       id: `farm:${f.farm.id}`,
       kind: "Farm",
       name: f.farm.name,
-      value: f.farm.rate == null ? "" : `${f.farm.rate} div/h`,
+      value: f.rate == null ? "" : `${f.rate} div/h`,
       lines: [
         f.blockers.length
           ? `Not yet: it needs ${f.blockers.join(" and ")}.`

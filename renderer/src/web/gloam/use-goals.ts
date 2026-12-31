@@ -1,11 +1,10 @@
-import { needRes } from "./style";
 import { computed } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import { AppConfig, saveConfig } from "../Config";
 import { usePoeninja } from "../background/Prices";
 import { toListPrice } from "./build";
-import { bestTier, rankFarms } from "./farms";
 import { Coin, Goal, move, progress, rateOf } from "./goals";
+import { useFarms } from "./use-farms";
 import { useLedger } from "./use-ledger";
 import { useSales } from "./use-sales";
 import { useMoney } from "./useMoney";
@@ -13,6 +12,7 @@ import { useMoney } from "./useMoney";
 export const useGoals = createGlobalState(() => {
   const { toEx, itemEx, rates } = useMoney();
   const { dbVersion } = usePoeninja();
+  const farms = useFarms();
   const { tabs, book, outcome, loot, now } = useLedger();
   const { open: sales } = useSales();
   const cfg = computed(() => AppConfig().gloam);
@@ -43,14 +43,8 @@ export const useGoals = createGlobalState(() => {
   });
 
   const farm = computed(() => {
-    const c = cfg.value;
-    const [pick] = rankFarms({
-      tier: bestTier(c),
-      res: needRes(c),
-      budgetEx: c.budgetEx || 0,
-      toEx,
-    }).filter((p) => !p.blockers.length && p.farm.rate);
-    const ex = pick && toEx(pick.farm.rate!, "divine");
+    const pick = farms.value.find((p) => !p.blockers.length && p.rate);
+    const ex = pick && toEx(pick.rate!, "divine");
     return ex ? { name: pick.farm.name, exPerHour: ex } : null;
   });
   const rate = computed(() => {

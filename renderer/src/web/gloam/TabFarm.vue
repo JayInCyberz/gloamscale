@@ -98,17 +98,15 @@
               </span>
               <span class="tnum w-28 text-right">
                 <span class="block text-gray-100">{{
-                  p.farm.rate == null ? "not tracked" : `${p.farm.rate} div/h`
+                  p.rate == null ? "not tracked" : `${p.rate} div/h`
                 }}</span>
                 <span
-                  v-if="moved[p.farm.id]"
+                  v-if="p.moved"
                   class="block"
-                  :class="
-                    moved[p.farm.id]! < 0 ? 'text-red-400' : 'text-green-400'
-                  "
+                  :class="p.moved! < 0 ? 'text-red-400' : 'text-green-400'"
                   data-test="moved"
-                  >prices {{ moved[p.farm.id]! < 0 ? "down" : "up" }}
-                  {{ Math.round(Math.abs(moved[p.farm.id]!) * 100) }}%</span
+                  >prices {{ p.moved! < 0 ? "down" : "up" }}
+                  {{ Math.round(Math.abs(p.moved!) * 100) }}%</span
                 >
                 <span v-else class="block text-gray-500">estimate</span>
               </span>
@@ -143,16 +141,12 @@
               <p class="tnum text-gray-400">
                 Start: {{ p.farm.startNote }}. Income: {{ p.farm.rateNote }}.
                 {{ p.farm.doubt }}
-                <template v-if="moved[p.farm.id]"
-                  >What it sells on the exchange has
-                  {{ moved[p.farm.id]! < 0 ? "lost" : "gained" }}
-                  {{ Math.round(Math.abs(moved[p.farm.id]!) * 100) }}% in
-                  divines since that was written. If most of the income is from
-                  there, count on about
-                  {{
-                    Math.round(p.farm.rate! * (1 + moved[p.farm.id]!) * 10) / 10
-                  }}
-                  div/h.
+                <template v-if="p.moved"
+                  >It made {{ p.farm.rate }} div/h then. What it sells on the
+                  exchange has
+                  {{ p.moved! < 0 ? "lost" : "gained" }}
+                  {{ Math.round(Math.abs(p.moved!) * 100) }}% in divines since,
+                  and the {{ p.rate }} above counts that in.
                 </template>
                 <template v-if="p.farm.dangerIsGuess"
                   >The danger rating is this app's guess.</template
@@ -275,7 +269,6 @@ import { needRes } from "./style";
 import ItemArt from "@/web/ui/ItemArt.vue";
 import { computed, ref, toRef } from "vue";
 import { AppConfig } from "../Config";
-import { usePoeninja } from "../background/Prices";
 import AtlasView from "./AtlasView.vue";
 import EndgameView from "./EndgameView.vue";
 import RitualView from "./RitualView.vue";
@@ -283,45 +276,31 @@ import SessionView from "./SessionView.vue";
 import BossSheets from "./BossSheets.vue";
 import { ELEMENTS } from "./config";
 import {
-  FARMS,
-  goodsMoved,
   ageText,
   bestTier,
   FarmPick,
   isStale,
   LOSING,
-  rankFarms,
   rollAdvice,
   SOURCES,
 } from "./farms";
+import { useFarms } from "./use-farms";
 import { CHEAP_UNIQUES, LINES, TabletLine, TYPES } from "./maps";
 import { views, wanted } from "./nav";
 import Panes from "./Panes.vue";
 import { kind } from "./regex";
-import { num, useMoney } from "./useMoney";
+import { useMoney } from "./useMoney";
 
 const cfg = computed(() => AppConfig().gloam);
-const { toEx, fmtEx } = useMoney();
+const { fmtEx } = useMoney();
 const stale = isStale();
 
-const { listExchange, dbVersion } = usePoeninja();
-const moved = computed(() => {
-  const rows = dbVersion.value ? listExchange() : [];
-  return Object.fromEntries(FARMS.map((f) => [f.id, goodsMoved(f, rows)]));
-});
 const tier = computed(() => bestTier(cfg.value));
 function setTier(n: number) {
   cfg.value.farmTier = Math.max(0, Math.min(16, n));
 }
 
-const picks = computed(() =>
-  rankFarms({
-    tier: tier.value,
-    res: needRes(cfg.value),
-    budgetEx: cfg.value.budgetEx || 0,
-    toEx,
-  }),
-);
+const picks = useFarms();
 const groups = computed(() =>
   [
     { name: "Do now", list: picks.value.filter((p) => !p.blockers.length) },

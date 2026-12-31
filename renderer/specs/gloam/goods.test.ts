@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { FARMS, goodsMoved, SOURCES } from "@/web/gloam/farms";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { FARMS, goodsMoved, rankFarms, SOURCES } from "@/web/gloam/farms";
 
 const farm = FARMS.find((f) => f.id === "essence")!;
 const logged = Date.parse(SOURCES[farm.sources[0]].date);
@@ -9,6 +9,8 @@ const row = (name: string, points: Array<number | null>, volume = 1) => ({
   points,
   volume,
 });
+
+afterEach(() => vi.useRealTimers());
 
 describe("what a farm sells, since its income was logged", () => {
   const rows = [
@@ -35,5 +37,25 @@ describe("what a farm sells, since its income was logged", () => {
     expect(goodsMoved(farm, calm, after(1))).toBeNull();
     expect(goodsMoved(farm, rows, after(0))).toBeNull();
     expect(goodsMoved(farm, [], after(2))).toBeNull();
+  });
+  it("puts the farms in order by what they bring now", () => {
+    vi.useFakeTimers({ now: after(2) });
+    const order = (rows: Parameters<typeof goodsMoved>[1]) =>
+      rankFarms({
+        tier: 15,
+        res: { fire: 75, cold: 75, lightning: 75, chaos: 60 },
+        budgetEx: 1e6,
+        toEx: (n) => n,
+        rows,
+      });
+    const was = order([]);
+    const place = (l: typeof was, id: string) =>
+      l.findIndex((p) => p.farm.id === id);
+    expect(was[place(was, "breach")].rate).toBe(28.8);
+    // catalysts fell to a fifth: the Depths and Ritual pay more now
+    const now = order([row("Flesh Catalyst", [0, 0, 0, 0, 0, 0, -80])]);
+    const breach = now[place(now, "breach")];
+    expect(breach.rate).toBeLessThan(10);
+    expect(place(now, "breach")).toBeGreaterThan(place(now, "ritual"));
   });
 });

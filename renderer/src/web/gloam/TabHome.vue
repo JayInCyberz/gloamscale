@@ -173,7 +173,8 @@ import { AppConfig, saveConfig } from "../Config";
 import { useClientLog } from "../client-log/client-log";
 import { pickFor, planFor, TREES } from "./atlas";
 import { Element, ELEMENTS } from "./config";
-import { bestTier, rankFarms, xpLimit } from "./farms";
+import { bestTier, xpLimit } from "./farms";
+import { useFarms } from "./use-farms";
 import { attributesOf, addsOf } from "./full-damage";
 import { homeRows } from "./home";
 import { skillsOf } from "./full-damage";
@@ -204,7 +205,7 @@ watchEffect(() => {
   const first = () => suggest(cfg.value)[0]?.id ?? "";
   if (fallsShort(cfg.value) || first().startsWith("gem-")) skillsOf(cfg.value);
 });
-const { toEx, fmtEx, itemEx } = useMoney();
+const { fmtEx, itemEx } = useMoney();
 const { asked } = useProfiles();
 const { found: buildCheck } = useBuildCheck();
 const game = usePatch();
@@ -307,14 +308,7 @@ const pathNext = computed(() => {
       }
     : null;
 });
-const farms = computed(() =>
-  rankFarms({
-    tier: tier.value,
-    res: needRes(cfg.value),
-    budgetEx: cfg.value.budgetEx || 0,
-    toEx,
-  }),
-);
+const farms = useFarms();
 const xp = computed(() =>
   advise(cfg.value.level, tier.value || 16, xpLimit(needRes(cfg.value))),
 );

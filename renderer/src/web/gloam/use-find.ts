@@ -1,9 +1,8 @@
-import { needRes } from "./style";
 import { computed, shallowRef } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import { AppConfig } from "../Config";
 import { usePoeninja } from "../background/Prices";
-import { bestTier, rankFarms } from "./farms";
+import { useFarms } from "./use-farms";
 import { amountOf, collect, convert, Hit, prepare, search } from "./find";
 import { useLedger } from "./use-ledger";
 import { useSales } from "./use-sales";
@@ -11,7 +10,8 @@ import { num, useMoney } from "./useMoney";
 
 export const useFind = createGlobalState(() => {
   const { listPriced, listExchange, dbVersion } = usePoeninja();
-  const { toEx, divToEx, fmtEx, itemEx } = useMoney();
+  const { divToEx, fmtEx, itemEx } = useMoney();
+  const farms = useFarms();
   const { tabs } = useLedger();
   const { open: sales, sold } = useSales();
   /** collected only while somebody looks */
@@ -52,12 +52,7 @@ export const useFind = createGlobalState(() => {
       collect({
         cfg,
         prices,
-        farms: rankFarms({
-          tier: bestTier(cfg),
-          res: needRes(cfg),
-          budgetEx: cfg.budgetEx || 0,
-          toEx,
-        }),
+        farms: farms.value,
         mine: [
           ...sales.value.map((s) => ({
             id: `sale:${s.key}`,
