@@ -70,6 +70,13 @@ export const CAST_RUNES = {
 /** % increased spell damage */
 export const IRON_SPELL = sized("Iron", [25, 40, 50, 60], (adds) => ({ adds }));
 
+/** in armour, shields and weapons alike */
+export const ATTR_RUNES = {
+  Str: sized("Robust", [6, 9, 12, 15], (adds) => ({ adds })),
+  Dex: sized("Adept", [6, 9, 12, 15], (adds) => ({ adds })),
+  Int: sized("Resolve", [6, 9, 12, 15], (adds) => ({ adds })),
+};
+
 /** a perfect one costs a fortune; without prices nobody should be sent for it */
 const DEAR = 50;
 

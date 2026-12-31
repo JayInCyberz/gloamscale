@@ -7,6 +7,7 @@ import { ModifierType } from "@/parser/modifiers";
 import { WEAPON } from "@/parser/meta";
 import { compareWeapons, critNow, damageOf } from "./damage";
 import { fullOf } from "./full-damage";
+import { takesRunes } from "./gains";
 import { KITS } from "./kit";
 import { classNow } from "./profiles";
 import { type PlayStyle, styleOf, uselessFor } from "./style";
@@ -412,6 +413,8 @@ export interface FitResult {
   wornScore: number | null;
   wornName: string | null;
   upgrade: boolean;
+  /** its mods fit you better, yet the whole build gets weaker with it */
+  weaker?: boolean;
   /** what you would deal next to now, 0.1 = 10% more; null when it isn't known */
   damage: number | null;
   /** worked out for your whole build; otherwise it is weapon against weapon */
@@ -566,6 +569,22 @@ export function evaluateFit(
     usable && weakest
       ? fullOf(cfg)([{ slot: weakest.slot, text: item.rawText }])
       : undefined;
+  const guard =
+    whole !== undefined
+      ? fullOf(
+          cfg,
+          "guard",
+        )([
+          {
+            slot: weakest.slot,
+            text: item.rawText,
+            runes: takesRunes(item.rawText),
+          },
+        ])
+      : undefined;
+  /** damage and survival of your whole build with it on, added up */
+  const all =
+    whole !== undefined && guard !== undefined ? whole + guard : undefined;
   const byWeapon = mine
     ? (compareWeapons(
         mine,
@@ -577,9 +596,12 @@ export function evaluateFit(
   const damage = whole ?? byWeapon;
   // a ring can cost some damage and still be what you need; a weapon can't
   const softer = damage != null && damage <= (mine ? -0.05 : -0.15);
-  const better = weakest
+  const fits = weakest
     ? score > weakest.fit * 1.1 && score > weakest.fit + 0.5
     : score >= 6;
+  // the score only knows the mods; the whole build knows what they do for you
+  const weaker = fits && all !== undefined && all <= -0.03;
+  const better = fits && !weaker;
   const ranked = [...mods].sort(
     (a, b) => b.demand * b.quality - a.demand * a.quality,
   );
@@ -597,7 +619,8 @@ export function evaluateFit(
         ? better
         : softer
           ? false
-          : better || (damage >= 0.08 && score >= weakest.fit * 0.85)),
+          : better || ((all ?? damage) >= 0.08 && score >= weakest.fit * 0.85)),
+    weaker,
     damage,
     whole: whole !== undefined,
     res,

@@ -16,8 +16,9 @@ end
 -- ---------------------------------------------------------------- one skill
 
 --- Everything a skill does a second: hits, ailments, damage over time, its minions.
---- `set`: with those weapons, instead of the ones it is used with; `with`: other passive points
-local function work(group, active, set, with)
+--- `set`: with those weapons, instead of the ones it is used with; `with`: other passive points;
+--- `hurt`: what it takes to kill you as well, which costs more time
+local function work(group, active, set, with, hurt)
 	local g = build.skillsTab.socketGroupList[group]
 	local was = g.mainActiveSkill
 	g.mainActiveSkill = active
@@ -26,7 +27,7 @@ local function work(group, active, set, with)
 		for k, v in pairs(with or {}) do over[k] = v end
 		local env = calcs.initEnv(build, "CALCULATOR", over)
 		env.triggerSourceCache = {}
-		calcs.perform(env, true)
+		calcs.perform(env, not hurt)
 		return env
 	end)
 	g.mainActiveSkill = was
@@ -235,6 +236,36 @@ function body()
 	return setmetatable(out, { __jsontype = "object" })
 end
 
+-- ----------------------------------------------------------- requirements
+
+--- What is switched off because you lack an attribute, the furthest off first
+local function lacking()
+	local env = build.calcsTab.mainEnv
+	local o, out = env.player.output, {}
+	for _, attr in ipairs{ "Str", "Dex", "Int" } do
+		local have, need, off = finite(o[attr]), finite(o["Req" .. attr]), {}
+		if need > have then
+			for _, r in ipairs(env.requirementsTable) do
+				if finite(r[attr]) > have then
+					off[#off + 1] = { r[attr], r.source == "Item" and r.sourceItem.name
+						or r.source == "Gem" and r.sourceGem.nameSpec or "Support gems" }
+				end
+			end
+			table.sort(off, function(x, y) return x[1] > y[1] or x[1] == y[1] and x[2] < y[2] end)
+		end
+		local names = {}
+		for i, x in ipairs(off) do names[i] = x[2] end
+		out[attr] = { have = have, need = need, off = setmetatable(names, { __jsontype = "array" }), nodes = 0 }
+	end
+	-- points you gave to one attribute can go to another
+	for _, node in pairs(build.spec.allocNodes) do
+		for attr, name in pairs{ Str = "Strength", Dex = "Dexterity", Int = "Intelligence" } do
+			if node.isAttribute and node.dn == name then out[attr].nodes = out[attr].nodes + 1 end
+		end
+	end
+	return out
+end
+
 -- ---------------------------------------------------------------- commands
 
 local base = {}
@@ -269,36 +300,43 @@ function DO.open(a)
 		end
 	end
 	return { skills = list, unread = unread, enemy = build.configTab.input.enemyIsBoss or "Pinnacle",
-		level = build.characterLevel, stats = body() }
+		level = build.characterLevel, stats = body(), attributes = lacking() }
 end
 
---- How much more the skill does with each set of pieces, 0.1 = 10% more
-local function now(a)
-	local key = a.group .. "/" .. a.active .. "/" .. (a.minions or 1) .. "/" .. (a.set or 0)
+--- How much raw damage it takes to kill you: armour, evasion, block and all
+local function tough(env) return finite(env.player.output.TotalEHP) end
+
+--- How much more the skill does with each set of pieces, 0.1 = 10% more;
+--- `hurt`: how much more it takes to kill you instead
+local function now(a, hurt)
+	local key = a.group .. "/" .. a.active .. "/" .. (hurt and "hurt" or a.minions or 1) .. "/" .. (a.set or 0)
 	if not base[key] then
-		local env = work(a.group, a.active, a.set)
-		base[key] = { env and both(env, a.minions) or 0, env and env.player.mainSkill.activeEffect.grantedEffect.name }
+		local env = work(a.group, a.active, a.set, nil, hurt)
+		base[key] = { env and (hurt and tough(env) or not hurt and both(env, a.minions)) or 0,
+			env and env.player.mainSkill.activeEffect.grantedEffect.name }
 	end
 	return base[key][1], base[key][2]
 end
 --- `change` puts something on and gives back what undoes it
-local function each(a, change)
-	local was, name = now(a)
+local function each(a, change, hurt)
+	local was, name = now(a, hurt)
 	local out = {}
 	for i, x in ipairs(a.list) do
 		out[i] = false
 		local back, with
 		if was > 0 then back, with = change(x, a.group) end
 		if back then
-			local env = work(a.group, a.active, a.set, with)
+			local env = work(a.group, a.active, a.set, with, hurt)
 			back()
 			-- a gem can bring a skill of its own; only the same one can be compared
-			if env and env.player.mainSkill.activeEffect.grantedEffect.name == name then out[i] = both(env, a.minions) / was - 1 end
+			if env and hurt then out[i] = tough(env) / was - 1
+			elseif env and env.player.mainSkill.activeEffect.grantedEffect.name == name then out[i] = both(env, a.minions) / was - 1 end
 		end
 	end
 	return out
 end
 function DO.compare(a) return each(a, wear) end
+function DO.guard(a) return each(a, wear, true) end
 function DO.gems(a) return each(a, socket) end
 function DO.points(a) return each(a, points) end
 

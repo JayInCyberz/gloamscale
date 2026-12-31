@@ -204,7 +204,9 @@ export function whatIf(me: Me, swaps: Swaps, rerune: boolean): WhatIf {
     damage,
     whole: whole != null,
     damage2,
-    survival: survivalOf(me, { res: dRes, life, es }),
+    survival:
+      (pieces.some((p) => p.text === "") ? undefined : me.guard?.(pieces)) ??
+      survivalOf(me, { res: dRes, life, es }),
     res,
     lines,
     warnings,

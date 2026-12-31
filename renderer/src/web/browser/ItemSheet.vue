@@ -248,6 +248,10 @@
                 compare</template
               >.</span
             >
+            <span v-if="fit.weaker" class="block text-gray-200">
+              Its mods suit you better, but armour, damage and the rest of your
+              build taken together, you would be weaker with it.
+            </span>
           </p>
           <table v-if="changes.length" class="tnum mt-1 w-full">
             <tr v-for="c in changes" :key="c.label">

@@ -175,9 +175,9 @@
             </p>
             <p>
               <template v-if="result?.whole"
-                >Damage is that of your whole build, worked out with Path of
-                Building's rules. Survival is an estimate: armour, evasion and
-                special effects are left out.</template
+                >Damage and survival are those of your whole build, worked out
+                with Path of Building's rules: armour, evasion and block
+                included.</template
               >
               <template v-else
                 >Damage and survival are estimates to compare with. Armour,
