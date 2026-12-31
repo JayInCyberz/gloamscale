@@ -180,7 +180,25 @@ describe("the damage engine", () => {
     // twice is once, and in the campaign nothing is assumed
     expect(withCampaign(withCampaign(bare))).toBe(withCampaign(bare));
     const young = bare.replace('level="74"', 'level="40"');
-    expect(withCampaign(young)).toBe(young);
+    expect(withCampaign(young)).not.toContain("questAct");
+  });
+
+  it("counts a campaign character's resistance penalty for its act", () => {
+    const young = xmlOf(read("pob-import.txt")).replace(
+      'level="74"',
+      'level="40"',
+    );
+    const pob = open(young).stats;
+    const act3 = open(withCampaign(young)).stats;
+    // Path of Building's default is the endgame's 60%, act 3 takes 20%
+    expect(act3.cold - pob.cold).toBe(40);
+    expect(act3.chaos).toBe(pob.chaos);
+    expect(withCampaign(withCampaign(young))).toBe(withCampaign(young));
+    const own = young.replace(
+      '<ConfigSet id="1">',
+      '$&<Input name="resistancePenalty" number="-60"/>',
+    );
+    expect(withCampaign(own)).toBe(own);
   });
 
   it("says what keeps the build alive", () => {

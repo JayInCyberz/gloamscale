@@ -143,6 +143,8 @@ export interface CharacterInfo {
   geared?: string[];
   /** the code left out the campaign's bonuses, so they were added */
   bonuses?: true;
+  /** the code named no resistance penalty for the campaign, so this one was counted */
+  penalty?: number;
   /** not you but the build on the planner; never saved */
   planned?: true;
 }

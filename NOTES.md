@@ -1,3 +1,7 @@
+**1.173: Resistances in the campaign**
+
+- Fixed: a Path of Building code for a character still in the campaign read with the endgame's 60% resistance penalty, because that is Path of Building's default when the code names none. A level 40 character showed 40% less fire, cold and lightning resistance than it has, and What to fix chased resistances it didn't need. Now the app counts the penalty for the character's act, the way Path of Building ties levels to acts, and the Character tab says so. A code that names its own penalty is left as it is. (Character tab, What to fix, Your damage)
+
 **1.172: Swaps that keep what you need**
 
 - Fixed: What to fix could tell you to replace a ring or other piece that gives an attribute you can't spare. On a character short of Dexterity, it asked for a new right ring with lightning resistance and said nothing of the 8 Dexterity the old Iron Ring gave, so the swap would switch off more. Now the search asks for that 8 Dexterity too, and the step says so. (What to fix, Replace a piece, Find)

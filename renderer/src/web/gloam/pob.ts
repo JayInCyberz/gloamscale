@@ -1,5 +1,6 @@
 // Reads a Path of Building (PoE2) export code: base64url of zlib-compressed XML.
 // Items are turned into the game's own copy text, so the normal item parser reads them.
+import { actPenalty, PENALTY_LEVEL } from "@ipc/engine";
 import { ITEM_BY_REF } from "@/assets/data";
 import { ParsedItem, parseClipboard } from "@/parser";
 import { ItemCategory } from "@/parser/meta";
@@ -712,6 +713,7 @@ export async function readCharacter(input: string): Promise<PobCharacter> {
   }
 
   const bonuses = addCampaign(root, Number(build.attr.level) || 1, stats);
+  const penalty = campaignPenalty(root, Number(build.attr.level) || 1, stats);
 
   const { sets, active } = gearSetsOf(root);
   const { gear, unread } = readGear(root, sets[active]);
@@ -756,6 +758,7 @@ export async function readCharacter(input: string): Promise<PobCharacter> {
       jewels: readJewels(root),
       coins: readCoins(root, sets[active]),
       ...(bonuses && { bonuses: true as const }),
+      ...(penalty != null && { penalty }),
     },
   };
 }
@@ -793,6 +796,30 @@ function addCampaign(
     if (stats[key] != null) stats[key] += more;
   }
   return true;
+}
+
+/**
+ * A code for a character in the campaign that names no resistance penalty was
+ * left at Path of Building's default, the endgame's 60%. Count the one for its
+ * act instead. The penalty counted, or null when the code's own one stands.
+ */
+function campaignPenalty(
+  root: Node,
+  level: number,
+  stats: Record<string, number>,
+): number | null {
+  if (level >= PENALTY_LEVEL) return null;
+  const config = kid(root, "Config");
+  const sets = kids(config, "ConfigSet");
+  const used =
+    sets.find((s) => s.attr.id === config?.attr.activeConfigSet) ?? config;
+  if (kids(used, "Input").some((n) => n.attr.name === "resistancePenalty"))
+    return null;
+  const penalty = actPenalty(level);
+  for (const key of ["FireResist", "ColdResist", "LightningResist"]) {
+    if (stats[key] != null) stats[key] += penalty + 60;
+  }
+  return penalty;
 }
 
 const KEPT_STATS = [
