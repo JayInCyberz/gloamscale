@@ -1,3 +1,7 @@
+**1.106: Which flips come next**
+
+- Flips that are not for you now say from how much money they are, and the ones nearest to your purse come first. Before, that list began with things that cost hundreds of chaos.
+
 **1.105: A buff for your spare Spirit**
 
 - A buff for your spare Spirit: What to fix said your spare Spirit is enough for another buff, but not which one. Gems and jewels now lists every Spirit gem that fits your spare Spirit, attributes and weapon, with what it does, what it costs, and what it adds where that can be worked out. It warns when a buff needs something none of your skills makes.

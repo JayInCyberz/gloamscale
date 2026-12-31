@@ -176,4 +176,19 @@ export function rowsOf(
         (b.stake?.least ?? 0) - (a.stake?.least ?? 0),
     );
 }
+/** The least money, in exalted, at which this one is worth doing; null when more
+ * money doesn't help. Found in steps of a fifth, so say "about". */
+export function moneyFor(
+  row: Row,
+  purse: Purse,
+  each: Record<Coin, number>,
+): number | null {
+  if (row.stake || row.level === "high" || !purse.free) return null;
+  const now = purse.free + purse.tied;
+  for (let k = 1.2; now * k < 100_000; k *= 1.2) {
+    const most = mostFor(row.level, { free: now * k, tied: 0 });
+    if (bestRound(row.flip, most, null, each)) return now * k;
+  }
+  return null;
+}
 const ORDER: Record<Level, number> = { low: 0, some: 1, high: 2 };
