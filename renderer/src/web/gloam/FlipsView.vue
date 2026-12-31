@@ -139,44 +139,25 @@
 import { computed, onMounted, shallowRef, watch } from "vue";
 import ItemArt from "../ui/ItemArt.vue";
 import { useLeagues } from "../background/Leagues";
-import { usePoeninja } from "../background/Prices";
 import DealsBox from "./DealsBox.vue";
-import { loadFlips } from "./flips";
 import PurseLine from "./PurseLine.vue";
 import { type Level, SAY_LEVEL } from "./risk";
-import { type Row, rowsOf, type Stake } from "./stake";
-import { trendsOf } from "./trends";
+import type { Row, Stake } from "./stake";
 import { useDeals } from "./use-deals";
+import { useFlips } from "./use-flips";
 import { num } from "./useMoney";
 import WhyBox from "./WhyBox.vue";
 
-const busy = shallowRef(false);
-const error = shallowRef("");
-const flips = shallowRef<Awaited<ReturnType<typeof loadFlips>>>();
 const leagues = useLeagues();
 const clock = (ms: number) =>
   new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
-const { purse, recordOf, buy, open } = useDeals();
-const { listExchange, dbVersion } = usePoeninja();
-const trends = computed(() => trendsOf(dbVersion.value ? listExchange() : []));
+const { purse, buy } = useDeals();
+const { busy, error, flips, rows, fits, refresh, keep } = useFlips();
 const hasMoney = computed(() => purse.value.free + purse.value.tied > 0);
-const rows = computed(() =>
-  flips.value
-    ? rowsOf(
-        flips.value.flips,
-        purse.value,
-        flips.value.each,
-        (name) => trends.value.get(name) ?? null,
-        recordOf("exchange"),
-        new Set(open.value.map((d) => d.name)),
-      )
-    : [],
-);
 const SHORT = 6;
 const LONG = 24;
 const all = shallowRef(false);
-const fits = computed(() => rows.value.filter((r) => r.stake));
 const shown = computed(() => fits.value.slice(0, all.value ? LONG : SHORT));
 const rest = computed(() => rows.value.length - fits.value.length);
 /** the ones that trade the most, since a long list helps nobody */
@@ -207,32 +188,8 @@ function bought(r: Row) {
   buy({ kind: "exchange", name: r.flip.name, n, ex: cost, hope: cost + least });
 }
 
-async function refresh() {
-  const league = leagues.selectedId.value;
-  if (!league) {
-    error.value = "No league yet. The league list has not loaded.";
-    return;
-  }
-  busy.value = true;
-  error.value = "";
-  try {
-    flips.value = await loadFlips(league);
-  } catch (e) {
-    error.value =
-      e instanceof TypeError
-        ? "Could not reach GGG's exchange feed."
-        : (e as Error).message;
-  } finally {
-    busy.value = false;
-  }
-}
-watch(leagues.selectedId, (id) => {
-  flips.value = undefined;
-  if (id) refresh();
-});
-onMounted(() => {
-  if (leagues.selectedId.value) refresh();
-});
+watch(leagues.selectedId, keep);
+onMounted(keep);
 defineExpose({ refresh, busy });
 </script>
 

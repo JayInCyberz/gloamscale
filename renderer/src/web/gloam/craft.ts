@@ -876,6 +876,14 @@ export const kindOf = (base: string): string | null => {
   return at == null ? null : DATA!.sets[at][0];
 };
 
+/** The fit of what you wear in a slot; null for an empty one */
+export function wornFit(cfg: GloamConfig, slot: string): number | null {
+  const worn = cfg.worn.find((w) => w.slot === slot);
+  return worn
+    ? fitOf(worn.mods, cfg.weights, resWithout(cfg, worn), cfg.useCaps)
+    : null;
+}
+
 /** From a white base to something better than what you wear in that slot */
 export function fromScratch(
   base: string,
@@ -895,7 +903,7 @@ export function fromScratch(
   const worn = cfg.worn.find((w) => w.slot === slot);
   const res = resWithout(cfg, worn);
   const { vec, worth: score } = fitWorth(cfg, res, []);
-  const now = worn ? fitOf(worn.mods, cfg.weights, res, cfg.useCaps) : null;
+  const now = wornFit(cfg, slot);
   const goal = now == null ? 6 : Math.max(now * 1.1, now + 0.5, 6);
   const start: Start = { rarity: "normal", mods: [], itemLevel };
   const wanted = wantedFrom(
@@ -1086,6 +1094,6 @@ export function orbDoes(name: string, omen?: string): string {
   )
     return `Takes one ${omen ? "" : "random "}mod away and puts in the one it names, every time.`;
   if (/Essence/.test(name))
-    return "The mod it names always lands, so this step can't miss.";
+    return "The mod it names always lands. What it misses by is how high it rolls and what else is on the piece.";
   return "";
 }

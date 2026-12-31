@@ -13,8 +13,20 @@
         </label>
         <label :class="$style.field"
           >Base
-          <select v-model="base" data-test="bench-base">
-            <option v-for="b in bases" :key="b" :value="b">{{ b }}</option>
+          <select v-model="base" data-test="bench-base" @change="chosen = slot">
+            <optgroup
+              v-if="picks.yours.length"
+              :label="`Good at level ${mine}`"
+            >
+              <option v-for="b in picks.yours" :key="b.name" :value="b.name">
+                {{ b.name }}
+              </option>
+            </optgroup>
+            <optgroup :label="picks.yours.length ? 'Others' : 'All'">
+              <option v-for="b in picks.others" :key="b" :value="b">
+                {{ b }}
+              </option>
+            </optgroup>
           </select>
         </label>
         <label :class="$style.field"
@@ -29,6 +41,13 @@
         </label>
       </div>
 
+      <p v-if="builtIn.length" class="text-gray-400" data-test="bench-built">
+        Built in: {{ builtIn.join(", ") }}.
+        <template v-if="builtIn.some((l) => /Modifiers? allowed/.test(l))"
+          >That changes how many mods fit on it, and the odds below don't count
+          it.</template
+        >
+      </p>
       <p v-if="slot.startsWith('Set')" class="text-gray-400">
         The base decides most of a weapon's damage, and the fit below only
         counts its mods. Take the best base your level allows.
@@ -160,13 +179,14 @@ import { AppConfig } from "../Config";
 import { useLeagues } from "../background/Leagues";
 import type { PriceCheckWidget } from "../overlay/interfaces";
 import { slotWords } from "./build";
-import { roughly } from "./craft";
+import { roughly, wornFit } from "./craft";
 import { startCraft } from "./use-craft-log";
 import CraftSteps from "./CraftSteps.vue";
 import CraftWays from "./CraftWays.vue";
 import { Offer, shop } from "./shop";
 import { categoryOf, HANDS, suggest, wantIn } from "./suggest";
 import { WEAPON_KINDS } from "./weapons";
+import { baseOf, basePicks, loadPieceData } from "./pieces";
 import { useCraft } from "./use-craft";
 import { num, useMoney } from "./useMoney";
 
@@ -216,17 +236,47 @@ const slots = computed(() =>
     return !kind || kind === kinds.value[s][0];
   }),
 );
-/** the piece that would help most, as on What to fix */
+/** the piece that would help most, as on What to fix; else your weakest armour
+ * or jewellery, a unique aside, because that was chosen on purpose */
 const weakest = () =>
   suggest(cfg.value).find((s) => s.want && slots.value.includes(s.want.slot))
-    ?.want?.slot ?? "Left ring";
+    ?.want?.slot ??
+  slots.value
+    .filter((s) => KINDS[s] && worn(s) && worn(s)!.rarity !== "Unique")
+    .map((s) => ({ s, fit: wornFit(cfg.value, s)! }))
+    .sort((a, b) => a.fit - b.fit)[0]?.s ??
+  "Left ring";
 
 const slot = shallowRef(weakest());
-const bases = computed(() => bench.bases(kinds.value[slot.value]?.[0] ?? ""));
+const pieces = shallowRef(false);
+loadPieceData()
+  .then(() => (pieces.value = true))
+  .catch((e) => console.warn("No base tables", e));
+const mine = computed(() =>
+  Math.max(cfg.value.character?.level ?? 1, cfg.value.level),
+);
+const picks = computed(() => {
+  const kind = kinds.value[slot.value]?.[0] ?? "";
+  const names = bench.bases(kind);
+  return pieces.value
+    ? basePicks(kind, names, cfg.value.character?.className ?? "", mine.value)
+    : { yours: [], others: names };
+});
+const bases = computed(() => [
+  ...picks.value.yours.map((b) => b.name),
+  ...picks.value.others,
+]);
+const builtIn = computed(() =>
+  pieces.value ? (baseOf(base.value)?.implicits ?? []) : [],
+);
 const base = shallowRef("");
+/** the slot you picked the base for yourself */
+let chosen = "";
 watch(
   [slot, bases],
   () => {
+    if (chosen === slot.value && bases.value.includes(base.value)) return;
+    chosen = "";
     const own = worn(slot.value)?.base;
     base.value =
       [own, COMMON[kinds.value[slot.value]?.[0]]].find(

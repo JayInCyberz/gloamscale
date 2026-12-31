@@ -27,6 +27,8 @@ function input(more: Partial<PlanInput> = {}, budgetEx = 20): PlanInput {
     due: [],
     checked: { count: 0, ex: 0 },
     falling: [],
+    flips: [],
+    held: [],
     bids: [],
     next: null,
     goal: null,
@@ -155,5 +157,46 @@ describe("tonight's plan", () => {
     expect(isOn(p, now + 36e5)).toBe(true);
     expect(isOn(p, now + 13 * 36e5)).toBe(false);
     expect(isOn(null, now)).toBe(false);
+  });
+});
+
+describe("orders and pieces", () => {
+  const flip = {
+    name: "Greater Rune",
+    n: 4,
+    pay: 8,
+    buy: "exalted",
+    get: 1,
+    sell: "chaos",
+    least: 3,
+  };
+  it("puts one exchange order in, not on an evening for XP", () => {
+    const s = input({ flips: [flip, { ...flip, name: "Other" }] });
+    const got = step(s, "order")!;
+    expect(got.title).toBe("4 × Greater Rune for 8 exalted");
+    expect(got.why).toContain("for 1 chaos");
+    expect(got.why).toContain("One more like it");
+    expect(step({ ...s, aim: "xp" }, "order")).toBeUndefined();
+    expect(step(input(), "order")).toBeUndefined();
+  });
+  it("reminds you of what you bought to sell on", () => {
+    const got = step(
+      input({ held: [{ name: "Greater Rune", n: 4 }] }),
+      "sell",
+    )!;
+    expect(got.title).toBe("Sell your Greater Rune");
+    expect(got.why).toContain("4 × Greater Rune from your flips are");
+  });
+  it("names a piece to buy after a fix that costs nothing", () => {
+    const fix = { title: "Get 35 Strength", why: "It is off." } as never;
+    const piece = { title: "New boots", why: "Weak.", want: {} } as never;
+    const s = input({ aim: "upgrade", next: fix, piece });
+    const ids = planTonight(s).steps.map((x) => `${x.id} ${x.verb}`);
+    expect(ids).toContain("fix Fix");
+    expect(ids).toContain("buy Buy");
+    expect(step(s, "buy")!.title).toBe("New boots");
+  });
+  it("never opens a sentence with a stray None", () => {
+    for (const f of input().farms) expect(f.farm.tablets).not.toMatch(/^None/);
   });
 });

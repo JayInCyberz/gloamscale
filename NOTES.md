@@ -1,3 +1,10 @@
+**1.79: Tonight's plan and crafting, read with a real build**
+
+- Tonight's plan names one order to put in at the currency exchange when a low risk one fits your money, and reminds you of what you bought to sell on.
+- Tonight's plan for an upgrade names a piece to buy after a fix that costs nothing. It pointed at a button by the wrong name, and a line began with a stray "None."; both are fixed.
+- What to fix says so when you are short of resistance but no cheap piece would beat what you wear, and what to look for instead.
+- Craft a piece opens on your weakest piece, lists the best bases for your class and level first, shows what a base has built in, and no longer lists bases that aren't in the game. The base you picked stays picked.
+
 **1.78: flips tried on real trades**
 
 - **Flips: many more that fit a small purse.** The app threw away every gap of more than 100% as one odd trade, and then showed only the 25 widest of the rest. Tried on real trades of 14 days, those big gaps were still there 12 hours later in 98 of 100 cases. They now count once they held in three hours of the last four, and what fits your money comes first. With 150 exalted there were 2 flips to do before and 22 now, for the same hour.

@@ -121,8 +121,9 @@
               >
             </div>
             <p v-if="!plan.length" class="text-gray-400">
-              Nothing stands out. Your resistances are on target and no slot is
-              far behind.
+              Nothing stands out: no slot is far behind{{
+                lacking ? "" : " and your resistances are on target"
+              }}.
             </p>
             <p v-if="plan.length" class="mb-1 text-gray-400">
               Free and cheap fixes come first, then the piece that helps most,
@@ -242,6 +243,17 @@
             >
               {{ all ? "Show less" : `Show ${plan.length - FIRST} more` }}
             </button>
+            <p
+              v-if="lacking && !plan.some((s) => s.group === 'gear')"
+              class="mt-1 text-gray-300"
+              data-test="no-cheap"
+            >
+              No gear on the list: you are short of {{ lacking }} resistance,
+              but a piece with ordinary cheap rolls would cost you more in other
+              mods than it gives. Look for one that keeps the mods you have and
+              adds that resistance. Copy it, and the Item page says what it does
+              for you.
+            </p>
             <p
               v-if="plan.some((s) => s.group === 'gear')"
               class="mt-1 text-gray-500"
@@ -462,6 +474,14 @@ const gear = computed(() =>
   ),
 );
 
+/** resistances under your target, in words; "" also while no gear is known */
+const lacking = computed(() =>
+  cfg.value.worn.length
+    ? ELEMENTS.filter(short)
+        .join(", ")
+        .replace(/, ([^,]*)$/, " and $1")
+    : "",
+);
 const ssf = computed(() => playOf(cfg.value).ssf);
 
 // ---------------------------------------------------------------- import

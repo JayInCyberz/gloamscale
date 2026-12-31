@@ -121,7 +121,10 @@
               />
             </button>
             <div v-if="open === p.farm.id" :class="$style.more">
-              <p><b>Tablets.</b> {{ p.farm.tablets }}</p>
+              <p>
+                <b v-if="!p.farm.tablets.startsWith('No ')">Tablets. </b
+                >{{ p.farm.tablets }}
+              </p>
               <ol class="list-decimal pl-5">
                 <li v-for="s in p.farm.steps" :key="s">{{ s }}</li>
               </ol>
