@@ -1,4 +1,4 @@
-# Gloamscale 1.41
+# Gloamscale 1.157
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -342,6 +342,7 @@ The browser page shows them at the top of every tab: 1 divine in chaos and in ex
 - Click the line for the seven-day chart, the earlier rates and where savings kept their worth.
 - **Add alert** there tells you over the game when a rate gets where you want it, such as 1 divine at 18 chaos.
 - They are poe.ninja averages, looked up about every half hour. The exchange in the game has the live rate. For sums, press Ctrl + K and type "250 ex" or "3 div in chaos".
+- When poe.ninja is down for long, or has no price for something the exchange trades, such as most support gems and Logbooks, the app works the price out itself from GGG's own record of finished exchange trades, and says so. Uniques aren't in that record, so they keep their last price for a day.
 
 ## Price alerts
 
@@ -590,6 +591,24 @@ Price check an item and press Search. The card gives the call and, when it is wo
 - With few or uneven listings it says so. Start at that price and drop it by a tenth each day it sits.
 - Prices step up from exalted to chaos to divine at the live poe.ninja rates. The list price is always a whole number of the biggest currency that lands within 5% of the price. From five coins up it rounds.
 - These are asking prices. Nobody outside GGG can see what items really sold for.
+
+## Not gear: what the Item page says about everything else
+
+Check anything with Ctrl + = and the Item page says what it is for you, not only what it is worth.
+
+- **Currency, bones, omens and runes:** "Hold" or "Sell first", with the reason, or nothing when it can't tell. When your next steps need it, it says to keep it, how many and what for, and the stash count marks it too.
+- **Runes, soul cores and idols:** what each does in the pieces you wear, against the rune it would replace.
+- **Liquid Emotions:** the best points for your amulet that use one, with the other two emotions and what all three cost.
+- **Jewels:** what one does for you next to your weakest jewel. With room for more, which orb adds the next mod, and with one press how many of the rolls it can get help your build.
+- **Skill and support gems:** what the gem does and which uncut gem it is cut from, with the price. A support is tried on your three strongest skills. An uncut gem says whether your level can use it and which of your skills it would lift.
+- **Flasks and charms:** a flask is held against the best one your level can use, a charm against your resistances.
+- **Boss keys:** which boss it lets you in to, what else that takes, what one try costs, and to sell it while your resistances are too low for the fight.
+- **Djinn Barya and Inscribed Ultimatum:** where it leads, how long it is, how many ascendancy points it can give, and which Fate it can end with and what that sells for.
+- **Olroth's Saga and Expedition Logbooks:** what they are for.
+- **Relics:** to look it up yourself, since the app knows none of a relic's mods, and to go for Honour resistance if you keep one.
+- **Unidentified uniques:** everything it can turn out to be, with the prices, the dearest first.
+- **Parts that sell for more put together,** such as a Shattered Triskelion: to do that first, and how much more it brings.
+- **Prospero's Coins:** what a coin does for you, and whether it beats the coins you wear.
 
 ## Nothing shows for an item?
 

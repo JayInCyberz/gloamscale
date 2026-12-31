@@ -1,0 +1,18 @@
+# Handoff: Gloamscale work from Claude Duet
+
+Jay moved the nonstop Gloamscale work to a Claude Duet thread on 31 December 2026, while the "Keep improving Gloamscale nonstop" session in the PoE2 - Helper project is on halt. This file says where that work stands, so whoever picks it up next can carry on from here. The newest entry comes first.
+
+How this work runs, as Jay set it: small finished versions, one pull request each, stacked on the one before while the earlier ones wait to be merged. Jay merges and presses Run workflow himself. None of these versions has been tried on Windows or in the game.
+
+## Where we are
+
+- **On main:** 1.156 (published 31 Dec).
+- **Waiting to be merged, in order:** #106 (1.157).
+- **Packages are not installed in this session yet,** so these versions touch the README, NOTES and this file only, and the full test suite has not run on them. The one new test was checked with plain Node.
+- **Next:** more README sections checked against the app's own pages; once Jay says yes to installing the packages, app fixes again.
+
+## 1.157: The README knows what the app does now (#106)
+
+- README title 1.41 to 1.157, and a test (`renderer/specs/gloam/readme.test.ts`) that fails when the README's first line or the top of NOTES.md doesn't match `main/package.json`. **When you raise the version, change the README's first line too.**
+- New README section "Not gear: what the Item page says about everything else", from the NOTES of 1.91 to 1.156.
+- README: where prices come from when poe.ninja is down or has none.
