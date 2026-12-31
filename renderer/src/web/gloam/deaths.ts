@@ -270,7 +270,8 @@ export function cheapestFix(
   const list: Fix[] = [
     ...steps.flatMap((s): Fix[] => {
       const g = s.gains.find((x) => x.el === kind);
-      const ex = s.buy ? priceOf(s.buy) : null;
+      const each = s.buy ? priceOf(s.buy) : null;
+      const ex = each && each * (s.count ?? 1);
       if (!g || !s.buy || ex == null) return [];
       const to = now + g.to - g.from;
       return less(now, to) < FELT

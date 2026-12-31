@@ -526,6 +526,25 @@ describe("what to fix first", () => {
       "Raise Whirling Blades to level 17",
     );
   });
+  it("sends you for the rune that is cheap now, never over budget", async () => {
+    const cfg = await load();
+    const PRICES: Record<string, number> = {
+      "Glacial Rune": 4.4,
+      "Greater Glacial Rune": 0.44,
+      "Perfect Glacial Rune": 655,
+      "Storm Rune": 4.5,
+      "Soul Core of Tacati": 83,
+    };
+    const buys = suggest(cfg, (n) => PRICES[n] ?? null).flatMap((s) =>
+      s.id.startsWith("rune-") ? [s.buy] : [],
+    );
+    expect(buys).toContain("Greater Glacial Rune");
+    expect(buys).not.toContain("Glacial Rune");
+    expect(buys).not.toContain("Perfect Glacial Rune");
+    expect(buys).not.toContain("Soul Core of Tacati");
+    // nothing known about prices: the size that is usually cheap
+    expect(suggest(cfg).map((s) => s.buy)).toContain("Greater Glacial Rune");
+  });
   it("adds up from one step to the next", async () => {
     const cfg = await load();
     let cold = cfg.res.cold;

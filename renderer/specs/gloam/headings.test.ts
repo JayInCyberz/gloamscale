@@ -2,7 +2,7 @@ import { beforeEach, expect, it } from "vitest";
 import { init } from "@/assets/data";
 import { parseClipboard } from "@/parser";
 import { scoreMods } from "@/web/gloam/build";
-import { withHeadings } from "@/web/gloam/pob";
+import { isItemText, withHeadings, withNote } from "@/web/gloam/pob";
 import { setupTests } from "../vitest.setup";
 
 beforeEach(async () => {
@@ -58,4 +58,23 @@ it("takes the item's own block, not its runes", () => {
     ["coldRes", 31],
     ["chaosRes", 21],
   ]);
+});
+it("tells an item from any other text on a paste", () => {
+  expect(isItemText(RING)).toBe(true);
+  expect(isItemText("\r\n" + RING.split("\n").slice(1).join("\r\n"))).toBe(
+    true,
+  );
+  expect(isItemText("eNrtXN1z2ziSfx79FSxt7b3kxh")).toBe(false);
+  expect(isItemText("What Rarity: Rare means")).toBe(false);
+});
+it("puts what the seller asks on a pasted item, once", () => {
+  const once = withNote(RING, "~b/o 5 chaos");
+  expect(once.match(/Note:/g)).toHaveLength(1);
+  expect(withNote(once, "~b/o 5 chaos")).toBe(once);
+  const p = parseClipboard(withHeadings(once));
+  expect(p.isOk() && p.value.note).toBe("~b/o 5 chaos");
+  expect(read(once)).toEqual(read(RING));
+  // without one on it
+  const bare = RING.split("\n--------\nNote")[0];
+  expect(withNote(bare, "~b/o 5 chaos")).toBe(once);
 });

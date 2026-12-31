@@ -30,7 +30,7 @@ function byTag(currency: string): string | undefined {
 }
 
 export function useMoney() {
-  const { findPriceByQuery } = usePoeninja();
+  const { findPriceByQuery, dbVersion } = usePoeninja();
 
   /** price of one unit in divines, from poe.ninja */
   function inDiv(currency: string): number | null {
@@ -75,6 +75,9 @@ export function useMoney() {
 
   /** price of a named currency item in exalted */
   function itemEx(name: string): number | null {
+    // what shows it follows the next prices
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    dbVersion.value;
     const div = findPriceByQuery({ ns: "ITEM", name })?.primaryValue;
     return div ? divToEx(div) : null;
   }

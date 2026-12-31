@@ -14,6 +14,8 @@ export interface PanelState {
   };
   theme: string;
   unreadable: boolean;
+  /** pasted on the page, so its price tag is what the seller asks */
+  pasted: boolean;
   /** when it was checked; a new number means a new check */
   at: number;
   tone: string;
@@ -115,6 +117,8 @@ export interface PanelState {
 export type PanelAction =
   | { do: "search" }
   | { do: "pick" | "forget" | "took" | "sold"; key: string }
+  /** an item copied somewhere else, such as on the trade site */
+  | { do: "paste"; text: string }
   | { do: "clear" }
   | { do: "mine" | "over-game"; on: boolean };
 

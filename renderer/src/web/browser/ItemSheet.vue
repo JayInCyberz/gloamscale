@@ -5,9 +5,18 @@
       Point at it and press {{ startKey }}. The game shows a small tag at the
       cursor, and the full sheet opens here by itself.
     </p>
+    <p class="mt-3 text-gray-400">
+      Or copy an item on the trade site and press Ctrl + V on this page: you see
+      what it is worth, whether it beats what you wear, and if its price is
+      fair.
+    </p>
   </div>
   <p v-else-if="!item || !fit" class="p-6 text-lg text-gray-300">
     Can't read this item.
+    <span v-if="state.pasted" class="mt-1 block text-sm text-gray-400">
+      Paste the whole text, from "Item Class" or "Rarity" down. The app reads
+      English only.
+    </span>
   </p>
   <div v-else :class="$style.sheet" data-test="sheet">
     <header
@@ -42,6 +51,33 @@
         </p>
         <p class="text-base leading-snug text-gray-200">{{ state.why }}</p>
         <p v-if="state.error" class="text-red-400">{{ state.error }}</p>
+        <form
+          v-if="state.pasted"
+          class="mt-2 flex flex-wrap items-center gap-2 text-gray-400"
+          data-test="asked"
+          @submit.prevent="askedFor"
+        >
+          <label for="asked">The seller asks</label>
+          <input
+            id="asked"
+            v-model="ask.amount"
+            type="number"
+            min="0"
+            step="any"
+            :class="$style.field"
+            style="width: 6rem"
+          />
+          <select
+            v-model="ask.coin"
+            :class="$style.field"
+            aria-label="Currency"
+          >
+            <option>exalted</option>
+            <option>chaos</option>
+            <option>divine</option>
+          </select>
+          <button class="btn">Is it a good buy?</button>
+        </form>
         <p
           v-if="target"
           class="tnum mt-1 flex flex-wrap items-center gap-2 text-gray-400"
@@ -241,9 +277,9 @@
           </p>
           <p v-if="brings" class="tnum mt-1 text-gray-300" data-test="brings">
             All of it together: {{ sayGain(brings)
-            }}<template v-if="dear && both(brings) > 0"
-              >. At {{ fmtEx(dear) }} that is
-              {{ sayRate(brings, dear, itemEx("Divine Orb")) }}</template
+            }}<template v-if="cost && both(brings) > 0"
+              >. At {{ fmtEx(cost) }} that is
+              {{ sayRate(brings, cost, itemEx("Divine Orb")) }}</template
             >.
           </p>
           <damage-lines :key="text" :item="item" :fit="fit" roomy />
@@ -464,7 +500,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, shallowRef, watch } from "vue";
+import { computed, reactive, shallowRef, watch } from "vue";
 import type { PanelAction, PanelState } from "@ipc/panel";
 import { ItemRarity, parseClipboard } from "@/parser";
 import { AppConfig, saveConfig } from "../Config";
@@ -482,6 +518,7 @@ import { both, gainOf, sayGain, sayRate } from "../gloam/gains";
 import ItemArt from "../ui/ItemArt.vue";
 import { toneOf } from "../ui/art";
 import { go } from "../gloam/nav";
+import { withNote } from "../gloam/pob";
 import { sayHours } from "../gloam/goals";
 import { tagFromNote } from "../gloam/reprice";
 import { useWhatIf } from "../gloam/use-whatif";
@@ -580,6 +617,12 @@ const brings = computed(() => {
   );
 });
 const dear = computed(() => (deal.value?.listed ? deal.value.list : null));
+/** what it costs you: what the seller asks, or else what it goes for */
+const cost = computed(() =>
+  props.state?.pasted
+    ? (tagFromNote(item.value?.note, toEx)?.ex ?? dear.value)
+    : dear.value,
+);
 const rows = computed(() =>
   item.value && fit.value ? modRows(item.value, cfg.value, fit.value) : [],
 );
@@ -689,6 +732,27 @@ function saveUp() {
   go({ tab: "character", view: "goal" });
 }
 
+// ---- pasted from the trade site: what the seller wants for it
+const ask = reactive({ amount: "" as number | "", coin: "exalted" });
+watch(
+  item,
+  (i) => {
+    const m = /^~(?:b\/o|price) ([\d.]+) (exalted|chaos|divine)$/.exec(
+      i?.note?.trim() ?? "",
+    );
+    ask.amount = m ? Number(m[1]) : "";
+    if (m) ask.coin = m[2];
+  },
+  { immediate: true },
+);
+function askedFor() {
+  if (!item.value || !ask.amount) return;
+  emit("act", {
+    do: "paste",
+    text: withNote(text.value, `~b/o ${ask.amount} ${ask.coin}`),
+  });
+}
+
 const saved = shallowRef(false);
 watch(text, () => {
   saved.value = false;
@@ -704,6 +768,9 @@ function wear(slot: string) {
 </script>
 
 <style lang="postcss" module>
+.field {
+  @apply rounded border border-gray-700 bg-gray-900 px-2 py-1 leading-none text-gray-200;
+}
 .sheet {
   @apply p-6 pb-2;
 

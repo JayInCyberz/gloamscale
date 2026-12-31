@@ -1,3 +1,12 @@
+**1.69: check an item before you buy it**
+
+- **Check an item before you buy it.** Copy one on the trade site, press Ctrl + V anywhere on the browser page, and you get its full sheet: what it is worth, what it does for your build next to what you wear, and what could be crafted on it. Type in what the seller asks, and it says Buy, Flip or Pass.
+- **It uses one trade search per paste,** and none for the same item again. A price tag on a pasted item counts as the seller's, not as one of your own listings.
+- **Fixed: What to fix sent you for the wrong rune.** It always named the plain size. Today a Glacial Rune costs 4.4 exalted and gives 14%, while the Greater one gives 18% for 0.44. The app now picks the size by today's price, for armour and weapons.
+- **Fixed: runes and soul cores over your budget** are no longer among the cheap fixes, such as a Soul Core of Tacati for 83 exalted.
+- Two of the same rune in one piece are one step, not two.
+- "No price yet" on an item with a seller's price no longer says "List it".
+
 **1.68: find anything in your lists, and let the app find what sold**
 
 - **Filter by type of item** on Selling: Belts, Helmets, Rings and so on, each with how many you have. Search by any words in the name, mods or price, or pick a mod and the least it must have, such as Cold Resistance at least 30.

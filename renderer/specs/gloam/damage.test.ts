@@ -220,13 +220,14 @@ ${mods}`;
     expect(evaluateFit(strong, cfg).damage).toBeGreaterThan(1);
   });
   it("ranks runes by what they add to a hit", () => {
+    const SHOP = { level: 80, budget: 20 };
     // 60 physical at 20% quality and no increase: 50 bare
-    expect(runesFor(w(60), 0)[0].rune).toBe("Storm Rune");
+    expect(runesFor(w(60), 0, SHOP)[0].rune).toBe("Greater Storm Rune");
     expect(
-      runesFor(w(60), 0).find((r) => r.rune === "Iron Rune")!.adds,
-    ).toBeCloseTo(9.6);
-    expect(runesFor(w(120), 0)[0].rune).toBe("Iron Rune");
-    expect(runesFor(w(120), 100)[0].rune).toBe("Storm Rune");
+      runesFor(w(60), 0, SHOP).find((r) => r.rune === "Greater Iron Rune")!.adds,
+    ).toBeCloseTo(10.8);
+    expect(runesFor(w(120), 0, SHOP)[0].rune).toBe("Greater Iron Rune");
+    expect(runesFor(w(120), 100, SHOP)[0].rune).toBe("Greater Storm Rune");
   });
   it("leaves everything that isn't a dagger alone", () => {
     expect(

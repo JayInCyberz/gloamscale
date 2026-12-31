@@ -13,6 +13,13 @@
 import { ItemCategory, ParsedItem } from "@/parser";
 import type { WornItem } from "./config";
 import { WEAPONS } from "./weapon-bases";
+import {
+  type Adds,
+  HIT_RUNES,
+  IRON_PCT,
+  pickRune,
+  type RuneShop,
+} from "./runes";
 
 export interface WeaponDamage {
   /** averages per hit, physical at 20% quality when it can still get there */
@@ -260,16 +267,20 @@ export const critNow = (
   );
 
 /**
- * What each rune would add to one hit of a weapon, best first. "Increased"
- * physical joins what the weapon has already, so it adds less the more is on it.
- * Values from Path of Building's ModRunes.lua, 2026-12-30.
+ * What each rune you could buy would add to one hit of a weapon, best first.
+ * "Increased" physical joins what the weapon has already, so it adds less the
+ * more is on it.
  */
-export function runesFor(w: WeaponDamage, physPct: number) {
-  const phys = (w.phys * 0.16) / (1 + physPct / 100);
-  return [
-    { rune: "Iron Rune", adds: phys, of: "physical" },
-    { rune: "Storm Rune", adds: 10.5, of: "lightning" },
-    { rune: "Desert Rune", adds: 9, of: "fire" },
-    { rune: "Glacial Rune", adds: 8, of: "cold" },
-  ].sort((a, b) => b.adds - a.adds);
+export function runesFor(w: WeaponDamage, physPct: number, shop: RuneShop) {
+  const iron = IRON_PCT.map((r) => ({
+    ...r,
+    pct: r.adds,
+    adds: (w.phys * r.adds) / 100 / (1 + physPct / 100),
+  }));
+  return Object.entries({ physical: iron, ...HIT_RUNES })
+    .flatMap(([of, sizes]) => {
+      const r = pickRune<Adds & { pct?: number }>(sizes, shop);
+      return r ? [{ rune: r.name, adds: r.adds, of, pct: r.pct }] : [];
+    })
+    .sort((a, b) => b.adds - a.adds);
 }

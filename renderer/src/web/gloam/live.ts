@@ -61,6 +61,7 @@ import {
 import { reprice, rivals, tagFromNote } from "./reprice";
 import { num, useMoney } from "./useMoney";
 import { inOrder } from "./tree";
+import { withHeadings } from "./pob";
 import { craftLine } from "./craft";
 import { useCraft } from "./use-craft";
 import { brief, craftFirst, craftWhy } from "./sheet";
@@ -97,6 +98,8 @@ export const useLive = createGlobalState(() => {
   /** null before the first check and when the item can't be read */
   const item = shallowRef<ParsedItem | null>(null);
   const unreadable = shallowRef(false);
+  /** pasted on the browser page, most likely somebody else's */
+  const pasted = shallowRef(false);
   const found = shallowRef<Found | null>(null);
   const busy = shallowRef(false);
   const failed = shallowRef("");
@@ -144,7 +147,7 @@ export const useLive = createGlobalState(() => {
   );
   const tag = computed(() => tagFromNote(item.value?.note, toEx));
   const mine = computed(
-    () => tag.value != null && AppConfig().gloam.tagsAreMine,
+    () => tag.value != null && !pasted.value && AppConfig().gloam.tagsAreMine,
   );
   /** on your character, so there is nothing to sell or to look up */
   const worn = computed(
@@ -559,8 +562,9 @@ export const useLive = createGlobalState(() => {
   });
 
   // ---- reading and looking up
-  function show(next: ParsedItem | null) {
+  function show(next: ParsedItem | null, from: "game" | "page" = "game") {
     turn += 1;
+    pasted.value = from === "page";
     checkedAt.value = Date.now();
     clearTimeout(timer);
     item.value = next;
@@ -733,6 +737,21 @@ export const useLive = createGlobalState(() => {
         // you want it newer than what is on the sheet
         search(0, 0, found.value ? 120 : undefined);
         break;
+      case "paste": {
+        const parsed = parseClipboard(withHeadings(act.text));
+        spot = undefined;
+        show(parsed.isOk() ? parsed.value : null, "page");
+        queuePricesFetch();
+        if (
+          !found.value &&
+          average.value == null &&
+          canSearch.value &&
+          !worn.value &&
+          !playOf(AppConfig().gloam).ssf
+        )
+          search();
+        break;
+      }
       case "pick": {
         const hit = checked.value.find((c) => c.key === act.key);
         if (hit) show(hit.item);
@@ -814,6 +833,7 @@ export const useLive = createGlobalState(() => {
       },
       theme: AppConfig().gloam.theme,
       unreadable: unreadable.value,
+      pasted: pasted.value,
       at: checkedAt.value,
       deal: p && {
         list: p.list,
