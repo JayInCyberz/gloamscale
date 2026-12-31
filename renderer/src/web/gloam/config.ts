@@ -65,7 +65,7 @@ export interface PlayConfig {
   ssf: boolean;
   /** hardcore: one death ends it */
   hard: boolean;
-  /** which enemy your damage is counted against; missing means a pinnacle boss */
+  /** which enemy your damage is counted against; missing: map bosses under level 85, pinnacle bosses from there on */
   enemy?: "None" | "Boss" | "Pinnacle";
   /** what the tree goes by; missing means damage and survival together */
   treeBy?: "priorities" | "damage";

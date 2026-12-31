@@ -17,6 +17,7 @@ import type {
   EngineSkill,
   EngineSupport,
   GemSwap,
+  BaseSwap,
   CatalystSwap,
   RuneSwap,
   PointSwap,
@@ -33,8 +34,12 @@ export const ENEMIES: Array<[Enemy, string]> = [
   ["Boss", "Map bosses"],
   ["Pinnacle", "Pinnacle bosses"],
 ];
-export const enemyOf = (cfg: Pick<GloamConfig, "play">): Enemy =>
-  playOf(cfg as GloamConfig).enemy ?? "Pinnacle";
+/** What you picked under Your damage; else what you meet most at your level */
+export const enemyOf = (
+  cfg: Pick<GloamConfig, "play" | "level" | "character">,
+): Enemy =>
+  playOf(cfg as GloamConfig).enemy ??
+  ((cfg.character?.level ?? cfg.level) < 85 ? "Boss" : "Pinnacle");
 
 /** null when the character was read in before the app kept the code */
 export function buildOf(cfg: GloamConfig): EngineBuild | null {
@@ -423,6 +428,26 @@ export const instilAdds = (
   kind: "instil" | "instilGuard" = "instil",
 ) =>
   about(cfg, skill, { kind, what: point }, point) as number | null | undefined;
+
+/** What a piece you wear does with its mods on another base; for the second weapon
+ * set it goes by the best skill you use with that one */
+export function baseAdds(
+  cfg: GloamConfig,
+  swap: BaseSwap,
+  /** "rebaseGuard": to what it takes to kill you instead */
+  kind: "rebase" | "rebaseGuard" = "rebase",
+) {
+  const second = swap.slot.startsWith("Set II ");
+  const skill = pickSkill(
+    skillsOf(cfg)?.skills ?? [],
+    cfg,
+    second ? 2 : undefined,
+  );
+  if (!skill) return undefined;
+  const id = `${swap.slot}=${swap.name}`;
+  return about(cfg, skill, { kind, what: swap, second }, id) as
+    number | null | undefined;
+}
 
 /** What a ring or your amulet does at 20% quality of this catalyst */
 export const catalystAdds = (

@@ -20,7 +20,11 @@
             >
               <option v-for="b in picks.yours" :key="b.name" :value="b.name">
                 {{ b.name
-                }}{{ adds[b.name] ? `, ${signed(both(adds[b.name]!))}` : "" }}
+                }}{{
+                  adds[b.name] && b.name !== worn(slot)?.base
+                    ? `, ${signed(both(adds[b.name]!))}`
+                    : ""
+                }}
               </option>
             </optgroup>
             <optgroup :label="picks.yours.length ? 'Others' : 'All'">
@@ -43,13 +47,39 @@
       </div>
 
       <p v-if="builtIn.length" class="text-gray-400" data-test="bench-built">
-        Built in: {{ builtIn.join(", ") }}.
+        Built in:
+        {{ builtIn.join(", ").replace("Blood on, Hit", "Blood on Hit") }}.
         <template v-if="builtIn.some((l) => /Modifiers? allowed/.test(l))"
           >That changes how many mods fit on it, and the odds below don't count
           it.</template
         >
+        <template v-if="sayBuiltIn(builtIn)">
+          That means {{ sayBuiltIn(builtIn) }}. No number here counts
+          it.</template
+        >
       </p>
-      <p v-if="bestBuilt" class="text-gray-400" data-test="bench-best-built">
+      <p v-if="armed" class="text-gray-400" data-test="bench-best-base">
+        <template v-if="!rebased">Trying the bases with your mods on.</template>
+        <template v-else-if="!bestBuilt"
+          >Your base, {{ worn(slot)?.base }}, is the best one for the mods you
+          have.</template
+        >
+        <template v-else
+          >The mods you have now would do more on
+          <button
+            class="text-ember-400 underline"
+            @click="take(bestBuilt.name)"
+          >
+            {{ bestBuilt.name }}</button>: {{ sayGain(bestBuilt.gain) }}. Look
+          at what is built in too, since the app can't put a number on most of
+          that.</template
+        >
+      </p>
+      <p
+        v-else-if="bestBuilt"
+        class="text-gray-400"
+        data-test="bench-best-built"
+      >
         <template v-if="bestBuilt.name === base"
           >No other base has more for your build built in:</template
         >
@@ -64,7 +94,7 @@
         {{ sayGain(bestBuilt.gain) }}, counted on top of all you wear now. Charm
         slots, Spirit and skills it grants have no number here.
       </p>
-      <p v-if="slot.startsWith('Set')" class="text-gray-400">
+      <p v-if="slot.startsWith('Set') && !armed" class="text-gray-400">
         The base decides most of a weapon's damage, and the fit below only
         counts its mods. Take the best base your level allows.
       </p>
@@ -202,6 +232,7 @@ import CraftWays from "./CraftWays.vue";
 import { Offer, shop } from "./shop";
 import { categoryOf, HANDS, suggest, wantIn } from "./suggest";
 import { WEAPON_KINDS } from "./weapons";
+import { canRebase, rankBases, sayBuiltIn } from "./base-gains";
 import { both, type Gain, sayGain, signed } from "./gains";
 import { linesGain, SEEN } from "./line-gains";
 import { baseOf, basePicks, byBuiltIn, loadPieceData } from "./pieces";
@@ -273,9 +304,26 @@ loadPieceData()
 const mine = computed(() =>
   Math.max(cfg.value.character?.level ?? 1, cfg.value.level),
 );
+/** weapons and armour: the mods you have, on each base you can use */
+const armed = computed(
+  () =>
+    pieces.value &&
+    !/^(Ring|Amulet|Belt)$/.test(kinds.value[slot.value]?.[0] ?? "Ring") &&
+    canRebase(cfg.value, slot.value),
+);
+const rebased = computed(() =>
+  armed.value
+    ? rankBases(
+        cfg.value,
+        slot.value,
+        suited.value.yours.map((b) => b.name),
+      )
+    : null,
+);
 /** what the built-in lines of rings, amulets and belts add to your build */
 const adds = computed(() => {
   const kind = kinds.value[slot.value]?.[0] ?? "";
+  if (armed.value) return rebased.value ?? {};
   const out: Record<string, Gain | undefined> = {};
   if (!pieces.value || !/^(Ring|Amulet|Belt)$/.test(kind)) return out;
   for (const name of bench.bases(kind)) {
@@ -286,27 +334,27 @@ const adds = computed(() => {
   }
   return out;
 });
-const picks = computed(() => {
+const suited = computed(() => {
   const kind = kinds.value[slot.value]?.[0] ?? "";
   const names = bench.bases(kind);
   if (!pieces.value) return { yours: [], others: names };
-  const got = basePicks(
+  return basePicks(
     kind,
     names,
     cfg.value.character?.className ?? "",
     mine.value,
   );
-  return {
-    ...got,
-    yours: byBuiltIn(got.yours, (n) =>
-      adds.value[n] ? both(adds.value[n]!) : 0,
-    ),
-  };
 });
+const picks = computed(() => ({
+  ...suited.value,
+  yours: byBuiltIn(suited.value.yours, (n) =>
+    adds.value[n] ? both(adds.value[n]!) : 0,
+  ),
+}));
 const bestBuilt = computed(() => {
   const name = picks.value.yours[0]?.name;
   const gain = name && adds.value[name];
-  return gain && both(gain) > 0 ? { name, gain } : null;
+  return gain && both(gain) > (armed.value ? SEEN : 0) ? { name, gain } : null;
 });
 const bases = computed(() => [
   ...picks.value.yours.map((b) => b.name),
