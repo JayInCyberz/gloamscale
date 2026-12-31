@@ -1,3 +1,7 @@
+**1.105: A buff for your spare Spirit**
+
+- A buff for your spare Spirit: What to fix said your spare Spirit is enough for another buff, but not which one. Gems and jewels now lists every Spirit gem that fits your spare Spirit, attributes and weapon, with what it does, what it costs, and what it adds where that can be worked out. It warns when a buff needs something none of your skills makes.
+
 **1.104: The corrupted maps**
 
 - Where to farm, and XP and campaign, tell you about the corrupted maps around Weylin Acropolis: since December 26 the monsters there have 100% more effectiveness, so they are harder and give more loot and experience. It says where they lie on the atlas of your league, and how to begin with your resistances.

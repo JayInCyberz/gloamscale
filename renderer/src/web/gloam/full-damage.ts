@@ -12,6 +12,7 @@ import type {
   Enemy,
   EngineBuild,
   EngineOpened,
+  EngineBuff,
   EngineOther,
   EnginePiece,
   EngineSkill,
@@ -129,7 +130,8 @@ type Job = {
   /** what is asked, one of the kind's list */
   what: SkillAsk["list"][number];
 };
-type Known = number | null | string[] | EngineSupport[] | EngineOther;
+type Known =
+  number | null | string[] | EngineSupport[] | EngineOther | EngineBuff;
 
 /** by build: what its skills do */
 const builds = shallowReactive(new Map<string, EngineOpened>());
@@ -500,6 +502,20 @@ export const otherSkill = (
 ) =>
   about(cfg, skill, { kind: "skills", what: name }, name) as
     EngineOther | null | undefined;
+
+/** One more buff that takes Spirit; null when you can't use or pay for it */
+export const buffAdds = (
+  cfg: GloamConfig,
+  skill: EngineSkill,
+  on: string,
+  spirit: number,
+) =>
+  about(
+    cfg,
+    skill,
+    { kind: "buffs", what: { on, spirit } },
+    `${on}/${spirit}`,
+  ) as EngineBuff | null | undefined;
 
 /** What passive points add to your damage; `second`: with the other weapons */
 export function pointsAdd(

@@ -440,7 +440,7 @@ function plan(
         id: "spirit",
         group: "skill",
         title: `Use your ${Math.round(idle)} spare Spirit`,
-        why: "It is enough for another persistent buff.",
+        why: "It is enough for another persistent buff. Gems and jewels lists the ones you can use and what each does.",
         because: "Spirit does nothing by itself. It only pays for buffs.",
         gains: [],
       });

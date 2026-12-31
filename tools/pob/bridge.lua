@@ -686,6 +686,49 @@ function DO.skills(a)
 	return out
 end
 
+--- What a buff that is always on would do, in a group of its own at the highest level
+--- you can use. false when it asks for more than `spirit`, or for attributes you are short of.
+function DO.buffs(a)
+	local groups, main = build.skillsTab.socketGroupList, build.mainSocketGroup
+	local dealt, name = now(a)
+	local held = now(a, true)
+	local first = work(a.group, a.active, a.set)
+	local was = first and first.player.output or {}
+	local had = finite(was.SpiritUnreserved)
+	local out = {}
+	for i, p in ipairs(a.list) do
+		out[i] = false
+		local id, gem = gemCalled(p.on)
+		if id and dealt > 0 then
+			local level = 1
+			for n, l in ipairs(gem.grantedEffect.levels or {}) do
+				if n <= 20 and (l.levelRequirement or 0) <= build.characterLevel then level = n end
+			end
+			local g = { label = "", enabled = true, gemList = { { level = level, quality = 0, count = 1, enabled = true,
+				enableGlobal1 = true, enableGlobal2 = true, gemId = id, nameSpec = gem.name, skillId = gem.grantedEffectId } } }
+			pcall(function()
+				groups[#groups + 1] = g
+				build.skillsTab:ProcessSocketGroup(g)
+				local env = work(a.group, a.active, a.set, nil, true)
+				local o = env and env.player.output
+				if not o or env.player.mainSkill.activeEffect.grantedEffect.name ~= name then return end
+				local left = finite(o.SpiritUnreserved)
+				for _, k in ipairs{ "Str", "Dex", "Int" } do
+					-- what you were short of before is no fault of this one
+					if finite(o["Req" .. k]) > math.max(finite(o[k]), finite(was["Req" .. k])) then return end
+				end
+				if had - left > p.spirit then return end
+				out[i] = { name = gem.name, level = level, spirit = had - left, more = both(env, a.minions) / dealt - 1,
+					tougher = held > 0 and tough(env) / held - 1 or 0 }
+			end)
+			if groups[#groups] == g then groups[#groups] = nil end
+			build.mainSocketGroup = main
+		end
+	end
+	work(a.group, a.active, a.set)
+	return out
+end
+
 --- The same for a mod, as if one more like it were on your gear. One with several
 --- lines counts with those that can be read.
 local function mod(text)

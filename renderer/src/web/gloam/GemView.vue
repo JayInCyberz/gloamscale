@@ -84,6 +84,7 @@
       </section>
 
       <support-ranks />
+      <spirit-buffs />
       <coin-ranks />
       <rune-swaps />
       <amulet-point />
@@ -281,6 +282,7 @@
 </template>
 
 <script setup lang="ts">
+import SpiritBuffs from "./SpiritBuffs.vue";
 import ItemArt from "@/web/ui/ItemArt.vue";
 import CoinRanks from "./CoinRanks.vue";
 import { computed, shallowRef } from "vue";
