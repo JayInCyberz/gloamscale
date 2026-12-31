@@ -300,6 +300,13 @@
               At level {{ level }}: {{ plannedShort.join(" ") }} The damage
               above counts it as working.
             </p>
+            <p
+              v-if="plannedHolds.length"
+              class="tnum max-w-xl text-gray-300"
+              data-test="planned-holds"
+            >
+              {{ plannedHolds.join(" ") }}
+            </p>
           </div>
 
           <slot-plan
@@ -443,6 +450,7 @@ const {
   old,
   plannedHit,
   plannedShort,
+  plannedHolds,
   yourHit,
   pieceIn,
   wornIn,
