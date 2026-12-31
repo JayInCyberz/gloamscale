@@ -16,9 +16,9 @@ import {
   planGear,
   PlanInput,
   Res,
-  RES_RUNES,
   SomeRes,
 } from "@/web/gloam/gear-plan";
+import { RES_RUNES } from "@/web/gloam/runes";
 import { readCharacter } from "@/web/gloam/pob";
 import { RES_KEY, wornFrom } from "@/web/gloam/build";
 import { wantsFor } from "@/web/gloam/use-gear-plan";

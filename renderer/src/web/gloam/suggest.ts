@@ -1,4 +1,5 @@
-// What to fix first on an imported character. Rules of thumb, no market data.
+// What to fix first on an imported character. Rules of thumb; prices only pick
+// the runes.
 import { ItemCategory } from "@/parser/meta";
 import {
   Element,
@@ -8,15 +9,18 @@ import {
   ScoredMod,
   WornItem,
 } from "./config";
-import {
-  factsOf,
-  type Hit,
-  type PlayStyle,
-  styleOf,
-  wrongWeapon,
-} from "./style";
+import { factsOf, type PlayStyle, styleOf, wrongWeapon } from "./style";
 import { kindFor, roleOf, sayKindOf, wishFor } from "./weapons";
 import { runesFor, wornDamage } from "./damage";
+import {
+  CAST_RUNES,
+  IRON_PCT,
+  IRON_SPELL,
+  pickRune,
+  type PriceOf,
+  resRune,
+  type RuneShop,
+} from "./runes";
 import { fitOf, forYou, resOf, RES_KEY, RES_TOP, STAT_LABELS } from "./build";
 
 /** the build's guide aims for 30 to 40%, so chaos past this is not chased */
@@ -49,6 +53,8 @@ export interface Suggestion {
   want?: Want;
   /** things to look up a price for: "Glacial Rune" */
   buy?: string;
+  /** how many of it; missing means one */
+  count?: number;
 }
 
 export const CATEGORY: Record<string, ItemCategory> = {
@@ -109,16 +115,21 @@ export const inText = (slot: string) => {
   return m ? `${m[2]} (set ${m[1]})` : slot.toLowerCase();
 };
 
-export function suggest(cfg: GloamConfig): Suggestion[] {
+/** `priceOf` in exalted, so that runes fit the budget */
+export function suggest(cfg: GloamConfig, priceOf?: PriceOf): Suggestion[] {
   // a rune is wasted on a piece that is about to be replaced
-  const replaced = gearSlots(plan(cfg, null));
-  return plan(cfg, replaced);
+  const replaced = gearSlots(plan(cfg, null, priceOf));
+  return plan(cfg, replaced, priceOf);
 }
 const gearSlots = (steps: Suggestion[]) =>
   new Set(steps.flatMap((s) => (s.want ? [s.want.slot] : [])));
 
 /** `replaced`: slots that will get a new piece; null means runes are not placed yet */
-function plan(cfg: GloamConfig, replaced: Set<string> | null): Suggestion[] {
+function plan(
+  cfg: GloamConfig,
+  replaced: Set<string> | null,
+  priceOf?: PriceOf,
+): Suggestion[] {
   const out: Suggestion[] = [];
   const style = styleOf(cfg);
   const { character } = cfg;
@@ -182,19 +193,37 @@ function plan(cfg: GloamConfig, replaced: Set<string> | null): Suggestion[] {
 
   // 2. rune sockets on pieces that stay, most needed resistance first
   const runed = new Set<string>();
+  const shop: RuneShop = { level, budget: cfg.budgetEx || 1, priceOf };
   for (const slot of replaced ? ARMOUR : []) {
     const item = worn.get(slot);
     if (!item?.sockets || replaced!.has(slot)) continue;
     const { empty, current, max } = item.sockets;
     const addable = item.corrupted ? 0 : Math.max(0, max - current);
     for (let i = 0; i < empty + addable; i++) {
-      const el = needs()[0];
-      if (!el) break;
-      const [name, gain] = RUNES[el];
+      // the first need with a rune you can pay for
+      const pick = needs()
+        .map((el) => ({ el, rune: resRune(el, gap(el), shop) }))
+        .find((p) => p.rune);
+      if (!pick) break;
+      const { el } = pick;
+      const { name, gives: gain, ex } = pick.rune!;
       const from = res[el]!;
       res[el] = from + gain;
       runed.add(slot);
       const isEmpty = i < empty;
+      // the same again in the same piece is one trip to the market
+      const last = out.at(-1);
+      if (
+        isEmpty &&
+        last?.buy === name &&
+        last.id.startsWith(`rune-${slot}-`)
+      ) {
+        last.count = (last.count ?? 1) + 1;
+        last.title = `Put ${last.count} ${name}s in your ${inText(slot)}`;
+        last.why = `${last.count} sockets are empty.`;
+        last.gains[0].to = res[el]!;
+        continue;
+      }
       out.push({
         id: `rune-${slot}-${i}`,
         group: "cheap",
@@ -204,7 +233,7 @@ function plan(cfg: GloamConfig, replaced: Set<string> | null): Suggestion[] {
         why: isEmpty
           ? "The socket is empty."
           : "An Artificer's Orb adds the socket.",
-        because: `${needFirst(el, from)} ${takeLess(el, from, from + gain)} A rune costs far less than a new piece, and this one stays.`,
+        because: `${needFirst(el, from)} ${takeLess(el, from, from + gain)} ${ex != null && ex > shop.budget / 2 ? "It" : "A rune costs far less than a new piece, and it"} stays as long as the piece does.`,
         gains: [{ el, from, to: from + gain }],
         buy: name,
       });
@@ -218,16 +247,20 @@ function plan(cfg: GloamConfig, replaced: Set<string> | null): Suggestion[] {
     if (role !== "hit" && role !== "cast") continue;
     runed.add(slot);
     if (role === "cast") {
-      const el = style.hits.find((h) => CAST_RUNES[h]) ?? "Lightning";
+      const el =
+        style.hits.find((h): h is keyof typeof CAST_RUNES => h in CAST_RUNES) ??
+        "Lightning";
+      const rune = pickRune(CAST_RUNES[el], shop);
+      const iron = pickRune(IRON_SPELL, shop);
+      if (!rune) continue;
       out.push({
         id: `rune-${slot}`,
         group: "cheap",
-        title: `Put a ${CAST_RUNES[el]} in your ${inText(slot)}`,
-        why: `${empty > 1 ? `${empty} sockets are empty.` : "The socket is empty."} It gives 14% of your damage again as ${el.toLowerCase()} damage.`,
-        because:
-          "On a wand or staff that is on top of everything else. An Iron Rune gives 40% increased spell damage there, which only joins the increases you have.",
+        title: `Put a ${rune.name} in your ${inText(slot)}`,
+        why: `${empty > 1 ? `${empty} sockets are empty.` : "The socket is empty."} It gives ${rune.adds}% of your damage again as ${el.toLowerCase()} damage.`,
+        because: `On a wand or staff that is on top of everything else.${iron ? ` The ${iron.name} gives ${iron.adds}% increased spell damage there, which only joins the increases you have.` : ""}`,
         gains: [],
-        buy: CAST_RUNES[el]!,
+        buy: rune.name,
       });
       continue;
     }
@@ -236,9 +269,16 @@ function plan(cfg: GloamConfig, replaced: Set<string> | null): Suggestion[] {
       (a, m) => (m.key === "physPct" ? a + m.value : a),
       0,
     );
-    const by = damage ? runesFor(damage, pct) : null;
-    const best = by?.[0] ?? { rune: "Iron Rune", adds: 0, of: "physical" };
-    const iron = by?.find((r) => r.rune === "Iron Rune");
+    const by = damage ? runesFor(damage, pct, shop) : null;
+    if (by && !by.length) continue;
+    const plain = pickRune(IRON_PCT, shop);
+    const best = by?.[0] ?? {
+      rune: plain?.name ?? "Iron Rune",
+      adds: 0,
+      of: "physical",
+    };
+    const iron = by?.find((r) => r.of === "physical");
+    const cold = by?.find((r) => r.of === "cold");
     const hit = damage && damage.phys + damage.ele + (damage.chaos ?? 0);
     out.push({
       id: `rune-${slot}`,
@@ -251,11 +291,11 @@ function plan(cfg: GloamConfig, replaced: Set<string> | null): Suggestion[] {
       }.`,
       because: !iron
         ? "An empty socket on a weapon is damage you already paid for."
-        : best.rune === "Iron Rune"
-          ? "Its 16% increased physical damage beats what a cold, fire or lightning rune adds, because this weapon has a lot of physical damage."
-          : `An Iron Rune would add only about ${Math.round(iron.adds)}: its 16% joins the physical bonus the weapon has already, and counts from the bare weapon.${
-              best.of === "lightning"
-                ? " If you want more freeze, take a Glacial Rune, about 8 cold."
+        : best === iron
+          ? `Its ${iron.pct}% increased physical damage beats what a cold, fire or lightning rune adds, because this weapon has a lot of physical damage.`
+          : `${/^[AEIOU]/.test(iron.rune) ? "An" : "A"} ${iron.rune} would add only about ${Math.round(iron.adds)}: its ${iron.pct}% joins the physical bonus the weapon has already, and counts from the bare weapon.${
+              best.of === "lightning" && cold
+                ? ` If you want more freeze, take a ${cold.rune}, about ${Math.round(cold.adds)} cold.`
                 : ""
             }`,
       gains: [],
@@ -385,18 +425,6 @@ function plan(cfg: GloamConfig, replaced: Set<string> | null): Suggestion[] {
   const order = { cheap: 0, gear: 1, skill: 2 };
   return out.sort((a, b) => order[a.group] - order[b.group]);
 }
-
-const CAST_RUNES: Partial<Record<Hit, string>> = {
-  Cold: "Glacial Rune",
-  Lightning: "Storm Rune",
-  Fire: "Desert Rune",
-};
-const RUNES: Record<Element, [string, number]> = {
-  cold: ["Glacial Rune", 14],
-  chaos: ["Soul Core of Tacati", 13],
-  lightning: ["Storm Rune", 14],
-  fire: ["Desert Rune", 14],
-};
 
 /** What a level adds, by the game's own numbers for that gem */
 export function sayGrowth(skill: string): string {

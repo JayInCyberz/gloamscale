@@ -21,7 +21,7 @@ export const useOffers = createGlobalState(() => {
   /** offers by step */
   const found = shallowReactive<Record<string, Found>>({});
   const cfg = computed(() => AppConfig().gloam);
-  const steps = computed(() => suggest(cfg.value));
+  const steps = computed(() => suggest(cfg.value, itemEx));
   const me = computed(() => meOf(cfg.value));
 
   const market = computed((): Bid[] => [
@@ -61,8 +61,11 @@ export const useOffers = createGlobalState(() => {
     steps.value.flatMap((s) => {
       const ex = s.buy && itemEx(s.buy);
       if (!ex || !s.gains.length) return [];
+      const n = s.count ?? 1;
       const survival = survivalOf(me.value, {
-        res: Object.fromEntries(s.gains.map((g) => [g.el, g.to - g.from])),
+        res: Object.fromEntries(
+          s.gains.map((g) => [g.el, (g.to - g.from) / n]),
+        ),
       });
       // "rune-Boots-0"
       const slot = s.id.split("-")[1] ?? "";

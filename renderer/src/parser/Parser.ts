@@ -186,6 +186,8 @@ const parsers: Array<ParserFn | { virtual: VirtualParserFn }> = [
 
 export function parseClipboard(clipboard: string): Result<ParsedItem, string> {
   try {
+    // they add up over an evening, and only a profiler reads them
+    if (!import.meta.env.DEV) performance.clearMarks();
     performance.mark("parse-start");
     let sections = itemTextToSections(clipboard);
 

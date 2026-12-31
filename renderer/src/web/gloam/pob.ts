@@ -204,7 +204,17 @@ export function toClipboard(it: PlainItem): string | null {
   );
 }
 
+/** what the game and the trade site copy starts like this */
+export const isItemText = (text: string) =>
+  /^\s*(?:Item Class|Rarity): \S/.test(text);
+
 const BREAK = "--------";
+/** the same item with that price tag */
+export const withNote = (text: string, note: string) =>
+  text
+    .replace(/\r\n/g, "\n")
+    .trimEnd()
+    .replace(/(?:\n-+)?\nNote: [^\n]*/g, "") + `\n${BREAK}\nNote: ${note}\n`;
 const TAGGED = / \((implicit|rune|enchant|desecrated|fractured|crafted)\)$/;
 /**
  * A plain Ctrl + C copy, or the trade site's, leaves out which line is what kind
