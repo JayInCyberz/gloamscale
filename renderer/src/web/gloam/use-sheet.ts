@@ -19,7 +19,7 @@ import {
 } from "./char-sheet";
 import { ELEMENTS } from "./config";
 import { baseClass } from "./kit";
-import { charRows, classNow, titleOf } from "./profiles";
+import { charRows, classNow, editChar, titleOf } from "./profiles";
 import { goalOf } from "./suggest";
 import { useProfiles } from "./use-profiles";
 import { say } from "./use-loot";
@@ -86,6 +86,9 @@ export const useSheet = createGlobalState(() => {
   function rightCharacter(read: SheetRead) {
     const cfg = AppConfig().gloam;
     const now = classNow(cfg);
+    // nobody said yet what it is, and the panel does
+    if (!now && baseClass(read.className))
+      editChar(cfg, cfg.charId, { className: baseClass(read.className) });
     if (!otherClass(read, now)) return;
     const cls = baseClass(read.className);
     const fits = charRows(cfg).filter((r) => baseClass(r.className) === cls);

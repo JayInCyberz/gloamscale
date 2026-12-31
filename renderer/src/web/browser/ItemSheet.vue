@@ -346,6 +346,9 @@
           >
             {{ l }} The numbers here count it as if it worked.
           </p>
+          <p v-if="foreign" class="mt-1 text-ember-400" data-test="foreign">
+            {{ foreign }}
+          </p>
           <p v-if="tooHigh" class="mt-1 text-ember-400" data-test="too-high">
             You can wear it from level {{ tooHigh }}.
           </p>
@@ -580,8 +583,8 @@ import {
   slotWords,
   wornFrom,
 } from "../gloam/build";
-import { engine, lacksWith, meOf } from "../gloam/full-damage";
-import { ownName, sayLack } from "../gloam/lacks";
+import { attributesOf, engine, lacksWith, meOf } from "../gloam/full-damage";
+import { ownName, sayForeign, sayLack } from "../gloam/lacks";
 import { both, gainOf, sayGain, sayRate } from "../gloam/gains";
 import { isPlainJewel, jewelFit } from "../gloam/jewel-gains";
 import ItemArt from "../ui/ItemArt.vue";
@@ -600,6 +603,7 @@ import DamageLines from "../gloam/DamageLines.vue";
 import { lowRolls, modRows, rollLine, spots, versusWorn } from "../gloam/sheet";
 import { useCraft } from "../gloam/use-craft";
 import { fitRows, whyCall, whyPrice, WORDS } from "../gloam/why";
+import { classNow } from "../gloam/profiles";
 import { styleOf } from "../gloam/style";
 import WhyBox from "../gloam/WhyBox.vue";
 import VersusTable from "../gloam/VersusTable.vue";
@@ -712,6 +716,12 @@ const lacks = computed(() => {
   return (lacksWith(cfg.value, f.slot, rawText) ?? []).map((l) =>
     sayLack(l, ownName(rawText)),
   );
+});
+/** the same as a guess by your class, while your attributes aren't known */
+const foreign = computed(() => {
+  const f = fit.value;
+  if (!f?.usable || f.own || attributesOf(cfg.value)) return "";
+  return sayForeign(item.value?.requires, classNow(cfg.value));
 });
 const dear = computed(() => (deal.value?.listed ? deal.value.list : null));
 /** what it costs you: what the seller asks, or else what it goes for */

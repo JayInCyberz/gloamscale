@@ -1,3 +1,8 @@
+**1.123: Pieces your class can seldom wear**
+
+- The item page says when a piece asks for an attribute your class gets little of, such as 101 Strength on a Shadow, as long as your own attributes aren't known. With a character read in it already names what you are short of.
+- Reading the character panel fills in your class when it wasn't set yet.
+
 **1.122: Life and energy shield off your panel**
 
 - Reading the character panel now takes your life and energy shield from the top of it. The number under "Energy Shield" was never read, and life was forgotten unless a full character had been read in. Upgrades, offers and the tag weigh survival with them now, where they went by resistances alone.
