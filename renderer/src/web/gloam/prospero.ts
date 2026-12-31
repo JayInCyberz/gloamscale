@@ -71,14 +71,17 @@ const FEEDS: Array<[skill: string, re: RegExp, why: string]> = [
   ["Eclipse", /Maximum Darkness/, "more Darkness to spend"],
   ["Eclipse", /Shade Limit/, "one more Shade under Eclipse"],
 ];
+/** Why a skill of yours runs on it, though no number shows that; "" when none does */
+export const feeds = (skills: SkillInfo[], lines: string[]) =>
+  FEEDS.find(
+    ([skill, re]) =>
+      skills.some((s) => s.name === skill) && lines.some((l) => re.test(l)),
+  )?.[2] ?? "";
 /** The ones without a number that a skill of yours runs on */
 export const feeding = (skills: SkillInfo[]) =>
   coinMods.value.flatMap((m) => {
-    const hit = FEEDS.find(
-      ([skill, re]) =>
-        skills.some((s) => s.name === skill) && m.lines.some((l) => re.test(l)),
-    );
-    return hit ? [{ ...m, why: hit[2] }] : [];
+    const why = feeds(skills, m.lines);
+    return why ? [{ ...m, why }] : [];
   });
 
 export interface CoinCall {

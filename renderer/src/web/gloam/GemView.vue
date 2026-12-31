@@ -86,6 +86,7 @@
       <support-ranks />
       <coin-ranks />
       <rune-swaps />
+      <amulet-point />
 
       <section data-test="jewels">
         <h3 class="font-poe-sc text-lg text-gray-100">Jewels</h3>
@@ -291,6 +292,7 @@ import { gemGains, skillsOf } from "./full-damage";
 import { both, sayGain } from "./gains";
 import { wornGains } from "./jewel-gains";
 import JewelRanks from "./JewelRanks.vue";
+import AmuletPoint from "./AmuletPoint.vue";
 import RuneSwaps from "./RuneSwaps.vue";
 import { linesGain, SEEN } from "./line-gains";
 import { go } from "./nav";

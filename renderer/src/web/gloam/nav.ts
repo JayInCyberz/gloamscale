@@ -136,7 +136,8 @@ export const AREAS: Area[] = [
           character(
             "gems",
             "Gems and jewels",
-            "which gem level, support or jewel to buy next",
+            "gems, runes, jewels, coins and the point on your amulet, best first",
+            "support rune soul core idol socket anoint instil emotions amulet notable prospero coin",
           ),
           character(
             "patch",

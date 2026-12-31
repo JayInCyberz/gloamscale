@@ -159,7 +159,12 @@ export type SkillAsk =
   /** one rune in an empty socket of what you wear, or in the place of another */
   | { do: "runes"; list: RuneSwap[] }
   | { do: "runesGuard"; list: RuneSwap[] }
-  /** slots: the runes in each, "None" for an empty socket */
+  /** passive points by name, instilled in your amulet in place of its own;
+   * "" is none */
+  | { do: "instil"; list: string[] }
+  | { do: "instilGuard"; list: string[] }
+  /** slots: the runes in each, "None" for an empty socket; for "Amulet" the
+   * passive points instilled in it */
   | { do: "inside"; list: string[] }
   /** names of skills to try in its place */
   | { do: "skills"; list: string[] }

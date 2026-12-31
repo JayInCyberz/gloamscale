@@ -1,3 +1,9 @@
+**1.91: a passive point on your amulet**
+
+- **A passive point on your amulet.** Three Liquid Emotions put a notable from the passive tree on an amulet. Under Character, Build, Gems and jewels, one press tries every one you can pay for on your whole build and ranks them by damage and survival, with the three emotions in order and what they cost together.
+- It shows what the point you have now is worth, says so when your amulet is corrupted, and names the ones no number can show, such as more Maximum Darkness for Eclipse.
+- The search (Ctrl + K) finds this page by rune, soul core, anoint, instil and coin.
+
 **1.90: runes and soul cores tried in what you wear**
 
 - **Runes and soul cores tried in what you wear.** Under Character, Build, Gems and jewels, one press puts everything you can pay for into each piece, in place of the rune you would miss least, and ranks it by damage and survival for your whole build. The price stands next to it.
