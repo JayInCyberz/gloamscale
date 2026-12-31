@@ -11,9 +11,9 @@ import {
   coinMods,
   feeding,
   isCoin,
-  linesOf,
   setCoinMods,
 } from "@/web/gloam/prospero";
+import { linesOf } from "@/web/gloam/line-gains";
 import { modRows } from "@/web/gloam/sheet";
 import { setupTests } from "../vitest.setup";
 

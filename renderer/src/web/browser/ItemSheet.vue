@@ -238,6 +238,21 @@
           </p>
         </section>
 
+        <section v-if="jewel" data-test="jewel-fit">
+          <h2>On your build</h2>
+          <p class="tnum text-gray-100">
+            About {{ sayGain(jewel.gain) }}, with your whole build counted.
+          </p>
+          <p v-if="jewel.weakest" class="tnum text-gray-300">
+            {{
+              jewel.better
+                ? "Better than your weakest jewel"
+                : "Your weakest jewel"
+            }}, {{ jewel.weakest.jewel.name
+            }}{{ jewel.better ? ", which gives" : ", gives" }}
+            {{ sayGain(jewel.weakest.gain) }}.
+          </p>
+        </section>
         <section v-if="fit.usable && fit.own">
           <h2>You wear this</h2>
           <p class="text-gray-300">
@@ -551,6 +566,7 @@ import {
 } from "../gloam/build";
 import { engine, meOf } from "../gloam/full-damage";
 import { both, gainOf, sayGain, sayRate } from "../gloam/gains";
+import { isPlainJewel, jewelFit } from "../gloam/jewel-gains";
 import ItemArt from "../ui/ItemArt.vue";
 import { toneOf } from "../ui/art";
 import { go } from "../gloam/nav";
@@ -647,6 +663,11 @@ const about = computed(() =>
 );
 
 const fit = computed(() => item.value && evaluateFit(item.value, cfg.value));
+const jewel = computed(() =>
+  item.value && isPlainJewel(item.value)
+    ? jewelFit(cfg.value, item.value)
+    : undefined,
+);
 /** what it does for you next to what you wear there */
 const brings = computed(() => {
   const f = fit.value;

@@ -1,3 +1,10 @@
+**1.86: jewels tried on your build**
+
+- **Jewels on your whole build.** Gems and jewels has a button "Which rolls are best for me?" that tries every roll of a new Emerald, Sapphire and Ruby on your build, for damage and for survival.
+- **Copy a jewel** and the Item page says what it does for you, next to your weakest jewel. The tag says to keep it when it is clearly better and doesn't sell for more than your budget.
+- **Your jewels and the ones it finds for sale** show their real gain, and "replace this one first" goes by that.
+- **Cold penetration** is now the first thing to look for on a Sapphire when your damage is cold. On SiahZ's build it adds about 8.6%, against 2.2% for dagger damage, and the old advice left it out.
+
 **1.85: Prospero's Coins**
 
 - **Prospero's Coins, for Assassins.** Gems and jewels has a new section: press "Which mods are best for me?" and the app tries every prefix and suffix a coin can have on your whole build, for damage and for survival. It also lists the ones without a number that Eclipse runs on.

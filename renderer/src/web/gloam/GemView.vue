@@ -123,9 +123,12 @@
             <div class="w-60 shrink-0 text-right">
               <p v-if="!j.judged" class="text-gray-400">not judged</p>
               <template v-else>
-                <p :class="tone(j.judged)">{{ sayHelps(j.judged) }}</p>
+                <p v-if="gainAt(j.node)" class="tnum text-green-400">
+                  {{ sayGain(gainAt(j.node)!) }}
+                </p>
+                <p v-else :class="tone(j.judged)">{{ sayHelps(j.judged) }}</p>
                 <p
-                  v-if="sockets.weakest?.node === j.node && !sockets.empty"
+                  v-if="weakest?.node === j.node && !sockets.empty"
                   class="text-gray-100"
                 >
                   replace this one first
@@ -134,6 +137,8 @@
             </div>
           </li>
         </ul>
+
+        <jewel-ranks />
 
         <template v-if="kinds.length">
           <div :class="$style.cols" class="mt-3">
@@ -187,12 +192,14 @@
                     >
                       <div class="min-w-0 flex-1">
                         <p :class="tone(o.judged)">
-                          {{ sayHelps(o.judged) }}
-                          <span
-                            v-if="better(o.judged)"
-                            class="text-green-400"
-                            >{{ better(o.judged) }}</span
-                          >
+                          {{
+                            offerGain(o.lines)
+                              ? sayGain(offerGain(o.lines)!)
+                              : sayHelps(o.judged)
+                          }}
+                          <span v-if="better(o)" class="text-green-400">{{
+                            better(o)
+                          }}</span>
                         </p>
                         <p class="text-gray-300">{{ o.lines.join(", ") }}</p>
                         <p class="text-gray-500">
@@ -272,6 +279,10 @@ import {
   Judged,
 } from "./gems";
 import { gemGains, skillsOf } from "./full-damage";
+import { both, sayGain } from "./gains";
+import { wornGains } from "./jewel-gains";
+import JewelRanks from "./JewelRanks.vue";
+import { linesGain } from "./line-gains";
 import { go } from "./nav";
 import SupportRanks from "./SupportRanks.vue";
 import { socketsOf } from "./tree";
@@ -325,12 +336,25 @@ const tone = (j: Judged) =>
     : j.helps.length
       ? "text-gray-100"
       : "text-red-400";
-function better(j: Judged) {
+/** what yours really do, once the damage engine has said so */
+const gains = computed(() => (exact.value ? wornGains(cfg.value) : undefined));
+const gainAt = (node: number) =>
+  gains.value?.find((g) => g.jewel.node === node)?.gain;
+const weakest = computed(
+  () => gains.value?.[0]?.jewel ?? sockets.value?.weakest ?? null,
+);
+const offerGain = (lines: string[]) =>
+  exact.value ? linesGain(cfg.value, lines) : undefined;
+function better(o: { judged: Judged; lines: string[] }) {
   const s = sockets.value;
-  if (!s?.weakest || s.empty !== 0) return "";
-  return j.score > s.weakest.judged!.score * 1.1
-    ? `, better than your ${s.weakest.name}`
-    : "";
+  if (!s?.weakest || !weakest.value || s.empty !== 0) return "";
+  const gain = offerGain(o.lines);
+  const low = gains.value?.[0]?.gain;
+  const more =
+    gain && low
+      ? both(gain) >= both(low) + 0.01
+      : o.judged.score > s.weakest.judged!.score * 1.1;
+  return more ? `, better than your ${weakest.value.name}` : "";
 }
 const open = (link: string) => window.open(link);
 </script>

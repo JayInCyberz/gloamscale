@@ -121,7 +121,8 @@
 </template>
 
 <script setup lang="ts">
-import { coinCall, isCoin, linesOf } from "./prospero";
+import { linesOf } from "./line-gains";
+import { coinCall, isCoin } from "./prospero";
 import { computed, shallowRef, watch } from "vue";
 import { ItemRarity, ParsedItem } from "@/parser";
 import { AppConfig, saveConfig } from "@/web/Config";
