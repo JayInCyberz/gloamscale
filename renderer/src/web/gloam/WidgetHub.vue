@@ -18,14 +18,17 @@
         <wordmark class="text-lg" />
         <nav class="order-last flex w-full gap-1" role="tablist">
           <button
-            v-for="tab in tabs"
+            v-for="tab in menu"
             :key="tab.id"
             role="tab"
-            :aria-selected="cfg.tab === tab.id"
-            :class="[$style.tab, { [$style.active]: cfg.tab === tab.id }]"
-            @click="cfg.tab = tab.id"
+            :aria-selected="lit === tab.id"
+            :class="[$style.tab, { [$style.active]: lit === tab.id }]"
+            @click="openArea(tab.id)"
           >
-            {{ tab.name }}
+            {{ tab.name
+            }}<span v-if="tab.badge" class="tnum ml-1 text-ember-400">{{
+              tab.badge
+            }}</span>
           </button>
         </nav>
         <league-picker class="ml-auto" />
@@ -77,8 +80,9 @@
         v-if="shownNow && (cfg.tab === 'home' || cfg.tab === 'market')"
       />
       <div :class="$style.body">
+        <area-nav v-if="!hasPanes(shown)" class="mb-4" />
         <keep-alive>
-          <tab-guard :key="cfg.tab" :tab="current" />
+          <tab-guard :key="shown" :tab="tabOf(shown)" />
         </keep-alive>
       </div>
     </div>
@@ -119,7 +123,9 @@ import type { WidgetManager } from "../overlay/interfaces";
 import { AppConfig, saveConfig } from "../Config";
 import { syncLevel } from "./use-level";
 import { usePoeninja } from "../background/Prices";
-import { TABS, tabsWith } from "./tabs";
+import AreaNav from "./AreaNav.vue";
+import { hasPanes, isTab, tabOf } from "./tabs";
+import { useNav } from "./use-nav";
 import Wordmark from "../ui/Wordmark.vue";
 import LookPicker from "./LookPicker.vue";
 import LeaguePicker from "./LeaguePicker.vue";
@@ -133,10 +139,18 @@ import { openBrowser, openPanel } from "./live";
 const props = defineProps<{ config: HubWidget }>();
 const wm = inject<WidgetManager>("wm")!;
 const cfg = computed(() => AppConfig().gloam);
-const tabs = computed(() => tabsWith(cfg.value.tab));
-const current = computed(
-  () => (tabs.value.find((t) => t.id === cfg.value.tab) ?? TABS[0]).component,
-);
+const { areas, spot, openArea, badgeOf } = useNav();
+const menu = computed(() => [
+  { id: "home", name: "Home", badge: 0 },
+  ...areas.map((a) => ({
+    id: a.id,
+    name: a.name,
+    badge: badgeOf(a.groups.flatMap((g) => g.pages)),
+  })),
+]);
+const shown = computed(() => (isTab(cfg.value.tab) ? cfg.value.tab : "home"));
+/** the button of the menu that is lit */
+const lit = computed(() => spot.value?.area.id ?? shown.value);
 
 // every start begins with what to do next
 if (!started) {

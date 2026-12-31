@@ -1,24 +1,6 @@
 <template>
   <div ref="root" class="flex flex-col gap-4">
-    <div class="flex flex-wrap items-center gap-2">
-      <div class="flex flex-wrap gap-2" role="tablist">
-        <button
-          v-for="g in groups"
-          :key="g.name"
-          role="tab"
-          :aria-selected="g === group"
-          :class="[$style.view, { [$style.on]: g === group }]"
-          @click="pick(g)"
-        >
-          {{ g.name
-          }}<span v-if="sum(g)" class="tnum ml-1 text-ember-400">
-            {{ sum(g) }}</span
-          >
-        </button>
-      </div>
-      <div class="flex-1" />
-      <slot name="actions" />
-    </div>
+    <area-nav><slot name="actions" /></area-nav>
     <div :class="{ [$style.two]: both }">
       <div v-for="(col, i) in columns" :key="i" :class="$style.col">
         <div
@@ -28,20 +10,21 @@
         >
           <button
             v-for="p in col.choices"
-            :key="p.id"
+            :key="p.key"
             role="tab"
-            :aria-selected="p.id === col.shown"
-            :class="[$style.part, { [$style.now]: p.id === col.shown }]"
-            @click="open = p.id"
+            :aria-selected="p.key === col.shown"
+            :class="[$style.part, { [$style.now]: p.key === col.shown }]"
+            @click="open(p.key)"
+            :title="p.hint"
           >
             {{ p.name
-            }}<span v-if="p.badge" class="tnum ml-1 text-ember-400">
-              {{ p.badge }}</span
+            }}<span v-if="badges[p.key]" class="tnum ml-1 text-ember-400">
+              {{ badges[p.key] }}</span
             >
           </button>
         </div>
         <div :key="col.shown" class="flex flex-col gap-3">
-          <slot :name="col.shown" />
+          <slot :name="viewOf(col.shown)" />
         </div>
       </div>
     </div>
@@ -49,72 +32,63 @@
 </template>
 
 <script setup lang="ts">
-// The pages of a tab in a few groups. A wide window shows two of a group side
-// by side, a narrow one lets you switch between them.
+// The pages of one group. A wide window shows two of them side by side, a
+// narrow one lets you switch between them.
 import { computed, reactive, shallowRef, watch } from "vue";
 import { useElementSize } from "@vueuse/core";
-import type { PaneGroup } from "./nav";
+import AreaNav from "./AreaNav.vue";
+import type { Group } from "./nav";
+import { useNav } from "./use-nav";
 
-const props = defineProps<{ groups: PaneGroup[]; modelValue: string }>();
-const emit = defineEmits<(e: "update:modelValue", id: string) => void>();
-const open = computed({
-  get: () => props.modelValue,
-  set: (id) => emit("update:modelValue", id),
-});
+const props = defineProps<{ tab: "character" | "farm" | "market" }>();
+const { here, group: current, groups, open, badges } = useNav();
 
 /** from here on both have room for their tables, in px */
 const WIDE = 1200;
 const root = shallowRef<HTMLElement | null>(null);
 const { width } = useElementSize(root);
 
-const has = (g: PaneGroup, id: string) => g.panes.some((p) => p.id === id);
-const group = computed(
-  () => props.groups.find((g) => has(g, open.value)) ?? props.groups[0],
+const viewOf = (key: string) => key.split("/")[1];
+const mine = (g?: Group) => g?.pages[0]?.to.tab === props.tab;
+/** stays as it was while another tab is open and this one is kept */
+const group = shallowRef<Group>(
+  mine(current.value) ? current.value! : groups.value.find(mine)!,
 );
-/** the page last open in each group, and the last one at its side */
-const last = reactive(new Map<string, string>());
+watch(current, (g) => {
+  if (mine(g)) group.value = g!;
+});
+const shown = shallowRef(here.value);
+/** the page last open at the side of each group */
 const side = reactive(new Map<string, string>());
 watch(
-  [open, group],
-  ([id, g]) => {
-    if (!has(g, id)) return;
-    last.set(g.name, id);
-    if (id !== g.panes[0].id) side.set(g.name, id);
+  here,
+  (key) => {
+    const { name, pages } = group.value;
+    if (!pages.some((p) => p.key === key)) return;
+    shown.value = key;
+    if (key !== pages[0].key) side.set(name, key);
   },
   { immediate: true },
 );
-function pick(g: PaneGroup) {
-  open.value = last.get(g.name) ?? g.panes[0].id;
-}
-const sum = (g: PaneGroup) => g.panes.reduce((n, p) => n + (p.badge ?? 0), 0);
 
 const both = computed(
-  () => width.value >= WIDE && group.value.panes.length > 1,
+  () => width.value >= WIDE && group.value.pages.length > 1,
 );
 const columns = computed(() => {
-  const { name, panes } = group.value;
-  const [main, ...rest] = panes;
+  const { name, pages } = group.value;
+  const [main, ...rest] = pages;
   if (!both.value) {
-    const shown = has(group.value, open.value) ? open.value : main.id;
-    return [{ choices: panes, shown }];
+    const now = pages.find((p) => p.key === shown.value) ?? main;
+    return [{ choices: pages, shown: now.key }];
   }
   return [
-    { choices: [main], shown: main.id },
-    { choices: rest, shown: side.get(name) ?? rest[0].id },
+    { choices: [main], shown: main.key },
+    { choices: rest, shown: side.get(name) ?? rest[0].key },
   ];
 });
 </script>
 
 <style lang="postcss" module>
-.view {
-  @apply rounded px-3 py-1.5 leading-none text-gray-400;
-  &:hover {
-    @apply text-gray-100;
-  }
-}
-.on {
-  @apply bg-gray-700 text-gray-100;
-}
 .two {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

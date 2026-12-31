@@ -80,7 +80,18 @@
     <p v-else-if="query.trim()" class="px-4 py-3 text-gray-300">
       Nothing by that name.
     </p>
-    <p v-else class="px-4 py-3 leading-relaxed text-gray-400">
+    <div v-else class="px-4 py-3 leading-relaxed text-gray-400">
+      <p data-test="find-quick">
+        Go to
+        <button
+          v-for="p in quick"
+          :key="p.key"
+          :class="$style.try"
+          @click="visit(p)"
+        >
+          {{ p.name }}
+        </button>
+      </p>
       Try
       <button
         v-for="t in TRY"
@@ -93,7 +104,7 @@
       >
         {{ t }}
       </button>
-    </p>
+    </div>
   </div>
 </template>
 
@@ -111,6 +122,8 @@ import type { Hit, Kind } from "./find";
 import { go, show } from "./nav";
 import { useGoals } from "./use-goals";
 import { useFind } from "./use-find";
+import type { Page } from "./nav";
+import { useNav } from "./use-nav";
 
 const emit = defineEmits<{ (e: "close"): void; (e: "opened"): void }>();
 
@@ -157,6 +170,11 @@ function save(h: Hit) {
 function open(h: Hit) {
   if (!h.to) return;
   show(h.to, h.show);
+  emit("opened");
+}
+const { quick } = useNav();
+function visit(p: Page) {
+  go(p.to);
   emit("opened");
 }
 function key(e: KeyboardEvent) {

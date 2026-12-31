@@ -1,5 +1,5 @@
 <template>
-  <panes v-model="views.character" :groups="PAGES.character">
+  <panes tab="character">
     <template #goal><goal-view /></template>
     <template #whatif><what-if-view /></template>
     <template #damage><damage-view /></template>
@@ -109,11 +109,6 @@
             </p>
           </section>
 
-          <template v-if="!ssf">
-            <gear-plan />
-            <best-buys />
-          </template>
-
           <section>
             <div class="mb-1 flex items-baseline gap-3">
               <h3 class="font-poe-sc text-lg text-gray-100">Fix these first</h3>
@@ -131,7 +126,7 @@
             </p>
             <ol v-if="plan.length">
               <li
-                v-for="(s, i) in plan"
+                v-for="(s, i) in all ? plan : plan.slice(0, FIRST)"
                 :key="s.id"
                 :class="$style.step"
                 data-test="step"
@@ -168,7 +163,7 @@
                         class="text-gray-300"
                       >
                         Nothing under {{ cfg.budgetEx }} exalted right now.
-                        Raise the limit under Priorities.
+                        Raise the limit under Character, Priorities.
                       </p>
                       <ul v-else class="tnum mt-1">
                         <li
@@ -229,6 +224,14 @@
                 </button>
               </li>
             </ol>
+            <button
+              v-if="plan.length > FIRST"
+              class="mt-1 text-gray-400 underline hover:text-gray-100"
+              data-test="steps-more"
+              @click="all = !all"
+            >
+              {{ all ? "Show less" : `Show ${plan.length - FIRST} more` }}
+            </button>
             <p
               v-if="plan.some((s) => s.group === 'gear')"
               class="mt-1 text-gray-500"
@@ -241,8 +244,16 @@
             </p>
           </section>
 
-          <section v-if="cfg.worn.length">
-            <h3 class="font-poe-sc mb-1 text-lg text-gray-100">Your gear</h3>
+          <template v-if="!ssf">
+            <gear-plan />
+            <best-buys />
+          </template>
+
+          <details v-if="cfg.worn.length" :class="$style.fold">
+            <summary>
+              <span class="font-poe-sc text-lg text-gray-100">Your gear</span>
+              <span class="ml-3 text-gray-500">{{ gear.length }} pieces</span>
+            </summary>
             <ul>
               <li
                 v-for="w in gear"
@@ -300,10 +311,15 @@
               T1 is the best tier. The percentage is how close the roll is to
               the best one that item type can have.
             </p>
-          </section>
+          </details>
 
-          <section v-if="who?.skills.length">
-            <h3 class="font-poe-sc mb-1 text-lg text-gray-100">Your skills</h3>
+          <details v-if="who?.skills.length" :class="$style.fold">
+            <summary>
+              <span class="font-poe-sc text-lg text-gray-100">Your skills</span>
+              <span class="ml-3 text-gray-500"
+                >{{ who.skills.length }} skills</span
+              >
+            </summary>
             <ul>
               <li
                 v-for="(s, i) in who.skills"
@@ -331,7 +347,7 @@
                 }}</span>
               </li>
             </ul>
-          </section>
+          </details>
         </template>
       </div>
     </template>
@@ -364,7 +380,6 @@ import CraftBench from "./CraftBench.vue";
 import CraftLog from "./CraftLog.vue";
 import GearPlan from "./GearPlan.vue";
 import WhyBox from "./WhyBox.vue";
-import { PAGES, views } from "./nav";
 import Panes from "./Panes.vue";
 import { useGearPlan } from "./use-gear-plan";
 import { useOffers } from "./use-offers";
@@ -377,6 +392,9 @@ import { both, sayGain, sayRate } from "./gains";
 import { Offer, shop, ShopResult } from "./shop";
 import { num, useMoney } from "./useMoney";
 
+/** as many steps as fit in your head; the rest unfolds */
+const FIRST = 5;
+const all = shallowRef(false);
 const cfg = computed(() => AppConfig().gloam);
 const who = computed(() => cfg.value.character);
 const hasCharacter = computed(
@@ -576,6 +594,9 @@ function drop(slot: string) {
 </script>
 
 <style lang="postcss" module>
+.fold summary {
+  @apply w-max cursor-pointer;
+}
 .code {
   @apply w-full rounded border border-gray-700 bg-gray-900 px-2 py-1 text-sm;
   resize: vertical;

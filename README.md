@@ -50,7 +50,7 @@ Every key can be changed: Settings, Hotkeys, click a key and press the new one. 
 | Ctrl + K                  | Search everything, in the game and on the browser page                             |
 | Ctrl + 9                  | Reads your open character panel and updates your resistances and level             |
 | Ctrl + Alt + D on an item | The full card over the game, stays open, for when you have one screen              |
-| Shift + Space             | Menu: Character, XP, Farm, Market, Regex, Priorities, Settings                     |
+| Shift + Space             | Menu: Home, Character, Farm, Market, Loot, Setup, and the overlay's settings       |
 | Esc                       | Back to the game                                                                   |
 
 ## In the game a glance, in the browser the details
@@ -98,9 +98,9 @@ Your character's name sits at the top right. Click it to switch, add, rename or 
 
 - Each character keeps its own level, resistances, gear, passive tree, build to follow, priorities, upgrade budget, crafting goals and loot filter settings. Prices, sales, alerts and keys are shared.
 - A new character starts with priorities for its class. Once you read it in, they follow its skills, until you move a slider yourself. They are a rule of thumb.
-- **How you play**, under Priorities: the skill your damage comes from, self-found or trade, softcore or hardcore. Each character has its own. Every page goes by it: the item sheet, waystones, upgrades, gems, jewels, search text and the tree.
+- **How you play**, under Character, Priorities: the skill your damage comes from, self-found or trade, softcore or hardcore. Each character has its own. Every page goes by it: the item sheet, waystones, upgrades, gems, jewels, search text and the tree.
 - **Self-found** means no trade searches, and no advice to buy or sell.
-- Once you follow a build, **Set them from the build I follow** under Priorities fits them to it.
+- Once you follow a build, **Set them from the build I follow** under Character, Priorities fits them to it.
 - Turn on "read client log" in Settings and it switches by itself when the game says one of your characters gained a level. The game's log doesn't say who you log in with, so before the first level up you pick it yourself.
 - A name it doesn't know could be a party member, so it asks before it adds one.
 - The log also ticks off campaign resistance bonuses as you get them.
@@ -161,13 +161,15 @@ The = key only stops reaching the game while the bar is showing. A left click wo
 
 ## Home: what to do next
 
-The app and the browser page open on **Home**. It lists what needs you, most pressing first: price alerts that went off, listings to reprice, your next upgrade, your next passive points, campaign resistance you may have missed, and where to farm. Click a line to go there. Below it, every feature is listed by what you want to do.
+The app and the browser page open on **Home**. It lists what needs you, most pressing first: price alerts that went off, listings to reprice, your next upgrade, your next passive points, campaign resistance you may have missed, and where to farm. Click a line to go there. It shows the first four and anything that can't wait; **Show more** has the rest.
+
+**Your pages** are the ones you pinned with the Pin button at the top right of a page, then the ones you used last. **All pages** unfolds the whole menu.
 
 **Edit** beside "Do next" takes your level, resistances and highest waystone tier, for when nothing reads them for you.
 
 **Tonight's plan** sits on top of Home. Say how long you have and whether you want currency, XP or an upgrade, and it lists what to sell, buy and run, with minutes that fit. Tick a step off when it's done. The income is a guess until you time a session with **Start the clock**; then it uses your own numbers. The plan clears itself after 12 hours.
 
-Character, Market and Farm have four pages each. In a wide browser window a page shows two things side by side, such as what to fix and your upgrade goals; in a small window and in the game you switch between them. Ctrl + K finds every one by name.
+The menu has a button for each area: Character, Farm, Market, Loot and Setup. The row under it shows the parts of that area. A menu button brings you back to the part you left open there; press it again for the first part. In a wide browser window a page shows two things side by side, such as what to fix and your upgrade goals; in a small window and in the game you switch between them. Ctrl + K finds every one by name.
 
 ## Build checklist
 
@@ -260,13 +262,13 @@ Drag a window by its title bar. The price check, Settings, the main window, the 
 
 Press the globe in the price check or the main window, or **Open in browser** in the start window or the tray menu. Move that browser window to any screen.
 
-- It follows you: check an item in the game and its sheet opens there. Every tab is there too: Character, Tree, XP, Farm, Market, Loot, Regex and Priorities. Settings stay in the overlay.
+- It follows you: check an item in the game and its sheet opens there. Every page is there too, each with its own address, so Back, Forward, reload and bookmarks work. Settings stay in the overlay.
 - To keep even the small tag off the game, turn off "Show the small tag in the game" at the bottom of the Item page. They come back over the game when the browser page is closed or out of sight.
 - The address is `http://localhost:47817`, so you can bookmark it. That address works only on this PC and while Gloamscale runs. Other websites are refused: they can't read from it or control it.
 
 ## On your phone
 
-Open **Phone** from Home, or search for it. It shows the item you just checked, what you have on sale and what you checked before, on a phone on the same Wi-Fi.
+Open **Setup > Phone**. It shows the item you just checked, what you have on sale and what you checked before, on a phone on the same Wi-Fi.
 
 - **It is off until you turn it on.** While off, nothing on your network can reach Gloamscale.
 - **Pairing:** press Pair a phone and point the phone's camera at the square, or type the six numbers. A code is good for one phone and five minutes, and five wrong tries end it.
@@ -393,7 +395,7 @@ The app aims at a price that sells within about a day. What you sell shows how c
 1. In Path of Building open Import/Export Build and import your character: passive tree, then items and skills.
 2. Press Generate, then Copy, and paste the code into the Character tab. Do it again after you change gear.
 
-You get your resistances, every roll with its tier, your skills, and a ranked list of what to fix first. **Find one** searches the trade site for that piece within your budget (20 exalted until you change it under Priorities). Without Path of Building, price check each piece you wear and press "I wear this".
+You get your resistances, every roll with its tier, your skills, and a ranked list of what to fix first. **Find one** searches the trade site for that piece within your budget (20 exalted until you change it under Character, Priorities). Without Path of Building, price check each piece you wear and press "I wear this".
 
 ## Your passive tree beside a build
 
@@ -452,7 +454,7 @@ Price check a white, magic or rare piece. It plays out every way forward thousan
 Press **Ctrl + 0** at a Remnant in an Expedition. It takes one picture of the game, reads the rewards in it and puts prices beside them. The picture never leaves your PC and is not saved. Nothing on the floor is priced: your loot filter marks what sells while you run.
 
 - Click the Remnant, open its list of Runeshape Combinations, then press Ctrl + 0. Each reward shows its price for the whole stack, and the one that pays most is marked.
-- Monsters get the effects of the runes you use. A red note warns when a rune is dangerous for your resistances, and a safer reward is marked if there is one. Keep your resistances up to date under Priorities.
+- Monsters get the effects of the runes you use. A red note warns when a rune is dangerous for your resistances, and a safer reward is marked if there is one. Keep your resistances up to date under Character, Priorities.
 - The rune in the gold frame also works on the Remnants after it. The note says what it passes on.
 - Rewards nobody trades, such as a skill, show "no market price". A rune it can't make out gets no warning, so have a look yourself.
 
@@ -525,7 +527,7 @@ Price check an item and press Search. The card gives the call and, when it is wo
 - It never asks more than a better one that is up for less. Dreamers far over the rest are left out, and so is bait: a cheap one that can't be bought on the spot.
 - One that has been up for most of a day counts for a bit less than it asks, since the fair ones are gone by then.
 - For weapons and armour the damage and defences count as on the item, not a second time through the mods behind them.
-- **List it**: it sells for your minimum or more, or it has good mods and too few like it to compare. **Keep**: it beats what you wear, or a few orbs could make it. **Skip**: buyers don't look for its mods, or similar ones go for under your minimum. Change that minimum under Priorities. Items other people sell get Buy, Flip or Pass.
+- **List it**: it sells for your minimum or more, or it has good mods and too few like it to compare. **Keep**: it beats what you wear, or a few orbs could make it. **Skip**: buyers don't look for its mods, or similar ones go for under your minimum. Change that minimum under Character, Priorities. Items other people sell get Buy, Flip or Pass.
 - With few or uneven listings it says so. Start at that price and drop it by a tenth each day it sits.
 - Prices step up from exalted to chaos to divine at the live poe.ninja rates. The list price is always a whole number of the biggest currency that lands within 5% of the price. From five coins up it rounds.
 - These are asking prices. Nobody outside GGG can see what items really sold for.
@@ -543,7 +545,7 @@ The app says why: a message appears in the game, and the start window (click the
 ## Good to know
 
 - Verdicts without listings are a guess from the mods. Press Search for real prices. Prices shift fast, so check the live trade site before you buy.
-- Stat weights are a starting guess: for the dual-dagger Eclipse Shadow Assassin, and from the skills you use for other characters. Change them under Priorities.
+- Stat weights are a starting guess: for the dual-dagger Eclipse Shadow Assassin, and from the skills you use for other characters. Change them under Character, Priorities.
 - Flips are hourly averages from GGG's public exchange feed. Gold fees are not counted.
 - It sends two things to the game, each on a press of yours: the copy of an item, and one line of chat, to a buyer or to reload the loot filter. The original's stash scrolling and automatic search typing are removed.
 - Pages you follow, poe.ninja characters and build codes are fetched only from those sites, and nothing about you is sent but the link itself.

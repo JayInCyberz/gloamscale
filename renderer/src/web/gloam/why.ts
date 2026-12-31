@@ -116,7 +116,7 @@ export function whyCall(
         : "Its mods are ones buyers look for, so it is worth a spot in your stash tab for sale.";
     case "Skip":
       return deal
-        ? `Similar ones go for ${fmt(deal.list)}, under your minimum of ${fmt(minSellEx)}. At that price it takes a stash spot from something better. You can change the minimum under Priorities.`
+        ? `Similar ones go for ${fmt(deal.list)}, under your minimum of ${fmt(minSellEx)}. At that price it takes a stash spot from something better. You can change the minimum under Character, Priorities.`
         : "None of its mods is one buyers search for, it doesn't beat what you wear, and orbs are unlikely to save it.";
     case "Buy":
       return "The price is fair or lower and it beats what you wear.";
@@ -190,6 +190,6 @@ export const WORDS: Array<[string, string]> = [
   ],
   [
     "Fit",
-    "Each mod's roll, 0 to 1, times how much your build wants it, 0 to 5, added up. You set those numbers under Priorities.",
+    "Each mod's roll, 0 to 1, times how much your build wants it, 0 to 5, added up. You set those numbers under Character, Priorities.",
   ],
 ];

@@ -317,6 +317,8 @@ export interface GloamConfig {
   campaignDone: string[];
   level: number;
   tab: string;
+  /** pages you put on Home, see nav.ts */
+  pins: string[];
   watch: string[];
   alerts: PriceAlert[];
   character: CharacterInfo | null;
@@ -436,6 +438,7 @@ export const defaultGloam = (): GloamConfig => ({
   campaignDone: [],
   level: 1,
   tab: "home",
+  pins: [],
   watch: [],
   alerts: [],
   character: null,

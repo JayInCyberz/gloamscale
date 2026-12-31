@@ -8,14 +8,17 @@
         role="tablist"
       >
         <button
-          v-for="tab in tabs"
+          v-for="tab in menu"
           :key="tab.id"
           role="tab"
-          :aria-selected="shown === tab.id"
-          :class="[$style.tab, { [$style.active]: shown === tab.id }]"
-          @click="cfg.tab = tab.id"
+          :aria-selected="lit === tab.id"
+          :class="[$style.tab, { [$style.active]: lit === tab.id }]"
+          @click="openArea(tab.id)"
         >
-          {{ tab.name }}
+          {{ tab.name
+          }}<span v-if="tab.badge" class="tnum ml-1 text-ember-400">{{
+            tab.badge
+          }}</span>
         </button>
       </nav>
       <button
@@ -50,8 +53,9 @@
         :class="wide ? $style.side : $style.full"
       />
       <main v-if="shown !== 'check' && shown !== 'item'" :class="$style.body">
+        <area-nav v-if="!hasPanes(shown)" class="mb-4" />
         <keep-alive>
-          <tab-guard :key="shown" :tab="current!" />
+          <tab-guard :key="shown" :tab="tabOf(shown)" />
         </keep-alive>
       </main>
     </div>
@@ -69,7 +73,9 @@ import { useLeagues } from "../background/Leagues";
 import { usePoeninja } from "../background/Prices";
 import { useClientLog } from "../client-log/client-log";
 import PanelApp from "../panel/PanelApp.vue";
-import { tabsWith } from "../gloam/tabs";
+import AreaNav from "../gloam/AreaNav.vue";
+import { hasPanes, isTab, tabOf } from "../gloam/tabs";
+import { followAddress, useNav } from "../gloam/use-nav";
 import Wordmark from "../ui/Wordmark.vue";
 import FindBox from "../gloam/FindBox.vue";
 import LookPicker from "../gloam/LookPicker.vue";
@@ -77,7 +83,7 @@ import LeaguePicker from "../gloam/LeaguePicker.vue";
 import CharPicker from "../gloam/CharPicker.vue";
 import AlertToast from "../gloam/AlertToast.vue";
 import { useSheet } from "../gloam/use-sheet";
-import { go } from "../gloam/nav";
+import { go, spotOf } from "../gloam/nav";
 import { syncLevel } from "../gloam/use-level";
 import RatesBar from "../gloam/RatesBar.vue";
 import TabGuard from "../gloam/TabGuard.vue";
@@ -95,21 +101,39 @@ const wide = shallowRef(query.matches);
 query.addEventListener("change", () => {
   wide.value = query.matches;
 });
-const tabs = computed(() => {
-  const all = tabsWith(cfg.value.tab);
-  return cfg.value.glance
-    ? [{ id: "item", name: "Item" }, ...all]
+const { areas, spot, openArea, badgeOf } = useNav();
+const front = computed(() =>
+  cfg.value.glance
+    ? [{ id: "item", name: "Item", badge: 0 }]
     : wide.value
-      ? all
-      : [{ id: "check", name: "Price check" }, ...all];
-});
+      ? []
+      : [{ id: "check", name: "Price check", badge: 0 }],
+);
+const menu = computed(() => [
+  ...front.value,
+  { id: "home", name: "Home", badge: 0 },
+  ...areas.map((a) => ({
+    id: a.id,
+    name: a.name,
+    badge: badgeOf(a.groups.flatMap((g) => g.pages)),
+  })),
+]);
 function firstTab() {
-  if (window.location.hash === "#health") return "health";
+  const asked = decodeURIComponent(window.location.hash.slice(1));
+  if (asked === "health") return asked;
   if (cfg.value.setup === "new") return "setup";
+  // reloaded, or opened from a bookmark
+  if (isPlace(asked)) return asked;
   if (wide.value) return "home";
   return cfg.value.glance ? "item" : "check";
 }
-cfg.value.tab = firstTab();
+/** the item sheet and the prices have no part in the menu's list */
+const isPlace = (key: string) =>
+  Boolean(spotOf(key)) ||
+  key === "home" ||
+  (key === "item" && cfg.value.glance) ||
+  (key === "check" && !cfg.value.glance && !wide.value);
+followAddress(firstTab(), isPlace);
 
 // every check opens its sheet here, without a click
 const { state, act } = usePanel();
@@ -132,13 +156,12 @@ watch([state, () => cfg.value.glance], ([s, glance]) => {
       : "Gloamscale";
 });
 const shown = computed(() =>
-  tabs.value.some((t) => t.id === cfg.value.tab)
+  isTab(cfg.value.tab) || front.value.some((f) => f.id === cfg.value.tab)
     ? cfg.value.tab
-    : tabs.value[0].id,
+    : (front.value[0]?.id ?? "home"),
 );
-const current = computed(
-  () => tabsWith(shown.value).find((t) => t.id === shown.value)?.component,
-);
+/** the button of the menu that is lit */
+const lit = computed(() => spot.value?.area.id ?? shown.value);
 
 // search everything
 const finding = shallowRef(false);

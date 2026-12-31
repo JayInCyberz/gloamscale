@@ -3,7 +3,7 @@
     <p class="text-lg text-gray-100">This page stumbled.</p>
     <p class="text-gray-400">
       The rest of the app still works. If it keeps happening, copy the report
-      under Check-up and send it.
+      under Setup, Check-up and send it.
     </p>
     <p class="text-red-400">{{ broken }}</p>
     <button class="btn" data-test="tab-again" @click="broken = ''">

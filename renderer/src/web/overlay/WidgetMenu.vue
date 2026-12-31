@@ -26,10 +26,9 @@
               : 'border-gray-700'
           "
         >
-          <i
-            class="fas text-xs text-ember-500"
-            :class="[tab.icon, { 'mr-1': !tab.small }]"
-          />{{ tab.small ? "" : tab.name }}
+          <i class="fas mr-1 text-xs text-ember-500" :class="tab.icon" />{{
+            tab.name
+          }}
         </button>
         <template v-for="widget in widgets" :key="widget.wmId">
           <button
@@ -105,8 +104,9 @@ import { Host } from "@/web/background/IPC";
 import Widget from "./Widget.vue";
 import { useI18nNs } from "@/web/i18n";
 import { startDrag } from "@/web/gloam/drag";
-import { AppConfig, saveConfig } from "@/web/Config";
-import { TABS } from "@/web/gloam/tabs";
+import { saveConfig } from "@/web/Config";
+import { AREAS } from "@/web/gloam/nav";
+import { useNav } from "@/web/gloam/use-nav";
 
 export default defineComponent({
   widget: {
@@ -166,6 +166,9 @@ export default defineComponent({
       wm.widgets.value.find((w) => w.wmType === "gloam-hub"),
     );
 
+    const { here, spot, openArea } = useNav();
+    const hubTab = computed(() => spot.value?.area.id ?? here.value);
+
     const box = shallowRef<HTMLElement | null>(null);
 
     return {
@@ -182,14 +185,15 @@ export default defineComponent({
       },
       widgets,
       hub,
-      hubTabs: TABS,
-      hubTab: computed(() => AppConfig().gloam.tab),
+      hubTabs: [{ id: "home", name: "Home", icon: "fa-home" }, ...AREAS],
+      hubTab,
       openHub(id: string) {
-        const cfg = AppConfig().gloam;
-        if (hub.value!.wmWants === "show" && cfg.tab === id) {
+        const shown = hub.value!.wmWants === "show";
+        if (shown && hubTab.value === id) {
           wm.hide(hub.value!.wmId);
         } else {
-          cfg.tab = id;
+          // on the page you left it at, a second press there closes it
+          if (hubTab.value !== id) openArea(id);
           wm.show(hub.value!.wmId);
         }
       },
