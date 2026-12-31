@@ -184,6 +184,35 @@ describe("build fit", () => {
   });
 });
 
+describe("mods buyers want that had no name", () => {
+  const line = (cls: string, weapon: boolean, ref: string, value: number) =>
+    scoreLine(cls, weapon, ref, value, {
+      line: ref,
+      shown: ref,
+      second: false,
+    });
+  it("counts another Shade, spell crit damage, bow damage and block", () => {
+    const shade = line("Daggers", true, "# to Shade Limit", 1);
+    expect(shade.key).toBe("darkness");
+    const wand = line(
+      "Wands",
+      true,
+      "#% increased Critical Spell Damage Bonus",
+      38,
+    );
+    expect(wand.key).toBe("critDamage");
+    const quiver = line(
+      "Quivers",
+      false,
+      "#% increased Damage with Bow Skills",
+      44,
+    );
+    const block = line("Tower Shields", false, "#% increased Block chance", 29);
+    for (const m of [shade, wand, quiver, block])
+      expect(m.demand * m.quality).toBeGreaterThan(2.5);
+  });
+});
+
 describe("verdict", () => {
   it("reads price tags", () => {
     const toEx = (n: number, c: string) => (c === "divine" ? n * 300 : n);

@@ -1,3 +1,9 @@
+**1.129: Mods buyers want**
+
+- Fix: some mods buyers look for counted as almost nothing: "+1 to Shade Limit" on daggers, crit damage for spells on wands, staves and foci, damage with bow skills on quivers, block chance on shields. They count now in the verdict, the crafting advice and the good mods named on a find. (Item page and tag)
+- Another Shade counts under "Darkness / Shades" in your priorities. (Character, Priorities)
+- Fix: crit bonuses that are only for spells no longer count toward the damage of weapon hits, and the search for a finished wand asks for the right crit mods. (Item page)
+
 **1.128: Shields and quarterstaves in the crafting helper**
 
 - Fix: 145 shields (Tower Shields, Crest Shields and Targes) were missing from the crafting table, so they got no crafting advice at all. Craft a piece now has them for the off hand, and a copied one gets its advice like any other piece. (Character, Craft; Item page)

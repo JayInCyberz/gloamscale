@@ -9,6 +9,7 @@ import {
   rankBids,
   sayGain,
   sayRate,
+  sum,
   survivalOf,
   toKill,
 } from "@/web/gloam/gains";
@@ -117,6 +118,14 @@ describe("a piece against the one it replaces", () => {
       gainOf(me({ worn: [] }), "Amulet", [mod("critDamage", 50)]).damage,
     ).toBeNull();
     expect(gainOf(me(), "Set I main hand", [], 0.2).damage).toBe(0.2);
+  });
+});
+
+describe("crits of spells", () => {
+  it("add nothing to weapon hits", () => {
+    const spell = "35% increased Critical Spell Damage Bonus";
+    expect(sum([mod("critDamage", 35, spell)], "critDamage")).toBe(0);
+    expect(sum([mod("critDamage", 35, "35% crit")], "critDamage")).toBe(35);
   });
 });
 
