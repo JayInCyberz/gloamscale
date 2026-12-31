@@ -250,17 +250,20 @@ async function work() {
   }
 }
 
-function openedOf(
-  cfg: GloamConfig,
-): { base: Asked; opened?: EngineOpened } | null {
-  const build = buildOf(cfg);
-  if (!build) return null;
-  const key = [
+const keyOf = (build: EngineBuild) =>
+  [
     hash(build.code),
     build.enemy,
     ...build.worn.map((w) => `${w.slot}=${hash(w.text ?? "")}`),
     build.tree ? hash(build.tree.join(";")) : "",
   ].join("|");
+
+function openedOf(
+  cfg: GloamConfig,
+): { base: Asked; opened?: EngineOpened } | null {
+  const build = buildOf(cfg);
+  if (!build) return null;
+  const key = keyOf(build);
   const base = { build, key };
   const opened = builds.get(key);
   if (!opened && Date.now() - (failed.get(key) ?? 0) > AGAIN) {
@@ -290,6 +293,15 @@ function ask(cfg: GloamConfig, job: Job): Known | undefined {
 /** Every skill of yours and what it does, undefined while it is worked out */
 export const skillsOf = (cfg: GloamConfig) => openedOf(cfg)?.opened;
 
+/**
+ * What you have of each attribute and need, once the engine has been asked about
+ * anything. It isn't started for this: that takes a few seconds and memory.
+ */
+export const attributesOf = (cfg: GloamConfig) => {
+  const build = buildOf(cfg);
+  return build ? builds.get(keyOf(build))?.attributes : undefined;
+};
+
 /** One question about a skill of yours. undefined: not yet; null: can't be said */
 function about(
   cfg: GloamConfig,
@@ -308,11 +320,15 @@ function about(
 export type Full = (pieces: EnginePiece[], set?: 1 | 2) => number | undefined;
 
 /**
- * How much more damage your build does with these pieces on, 0.1 = 10% more.
+ * How much more damage your build does with these pieces on, 0.1 = 10% more;
+ * "guard": how much more it takes to kill you, armour, evasion and block included.
  * undefined: not known, or not yet. For the second weapon set it goes by the best
  * skill you use with that one.
  */
-export function fullOf(cfg: GloamConfig): Full {
+export function fullOf(
+  cfg: GloamConfig,
+  kind: "compare" | "guard" = "compare",
+): Full {
   return (pieces, set) => {
     const skills = skillsOf(cfg)?.skills;
     if (!skills) return undefined;
@@ -324,9 +340,7 @@ export function fullOf(cfg: GloamConfig): Full {
     const id = pieces
       .map((p) => `${p.slot}=${hash(p.text ?? "")}${p.runes ? "r" : ""}`)
       .join("|");
-    return num(
-      about(cfg, skill, { kind: "compare", what: pieces, second }, id),
-    );
+    return num(about(cfg, skill, { kind, what: pieces, second }, id));
   };
 }
 const num = (n: Known | undefined) => (typeof n === "number" ? n : undefined);
@@ -414,4 +428,5 @@ export const meOf = (cfg: GloamConfig): Me => ({
   stats: cfg.character?.stats,
   style: styleOf(cfg),
   full: fullOf(cfg),
+  guard: fullOf(cfg, "guard"),
 });

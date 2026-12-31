@@ -1,3 +1,11 @@
+**1.72: survival that counts your whole build**
+
+- **Survival counts your whole build now.** "+4% survival" on a find used to look at life, energy shield and resistances only. With your character read in, it now also counts armour, evasion, block and what your tree does with them, by Path of Building's rules, on the tag, the item page, offers, goals and the gear what-if.
+- **"Upgrade for you" is checked against the whole build.** A piece whose mods look better but leaves you weaker in damage and survival together is no longer called an upgrade, and the item page says so.
+- **Missing attributes tell you what to do.** What to fix names the gear and skills that are switched off, how many attribute points fix it, which of your points you can move over from an attribute you have too much of, and which rune helps when a socket is free.
+- **It follows your changes.** The advice went by the numbers from the day you read your character in. Now it counts the gear you put on and the points you marked since.
+- A find without runes is compared as if it had the ones in your old piece, so it no longer loses for that alone.
+
 **1.71: why a build works, how the game works, and builds few people play**
 
 - **Why it works** (Character, Play) explains any build you open, and your own character: where the damage comes from, which skill sets up which, what every support, keystone, big passive and unique is there for, how it stays alive and where it is weak. The damage engine takes each support and passive out once and shows what you would lose. At the end it says what to keep and where you can try something of your own. The planner has a button to it.
@@ -19,7 +27,7 @@
 **1.69: check an item before you buy it**
 
 - **Check an item before you buy it.** Copy one on the trade site, press Ctrl + V anywhere on the browser page, and you get its full sheet: what it is worth, what it does for your build next to what you wear, and what could be crafted on it. Type in what the seller asks, and it says Buy, Flip or Pass.
-- **It uses one trade search per paste,** and none for the same item again. A price tag on a pasted item counts as the seller's, not as one of your own listings.
+- **It searches only when you paste,** once for most items and a few times wider when nothing like it is up, and not at all for the same item again. A price tag on a pasted item counts as the seller's, not as one of your own listings.
 - **Fixed: What to fix sent you for the wrong rune.** It always named the plain size. Today a Glacial Rune costs 4.4 exalted and gives 14%, while the Greater one gives 18% for 0.44. The app now picks the size by today's price, for armour and weapons.
 - **Fixed: runes and soul cores over your budget** are no longer among the cheap fixes, such as a Soul Core of Tacati for 83 exalted.
 - Two of the same rune in one piece are one step, not two.

@@ -174,6 +174,7 @@ import { useClientLog } from "../client-log/client-log";
 import { pickFor, planFor, TREES } from "./atlas";
 import { Element, ELEMENTS } from "./config";
 import { bestTier, rankFarms } from "./farms";
+import { attributesOf } from "./full-damage";
 import { compareBuild } from "./guide";
 import { homeRows } from "./home";
 import { go, keyOf, PAGE_ART } from "./nav";
@@ -316,7 +317,7 @@ const rows = computed(() =>
     asked: asked.value,
     now: now.value,
     sales: sales.value,
-    upgrades: suggest(cfg.value, itemEx),
+    upgrades: suggest(cfg.value, itemEx, attributesOf(cfg.value)),
     passive: passive.value,
     build: compareBuild(cfg.value)?.todo ?? [],
     tier: tier.value,

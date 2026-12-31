@@ -2,8 +2,9 @@
 // Estimates to compare pieces with, not what the game would show:
 // - survival is how much raw damage it takes to kill you: life and energy shield
 //   over the share your resistances let through, for equal parts physical, fire,
-//   cold, lightning and chaos. Chaos takes energy shield twice as fast. Armour,
-//   evasion and a piece's base defences are left out on both sides.
+//   cold, lightning and chaos. Chaos takes energy shield twice as fast. The engine
+//   counts armour, evasion, block and a piece's base defences too. Until it answers,
+//   or without a build code, they are left out on both sides.
 // - damage is that of your whole build when Path of Building's engine can work it
 //   out (full-damage.ts). Otherwise it is your weapon hits (damage.ts) with the flat
 //   damage, attack speed, crit and melee levels of the piece in place of the old.
@@ -32,6 +33,8 @@ export interface Me {
   style?: PlayStyle;
   /** your whole build with other pieces on, see full-damage.ts */
   full?: Full;
+  /** the same for what it takes to kill you */
+  guard?: Full;
 }
 /** the levels that your attacks get */
 export const levelKey = (s?: PlayStyle) =>
@@ -172,15 +175,27 @@ export function gainOf(
   return {
     damage: whole ?? guess(),
     ...(whole != null ? { whole: true } : way === "spell" && { rough: true }),
-    survival: survivalOf(me, {
-      res: Object.fromEntries(
-        ELEMENTS.map((el) => [el, resIn(mods, el) - resIn(old, el)]),
-      ),
-      life: lifeIn(mods) - lifeIn(old),
-      es: esIn(mods) - esIn(old),
-    }),
+    survival:
+      (text
+        ? me.guard?.([{ slot, text, runes: takesRunes(text) }])
+        : undefined) ??
+      survivalOf(me, {
+        res: Object.fromEntries(
+          ELEMENTS.map((el) => [el, resIn(mods, el) - resIn(old, el)]),
+        ),
+        life: lifeIn(mods) - lifeIn(old),
+        es: esIn(mods) - esIn(old),
+      }),
   };
 }
+
+/**
+ * A find with empty sockets gets the runes your piece has: they cost little, and
+ * without them every find would look worse than it is.
+ */
+export const takesRunes = (text: string) =>
+  !/\(rune\)/.test(text) &&
+  (/^Sockets:/m.test(text) || !/^Corrupted\s*$/m.test(text));
 
 /** Damage and survival count the same */
 export const both = (g: Gain) => (g.damage ?? 0) + (g.survival ?? 0);

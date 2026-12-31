@@ -114,6 +114,37 @@ describe("the damage engine", () => {
     expect(pob.ask({ do: "compare", ...at, list: [[]] })).toEqual([0]);
   });
 
+  it("knows what armour and evasion do for you, not only life and resistance", () => {
+    const { skills } = open(xmlOf(read("pob-import.txt")));
+    const { group, active } = skills.find((x) => x.own > 0)!;
+    const vest = (evasion: number, mod: string) =>
+      `Item Class: Body Armours\nRarity: Rare\nGale Shell\nSlipstrike Vest\n--------\nEvasion Rating: ${evasion}\n--------\nItem Level: 70\n--------\n${mod}\n`;
+    const on = (mod: string) => [{ slot: "Body armour", text: vest(500, mod) }];
+    const [same, off, plain, evasion, life] = pob.ask({
+      do: "guard",
+      group,
+      active,
+      list: [
+        [],
+        [{ slot: "Body armour", text: null }],
+        on("+5 to Strength"),
+        on("100% increased Evasion Rating"),
+        on("+100 to maximum Life"),
+      ],
+    }) as number[];
+    expect(same).toBe(0);
+    expect(off).toBeLessThan(plain);
+    expect(evasion).toBeGreaterThan(plain + 0.03);
+    expect(life).toBeGreaterThan(plain + 0.03);
+  });
+
+  it("says which gear is switched off for want of an attribute", () => {
+    const { attributes } = open(xmlOf(read("pob-import.txt")));
+    expect(attributes!.Dex).toMatchObject({ have: 72, need: 98 });
+    expect(attributes!.Dex.off).toContain("Shadow Assault");
+    expect(attributes!.Str.off).toEqual([]);
+  });
+
   it("works a skill out with the second weapons in hand", () => {
     const xml = xmlOf(read("pob-import.txt"));
     const total = (x: string, set?: number) => {

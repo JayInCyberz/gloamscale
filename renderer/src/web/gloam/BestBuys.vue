@@ -66,6 +66,10 @@
         }}
         over what your resistances let through, for equal parts physical, fire,
         cold, lightning and chaos.
+        <template v-if="whole"
+          >With your whole build known, armour, evasion, block and energy shield
+          of the piece itself count too.</template
+        >
         <template v-if="!life">
           Your life isn't known yet, so for now it counts resistances only. Read
           in your character to add it.</template
@@ -92,9 +96,15 @@
         >
       </p>
       <p>
-        {{ whole ? "Survival is an estimate" : "Both are estimates" }} to
-        compare pieces with. Armour, evasion, runes, the base defences of a
-        piece and special effects are left out{{ whole ? " of it" : "" }}.
+        <template v-if="whole"
+          >A piece with empty sockets is counted with the runes you have in the
+          old one.</template
+        >
+        <template v-else
+          >Both are estimates to compare pieces with. Armour, evasion, runes,
+          the base defences of a piece and special effects are left
+          out.</template
+        >
       </p>
     </why-box>
   </section>

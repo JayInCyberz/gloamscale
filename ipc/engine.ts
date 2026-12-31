@@ -57,6 +57,7 @@ export interface EngineOpened {
   /** slots whose piece could not be read */
   unread: string[];
   level: number;
+  attributes?: Record<"Str" | "Dex" | "Int", EngineAttribute>;
   /** what keeps the character alive */
   stats: EngineStats;
 }
@@ -88,6 +89,16 @@ export interface EngineStats {
   regen: number;
   spirit: number;
   spiritLeft: number;
+}
+/** One attribute, with everything you wear and socket */
+export interface EngineAttribute {
+  have: number;
+  /** the most that anything of yours asks for */
+  need: number;
+  /** what is switched off for want of it, the furthest off first */
+  off: string[];
+  /** passive points you gave to it that could go to another one */
+  nodes: number;
 }
 
 export interface AskOpen extends Omit<EngineBuild, "code"> {
@@ -130,6 +141,8 @@ export interface EngineOther {
 /** What can be asked about a skill, one answer for each in the list */
 export type SkillAsk =
   | { do: "compare"; list: EnginePiece[][] }
+  /** the same for how much raw damage it takes to kill you */
+  | { do: "guard"; list: EnginePiece[][] }
   /** "10% increased Attack Speed" */
   | { do: "lines"; list: string[] }
   | { do: "gems"; list: GemSwap[] }

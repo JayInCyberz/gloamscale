@@ -12,7 +12,9 @@ import {
 import { factsOf, type PlayStyle, styleOf, wrongWeapon } from "./style";
 import { kindFor, roleOf, sayKindOf, wishFor } from "./weapons";
 import { runesFor, wornDamage } from "./damage";
+import type { EngineAttribute } from "@ipc/engine";
 import {
+  ATTR_RUNES,
   CAST_RUNES,
   IRON_PCT,
   IRON_SPELL,
@@ -116,10 +118,15 @@ export const inText = (slot: string) => {
 };
 
 /** `priceOf` in exalted, so that runes fit the budget */
-export function suggest(cfg: GloamConfig, priceOf?: PriceOf): Suggestion[] {
+export function suggest(
+  cfg: GloamConfig,
+  priceOf?: PriceOf,
+  /** your attributes by the engine; else those the import came with */
+  now?: Attributes,
+): Suggestion[] {
   // a rune is wasted on a piece that is about to be replaced
-  const replaced = gearSlots(plan(cfg, null, priceOf));
-  return plan(cfg, replaced, priceOf);
+  const replaced = gearSlots(plan(cfg, null, priceOf, now));
+  return plan(cfg, replaced, priceOf, now);
 }
 const gearSlots = (steps: Suggestion[]) =>
   new Set(steps.flatMap((s) => (s.want ? [s.want.slot] : [])));
@@ -129,6 +136,7 @@ function plan(
   cfg: GloamConfig,
   replaced: Set<string> | null,
   priceOf?: PriceOf,
+  now?: Attributes,
 ): Suggestion[] {
   const out: Suggestion[] = [];
   const style = styleOf(cfg);
@@ -155,28 +163,9 @@ function plan(
     );
 
   // 1. requirements that switch gear or gems off
-  if (character) {
-    for (const [stat, name] of [
-      ["Str", "Strength"],
-      ["Dex", "Dexterity"],
-      ["Int", "Intelligence"],
-    ]) {
-      const have = character.stats[stat];
-      const need = character.stats[`Req${stat}`];
-      if (have != null && need != null && need > have) {
-        const short = Math.ceil(need - have);
-        out.push({
-          id: `req-${stat}`,
-          group: "cheap",
-          title: `Get ${short} more ${name}`,
-          why: `Something you use needs ${Math.round(need)} and you have ${Math.round(have)}, so it is switched off. Attribute nodes on the passive tree fix it fastest.`,
-          because:
-            "Below its requirement an item or gem gives you nothing at all, so this comes before any upgrade.",
-          gains: [],
-        });
-      }
-    }
-  }
+  out.push(
+    ...attributeSteps(cfg, { level, budget: cfg.budgetEx || 1, priceOf }, now),
+  );
 
   // a skill that can't be used at all is worse than any weak piece
   for (const { skill, needs } of wrongWeapon(cfg).slice(0, 2)) {
@@ -424,6 +413,77 @@ function plan(
   }
   const order = { cheap: 0, gear: 1, skill: 2 };
   return out.sort((a, b) => order[a.group] - order[b.group]);
+}
+
+export type Attributes = Record<"Str" | "Dex" | "Int", EngineAttribute>;
+const ATTRS = [
+  ["Str", "Strength"],
+  ["Dex", "Dexterity"],
+  ["Int", "Intelligence"],
+] as const;
+/** what an attribute point on the passive tree gives */
+const PER_POINT = 5;
+const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+const listed = (names: string[]) =>
+  names.length > 3
+    ? `${names.slice(0, 2).join(", ")} and ${names.length - 2} more`
+    : names.join(", ").replace(/, ([^,]*)$/, " and $1");
+
+/** What is switched off for want of an attribute, and the cheapest way to it */
+function attributeSteps(
+  cfg: GloamConfig,
+  shop: RuneShop,
+  now?: Attributes,
+): Suggestion[] {
+  const stats = cfg.character?.stats;
+  if (!stats) return [];
+  const of = (a: (typeof ATTRS)[number][0]): EngineAttribute | null =>
+    now?.[a] ??
+    (stats[a] != null && stats[`Req${a}`] != null
+      ? { have: stats[a], need: stats[`Req${a}`], off: [], nodes: 0 }
+      : null);
+  return ATTRS.flatMap(([stat, name]): Suggestion[] => {
+    const at = of(stat);
+    if (!at || at.need <= at.have) return [];
+    const short = Math.ceil(at.need - at.have);
+    const points = Math.ceil(short / PER_POINT);
+    // points on an attribute you have too much of
+    const spare = ATTRS.flatMap(([other, called]) => {
+      const o = of(other);
+      const n = o
+        ? Math.min(o.nodes, Math.floor((o.have - o.need) / PER_POINT), points)
+        : 0;
+      return other !== stat && n > 0 ? [{ n, called, o: o! }] : [];
+    }).sort((a, b) => b.n - a.n)[0];
+    const rune = cfg.worn.some((w) => w.sockets?.empty)
+      ? pickRune(ATTR_RUNES[stat], shop)
+      : null;
+    // "Dread Bite, Ornate Knife": its own name will do
+    const off = [...new Set(at.off.map((n) => n.split(",")[0]))];
+    const have = `${Math.round(at.need)} and you have ${Math.round(at.have)}`;
+    const why = [
+      off.length
+        ? `${listed(off)} ${off.length > 1 ? "need up to" : "needs"} ${have}, so ${off.length > 1 ? "they are" : "it is"} switched off.`
+        : `Something you use needs ${have}, so it is switched off.`,
+      spare
+        ? `Change ${count(spare.n, "attribute point")} on the passive tree from ${spare.called} to ${name}: you have ${Math.round(spare.o.have)} ${spare.called} and need ${Math.round(spare.o.need)}.${spare.n < points ? ` ${count(points - spare.n, "more point")} to go after that.` : ""}`
+        : `${count(points, "attribute point")} on the passive tree ${points === 1 ? "fixes" : "fix"} it.`,
+      rune && rune.adds * 3 >= short
+        ? `Or ${rune.adds} from each ${rune.name} in an empty socket.`
+        : "",
+    ];
+    return [
+      {
+        id: `req-${stat}`,
+        group: "cheap",
+        title: `Get ${short} more ${name}`,
+        why: why.filter(Boolean).join(" "),
+        because:
+          "Below its requirement an item or gem gives you nothing at all, so this comes before any upgrade.",
+        gains: [],
+      },
+    ];
+  });
 }
 
 /** What a level adds, by the game's own numbers for that gem */

@@ -3,7 +3,7 @@ import { computed, shallowReactive } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import { AppConfig } from "../Config";
 import { Bid, gainOf, rankBids, survivalOf } from "./gains";
-import { meOf } from "./full-damage";
+import { attributesOf, meOf } from "./full-damage";
 import type { ShopResult } from "./shop";
 import { suggest } from "./suggest";
 import { useGearPlan } from "./use-gear-plan";
@@ -21,7 +21,9 @@ export const useOffers = createGlobalState(() => {
   /** offers by step */
   const found = shallowReactive<Record<string, Found>>({});
   const cfg = computed(() => AppConfig().gloam);
-  const steps = computed(() => suggest(cfg.value, itemEx));
+  const steps = computed(() =>
+    suggest(cfg.value, itemEx, attributesOf(cfg.value)),
+  );
   const me = computed(() => meOf(cfg.value));
 
   const market = computed((): Bid[] => [

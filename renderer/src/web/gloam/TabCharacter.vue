@@ -361,7 +361,7 @@
 
 <script setup lang="ts">
 import { whyFailed } from "@/web/price-check/trade/common";
-import { computed, shallowRef, watch } from "vue";
+import { computed, shallowRef, watch, watchEffect } from "vue";
 import ItemArt from "../ui/ItemArt.vue";
 import { glyphOfSlot } from "../ui/art";
 import { AppConfig, saveConfig } from "../Config";
@@ -397,6 +397,7 @@ import GemView from "./GemView.vue";
 import CoachView from "./CoachView.vue";
 import DeathView from "./DeathView.vue";
 import GoalView from "./GoalView.vue";
+import { skillsOf } from "./full-damage";
 import { both, sayGain, sayRate } from "./gains";
 import { Offer, shop, ShopResult } from "./shop";
 import { num, useMoney } from "./useMoney";
@@ -419,6 +420,8 @@ const heading = computed(() =>
     : "Your character",
 );
 const { found: results, steps: plan, forget } = useOffers();
+// says which of your things are switched off, see attributesOf
+watchEffect(() => who.value && skillsOf(cfg.value));
 const { fmtEx, itemEx, toEx, rates } = useMoney();
 const exOf = (o: Offer) => toEx(o.priceAmount, o.priceCurrency);
 /** the best for the money, and the best fit whatever it costs */

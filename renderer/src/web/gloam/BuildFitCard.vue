@@ -83,7 +83,8 @@
           }}</b>: fit {{ fit.score
           }}<template v-if="fit.wornScore != null"
             >, worn {{ fit.wornScore }} ({{ fit.slot }})</template
-          ><template v-else>, no worn item saved</template>
+          ><template v-else>, no worn item saved</template
+          ><template v-if="fit.weaker">. Weaker with your whole build</template>
         </span>
         <ui-popover trigger="click" placement="bottom">
           <template #target>
