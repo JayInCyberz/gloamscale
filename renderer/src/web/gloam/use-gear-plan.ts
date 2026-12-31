@@ -1,4 +1,4 @@
-import { styleOf } from "./style";
+import { needRes, styleOf } from "./style";
 import { whyFailed } from "@/web/price-check/trade/common";
 // The searches behind the gear plan. They run only when you press the button,
 // one after the other, and wait whenever the trade site's limit is near.
@@ -21,7 +21,14 @@ import { RES_KEY, resOf, runeRes, scoreMods, STAT_LABELS } from "./build";
 import { Element, ELEMENTS, GloamConfig } from "./config";
 import { GearPlans, Piece, PLAN_SLOTS, planGear, Res } from "./gear-plan";
 import { buildRequest, listingTypeOf, readListing } from "./shop";
-import { CATEGORY, CHAOS_GOAL, cheapRolls, Want, WantedStat } from "./suggest";
+import {
+  CATEGORY,
+  CHAOS_GOAL,
+  cheapRolls,
+  goalOf,
+  Want,
+  WantedStat,
+} from "./suggest";
 import { num, useMoney } from "./useMoney";
 
 const levelOf = (cfg: GloamConfig) =>
@@ -44,6 +51,20 @@ function spareOf(cfg: GloamConfig) {
     }
   }
   return out;
+}
+
+/** The two resistances you lack most; one you don't know counts by its priority */
+function mostNeeded(cfg: GloamConfig): Element[] {
+  const now = needRes(cfg);
+  const need = (el: Element) => {
+    const have = now[el] ?? 0;
+    const gap = Math.max(0, goalOf(el) - have) / goalOf(el);
+    return (cfg.weights[RES_KEY[el]] ?? 0) * gap;
+  };
+  const short = ELEMENTS.filter((el) => need(el) > 0).sort(
+    (a, b) => need(b) - need(a),
+  );
+  return (short.length ? short : [...ELEMENTS]).slice(0, 2);
 }
 
 /** What to search for, one search for both rings */
@@ -77,8 +98,8 @@ export function wantsFor(cfg: GloamConfig): Want[] {
       category: CATEGORY[slot],
       must:
         speed >= 10 ? [stat("moveSpeed", Math.min(30, Math.floor(speed)))] : [],
-      // two useful resistances, one of them cold or chaos
-      any: [res("cold"), res("chaos")],
+      // two useful resistances, one of them what you are shortest of
+      any: mostNeeded(cfg).map(res),
       anyMin: 1,
       also: { min: 2, any: ELEMENTS.map(res) },
     };
