@@ -125,7 +125,7 @@ import { loadFlips } from "./flips";
 import PurseLine from "./PurseLine.vue";
 import { type Level, SAY_LEVEL } from "./risk";
 import { type Row, rowsOf, type Stake } from "./stake";
-import { trendOf } from "./trends";
+import { trendsOf } from "./trends";
 import { useDeals } from "./use-deals";
 import { num } from "./useMoney";
 import WhyBox from "./WhyBox.vue";
@@ -139,15 +139,7 @@ const clock = (ms: number) =>
 
 const { purse, recordOf, buy, open } = useDeals();
 const { listExchange, dbVersion } = usePoeninja();
-const trends = computed(
-  () =>
-    new Map(
-      (dbVersion.value ? listExchange() : []).map((r) => [
-        r.name,
-        trendOf(r.points, r.volume),
-      ]),
-    ),
-);
+const trends = computed(() => trendsOf(dbVersion.value ? listExchange() : []));
 const hasMoney = computed(() => purse.value.free + purse.value.tied > 0);
 const rows = computed(() =>
   flips.value

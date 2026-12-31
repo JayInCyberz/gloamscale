@@ -236,10 +236,10 @@ export function leanBlocks(
   loud.forEach((t, i) =>
     named("Show", `Unique: ${t.name}`, at[i], ["Rarity Unique"], t.style),
   );
-  // never hidden: they still disenchant toward an Orb of Chance
+  // never hidden: one you still need can be among them
   named(
     "Show",
-    "Unique: to disenchant",
+    "Unique: cheap",
     cheap,
     ["Rarity Unique"],
     colors(CHEAP_UNIQUE),

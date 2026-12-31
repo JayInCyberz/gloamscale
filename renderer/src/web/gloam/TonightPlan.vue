@@ -101,7 +101,7 @@ import { bestTier, comfort, type FarmPick } from "./farms";
 import { go } from "./nav";
 import { AIMS, isOn, Plan, planTonight, sayMins, TIMES } from "./plan";
 import { playOf } from "./style";
-import { trendOf } from "./trends";
+import { trendsOf } from "./trends";
 import { useGoals } from "./use-goals";
 import { useLedger } from "./use-ledger";
 import { useOffers } from "./use-offers";
@@ -154,11 +154,12 @@ const falling = computed(() => {
       if (r.live && !COIN.has(r.name))
         mine.set(r.name, (mine.get(r.name) ?? 0) + (r.total ?? 0));
   if (!mine.size) return [];
-  return (dbVersion.value ? listExchange() : [])
+  const list = dbVersion.value ? listExchange() : [];
+  const trends = trendsOf(list);
+  return list
     .filter(
       (r) =>
-        (mine.get(r.name) ?? 0) >= 5 &&
-        trendOf(r.points, r.volume).call === "sell",
+        (mine.get(r.name) ?? 0) >= 5 && trends.get(r.name)!.call === "sell",
     )
     .map((r) => ({ name: r.name, ex: mine.get(r.name)! }))
     .sort((a, b) => b.ex - a.ex);

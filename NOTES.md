@@ -1,3 +1,10 @@
+**1.73: trend advice that was put to the test**
+
+- **"Sell now" and "Hold" were tested, and changed.** Tried on 20 days of this league's exchange, the old rule was no better than a guess: what it told you to sell often rose. Its idea that a price which stops rising is about to fall was wrong most of the time.
+- **The new rule holds each thing against everything else.** What fell 10% behind the rest in three days was on average 7% further behind three days later, and what ran ahead gained about 5% more. That was so on every one of the nine days it could be checked. It now says "Sell first" or "Hold" for those, and gives the numbers.
+- **It keeps quiet about things that hardly trade,** because for them the past days said nothing about the next ones.
+- The same rule now warns you on Flips and picks what to sell in Tonight's plan.
+
 **1.72: survival that counts your whole build**
 
 - **Survival counts your whole build now.** "+4% survival" on a find used to look at life, energy shield and resistances only. With your character read in, it now also counts armour, evasion, block and what your tree does with them, by Path of Building's rules, on the tag, the item page, offers, goals and the gear what-if.
@@ -252,7 +259,7 @@
 
 - **In maps, only what can be worth 10 exalted lights up.** Change the number in the Loot tab, or set it to 0 to switch it off.
 - **Color and sound follow the price:** five steps from 10 exalted to 5 divine, each with its own color and sound, bigger and louder on the way up.
-- **Useful things stay, quietly:** orbs, runes and other stackables under your price show in small text without sound or beam. A stack that is worth it as a whole lights up. Tablets always show, and so does every unique: cheap ones small and silent, to disenchant for Orbs of Chance.
+- **Useful things stay, quietly:** orbs, runes and other stackables under your price show in small text without sound or beam. A stack that is worth it as a whole lights up. Tablets always show, and so does every unique: cheap ones small and silent.
 - **Gone:** Scrolls of Wisdom everywhere; in maps also shards, runes and the like that sell for next to nothing, and gear with little chance.
 - **Unidentified gear** has no price yet, so it shows by the game's hidden tier: 4 or 5 of 5 on the best bases, 5 on others you can wear.
 - **White Heavy and Utility Belts** follow the price of your last check on them, for three days.

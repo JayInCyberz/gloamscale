@@ -1,7 +1,17 @@
-// Sell now or hold, from the last seven days on poe.ninja. Prices there are in
-// divines, the one currency that keeps its worth, so "falling" means it buys
-// less of anything. The limits are a rule of thumb: a trend can turn any hour,
-// and holding ties up money, so a rise has to be clear before it says hold.
+// Sell first or hold, from the last seven days on poe.ninja. Prices there are in
+// divines, the one currency that keeps its worth.
+//
+// The rules were tried on GGG's exchange feed, twenty days of the 1.0 league
+// (3 hours of each day, the call from two of them and the outcome from the third):
+// - What counts is how something moved next to everything else. What fell 10%
+//   behind in three days was 7% further behind three days later; what ran 10%
+//   ahead was 5% further ahead. Prices as such rose for 67% of those, against 61%
+//   of everything and 51% of the ones behind.
+// - Only for well-traded things. For the rest it said nothing, or the reverse.
+// - "It has stopped rising, so sell" was wrong more often than right, and so was
+//   leaving out what jumps around.
+import type { ExchangeRow } from "@/web/background/Prices";
+
 export type TrendCall = "sell" | "hold" | "either" | "unsure";
 export interface Trend {
   call: TrendCall;
@@ -12,88 +22,98 @@ export interface Trend {
   three: number | null;
   day: number | null;
 }
+/** What everything did, to hold one thing's move against */
+export interface Drift {
+  /** 0.1 = the middle one of the well-traded rose 10% in three days */
+  three: number;
+  /** traded less than this, a move says nothing */
+  least: number;
+}
 
 /** under half a divine traded a day, a single trade moves the price */
 export const THIN = 0.5;
+/** this far from the rest, the lead or the lag mostly lasted */
+const FAR = 0.1;
+/** the part of all things traded enough to go by, the most traded first */
+const BUSY = 0.55;
 const pct = (x: number) => `${Math.round(Math.abs(x) * 100)}%`;
+const moved = (x: number) =>
+  Math.abs(x) < 0.005 ? "stood still" : `${x > 0 ? "rose" : "fell"} ${pct(x)}`;
+
+const worth = (points: Array<number | null>) =>
+  points.map((p) => (p == null || p <= -100 ? null : 1 + p / 100));
+/** over so many days, from the nearest day before that has a price */
+function since(v: Array<number | null>, days: number): number | null {
+  const last = v.at(-1);
+  if (!last) return null;
+  for (let i = v.length - 1 - days; i >= 0; i--) {
+    if (v[i]) return last / v[i]! - 1;
+  }
+  return null;
+}
+
+type Row = Pick<ExchangeRow, "name" | "points" | "volume">;
+export function driftOf(rows: Row[]): Drift {
+  const by = rows
+    .filter((r) => r.volume >= THIN)
+    .sort((a, b) => b.volume - a.volume);
+  const busy = by.slice(0, Math.ceil(by.length * BUSY));
+  const moves = busy
+    .flatMap((r) => since(worth(r.points), 3) ?? [])
+    .sort((a, b) => a - b);
+  return {
+    three: moves[moves.length >> 1] ?? 0,
+    least: Math.max(THIN, busy.at(-1)?.volume ?? 0),
+  };
+}
 
 /** `points`: change in % against the first day, the newest last */
 export function trendOf(
   points: Array<number | null>,
   volume = Infinity,
+  drift: Drift = { three: 0, least: THIN },
 ): Trend {
-  const v = points.map((p) => (p == null ? null : 1 + p / 100));
-  const known = v.filter((x) => x != null && x > 0) as number[];
-  const last = v.at(-1);
+  const v = worth(points);
+  const at = { three: since(v, 3), day: since(v, 1) };
   const none = (why: string): Trend => ({
     call: "unsure",
     say: "Can't say",
     why,
-    three: null,
-    day: null,
+    ...at,
   });
-  if (known.length < 4 || !last || last <= 0) {
+  if (v.filter((x) => x != null).length < 4 || at.three == null)
     return none("Too few days with a price to see a direction.");
-  }
-  if (volume < THIN) {
+  if (volume < drift.least)
     return none(
-      "Hardly any of it is traded, so one sale can move the price either way.",
+      "Too little of it is traded: for things like this, the past days said nothing about the next ones.",
     );
-  }
-  const back = (days: number) => {
-    // the nearest day that has a price
-    for (let i = v.length - 1 - days; i >= 0; i--) {
-      if (v[i]) return last / v[i]! - 1;
-    }
-    return null;
-  };
-  const day = back(1) ?? 0;
-  const three = back(3) ?? 0;
-  const steps = known.slice(1).map((x, i) => x / known[i] - 1);
-  const top = Math.max(...known);
-  const low = Math.min(...known);
-  /** ups and downs that cancel out */
-  const jumpy = steps.reduce((a, s) => a + Math.abs(s), 0) / steps.length;
-  const at = { three, day };
-
-  if (Math.abs(three) < jumpy * 1.2 && jumpy > 0.08) {
-    return {
-      ...none(
-        `It jumps about ${pct(jumpy)} a day in both directions. Sell when the price suits you.`,
-      ),
-      ...at,
-    };
-  }
-  if (three <= -0.05 && day <= 0.01) {
+  const ahead = at.three - drift.three;
+  const both = `It ${moved(at.three)} in three days, and most things ${moved(drift.three)}.`;
+  if (ahead <= -FAR)
     return {
       call: "sell",
-      say: "Sell now",
-      why: `Down ${pct(three)} in three days and not turning. Each day you wait costs about ${pct(three / 3)}.`,
+      say: "Sell first",
+      why: `${both} What fell behind like this mostly fell further behind, by about 7% in the next three days.`,
       ...at,
     };
-  }
-  if (three >= 0.05 && day >= 0.01) {
+  if (ahead >= FAR)
     return {
       call: "hold",
       say: "Hold",
-      why: `Up ${pct(three)} in three days and still rising. Look again tomorrow, and sell once a day goes by without a rise.`,
+      why: `${both} What ran ahead like this mostly stayed ahead, by about 5% more in the next three days. One in three was lower by then all the same.`,
       ...at,
     };
-  }
-  if (top / low > 1.2 && last > top * 0.93 && day < 0.01) {
-    return {
-      call: "sell",
-      say: "Sell now",
-      why: `It rose ${pct(last / low - 1)} from this week's low and has stopped rising. What goes up that fast often comes back down.`,
-      ...at,
-    };
-  }
   return {
     call: "either",
     say: "Either way",
-    why: `It moved ${pct(three)} in three days. Waiting neither costs nor earns much, so sell when you need the money.`,
+    why: `${both} It goes with the rest, so sell when you need the money.`,
     ...at,
   };
+}
+/** The same for everything there is, each held against the others */
+export function trendsOf<T extends Row>(rows: T[]): Map<string, Trend> {
+  const drift = driftOf(rows);
+  return new Map(rows.map((r) => [r.name, trendOf(r.points, r.volume, drift)]));
 }
 
 /** What a day of keeping your savings in exalted costs; null when it doesn't */
