@@ -181,6 +181,12 @@ The app and the browser page open on **Home**. It lists what needs you, most pre
 
 The menu has a button for each area: Character, Farm, Market, Loot and Setup. The row under it shows the parts of that area. A menu button brings you back to the part you left open there; press it again for the first part. In a wide browser window a page shows two things side by side, such as what to fix and your upgrade goals; in a small window and in the game you switch between them. Ctrl + K finds every one by name.
 
+## Why a build works
+
+**Character > Play > Why it works** explains the build you follow or your own character: where the damage comes from, which skills feed each other, what each support, passive and unique is there for, how it stays alive, and what you can change without breaking it. **How the game works**, beside it, has the rules of combat. **Character > Build > Builds to try** has ten builds few people play, each played to the endgame by someone, and tries other skills on the gear you have.
+
+After a patch, run `tools/make-why.py` and look over `mechanics.ts` and `offmeta.ts`, which are written by hand.
+
 ## Build planner
 
 **Character > Build > Build planner** is where you make a build, or paste one, and work towards it.

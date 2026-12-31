@@ -36,7 +36,8 @@ const facts = new Map<string, SkillFacts | null>();
 export function factsOf(name: string): SkillFacts | null {
   let f = facts.get(name);
   if (f === undefined) {
-    const row = SKILL_ROWS[name];
+    // a tamed beast is named after itself
+    const row = SKILL_ROWS[name.replace(/^(Companion: ).+/, "$1{0}")];
     f = row
       ? {
           kinds: new Set(row[0].split(" ")),
@@ -108,7 +109,12 @@ export function mainSkill(cfg: GloamConfig): string | null {
   if (said && skills.some((s) => s.name === said)) return said;
   const given = (cfg.character?.main ?? [])
     .map((name) => ({ name, f: factsOf(name) }))
-    .find(({ f }) => f && deals(f) && !f.kinds.has("Persistent"));
+    .find(
+      ({ f }) =>
+        f &&
+        deals(f) &&
+        (!f.kinds.has("Persistent") || f.kinds.has("CreatesMinion")),
+    );
   if (given) return given.name;
   // the one with the most supports and levels is the one you invested in
   const score = (s: SkillInfo) => {

@@ -27,7 +27,7 @@ const skip = (f) =>
   !f.endsWith(".lua") ||
   /^(Export|Assets)\/|^Data\/StatDescriptions\//.test(f) ||
   (f.startsWith("TreeData/") && f !== `TreeData/${tree}/tree.lua`) ||
-  /^lua\/(sha1\/|socket)/.test(f);
+  /^lua\/(socket|sha1\/lua53)/.test(f);
 
 const files = [];
 let changed = 0;

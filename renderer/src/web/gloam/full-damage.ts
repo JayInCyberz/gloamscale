@@ -11,6 +11,7 @@ import type {
   Enemy,
   EngineBuild,
   EngineOpened,
+  EngineOther,
   EnginePiece,
   EngineSkill,
   EngineSupport,
@@ -112,7 +113,7 @@ type Job = {
   /** what is asked, one of the kind's list */
   what: SkillAsk["list"][number];
 };
-type Known = number | null | EngineSupport[];
+type Known = number | null | EngineSupport[] | EngineOther;
 
 /** by build: what its skills do */
 const builds = shallowReactive(new Map<string, EngineOpened>());
@@ -350,6 +351,15 @@ export const gemAdds = (cfg: GloamConfig, skill: EngineSkill, swap: GemSwap) =>
 export const supportsFor = (cfg: GloamConfig, skill: EngineSkill) =>
   about(cfg, skill, { kind: "supports", what: null }, "") as
     EngineSupport[] | null | undefined;
+
+/** Another skill in this one's place, on the same gear, tree and supports */
+export const otherSkill = (
+  cfg: GloamConfig,
+  skill: EngineSkill,
+  name: string,
+) =>
+  about(cfg, skill, { kind: "skills", what: name }, name) as
+    EngineOther | null | undefined;
 
 /** What passive points add to your damage; `second`: with the other weapons */
 export function pointsAdd(

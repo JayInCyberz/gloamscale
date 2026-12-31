@@ -7,6 +7,7 @@ import { type Engine, openEngine, xmlOf } from "../../../main/src/pob/engine";
 import type { EngineSkill } from "../../../ipc/engine";
 import { linesFor } from "@/web/gloam/what-adds";
 import type { PlayStyle } from "@/web/gloam/style";
+import { newTree, pathTo } from "@/web/gloam/tree-edit";
 import { openTree, type RawTree, startOf } from "@/web/gloam/tree";
 
 const read = (f: string) =>
@@ -38,6 +39,50 @@ describe("the damage engine", () => {
     expect(each("Spark").own).toBeCloseTo(49.05, 2);
     expect(each("Essence Drain").own).toBeCloseTo(136.425, 2);
     expect(each("Contagion").own).toBeCloseTo(44.4, 2);
+  });
+
+  it("works a build out with a jewel that changes the points around it", () => {
+    const tree = openTree(
+      JSON.parse(read("../../public/data/gloam/passive-tree.json")) as RawTree,
+    );
+    const way = pathTo(tree, newTree(tree, "Shadow", "Assassin")!, 22613, 0)!;
+    const jewel = `<Item id="99">Rarity: UNIQUE\nFrom Nothing\nDiamond\nItem Level: 81\nLevelReq: 0\nRadius: Small\nLimited to: 1\nImplicits: 0\nPassives in Radius of Scarred Faith can be Allocated\nwithout being connected to your tree</Item>`;
+    const xml = read("pob-mixed.xml")
+      .replace('nodes="5162,44683"', `nodes="5162,44683,${way.join(",")}"`)
+      .replace(
+        "<Sockets/>",
+        '<Sockets><Socket itemId="99" nodeId="22613"/></Sockets>',
+      )
+      .replace(/<Item id="1">/, `${jewel}$&`);
+    const { skills, stats } = open(xml);
+    expect(skills.length).toBeGreaterThan(3);
+    expect(stats.life).toBeGreaterThan(0);
+  });
+
+  it("says what keeps the build alive", () => {
+    const { stats } = open(xmlOf(read("pob-import.txt")));
+    expect(stats.life).toBeGreaterThan(0);
+    expect(stats.maxPhys).toBeGreaterThan(0);
+    expect(stats.fire).toBeLessThanOrEqual(90);
+    for (const n of Object.values(stats)) expect(Number.isFinite(n)).toBe(true);
+  });
+
+  it("puts other skills in the main one's place, and takes them out again", () => {
+    const { skills } = open(xmlOf(read("pob-import.txt")));
+    const s = named(skills, "Shadow Assault");
+    const at = { group: s.group, active: s.active };
+    const [same, blade, wrong, none] = pob.ask({
+      do: "skills",
+      ...at,
+      list: ["Shadow Assault", "Blade of Night", "Rapid Shot", "No such skill"],
+    });
+    if (!same || !blade) throw new Error("not worked out");
+    expect(same.own).toBeCloseTo(s.own, 0);
+    expect(blade.own).not.toBeCloseTo(same.own, 0);
+    expect(blade.fits).toBeGreaterThan(0);
+    // a dagger can't fire a crossbow
+    expect([wrong, none]).toEqual([false, false]);
+    expect(pob.ask({ do: "compare", ...at, list: [[]] })).toEqual([0]);
   });
 
   it("reads a build code and compares pieces of it", () => {

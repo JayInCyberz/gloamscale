@@ -8,6 +8,7 @@ import type { FarmPick } from "./farms";
 import { CRAFT_ITEMS, TERMS, whatDoes } from "./glossary";
 import { PARTS } from "./home";
 import { CHEAP_UNIQUES, TYPES } from "./maps";
+import { RULES } from "./mechanics";
 import { AREAS, keyOf, pathOf, type Place } from "./nav";
 
 export type Kind =
@@ -267,6 +268,19 @@ export function collect(s: FindInput): Hit[] {
       lines: [t.says],
       also: t.also ?? "",
       weight: 0.7,
+    });
+  }
+  for (const r of RULES) {
+    out.push({
+      id: `rule:${r.id}`,
+      kind: "Word",
+      name: r.name,
+      value: "",
+      lines: [r.says, r.so],
+      also: `${r.also ?? ""} ${r.group}`,
+      weight: 0.65,
+      to: { tab: "character", view: "rules" },
+      show: r.id,
     });
   }
   const pageHit = (

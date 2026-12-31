@@ -57,6 +57,37 @@ export interface EngineOpened {
   /** slots whose piece could not be read */
   unread: string[];
   level: number;
+  /** what keeps the character alive */
+  stats: EngineStats;
+}
+export interface EngineStats {
+  life: number;
+  shield: number;
+  mana: number;
+  ward: number;
+  armour: number;
+  evasion: number;
+  /** percent, against monsters of its level */
+  evade: number;
+  deflect: number;
+  block: number;
+  /** percent taken off a usual physical hit */
+  phys: number;
+  fire: number;
+  cold: number;
+  lightning: number;
+  chaos: number;
+  /** the biggest hit of each kind it lives through */
+  maxPhys: number;
+  maxFire: number;
+  maxCold: number;
+  maxLightning: number;
+  maxChaos: number;
+  /** damage from usual hits it takes before it dies, on average */
+  pool: number;
+  regen: number;
+  spirit: number;
+  spiritLeft: number;
 }
 
 export interface AskOpen extends Omit<EngineBuild, "code"> {
@@ -85,6 +116,17 @@ export interface EngineSupport {
   lineage?: boolean;
 }
 
+/** Another skill in this one's place, on the same gear, tree and supports */
+export interface EngineOther {
+  name: string;
+  own: number;
+  /** how many of the supports work with it */
+  fits: number;
+  cooldown: number;
+  types: Record<string, number>;
+  dots: Record<string, number>;
+}
+
 /** What can be asked about a skill, one answer for each in the list */
 export type SkillAsk =
   | { do: "compare"; list: EnginePiece[][] }
@@ -92,6 +134,8 @@ export type SkillAsk =
   | { do: "lines"; list: string[] }
   | { do: "gems"; list: GemSwap[] }
   | { do: "points"; list: PointSwap[] }
+  /** names of skills to try in its place */
+  | { do: "skills"; list: string[] }
   /** every support that fits; the list holds one thing of no meaning */
   | { do: "supports"; list: [null] };
 export type AskSkill = SkillAsk & {
@@ -113,10 +157,12 @@ export type EngineAnswer<A extends EngineAsk> = A extends AskOpen
   ? EngineOpened
   : A extends { do: "supports" }
     ? [EngineSupport[]]
-    : A extends AskSkill
-      ? /** 0.1 = 10% more; false when it can't be worked out */
-        Array<number | false>
-      : Record<string, number | string | undefined>;
+    : A extends { do: "skills" }
+      ? Array<EngineOther | false>
+      : A extends AskSkill
+        ? /** 0.1 = 10% more; false when it can't be worked out */
+          Array<number | false>
+        : Record<string, number | string | undefined>;
 
 /** What a page sends: the build every time, since the engine may have been closed */
 export interface DamageAsk {
@@ -127,6 +173,6 @@ export type DamageAnswer =
   | {
       ok: true;
       opened: EngineOpened;
-      said?: Array<number | false | EngineSupport[]>;
+      said?: Array<number | false | EngineSupport[] | EngineOther>;
     }
   | { ok: false; error: string };
