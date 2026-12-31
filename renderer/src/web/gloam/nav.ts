@@ -19,7 +19,8 @@ export const views = reactive({
     | "why"
     | "rules"
     | "damage",
-  farm: "where" as "where" | "atlas" | "tablets" | "bosses" | "pace" | "ritual",
+  farm: "where" as
+    "where" | "paths" | "atlas" | "tablets" | "bosses" | "pace" | "ritual",
   market: "selling" as
     | "bargains"
     | "selling"
@@ -218,6 +219,17 @@ export const AREAS: Area[] = [
         ],
       },
       {
+        name: "Endgame paths",
+        pages: [
+          farm(
+            "paths",
+            "Endgame paths",
+            "what to focus on, Doryani or Hilda, the hives and the rest, and why",
+            "jado atlas masters hive progression order focus choose league mechanic",
+          ),
+        ],
+      },
+      {
         name: "Atlas tree",
         pages: [farm("atlas", "Atlas tree", "next points for your farm")],
       },
@@ -398,6 +410,7 @@ export const PAGE_ART: Record<string, string> = {
   "character/deaths": "Lesser Life Flask",
   "build": "Orb of Augmentation",
   "farm/where": "Waystone (Tier 15)",
+  "farm/paths": "Breachstone",
   "farm/atlas": "Overseer Tablet",
   "farm/bosses": "Origin Core",
   "farm/ritual": "An Audience with the King",
@@ -447,6 +460,9 @@ export const wanted = reactive({
   price: "",
   boss: "",
   farm: "",
+  path: "",
+  /** the atlas tree to show, a TreeId */
+  tree: "",
   sold: "",
   rule: "",
   asked: 0,
@@ -486,6 +502,7 @@ export function show(to: Place, what?: string) {
     if (to.view === "prices") wanted.price = what;
     if (to.view === "bosses") wanted.boss = what;
     if (to.view === "where") wanted.farm = what;
+    if (to.view === "paths") wanted.path = what;
     if (to.view === "sold") wanted.sold = what;
     if (to.view === "rules") wanted.rule = what;
     wanted.asked += 1;

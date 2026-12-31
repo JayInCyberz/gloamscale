@@ -422,8 +422,20 @@ export const LOCKS: Record<string, string> = {
   "Armaments of Evil": NORTH,
 };
 
-export function pickFor(plan: TreePlan, node: AtlasNode) {
-  const name = plan.picks?.[node.n] ?? CORE_PICKS[node.n];
+/** Choices that don't make monsters stronger, for as long as your resistances
+ * are low. All of them can be changed any time. This app's rule of thumb. */
+const SAFER: Record<string, string> = {
+  "The Journey Ahead": "Rarity",
+  "Nemesis Rising": "Rarity",
+  "Grass Mastery": "Greater Currency",
+  "Shape the Chains": "Grow Quantity",
+  "Lord of the Pit": "Extension",
+  "Double or Nothing": "Nothing",
+  "Invigorated Sacrifices": "Repetition",
+};
+export function pickFor(plan: TreePlan, node: AtlasNode, frail = false) {
+  const guide = plan.picks?.[node.n] ?? CORE_PICKS[node.n];
+  const name = (frail && guide && SAFER[node.n]) || guide;
   return node.o?.find((o) => o.n === name) ?? null;
 }
 

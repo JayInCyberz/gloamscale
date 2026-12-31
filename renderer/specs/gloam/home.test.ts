@@ -171,6 +171,20 @@ describe("home", () => {
   });
 });
 
+describe("endgame row", () => {
+  const path = {
+    name: "Breach",
+    step: "Finish five Breaches",
+    why: "It pays by the monster.",
+  };
+  it("names the next step of your path, once you run maps", () => {
+    const row = (tier: number) =>
+      rows({}, { tier, path }).find((r) => r.id === "path");
+    expect(row(0)).toBeUndefined();
+    expect(row(8)!.title).toBe("Breach: finish five Breaches");
+  });
+});
+
 describe("atlas row", () => {
   const atlas = { name: "Dark Depths", tree: "Abyss tree", why: "Next." };
   const row = (...a: Parameters<typeof rows>) =>

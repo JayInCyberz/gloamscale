@@ -188,6 +188,7 @@ import { useMoney } from "./useMoney";
 import { useSales } from "./use-sales";
 import { useGoals } from "./use-goals";
 import { useAtlas } from "./use-atlas";
+import { useEndgame } from "./use-endgame";
 import { useNav } from "./use-nav";
 import { useTree } from "./use-tree";
 import { advise } from "./xp";
@@ -266,7 +267,11 @@ const atlasNext = computed(() => {
     const [s] = atlas.plan(id);
     if (!s) continue;
     const where = id === "main" ? "main tree" : `${TREES[id]} tree`;
-    const pick = pickFor(planFor(atlas.farm.value.id, id), s.node);
+    const pick = pickFor(
+      planFor(atlas.farm.value.id, id),
+      s.node,
+      endgame.frail.value,
+    );
     const what = pick
       ? `Choose ${pick.n}`
       : s.goal === s.node
@@ -279,6 +284,17 @@ const atlasNext = computed(() => {
     };
   }
   return null;
+});
+const endgame = useEndgame();
+const pathNext = computed(() => {
+  const { path, next, why } = endgame.focus.value;
+  return next
+    ? {
+        name: path.name,
+        step: next.step.text,
+        why: next.missing.length ? `First: ${next.missing.join(", ")}.` : why,
+      }
+    : null;
 });
 const farms = computed(() =>
   rankFarms({
@@ -305,6 +321,7 @@ const rows = computed(() =>
     build: compareBuild(cfg.value)?.todo ?? [],
     tier: tier.value,
     atlas: atlasNext.value,
+    path: pathNext.value,
     farms: farms.value,
     xp: xp.value.text,
     fmtEx,

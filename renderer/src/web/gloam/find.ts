@@ -3,6 +3,7 @@
 import { BOSSES } from "./bosses";
 import { CAMPAIGN } from "./campaign";
 import type { GloamConfig } from "./config";
+import { MASTERS, PATHS } from "./endgame";
 import type { FarmPick } from "./farms";
 import { CRAFT_ITEMS, TERMS, whatDoes } from "./glossary";
 import { PARTS } from "./home";
@@ -15,6 +16,7 @@ export type Kind =
   | "Yours"
   | "Boss"
   | "Farm"
+  | "Path"
   | "Craft"
   | "Word"
   | "Tablet"
@@ -186,6 +188,32 @@ export function collect(s: FindInput): Hit[] {
       weight: f.blockers.length ? 0.5 : 0.8,
       to: { tab: "farm", view: "where" },
       show: f.farm.id,
+    });
+  }
+  for (const p of PATHS) {
+    out.push({
+      id: `path:${p.id}`,
+      kind: "Path",
+      name: p.name,
+      value: "",
+      lines: [p.why, p.wait, ...p.choices.map((c) => `${c.ask} ${c.pick}`)],
+      also: `path endgame atlas ${p.where} ${p.choices.flatMap((c) => c.options.map((o) => o.n)).join(" ")}`,
+      weight: 0.3,
+      to: { tab: "farm", view: "paths" },
+      show: p.id,
+    });
+  }
+  for (const m of MASTERS) {
+    out.push({
+      id: `path:${m.id}`,
+      kind: "Path",
+      name: `${m.name}, Atlas Master`,
+      value: "",
+      lines: [m.gives, m.when, m.where, `First: ${m.steps[0].text}.`],
+      also: `path endgame atlas master masters ${Object.keys(m.options).join(" ")}`,
+      weight: 0.3,
+      to: { tab: "farm", view: "paths" },
+      show: m.id,
     });
   }
   for (const t of TYPES) {
