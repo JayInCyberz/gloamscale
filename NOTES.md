@@ -1,3 +1,9 @@
+**1.85: Prospero's Coins**
+
+- **Prospero's Coins, for Assassins.** Gems and jewels has a new section: press "Which mods are best for me?" and the app tries every prefix and suffix a coin can have on your whole build, for damage and for survival. It also lists the ones without a number that Eclipse runs on.
+- **Copy a coin in the game** and the tag and the Item page say what it does for you, and whether it beats the coins you wear. Until now the app said "Skip" to every coin. Read your character in once more, so it knows your coins.
+- **Prices:** the weekly change in the list says that it is counted in divines.
+
 **1.84: advice that fits your level**
 
 - **Campaign bonuses:** a "Tick all" button, so you only untick what you skipped (Farm, XP and campaign).

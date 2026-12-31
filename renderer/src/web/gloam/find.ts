@@ -103,7 +103,7 @@ export function collect(s: FindInput): Hit[] {
       lines: [
         ...(p.change
           ? [
-              `${p.change > 0 ? "Up" : "Down"} ${Math.round(Math.abs(p.change))}% in 7 days.`,
+              `${p.change > 0 ? "Up" : "Down"} ${Math.round(Math.abs(p.change))}% in 7 days, counted in divines.`,
             ]
           : []),
         ...(does ? [does] : []),

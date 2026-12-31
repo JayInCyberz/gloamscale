@@ -377,9 +377,13 @@ export function fullOf(
 const num = (n: Known | undefined) => (typeof n === "number" ? n : undefined);
 
 /** What one more mod would add; null when the engine doesn't know the line */
-export const lineAdds = (cfg: GloamConfig, skill: EngineSkill, line: string) =>
-  about(cfg, skill, { kind: "lines", what: line }, line) as
-    number | null | undefined;
+export const lineAdds = (
+  cfg: GloamConfig,
+  skill: EngineSkill,
+  line: string,
+  /** "linesGuard": to what it takes to kill you instead */
+  kind: "lines" | "linesGuard" = "lines",
+) => about(cfg, skill, { kind, what: line }, line) as number | null | undefined;
 
 /** What another gem, or another level of one, does for a skill */
 export const gemAdds = (cfg: GloamConfig, skill: EngineSkill, swap: GemSwap) =>

@@ -1,5 +1,6 @@
 // The item sheet on the browser page, and the few words of the tag in the game.
 // No Vue here, so the rules can be tested alone.
+import { isCoin } from "./prospero";
 import { ItemCategory, ItemRarity, ParsedItem } from "@/parser";
 import {
   Element,
@@ -75,12 +76,12 @@ export function modRows(
     fitOf(forYou(mods, style), cfg.weights, base, cfg.useCaps);
   const whole = score(all);
   const tablet = isTablet(item) ? readTablet(item).lines : null;
+  const unrated = UNRATED.has(item.category) || isCoin(item);
   const rate = (ref: string, side: string, pull: number): Rating | null => {
-    if (side === "implicit" && (tablet || UNRATED.has(item.category)))
-      return null;
+    if (side === "implicit" && (tablet || unrated)) return null;
     if (tablet)
       return GRADES[tablet.find((x) => x.line.ref === ref)?.line.grade ?? 0];
-    if (UNRATED.has(item.category)) return null;
+    if (unrated) return null;
     // it is bought for its name, and the bar shows how well it rolled
     if (item.rarity === ItemRarity.Unique) return null;
     return pull >= SELLS ? "good" : pull >= 0.8 ? "average" : "bad";

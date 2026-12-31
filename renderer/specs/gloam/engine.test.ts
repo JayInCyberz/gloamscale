@@ -274,6 +274,27 @@ describe("the damage engine", () => {
     ).toEqual([false]);
   });
 
+  it("counts every line of a mod, for damage and for staying alive", () => {
+    const { skills } = open(read("pob-mixed.xml"));
+    const { group, active } = named(skills, "Spark");
+    const at = { group, active };
+    const RES = "+11% to all Elemental Resistances";
+    const LIFE = "10% increased maximum Life";
+    const [res, life, two, part] = pob.ask({
+      do: "linesGuard",
+      ...at,
+      list: [RES, LIFE, `${RES}\n${LIFE}`, `${LIFE}\nMakes the moon wobble`],
+    }) as number[];
+    expect(life).toBeGreaterThan(0);
+    expect(two).toBeGreaterThan(Math.max(res, life));
+    expect(part).toBeCloseTo(life, 9);
+    // and it is gone again afterwards
+    expect(pob.ask({ do: "linesGuard", ...at, list: [LIFE] })[0]).toBeCloseTo(
+      life,
+      9,
+    );
+  });
+
   describe("gems and passive points", () => {
     const data = openTree(
       JSON.parse(read("../../public/data/gloam/passive-tree.json")) as RawTree,

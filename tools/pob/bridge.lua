@@ -484,19 +484,23 @@ function DO.skills(a)
 	return out
 end
 
---- The same for single lines, as if one more mod like it were on your gear
-function DO.lines(a)
-	local config = build.configTab
-	return each(a, function(line)
+--- The same for a mod, as if one more like it were on your gear. One with several
+--- lines counts with those that can be read.
+local function mod(text)
+	local config, all = build.configTab, {}
+	for line in text:gmatch("[^\n]+") do
 		local mods, rest = modLib.parseMod(line)
-		if not mods or (rest and rest:match("%S")) then return nil end
-		config:BuildModList()
-		for _, mod in ipairs(mods) do
-			config.modList:AddMod(modLib.setSource(mod, "Gloamscale"))
+		if mods and not (rest and rest:match("%S")) then
+			for _, m in ipairs(mods) do all[#all + 1] = m end
 		end
-		return function() config:BuildModList() end
-	end)
+	end
+	if #all == 0 then return nil end
+	config:BuildModList()
+	for _, m in ipairs(all) do config.modList:AddMod(modLib.setSource(m, "Gloamscale")) end
+	return function() config:BuildModList() end
 end
+function DO.lines(a) return each(a, mod) end
+function DO.linesGuard(a) return each(a, mod, true) end
 
 --- For the tests: a piece as Path of Building reads it
 function DO.read(a)

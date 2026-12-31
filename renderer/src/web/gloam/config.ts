@@ -129,6 +129,8 @@ export interface CharacterInfo {
   unread: string[];
   /** what sits in the tree's jewel sockets; missing when read before 1.39 */
   jewels?: WornJewel[];
+  /** the mods of each Prospero's Coin; missing when read before 1.85 */
+  coins?: string[][];
   /** the Path of Building code itself, for the damage engine; missing before 1.57 */
   code?: string;
   /** the slots that had something in them then */

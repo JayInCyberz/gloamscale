@@ -557,6 +557,18 @@ function readGear(root: Node, set: Node | undefined) {
   return { gear, unread };
 }
 
+/** What an Assassin's two coins do */
+function readCoins(root: Node, set: Node | undefined): string[][] {
+  const byId = new Map(
+    kids(kid(root, "Items"), "Item").map((n) => [n.attr.id, n.text]),
+  );
+  return kids(set, "Slot").flatMap(({ attr }) => {
+    const raw = /^Prospero's Coin \d$/.test(attr.name) && byId.get(attr.itemId);
+    const it = raw && readPobItem(raw);
+    return it ? [it.explicits.map((m) => m.line)] : [];
+  });
+}
+
 /** Jewels belong to the tree in use, not to a gear set */
 function readJewels(root: Node): WornJewel[] {
   const tree = kid(root, "Tree");
@@ -742,6 +754,7 @@ export async function readCharacter(input: string): Promise<PobCharacter> {
       main: groups.find((g) => g.at === mainAt)?.skills.map((s) => s.name),
       unread,
       jewels: readJewels(root),
+      coins: readCoins(root, sets[active]),
       ...(bonuses && { bonuses: true as const }),
     },
   };

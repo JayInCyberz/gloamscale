@@ -84,6 +84,7 @@
       </section>
 
       <support-ranks />
+      <coin-ranks />
 
       <section data-test="jewels">
         <h3 class="font-poe-sc text-lg text-gray-100">Jewels</h3>
@@ -258,6 +259,7 @@
 
 <script setup lang="ts">
 import ItemArt from "@/web/ui/ItemArt.vue";
+import CoinRanks from "./CoinRanks.vue";
 import { computed, shallowRef } from "vue";
 import { AppConfig, saveConfig } from "../Config";
 import { isEclipse } from "./coach";
