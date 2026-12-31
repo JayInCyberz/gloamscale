@@ -254,6 +254,12 @@ function DO.open(a)
 	if a.tree and #a.tree > 0 then grow(a.tree, a.class) end
 	build.buildFlag = true
 	runCallback("OnFrame")
+	-- it keeps an error to itself, and shows an empty build
+	if launch.promptMsg then
+		local said = launch.promptMsg:gsub("%^%d", "")
+		launch.promptMsg = nil
+		error(said, 0)
+	end
 	local list = {}
 	for i, g in ipairs(build.skillsTab.socketGroupList) do
 		if g.enabled and g.source ~= "Default Attack" then

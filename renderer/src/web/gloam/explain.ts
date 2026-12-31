@@ -36,6 +36,10 @@ export function sayDamage(s: PlayStyle): string[] {
     out.push(
       `The damage comes from ${s.main}, a spell. It brings its own damage, which grows with the gem's level, so skill levels and spell damage count and the damage on your weapon doesn't.`,
     );
+  else if (f.weapons.length && f.weapons.every((w) => /Shield|Targe/.test(w)))
+    out.push(
+      `The damage comes from ${s.main}, an attack with your shield. The better the shield, the harder it hits, and what is on the weapon in your other hand counts for little.`,
+    );
   else
     out.push(
       `The damage comes from ${s.main}, ${f.kinds.has("Melee") ? "a melee attack" : f.kinds.has("Projectile") ? "an attack with projectiles" : "an attack"}. It starts from your weapon, so a better weapon raises everything that comes after it.`,
@@ -87,7 +91,10 @@ const THINGS: Record<string, [string, string?, string?]> = {
     "freeze",
   ],
   "Shock": ["A shocked enemy takes 20% more from everything you do.", "shock"],
-  "Ignite": ["A burning enemy sets up the skill that spends the fire.", "ignite"],
+  "Ignite": [
+    "A burning enemy sets up the skill that spends the fire.",
+    "ignite",
+  ],
   "Broken Armour": [
     "With its armour gone an enemy takes more from physical hits.",
     "break",
@@ -96,14 +103,20 @@ const THINGS: Record<string, [string, string?, string?]> = {
     "One skill stores damage in the enemy and another pulls it out.",
     "impale",
   ],
-  "Pin": ["A pinned enemy stands still, so everything you aim hits.", "electrocute"],
+  "Pin": [
+    "A pinned enemy stands still, so everything you aim hits.",
+    "electrocute",
+  ],
   "Heavy Stun": [
     "A stunned enemy stands still for some seconds, which is when the big skill goes in.",
     "stun",
   ],
   "Poison": ["The poison on the enemy feeds the second skill.", "bleed"],
   "Bleeding": ["The bleeding on the enemy feeds the second skill.", "bleed"],
-  "Exposure": ["It lowers resistances, so every elemental hit does more.", "resist"],
+  "Exposure": [
+    "It lowers resistances, so every elemental hit does more.",
+    "resist",
+  ],
   "Withered": ["Damage over time does more for each layer of it.", "ailments"],
   "Power Charge": [
     "The charges do nothing by themselves. They are ammunition for the skill that spends them.",
@@ -120,8 +133,14 @@ const THINGS: Record<string, [string, string?, string?]> = {
     "chain",
     "passives or gear",
   ],
-  "Cold Infusion": ["Pick it up, and the next skill that uses it gets stronger.", "chain"],
-  "Fire Infusion": ["Pick it up, and the next skill that uses it gets stronger.", "chain"],
+  "Cold Infusion": [
+    "Pick it up, and the next skill that uses it gets stronger.",
+    "chain",
+  ],
+  "Fire Infusion": [
+    "Pick it up, and the next skill that uses it gets stronger.",
+    "chain",
+  ],
   "Lightning Infusion": [
     "Pick it up, and the next skill that uses it gets stronger.",
     "chain",
@@ -139,7 +158,11 @@ const THINGS: Record<string, [string, string?, string?]> = {
     "chain",
     "fighting: each skill fills its own in its own way",
   ],
-  "Rage": ["Each point is 1% more attack damage, until it is spent.", "rage", "passives or gear"],
+  "Rage": [
+    "Each point is 1% more attack damage, until it is spent.",
+    "rage",
+    "passives or gear",
+  ],
   "Combo": [
     "Quick strikes build it and the finisher spends it.",
     "chain",
@@ -150,7 +173,10 @@ const THINGS: Record<string, [string, string?, string?]> = {
     undefined,
     "anything you kill, unless it was frozen: those shatter and leave no corpse",
   ],
-  "Parried": ["A parried enemy takes 50% more attack damage for 2 seconds.", undefined],
+  "Parried": [
+    "A parried enemy takes 50% more attack damage for 2 seconds.",
+    undefined,
+  ],
 };
 /** what a hit of that type does by itself */
 const BY_NATURE: Record<string, string> = {
@@ -159,7 +185,8 @@ const BY_NATURE: Record<string, string> = {
   Ignite: "Fire",
 };
 /** "your Slams, Warcries, and Shield Charge will instantly shatter them all" */
-const SETS_OFF = /your ([\w, ]+?) will (?:instantly )?(?:shatter|detonate|explode)/i;
+const SETS_OFF =
+  /your ([\w, ]+?) will (?:instantly )?(?:shatter|detonate|explode)/i;
 
 export function feedsOf(cfg: GloamConfig, data: WhyData): Feed[] {
   const skills = cfg.character?.skills ?? [];
@@ -233,28 +260,44 @@ export interface SupportWhy {
   job: string;
 }
 const JOBS: Array<[RegExp, string]> = [
-  [/Area of Effect|area|radius/i, "Reach"],
-  [/cost/i, "Mana"],
-  [/duration|last/i, "Lasts longer"],
-  [/cooldown/i, "Used more often"],
-  [/Cast Speed|Attack Speed|Skill Speed|faster/i, "Speed"],
-  [/Projectile|Chain|Fork|Pierce|Return/i, "Hits more enemies"],
-  [/Freeze|Chill|Stun|Pin|Electrocute|Immobilis|Slow|Maim|Hinder/i, "Control"],
-  [/Curse|Exposure|Mark/i, "Weakens enemies"],
-  [/Charge|Infusion|Rage|Remnant|Combo/i, "Fuel for other skills"],
-  [/Life|Energy Shield|Recover|Leech|Guard|Armour|Block/i, "Keeps you alive"],
-  [/Damage/i, "Damage"],
+  [
+    /(?:more|increased) (?:[\w-]+ )*Damage|(?:as|Gain) (?:Extra|\d+% of Damage)|to Level of|Penetrat/i,
+    "Damage",
+  ],
+  [
+    /Break\w* (?:[\w%]+ )*Armour|Armour Break|Curse|Exposure|\bMark/i,
+    "Weakens enemies",
+  ],
+  [/Area of Effect|centred on|wider/i, "Reach"],
+  [/Cost Efficiency|(?:less|reduced|lower\w*) (?:\w+ )*cost/i, "Mana"],
+  [/cooldown|\bLimit\b|Seal|Repeat/i, "Used more often"],
+  [/Speed|faster|Detonation Time/i, "Speed"],
+  [/Projectile|Chain|Fork|Pierce|Return|fissure|Splash/i, "Hits more enemies"],
+  [
+    /Freeze|Chill|Stun|Pin\b|Electrocute|Immobilis|Slow|Maim|Hinder|Daze/i,
+    "Control",
+  ],
+  [/Charge|Infusion|Rage|Remnant|Combo|Impale|Glory/i, "Fuel for other skills"],
+  [/duration|lasts/i, "Lasts longer"],
+  [
+    /Leech|Recover|Guard|Block|Life|take \d+% less|Energy Shield/i,
+    "Keeps you alive",
+  ],
+  [/Damage|Cull/i, "Damage"],
 ];
 export function supportWhy(name: string, data: WhyData): SupportWhy {
   const [says, lines] = data.supports[name] ?? ["", []];
   // what it gives counts, not what it takes
-  const good = lines.filter((l) => !/\b(less|reduced)\b/.test(l));
-  const text = `${says} ${good.join(" ")}`;
+  const good = lines.filter(
+    (l) => !/\b(less|reduced|penalty)\b/.test(l) || /take \d+% less/.test(l),
+  );
+  // its numbers tell more than its text, which names what it can't support too
+  const of = (text: string) => JOBS.find(([re]) => re.test(text))?.[1];
   return {
     name,
     says,
     lines,
-    job: says ? (JOBS.find(([re]) => re.test(text))?.[1] ?? "") : "",
+    job: of(good.join(" ")) ?? of(says.replace(/Cannot.*/, "")) ?? "",
   };
 }
 
@@ -280,7 +323,10 @@ export interface TreeWhy {
   points: number;
 }
 const THEMES: Array<[string, RegExp]> = [
-  ["Attributes and the road between", /^\+\d+ to (?:any |all )?(?:Strength|Dexterity|Intelligence|Attributes?)$/],
+  [
+    "Attributes and the road between",
+    /^\+\d+ to (?:any |all )?(?:Strength|Dexterity|Intelligence|Attributes?)$/,
+  ],
   ["Minions and companions", /Minion|Companion/],
   ["Critical hits", /Critical/],
   ["Speed", /(?:Attack|Cast|Skill|Projectile) Speed|Cooldown/],
@@ -372,6 +418,7 @@ export interface Layer {
 const num = (n: number) => Math.round(n).toLocaleString("en-US");
 export function layersOf(s: EngineStats): Layer[] {
   const out: Layer[] = [];
+  if (!s.life) return out;
   const pool = s.life + s.shield;
   if (s.life <= 1 && s.shield > 0)
     out.push({
@@ -443,6 +490,7 @@ export function layersOf(s: EngineStats): Layer[] {
 }
 /** What hurts it most, from the biggest hits it lives through */
 export function weakTo(s: EngineStats): string {
+  if (!s.life) return "";
   const all = (
     [
       ["physical", s.maxPhys],
@@ -479,15 +527,19 @@ const STAT_WHY: Record<string, string> = {
     "A level raises the skill's own multiplier, on top of everything else you have.",
   skillLevel:
     "A level raises the damage the skill brings by itself, on top of everything else.",
-  minionLevel: "The only stat that makes minions both hit harder and live longer.",
-  physPct: "It multiplies the weapon's own damage, before anything else counts.",
+  minionLevel:
+    "The only stat that makes minions both hit harder and live longer.",
+  physPct:
+    "It multiplies the weapon's own damage, before anything else counts.",
   flatPhys: "Damage added to each hit, which all your increases then multiply.",
-  flatLight: "Damage added to each hit, which all your increases then multiply.",
+  flatLight:
+    "Damage added to each hit, which all your increases then multiply.",
   flatFire: "Damage added to each hit, which all your increases then multiply.",
   flatCold: "Damage added to each hit, which all your increases then multiply.",
   attackSpeed: "More hits a second, and you stand still for less time.",
   critDamage: "What a crit adds. It is worth more the more often you crit.",
-  critChance: "Crits double a hit and more, so chance and crit damage go together.",
+  critChance:
+    "Crits double a hit and more, so chance and crit damage go together.",
   moveSpeed: "Not being hit is the cheapest defence.",
   life: "The pool that hits have to get through.",
   es: "The pool that hits have to get through, and it refills by itself.",
@@ -495,10 +547,14 @@ const STAT_WHY: Record<string, string> = {
   armourStat: "Takes the edge off many small physical hits.",
   spirit: "Pays for skills that stay on.",
   rarity: "More loot. It does nothing in a fight.",
-  coldRes: "Up to the cap of 75% each point takes off more than the one before.",
-  fireRes: "Up to the cap of 75% each point takes off more than the one before.",
-  lightRes: "Up to the cap of 75% each point takes off more than the one before.",
-  chaosRes: "Little gear has it, and chaos damage takes double from energy shield.",
+  coldRes:
+    "Up to the cap of 75% each point takes off more than the one before.",
+  fireRes:
+    "Up to the cap of 75% each point takes off more than the one before.",
+  lightRes:
+    "Up to the cap of 75% each point takes off more than the one before.",
+  chaosRes:
+    "Little gear has it, and chaos damage takes double from energy shield.",
 };
 const EL_KEY = {
   cold: "coldRes",
@@ -515,8 +571,9 @@ export function gearWhy(cfg: GloamConfig): GearWhy {
         name: w.name,
         slot: slotWords(w.slot),
         lines:
-          (w.text ? cardOf(w.text).explicits : uniqueNamed(w.name)?.explicits) ??
-          [],
+          (w.text
+            ? cardOf(w.text).explicits
+            : uniqueNamed(w.name)?.explicits) ?? [],
       });
       continue;
     }
@@ -557,7 +614,9 @@ export interface SkillWhy {
 export function skillsWhy(cfg: GloamConfig, data: WhyData): SkillWhy[] {
   const main = styleOf(cfg).main;
   const roles = new Map(
-    rolesOf(cfg).flatMap((r: Role) => r.skills.map((s) => [s.name, r.name])),
+    rolesOf(cfg)
+      .filter((r) => r.name !== "Not known")
+      .flatMap((r: Role) => r.skills.map((s) => [s.name, r.name])),
   );
   const seen = new Set<string>();
   return (cfg.character?.skills ?? [])

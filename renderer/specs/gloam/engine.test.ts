@@ -40,6 +40,32 @@ describe("the damage engine", () => {
     expect(each("Contagion").own).toBeCloseTo(44.4, 2);
   });
 
+  it("says what keeps the build alive", () => {
+    const { stats } = open(xmlOf(read("pob-import.txt")));
+    expect(stats.life).toBeGreaterThan(0);
+    expect(stats.maxPhys).toBeGreaterThan(0);
+    expect(stats.fire).toBeLessThanOrEqual(90);
+    for (const n of Object.values(stats)) expect(Number.isFinite(n)).toBe(true);
+  });
+
+  it("puts other skills in the main one's place, and takes them out again", () => {
+    const { skills } = open(xmlOf(read("pob-import.txt")));
+    const s = named(skills, "Shadow Assault");
+    const at = { group: s.group, active: s.active };
+    const [same, blade, wrong, none] = pob.ask({
+      do: "skills",
+      ...at,
+      list: ["Shadow Assault", "Blade of Night", "Rapid Shot", "No such skill"],
+    });
+    if (!same || !blade) throw new Error("not worked out");
+    expect(same.own).toBeCloseTo(s.own, 0);
+    expect(blade.own).not.toBeCloseTo(same.own, 0);
+    expect(blade.fits).toBeGreaterThan(0);
+    // a dagger can't fire a crossbow
+    expect([wrong, none]).toEqual([false, false]);
+    expect(pob.ask({ do: "compare", ...at, list: [[]] })).toEqual([0]);
+  });
+
   it("reads a build code and compares pieces of it", () => {
     const xml = xmlOf(read("pob-import.txt"));
     const { skills } = open(xml);

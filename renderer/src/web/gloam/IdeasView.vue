@@ -30,7 +30,7 @@
         :class="$style.build"
         data-test="idea"
       >
-        <item-art :named="b.main" category="Gem" :size="2.75" />
+        <item-art :named="b.art ?? b.main" category="Gem" :size="2.75" />
         <div class="min-w-0 flex-1" :class="$style.text">
           <p class="flex flex-wrap items-baseline gap-x-3">
             <b class="text-gray-100">{{ b.name }}</b>
@@ -49,12 +49,10 @@
             {{ b.weak }}
           </p>
           <p class="tnum text-gray-400">
-            Played to level {{ b.level }} by {{ b.by }}, seen
-            {{ dayOf(b.day) }}{{ b.cost ? `, cost ${b.cost}` : "" }}.
-            <template v-if="b.checked">
-              Path of Building gives it {{ num(b.checked.damage) }} damage a
-              second on a pinnacle boss.
-            </template>
+            Played to level {{ b.level }} by {{ b.by }}, seen {{ dayOf(b.day)
+            }}{{ b.cost ? `, cost ${b.cost}` : "" }}. Path of Building gives it
+            about {{ num(b.damage) }} damage a second against a pinnacle boss.
+            {{ b.note }}
           </p>
           <div class="mt-1 flex flex-wrap items-center gap-2">
             <button
@@ -155,10 +153,10 @@
 
     <why-box title="Where these come from">
       <p>
-        The shares are from {{ SHARES_FROM.site }}, {{ dayOf(SHARES_FROM.day) }}:
-        {{ num(SHARES_FROM.of) }} characters of level 90 and up in the trade
-        league. They count the ascendancy and not the single build, which is
-        rarer still.
+        The shares are from {{ SHARES_FROM.site }},
+        {{ dayOf(SHARES_FROM.day) }}: {{ num(SHARES_FROM.of) }} characters of
+        level 90 and up in the trade league. They count the ascendancy and not
+        the single build, which is rarer still.
       </p>
       <p>
         The builds were found on public build sites in the last weeks of
@@ -173,16 +171,10 @@
 // Builds off the beaten path: ones that others have shown to work, and what
 // other skills would do on your own gear.
 import { computed, shallowRef } from "vue";
-import { AppConfig } from "../Config";
+import { AppConfig, saveConfig } from "../Config";
 import ItemArt from "../ui/ItemArt.vue";
 import { SHELF } from "./builds";
-import {
-  engine,
-  nameOf,
-  otherSkill,
-  pickSkill,
-  skillsOf,
-} from "./full-damage";
+import { engine, nameOf, otherSkill, pickSkill, skillsOf } from "./full-damage";
 import { signed } from "./gains";
 import { go } from "./nav";
 import {
@@ -229,6 +221,10 @@ async function openIt(b: OffMeta) {
   error.value = null;
   try {
     await read(b.link, "guide", b.name);
+    // many a code doesn't say which skill it is about
+    for (const set of cfg.value.guide?.skillSets ?? [])
+      if (set.skills.some((x) => x.name === b.main)) set.main = [b.main];
+    saveConfig();
     whose.value = "guide";
     go({ tab: "character", view: "why" });
   } catch (e) {

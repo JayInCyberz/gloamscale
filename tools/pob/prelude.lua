@@ -17,7 +17,6 @@ end
 jit = { opt = { start = function() end }, off = function() end, on = function() end, version = "" }
 package.preload.jit = function() return jit end
 package.preload["lua-utf8"] = function() return setmetatable({}, { __index = string }) end
-package.preload.sha1 = function() return {} end
 local function clean(n)
 	n = n:gsub("^%./", "")
 	repeat local k; n, k = n:gsub("[^/]+/%.%./", "", 1) until k == 0

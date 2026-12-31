@@ -159,10 +159,10 @@ export type EngineAnswer<A extends EngineAsk> = A extends AskOpen
     ? [EngineSupport[]]
     : A extends { do: "skills" }
       ? Array<EngineOther | false>
-    : A extends AskSkill
-      ? /** 0.1 = 10% more; false when it can't be worked out */
-        Array<number | false>
-      : Record<string, number | string | undefined>;
+      : A extends AskSkill
+        ? /** 0.1 = 10% more; false when it can't be worked out */
+          Array<number | false>
+        : Record<string, number | string | undefined>;
 
 /** What a page sends: the build every time, since the engine may have been closed */
 export interface DamageAsk {

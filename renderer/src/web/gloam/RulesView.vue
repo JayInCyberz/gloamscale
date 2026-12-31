@@ -39,10 +39,7 @@
         {{ r.so }}
         <span v-if="r.thumb" class="text-gray-400">(A rule of thumb.)</span>
       </p>
-      <why-box
-        v-if="whyData && r.words.length"
-        title="In the game's own words"
-      >
+      <why-box v-if="whyData && r.words.length" title="In the game's own words">
         <p v-for="w in r.words" :key="w">
           <b class="text-gray-100">{{ whyData.words[w]?.[0] }}</b>
           <span class="block whitespace-pre-line">{{
@@ -54,9 +51,9 @@
     <why-box title="Where this comes from">
       <p>
         The rules are from {{ SOURCES.words }}, and the numbers those leave out
-        are from {{ SOURCES.pob }}{{
-          whyData ? `, both for patch ${whyData.patch}` : ""
-        }}. What to do with a rule, in the brighter line, is this app's advice.
+        are from {{ SOURCES.pob
+        }}{{ whyData ? `, both for patch ${whyData.patch}` : "" }}. What to do
+        with a rule, in the brighter line, is this app's advice.
       </p>
     </why-box>
   </div>

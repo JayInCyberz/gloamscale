@@ -1,6 +1,6 @@
 // Builds few people play that someone has shown to work. Each was played to
 // endgame by the person named, and its code was opened and worked out in the
-// app's own damage engine (`checked`). Written by hand; goes stale with a patch,
+// app's own damage engine (`damage`, 2026-12-31). Written by hand; goes stale with a patch,
 // so every entry carries its dates and the page says so.
 import type { GloamConfig } from "./config";
 import { deals, factsOf, type PlayStyle } from "./style";
@@ -49,6 +49,8 @@ export interface OffMeta {
   ascendancy: string;
   /** the skill it is built on */
   main: string;
+  /** whose picture to show, when that skill has none */
+  art?: string;
   link: string;
   by: string;
   /** the level it was played to, and the day it was last seen */
@@ -59,8 +61,10 @@ export interface OffMeta {
   how: string[];
   needs: string;
   weak: string;
-  /** Path of Building's numbers for the code as it is, by the app's engine */
-  checked?: { damage: number; pool: number; day: string };
+  /** the app's engine on the code as it is, against a pinnacle boss */
+  damage: number;
+  /** what that number leaves out or takes for granted */
+  note?: string;
 }
 
 export const OFF_META: OffMeta[] = [
@@ -75,6 +79,8 @@ export const OFF_META: OffMeta[] = [
     level: 93,
     day: "2026-12-27",
     cost: "about 4 exalted",
+    damage: 22_900,
+    note: "It is one totem's work and leaves out what the impales add, so it plays stronger than it reads. It has beaten Xesht.",
     how: [
       "Spell Totem casts Bonestorm for you, so you never stand still to channel it.",
       "Bonestorm's shrapnel impales, which stores damage in the enemy, and an attack of yours pulls it out.",
@@ -89,17 +95,19 @@ export const OFF_META: OffMeta[] = [
     className: "Druid",
     ascendancy: "Oracle",
     main: "Bone Cage",
-    link: "https://poe.ninja/poe2/pob/3593f",
+    link: "https://maxroll.gg/poe2/pob/r07jhq0e",
     by: "Patrik3791",
     level: 94,
     day: "2026-12-30",
     cost: "about 1.8 divine",
+    damage: 121_800,
     how: [
       "Bone Cage raises its spikes around whoever casts it. Cast by a totem in the middle of a pack, the spikes are where the enemies are and not where you are.",
       "The spikes pin what touches them, so the pack stands still while the totem goes on.",
     ],
-    needs: "Power or endurance charges for the totems.",
-    weak: "Its damage a second is modest, so long boss fights take patience.",
+    needs:
+      "Power or endurance charges for the totems. The one that was played wears a Mageblood, which the cost may not include.",
+    weak: "It has no evasion and little armour. One physical hit of about 2,900 kills it, so let the totems stand closer than you.",
   },
   {
     id: "father-frost",
@@ -111,13 +119,16 @@ export const OFF_META: OffMeta[] = [
     by: "Kelvynn PoE",
     level: 96,
     day: "2026-12-28",
-    cost: "about 2 divine, without its Mageblood",
+    cost: "about 2 divine",
+    damage: 3_245_800,
+    note: "It counts on steady crits to keep the energy coming.",
     how: [
       "The Whispering Ice is a staff that gives 2% spell damage for every 10 intelligence, so attributes on gear and tree turn into damage.",
       "Its Icestorm hits many times, each crit gives energy, and Cast on Critical turns that into comets.",
       "The staff also lowers elemental resistances by more than half on hit, so no curse is needed for that.",
     ],
-    needs: "The Whispering Ice, and as much intelligence as you can get.",
+    needs:
+      "The Whispering Ice, and as much intelligence as you can get. This one also wears a Mageblood, which the cost may not include.",
     weak: "It lives on energy shield with 1 life. Until the comets have energy, nothing much happens.",
   },
   {
@@ -130,6 +141,8 @@ export const OFF_META: OffMeta[] = [
     by: "SoloHood",
     level: 93,
     day: "2026-12-25",
+    damage: 274_400,
+    note: "The screams come on top, about as much again while the target stays pinned.",
     how: [
       "Screamcatcher lets off Eternal Screams whenever you pin something, and Bone Cage pins everything it touches.",
       "Sine Aequo halves what it takes to pin, so the staff goes off on enemies that would otherwise shrug it off.",
@@ -149,12 +162,16 @@ export const OFF_META: OffMeta[] = [
     level: 95,
     day: "2026-12-30",
     cost: "about 39 exalted",
+    damage: 132_300,
+    note: "That is its Comet, which it uses on bosses. Ice Nova itself does 52,000 and clears the packs.",
     how: [
-      "Ice Nova bursts around you, or around a Frostbolt if you aim near one, so you can fight from a distance.",
-      "It chills and freezes whole packs, which is a defence as much as an attack.",
+      "Ice Nova bursts around you, and it freezes whole packs, which is a defence as much as an attack.",
+      "Frost Bomb leaves cold infusions, and the next Ice Nova that picks one up gets stronger.",
+      "Orb of Storms does the same for Frost Wall with lightning.",
     ],
-    needs: "A big energy shield, since you are often close.",
-    weak: "Enemies that resist cold, until something lowers their resistance.",
+    needs:
+      "A big energy shield, since you are often close. This one has 10,000 with chaos resistance on top.",
+    weak: "Many buttons, and slow on the hardest bosses. It is safe rather than strong.",
   },
   {
     id: "shield-wall",
@@ -166,29 +183,13 @@ export const OFF_META: OffMeta[] = [
     by: "BitJoker",
     level: 96,
     day: "2026-12-25",
+    damage: 119_400,
     how: [
       "Shield Wall puts a row of earth in the ground. Any warcry or slam of yours shatters all of it at once.",
-      "The damage comes from the shield, so the armour you want for defence is what you hit with.",
+      "The more armour the shield has, the harder it hits, so what keeps you alive is also what you hit with.",
     ],
     needs: "A shield with a lot of armour, and warcries that are ready often.",
-    weak: "Two steps for every pack: wall, then shout.",
-  },
-  {
-    id: "crit-wall",
-    name: "Critical Shield Wall",
-    className: "Warrior",
-    ascendancy: "Warbringer",
-    main: "Shield Wall",
-    link: "https://poe2db.tw/pob/8C4uc23GU1",
-    by: "KawaiiSorrow",
-    level: 95,
-    day: "2026-12-15",
-    how: [
-      "The same wall, built for critical hits instead of plain damage.",
-      "Blood Magic pays for skills with life, so no point or mod has to go into mana.",
-    ],
-    needs: "Crit chance from the tree and a good shield.",
-    weak: "Skills cost life, so you hurt yourself a little in every fight.",
+    weak: "Two steps for every pack: wall, then shout. It is the sturdiest one here, not the fastest.",
   },
   {
     id: "infernal-step",
@@ -201,29 +202,15 @@ export const OFF_META: OffMeta[] = [
     level: 89,
     day: "2026-12-14",
     cost: "the sword was about 0.07 divine",
+    damage: 83_600,
+    note: "More flames mean more damage, and more taken.",
     how: [
       "Oro's Sacrifice carries the skill. Each use teleports you into an enemy and marks you with a flame.",
       "Every flame raises the damage you do, the strikes you make and the damage you take. You ride it as high as your defences let you.",
     ],
-    needs: "Oro's Sacrifice, from level 54, and fire resistance to stand your own fire.",
+    needs:
+      "Oro's Sacrifice, from level 54, and fire resistance to stand your own fire.",
     weak: "It hurts you by design. Not one for hardcore.",
-  },
-  {
-    id: "permafrost-frag",
-    name: "Freeze and shatter crossbow",
-    className: "Mercenary",
-    ascendancy: "Witchhunter",
-    main: "Fragmentation Rounds",
-    link: "https://pobb.in/2_w0lCGKSNgF",
-    by: "Bigdaddy",
-    level: 90,
-    day: "2026-12-13",
-    how: [
-      "Permafrost Bolts freeze very well. Fragmentation Rounds then use up the freeze for an explosion.",
-      "Two buttons, and each does nothing special without the other. It is a good first lesson in how skills feed each other.",
-    ],
-    needs: "A crossbow with good damage. Nothing unique.",
-    weak: "Bosses freeze slowly, so there the big explosion comes only now and then.",
   },
   {
     id: "falling-thunder",
@@ -236,12 +223,14 @@ export const OFF_META: OffMeta[] = [
     level: 95,
     day: "2026-12-18",
     cost: "about 1.5 divine",
+    damage: 4_026_800,
+    note: "Only for slams with power charges behind them.",
     how: [
       "Falling Thunder spends power charges to send lightning out of the slam.",
       "Redflare Conduit gives charges on hit and room for three more, so the next slam is loaded by the last one.",
     ],
     needs: "Redflare Conduit.",
-    weak: "The body armour empties the charges when they are full and shocks you, so spend them before that.",
+    weak: "The body armour empties the charges when they are full and shocks you, so spend them before that. Elemental resistances were under the cap when it was read, so fix those.",
   },
   {
     id: "rapid-shot",
@@ -254,6 +243,7 @@ export const OFF_META: OffMeta[] = [
     level: 92,
     day: "2026-12-30",
     cost: "about 114 exalted",
+    damage: 4_172_100,
     how: [
       "A crossbow with a big clip of heated bolts: hold the button and sweep.",
       "Every bolt is a hit from the weapon, so flat damage on gear counts many times a second.",
@@ -266,12 +256,15 @@ export const OFF_META: OffMeta[] = [
     name: "Mighty Silverfist companion",
     className: "Huntress",
     ascendancy: "Spirit Walker",
-    main: "Companion",
+    main: "Companion: Mighty Silverfist",
+    art: "Tame Beast",
     link: "https://pobb.in/f3GLc1f0S-id",
     by: "Jrad",
     level: 90,
     day: "2026-12-29",
     cost: "self-found, on ordinary rares",
+    damage: 99_700,
+    note: "That is one beast. The ghostly protector beside it does nearly as much again.",
     how: [
       "A tamed boss does the fighting. Your points go into the companion and into staying alive.",
       "It was played in hardcore without trading, so it doesn't depend on any one item.",

@@ -81,8 +81,8 @@
               <span v-else class="text-ember-400">Nothing here</span>
               <span class="text-gray-400"
                 >{{ f.from.length > 1 ? "leave" : "leaves" }}
-                <b class="text-ember-400">{{ f.what.toLowerCase() }}</b
-                >, used by</span
+                <b class="text-ember-400">{{ f.what.toLowerCase() }}</b>, used
+                by</span
               >
               <span
                 v-for="n in f.to"
@@ -134,8 +134,9 @@
               :title="`Supports: ${s.supports.map((u) => u.name).join(', ')}`"
             >
               <p v-for="u in s.supports" :key="u.name">
-                <b class="text-gray-100">{{ u.name }}</b
-                >{{ u.job ? `, ${u.job.toLowerCase()}` : "" }}.
+                <b class="text-gray-100">{{ u.name }}</b>{{
+                  u.job ? `, ${u.job.toLowerCase()}` : ""
+                }}.
                 {{ u.lines.length ? `${u.lines.join(". ")}.` : u.says }}
               </p>
             </why-box>
@@ -226,8 +227,10 @@
           <item-art :named="u.name" rarity="Unique" :size="2.5" />
           <div class="min-w-0 flex-1" :class="$style.text">
             <p>
-              <b class="text-gray-100">{{ u.name }}</b
-              ><span class="text-gray-400">, {{ u.slot }}</span>
+              <b class="text-gray-100">{{ u.name }}</b><span
+                class="text-gray-400"
+                >, {{ u.slot }}</span
+              >
             </p>
             <p class="text-gray-400">
               {{
@@ -318,8 +321,8 @@
         <p>
           They are damage only. A point can be worth it for speed, comfort or
           staying alive and still show nothing. What a skill leaves behind is
-          read from its description, so a combination that only players found out
-          can be missing.
+          read from its description, so a combination that only players found
+          out can be missing.
         </p>
       </why-box>
     </template>

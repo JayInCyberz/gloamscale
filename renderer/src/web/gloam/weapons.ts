@@ -34,6 +34,7 @@ export const sayKindOf = (category: string) =>
   ({
     TrapTool: "Trap",
     Shield: "Tower Shield",
+    TowerShield: "Tower Shield",
     CrestShield: "Crest Shield",
   })[category] ??
   WEAPON_KINDS[category]?.[0] ??
