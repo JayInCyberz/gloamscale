@@ -228,7 +228,14 @@
           </p>
         </section>
 
-        <section v-if="fit.usable">
+        <section v-if="fit.usable && fit.own">
+          <h2>You wear this</h2>
+          <p class="text-gray-300">
+            As your {{ slotWords(fit.slot!) }}. Everything on this page takes
+            that into account.
+          </p>
+        </section>
+        <section v-if="fit.usable && !fit.own">
           <h2>
             Against your
             {{ fit.slot ? slotWords(fit.slot) : "gear" }}
@@ -248,6 +255,14 @@
                 compare</template
               >.</span
             >
+            <span
+              v-if="engine.busy && !fit.whole"
+              class="block text-gray-200"
+              data-test="guess"
+            >
+              A first guess from the item alone. Your whole build is being
+              worked out now, and that can change it.
+            </span>
             <span v-if="fit.weaker" class="block text-gray-200">
               Its mods suit you better, but armour, damage and the rest of your
               build taken together, you would be weaker with it.
@@ -524,7 +539,7 @@ import {
   slotWords,
   wornFrom,
 } from "../gloam/build";
-import { meOf } from "../gloam/full-damage";
+import { engine, meOf } from "../gloam/full-damage";
 import { both, gainOf, sayGain, sayRate } from "../gloam/gains";
 import ItemArt from "../ui/ItemArt.vue";
 import { toneOf } from "../ui/art";

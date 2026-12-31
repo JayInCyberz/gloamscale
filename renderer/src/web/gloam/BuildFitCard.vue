@@ -79,7 +79,11 @@
       <div class="mt-2 flex items-center gap-2 text-gray-400">
         <span class="tnum min-w-0 flex-1">
           <b :class="fit.upgrade ? 'text-green-400' : 'text-gray-200'">{{
-            fit.upgrade ? "Upgrade for you" : "No upgrade"
+            fit.own
+              ? "You wear this"
+              : fit.upgrade
+                ? "Upgrade for you"
+                : "No upgrade"
           }}</b>: fit {{ fit.score
           }}<template v-if="fit.wornScore != null"
             >, worn {{ fit.wornScore }} ({{ fit.slot }})</template

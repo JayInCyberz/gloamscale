@@ -158,6 +158,16 @@ const crit = computed(() =>
   critNow(cfg.value.character?.stats, cfg.value.worn),
 );
 const steps = computed(() => mine.value && stepsOf(mine.value, crit.value));
+/** A unique in the other weapon set does a job of its own, such as freezing, so
+ * how hard your main skill would hit from there says nothing */
+const special = (slot: string) => {
+  const set = /^Set II /.exec(slot)?.[0];
+  return Boolean(
+    set &&
+    cfg.value.worn.some((w) => w.slot.startsWith("Set I ")) &&
+    cfg.value.worn.some((w) => w.slot.startsWith(set) && w.rarity === "Unique"),
+  );
+};
 const rows = computed(() =>
   mine.value
     ? compareWeapons(
@@ -165,7 +175,7 @@ const rows = computed(() =>
         props.item.category,
         cfg.value.worn,
         crit.value,
-      )
+      ).filter((r) => !special(r.slot))
     : [],
 );
 const perLevel =
@@ -249,6 +259,7 @@ const whole = computed(() => {
   const skills = skillsOf(c)?.skills;
   if (!skills) return [];
   return slotsFor(props.item, c).flatMap((slot) => {
+    if (special(slot)) return [];
     const more = full([{ slot, text: props.item.rawText }]);
     const skill = pickSkill(
       skills,

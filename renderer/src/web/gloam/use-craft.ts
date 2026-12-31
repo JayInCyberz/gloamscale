@@ -54,7 +54,10 @@ export function useCraft() {
   /** call these inside a computed: they follow prices and settings */
   function craftFor(item: ParsedItem, fit: FitResult, worth: number | null) {
     if (!ready.value) return null;
-    return once(about("me", item.rawText, worth), () =>
+    // the fit changes once the whole build has been worked out
+    const { slot, upgrade, wornScore } = fit;
+    const key = about("me", item.rawText, worth, slot, upgrade, wornScore);
+    return once(key, () =>
       adviseCraft(item, fit, AppConfig().gloam, itemEx, worth),
     );
   }
