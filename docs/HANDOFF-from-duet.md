@@ -4,18 +4,19 @@ Jay had a Claude Duet thread keep Gloamscale going while this project's session 
 
 ## Where we are
 
-- **On main:** 1.165. Published is still 1.156 until Jay presses Run workflow.
+- **On main:** 1.166. Published is still 1.156 until Jay presses Run workflow.
 - **Merging:** Jay said yes to merging each version once its tests pass. Publishing stays his press.
 - **Pull requests are tested on GitHub** (#109): build and tests, no packaging.
 - **Jay's wishes (31 Dec):** fewer, bigger versions that a player notices; no README-only or wording-only pull requests; short messages.
 
-## What the Duet session did, 1.157 to 1.165
+## What the Duet session did, 1.157 to 1.166
 
 - 1.157 to 1.159: README brought up to date with the app.
 - 1.160 to 1.162: plural, "a/an" (new `words.ts` `aOrAn`) and Patch page wording.
 - 1.163: Build planner warns when the goal build lacks an attribute (`shortLines` in suggest.ts, `plannedShort` in use-planner.ts), and `roughly()` no longer says "1 in Infinity".
 - 1.164: Build planner skills say when a gem's level needs a higher character level (`gemNeeds` in gems.ts; `SKILL_GEMS` now made by tools/make-gems.py).
 - 1.165: Build planner says how the goal build holds up (`holdsUp` in explain.ts, `plannedHolds` in use-planner.ts).
+- 1.166: Your damage shows `holdsUp(stats, true)`; What to fix has a "spirit-short" step from the import's SpiritUnreserved.
 
 ## Next
 

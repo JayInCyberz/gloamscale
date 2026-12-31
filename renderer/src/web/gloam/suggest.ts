@@ -521,6 +521,17 @@ function plan(
       });
     }
     const idle = character.stats.SpiritUnreserved ?? 0;
+    if (idle <= -1) {
+      const short = Math.round(-idle);
+      out.push({
+        id: "spirit-short",
+        group: "skill",
+        title: `Free ${short} Spirit`,
+        why: `Your buffs ask for ${short} more Spirit than you have, so not all of them are on. Take the one you miss least out, or get Spirit on your amulet, body armour or sceptre.`,
+        because: "A buff that Spirit can't pay for does nothing at all.",
+        gains: [],
+      });
+    }
     if (idle >= 30) {
       out.push({
         id: "spirit",

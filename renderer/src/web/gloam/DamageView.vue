@@ -86,6 +86,13 @@
         </p>
       </section>
 
+      <section v-if="holds.length" data-test="holds-up">
+        <h3 class="font-poe-sc text-lg text-gray-100">How you hold up</h3>
+        <p v-for="l in holds" :key="l" class="tnum max-w-xl text-gray-300">
+          {{ l }}
+        </p>
+      </section>
+
       <section v-if="skill" data-test="what-adds">
         <h3 class="font-poe-sc text-lg text-gray-100">
           What one more good mod adds
@@ -176,6 +183,7 @@ import {
   totalOf,
   sayTrouble,
 } from "./full-damage";
+import { holdsUp } from "./explain";
 import { signed } from "./gains";
 import { go } from "./nav";
 import { freshWeights, playOf, styleOf } from "./style";
@@ -187,6 +195,10 @@ import WhyBox from "./WhyBox.vue";
 
 const cfg = computed(() => AppConfig().gloam);
 const opened = computed(() => skillsOf(cfg.value));
+/** life, resistances, Spirit and weak spot, from the same numbers */
+const holds = computed(() =>
+  opened.value ? holdsUp(opened.value.stats, true) : [],
+);
 const skill = computed(
   () => opened.value && pickSkill(opened.value.skills, cfg.value),
 );

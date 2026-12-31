@@ -517,7 +517,7 @@ export function layersOf(s: EngineStats): Layer[] {
 }
 /** How a planned build holds up, in a few sentences: its pool, the elements
  * under the cap, Spirit it lacks and its weak spot */
-export function holdsUp(s: EngineStats): string[] {
+export function holdsUp(s: EngineStats, you = false): string[] {
   if (!s.life) return [];
   const ci = s.life <= 1 && s.shield > 0;
   const pool = ci
@@ -536,16 +536,16 @@ export function holdsUp(s: EngineStats): string[] {
     ? `${list(under.map(([el, n]) => `${el} at ${Math.round(n)}%`))} ${under.length > 1 ? "are" : "is"} under the cap of 75%.`
     : "Fire, cold and lightning are at the cap.";
   return [
-    `It has ${pool}. ${res[0].toUpperCase()}${res.slice(1)}`,
+    `${you ? "You have" : "It has"} ${pool}. ${res[0].toUpperCase()}${res.slice(1)}`,
     s.spiritLeft < 0
-      ? `Its buffs ask for ${num(-s.spiritLeft)} more Spirit than it has, so not all of them can be on.`
+      ? `${you ? "Your" : "Its"} buffs ask for ${num(-s.spiritLeft)} more Spirit than ${you ? "you have" : "it has"}, so not all of them can be on.`
       : "",
-    weakTo(s),
+    weakTo(s, you),
   ].filter(Boolean);
 }
 
 /** What hurts it most, from the biggest hits it lives through */
-export function weakTo(s: EngineStats): string {
+export function weakTo(s: EngineStats, you = false): string {
   if (!s.life) return "";
   const all = (
     [
@@ -560,7 +560,7 @@ export function weakTo(s: EngineStats): string {
     .sort((a, b) => a[1] - b[1]);
   if (all.length < 2) return "";
   const [[kind, n]] = all;
-  return `Its weak spot is ${kind} damage: one ${kind} hit of about ${num(n)} kills it from full.`;
+  return `${you ? "Your" : "Its"} weak spot is ${kind} damage: one ${kind} hit of about ${num(n)} kills ${you ? "you" : "it"} from full.`;
 }
 
 // --------------------------------------------------------------- gear

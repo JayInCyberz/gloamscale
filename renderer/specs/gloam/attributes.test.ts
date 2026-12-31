@@ -50,6 +50,18 @@ beforeAll(async () => {
   await init("en");
 });
 
+describe("spirit", () => {
+  it("says when the buffs ask for more Spirit than you have", () => {
+    const cfg = you();
+    cfg.character!.stats.SpiritUnreserved = -25;
+    expect(suggest(cfg).find((s) => s.id === "spirit-short")).toMatchObject({
+      title: "Free 25 Spirit",
+    });
+    cfg.character!.stats.SpiritUnreserved = 0;
+    expect(suggest(cfg).find((s) => s.id === "spirit-short")).toBeUndefined();
+  });
+});
+
 describe("missing attributes", () => {
   it("says what a planned build lacks", () => {
     const fine = at(10, 10);
