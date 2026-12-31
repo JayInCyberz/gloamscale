@@ -280,7 +280,10 @@ MainProcess.onEvent("MAIN->CLIENT::screen-read", async (e) => {
   if (e.state === "done" && e.kind === "remnant") {
     state.value = "looking";
     // prices that change while you choose are worse than a short wait
-    await Promise.race([ready, new Promise((r) => setTimeout(r, PATIENCE))]);
+    await Promise.race([
+      ready,
+      new Promise((resolve) => setTimeout(resolve, PATIENCE)),
+    ]);
     if (mine !== press) return;
   }
   clear();
