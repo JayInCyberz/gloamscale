@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { amountOf, collect, convert, prepare, search } from "@/web/gloam/find";
-import { INDEX } from "@/web/gloam/home";
-import { labelOf } from "@/web/gloam/nav";
 import { CRAFT_ITEMS, TERMS, whatDoes } from "@/web/gloam/glossary";
 
 const price = (name: string, ex: number, volume = 1, unique = false) => ({
@@ -156,9 +154,4 @@ it("still finds every page by the name its button had", () => {
     return !pages.some((h) => h.to && "view" in h.to && h.to.view === view);
   });
   expect(lost).toEqual([]);
-});
-it("has a button for every page the app can open", () => {
-  for (const g of INDEX)
-    for (const l of g.links)
-      if ("view" in l.to) expect(labelOf(l.to)).not.toBe("");
 });

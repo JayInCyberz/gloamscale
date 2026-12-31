@@ -5,7 +5,7 @@
       {{
         offers
           ? "Nothing found so far makes you clearly stronger for its price."
-          : "Search the market above, or press Find one on a step below. What it finds is ranked here by damage and survival for its price."
+          : "Search the market above, or press Find one on a step further up. What it finds is ranked here by damage and survival for its price."
       }}
     </p>
     <table v-else class="tnum mt-1 w-full" :class="$style.table">

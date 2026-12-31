@@ -148,8 +148,8 @@
           it changes the comparison between two pieces.
         </p>
         <p>
-          The skill is the one under Priorities, How you play. To see what a
-          piece changes, use Gear what-if or check it in the game.
+          The skill is the one under Character, Priorities, How you play. To see
+          what a piece changes, use Gear what-if or check it in the game.
         </p>
       </why-box>
     </template>

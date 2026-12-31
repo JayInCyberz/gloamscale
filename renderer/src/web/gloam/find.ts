@@ -5,9 +5,9 @@ import { CAMPAIGN } from "./campaign";
 import type { GloamConfig } from "./config";
 import type { FarmPick } from "./farms";
 import { CRAFT_ITEMS, TERMS, whatDoes } from "./glossary";
-import { INDEX } from "./home";
+import { PARTS } from "./home";
 import { CHEAP_UNIQUES, TYPES } from "./maps";
-import { labelOf, type Place } from "./nav";
+import { AREAS, keyOf, pathOf, type Place } from "./nav";
 
 export type Kind =
   | "Price"
@@ -241,32 +241,26 @@ export function collect(s: FindInput): Hit[] {
       weight: 0.7,
     });
   }
-  out.push({
-    id: "page:Tonight's plan",
+  const pageHit = (
+    p: { name: string; hint: string; to: Place; also?: string },
+    where: string,
+  ): Hit => ({
+    id: `page:${p.name}`,
     kind: "Page",
-    name: "Tonight's plan",
+    name: p.name,
     value: "",
     lines: [
-      "What to sell, buy and run in the time you have. At the top of Home.",
+      `${p.hint[0].toUpperCase()}${p.hint.slice(1)}.`,
+      ...(where ? [`In the menu: ${where}.`] : []),
     ],
-    also: "plan time hours evening session what to do next today",
+    also: `${where} ${p.hint} ${"view" in p.to ? p.to.view : p.to.tab} ${p.also ?? ""}`,
     weight: 0.8,
-    to: { tab: "home" },
+    to: p.to,
   });
-  for (const g of INDEX) {
-    for (const l of g.links) {
-      out.push({
-        id: `page:${l.name}`,
-        kind: "Page",
-        name: l.name,
-        value: "",
-        lines: [`${l.hint[0].toUpperCase()}${l.hint.slice(1)}.`],
-        also: `${g.name} ${l.hint} ${"view" in l.to ? l.to.view : l.to.tab} ${labelOf(l.to)} ${l.also ?? ""}`,
-        weight: 0.8,
-        to: l.to,
-      });
-    }
-  }
+  for (const a of AREAS)
+    for (const g of a.groups)
+      for (const p of g.pages) out.push(pageHit(p, pathOf(p.key)));
+  for (const p of PARTS) out.push(pageHit(p, pathOf(keyOf(p.to))));
   return out;
 }
 

@@ -1,3 +1,14 @@
+**1.60: easier to find your way**
+
+- **The menu went from eleven buttons to seven:** Item, Home, Character, Farm, Market, Loot and Setup. The row under it shows the parts of the one you are in, the same way on every page.
+- **What moved:** Tree is now Character, Passive tree. Priorities is under Character too. XP is under Farm, Regex under Loot, and Check-up, First steps (the setup) and Phone under Setup. Nothing was removed.
+- **Your pages** on Home: press Pin on any page and it stays there. The rest of the spots go to the pages you used last. The long list of links is folded away under All pages.
+- **Shorter lists:** Home shows the four things to do first, plus anything that can't wait. What to fix starts with the fixes, five at a time, and folds your gear and skills until you open them.
+- **Back and Forward work** in your browser, on the mouse buttons too, so you can return to a page after a price check. Reload keeps your page, and you can bookmark any of them.
+- **A menu button brings you back** to the part you left open there. A second press goes to its first part.
+- **Market shows a number** when listings need a new price or an alert went off.
+- **Search (Ctrl + K)** offers your pages before you type, and says where in the menu a page is.
+
 **1.59: gems and passive points, by real damage**
 
 - **Supports by damage** is new under Character, Build, Gems and jewels. The app tries every support that fits your skill in your own build and lists what each adds, in a free socket or in place of the one that does the least. It also shows what each support you have adds now.

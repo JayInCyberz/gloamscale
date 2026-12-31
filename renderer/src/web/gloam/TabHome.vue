@@ -58,7 +58,7 @@
           /></label>
         </div>
         <ol>
-          <li v-for="r in rows" :key="r.id">
+          <li v-for="r in listed" :key="r.id">
             <button :class="$style.row" :data-row="r.id" @click="go(r.to)">
               <span
                 class="w-20 shrink-0"
@@ -77,6 +77,14 @@
             </button>
           </li>
         </ol>
+        <button
+          v-if="rows.length > listed.length || all"
+          class="mt-1 px-1 text-gray-400 underline hover:text-gray-100"
+          data-test="rows-more"
+          @click="all = !all"
+        >
+          {{ all ? "Show less" : `Show ${rows.length - listed.length} more` }}
+        </button>
         <p v-if="treeFailed" class="mt-1 text-red-400">
           The passive tree did not load, so your next points are missing here.
           <button class="btn" @click="tree.open()">Try again</button>
@@ -84,20 +92,68 @@
       </section>
     </div>
 
-    <section :class="$style.index">
-      <div v-for="g in INDEX" :key="g.name">
-        <h3 class="font-poe-sc mb-1 text-lg text-gray-100">{{ g.name }}</h3>
-        <button
-          v-for="l in g.links"
-          :key="l.name"
-          :class="$style.link"
-          @click="go(l.to)"
-        >
-          <span class="block text-gray-200">{{ l.name }}</span>
-          <span class="block text-gray-500">{{ l.hint }}</span>
-        </button>
-      </div>
-    </section>
+    <div class="flex flex-col gap-5">
+      <section data-test="quick">
+        <h3 class="font-poe-sc mb-1 text-lg text-gray-100">Your pages</h3>
+        <div :class="$style.quick">
+          <div v-for="p in quick" :key="p.key" :class="$style.card">
+            <button
+              class="min-w-0 flex-1 p-2 text-left"
+              :data-page="p.key"
+              @click="go(p.to)"
+            >
+              <span class="block text-base leading-snug text-gray-100"
+                >{{ p.name
+                }}<span v-if="badges[p.key]" class="tnum ml-2 text-ember-400">{{
+                  badges[p.key]
+                }}</span></span
+              >
+              <span class="block leading-snug text-gray-400">{{ p.hint }}</span>
+            </button>
+            <button
+              class="self-start p-2 text-xs"
+              :class="
+                isPinned(p.key)
+                  ? 'text-ember-400'
+                  : 'text-gray-600 hover:text-gray-100'
+              "
+              :title="isPinned(p.key) ? 'Unpin' : 'Keep it here'"
+              :aria-label="`${isPinned(p.key) ? 'Unpin' : 'Pin'} ${p.name}`"
+              :aria-pressed="isPinned(p.key)"
+              @click="pin(p.key)"
+            >
+              <i class="fas fa-thumbtack" />
+            </button>
+          </div>
+        </div>
+        <p class="mt-1 text-gray-500">
+          The ones you pinned, then those you used last. Ctrl + K finds any
+          page, item or boss by name.
+        </p>
+      </section>
+
+      <details :class="$style.all" data-test="all-pages">
+        <summary>All pages</summary>
+        <div :class="$style.index">
+          <div v-for="a in areas" :key="a.id">
+            <h3 class="font-poe-sc mb-1 text-lg text-gray-100">
+              {{ a.name }}
+            </h3>
+            <template v-for="g in a.groups" :key="g.name">
+              <button
+                v-for="p in g.pages"
+                :key="p.key"
+                :class="$style.link"
+                :title="p.hint"
+                @click="go(p.to)"
+              >
+                {{ p.name }}
+              </button>
+            </template>
+          </div>
+        </div>
+      </details>
+    </div>
   </div>
 </template>
 
@@ -109,7 +165,7 @@ import { pickFor, planFor, TREES } from "./atlas";
 import { Element, ELEMENTS } from "./config";
 import { bestTier, rankFarms } from "./farms";
 import { compareBuild } from "./guide";
-import { homeRows, INDEX } from "./home";
+import { homeRows } from "./home";
 import { go } from "./nav";
 import { isOn } from "./plan";
 import TonightPlan from "./TonightPlan.vue";
@@ -121,6 +177,7 @@ import { useMoney } from "./useMoney";
 import { useSales } from "./use-sales";
 import { useGoals } from "./use-goals";
 import { useAtlas } from "./use-atlas";
+import { useNav } from "./use-nav";
 import { useTree } from "./use-tree";
 import { advise } from "./xp";
 
@@ -130,6 +187,7 @@ const { asked } = useProfiles();
 const game = usePatch();
 const { steps: goals } = useGoals();
 const { open: sales, now } = useSales();
+const { areas, badges, quick, isPinned, pin } = useNav();
 
 // ---- typed in, for when nothing reads them for you
 const typing = shallowRef(false);
@@ -243,6 +301,15 @@ const rows = computed(() =>
     changed: game.kept.value ? game.forYou.value.length : null,
   }).filter((r) => !isOn(cfg.value.plan, now.value) || !inPlan(r.id)),
 );
+/** the first few, and everything that can't wait */
+const FIRST = 4;
+const all = shallowRef(false);
+const listed = computed(() =>
+  // one hidden line would take as much room as the button that shows it
+  all.value || rows.value.length <= FIRST + 1
+    ? rows.value
+    : rows.value.filter((r, i) => i < FIRST || r.now),
+);
 </script>
 
 <style lang="postcss" module>
@@ -256,18 +323,32 @@ const rows = computed(() =>
     @apply bg-gray-900;
   }
 }
-.index {
+.quick {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  @apply gap-4 border-t border-gray-700 pt-4;
-  @container page (min-width: 1200px) {
-    @apply border-t-0 pt-0;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  @apply gap-2;
+}
+.card {
+  @apply flex rounded border border-gray-700;
+  &:hover {
+    @apply border-ember-600 bg-gray-900;
   }
 }
-.link {
-  @apply -mx-1 block w-full rounded px-1 py-1 text-left leading-tight;
+.all summary {
+  @apply w-max cursor-pointer text-gray-300;
   &:hover {
-    @apply bg-gray-900;
+    @apply text-gray-100;
+  }
+}
+.index {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  @apply mt-3 gap-4;
+}
+.link {
+  @apply block w-full py-1 text-left leading-tight text-gray-300;
+  &:hover {
+    @apply text-ember-400;
   }
 }
 </style>

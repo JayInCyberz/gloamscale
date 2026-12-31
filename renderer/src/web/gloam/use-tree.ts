@@ -186,7 +186,7 @@ export const useTree = createGlobalState(() => {
     const useful = build.skillSets.length > 0 || build.gearSets.length > 0;
     if (as === "guide" && !useful) {
       throw new PobError(
-        "This code has no skills or gear in it, only a passive tree. Use it in the Tree tab.",
+        "This code has no skills or gear in it, only a passive tree. Use it under Character, Passive tree.",
       );
     }
     const trees = await readTrees(code).catch((e: unknown) => {

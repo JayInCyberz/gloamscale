@@ -16,7 +16,7 @@ export const views = reactive({
     | "build"
     | "damage",
   farm: "where" as "where" | "atlas" | "tablets" | "bosses" | "pace" | "ritual",
-  market: "flips" as
+  market: "selling" as
     | "bargains"
     | "selling"
     | "sold"
@@ -28,103 +28,343 @@ export const views = reactive({
     | "checked"
     | "buyers",
 });
-export interface PaneGroup {
+/** One page of the app; the same name stands in the menu, on Home and in the search */
+export interface Page {
+  /** "market/flips", or "tree" for a page that is a tab of its own; also what
+   * the address of the browser page ends in */
+  key: string;
+  to: Place;
   name: string;
-  /** the first is the main one; on a wide window the others stand beside it */
-  panes: Array<{ id: string; name: string; badge?: number }>;
+  hint: string;
+  /** other words that should find it */
+  also?: string;
 }
-/** The pages of the big tabs, those you use together in one place */
-export const PAGES = {
-  character: [
-    {
-      name: "Upgrades",
-      panes: [
-        { id: "fix", name: "What to fix" },
-        { id: "goal", name: "Upgrade goals" },
-        { id: "whatif", name: "Gear what-if" },
-        { id: "damage", name: "Your damage" },
-      ],
-    },
-    {
-      name: "Build",
-      panes: [
-        { id: "build", name: "Build checklist" },
-        { id: "gems", name: "Gems and jewels" },
-        { id: "patch", name: "After a patch" },
-      ],
-    },
-    {
-      name: "Craft",
-      panes: [
-        { id: "craft", name: "Craft a piece" },
-        { id: "log", name: "Crafting log" },
-      ],
-    },
-    {
-      name: "Play",
-      panes: [
-        { id: "play", name: "How to play" },
-        { id: "deaths", name: "Deaths" },
-      ],
-    },
-  ],
-  farm: [
-    {
-      name: "Where to farm",
-      panes: [
-        { id: "where", name: "Farms" },
-        { id: "tablets", name: "Tablets" },
-      ],
-    },
-    { name: "Atlas tree", panes: [{ id: "atlas", name: "Atlas tree" }] },
-    {
-      name: "Bosses and Ritual",
-      panes: [
-        { id: "bosses", name: "Bosses" },
-        { id: "ritual", name: "Ritual" },
-      ],
-    },
-    {
-      name: "Profit per hour",
-      panes: [{ id: "pace", name: "Profit per hour" }],
-    },
-  ],
-  market: [
-    {
-      name: "Sell",
-      panes: [
-        { id: "selling", name: "Selling" },
-        { id: "sold", name: "Sold" },
-        { id: "checked", name: "Checked" },
-        { id: "buyers", name: "Buyers" },
-      ],
-    },
-    {
-      name: "Prices",
-      panes: [
-        { id: "prices", name: "Prices" },
-        { id: "movers", name: "Trends" },
-        { id: "alerts", name: "Alerts" },
-      ],
-    },
-    {
-      name: "Deals",
-      panes: [
-        { id: "flips", name: "Flips" },
-        { id: "bargains", name: "Bargains" },
-      ],
-    },
-    { name: "Stash", panes: [{ id: "stash", name: "Stash" }] },
-  ],
-} satisfies Record<string, PaneGroup[]>;
-/** what a page was or is called on its own button, for the search */
-export const labelOf = (to: Place): string =>
-  "view" in to
-    ? (PAGES[to.tab]
-        .flatMap((g) => g.panes.map((p) => ({ ...p, group: g.name })))
-        .filter((p) => p.id === to.view)
-        .map((p) => `${p.group} ${p.name}`)[0] ?? "")
+/** Pages you use together. The first is the main one; on a wide window another
+ * one stands beside it */
+export interface Group {
+  name: string;
+  pages: Page[];
+}
+/** A button of the menu */
+export interface Area {
+  id: string;
+  name: string;
+  icon: string;
+  groups: Group[];
+}
+
+export const keyOf = (to: Place): string =>
+  "view" in to ? `${to.tab}/${to.view}` : to.tab;
+const page = (to: Place, name: string, hint: string, also?: string): Page => ({
+  key: keyOf(to),
+  to,
+  name,
+  hint,
+  ...(also && { also }),
+});
+const character = (view: (typeof views)["character"], ...a: Words) =>
+  page({ tab: "character", view }, ...a);
+const farm = (view: (typeof views)["farm"], ...a: Words) =>
+  page({ tab: "farm", view }, ...a);
+const market = (view: (typeof views)["market"], ...a: Words) =>
+  page({ tab: "market", view }, ...a);
+type Words = [name: string, hint: string, also?: string];
+
+/** Every page there is, by where it stands in the menu */
+export const AREAS: Area[] = [
+  {
+    id: "character",
+    name: "Character",
+    icon: "fa-user",
+    groups: [
+      {
+        name: "Upgrades",
+        pages: [
+          character(
+            "fix",
+            "What to fix",
+            "gear and skills, what to change first",
+          ),
+          character(
+            "goal",
+            "Upgrade goals",
+            "what to save for, and how long it takes",
+          ),
+          character(
+            "whatif",
+            "Gear what-if",
+            "swap several pieces on a copy and see what changes",
+          ),
+          character(
+            "damage",
+            "Your damage",
+            "every skill, your minions, and which mod adds most",
+            "dps",
+          ),
+        ],
+      },
+      {
+        name: "Build",
+        pages: [
+          character(
+            "build",
+            "Build checklist",
+            "you beside the build you follow",
+          ),
+          character(
+            "gems",
+            "Gems and jewels",
+            "which gem level, support or jewel to buy next",
+          ),
+          character(
+            "patch",
+            "After a patch",
+            "what a game update changed for you",
+            "patch notes update nerf buff hotfix version",
+          ),
+        ],
+      },
+      {
+        name: "Passive tree",
+        pages: [
+          page({ tab: "tree" }, "Passive tree", "your points beside a build"),
+        ],
+      },
+      {
+        name: "Craft",
+        pages: [
+          character(
+            "craft",
+            "Craft a piece",
+            "from a bare base, next to the price of buying one",
+          ),
+          character(
+            "log",
+            "Crafting log",
+            "what you spent and what it sold for",
+          ),
+        ],
+      },
+      {
+        name: "Play",
+        pages: [
+          character(
+            "play",
+            "How to play",
+            "skill order in maps and on bosses, weapon swaps",
+          ),
+          character(
+            "deaths",
+            "Deaths",
+            "what keeps killing you, and the cheapest fix",
+          ),
+        ],
+      },
+      {
+        name: "Priorities",
+        pages: [
+          page(
+            { tab: "build" },
+            "Priorities",
+            "your main skill, resistances, budget, and what counts in a price check",
+          ),
+        ],
+      },
+    ],
+  },
+  {
+    id: "farm",
+    name: "Farm",
+    icon: "fa-map",
+    groups: [
+      {
+        name: "Where to farm",
+        pages: [
+          farm("where", "Where to farm", "for your tier and budget"),
+          farm("tablets", "Tablets", "which lines to keep"),
+        ],
+      },
+      {
+        name: "Atlas tree",
+        pages: [farm("atlas", "Atlas tree", "next points for your farm")],
+      },
+      {
+        name: "Bosses and Ritual",
+        pages: [
+          farm("bosses", "Bosses", "deadly attacks and how to avoid them"),
+          farm("ritual", "Ritual", "which favour to take or defer"),
+        ],
+      },
+      {
+        name: "Profit per hour",
+        pages: [
+          farm(
+            "pace",
+            "Profit per hour",
+            "time a session, then save its recap",
+          ),
+        ],
+      },
+      {
+        name: "XP and campaign",
+        pages: [
+          page(
+            { tab: "xp" },
+            "XP and campaign",
+            "which tier to run, and free bonuses you may have missed",
+          ),
+        ],
+      },
+    ],
+  },
+  {
+    id: "market",
+    name: "Market",
+    icon: "fa-coins",
+    groups: [
+      {
+        name: "Sell",
+        pages: [
+          market(
+            "selling",
+            "Selling",
+            "your listings, and what to reprice",
+            "checked listed",
+          ),
+          market(
+            "sold",
+            "Sold",
+            "search what you sold, or add a sale",
+            "sales history items type in enter",
+          ),
+          market("checked", "Checked", "the items you price checked"),
+          market(
+            "buyers",
+            "Buyers",
+            "whispers over the game, answered with one press",
+          ),
+        ],
+      },
+      {
+        name: "Prices",
+        pages: [
+          market("prices", "Prices", "currency, runes and more"),
+          market("movers", "Trends", "sell now or hold, with a chart"),
+          market("alerts", "Alerts", "tell me when a price gets there"),
+        ],
+      },
+      {
+        name: "Deals",
+        pages: [
+          market("flips", "Flips", "currency gaps"),
+          market("bargains", "Bargains", "underpriced items to flip or wear"),
+        ],
+      },
+      {
+        name: "Stash",
+        pages: [
+          market("stash", "Stash value", "count a tab, one press per stack"),
+        ],
+      },
+    ],
+  },
+  {
+    id: "loot",
+    name: "Loot",
+    icon: "fa-gem",
+    groups: [
+      {
+        name: "Loot filter",
+        pages: [page({ tab: "loot" }, "Loot filter", "from live prices")],
+      },
+      {
+        name: "Regex",
+        pages: [
+          page(
+            { tab: "regex" },
+            "Regex",
+            "search text for stash, vendor and maps",
+          ),
+        ],
+      },
+    ],
+  },
+  {
+    id: "setup",
+    name: "Setup",
+    icon: "fa-wrench",
+    groups: [
+      {
+        name: "Check-up",
+        pages: [
+          page(
+            { tab: "health" },
+            "Check-up",
+            "test every part, report a problem, save a backup",
+          ),
+        ],
+      },
+      {
+        name: "First steps",
+        pages: [
+          page(
+            { tab: "setup" },
+            "First steps",
+            "league, character, keys and filter, one by one",
+            "setup",
+          ),
+        ],
+      },
+      {
+        name: "Phone",
+        pages: [
+          page(
+            { tab: "phone" },
+            "Phone",
+            "the item sheet and your listings, on your phone at home",
+          ),
+        ],
+      },
+    ],
+  },
+];
+
+const EVERY = AREAS.flatMap((area) =>
+  area.groups.flatMap((group) =>
+    group.pages.map((page) => ({ area, group, page })),
+  ),
+);
+/** Where a page stands in the menu; undefined for Home and the item sheet */
+export const spotOf = (key: string) => EVERY.find((e) => e.page.key === key);
+
+/** "Market, Deals, Flips", as the menu has it */
+export function pathOf(key: string): string {
+  const at = spotOf(key);
+  return at
+    ? [...new Set([at.area.name, at.group.name, at.page.name])].join(", ")
     : "";
+}
+
+/** The pages offered on Home: pinned ones, then those you used last, and a few
+ * to begin with while there are none */
+const STARTERS = [
+  "character/fix",
+  "market/selling",
+  "farm/where",
+  "loot",
+  "tree",
+  "character/craft",
+];
+export function quickPages(pins: string[], recent: string[], most = 6): Page[] {
+  const pinned = [...new Set(pins)].filter(spotOf);
+  const rest = [...recent, ...STARTERS].filter(
+    (k) => spotOf(k) && !pinned.includes(k),
+  );
+  return [
+    ...pinned,
+    ...[...new Set(rest)].slice(0, Math.max(0, most - pinned.length)),
+  ].map((k) => spotOf(k)!.page);
+}
 
 /** What a page should open with: a name to look for, a boss or a farm */
 export const wanted = reactive({

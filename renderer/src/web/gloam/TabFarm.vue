@@ -1,5 +1,5 @@
 <template>
-  <panes v-model="views.farm" :groups="PAGES.farm">
+  <panes tab="farm">
     <template #where>
       <div class="flex flex-col gap-4">
         <div class="flex flex-wrap items-end gap-x-5 gap-y-2">
@@ -259,7 +259,7 @@ import {
   SOURCES,
 } from "./farms";
 import { CHEAP_UNIQUES, LINES, TabletLine, TYPES } from "./maps";
-import { PAGES, views, wanted } from "./nav";
+import { views, wanted } from "./nav";
 import Panes from "./Panes.vue";
 import { kind } from "./regex";
 import { num, useMoney } from "./useMoney";

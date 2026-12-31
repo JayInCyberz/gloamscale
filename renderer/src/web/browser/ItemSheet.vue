@@ -260,7 +260,7 @@
             </table>
             <p class="mt-1 text-gray-400">
               Points are the roll, 0 to 1, times how much your build wants it.
-              Change what it wants under Priorities.
+              Change what it wants under Character, Priorities.
             </p>
           </why-box>
           <p class="mt-2 flex flex-wrap items-center gap-2 text-gray-400">
