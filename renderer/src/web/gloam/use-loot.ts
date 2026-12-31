@@ -469,7 +469,9 @@ const RETRY_MS = [15_000, 6e4, 5 * 6e4, 15 * 6e4];
 /** The overlay only: one window writes the file */
 export function keepFilter() {
   const loot = useLoot();
-  const { kept, queuePricesFetch } = usePoeninja();
+  const { kept: older, fromExchange, queuePricesFetch } = usePoeninja();
+  // without the prices of uniques it would hide some of them
+  const kept = computed(() => older.value || fromExchange.value);
   const { cfg, level, ready, save, busy, moved, movedByYou, movedFar } = loot;
   const { wantedKey } = loot;
   let timer: ReturnType<typeof setTimeout> | undefined;

@@ -101,8 +101,10 @@
                     : 'text-gray-500'
               "
             >
-              {{ r.change >= 0.5 ? "+" : r.change <= -0.5 ? "−" : ""
-              }}{{ Math.round(Math.abs(r.change)) }}%
+              <template v-if="r.points.length"
+                >{{ r.change >= 0.5 ? "+" : r.change <= -0.5 ? "−" : ""
+                }}{{ Math.round(Math.abs(r.change)) }}%</template
+              >
             </td>
             <td class="whitespace-nowrap pl-4" :class="TREND[r.trend.call]">
               {{ COIN.has(r.name) ? "" : r.trend.say }}
@@ -143,7 +145,15 @@
     <button v-if="more" class="btn self-start" @click="most += 60">
       Show more ({{ more }} left)
     </button>
-    <p class="text-gray-500">
+    <p v-if="fromExchange" class="text-ember-400" data-test="prices-down">
+      {{ DOWN }}
+      {{
+        uniquesAt
+          ? "Uniques keep the price they had before that."
+          : "Uniques have no price until then."
+      }}
+    </p>
+    <p v-else class="text-gray-500">
       poe.ninja, refreshed about every half hour. The change is counted in
       divines, because the exalted itself loses worth: something that costs as
       many exalted as last week can still be down. "Hold" and "sell first" hold
@@ -163,6 +173,7 @@ import { orderOf, typeOfItem } from "./item-type";
 import { usePoeninja } from "../background/Prices";
 import { wanted } from "./nav";
 import CoinBox from "./CoinBox.vue";
+import { DOWN } from "./rates";
 import { playOf } from "./style";
 import TrendChart from "./TrendChart.vue";
 import { COIN, divineHours, savings, THIN, trendsOf } from "./trends";
@@ -174,7 +185,13 @@ const ssf = computed(() => playOf(AppConfig().gloam).ssf);
 const props = defineProps<{ trends?: boolean }>();
 // a name to look for goes to the plain list; both can stand side by side
 const query = props.trends ? shallowRef("") : toRef(wanted, "price");
-const { listExchange, dbVersion, initialLoading: loading } = usePoeninja();
+const {
+  listExchange,
+  dbVersion,
+  fromExchange,
+  uniquesAt,
+  initialLoading: loading,
+} = usePoeninja();
 const { divToEx, fmtEx } = useMoney();
 
 const all = computed(() => {

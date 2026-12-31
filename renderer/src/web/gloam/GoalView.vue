@@ -1,5 +1,18 @@
 <template>
-  <div class="flex flex-col gap-6" data-test="goals">
+  <div v-if="cfg.play.ssf" data-test="goals-ssf">
+    <p class="text-lg text-gray-100">
+      You play self-found, so there is nothing to save up for.
+    </p>
+    <p class="mb-2 text-gray-400">
+      What to fix now names the next piece to find or craft.{{
+        cfg.goals.length ? " Your goals are kept for when you trade again." : ""
+      }}
+    </p>
+    <button class="btn" @click="go({ tab: 'character', view: 'fix' })">
+      What to fix now
+    </button>
+  </div>
+  <div v-else class="flex flex-col gap-6" data-test="goals">
     <section v-if="first" :class="$style.main">
       <item-art
         :named="first.goal.art"

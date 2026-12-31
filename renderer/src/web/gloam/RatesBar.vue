@@ -22,7 +22,8 @@
       <span
         class="ml-auto whitespace-nowrap"
         :class="old ? 'text-ember-400' : 'text-gray-500'"
-        >{{ age }}
+        >{{ age
+        }}<template v-if="fromExchange">, from finished trades</template>
         <i
           class="fas ml-1 text-xs"
           :class="open ? 'fa-chevron-up' : 'fa-chevron-down'"
@@ -83,8 +84,12 @@
         </form>
         <p v-if="said" class="text-gray-300" role="status">{{ said }}</p>
         <p class="max-w-md leading-snug text-gray-500">
-          poe.ninja averages, looked up about every half hour. The exchange in
-          the game shows the live rate and takes gold on top.
+          {{
+            fromExchange
+              ? DOWN
+              : "poe.ninja averages, looked up about every half hour."
+          }}
+          The exchange in the game shows the live rate and takes gold on top.
         </p>
       </div>
       <trend-chart
@@ -107,15 +112,21 @@
 import ItemArt from "@/web/ui/ItemArt.vue";
 import { computed, onUnmounted, shallowRef, watch } from "vue";
 import { usePoeninja } from "../background/Prices";
-import { COIN_NAME, keepIn, moved, Rate, ratesOf } from "./rates";
+import { COIN_NAME, DOWN, keepIn, moved, Rate, ratesOf } from "./rates";
 import { reached } from "./alerts";
 import type { PriceAlert } from "./config";
 import TrendChart from "./TrendChart.vue";
 import { useAlerts } from "./use-alerts";
 import { num, useMoney } from "./useMoney";
 
-const { listExchange, dbVersion, updatedAt, isLoading, queuePricesFetch } =
-  usePoeninja();
+const {
+  listExchange,
+  dbVersion,
+  updatedAt,
+  fromExchange,
+  isLoading,
+  queuePricesFetch,
+} = usePoeninja();
 const { add } = useAlerts();
 const { rates: inEx } = useMoney();
 

@@ -217,6 +217,7 @@ const rows = computed<Row[]>(() => {
       count: leagues.list.value.length,
     },
     prices: { busy: prices.isLoading.value, ...counted.value },
+    fromExchange: prices.fromExchange.value,
     noPrice: counted.value.missing,
     flips: flips.value,
     filter: filter.value,

@@ -5,6 +5,7 @@ import { useLeagues } from "./Leagues";
 import { AppConfig } from "../Config";
 import { PriceCheckWidget } from "../overlay/widgets";
 import { currencyArt } from "../ui/art";
+import { exchangePrices, HOUR_OLD_MS } from "./exchange-prices";
 import { keepPrices, keptPrices } from "./kept-prices";
 import { DropEntry, ITEM_BY_REF } from "@/assets/data";
 
@@ -66,6 +67,8 @@ const UPDATE_INTERVAL_MS = 31 * 60 * 1000;
 const INTEREST_SPAN_MS = 20 * 60 * 1000;
 /** after a failed download, before a price check asks for another */
 const FAILED_WAIT_MS = 20 * 1000;
+/** prices this old give way to those of the exchange's own record */
+const STALE_MS = 3 * 60 * 60 * 1000;
 
 interface DbQuery {
   ns: string;
@@ -182,6 +185,10 @@ export const usePoeninja = createGlobalState(() => {
   const updatedAt = shallowRef(0);
   /** the prices in use are from an earlier time and nothing newer came yet */
   const kept = shallowRef(false);
+  /** the server is down, so currency goes by the exchange's own record */
+  const fromExchange = shallowRef(false);
+  /** when the prices of uniques were fetched, if that is another time */
+  const uniquesAt = shallowRef<number>();
   let loadedFor = "";
   let downloadController: AbortController | undefined;
   let lastInterestTime = 0;
@@ -197,10 +204,19 @@ export const usePoeninja = createGlobalState(() => {
 
     const tables = splitJsonBlob(jsonBlob, ninjaSchema);
     if (!tables.length) throw new Error("The price feed came back empty");
+    use(tables, ninjaXchg.rates, at);
+    fromExchange.value = false;
+    uniquesAt.value = undefined;
+  }
+
+  function use(
+    tables: PriceDatabase,
+    divineRates: Record<string, number>,
+    at: number,
+  ) {
     PRICES_DB = tables;
 
     // TODO: update to search for requested currency instead of divine
-    const divineRates = ninjaXchg.rates;
     const preferred = selectedCoreCurrency.value;
     chaosRate.value = divineRates?.chaos;
 
@@ -222,6 +238,31 @@ export const usePoeninja = createGlobalState(() => {
     // Clear cache
     priceCache = new Map<string, CurrencyValue>();
     updatedAt.value = at;
+  }
+
+  let triedExchange = 0;
+  /** After a download that failed: no prices, or old ones, become newer ones */
+  async function takeExchange(league: string, signal: AbortSignal) {
+    const age = Date.now() - updatedAt.value;
+    if (PRICES_DB.length) {
+      if (age < (fromExchange.value ? HOUR_OLD_MS : STALE_MS)) return;
+      if (Date.now() - triedExchange < RETRY_INTERVAL_MS) return;
+    }
+    triedExchange = Date.now();
+    try {
+      const got = await exchangePrices(league);
+      if (!got || signal.aborted) return;
+      if (PRICES_DB.length && got.at <= updatedAt.value) return;
+      const rest = PRICES_DB.filter((t) => !t.cx);
+      const restAt = uniquesAt.value ?? updatedAt.value;
+      const table = { ns: "ITEM", cx: true, url: "currency", lines: got.lines };
+      use([table, ...rest], got.rates as Record<string, number>, got.at);
+      uniquesAt.value = rest.length ? restAt : undefined;
+      fromExchange.value = true;
+      kept.value = false;
+    } catch (e) {
+      console.warn("No prices from the exchange's record either", e);
+    }
   }
 
   async function load(force: boolean = false) {
@@ -256,6 +297,7 @@ export const usePoeninja = createGlobalState(() => {
       if (!res.ok) throw new Error(`HTTP ${res.status} for ${what}`);
       return await res.text();
     };
+    let old: Promise<void> | undefined;
     try {
       isLoading.value = true;
 
@@ -282,10 +324,10 @@ export const usePoeninja = createGlobalState(() => {
       }
 
       if (!PRICES_DB.length) {
-        void keptPrices(league.id).then((old) => {
-          if (!old || mine.signal.aborted || PRICES_DB.length) return;
+        old = keptPrices(league.id).then((was) => {
+          if (!was || mine.signal.aborted || PRICES_DB.length) return;
           try {
-            take(old.schema, old.blob, old.at);
+            take(was.schema, was.blob, was.at);
             kept.value = true;
           } catch (e) {
             console.warn("The kept prices are of no use", e);
@@ -308,6 +350,8 @@ export const usePoeninja = createGlobalState(() => {
       if (mine.signal.aborted) return;
       failedAt = Date.now();
       console.warn("No new prices", e);
+      await old;
+      if (!mine.signal.aborted) await takeExchange(league.id, mine.signal);
     } finally {
       // a newer download took over otherwise
       if (downloadController === mine) {
@@ -614,6 +658,8 @@ export const usePoeninja = createGlobalState(() => {
     dbVersion: readonly(dbVersion),
     updatedAt: readonly(updatedAt),
     kept: readonly(kept),
+    fromExchange: readonly(fromExchange),
+    uniquesAt: readonly(uniquesAt),
     listExchange,
     listPriced,
     ITEM_DROP,

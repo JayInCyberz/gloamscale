@@ -126,7 +126,7 @@
               {{ roughly(best.chance) }} times.
             </p>
           </div>
-          <div data-test="bench-buy">
+          <div v-if="!cfg.play.ssf" data-test="bench-buy">
             <h3>Buy it finished</h3>
             <template v-if="offer">
               <p class="tnum text-2xl text-gray-100">
@@ -138,7 +138,7 @@
             </template>
             <p v-else-if="said" class="text-gray-300">{{ said }}</p>
             <button
-              v-if="want && !cfg.play.ssf"
+              v-if="want"
               class="btn mt-1"
               :disabled="busy"
               data-test="bench-find"

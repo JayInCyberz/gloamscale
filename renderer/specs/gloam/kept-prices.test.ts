@@ -90,6 +90,56 @@ describe("prices kept on disk", () => {
     expect(JSON.parse(disk.get("/kept-prices/Test")!).at).toBeGreaterThan(good);
   });
 
+  it("goes by the exchange's own record while the server stays down", async () => {
+    const hour = Math.floor(Date.now() / 36e5) * 36e5 + 48 * 36e5;
+    vi.setSystemTime(hour + 10 * 60_000);
+    const M = "Metadata/Items/Currency/";
+    const pair = (a: string, va: number, b: string, vb: number) => ({
+      league: "Test",
+      market_pair: [M + a, M + b],
+      volume_traded: { [M + a]: va, [M + b]: vb },
+    });
+    const [EX, DIV] = ["CurrencyAddModToRare", "CurrencyModValues"];
+    const CHAOS = "CurrencyRerollRare";
+    const RIB = "AbyssalBenchTicketArmour";
+    let up = false;
+    answer = async (url) => {
+      if (url.includes("leagues")) return new Response(JSON.stringify(LEAGUES));
+      if (url.includes("currency-exchange"))
+        return url.endsWith(`${hour / 1000 - 3600}`)
+          ? new Response(
+              JSON.stringify({
+                markets: [
+                  pair(DIV, 10, EX, 3000),
+                  pair(DIV, 10, CHAOS, 200),
+                  // three for 100 exalted each, one for 10 chaos = 150
+                  pair(RIB, 3, EX, 300),
+                  pair(RIB, 1, CHAOS, 10),
+                ],
+              }),
+            )
+          : new Response(null, { status: 404 });
+      if (!up) return new Response(null, { status: 504 });
+      return new Response(url.includes("namespaceMap") ? SCHEMA : BLOB);
+    };
+    await useLeagues().load();
+    const prices = usePoeninja();
+    prices.queuePricesFetch();
+    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    await vi.waitFor(() => expect(prices.fromExchange.value).toBe(true));
+    const rib = prices.findPriceByQuery({ ns: "ITEM", name: "Preserved Rib" });
+    expect(rib!.primaryValue * 300).toBeCloseTo(112.5, 2);
+    expect(prices.xchgRate.value).toBe(300);
+    expect(prices.listExchange().map((r) => r.name)).toContain("Chaos Orb");
+    expect(prices.kept.value).toBe(false);
+    expect(prices.updatedAt.value).toBe(hour);
+    up = true;
+    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    prices.queuePricesFetch();
+    await vi.waitFor(() => expect(prices.fromExchange.value).toBe(false));
+    expect(prices.uniquesAt.value).toBeUndefined();
+  });
+
   it("forgets prices older than a day", async () => {
     const at = Date.now() - 25 * 36e5;
     disk.set("/kept-prices/Test", JSON.stringify({ schema: "", blob: "", at }));
