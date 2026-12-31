@@ -1,4 +1,4 @@
-# Gloamscale 1.158
+# Gloamscale 1.159
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -211,6 +211,7 @@ Bases and uniques come from Path of Building for PoE2 (MIT). How to refresh them
 - Guides often hold several stages. Pick yours at the top.
 - Tick what you have done. Ticks clear when you read in your character again.
 - Rare gear is compared by its kinds of mods, not by exact rolls. The order is a rule of thumb: main skill first, then your Priorities.
+- A build made for an older patch is named as such, since parts of it may be gone from the game and its damage can't be worked out. Look for one made for 1.0.
 
 **Follow a link.** Paste the link of the build you follow at the top: pobb.in, a poe.ninja character, a poebuilds.cc or Mobalytics page, or another page that holds a Path of Building link.
 
@@ -239,6 +240,8 @@ Character, **What to fix**. Everything the gear plan and **Find one** turn up is
 - **Your deals:** press **I bought these**, and **Sold** with what you got. After five finished ones of a kind, a bad record counts as a risk for the next.
 
 No flip is certain. An order can sit unfilled, and prices can turn while you wait.
+
+**Put together and sell**, on the same page: things that bring more in one piece than their parts cost, today and on nearly every day of the past week, such as a Shattered Triskelion. You do the combining in between.
 
 ## Bargains: underpriced items on a button press
 
@@ -371,6 +374,7 @@ Market > **Stash**. Name a tab, press **Count this tab**, then check each stack 
 
 - Currency follows the poe.ninja price from then on, so you only check a stack again when it changed. Gear keeps the price from its check.
 - It adds what you have on sale and says how the total moved over the last days.
+- It names what you hold that sells for more once put together, and how much more, and marks what your next steps need, so you keep it.
 - An app can't read a whole tab at once: GGG has no such access for this game, and one press may read one item.
 
 ## Profit per hour
@@ -453,6 +457,8 @@ The app aims at a price that sells within about a day. What you sell shows how c
 2. Press Generate, then Copy, and paste the code into the Character tab. Do it again after you change gear.
 
 You get your resistances, every roll with its tier, your skills, and a ranked list of what to fix first. **Find one** searches the trade site for that piece within your budget (20 exalted until you change it under Character, Priorities). Without Path of Building, price check each piece you wear and press "I wear this".
+
+**How far you came.** Each time you read your character in, the numbers are kept, and the Character page says what changed since the time before, such as lightning 2% to 45% and level 84 to 86. Click it for every reading. Each character has its own list.
 
 ## Your passive tree beside a build
 
@@ -578,6 +584,7 @@ Shift + Space, then **Farm > Atlas tree**. Pick the farm you run and it lists th
 
 Shift + Space, then **Farm > Bosses and Ritual**. Click one of 16 endgame bosses for its deadly attacks, their damage types and what to do. If a resistance the boss uses is low on your character, the sheet says so first.
 
+- **What one try costs**, from today's currency exchange prices, with each part of the way in. Where the parts cost less than the whole they make, it says so. While your resistances are short, it says to sell what you find of it instead.
 - An attack is listed only when two guides describe it, at least one of them updated since 1.0. Every sheet links its guides with their dates.
 - Where no guide states an attack's damage type, none is shown. Attacks only one guide mentions are left out, and so are campaign bosses.
 - The guides were read on 29 December 2026. The app warns you once that is over three weeks ago.

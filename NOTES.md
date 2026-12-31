@@ -1,3 +1,7 @@
+**1.159: The README catches up on Market, Bosses and your character**
+
+- New: the README says what Put together and sell, the stash count, the cost of a try at a boss, How far you came and the older-patch warning on the Build checklist do.
+
 **1.158: The README says what Gems and jewels and Most for your money do now**
 
 - Fix: the README said Most for your money leaves out armour, evasion and runes. With your whole build worked out it counts them, and the README says so now.

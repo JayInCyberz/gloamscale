@@ -7,9 +7,13 @@ How this work runs, as Jay set it: small finished versions, one pull request eac
 ## Where we are
 
 - **On main:** 1.156 (published 31 Dec).
-- **Waiting to be merged, in order:** #106 (1.157), then #107 (1.158).
+- **Waiting to be merged, in order:** #106 (1.157), then #107 (1.158), then 1.159 (the pull request after it).
 - **Packages are not installed in this session yet,** so these versions touch the README, NOTES and this file only, and the full test suite has not run on them. The one new test was checked with plain Node.
 - **Next:** more README sections checked against the app's own pages; once Jay says yes to installing the packages, app fixes again.
+
+## 1.159: The README catches up on Market, Bosses and your character
+
+- README: Put together and sell (`CombineBox.vue`, on Flips), what the stash count names, what one try at a boss costs (`BossSheets.vue`), How far you came (`ProgressLine.vue`, on Character) and the older-patch line on the Build checklist (`OldPatch.vue`).
 
 ## 1.158: The README says what Gems and jewels and Most for your money do now (#107)
 
