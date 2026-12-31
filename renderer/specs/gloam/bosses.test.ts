@@ -6,6 +6,7 @@ import {
   gaps,
   LAUNCH,
   sourcesOf,
+  wayIn,
 } from "@/web/gloam/bosses";
 
 const boss = (id: string) => BOSSES.find((b) => b.id === id)!;
@@ -56,5 +57,35 @@ describe("boss cheat sheets", () => {
   it("says when the sheets are old", () => {
     expect(bossesStale(Date.parse("2027-01-10"))).toBe(false);
     expect(bossesStale(Date.parse("2027-01-25"))).toBe(true);
+  });
+});
+
+describe("what one try costs", () => {
+  const boss = (id: string) => BOSSES.find((b) => b.id === id)!;
+  it("adds up everything it takes", () => {
+    expect(wayIn(boss("bodach"), () => 10)?.total).toBe(50);
+    expect(wayIn(boss("sevira"), () => 10)?.total).toBe(30);
+    expect(wayIn(boss("geonor"), () => 10)).toBeNull();
+  });
+  it("says nothing when a part has no price", () => {
+    const but = (name: string) => (name.includes("Second") ? null : 10);
+    expect(wayIn(boss("sevira"), but)).toBeNull();
+  });
+  it("names the halves when they cost less than the whole", () => {
+    const at = (core: number) => (name: string) =>
+      name === "Origin Core" ? core : 100;
+    const cheap = wayIn(boss("divinity"), at(300))!;
+    expect(cheap.total).toBe(200);
+    expect(cheap.whole).toEqual({ name: "Origin Core", ex: 300 });
+    expect(wayIn(boss("divinity"), at(190))).toMatchObject({ total: 190 });
+    expect(wayIn(boss("divinity"), at(190))!.whole).toBeUndefined();
+  });
+  it("uses names the exchange knows", async () => {
+    const names = Object.values(
+      (await import("../../public/data/gloam/exchange-names.json")).default,
+    );
+    for (const b of BOSSES)
+      for (const [name] of [...(b.wayIn ?? []), ...(b.halves ?? [])])
+        expect(names).toContain(name);
   });
 });

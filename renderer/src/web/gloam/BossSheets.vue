@@ -31,6 +31,13 @@
             <span class="block text-gray-100">{{ b.boss.name }}</span>
             <span class="block text-gray-500">{{ b.boss.where }}</span>
           </span>
+          <span
+            v-if="b.wayIn"
+            class="tnum text-gray-300"
+            title="What one try costs on the currency exchange"
+            data-test="way-in"
+            >{{ fmtEx(b.wayIn.total) }} a try</span
+          >
           <span class="flex flex-wrap justify-end gap-x-2.5">
             <span v-for="t in b.boss.types" :key="t" :class="$style[t]">{{
               t
@@ -52,6 +59,28 @@
               >{{ i ? ", " : "" }}{{ g.el }} ({{ g.have }}%, aim for
               {{ g.want }}%)</template
             >.
+          </p>
+          <p v-if="b.wayIn" class="tnum text-gray-300" data-test="way-in-parts">
+            One try costs {{ fmtEx(b.wayIn.total)
+            }}<template
+              v-if="b.wayIn.parts.length > 1 || b.wayIn.parts[0].n > 1"
+              >:
+              {{
+                b.wayIn.parts
+                  .map(
+                    (p) =>
+                      `${p.n > 1 ? `${p.n} ` : ""}${p.name} ${fmtEx(p.ex)}`,
+                  )
+                  .join(", ")
+              }}</template
+            >.
+            <template v-if="b.wayIn.whole"
+              >Put together there, they make the {{ b.wayIn.whole.name }}, which
+              costs {{ fmtEx(b.wayIn.whole.ex) }} as one piece.</template
+            >
+            <template v-if="b.gaps.length">{{
+              " Until your resistances are up, sell what you find of it."
+            }}</template>
           </p>
           <p v-if="b.boss.note" class="text-gray-300">{{ b.boss.note }}</p>
           <ul class="flex flex-col gap-1.5">
@@ -94,8 +123,18 @@ import ItemArt from "@/web/ui/ItemArt.vue";
 import { computed, nextTick, ref, toRef, watch } from "vue";
 import { wanted } from "./nav";
 import { AppConfig } from "../Config";
-import { BOSSES, bossesStale, gaps, GROUPS, LAUNCH, sourcesOf } from "./bosses";
+import { useMoney } from "./useMoney";
+import {
+  BOSSES,
+  bossesStale,
+  gaps,
+  GROUPS,
+  LAUNCH,
+  sourcesOf,
+  wayIn,
+} from "./bosses";
 
+const { fmtEx, itemEx } = useMoney();
 const stale = bossesStale();
 const open = toRef(wanted, "boss");
 // opened from the search: bring it into view
@@ -116,6 +155,7 @@ const groups = computed(() =>
     name,
     list: BOSSES.filter((b) => b.group === name).map((boss) => ({
       boss,
+      wayIn: wayIn(boss, itemEx),
       gaps: gaps(boss, needRes(AppConfig().gloam)),
       sources: sourcesOf(boss),
     })),

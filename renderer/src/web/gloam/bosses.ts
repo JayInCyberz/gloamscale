@@ -138,6 +138,9 @@ export interface Attack {
   worst?: string;
   by: BossSourceId[];
 }
+/** a name, and how many when it takes more than one */
+type Part = [name: string, n?: number];
+
 export interface Boss {
   id: string;
   /** an item that stands for it: what opens or feeds it */
@@ -145,6 +148,10 @@ export interface Boss {
   name: string;
   /** league or place, and how you get in */
   where: string;
+  /** what one try uses up, when the currency exchange trades it */
+  wayIn?: Part[];
+  /** what the way in is put together from, at the place itself */
+  halves?: Part[];
   group: "Pinnacle" | "Citadels" | "Trials";
   types: Damage[];
   note?: string;
@@ -157,6 +164,11 @@ export const BOSSES: Boss[] = [
     art: "Ancient Crisis Fragment",
     name: "Arbiter of Ash",
     where: "Burning Monolith, Crisis Fragments",
+    wayIn: [
+      ["Ancient Crisis Fragment"],
+      ["Faded Crisis Fragment"],
+      ["Weathered Crisis Fragment"],
+    ],
     group: "Pinnacle",
     types: ["fire", "physical", "cold", "chaos"],
     note: "Cold and chaos come from the two orbs late in the fight. He calls out most attacks, so keep the sound on.",
@@ -199,6 +211,8 @@ export const BOSSES: Boss[] = [
     art: "Origin Core",
     name: "Arbiter of Divinity",
     where: "Origin Tower, Origin Core",
+    wayIn: [["Origin Core"]],
+    halves: [["Origin Cradle"], ["Origin Spark"]],
     group: "Pinnacle",
     types: ["lightning", "physical"],
     note: "He heals to full for his second phase. Shock is common, so bring a charm or flask against it.",
@@ -233,6 +247,7 @@ export const BOSSES: Boss[] = [
     art: "Breachlord Sac",
     name: "Xesht",
     where: "Breach, Breachlord Sac",
+    wayIn: [["Breachlord Sac"]],
     group: "Pinnacle",
     types: ["physical", "chaos", "cold", "lightning", "fire"],
     attacks: [
@@ -281,6 +296,7 @@ export const BOSSES: Boss[] = [
     art: "An Audience with the King",
     name: "King in the Mists",
     where: "Ritual, An Audience with the King",
+    wayIn: [["An Audience with the King"]],
     group: "Pinnacle",
     types: ["chaos", "physical"],
     note: "Nearly all chaos and physical. His basic attack stacks Wither, which makes chaos hit harder.",
@@ -327,6 +343,7 @@ export const BOSSES: Boss[] = [
     art: "Call of the Shadows",
     name: "The Bodach",
     where: "Ritual, five Call of the Shadows",
+    wayIn: [["Call of the Shadows", 5]],
     group: "Pinnacle",
     types: ["physical"],
     note: "A guide from before 1.0 also reports chaos ground where his head crashes down. No current guide confirms it.",
@@ -410,6 +427,7 @@ export const BOSSES: Boss[] = [
     art: "The Triskelion Reforged",
     name: "The Aberration",
     where: "Expedition, Triskelion Reforged",
+    wayIn: [["The Triskelion Reforged"]],
     group: "Pinnacle",
     types: ["physical", "cold"],
     attacks: [
@@ -448,6 +466,7 @@ export const BOSSES: Boss[] = [
     art: "Raven's Reflection",
     name: "Tangmazu, the Raven Trickster",
     where: "Delirium, Raven's Reflection",
+    wayIn: [["Raven's Reflection"]],
     group: "Pinnacle",
     types: ["physical", "fire", "cold", "lightning", "chaos"],
     attacks: [
@@ -486,6 +505,7 @@ export const BOSSES: Boss[] = [
     art: "Kulemak's Invitation",
     name: "Vessel of Kulemak",
     where: "Abyss, Kulemak's Invitation",
+    wayIn: [["Kulemak's Invitation"]],
     group: "Pinnacle",
     types: ["cold", "lightning", "fire", "physical"],
     attacks: [
@@ -577,6 +597,11 @@ export const BOSSES: Boss[] = [
     art: "Sevira's First Signet",
     name: "Sevira, Sovereign of Silas",
     where: "Sanguar Sanctuary, three signets",
+    wayIn: [
+      ["Sevira's First Signet"],
+      ["Sevira's Second Signet"],
+      ["Sevira's Third Signet"],
+    ],
     group: "Pinnacle",
     types: ["physical"],
     note: "Resistances do nothing here. Armour, evasion and a big life or energy shield pool help.",
@@ -749,6 +774,7 @@ export const BOSSES: Boss[] = [
     art: "Victorious Fate",
     name: "The Trialmaster",
     where: "Trial of Chaos, three Fates",
+    wayIn: [["Cowardly Fate"], ["Deadly Fate"], ["Victorious Fate"]],
     group: "Trials",
     types: ["physical", "fire", "cold", "lightning"],
     attacks: [
@@ -854,3 +880,33 @@ export function gaps(
 /** counted from the day the guides were read */
 export const READ = "2026-12-29";
 export const bossesStale = (now = Date.now()) => ageDays(READ, now) > 21;
+
+export interface WayIn {
+  parts: Array<{ name: string; n: number; ex: number }>;
+  total: number;
+  /** the whole thing costs this, the parts above cost less */
+  whole?: { name: string; ex: number };
+}
+/** What one try costs in exalted. null when a part of it has no price. */
+export function wayIn(
+  boss: Boss,
+  priceOf: (name: string) => number | null,
+): WayIn | null {
+  const add = (list: Part[] = []) => {
+    const parts = list.map(([name, n = 1]) => {
+      const each = priceOf(name);
+      return { name, n, ex: each == null ? NaN : each * n };
+    });
+    const total = parts.reduce((a, p) => a + p.ex, 0);
+    return total > 0 ? { parts, total } : null;
+  };
+  const whole = add(boss.wayIn);
+  const halves = add(boss.halves);
+  if (whole && halves && halves.total < whole.total * 0.95) {
+    return {
+      ...halves,
+      whole: { name: whole.parts[0].name, ex: whole.total },
+    };
+  }
+  return whole;
+}

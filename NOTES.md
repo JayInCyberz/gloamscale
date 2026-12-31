@@ -1,3 +1,7 @@
+**1.137: What a try at a boss costs**
+
+- New: what one try at a boss costs, from today's exchange prices, with each part of the way in. Origin Cradle and Origin Spark together cost less than the Origin Core they make: about 12 to 18% on each of the last eight days. While your resistances are short, it says to sell what you find instead. (Farm, Bosses and Ritual)
+
 **1.136: Farms in the order they pay today**
 
 - Fix: farm incomes on every page go by today's exchange prices, where only Where to farm mentioned them. The farm that pays most now comes first, and Tonight's plan, Upgrade goals, the search and your atlas plan use the same list. (Farm, Home, Character)
