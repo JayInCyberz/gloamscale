@@ -1,3 +1,7 @@
+**1.144: No selling advice when you don't trade**
+
+- Fix: with "Self-found, I don't trade" on, the boss pages no longer say to sell the keys you find. (Farm, Bosses and Ritual)
+
 **1.143: Hold it or sell it, right where you check**
 
 - New: check a stack of currency, a bone, an omen or a rune, and the app says "Hold" or "Sell first" with the reason, as the price list does. It says nothing when it can't tell. (Item page, and the tag when it shows its details)
