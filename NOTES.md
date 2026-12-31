@@ -1,3 +1,7 @@
+**1.133: Roll a jewel yourself**
+
+- New: roll a jewel yourself. Under "Which rolls are best for me?" each jewel says how many tries it takes on average to beat your weakest one, what that costs, and when to go on with a jewel or take the next one. If a finished one costs less, buy that. (Character, Build, Gems and jewels)
+
 **1.132: How far you came**
 
 - New: how far you came. Each time you read your character in (Ctrl + 9, poe.ninja or a build code), the numbers are kept, and What to fix says what changed since the time before, such as "lightning 2% to 45%, level 84 to 86". Click it for every reading. Each character has its own list. (Character, What to fix)
