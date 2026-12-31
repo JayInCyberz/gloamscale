@@ -4,6 +4,17 @@
       These sheets are more than three weeks old. Check a source for patch
       changes before a run you can't afford to lose.
     </p>
+    <label class="flex items-center gap-2 text-gray-300">
+      <input
+        v-model="AppConfig().gloam.followBosses"
+        type="checkbox"
+        data-test="follow-bosses"
+      />
+      Open the sheet on the browser page by itself when I walk into the fight
+      <span v-if="!AppConfig().readClientLog" class="text-gray-500"
+        >(needs "read client log" in Settings)</span
+      >
+    </label>
     <section v-for="group in groups" :key="group.name">
       <h3 class="font-poe-sc mb-1 text-lg text-gray-100">{{ group.name }}</h3>
       <article

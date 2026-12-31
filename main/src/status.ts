@@ -5,6 +5,7 @@ import type { Health } from "../../ipc/health";
 import { scrub } from "../../ipc/scrub";
 import type { Logger } from "./RemoteLogger";
 import { type GameLogWatcher, recentLog } from "./host-files/GameLogWatcher";
+import { mapLines } from "./host-files/zone-lines";
 import type { TradeLimit } from "./trade-limit";
 import type { StartWindow } from "./StartWindow";
 import type { GameWindow } from "./windowing/GameWindow";
@@ -129,6 +130,25 @@ export function addStatusRoutes(
     res.setHeader("content-type", "application/json");
     if (req.url === "/status/log") {
       res.end(JSON.stringify(recentLog));
+      return;
+    }
+    if (req.url.startsWith("/status/maps?")) {
+      const since = new URL(req.url, "http://localhost").searchParams.get(
+        "since",
+      );
+      const file = gameLog.actualPath;
+      if (!file || !/^\d{4}\/\d\d\/\d\d$/.test(since ?? "")) {
+        res.statusCode = 404;
+        res.end();
+        return;
+      }
+      mapLines(file, since!).then(
+        (lines) => res.end(JSON.stringify(lines)),
+        () => {
+          res.statusCode = 500;
+          res.end();
+        },
+      );
       return;
     }
     if (req.url === "/status/health") {

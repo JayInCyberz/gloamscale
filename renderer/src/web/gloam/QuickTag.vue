@@ -33,6 +33,20 @@
         <p v-if="price && sure" class="tnum leading-tight text-gray-400">
           {{ sure }}
         </p>
+        <p
+          v-if="wear"
+          class="tnum flex flex-wrap gap-x-2 leading-tight"
+          data-test="wear"
+        >
+          <b
+            v-for="p in wear.parts"
+            :key="p.text"
+            class="whitespace-nowrap"
+            :class="p.up ? 'text-green-400' : 'text-red-400'"
+            >{{ p.text }}</b
+          >
+          <span class="text-gray-400">{{ wear.than }}</span>
+        </p>
         <p v-if="error" class="leading-tight text-red-400">{{ error }}</p>
         <p v-else-if="reason" :class="$style.reason">{{ reason }}</p>
         <p
@@ -118,6 +132,7 @@ const {
   small,
   sure,
   trend,
+  wear,
   fullKey,
   panelOnly,
   panelOpen,
@@ -177,7 +192,7 @@ watch(
 );
 
 watch(
-  [at, item, big, small, call, busy, error, trend, hint, fewLeft],
+  [at, item, big, small, call, busy, error, trend, hint, fewLeft, wear],
   () =>
     nextTick(() => {
       if (!at.value || !box.value) return;

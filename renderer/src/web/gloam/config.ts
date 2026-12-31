@@ -9,6 +9,7 @@ import type { Wrong } from "./wrong";
 import type { OwnPrice } from "./own";
 import type { Plan } from "./plan";
 import type { Theme } from "./themes";
+import type { MapRun } from "./where";
 import { emptyLedger, type Ledger } from "./ledger";
 
 export const ELEMENTS = ["cold", "chaos", "lightning", "fire"] as const;
@@ -385,6 +386,10 @@ export interface GloamConfig {
   openPage: boolean;
   /** the browser page turns to the item sheet on every check */
   followChecks: boolean;
+  /** and to a boss's sheet when you walk into the fight */
+  followBosses: boolean;
+  /** the maps you ran, oldest first, see where.ts */
+  mapRuns: MapRun[];
   /** with the price window open, also show prices over the game */
   overGame: boolean;
   /** your passive tree, and when it was read */
@@ -480,6 +485,8 @@ export const defaultGloam = (): GloamConfig => ({
   glance: true,
   openPage: true,
   followChecks: true,
+  followBosses: true,
+  mapRuns: [],
   overGame: true,
   myTree: null,
   targetTree: null,

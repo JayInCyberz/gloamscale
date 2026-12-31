@@ -71,6 +71,9 @@ import { howLong, whenOf } from "./sales";
 import { kindOf, withLesson } from "./learn";
 import { useTree } from "./use-tree";
 import { versus } from "./versus";
+import { engine, meOf } from "./full-damage";
+import { gainOf } from "./gains";
+import { wearLine } from "./wear";
 
 const LABEL = {
   BUY: "Buy",
@@ -441,6 +444,19 @@ export const useLive = createGlobalState(() => {
     },
   );
   const tone = computed(() => call.value?.tone ?? "mid");
+
+  /** what it does for you, beside the piece it would replace */
+  const wear = computed(() => {
+    const i = item.value;
+    const f = fit.value;
+    if (!i || !f?.usable || !f.wornName || !f.slot || worn.value || mine.value)
+      return null;
+    const cfg = AppConfig().gloam;
+    const gain = gainOf(meOf(cfg), f.slot, scoreMods(i), f.damage, i.rawText);
+    // the whole build is worked out a moment later: no guess that then jumps
+    const soon = !gain.whole && engine.busy;
+    return wearLine(soon ? { ...gain, damage: null } : gain, f.slot);
+  });
 
   // ---- earlier prices
   let past: Past[] = [];
@@ -917,6 +933,7 @@ export const useLive = createGlobalState(() => {
     small,
     sure,
     trend,
+    wear,
     fullKey,
     checkMode,
     glance,

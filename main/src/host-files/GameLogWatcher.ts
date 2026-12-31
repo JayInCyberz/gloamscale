@@ -2,6 +2,7 @@ import { promises as fs, watchFile, unwatchFile } from "fs";
 import path from "path";
 import { app } from "electron";
 import { guessFileLocation } from "./utils";
+import { lastZone } from "./zone-lines";
 import { ServerEvents } from "../server";
 import { Logger } from "../RemoteLogger";
 
@@ -34,6 +35,9 @@ const POSSIBLE_PATH =
 /** what happened since the start, without chat, for a browser tab opened later */
 export const recentLog: string[] = [];
 
+/** the app is often started inside a map; older than this you are elsewhere */
+const LATELY = 30 * 60_000;
+const TAIL = 256 * 1024;
 export class GameLogWatcher {
   private _wantedPath: string | null = null;
   get actualPath() {
@@ -131,6 +135,13 @@ export class GameLogWatcher {
         isReading: false,
         readBuff: Buffer.allocUnsafe(64 * 1024),
       };
+      if (!recentLog.length && Date.now() - stats.mtimeMs < LATELY) {
+        const size = Math.min(TAIL, stats.size);
+        const tail = Buffer.allocUnsafe(size);
+        await file.read(tail, 0, size, stats.size - size);
+        const zone = lastZone(tail.toString("utf8"));
+        if (zone) recentLog.unshift(zone);
+      }
     } catch {
       this.logger.write("error [GameLogWatcher] Failed to watch file.");
     }

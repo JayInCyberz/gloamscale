@@ -155,10 +155,13 @@ import { cap, Death, Kind, KINDS, placeName, sayPattern } from "./deaths";
 import { go } from "./nav";
 import { useDeaths } from "./use-deaths";
 import { useSheet } from "./use-sheet";
+import { useZones } from "./use-where";
+import { zoneName } from "./where";
 import { num, useMoney } from "./useMoney";
 
 const cfg = computed(() => AppConfig().gloam);
 const { fmtEx } = useMoney();
+const zones = useZones();
 const { named, mine, pattern, fix, add, change, drop } = useDeaths();
 const { busy, error, paste } = useSheet();
 if (!Host.isBrowserTab) useEventListener(window, "paste", paste);
@@ -181,7 +184,7 @@ const sayTook = (d: Death) =>
     .join(", ");
 const about = (d: Death) =>
   [
-    placeName(d),
+    placeName(d, zoneName(d.zone, zones.value)),
     d.seconds != null && `over ${d.seconds} seconds`,
     d.hits != null && `${d.hits} ${d.hits === 1 ? "hit" : "hits"}`,
   ]

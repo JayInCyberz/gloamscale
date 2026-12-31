@@ -86,6 +86,7 @@ import AlertToast from "../gloam/AlertToast.vue";
 import { useSheet } from "../gloam/use-sheet";
 import { go, spotOf } from "../gloam/nav";
 import { syncLevel } from "../gloam/use-level";
+import { followFights } from "../gloam/use-fights";
 import RatesBar from "../gloam/RatesBar.vue";
 import SearchesLeft from "../gloam/SearchesLeft.vue";
 import TabGuard from "../gloam/TabGuard.vue";
@@ -175,6 +176,7 @@ window.addEventListener("keydown", (e) => {
 });
 
 syncLevel();
+followFights();
 
 // a screenshot pasted anywhere on the page is one of the character panel
 const { paste } = useSheet();
