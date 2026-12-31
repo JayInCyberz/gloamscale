@@ -133,6 +133,7 @@ const ICON: Record<Kind, string> = {
   Yours: "fa-user",
   Boss: "fa-skull",
   Farm: "fa-map",
+  Path: "fa-map",
   Craft: "fa-hammer",
   Word: "fa-book",
   Tablet: "fa-scroll",

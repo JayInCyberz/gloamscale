@@ -536,6 +536,13 @@ Shift + Space, then **Farm**. Set your highest waystone tier and check your resi
 
 The farm list was read from 1.0 guides on 29 December 2026 and does not update itself. The app warns you once it is over three weeks old. Income figures are what other players reported.
 
+## Endgame paths: what to focus on, and why
+
+Shift + Space, then **Farm > Endgame paths** for what to focus on: the next step in the Fortress, one league path, which atlas master to have active and why. Tick the steps you have done. The order goes by your resistances and waystone tier and is a rule of thumb; "Make this my focus" on any path overrules it.
+
+- Doryani, Hilda and Jado can be switched for free before every map. Atlas points can't be taken back. The page marks which is which.
+- The guides were read on 31 December 2026 and are linked with their dates. The app warns you once they are over three weeks old.
+
 ## Atlas tree: which point next
 
 Shift + Space, then **Farm > Atlas tree**. Pick the farm you run and it lists the next points for that farm's own tree and for the main tree, with the option to choose where a point has one.

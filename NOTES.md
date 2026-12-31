@@ -1,3 +1,15 @@
+**1.66: which endgame path to take, and why**
+
+- **Endgame paths,** a new page under Farm. On top it says what to focus on now, for your resistances and your waystone tier: the next step in the Fortress, one league path beside it, and which atlas points to take for both. Tick a step and it moves on.
+- **Doryani, Hilda or Jado:** pick what you are about to do, such as climbing tiers, six-mod waystones, hives or a pinnacle boss, and it names the master, the options and the reason. You can switch masters for free before every map, so nothing is lost by trying.
+- **The hives:** open Breaches or Hives, Hive Fortress or Hive Colony, which womb of the Genesis Tree first, and whether to use or sell the Breachlord Sac.
+- **The same for the Fortress, Abyss and its liches, Expedition, Ritual, Delirium, the Vaal Temple and the castle war with its factions:** where it is, what it pays, when to wait, every step with its waystone tier, and each choice with what speaks for it.
+- **What you can't take back** is marked wherever it matters and listed at the bottom: atlas points first of all.
+- **The atlas tree now says why** a point is worth it, and which ones make your maps harder for good. While your resistances are low it takes the safer option where a point offers one.
+- **Home** shows the next step of your path, and warns you when you are in a place where one death ends it.
+- Ctrl + K finds each path, master and master option by name.
+- The facts come from 26 guides, all but one updated since 1.0. Each has its link and its age on the page. What to do first is this app's own rule of thumb, and the page says where guides disagree.
+
 **1.65: real game pictures everywhere**
 
 - **The drawings are gone wherever the game's own picture can be had.** About 500 items had no picture address in the app, so they showed a line drawing. They now show the real thing: gems, runes, omens, tablets, uniques and bases.
