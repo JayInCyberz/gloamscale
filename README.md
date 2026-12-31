@@ -1,4 +1,4 @@
-# Gloamscale 1.166
+# Gloamscale 1.167
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -193,7 +193,7 @@ After a patch, run `tools/make-why.py` and look over `mechanics.ts` and `offmeta
 
 **Character > Build > Build planner** is where you make a build, or paste one, and work towards it.
 
-- **Start** from a Path of Building code or link, from a copy of your own character, or from nothing with a class. "Fill the gear with the best rares" picks bases and mods by your priorities, or by the class when it isn't yours, and caps the elemental resistances first.
+- **Start** from a Path of Building code or link, from a copy of your own character, or from nothing with a class. "Fill the gear with the best rares" picks bases and mods by your priorities, or by the class when it isn't yours, caps the elemental resistances first, and rolls Strength, Dexterity or Intelligence when the build lacks it for a skill or an item.
 - **Gear** is laid out like in the game: what you wear now, what to wear on the way, and the goal. Hover a slot for the item. The corner shows how many of its mods you already have.
 - **Press a slot** for the way there. Each of the three steps says whether to buy or craft and why. The craft tells you at every step when to go on, stop, list it or throw it away. Its odds are rough: the game doesn't publish them, so every tier counts as equally likely.
 - **How it holds up:** under the goal build's damage, its life and energy shield, the resistances under the cap, Spirit it lacks and its weak spot, worked out by Path of Building.

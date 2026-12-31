@@ -16,7 +16,7 @@ import type {
   TreeSpec,
 } from "./config";
 import { meOf, pickSkill, skillsOf, totalOf } from "./full-damage";
-import { shortLines } from "./suggest";
+import { maxGemLevel, shortLines } from "./suggest";
 import { holdsUp } from "./explain";
 import { freeName, namesIn, openNew } from "./builds";
 import { baseClass, weightsFor } from "./kit";
@@ -27,7 +27,9 @@ import {
   aimOf,
   asWorn,
   bestPiece,
+  fillSlots,
   type Hands,
+  lackOf,
   pieceFrom,
   readItem,
   SLOTS,
@@ -256,16 +258,29 @@ export const usePlanner = createGlobalState(() => {
     ];
     changed();
   }
+  /** how much of each attribute the planned build lacks, once worked out */
+  const plannedLack = computed(() => {
+    const p = planned.value;
+    const at = p && skillsOf(p)?.attributes;
+    return at ? lackOf(at) : {};
+  });
   /** `every`: the slots that have something too */
   function fillBest(every = false) {
     const slots = SLOTS.filter(
       (s) => !s.startsWith("Set II ") && (every || !pieceIn(s)),
     );
-    // the second time round each piece knows what all the others give
-    for (const slot of [...slots, ...slots]) {
-      const p = bestPiece(slot, build.value, fit.value);
-      if (p) setPiece(slot, p);
-    }
+    // each piece goes in at once, so the next one sees what it gives
+    fillSlots(
+      slots,
+      plannedLack.value,
+      pieceIn,
+      (slot, weights) => {
+        const p = bestPiece(slot, build.value, { ...fit.value, weights });
+        if (p) setPiece(slot, p);
+        return p;
+      },
+      fit.value.weights,
+    );
   }
   function editSkills(change: (list: SkillInfo[]) => SkillInfo[]) {
     const set = skillSet.value;
@@ -280,7 +295,14 @@ export const usePlanner = createGlobalState(() => {
         ? list
         : [
             ...list,
-            { name, level: 20, quality: 0, supports: [], sets: [1, 2, 3] },
+            // the highest level the plan's character level can use
+            {
+              name,
+              level: Math.max(1, maxGemLevel(level.value)),
+              quality: 0,
+              supports: [],
+              sets: [1, 2, 3],
+            },
           ],
     );
   const dropSkill = (at: number) =>
@@ -298,9 +320,9 @@ export const usePlanner = createGlobalState(() => {
     changed();
   }
 
-  type Attr = TreeSpec["attrs"][number];
+  type AttrKey = TreeSpec["attrs"][number];
   /** `attr`: what the attribute points on the way are set to */
-  function clickPoint(id: number, lane: Lane, attr: Attr = "Dexterity") {
+  function clickPoint(id: number, lane: Lane, attr: AttrKey = "Dexterity") {
     const data = tree.data.value;
     const t = cfg.value.targetTree;
     if (!data || !t) return;

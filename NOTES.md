@@ -1,3 +1,8 @@
+**1.167: Rares that make up what the build lacks**
+
+- New: when the goal build lacks Strength, Dexterity or Intelligence for a skill or an item, "Fill empty slots with the best rares" rolls that attribute on rings, amulets and other pieces until the gap is made up. Before, it went by your usual weights and left the skill switched off. (Build planner)
+- Fixed: a skill added in the Build planner starts at the highest gem level the plan's character level can use, so it no longer says "needs character level 90" straight away. (Build planner, Skills)
+
 **1.166: How you hold up**
 
 - New: Your damage says how your character holds up: life and energy shield, the resistances under the cap, Spirit your buffs lack, and the kind of hit that would kill you soonest. (Character, Your damage)
