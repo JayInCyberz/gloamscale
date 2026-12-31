@@ -1,5 +1,9 @@
 <template>
   <div class="flex flex-col gap-4" data-test="bargains">
+    <template v-if="mode === 'flip'">
+      <purse-line brief />
+      <deals-box kind="item" />
+    </template>
     <div class="flex flex-wrap items-end gap-x-8 gap-y-3">
       <div>
         <p class="mb-1 text-gray-400">Look for something to</p>
@@ -108,7 +112,9 @@
         />
         <div class="min-w-0 flex-1">
           <p>
-            <b :class="TONE[f.judged.call]">{{ SAY[f.judged.call] }}</b>
+            <b :class="risky(f) ? 'text-ember-400' : TONE[f.judged.call]">{{
+              risky(f) ? "Cheap, but risky" : SAY[f.judged.call]
+            }}</b>
             <span class="ml-2 text-gray-100">{{ f.name }}</span>
             <span class="ml-2 text-gray-500"
               >{{ f.base
@@ -117,6 +123,14 @@
           </p>
           <p class="text-gray-300">{{ f.lines.join(", ") }}</p>
           <p v-if="f.gain" class="tnum text-green-400">{{ sayGain(f.gain) }}</p>
+          <template v-if="f.judged.call === 'bargain'">
+            <p v-for="x in f.reasons" :key="x.text" class="text-ember-400">
+              {{ x.text }}
+            </p>
+            <p v-if="tooMuch(f)" class="text-ember-400" data-test="too-much">
+              {{ tooMuch(f) }}
+            </p>
+          </template>
           <p class="text-gray-500">
             {{ f.judged.why }} Listed {{ f.listed }} by {{ f.seller }}.
           </p>
@@ -127,10 +141,23 @@
             goes for about {{ fmtEx(f.list) }}
           </p>
           <p v-if="f.judged.call === 'bargain'" class="text-green-400">
-            {{ fmtEx(f.judged.profit) }}
-            {{ f.slot ? "under the usual" : "to make" }}
+            <template v-if="f.slot"
+              >{{ fmtEx(f.judged.profit) }} under the usual</template
+            >
+            <template v-else
+              >{{ fmtRange(f.judged.least, f.judged.profit) }} to make</template
+            >
           </p>
           <p class="mt-1 flex justify-end gap-2">
+            <button
+              v-if="!f.slot"
+              class="btn"
+              data-test="find-buy"
+              :disabled="taken.has(f.id)"
+              @click="bought(f)"
+            >
+              {{ taken.has(f.id) ? "Counted" : "I bought it" }}
+            </button>
             <button class="btn" @click="open(f.link)">Trade site</button>
           </p>
         </div>
@@ -159,7 +186,12 @@ import { sayGain } from "./gains";
 import { styleOf } from "./style";
 import { weaponsNow } from "./weapons";
 import { go } from "./nav";
-import { useBargains } from "./use-bargains";
+import DealsBox from "./DealsBox.vue";
+import PurseLine from "./PurseLine.vue";
+import { titleOf } from "./build";
+import { mostFor } from "./risk";
+import { type Find, useBargains } from "./use-bargains";
+import { useDeals } from "./use-deals";
 import { useMoney } from "./useMoney";
 
 const MODES = [
@@ -176,13 +208,38 @@ const kind = computed(
   () => kinds.value.find((k) => k.id === kindId.value) ?? kinds.value[0],
 );
 
-const { fmtEx } = useMoney();
+const { fmtEx, fmtRange } = useMoney();
+const { purse, buy } = useDeals();
 const { finds, step, error, did, wants, left, look, stop, reset } =
   useBargains();
 watch([mode, kindId], reset);
 const good = computed(() =>
-  finds.value.filter((f) => f.judged.call === "bargain"),
+  finds.value.filter((f) => f.judged.call === "bargain" && !risky(f)),
 );
+/** for yourself the resale doesn't matter */
+const risky = (f: Find) =>
+  !f.slot && f.judged.call === "bargain" && f.level === "high";
+function tooMuch(f: Find): string {
+  const all = purse.value.free + purse.value.tied;
+  if (f.slot || !all || taken.value.has(f.id)) return "";
+  // a high risk already says so
+  const most = mostFor(f.level === "high" ? "some" : f.level, purse.value);
+  if (f.ask <= most) return "";
+  return f.ask > purse.value.free
+    ? "It costs more than you have in hand."
+    : `It takes ${Math.round((100 * f.ask) / all)}% of your money. With this risk, ${fmtEx(most)} is the most to put into one deal.`;
+}
+const taken = shallowRef(new Set<string>());
+function bought(f: Find) {
+  taken.value = new Set([...taken.value, f.id]);
+  buy({
+    kind: "item",
+    name: titleOf(f.item),
+    n: 1,
+    ex: f.ask,
+    hope: f.list ?? f.ask,
+  });
+}
 const open = (link: string) => window.open(link);
 
 const SAY: Record<Call, string> = {

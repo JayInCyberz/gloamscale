@@ -256,7 +256,7 @@ export const AREAS: Area[] = [
       {
         name: "Deals",
         pages: [
-          market("flips", "Flips", "currency gaps"),
+          market("flips", "Flips", "currency trades sized to your money"),
           market("bargains", "Bargains", "underpriced items to flip or wear"),
         ],
       },

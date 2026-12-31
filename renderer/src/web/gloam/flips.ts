@@ -21,7 +21,12 @@ interface FeedHour {
     volume_traded: Record<string, number>;
   }>;
 }
-type Trades = Map<string, { a: string; va: number; vb: number }>;
+interface Trade {
+  a: string;
+  va: number;
+  vb: number;
+}
+export type Trades = Map<string, Trade>;
 
 export interface Flip {
   id: string;
@@ -36,6 +41,8 @@ export interface Flip {
   units: number;
   held: number;
   of: number;
+  /** how the price moved over these hours, 0.1 = up 10% */
+  drift: number;
 }
 
 export function marketsOf(data: FeedHour, league: string): Trades {
@@ -58,10 +65,44 @@ function price(m: Trades, x: string, money: string) {
   return t && { p: t.vb / t.va, units: t.va, paid: t.vb };
 }
 
+const nameOf = (id: string, names: Record<string, string>) =>
+  names[id] ??
+  // one the list doesn't have yet: SupportGemPietysMercy
+  id
+    .split("/")
+    .pop()!
+    .replace(/^(SupportGem|Currency)(?=[A-Z])/, "")
+    .replace(/([a-z])([A-Z\d])/g, "$1 $2");
+function drift(hours: Trades[], x: string, money: string): number {
+  const p = hours.flatMap((h) => price(h, x, money)?.p ?? []);
+  return p.length > 1 ? p[0] / p.at(-1)! - 1 : 0;
+}
+const idOf = (money: Money) =>
+  Object.keys(MONEY).find((k) => MONEY[k] === money)!;
+
+/** Exalted for one of each currency, by its item id */
+export function exEach(m: Trades): Record<string, number> {
+  const exPer: Record<string, number> = { [EX]: 1 };
+  for (const c of [DIV, CHAOS]) {
+    const t = price(m, c, EX);
+    if (t) exPer[c] = t.p;
+  }
+  if (!exPer[CHAOS] && exPer[DIV]) {
+    const t = price(m, CHAOS, DIV);
+    if (t) exPer[CHAOS] = t.p * exPer[DIV];
+  }
+  return exPer;
+}
+
 /**
  * Buy X with one currency, sell it for another, change that back. Prices are
  * hourly averages of finished trades, newest hour first. A flip is listed only
  * if the gap showed in the newest hour and in at least one of the others.
+ *
+ * An average lies between what sellers in a hurry take and what buyers in a
+ * hurry pay. So nobody gets it by trading on the spot, only with an order at
+ * that price that waits. The feed's lowest and highest ratios are no help:
+ * in most hours somebody sold a divine for a handful of exalted.
  */
 export function findFlips(
   hours: Trades[],
@@ -73,16 +114,11 @@ export function findFlips(
   const MIN_VALUE_EX = 100;
 
   const calc = (m: Trades) => {
-    const res = new Map<string, Omit<Flip, "name" | "worst" | "held" | "of">>();
-    const exPer: Record<string, number> = { [EX]: 1 };
-    for (const c of [DIV, CHAOS]) {
-      const t = price(m, c, EX);
-      if (t) exPer[c] = t.p;
-    }
-    if (!exPer[CHAOS] && exPer[DIV]) {
-      const t = price(m, CHAOS, DIV);
-      if (t) exPer[CHAOS] = t.p * exPer[DIV];
-    }
+    const res = new Map<
+      string,
+      Omit<Flip, "name" | "worst" | "held" | "of" | "drift">
+    >();
+    const exPer = exEach(m);
     const items = new Set([...m.values()].map((t) => t.a));
     for (const x of items) {
       if (MONEY[x]) continue;
@@ -127,7 +163,8 @@ export function findFlips(
     if (all.length > 1 && held < 2) continue;
     out.push({
       ...f,
-      name: names[f.id] ?? f.id.split("/").pop()!,
+      name: nameOf(f.id, names),
+      drift: drift(hours, f.id, idOf(f.buy)),
       held,
       of: all.length,
       worst: Math.min(...seen),
@@ -178,11 +215,16 @@ export async function loadFlips(league: string) {
   if (!got.length) throw new Error("No finished hour is available yet.");
   if (!got[0].m.size)
     throw new Error(`No exchange trades found for ${league}.`);
+  const all = got.map((g) => g.m);
+  const each = exEach(all[0]);
   return {
-    flips: findFlips(
-      got.map((g) => g.m),
-      names,
-    ),
+    flips: findFlips(all, names),
+    /** exalted for one of each, by the same trades */
+    each: {
+      exalted: 1,
+      divine: each[DIV] ?? 0,
+      chaos: each[CHAOS] ?? 0,
+    } as Record<Money, number>,
     hours: got.length,
     asOf: (got[0].id + 3600) * 1000,
   };

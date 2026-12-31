@@ -10,6 +10,7 @@ import { fullOf } from "./full-damage";
 import { KITS } from "./kit";
 import { classNow } from "./profiles";
 import { type PlayStyle, styleOf, uselessFor } from "./style";
+import { judge } from "./risk";
 import { topRoll } from "./tiers";
 import {
   Element,
@@ -941,14 +942,26 @@ export function verdict(
   if (item.isUnidentified && !price) return say("CHECK", "Identify it first.");
   if (price && ask != null) {
     const under = Math.round(100 - (100 * ask) / price.mid);
-    if (ask <= price.mid * 0.7) {
-      return say(
-        fit.upgrade ? "BUY" : "FLIP",
-        `Asking ${under}% under similar listings.`,
-      );
+    if (ask <= price.mid * 0.7 && fit.upgrade) {
+      return say("BUY", `Asking ${under}% under similar listings.`);
     }
     if (ask <= price.mid * 1.1 && fit.upgrade) {
       return say("BUY", "Fair price and it fits your build.");
+    }
+    const deal = judge(ask, price);
+    if (deal.call === "bargain") {
+      return say(
+        "FLIP",
+        `Asking ${under}% under similar listings, and even a quick sale leaves a profit.`,
+      );
+    }
+    if (ask <= price.mid * 0.7) {
+      return say(
+        "PASS",
+        deal.call === "unsure"
+          ? "Looks cheap, but there is too little to compare it with to bet on it."
+          : "Cheaper than most, but too little is left if you have to sell it fast.",
+      );
     }
     return say(
       "PASS",

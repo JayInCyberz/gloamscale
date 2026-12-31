@@ -13,9 +13,9 @@ import {
 } from "@/web/price-check/trade/pathofexile-trade";
 import {
   byCall,
-  Judged,
+  type Judged,
   judge,
-  Kind,
+  type Kind,
   promise as promiseOf,
   wantOf,
 } from "./bargains";
@@ -23,10 +23,14 @@ import { evaluateFit, priceFromListings, scoreMods } from "./build";
 import { meOf } from "./full-damage";
 import { both, Gain, gainOf } from "./gains";
 import { compareWith, DAY } from "./pricer";
+import { kindOf, withLesson } from "./learn";
+import { itemRisks, type Level, levelOf, type Reason } from "./risk";
 import { buildRequest, listingTypeOf, readListing } from "./shop";
 import type { Want } from "./suggest";
 import { room } from "./use-gear-plan";
+import { useDeals } from "./use-deals";
 import { useOffers } from "./use-offers";
+import { useSales } from "./use-sales";
 import { num, useMoney } from "./useMoney";
 
 export interface Find {
@@ -45,7 +49,16 @@ export interface Find {
   gain: Gain | null;
   list: number | null;
   judged: Judged;
+  /** hours since it was put up */
+  age?: number;
+  /** what can go wrong with selling it on */
+  reasons: Reason[];
+  level: Level;
 }
+/** one that is likely to go wrong comes after those that aren't */
+const byRisk = (a: Find, b: Find) =>
+  Number(a.level === "high") - Number(b.level === "high") || byCall(a, b);
+
 /** looked at closely in one press */
 const CLOSE = { flip: 3, wear: 3 };
 
@@ -53,6 +66,8 @@ export const useBargains = createGlobalState(() => {
   const leagues = useLeagues();
   const { toEx } = useMoney();
   const { steps } = useOffers();
+  const { lesson } = useSales();
+  const { recordOf } = useDeals();
   const cfg = computed(() => AppConfig().gloam);
 
   const finds = shallowRef<Find[]>([]);
@@ -143,7 +158,10 @@ export const useBargains = createGlobalState(() => {
               slot,
               gain,
               list: null,
-              judged: { call: "unsure", profit: 0, why: "" } as Judged,
+              judged: { call: "unsure", profit: 0, least: 0, why: "" },
+              age: r.age,
+              reasons: [],
+              level: "some",
             } satisfies Find,
           },
         ];
@@ -154,7 +172,7 @@ export const useBargains = createGlobalState(() => {
   /** The market price of one, going by everybody but its seller */
   async function closer(f: Find): Promise<Find> {
     const found = await compareWith(f.item, leagues.selectedId.value!, 2);
-    const info = priceFromListings(
+    const asks = priceFromListings(
       found.listings.flatMap((l) => {
         const ex = toEx(l.priceAmount, l.priceCurrency);
         return ex == null || l.gone || l.accountName === f.seller
@@ -170,7 +188,29 @@ export const useBargains = createGlobalState(() => {
             ];
       }),
     );
-    return { ...f, list: info?.list ?? null, judged: judge(f.ask, info) };
+    // what your own sales say about this kind counts here too
+    const info = asks && withLesson(asks, lesson(kindOf(f.item)));
+    const own = recordOf("item");
+    const reasons =
+      info && !f.slot
+        ? [
+            ...itemRisks({
+              ask: f.ask,
+              info,
+              age: f.age,
+              corrupted: Boolean(f.item.isCorrupted),
+              market: evaluateFit(f.item, cfg.value).market,
+            }),
+            ...(own ? [own] : []),
+          ]
+        : [];
+    return {
+      ...f,
+      list: info?.list ?? null,
+      judged: judge(f.ask, info),
+      reasons,
+      level: levelOf(reasons),
+    };
   }
 
   /** `kind` null: for yourself, by what your gear needs most */
@@ -223,7 +263,7 @@ export const useBargains = createGlobalState(() => {
         if (mine !== run) return;
         const judged = await closer(find);
         if (mine !== run) return;
-        finds.value = [...finds.value, judged].sort(byCall);
+        finds.value = [...finds.value, judged].sort(byRisk);
       }
     } catch (e) {
       if (mine === run) {
