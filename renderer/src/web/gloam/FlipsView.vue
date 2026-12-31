@@ -143,6 +143,7 @@
       </why-box>
     </template>
     <p v-else class="text-gray-400">Press Refresh to look for flips.</p>
+    <combine-box />
   </div>
 </template>
 
@@ -151,6 +152,7 @@
 import { computed, onMounted, shallowRef, watch } from "vue";
 import ItemArt from "../ui/ItemArt.vue";
 import { useLeagues } from "../background/Leagues";
+import CombineBox from "./CombineBox.vue";
 import DealsBox from "./DealsBox.vue";
 import PurseLine from "./PurseLine.vue";
 import { type Level, SAY_LEVEL } from "./risk";

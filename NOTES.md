@@ -1,3 +1,7 @@
+**1.138: Put together and sell**
+
+- New: things that sell for more put together than their parts cost, sized to your money. Only what paid on nearly every day of the past week is listed. On real trades of December 24 to 31 a Shattered Triskelion brought about 45% more once repaired (some 20 exalted each), three Liquid Envy about 13%, three Liquid Despair about 8%. (Market, Flips)
+
 **1.137: What a try at a boss costs**
 
 - New: what one try at a boss costs, from today's exchange prices, with each part of the way in. Origin Cradle and Origin Spark together cost less than the Origin Core they make: about 12 to 18% on each of the last eight days. While your resistances are short, it says to sell what you find instead. (Farm, Bosses and Ritual)
