@@ -99,6 +99,30 @@ const GEM_REQ = [
 export const maxGemLevel = (level: number) =>
   GEM_REQ.filter((req) => req <= level).length;
 
+/**
+ * The level to buy: the highest you can use that your budget covers, else the
+ * one that costs least. The top level can cost a thousand times the one below.
+ */
+export function levelToBuy(
+  now: number,
+  level: number,
+  budget: number,
+  priceOf: PriceOf,
+  /** the skill it is for: some are cut from Spirit gems */
+  skill = "",
+) {
+  const can = maxGemLevel(level);
+  if (can <= now) return null;
+  let least: { n: number; ex: number } | undefined;
+  for (let n = can; n > now; n--) {
+    const ex = priceOf(uncutFor(skill, n));
+    if (ex == null) continue;
+    if (ex <= budget) return { n, ex, can };
+    if (!least || ex < least.ex) least = { n, ex };
+  }
+  return { ...(least ?? { n: can, ex: null }), can };
+}
+
 /** Rolls a cheap piece can be expected to have at this level */
 export function cheapRolls(level: number) {
   if (level < 40) return { ele: 12, chaos: 6, life: 30, speed: 15 };
@@ -127,6 +151,7 @@ export const inText = (slot: string) => {
   return m ? `${m[2]} (set ${m[1]})` : slot.toLowerCase();
 };
 
+const NONE: PriceOf = () => null;
 /** `priceOf` in exalted, so that runes fit the budget */
 export function suggest(
   cfg: GloamConfig,
@@ -392,11 +417,24 @@ function plan(
   // 4. skills
   if (character) {
     const can = maxGemLevel(level);
+    const purse = cfg.budgetEx || 1;
+    const dear = (s: { ex: number }) => Number(s.ex > purse);
+    /** what helps most for its price first */
+    const worth = (s: { ex: number; more?: number }) =>
+      (s.more ?? 0) / (1 + s.ex / (purse / 2));
     const behind = character.skills
       .filter((s) => can - s.level >= 2)
       // it is kept low on purpose: more levels cost more mana
       .filter((s) => !(style.eclipse && s.name === "Shroud"))
-      .map((s) => ({ ...s, more: adds?.level(s.name, can) }))
+      .map((s) => {
+        const to = levelToBuy(s.level, level, purse, priceOf ?? NONE, s.name)!;
+        return {
+          ...s,
+          to: to.n,
+          ex: to.ex ?? 0,
+          more: adds?.level(s.name, to.n),
+        };
+      })
       // one you move or hide with is often kept low on purpose, for its
       // requirements, when its own damage is not what kills
       .filter(
@@ -405,22 +443,30 @@ function plan(
           s.more > 0.003 ||
           !factsOf(s.name)?.kinds.has("Hit"),
       )
-      .sort((a, b) => (b.more ?? 0) - (a.more ?? 0) || a.level - b.level);
+      .sort(
+        (a, b) => dear(a) - dear(b) || worth(b) - worth(a) || a.level - b.level,
+      );
     for (const s of behind.slice(0, 3)) {
       out.push({
         id: `gem-${s.name}`,
         group: "skill",
-        title: `Raise ${s.name} to level ${can}`,
+        title: `Raise ${s.name} to level ${s.to}`,
         why: `It is level ${s.level}. ${
           s.more === undefined
             ? ""
             : s.more > 0.003
               ? `That gives your main skill ${signed(s.more)} damage. `
               : "Your damage stays the same, only its own effect grows. "
+        }${
+          dear(s)
+            ? "It costs more than your budget, so it can wait. "
+            : s.to < can
+              ? `You can use level ${can}, but that one costs more than your budget. `
+              : ""
         }Use the uncut gem on it, and check its attribute requirement first.`,
         because: sayGrowth(s.name),
         gains: [],
-        buy: uncutFor(s.name, can),
+        buy: uncutFor(s.name, s.to),
       });
     }
     for (const s of character.skills.filter((s) => s.supports.length < 2)) {
@@ -481,7 +527,14 @@ function plan(
     });
   }
   const order = { cheap: 0, gear: 1, skill: 2 };
-  return out.sort((a, b) => order[a.group] - order[b.group]);
+  /** a gem you can't pay yet goes last */
+  const later = (s: Suggestion) =>
+    s.group === "skill" && s.buy
+      ? Number((priceOf?.(s.buy) ?? 0) > (cfg.budgetEx || 1))
+      : 0;
+  return out.sort(
+    (a, b) => order[a.group] - order[b.group] || later(a) - later(b),
+  );
 }
 
 export interface Adds {
