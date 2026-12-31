@@ -1,3 +1,8 @@
+**1.127: Build checklist without your character**
+
+- The Build checklist works before your character is read in: it lists the skills with their supports, the gear and the uniques of the build you follow, with prices and boxes to tick. Before, it said only "Read in your character". (Character, Build)
+- Fix: with only some pieces saved by "I wear this", the checklist called every other slot empty. It says what the build has there now.
+
 **1.126: Flip warnings that hold up**
 
 - The warnings on flips were tried on 14,500 gaps of two weeks of real trades. "It is losing value this week" is gone: those flips did as well as the rest. A thing that rose 30% more than everything else in three days gets a warning, because its gap closed more often. A price that fell within the last hours counts as some risk, not as a reason to stay away.

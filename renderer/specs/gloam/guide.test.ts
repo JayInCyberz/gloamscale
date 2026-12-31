@@ -203,6 +203,7 @@ describe("build checklist, gear", () => {
           ],
         },
         {
+          skills: [],
           worn: [worn("Helmet"), worn("Set I main hand", { category: "Claw" })],
         },
       ),
@@ -335,5 +336,47 @@ describe("build checklist, what has to wait", () => {
     expect(at(90)).toContain("The build wears Secured Wraps.");
     expect(at(20)).toContain("The slot is empty. It needs level 40.");
     expect(at(74)).toContain("The slot is empty.");
+  });
+});
+
+describe("build checklist, nothing known of yours", () => {
+  const goal = {
+    skills: [skill("Eclipse", ["Persistence"]), skill("Shroud")],
+    main: ["Eclipse"],
+    gear: [
+      piece("Left ring", { mods: [{ key: "life", value: 60 }] }),
+      piece("Belt", { rarity: "Unique", name: "Headhunter" }),
+      piece("Gloves", { base: "Vaal Wraps" }),
+    ],
+  };
+  it("lists what the build has, with ticks", () => {
+    const c = cfg(goal, {}, { level: 84 });
+    c.guide!.done = ["Shroud"];
+    const r = compareBuild(c, () => 500)!;
+    expect(r.todo).toEqual([]);
+    expect(r.unseen.map((x) => x.todo)).toEqual([
+      "Eclipse with Persistence",
+      "Shroud",
+      "Left ring: a Steel Ring with life",
+      "Gloves: Vaal Wraps",
+      "Get Headhunter for your belt",
+    ]);
+    expect(r.unseen.filter((x) => x.done).map((x) => x.name)).toEqual([
+      "Shroud",
+    ]);
+    expect(r.unseen.at(-1)).toMatchObject({ overBudget: true, why: "" });
+  });
+  it("compares the pieces you saved and calls the others unseen, not empty", () => {
+    const r = compareBuild(
+      cfg(goal, { worn: [worn("Left ring", { mods: [mod("str")] })] }),
+    )!;
+    expect(r.todo.map((x) => x.todo)).toEqual(["Your left ring lacks life"]);
+    expect(r.unseen.map((x) => x.name)).toContain("Gloves");
+    // read in by a code, the slot really is empty
+    const read = compareBuild(
+      cfg(goal, { skills: [], worn: [worn("Left ring")] }),
+    )!;
+    expect(read.unseen).toEqual([]);
+    expect(read.todo.map((x) => x.todo)).toContain("Fill your gloves");
   });
 });
