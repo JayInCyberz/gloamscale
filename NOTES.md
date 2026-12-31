@@ -1,3 +1,7 @@
+**1.148: What gems and trial keys are good for**
+
+- New: check an uncut gem and the app says whether your level can use it and which of your skills it would lift. Check a Djinn Barya or an Inscribed Ultimatum and it says where it leads, how long it is, how many ascendancy points it can give, and which Fate it can end with and what that sells for. Before, they only had a price. (Item page)
+
 **1.147: Keep what you need yourself**
 
 - New: check a rune, gem or orb that your next steps need, and the app says to keep it, how many, and what for. Before, it only gave a price, or even "Sell first". The stash count marks such things too. (Item page, tag; Market, Stash)

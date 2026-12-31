@@ -104,6 +104,8 @@ export const unseenSlots = (cfg: GloamConfig) =>
 const GEM_REQ = [
   0, 3, 6, 10, 14, 18, 22, 26, 31, 36, 41, 46, 52, 58, 64, 66, 72, 78, 84, 90,
 ];
+/** the character level a gem of this level asks for */
+export const needsLevel = (gem: number) => GEM_REQ[gem - 1] ?? 100;
 export const maxGemLevel = (level: number) =>
   GEM_REQ.filter((req) => req <= level).length;
 
