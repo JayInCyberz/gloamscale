@@ -304,7 +304,7 @@
             may be there for comfort or safety, but that is where to try
             something of your own.
           </p>
-          <p v-else-if="keep.length">
+          <p v-else-if="keep.length && lead !== THORNS">
             Every support on the main skill adds a good deal, so experiment with
             the passives and the other skills first.
           </p>
@@ -378,6 +378,7 @@ import { RULES } from "./mechanics";
 import { go } from "./nav";
 import { styleOf } from "./style";
 import { classOf } from "./tree";
+import { THORNS } from "./what-adds";
 import { usePlanner } from "./use-planner";
 import { useTree } from "./use-tree";
 import { num } from "./useMoney";
@@ -417,8 +418,9 @@ const opened = computed(() => now.value && skillsOf(now.value));
 const main = computed(
   () => opened.value && now.value && pickSkill(opened.value.skills, now.value),
 );
+const lead = computed(() => (main.value ? nameOf(main.value) : undefined));
 const short = computed(() => {
-  const out = style.value ? sayDamage(style.value) : [];
+  const out = style.value ? sayDamage(style.value, lead.value) : [];
   const m = main.value;
   if (!m || !now.value) return out;
   const types = sayTypes(m.types);
@@ -497,7 +499,11 @@ const notables = computed(() =>
 );
 
 const mainSupports = computed(() =>
-  (skills.value.find((s) => s.main)?.supports ?? []).map((u) => ({
+  // the supports of a skill do little where Thorns does the damage
+  (lead.value === THORNS
+    ? []
+    : (skills.value.find((s) => s.main)?.supports ?? [])
+  ).map((u) => ({
     name: u.name,
     job: u.job,
     n: supportLoss(u.name),
@@ -506,7 +512,11 @@ const mainSupports = computed(() =>
 const keep = computed(() =>
   main.value
     ? [
-        ...(style.value?.main ? [style.value.main] : []),
+        ...(lead.value === THORNS
+          ? [THORNS]
+          : style.value?.main
+            ? [style.value.main]
+            : []),
         ...(tree.value?.keystones ?? []).map((k) => k.name),
         ...mainSupports.value
           .filter((x) => (x.n ?? 0) >= CARRIES)

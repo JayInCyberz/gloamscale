@@ -257,7 +257,10 @@ const parts = computed(() => {
 
 const tries = computed(() =>
   skill.value
-    ? linesFor(styleOf(cfg.value)).map((l) => ({
+    ? linesFor(
+        styleOf(cfg.value),
+        skill.value ? nameOf(skill.value) : undefined,
+      ).map((l) => ({
         ...l,
         more: lineAdds(cfg.value, skill.value!, l.line),
       }))
