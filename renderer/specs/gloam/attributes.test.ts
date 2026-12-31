@@ -280,4 +280,26 @@ describe("a ring for a missing attribute", () => {
     far.worn.push(ring("Left ring", []));
     expect(suggest(far).find((s) => s.id === "req-Dex")!.want).toBeUndefined();
   });
+  it("asks a new piece for the attributes the old one gave, when you lack them", () => {
+    const cfg = you();
+    cfg.res = { fire: 0, cold: 0, lightning: 0, chaos: 0 };
+    // the rest is kept on purpose
+    for (const slot of ["Helmet", "Body armour", "Gloves", "Amulet"])
+      cfg.worn.push({ slot, name: slot, mods: [], rarity: "Unique" });
+    cfg.worn.push(
+      ring("Left ring", [["str", 20]]),
+      ring("Right ring", [["dex", 8]]),
+    );
+    const steps = suggest(cfg).filter((s) => s.group === "gear");
+    const right = steps.find((s) => s.want?.slot === "Right ring")!;
+    expect(right.want!.must).toContainEqual(
+      expect.objectContaining({ key: "dex", min: 8 }),
+    );
+    expect(right.because).toContain(
+      "The search asks for the 8 Dexterity your Right ring gives too, because you need it.",
+    );
+    // 51 Strength to spare: the 20 can go
+    const left = steps.find((s) => s.want?.slot === "Left ring");
+    expect(left?.want!.must.some((m) => m.key === "str")).toBeFalsy();
+  });
 });

@@ -1,3 +1,7 @@
+**1.172: Swaps that keep what you need**
+
+- Fixed: What to fix could tell you to replace a ring or other piece that gives an attribute you can't spare. On a character short of Dexterity, it asked for a new right ring with lightning resistance and said nothing of the 8 Dexterity the old Iron Ring gave, so the swap would switch off more. Now the search asks for that 8 Dexterity too, and the step says so. (What to fix, Replace a piece, Find)
+
 **1.171: What a gem level asks of you**
 
 - New: What to fix now says what the next gem level needs, such as "At level 17 it needs 70 Dexterity and 70 Intelligence, and you have 33, so 37 more Intelligence first." Before, it only said to check the requirement. The numbers follow Path of Building's formula and each gem's own attribute share. (What to fix, Raise a gem)
