@@ -370,6 +370,8 @@ function plan(
     const can = maxGemLevel(level);
     const behind = character.skills
       .filter((s) => can - s.level >= 2)
+      // it is kept low on purpose: more levels cost more mana
+      .filter((s) => !(style.eclipse && s.name === "Shroud"))
       .map((s) => ({ ...s, more: adds?.level(s.name, can) }))
       // one you move or hide with is often kept low on purpose, for its
       // requirements, when its own damage is not what kills
