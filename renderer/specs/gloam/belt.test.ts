@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { setupTests } from "@specs/vitest.setup";
 import { init } from "@/assets/data";
 import { parseClipboard } from "@/parser";
-import { sayBelt } from "@/web/gloam/belt";
+import { beltFacts, sayBelt } from "@/web/gloam/belt";
 import { defaultGloam } from "@/web/gloam/config";
 
 const flask = (base: string, says: string) =>
@@ -23,6 +23,33 @@ describe("flasks and charms", () => {
   const say = (text: string, level = 84, c = cfg()) =>
     sayBelt(parseClipboard(text)._unsafeUnwrap(), c, level);
 
+  const facts = (text: string, pool = {}) =>
+    beltFacts(parseClipboard(text)._unsafeUnwrap(), pool);
+  it("works out what a use gives and how soon the next is there", () => {
+    const own = flask(
+      "Ultimate Life Flask",
+      "Recovers 460 (augmented) Life over 3 Seconds",
+    );
+    expect(facts(own, { Life: 1840 })).toEqual([
+      "One use gives 460 life in 3 seconds, 25% of yours.",
+      "Full, it holds 7 uses.",
+    ]);
+    const magic = own
+      .replace("Normal", "Magic")
+      .replace(
+        "\nRight click",
+        `\n{ Prefix Modifier "Seething" (Tier: 1) }\nInstant Recovery\n50% reduced Amount Recovered\n{ Suffix Modifier "of the Foliage" (Tier: 2) }\nGains 0.2(0.17-0.2) Charges per Second\n--------\nRight click`,
+      );
+    expect(facts(magic)).toEqual([
+      "One use gives 460 life at once.",
+      "Full, it holds 7 uses.",
+      "It fills by itself, one use every 50 seconds, also in a boss fight with nothing to kill.",
+    ]);
+    const small = magic.replace("Ultimate", "Gargantuan");
+    expect(say(small)).toContain("this one gives 460 at once.");
+    expect(say(small)).not.toContain("white one");
+    expect(facts(charm("Thawing Charm"))).toEqual(["Full, it holds 2 uses."]);
+  });
   it("names the best flask for the level", () => {
     const old = flask("Giant Life Flask", "Recovers 340 Life over 4 Seconds");
     expect(say(old)).toContain("Ultimate Life Flask: 920 life in 3 seconds");

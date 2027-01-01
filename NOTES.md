@@ -1,3 +1,9 @@
+**1.215: What a flask or charm gives you**
+
+- Check a flask or a charm and the Item page says what one use gives you (as a share of your life, when the app knows it), how many uses it holds, and how soon the next one is there. A flask that fills by itself gives a use every so many seconds, also in a boss fight with nothing to kill.
+- Fixed: the page said a magic flask "can hold more as a rare"; flasks and charms can't be rare.
+- Fixed: a smaller flask that heals at once was called worse than a plain big one.
+
 **1.214: What each mod of a jewel does for you**
 
 - Check a jewel and the Item page says what each of its mods does for you, so you see which one carries it.

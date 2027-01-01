@@ -300,6 +300,10 @@
             }}
           </p>
         </section>
+        <section v-if="belt.length" data-test="belt-facts">
+          <h2>What it gives</h2>
+          <p v-for="l in belt" :key="l" class="tnum text-gray-300">{{ l }}</p>
+        </section>
         <jewel-lines v-if="isPlainJewel(item)" :item="item" />
         <augment-fit :name="item.info.refName" />
         <material-fit :name="item.info.refName" />
@@ -680,7 +684,7 @@ import OrbFit from "../gloam/OrbFit.vue";
 import FluxFit from "../gloam/FluxFit.vue";
 import SupportFit from "../gloam/SupportFit.vue";
 import CoinBox from "../gloam/CoinBox.vue";
-import { sayBelt } from "../gloam/belt";
+import { beltFacts, sayBelt } from "../gloam/belt";
 import { sayKeyOrGem } from "../gloam/keys-gems";
 import { sayOmen, sayThing } from "../gloam/omens";
 import { loadSays } from "../gloam/says";
@@ -817,6 +821,12 @@ const goodFor = computed(() => {
       : sayThing(i.info.refName, cfg.value, itemEx(i.info.refName), fmtEx))
   );
 });
+const belt = computed(() => {
+  const stats = meOf(cfg.value).stats;
+  return item.value
+    ? beltFacts(item.value, { Life: stats?.Life, Mana: stats?.Mana })
+    : [];
+});
 /** the level it asks for, when you aren't there yet */
 const tooHigh = computed(() => {
   const asks = item.value?.requires?.level ?? 0;
@@ -864,7 +874,7 @@ const roomLine = computed(() => {
   if (r.locked) return "It can't be changed any more.";
   return r.prefixes + r.suffixes
     ? `Room for ${[r.prefixes && say(r.prefixes, "prefix"), r.suffixes && say(r.suffixes, "suffix")].filter(Boolean).join(" and ")}.`
-    : item.value?.rarity === ItemRarity.Magic
+    : item.value?.rarity === ItemRarity.Magic && !belt.value.length
       ? "Full for a magic item. As a rare it can hold more."
       : "No room for more mods.";
 });
