@@ -65,8 +65,9 @@
 
 <script setup lang="ts">
 import { followWeights } from "../gloam/use-auto-weights";
-import { computed, shallowRef, watch } from "vue";
+import { computed, provide, shallowRef, watch } from "vue";
 import ItemSheet from "./ItemSheet.vue";
+import { OPEN_ITEM } from "../gloam/open-item";
 import { usePanel } from "./use-panel";
 import "../app.css";
 import { AppConfig, saveConfig } from "../Config";
@@ -142,6 +143,11 @@ followAddress(firstTab(), isPlace);
 
 // every check opens its sheet here, without a click
 const { state, act } = usePanel();
+// a piece you wear, opened like one you checked
+provide(OPEN_ITEM, (text: string) => {
+  act({ do: "paste", text });
+  cfg.value.tab = "item";
+});
 watch(
   () => state.value?.at,
   (at, before) => {

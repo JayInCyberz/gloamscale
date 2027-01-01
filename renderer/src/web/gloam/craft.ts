@@ -94,9 +94,9 @@ export interface OtherWay extends CraftPlan {
 
 /** The branches of a way: what to do after each step */
 export interface Route {
-  /** for you to wear, to sell on, from a bare base; for the mods you named, from
+  /** for you to wear, on the piece you wear, to sell on, from a bare base; for the mods you named, from
    * a base or from an item that has most of them */
-  kind: "wear" | "sell" | "new" | "aim" | "half";
+  kind: "wear" | "own" | "sell" | "new" | "aim" | "half";
   /** one for each step */
   branches: Branch[];
   /** what it is worth to begin with, in the same points as `Branch.from` */
@@ -698,7 +698,7 @@ export function adviseCraft(
       : "",
     plan: planOf(sure),
     route: routeOf(
-      "wear",
+      fit.own ? "own" : "wear",
       sure,
       ways,
       start,
@@ -1047,6 +1047,7 @@ export function onMiss(
 ): string {
   const quit = {
     wear: "stop and check it: list it, keep it or skip it",
+    own: "stop and keep wearing it until a better one turns up",
     sell: "stop and list it for what a new check says",
     new: "start over on a new base",
     aim: "throw it away and start on a new base",
