@@ -92,7 +92,12 @@ const left = computed(() => tried.value.some((m) => m.waits));
 const good = computed(() =>
   tried.value
     .filter((m) => m.gain && both(m.gain) > SEEN)
-    .sort((a, b) => both(b.gain!) - both(a.gain!)),
+    // of those that do the same, the cheapest
+    .sort(
+      (a, b) =>
+        Math.round(50 * both(b.gain!)) - Math.round(50 * both(a.gain!)) ||
+        (a.ex ?? Infinity) - (b.ex ?? Infinity),
+    ),
 );
 const rest = computed(() =>
   tried.value.filter((m) => !m.gain || Math.abs(both(m.gain)) <= SEEN),

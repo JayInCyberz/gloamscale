@@ -53,7 +53,7 @@ export const PER_LEVEL = { dagger: 0.05, other: 0.065 };
 const FLAT_PHYS = /^Adds # to # Physical Damage$/i;
 const FLAT_ELE = /^Adds # to # (?:Fire|Cold|Lightning) Damage$/i;
 
-const LEVELS = /^\+?# to Level of all (?:Melee|Projectile|Attack) Skills$/;
+const LEVELS = /^\+?# to Level of all (?:(?:Melee|Projectile|Attack) )?Skills$/;
 const mid = (m: RegExpExecArray | null) =>
   m ? (Number(m[1]) + Number(m[2])) / 2 : 0;
 const round2 = (n: number) => Math.round(n * 100) / 100;

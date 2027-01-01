@@ -49,6 +49,10 @@
       <p v-if="builtIn.length" class="text-gray-400" data-test="bench-built">
         Built in:
         {{ builtIn.join(", ").replace("Blood on, Hit", "Blood on Hit") }}.
+        <template v-if="TREE_ONLY.has(base)"
+          >Only the Genesis Tree makes this base, out of a Wombgift, so a white
+          one to start from is hard to come by.
+        </template>
         <template v-if="base === 'Two-Stone Ring'"
           >It comes in three pairs of elements; this is the one that does most
           for you.
@@ -99,9 +103,9 @@
         >
         {{ sayGain(bestBuilt.gain) }}, counted on top of all you wear now. Charm
         slots, Spirit and skills it grants have no number here{{
-          cfg.character?.code
+          cfg.character?.code || worn("Set I main hand")
             ? ""
-            : ", nor damage before your character is read in"
+            : ", nor damage before your weapon is read in"
         }}.
       </p>
       <p v-if="slot.startsWith('Set') && !armed" class="text-gray-400">
@@ -253,7 +257,13 @@ import { attributesOf, engine, sayTrouble } from "./full-damage";
 import { canRebase, rankBases, sayBuiltIn } from "./base-gains";
 import { both, type Gain, sayGain, signed } from "./gains";
 import { builtInBest, SEEN } from "./line-gains";
-import { baseOf, basePicks, byBuiltIn, loadPieceData } from "./pieces";
+import {
+  baseOf,
+  basePicks,
+  byBuiltIn,
+  loadPieceData,
+  TREE_ONLY,
+} from "./pieces";
 import { styleOf } from "./style";
 import { useCraft } from "./use-craft";
 import { num, useMoney } from "./useMoney";

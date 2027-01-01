@@ -45,7 +45,7 @@ export function spellPower(
     (1 + inc / (100 + TREE.damage)) *
     (1 + key("extraDmg") / 100) *
     (1 + key("castSpeed") / (100 + TREE.speed)) *
-    (1 + grows) ** key("skillLevel") *
+    (1 + grows) ** sum((m) => m.key === "skillLevel" && spell(m)) *
     crits
   );
 }

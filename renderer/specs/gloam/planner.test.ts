@@ -19,6 +19,7 @@ import {
   basePicks,
   bestBase,
   setPieceData,
+  TREE_ONLY,
   uniqueNamed,
   uniquesFor,
 } from "@/web/gloam/pieces";
@@ -563,6 +564,12 @@ describe("bases to craft on", () => {
       expect(all("Ring")).not.toContain(n);
     expect(all("Helmet")).not.toContain("Golden Visage");
     expect(all("Dagger")).not.toContain("Ethereal Blade");
+  });
+  it("starts from nothing that only the Genesis Tree makes", () => {
+    const { yours, others } = picks("Ring", 90);
+    expect(yours.map((b) => b.name)).not.toContain("Kinetic Ring");
+    expect(others).toContain("Kinetic Ring");
+    expect(TREE_ONLY.has(bestBase("Belt", "Shadow", 90)!.name)).toBe(false);
   });
   it("puts the best for your class and level first", () => {
     const { yours } = picks("Body Armour");

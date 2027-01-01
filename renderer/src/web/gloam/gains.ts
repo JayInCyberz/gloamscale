@@ -8,7 +8,14 @@
 // - damage is that of your whole build when Path of Building's engine can work it
 //   out (full-damage.ts). Otherwise it is your weapon hits (damage.ts) with the flat
 //   damage, attack speed, crit and melee levels of the piece in place of the old.
-import { Element, ELEMENTS, RES_CAP, ScoredMod, WornItem } from "./config";
+import {
+  ALL_SKILLS,
+  Element,
+  ELEMENTS,
+  RES_CAP,
+  ScoredMod,
+  WornItem,
+} from "./config";
 import { spellPower } from "./spell-damage";
 import type { Full } from "./full-damage";
 import type { PlayStyle } from "./style";
@@ -46,7 +53,11 @@ const ES = /to maximum Energy Shield$/i;
 const FOR_SPELLS = /Critical (Hit Chance for Spells|Spell Damage Bonus)/;
 export const sum = (mods: ScoredMod[], key: string) =>
   mods.reduce(
-    (a, m) => (m.key === key && !FOR_SPELLS.test(m.text) ? a + m.value : a),
+    (a, m) =>
+      (m.key === key && !FOR_SPELLS.test(m.text)) ||
+      (/^(melee|proj)Level$/.test(key) && ALL_SKILLS.test(m.text))
+        ? a + m.value
+        : a,
     0,
   );
 export const resIn = (mods: ScoredMod[], el: Element) =>

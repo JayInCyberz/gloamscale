@@ -36,6 +36,7 @@ import {
   scoreLine,
   scoreMods,
   STAT_LABELS,
+  weightOf,
 } from "./build";
 
 /** side, group, modifier level, affix name, stat lines, where it can appear */
@@ -343,7 +344,7 @@ export function fitWorth(
     v.fill(0);
     for (const m of lines) {
       if (m.els.length) for (const el of m.els) v[EL_AT[el]] += m.value;
-      else if (m.key) v[0] += (cfg.weights[m.key] ?? 0) * m.quality;
+      else if (m.key) v[0] += weightOf(m, cfg.weights) * m.quality;
     }
     return v;
   };
