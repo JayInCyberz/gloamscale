@@ -169,6 +169,8 @@ export interface PriceTag {
   fit?: RuneFit | null;
   /** a permanent bonus: what it gives, and whether you took it before */
   boon?: { gives: string; have: boolean } | null;
+  /** it sells for so much that it goes before the Boon beside it */
+  beats?: true;
 }
 
 function uniqueNamed(text: string, book: Book) {
@@ -229,6 +231,8 @@ export interface RewardHelp {
   worth: (name: string) => Worth | null;
   fit: (name: string) => RuneFit | null;
   boon?: (name: string) => PriceTag["boon"];
+  /** a reward that sells for this many exalted buys you more than a Boon gives */
+  boonEx?: number;
 }
 
 /** The rewards of a Remnant: which one pays most, and which helps you most */
@@ -251,10 +255,9 @@ export function priceRewards(
       name,
       ex,
       thin: one?.thin ?? false,
-      // no orb buys it, so it goes before whatever pays most
       tone:
         boon && !boon.have
-          ? "best"
+          ? "good"
           : ex != null && !one!.thin && ex >= minSellEx
             ? "good"
             : "low",
@@ -268,8 +271,17 @@ export function priceRewards(
     .filter((t) => t.ex != null && !t.thin)
     .sort((a, b) => b.ex! - a.ex!);
   const [top] = ranked;
-  if (ranked.length > 1 && !tags.some((t) => t.boon && !t.boon.have))
-    top.tone = "best";
+  // No orb buys a Boon, so it goes before whatever pays most. But the same Remnants
+  // can offer Aldur's Legacy, which sold for some 280 divine on 1 January 2027.
+  const boons = tags.filter((t) => t.boon && !t.boon.have);
+  const dear = tags
+    .filter((t) => t.ex != null && t.ex >= (help.boonEx ?? Infinity))
+    .sort((a, b) => b.ex! - a.ex!)[0];
+  if (boons.length && dear) {
+    dear.tone = "best";
+    dear.beats = true;
+  } else if (boons.length) for (const t of boons) t.tone = "best";
+  else if (ranked.length > 1) top.tone = "best";
   const risky = (t: PriceTag) => t.notes.some((n) => n.risk);
   // one worth next to nothing is no alternative
   const safer =

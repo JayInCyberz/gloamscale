@@ -329,6 +329,24 @@ function plan(
     });
   }
 
+  // a weapon set point is there once for each set, so the emptier one has some left
+  const [one, two] = character?.setPoints ?? [0, 0];
+  const second = cfg.worn.some((w) => w.slot.startsWith("Set II "));
+  if (one !== two && one + two > 0 && !stub && second) {
+    const few = one < two ? "I" : "II";
+    const left = Math.abs(one - two);
+    out.push({
+      id: "set-points",
+      group: "cheap",
+      title: `Weapon set ${few} has ${count(left, "free passive point")}`,
+      why: `Set I has ${count(one, "point")} of its own, set II ${two}. Every weapon set point can be spent once in each set, so these cost you nothing in the other one.`,
+      because: `Hold the weapons of set ${few}, open the passive tree and take what helps the skills you use with them.`,
+      gains: [],
+      count: left,
+      on: "tree",
+    });
+  }
+
   // a skill that can't be used at all is worse than any weak piece
   for (const { skill, needs } of wrongWeapon(cfg).slice(0, 2)) {
     out.push({

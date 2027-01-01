@@ -354,6 +354,7 @@ import PassiveArt from "../ui/PassiveArt.vue";
 import BuildPick from "./BuildPick.vue";
 import {
   feedsOf,
+  grantedBy,
   gearWhy,
   layersOf,
   type Point,
@@ -433,7 +434,13 @@ const short = computed(() => {
   ];
 });
 const feeds = computed(() =>
-  now.value && whyData.value ? feedsOf(now.value, whyData.value) : [],
+  now.value && whyData.value
+    ? feedsOf(
+        now.value,
+        whyData.value,
+        data.value ? grantedBy(data.value, spec.value) : [],
+      )
+    : [],
 );
 const skills = computed(() =>
   now.value && whyData.value ? skillsWhy(now.value, whyData.value) : [],

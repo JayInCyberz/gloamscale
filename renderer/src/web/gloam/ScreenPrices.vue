@@ -24,11 +24,16 @@
         <span v-if="t.stack > 1 && t.ex != null" class="tnum text-gray-400">
           {{ fmtEx(t.ex / t.stack) }} each
         </span>
-        <span v-if="t.boon" :class="t.boon.have ? '' : $style.best">{{
+        <span v-if="t.boon" :class="t.tone === 'best' ? $style.best : ''">{{
           t.boon.have
             ? "you have this one"
-            : "take it: yours for good, can't be bought"
+            : t.tone === "best"
+              ? "take it: yours for good, can't be bought"
+              : "yours for good, but the other one pays for more than this"
         }}</span>
+        <span v-else-if="t.beats" :class="$style.best"
+          >take it: sells for more than a Boon is worth</span
+        >
         <span v-else-if="t.tone === 'best'" :class="$style.best"
           >pays most</span
         >
@@ -117,6 +122,8 @@ import { useSales } from "./use-sales";
 
 const { listPriced, queuePricesFetch, dbVersion } = usePoeninja();
 const { divToEx, fmtEx } = useMoney();
+/** for this much you can buy more than a Boon gives; a rule of thumb */
+const BOON_DIV = 5;
 
 const STAY = { remnant: 20_000, hover: 9000, sales: 9000, none: 5000 };
 const CALL = {
@@ -298,6 +305,7 @@ function remnant(e: ScreenRead) {
       worth: worthOf,
       fit: (name) =>
         runeFit(ITEM_BY_REF("ITEM", name)?.[0].augment, AppConfig().gloam),
+      boonEx: divToEx(BOON_DIV) || undefined,
       boon: (name) => {
         const b = boonNamed(name);
         return (

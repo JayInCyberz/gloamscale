@@ -79,6 +79,27 @@ describe("why a piece of gear", () => {
 });
 
 describe("spare passive points", () => {
+  it("says when one weapon set has points left that cost the other nothing", () => {
+    const step = (setPoints?: [number, number], second = true) => {
+      const cfg = you();
+      Object.assign(cfg.character!, { level: 74, treePoints: 97, setPoints });
+      const hand = { name: "Dirk", mods: [], rarity: "Rare" as const };
+      cfg.worn = [
+        { ...hand, slot: "Set I main hand" },
+        ...(second ? [{ ...hand, slot: "Set II main hand" }] : []),
+      ];
+      return suggest(cfg).find((x) => x.id === "set-points");
+    };
+    expect(step([20, 18])!.title).toBe(
+      "Weapon set II has 2 free passive points",
+    );
+    expect(step([3, 4])!.title).toBe("Weapon set I has 1 free passive point");
+    expect(step([20, 20])).toBeUndefined();
+    expect(step([0, 0])).toBeUndefined();
+    expect(step(undefined)).toBeUndefined();
+    // nothing to hold in the second set
+    expect(step([20, 18], false)).toBeUndefined();
+  });
   const points = (treePoints: number | undefined, level = 74) => {
     const cfg = you();
     cfg.character!.level = level;

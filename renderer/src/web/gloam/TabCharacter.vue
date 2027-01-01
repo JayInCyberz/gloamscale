@@ -731,7 +731,10 @@ async function treePoints(spec: TreeSpec | null) {
   if (!data) return {};
   const n = countPoints(data, spec);
   if (n.unknown) return {};
-  return { treePoints: n.main + Math.max(...n.sets) };
+  return {
+    treePoints: n.main + Math.max(...n.sets),
+    setPoints: [n.sets[1], n.sets[2]] as [number, number],
+  };
 }
 </script>
 

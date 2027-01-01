@@ -1,3 +1,9 @@
+**1.185: Aldur's Legacy before a Boon, free weapon set points**
+
+- Fix: 1.184 told you to take a Boon over everything else. The same rare Remnants can offer Aldur's Legacy, which sold for about 280 divine on January 1. A reward that sells for 5 divine or more now comes first ("take it: sells for more than a Boon is worth"); a Boon still beats everything cheaper. (In game; Farm, XP and campaign)
+- New: when one weapon set holds fewer points of its own than the other, What to fix says how many more it can take for free. Every weapon set point can be spent once in each set, which is easy to miss. (Character, What to fix, after the build is read in again)
+- Fix: "No skill in this build leaves Stealth" was shown to an Assassin with Bloodstalker. Skills that come from a passive point count now, and so does every skill the game itself marks as granting Stealth. (Character, Why it works)
+
 **1.184: Permanent bonuses you can't buy**
 
 - New: the permanent bonuses of the endgame. Rare Expedition Remnants with ten runes can offer a Boon, once per character: 1 weapon set point, +5% to fire, cold and lightning resistance, +10 Spirit, or 5% more maximum life and mana. Behind the Origin Tower waits the Martyr's free passive point, once you beat the Arbiter of Ash and your league has its first level 100 Martyr. All five can be ticked off, and a build that has Vorana's, Uhtred's or Medved's Boon ticks those by itself. (Farm, XP and campaign; the Fortress path; search)

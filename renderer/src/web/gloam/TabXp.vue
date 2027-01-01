@@ -129,7 +129,9 @@
       </h3>
       <p class="mb-1 text-gray-400">
         Each once per character. A Remnant that offers a Boon is rare, and a
-        Boon can't be bought, so take it over any reward you can sell. The
+        Boon can't be bought, so take it over a few divines. Only Aldur's
+        Legacy, which the same Remnants can offer, is worth far more: about 280
+        divine on January 1, and it buys you better gear than any Boon. The
         Martyr's point needs the league's first level 100 Martyr: softcore has
         had it since mid-December, hardcore and self-found leagues need their
         own.
