@@ -278,8 +278,11 @@ export function scoreMods(item: ParsedItem): ScoredMod[] {
 // breaking armour gives you none, and a shield's armour needs a shield
 const NOT_THAT =
   /^(Hits against|Hits have .* against you|Monsters|Players|Break )|Thorns Critical|Equipped (Focus|Shield)|Rating with Bows|(Broken|Break) Armour|Armour Break/;
+/** what holds only now and then, or grows with something, isn't a plain number */
+const ONLY_THEN =
+  /\b(while|when|during|if you (have )?(not )?been|if you've Dodge|per|against (Frozen|Shocked)|twice|doubled)\b|^(Breaks?|Every|Critical Hits Break|Fully|Inflicts?|Recover|Take|You (lose|have)|Defend|Grants|Convert|Hits with)\b/i;
 const ruleFor = (ref: string) =>
-  NOT_THAT.test(ref)
+  NOT_THAT.test(ref) || ONLY_THEN.test(ref)
     ? undefined
     : // crits of your minions are not your crits
       RULES.find(

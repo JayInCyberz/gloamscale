@@ -111,3 +111,20 @@ it("come from the base where a text has none", () => {
   expect(withTop(text, { ev: [1, 1] })).toBe(text);
   expect(withTop("+5 to Strength", undefined)).toBe("+5 to Strength");
 });
+
+it("are raised by an amulet, but not by what holds now and then", () => {
+  const raises = (text: string) =>
+    bulkIn("Rarity: Rare", [{ text, value: 30 } as never], () => 0).raises;
+  expect(raises("30% increased Armour, Evasion and Energy Shield")).toEqual({
+    armour: 30,
+    evasion: 30,
+    shield: 30,
+  });
+  expect(raises("30% increased Evasion Rating")).toEqual({
+    ...NONE,
+    evasion: 30,
+  });
+  expect(
+    raises("30% increased Evasion Rating if you've Dodge Rolled Recently"),
+  ).toEqual(NONE);
+});

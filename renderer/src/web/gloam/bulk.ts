@@ -94,8 +94,9 @@ export function withTop(text: string, base: Base | undefined): string {
 
 /** "30% increased Evasion Rating" on an amulet works on all you wear */
 const RAISES: Record<Key, RegExp> = {
-  armour: /^\S+% increased (Global )?Armour\b/i,
-  evasion: /^\S+% increased (Global )?(Armour, )?Evasion\b/i,
+  armour: /^\S+% increased (Global )?Armour(, Evasion)?( and [\w ]+)?$/i,
+  evasion:
+    /^\S+% increased (Global )?(Armour(, | and ))?Evasion( Rating)?( and Energy Shield)?$/i,
   shield: /^\S+% increased (Global )?(.*and )?(maximum )?Energy Shield$/i,
 };
 export interface Adds extends Bulk {

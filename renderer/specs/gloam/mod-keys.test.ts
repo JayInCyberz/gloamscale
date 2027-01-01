@@ -29,6 +29,22 @@ describe("what a mod counts as", () => {
     expect(mod("#% increased Critical Hit Chance").key).toBe("critChance");
     expect(mod("#% increased Armour and Energy Shield").key).toBe("es");
   });
+  it("isn't a plain number when it holds only now and then", () => {
+    for (const ref of [
+      "#% increased Evasion Rating when on Full Life",
+      "#% increased Critical Damage Bonus while Shocked",
+      "Gain #% of Damage as Extra Cold Damage against Frozen targets",
+      "You lose #% of maximum Energy Shield per second",
+      "Critical Hits Break # Armour",
+      "# to Armour per Strength",
+    ])
+      expect(mod(ref).key, ref).toBeNull();
+    // nearly always so, for those who wear it
+    expect(
+      mod("Minions deal #% increased Damage if you've Hit Recently").key,
+    ).toBe("minionDmg");
+    expect(mod("#% increased Evasion Rating").key).toBe("evasion");
+  });
   it("counts both attributes of a mod that gives two", () => {
     const two = mod("# to Dexterity and Intelligence");
     expect(attrIn(two, "dex")).toBe(12);
