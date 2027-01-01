@@ -300,6 +300,16 @@
             </div>
           </template>
 
+          <tree-moves
+            v-if="real && data && mine && !otherClass"
+            :data="data"
+            :mine="mine"
+            :target="target"
+            :lit="lit"
+            @show="light"
+            @done="moved"
+          />
+
           <template v-if="plan && mine && !otherClass">
             <template v-if="plan.refund.length">
               <h3 class="font-poe-sc mt-4 text-lg text-gray-100">
@@ -394,6 +404,7 @@ import { classNow } from "./profiles";
 import { playOf } from "./style";
 import { GUIDE, useTree } from "./use-tree";
 import TreeMap from "./TreeMap.vue";
+import TreeMoves from "./TreeMoves.vue";
 
 const {
   open,
@@ -591,6 +602,11 @@ function took(s: Step) {
   const next = steps.value[0];
   if (next) light(keyOf(next), ids(next));
   else light("", []);
+}
+function moved(off: number[], on: number[]) {
+  setMine(off, null);
+  setMine(on, 0);
+  light("", []);
 }
 function toggle(node: TreeNode) {
   if (otherClass.value) return;

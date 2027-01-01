@@ -883,7 +883,7 @@ export const shortOf = (at: Attributes) =>
 
 /** what you have of each attribute beyond what your gems and gear ask for;
  * null when it isn't known */
-function spareAttrs(cfg: GloamConfig, now?: Attributes) {
+export function spareAttrs(cfg: GloamConfig, now?: Attributes) {
   const stats = cfg.character?.stats ?? {};
   const one = (a: (typeof ATTRS)[number][0]) =>
     now?.[a]

@@ -1,4 +1,4 @@
-# Gloamscale 1.181
+# Gloamscale 1.182
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -477,6 +477,7 @@ Shift + Space, then Tree.
 - **Set I and Set II** show what counts with each weapon set. Ascendancy points have their own list.
 - **Most damage near you** shows the points within five of your tree that add the most damage for what they cost.
 - **Resistance near you** shows the cheapest cold and chaos resistance around your tree.
+- **Points to move** tries your own points on your whole build: which do little where they are, and which within five points would do more in their place. It never costs you noticeable damage or survival, an attribute you need or another strong skill of yours, and it leaves alone every point whose effect the numbers don't fully cover.
 - **Not in the build** lists points to refund, in an order that cuts nothing off.
 - The price window shows the next points as well.
 
