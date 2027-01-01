@@ -19,6 +19,12 @@
             {{ gains.get(y.kind + m.join()) }}
           </td>
         </tr>
+        <tr v-for="s in swaps.get(y.kind)" :key="s.slot">
+          <td />
+          <td class="pb-1 text-gray-400" colspan="2">
+            {{ s.slot }}: {{ sayOdds(s) }}
+          </td>
+        </tr>
         <tr v-if="y.stop">
           <td />
           <td class="pb-1 text-gray-400" colspan="2">
@@ -46,13 +52,15 @@ import { AppConfig } from "../Config";
 import { sayGain } from "./gains";
 import { linesGain, SEEN } from "./line-gains";
 import { materialOf, ofThePiece } from "./material";
+import { kindOf, roughly } from "./craft";
+import { type Swapped, swapOn } from "./one-more";
 import { useCraft } from "./use-craft";
 
 const HOW = {
   vial: "On a rare item it takes the place of a suffix you choose, and the Reforging Bench turns it into one of these at random. Once per item, and it can't be undone.",
   essence:
     "It turns a magic item into a rare one with this mod on it, so it is for a new piece and not for the one you wear.",
-  swap: "On a rare item it takes out a random mod and puts this one on.",
+  swap: "On a rare item it takes out a random mod and puts this one on, every time. An Omen of Sinistral Crystallisation makes it take a prefix, a Dextral one a suffix.",
 };
 
 const props = defineProps<{ name: string }>();
@@ -61,6 +69,24 @@ const cfg = computed(() => AppConfig().gloam);
 const material = computed(() =>
   ready.value ? materialOf(props.name, cfg.value.worn) : null,
 );
+/** what it does to the rares you wear, by kind */
+const swaps = computed(() => {
+  const out = new Map<string, Swapped[]>();
+  if (material.value?.type !== "swap") return out;
+  for (const w of cfg.value.worn) {
+    const s = swapOn(w, cfg.value, props.name);
+    const kind = s && kindOf(w.base!);
+    if (kind) out.set(kind, [...(out.get(kind) ?? []), s]);
+  }
+  return out;
+});
+function sayOdds(s: Swapped) {
+  const one = `one of its ${s.of} mods goes`;
+  if (s.chance == null) return `${one}. Look if you can spare any of them.`;
+  const lose = s.risks.slice(0, 2).join(" or ");
+  if (!s.chance) return `${one}, and you would miss any of them.`;
+  return `${one}, and it comes out better ${roughly(s.chance)} times.${lose ? ` Not if it takes ${lose}.` : ""}`;
+}
 const gains = computed(() => {
   const out = new Map<string, string>();
   for (const { kind, mods } of material.value?.yours ?? [])

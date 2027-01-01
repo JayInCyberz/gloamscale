@@ -46,7 +46,7 @@ export interface CraftData {
   /** what the base is, and its tags */
   sets: Array<[string, string[]]>;
   essences: Array<[string, Record<string, number>]>;
-  /** Perfect and special ones: for a rare item, they swap out a random mod */
+  /** Perfect and special essences, and the Alloys: on a rare item they swap out a random mod */
   swap: Array<[string, Record<string, number>]>;
 }
 
@@ -239,7 +239,13 @@ export const landing = (setAt: number, itemClass: string, weapon: boolean) =>
 
 const canSpawn = (raw: RawMod, tags: string[]) => hasTag(raw[5], tags);
 
-/** What an essence puts on each kind of item; null for anything else */
+/** The item level a Perfect Essence or an Alloy asks for */
+export const swapFrom = (name: string, at?: number) =>
+  name.endsWith("Alloy") ? (DATA?.mods[at ?? -1]?.[2] ?? 0) : 72;
+/** it does nothing for a build without Runic Ward */
+const NEEDS_WARD = /missing Runic Ward/;
+
+/** What an essence or an Alloy puts on each kind of item; null for anything else */
 export function essenceMods(name: string) {
   if (!DATA) return null;
   const swaps = DATA.swap.find(([n]) => n === name);
@@ -248,8 +254,20 @@ export function essenceMods(name: string) {
   const on = Object.entries(at[1]).map(([kind, i]) => ({
     kind,
     mods: [DATA!.mods[i][4]],
+    from: swaps ? swapFrom(name, i) : 0,
   }));
   return { on, swaps: Boolean(swaps) };
+}
+
+/** The mod a Perfect Essence or an Alloy puts on this base, where it can land */
+export function swapMod(name: string, setAt: number, itemClass: string) {
+  const kind = DATA!.sets[setAt][0];
+  const i = DATA!.swap.find(([n]) => n === name)?.[1][kind];
+  if (i === undefined || NEEDS_WARD.test(DATA!.mods[i][4][0])) return null;
+  return {
+    mod: toMod(DATA!.mods[i], itemClass, !NOT_WEAPON.test(kind)),
+    from: swapFrom(name, i),
+  };
 }
 
 /** every kind of base with its tags: ["Boots", ["armour", "boots", "dex_armour"]] */
@@ -377,7 +395,14 @@ export function toolsFor(
       return pools.get(floor)!;
     },
     essences: named(DATA!.essences),
-    swaps: ilvl >= 72 ? named(DATA!.swap) : [],
+    swaps: named(
+      DATA!.swap.filter(
+        ([name, on]) =>
+          on[kind] !== undefined &&
+          ilvl >= swapFrom(name, on[kind]) &&
+          !NEEDS_WARD.test(DATA!.mods[on[kind]][4][0]),
+      ),
+    ),
     ...gearOf(kind, weapon),
     priceOf: (name) => (name === "Exalted Orb" ? 1 : (priceOf(name) ?? null)),
   };
@@ -1154,7 +1179,9 @@ export function orbDoes(name: string, omen?: string): string {
   if (/(Iron|Hide|Gold)$/.test(name))
     return `Marks a mod you choose. The Reforging Bench turns it into a random one of the same side, locked for good. An item can be reforged only once, so mark every bad mod first.${/Sanguine|Incurable|Auric/.test(name) ? " This kind only gives mods of level 35 or more." : /Sovereign|Undying|Eternal/.test(name) ? " This kind only gives mods of level 50 or more." : ""}`;
   if (
-    /^Perfect Essence|Essence of (Hysteria|Delirium|Horror|Insanity)/.test(name)
+    /^Perfect Essence|Essence of (Hysteria|Delirium|Horror|Insanity)| Alloy$/.test(
+      name,
+    )
   )
     return `Takes one ${omen ? "" : "random "}mod away and puts in the one it names, every time.`;
   if (/Essence/.test(name))

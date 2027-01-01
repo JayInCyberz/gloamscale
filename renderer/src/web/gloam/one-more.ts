@@ -17,6 +17,7 @@ import {
   NOT_WEAPON,
   poolFor,
   setAtOf,
+  swapMod,
 } from "./craft";
 import { itemClassOf } from "./pieces";
 import type { PriceOf } from "./runes";
@@ -249,4 +250,62 @@ export function reforge(
   });
   const best = tries.sort((a, b) => b.adds - a.adds)[0];
   return best && best.adds > 0 && best.chance > 0 ? best : null;
+}
+
+export interface Swapped {
+  slot: string;
+  /** what lands, every time */
+  into: string;
+  /** 0-1, how often the piece is better for you after it; null when the new mod
+   * is one your score doesn't count */
+  chance: number | null;
+  /** how many mods it picks from */
+  of: number;
+  /** what it adds on average, in points of the build fit */
+  adds: number;
+  /** the mods you would rather keep */
+  risks: string[];
+}
+/** A Perfect Essence or an Alloy on a worn rare: one mod goes at random, a sure one comes */
+export function swapOn(
+  w: WornItem,
+  cfg: GloamConfig,
+  name: string,
+): Swapped | null {
+  if (w.rarity !== "Rare" || w.corrupted || !w.itemLevel || !w.base)
+    return null;
+  const kind = kindOf(w.base);
+  const setAt = setAtOf(w.base);
+  if (!kind || setAt == null || kind === "Jewel") return null;
+  const comes = swapMod(name, setAt, itemClassOf(w.base));
+  if (!comes || w.itemLevel < comes.from) return null;
+  const { mod } = comes;
+  // no room on its side, and then the game lets it be
+  if (w.open && !(mod.side === "p" ? w.open.prefixes : w.open.suffixes))
+    return null;
+  const { style, base, taken } = readPiece(w, cfg, kind, setAt);
+  if (taken.has(mod.side + mod.group)) return null;
+  const mine = w.mods.filter((m) => !m.implicit);
+  const fit = fitWorth(cfg, base, []);
+  const worth = (mods: ScoredMod[]) =>
+    fit.worth([{ v: fit.vec(forYou(mods, style)) } as never]);
+  const before = worth(w.mods);
+  if (!mine.length) return null;
+  const goes = mine.map((m) => ({
+    m,
+    gain: worth([...w.mods.filter((o) => o !== m), ...mod.lines]) - before,
+  }));
+  return {
+    slot: w.slot,
+    into: mod.lines.map((l) => l.text).join(", "),
+    chance: mod.lines.some((l) => l.key || l.els.length)
+      ? goes.filter((g) => g.gain > 0.2).length / goes.length
+      : null,
+    of: goes.length,
+    adds: goes.reduce((a, g) => a + g.gain, 0) / goes.length,
+    risks: goes
+      .filter((g) => g.gain <= 0.2)
+      .sort((a, b) => a.gain - b.gain)
+      .map((g) => g.m.text),
+  };
 }

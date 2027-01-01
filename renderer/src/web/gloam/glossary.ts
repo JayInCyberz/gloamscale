@@ -129,7 +129,8 @@ export function whatDoes(name: string): string {
     return "";
   }
   if (/^Omen/.test(name)) return "";
-  if (/Essence|(^| )(Rib|Jawbone|Collarbone)$/.test(name)) return orbDoes(name);
+  if (/Essence| Alloy$|(^| )(Rib|Jawbone|Collarbone)$/.test(name))
+    return orbDoes(name);
   if (ORBS.includes(name)) return orbDoes(name);
   return "";
 }
