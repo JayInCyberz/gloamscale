@@ -1,3 +1,8 @@
+**1.207: Sure mods in Most for your money, without a build code**
+
+- "Most for your money" names sure mods without a build code too: Perfect and special essences and Alloys are tried on the very pieces you read in, off your weapons and your panel. What the mod adds, less what you lose on average for the one it takes out, and which of yours would hurt most to lose. Character, What to fix. It needs no press there, since nothing has to be worked out by the engine.
+- For a weapon the app works out what each of your mods is worth on it, so a Perfect Essence isn't named for a dagger that lives off one big damage mod.
+
 **1.206: Levels of all attack skills count, and bases you can really find**
 
 - Fix: "+ to Level of all Attack Skills" and "+ to Level of all Skills" counted for almost nothing on a melee or projectile build, because the app took them for spell levels. They count like your own skill levels now, in the fit, the gain, crafting and the build planner. And attack levels no longer count for spells.

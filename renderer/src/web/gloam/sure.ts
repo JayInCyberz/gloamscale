@@ -1,11 +1,15 @@
 // Perfect essences and Alloys tried on the very pieces you wear: each puts one
 // sure mod on and takes one of the others at random. What comes is tried as a mod
 // of its own, what goes by taking each of yours off in turn, on your whole build.
+// Without a build code the same is done with the weapons and the panel you read in.
+import { parseClipboard } from "@/parser";
+import { scoreMods } from "./build";
 import type { GloamConfig, WornItem } from "./config";
+import { compareWeapons, critNow, damageOf } from "./damage";
 import { sureMods } from "./craft";
-import { triedOn } from "./full-damage";
-import { both, type Gain } from "./gains";
-import { linesGain, SEEN } from "./line-gains";
+import { meOf, triedOn } from "./full-damage";
+import { both, type Gain, gainOf } from "./gains";
+import { linesWorth, SEEN } from "./line-gains";
 import { ofThePiece } from "./material";
 import { swapOn } from "./one-more";
 import type { PriceOf } from "./runes";
@@ -40,6 +44,41 @@ export interface SureTry {
   worst: { mod: string; gain: Gain };
 }
 
+/** Numbers of the whole weapon stay as they are when a mod goes: without them it
+ * is worked out from its base and its mods. */
+const unsummed = (text: string) =>
+  text.replace(
+    /^(Physical|Elemental|Fire|Cold|Lightning|Chaos) Damage: .*\r?\n|^(Critical Hit Chance|Attacks per Second): .*\r?\n/gm,
+    "",
+  );
+/** What you have with another text on that piece, next to now */
+function guessOn(cfg: GloamConfig, w: WornItem, text: string) {
+  const read = (t: string) => {
+    const item = parseClipboard(unsummed(t));
+    return item.isOk()
+      ? { mods: scoreMods(item.value), damage: damageOf(item.value) }
+      : null;
+  };
+  const own = read(text);
+  if (!own) return () => null;
+  const worn = cfg.worn.map((x) =>
+    x.slot === w.slot
+      ? { ...x, mods: own.mods, damage: own.damage ?? undefined }
+      : x,
+  );
+  const me = { ...meOf(cfg), worn };
+  return (t: string) => {
+    const next = read(t);
+    if (!next) return null;
+    const rows = next.damage
+      ? compareWeapons(next.damage, w.category, worn, critNow(me.stats, worn))
+      : [];
+    const held = rows.find((r) => r.slot === w.slot)?.more ?? null;
+    const gain = gainOf(me, w.slot, next.mods, held);
+    return { damage: gain.damage ?? 0, survival: gain.survival ?? 0 };
+  };
+}
+
 const sum = (a: number | null, b: number | null) =>
   a == null && b == null ? null : (a ?? 0) + (b ?? 0);
 
@@ -51,6 +90,7 @@ export function rankSure(
   budget: number,
 ): { rows: SureTry[]; left: number } {
   let left = 0;
+  const code = Boolean(cfg.character?.code);
   const wait = <T>(x: T | undefined) => {
     if (x === undefined) left++;
     return x;
@@ -64,12 +104,14 @@ export function rankSure(
       if (!ex || ex > budget || ofThePiece(m.kind, m.lines)) return [];
       // no room, or it has such a mod already
       if (!swapOn(w, cfg, m.name)) return [];
-      const gain = wait(linesGain(cfg, m.lines));
+      const gain = wait(linesWorth(cfg, m.lines));
       return gain && both(gain) > SEEN ? [{ ...m, ex, gain }] : [];
     });
     const outs = without(text);
     if (!picks.length || !outs.length || outs.length > 6) return [];
+    const guess = code ? null : guessOn(cfg, w, text);
     const on = (t: string) => {
+      if (guess) return guess(t);
       const what = [{ slot: w.slot, text: t }];
       const damage = wait(triedOn(cfg, what));
       const survival = wait(triedOn(cfg, what, "guard"));
@@ -94,7 +136,7 @@ export function rankSure(
       gain: {
         damage: sum(p.gain.damage, mean("damage")),
         survival: sum(p.gain.survival, mean("survival")),
-        whole: true,
+        whole: code,
       },
       of: costs.length,
       worst: {
@@ -102,7 +144,7 @@ export function rankSure(
         gain: {
           damage: sum(p.gain.damage, bad.damage),
           survival: sum(p.gain.survival, bad.survival),
-          whole: true,
+          whole: code,
         },
       },
     }));

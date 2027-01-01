@@ -1,5 +1,21 @@
-import { describe, expect, it } from "vitest";
-import { without } from "@/web/gloam/sure";
+import { readFileSync } from "node:fs";
+import { beforeAll, describe, expect, it } from "vitest";
+import { init } from "@/assets/data";
+import { parseClipboard } from "@/parser";
+import { defaultGloam, wornFrom } from "@/web/gloam/build";
+import { setCraftData } from "@/web/gloam/craft";
+import { rankSure, without } from "@/web/gloam/sure";
+import { setTiers } from "@/web/gloam/tiers";
+import { setupTests } from "../vitest.setup";
+
+beforeAll(async () => {
+  setupTests();
+  await init("en");
+  const data = (name: string) =>
+    JSON.parse(readFileSync(`public/data/gloam/${name}.json`, "utf8"));
+  setCraftData(data("craft"));
+  setTiers(data("tiers"));
+});
 
 const RING = `Item Class: Rings
 Rarity: Rare
@@ -34,5 +50,48 @@ describe("sure mods on your own pieces", () => {
       expect(o.text).toContain("Lightning Resistance");
       expect(o.text).toContain("Note: ~price 5 exalted");
     }
+  });
+  it("weighs them on a dagger read in, without a build code", () => {
+    const DAGGER = `Item Class: Daggers
+Rarity: Rare
+Foe Bite
+Glass Shank
+--------
+Physical Damage: 14-40
+Cold Damage: 5-9
+Critical Hit Chance: 15.00%
+Attacks per Second: 1.60
+--------
+Item Level: 78
+--------
+{ Prefix Modifier "Heavy" (Tier: 7) }
+45% increased Physical Damage
+{ Prefix Modifier "Frosted" (Tier: 8) }
+Adds 5 to 9 Cold Damage
+{ Suffix Modifier "of the Fox" (Tier: 7) }
++10 to Dexterity
+{ Suffix Modifier "of Light" (Tier: 4) }
++8 to Light Radius`;
+    const cfg = defaultGloam();
+    cfg.res = { fire: 38, cold: 41, lightning: 2, chaos: 16 };
+    const item = parseClipboard(DAGGER)._unsafeUnwrap();
+    const slot = "Set I main hand";
+    cfg.worn = [wornFrom(item, slot)];
+    const { rows, left } = rankSure(
+      cfg,
+      { [slot]: DAGGER },
+      (n) => (/^Perfect Essence of (Ice|Flames)$/.test(n) ? 6 : null),
+      20,
+    );
+    expect(left).toBe(0);
+    const ice = rows.find((r) => r.name === "Perfect Essence of Ice")!;
+    expect(ice.of).toBe(4);
+    // one of the damage mods would hurt most
+    expect(ice.worst.mod).toMatch(/Damage$/);
+    expect(ice.worst.gain.damage).toBeLessThan(ice.gain.damage!);
+    // 18% more, less a quarter of what goes each time
+    expect(ice.gain.damage).toBeLessThan(0.17);
+    expect(ice.gain.damage).toBeGreaterThan(0.01);
+    expect(ice.gain.whole).toBe(false);
   });
 });
