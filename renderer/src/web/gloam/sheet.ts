@@ -1,5 +1,7 @@
 // The item sheet on the browser page, and the few words of the tag in the game.
 // No Vue here, so the rules can be tested alone.
+import { besides, perPiece, settled, withRes } from "./gains";
+import { inText } from "./suggest";
 import { ModifierType } from "@/parser/modifiers";
 import { isCoin } from "./prospero";
 import { ItemCategory, ItemRarity, ParsedItem } from "@/parser";
@@ -162,6 +164,23 @@ const TOPS = [
   ["evasion", "evasion"],
   ["es", "shield"],
 ] as const;
+/** Resistance that grows with what else you wear: with which pieces it counts */
+export function growsWith(
+  item: ParsedItem,
+  cfg: GloamConfig,
+  slot: string | null,
+): string[] {
+  const mods = scoreMods(item);
+  const near = cfg.worn.filter(
+    (w) => w.slot !== slot && !w.slot.startsWith("Set II "),
+  );
+  return perPiece(mods).map(({ mod, els, per }) => {
+    const on = near.filter((w) => withRes([w.mods], per));
+    const n = withRes([...near.map((w) => w.mods), mods], per);
+    return `${on.length ? `It counts your ${on.map((w) => inText(w.slot)).join(", ")}` : "It counts no other piece you wear"}: ${n} × ${mod.value}% ${els.join(" and ")} resistance. Every other piece with a ${per} resistance mod adds ${mod.value}% more; a rune is no mod.`;
+  });
+}
+
 /** Stat by stat against the piece you wear, the biggest changes for your build first */
 export function versusWorn(
   item: ParsedItem,
@@ -181,8 +200,9 @@ export function versusWorn(
   };
   const name = (k: string) =>
     STAT_LABELS[k === "lightningRes" ? "lightRes" : k] ?? k;
-  const olds = (worn as WornItem).mods;
-  const news = scoreMods(item);
+  const around = besides(cfg.worn, worn.slot);
+  const olds = settled((worn as WornItem).mods, around);
+  const news = settled(scoreMods(item), around);
   const a = sum(olds);
   const b = sum(news);
   // the number on top of the piece has its percent in it already

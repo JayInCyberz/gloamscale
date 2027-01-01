@@ -449,6 +449,9 @@
                 .join(", ")
             }}.
           </p>
+          <p v-for="l in grows" :key="l" class="tnum mt-1 text-gray-300">
+            {{ l }}
+          </p>
           <p v-if="brings" class="tnum mt-1 text-gray-300" data-test="brings">
             All of it together: {{ sayGain(brings)
             }}{{
@@ -728,7 +731,14 @@ import { useGoals } from "../gloam/use-goals";
 import CraftCard from "../gloam/CraftCard.vue";
 import CraftSale from "../gloam/CraftSale.vue";
 import DamageLines from "../gloam/DamageLines.vue";
-import { lowRolls, modRows, rollLine, spots, versusWorn } from "../gloam/sheet";
+import {
+  growsWith,
+  lowRolls,
+  modRows,
+  rollLine,
+  spots,
+  versusWorn,
+} from "../gloam/sheet";
 import { useCraft } from "../gloam/use-craft";
 import { fitRows, whyCall, whyPrice, WORDS } from "../gloam/why";
 import { classNow } from "../gloam/profiles";
@@ -832,6 +842,11 @@ const about = computed(() =>
 );
 
 const fit = computed(() => item.value && evaluateFit(item.value, cfg.value));
+const grows = computed(() =>
+  item.value && fit.value
+    ? growsWith(item.value, cfg.value, fit.value.slot)
+    : [],
+);
 const tree = useTree();
 watch(
   () => item.value && isPlainJewel(item.value),

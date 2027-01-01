@@ -82,6 +82,67 @@ export const sum = (mods: ScoredMod[], key: string) =>
   );
 export const resIn = (mods: ScoredMod[], el: Element) =>
   mods.reduce((a, m) => (m.els.includes(el) ? a + m.value : a), 0);
+
+/** Eshtera's Path and its like: more with every piece that has such a mod */
+const PER_PIECE =
+  /(\w+) and (\w+) Resistances per Equipped Item with an? (\w+) Resistance Modifier/i;
+export const perPiece = (mods: ScoredMod[]) =>
+  mods.flatMap((m) => {
+    const of = PER_PIECE.exec(m.text)?.map((w) => w.toLowerCase() as Element);
+    return of ? [{ mod: m, els: [of[1], of[2]], per: of[3] }] : [];
+  });
+/** How many of these have a mod with it; what a rune gives is no mod */
+export const withRes = (pieces: ScoredMod[][], el: Element) =>
+  pieces.filter((mods) =>
+    [...mods, ...perPiece(mods)].some((m) => m.els.includes(el)),
+  ).length;
+/** Those mods as what they come to next to everything else you wear */
+export function settled(mods: ScoredMod[], around: ScoredMod[][]) {
+  const grow = perPiece(mods);
+  return grow.length
+    ? mods.map((m) => {
+        const g = grow.find((x) => x.mod === m);
+        const n = g && withRes([...around, mods], g.per);
+        return g ? { ...m, els: g.els, value: m.value * n! } : m;
+      })
+    : mods;
+}
+/** the pieces that count next to the one in `slot`: the second set is put away */
+export const besides = (worn: WornItem[], slot?: string) =>
+  worn.flatMap((w) =>
+    w.slot === slot ||
+    (w.slot.startsWith("Set II ") && !slot?.startsWith("Set II "))
+      ? []
+      : [w.mods],
+  );
+/** "You have no Lightning Resistance" */
+const NO_RES = /^You have no (\w+) Resistances?$/i;
+/** What your resistances change by with these pieces on for those */
+export function resChange(
+  me: Me,
+  gone: string[],
+  come: Array<{ slot: string; mods: ScoredMod[] }>,
+): Record<Element, number> {
+  const after = [
+    ...me.worn.filter((w) => !gone.includes(w.slot)),
+    ...come,
+  ] as WornItem[];
+  const all = (worn: WornItem[], el: Element) =>
+    worn.reduce(
+      (a, w) => a + resIn(settled(w.mods, besides(worn, w.slot)), el),
+      0,
+    );
+  const none = come.flatMap((p) =>
+    p.mods.flatMap((m) => NO_RES.exec(m.text)?.[1].toLowerCase() ?? []),
+  );
+  return Object.fromEntries(
+    ELEMENTS.map((el) => {
+      const off =
+        none.includes(el) || (none.includes("elemental") && el !== "chaos");
+      return [el, off ? -(me.res[el] ?? 0) : all(after, el) - all(me.worn, el)];
+    }),
+  ) as Record<Element, number>;
+}
 export const esIn = (mods: ScoredMod[]) =>
   mods.reduce((a, m) => (ES.test(m.text) ? a + m.value : a), 0);
 /** 1 strength is 2 life */
@@ -275,9 +336,7 @@ export function gainOf(
         ? me.guard?.([{ slot, text, runes: takesRunes(text) }])
         : undefined) ??
       survivalOf(me, {
-        res: Object.fromEntries(
-          ELEMENTS.map((el) => [el, resIn(mods, el) - resIn(old, el)]),
-        ),
+        res: resChange(me, [slot], [{ slot, mods }]),
         life: lifeIn(mods) - lifeIn(old),
         es: esIn(mods) - esIn(old),
         bulk: text
@@ -303,7 +362,8 @@ export const takesRunes = (text: string) =>
  * takes are counted, so those can stay. */
 const TAKES =
   /\b(reduced|less|cannot|can't|no|lose|sacrifice|instead|only|slower)\b|^Take |^-\d|^You (are|have)/i;
-const COUNTED = /^-\S+% to (?!.*Maximum)[\w ]+ Resistances?$/i;
+const COUNTED =
+  /^-\S+% to (?!.*Maximum)[\w ]+ Resistances?$|^You can only Socket/i;
 export const hasCatch = (lines: string[]) =>
   lines.some((l) => TAKES.test(l) && !COUNTED.test(l));
 

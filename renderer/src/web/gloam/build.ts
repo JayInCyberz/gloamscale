@@ -7,7 +7,16 @@ import { ModifierType } from "@/parser/modifiers";
 import { WEAPON } from "@/parser/meta";
 import { compareWeapons, critNow, damageOf } from "./damage";
 import { fullOf, meOf, secondShare } from "./full-damage";
-import { both, type Gain, gainOf, hasCatch, takesRunes } from "./gains";
+import {
+  besides,
+  both,
+  type Gain,
+  gainOf,
+  hasCatch,
+  resChange,
+  settled,
+  takesRunes,
+} from "./gains";
 import { KITS } from "./kit";
 import { classNow } from "./profiles";
 import { type PlayStyle, styleOf, uselessFor } from "./style";
@@ -699,6 +708,7 @@ export function evaluateFit(
   };
   const worn = cfg.worn
     .filter((w) => slots.includes(w.slot))
+    .map((w) => ({ ...w, mods: settled(w.mods, besides(cfg.worn, w.slot)) }))
     .map((w) => ({
       ...w,
       fit: fitOf(
@@ -721,26 +731,32 @@ export function evaluateFit(
         )
       : undefined;
   const same = slot ? undefined : wornAs(item, worn);
-  const own = Boolean(same && sumOf(same.mods) === sumOf(mods));
+  const own = Boolean(
+    same &&
+    sumOf(cfg.worn.find((w) => w.slot === same.slot)!.mods) === sumOf(mods),
+  );
   // a unique is there for what only it does, so with a choice it stays on
   const rares = worn.filter((w) => w.rarity !== "Unique");
   const choice = slot || !rares.length ? worn : rares;
   const swap = same ?? bestSwap(item, usable ? choice : [choice[0]], cfg);
   const weakest = free && !same ? undefined : swap;
   const score = fitOf(
-    forYou(mods, style),
+    forYou(settled(mods, besides(cfg.worn, weakest?.slot)), style),
     cfg.weights,
     without(weakest?.mods),
     cfg.useCaps,
+  );
+  const change = resChange(
+    { res: cfg.res, worn: cfg.worn },
+    weakest ? [weakest.slot] : [],
+    [{ slot: weakest?.slot ?? free ?? "", mods }],
   );
   const res = !usable
     ? []
     : ELEMENTS.flatMap((el) => {
         const now = cfg.res[el];
         if (now == null) return [];
-        const gain = Math.round(
-          resOf(mods, el) - (weakest ? resOf(weakest.mods, el) : 0),
-        );
+        const gain = Math.round(change[el]);
         return gain ? [{ el, now, after: now + gain, gain }] : [];
       });
   const mine = usable && weakest ? damageOf(item) : null;
