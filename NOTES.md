@@ -1,3 +1,8 @@
+**1.230: Increased damage counts by your level**
+
+- **More mods get a number without a build code:** increased attack, melee and global physical damage, damage with the weapon you hold, and on jewels evasion, armour and energy shield. "Damage with Bows" counts for nothing with a dagger in hand. Item page for jewels, gloves, rings and amulets; Try swaps.
+- "Increased" damage is worth what it really adds at your level. Tree and gems give a lot of it already, more with every level, and a further 12% was worth 6.6% on a real build of level 74 but only about 2% on nine of level 89 to 98. The app took the same for all.
+
 **1.229: What holds now and then isn't always on**
 
 - **Fix: mods that hold only now and then no longer count as always on.** 40 lines, all on unique items, were taken for plain numbers, such as "150% increased Global Evasion Rating when on Low Life" (Starkonja's Head), "Gain 20% of Damage as Extra Cold Damage against Frozen targets" (Riptide), or "Critical Hits Break 625 Armour", which even stood in the table as armour for you. All 499 uniques and the game's own list of mods were run through the app again.
