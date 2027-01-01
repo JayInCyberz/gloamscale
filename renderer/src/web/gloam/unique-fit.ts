@@ -11,6 +11,7 @@ import { withTop } from "./bulk";
 import { both, type Gain, gainOf, hasCatch, pickOne } from "./gains";
 import { settleRolls } from "./pob";
 import { textOf, type Unique, uniquesFor } from "./pieces";
+import { whole } from "./words";
 
 export interface UniqueTry {
   slot: string;
@@ -35,16 +36,6 @@ const SLOTS = [
 ];
 /** how many a slot has tried on with the whole build, from either end */
 const EACH = 7;
-
-/** Some mods break over two lines, and the second goes on in small letters */
-export const oneMod = (lines: string[]) =>
-  lines.reduce<string[]>(
-    (a, l) =>
-      a.length && /^[a-z]/.test(l)
-        ? [...a.slice(0, -1), `${a[a.length - 1]} ${l}`]
-        : [...a, l],
-    [],
-  );
 
 function textsFor(u: Unique) {
   return textOf({
@@ -156,7 +147,7 @@ export function rankUniques(
             : { damage, survival, whole: true };
       }
       if (!gain || both(gain) <= 0.01) return [];
-      const lines = oneMod(u.explicits).map(settleRolls);
+      const lines = whole(u.explicits).map(settleRolls);
       return [{ slot, name: u.name, base: u.base, ex, gain, lines, text }];
     });
   });

@@ -8,7 +8,8 @@ import { wornFrom } from "@/web/gloam/build";
 import { defaultGloam } from "@/web/gloam/config";
 import { setPieceData } from "@/web/gloam/pieces";
 import { hasCatch } from "@/web/gloam/gains";
-import { oneMod, rankUniques, uniqueIn } from "@/web/gloam/unique-fit";
+import { whole } from "@/web/gloam/words";
+import { rankUniques, uniqueIn } from "@/web/gloam/unique-fit";
 
 beforeAll(async () => {
   setupTests();
@@ -85,7 +86,19 @@ describe("uniques tried on your build", () => {
   });
   it("puts a mod that breaks over two lines together", () => {
     expect(
-      oneMod(["Wind Skills count", "as being boosted", "+5 to Strength"]),
+      whole(["Wind Skills count", "as being boosted", "+5 to Strength"]),
     ).toEqual(["Wind Skills count as being boosted", "+5 to Strength"]);
+    const by = "Tablets also provide 10% increased Rarity of Items Dropped by";
+    expect(whole([by, "Monsters from their mechanic"])).toEqual([
+      `${by} Monsters from their mechanic`,
+    ]);
+    // whole sentences stay apart
+    const two = [
+      "The Queen's Ritual has more Favours to choose from",
+      "The Queen's Ritual has 10 additional Omens",
+      "30% reduced Effect of Chill on you",
+      "+30% of Armour also applies to Cold Damage",
+    ];
+    expect(whole(two)).toEqual(two);
   });
 });

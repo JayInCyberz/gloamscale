@@ -71,7 +71,9 @@
         >
           <td :class="$style.cell">
             <span class="text-gray-100">{{ r.name }}</span>
-            <span class="ml-2 text-gray-400">{{ r.stats.join(", ") }}</span>
+            <span class="ml-2 text-gray-400">{{
+              whole(r.stats).join(", ")
+            }}</span>
             <p class="text-gray-300">{{ r.liquids.join(", then ") }}</p>
           </td>
           <td
@@ -96,7 +98,7 @@
           <li v-for="b in found.blind" :key="b.id" class="tnum py-0.5">
             <span class="text-gray-100">{{ b.name }}</span>
             <span class="ml-2 text-gray-400"
-              >{{ b.stats.join(", ") }}: {{ b.why }}.</span
+              >{{ whole(b.stats).join(", ") }}: {{ b.why }}.</span
             >
             {{ b.liquids.join(", then ")
             }}{{ b.ex == null ? "" : `, ${fmtEx(b.ex)}` }}
@@ -114,6 +116,7 @@
 </template>
 
 <script setup lang="ts">
+import { whole } from "./words";
 import { computed, shallowRef } from "vue";
 import { AppConfig } from "../Config";
 import SwitchedOff from "./SwitchedOff.vue";

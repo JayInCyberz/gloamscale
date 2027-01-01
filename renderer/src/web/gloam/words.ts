@@ -10,3 +10,17 @@ export function aOrAn(word: string): string {
   const t = word.trimStart();
   return `${AN.test(t) && !NOT.test(t) ? "an" : "a"} ${word}`;
 }
+
+/** a line that ends like this goes on in the next one */
+const CUT =
+  /(?:^| )(?:by|an?|the|to|of|with|and|or|for|from|on|in|equal|that|your|you've|Surpassing|also|\d+% (?:more|less|increased|reduced))$/;
+/** "a further reroll to choose from" is a whole sentence */
+const DONE = /\bchoose from$/;
+/** The game breaks long mods over two lines: this makes one of them again */
+export const whole = (lines: string[]) =>
+  lines.reduce<string[]>((a, l) => {
+    const last = a[a.length - 1];
+    return last && (/^[a-z]/.test(l) || (CUT.test(last) && !DONE.test(last)))
+      ? [...a.slice(0, -1), `${last} ${l}`]
+      : [...a, l];
+  }, []);

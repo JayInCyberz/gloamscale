@@ -122,7 +122,8 @@
           b.ex == null ? "" : `, ${fmtEx(b.ex)} for all three`
         }}
         <span class="block text-gray-400"
-          >{{ b.liquids.join(", then ") }}. {{ b.stats.join(", ") }}</span
+          >{{ b.liquids.join(", then ") }}.
+          {{ whole(b.stats).join(", ") }}</span
         >
       </li>
     </ul>
@@ -130,6 +131,7 @@
 </template>
 
 <script setup lang="ts">
+import { whole } from "./words";
 import { computed, shallowRef, watch } from "vue";
 import { ITEM_BY_REF } from "@/assets/data";
 import { AppConfig } from "../Config";

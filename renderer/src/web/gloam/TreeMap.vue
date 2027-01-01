@@ -12,7 +12,9 @@
     <canvas ref="canvas" data-test="tree-map" />
     <div v-if="hovered && tip" :class="$style.tip" :style="tip.at">
       <p class="font-semibold text-gray-100">{{ tip.name }}</p>
-      <p v-for="s in tip.stats" :key="s" class="text-gray-300">{{ s }}</p>
+      <p v-for="s in whole(tip.stats)" :key="s" class="text-gray-300">
+        {{ s }}
+      </p>
       <p class="mt-1 text-gray-500">{{ tip.state }}</p>
     </div>
     <div :class="$style.keys">
@@ -26,6 +28,7 @@
 </template>
 
 <script setup lang="ts">
+import { whole } from "./words";
 import {
   computed,
   onActivated,
