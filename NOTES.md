@@ -1,3 +1,7 @@
+**1.194: Where an orb or a bone you hold does the most**
+
+- Check an Exalted Orb (plain, Greater or Perfect) or a bone and the Item page says which pieces you wear have room for it, how often it helps you there and what to hope for, with a press to open the piece.
+
 **1.193: Look at each piece you wear, and how to craft on it**
 
 - **Look at it:** every piece under Your gear opens on the Item page with one press: how good each mod is, whether to craft on it, step by step with odds and costs, and which Bloodmark it could take. Before, you had to copy it in the game.

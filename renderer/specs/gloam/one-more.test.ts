@@ -4,7 +4,7 @@ import { init } from "@/assets/data";
 import { parseClipboard } from "@/parser";
 import { defaultGloam, evaluateFit, wornFrom } from "@/web/gloam/build";
 import { adviseCraft, setCraftData } from "@/web/gloam/craft";
-import { oneMore } from "@/web/gloam/one-more";
+import { adderOf, oneMore } from "@/web/gloam/one-more";
 import { wornText } from "@/web/gloam/open-item";
 import { withHeadings } from "@/web/gloam/pob";
 import { suggest } from "@/web/gloam/suggest";
@@ -93,5 +93,21 @@ describe("room for one more mod", () => {
     cfg.res = { fire: 20, cold: 20, lightning: 20, chaos: 0 };
     const advice = adviseCraft(ring(FOUR), fit, cfg, price, null)!;
     expect(advice.route?.kind).toBe("own");
+  });
+  it("says where the orb or bone you hold does the most", () => {
+    const cfg = defaultGloam();
+    cfg.res = { fire: 20, cold: 20, lightning: 20, chaos: 0 };
+    const on = (name: string) =>
+      oneMore(worn(FOUR), cfg, price, adderOf(name)!);
+    // a bone shows three to pick from, so it helps more often than one orb
+    expect(on("Preserved Collarbone")!.chance).toBeGreaterThan(
+      on("Exalted Orb")!.chance * 1.5,
+    );
+    // what you hold is free, a dear orb too
+    expect(on("Perfect Exalted Orb")!.orb).toBe("Perfect Exalted Orb");
+    // ribs are for armour, and gnawed bones stop at item level 64
+    expect(on("Preserved Rib")).toBeNull();
+    expect(on("Gnawed Collarbone")).toBeNull();
+    expect(adderOf("Chaos Orb")).toBeNull();
   });
 });
