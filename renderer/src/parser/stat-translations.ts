@@ -56,7 +56,11 @@ export function* linesToStatStrings(
     }
 
     for (let end = start; end < lines.length; end += 1) {
-      let str = lines.slice(start, end + 1).join("\n");
+      let str = lines
+        .slice(start, end + 1)
+        // the game leaves a space at the break of some long lines
+        .map((l) => l.trim())
+        .join("\n");
 
       const unscalable = str.endsWith(_$.UNSCALABLE_VALUE);
       if (unscalable) {
