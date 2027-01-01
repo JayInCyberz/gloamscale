@@ -24,6 +24,7 @@ import {
   type WornItem,
   wornFrom,
   weightOf,
+  attrIn,
 } from "./build";
 import { pieceOf } from "./guide";
 import { settleRolls } from "./pob";
@@ -594,12 +595,9 @@ export function attrsOf(p: GuidePiece): AttrMap {
   const out: AttrMap = {};
   const add = (k: Needed, n: number) => (out[k] = (out[k] ?? 0) + n);
   for (const m of asWorn(p)?.mods ?? []) {
-    if (m.key === "allAttr")
-      for (const a of ["str", "dex", "int"] as const) add(a, m.value);
-    else if (m.key === "spirit") {
-      if (/to Spirit$/.test(m.text)) add("spirit", m.value);
-    } else if (m.key === "str" || m.key === "dex" || m.key === "int")
-      add(m.key, m.value);
+    for (const a of ["str", "dex", "int"] as const)
+      if (attrIn(m, a)) add(a, m.value);
+    if (m.key === "spirit" && /to Spirit$/.test(m.text)) add("spirit", m.value);
   }
   return out;
 }

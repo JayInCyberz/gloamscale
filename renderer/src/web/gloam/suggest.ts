@@ -43,6 +43,8 @@ import {
   RES_KEY,
   RES_TOP,
   STAT_LABELS,
+  type Attr,
+  givesOf as attrsIn,
 } from "./build";
 import { GEM_ATTRS } from "./gem-data";
 import { oneMore } from "./one-more";
@@ -1062,11 +1064,8 @@ const ATTR_NAME: Record<string, string> = {
 
 /** more of one attribute than this is rare on a cheap ring */
 const CHEAP_ATTR = 27;
-const givesOf = (item: WornItem | undefined, key: string) =>
-  (item?.mods ?? []).reduce(
-    (a, m) => (m.key === key || m.key === "allAttr" ? a + m.value : a),
-    0,
-  );
+const givesOf = (item: WornItem | undefined, key: Attr) =>
+  attrsIn(item?.mods ?? [], key);
 /**
  * A ring or amulet that brings the missing attribute in place of the worst one
  * you wear. Null when no cheap one could: it has to make up for what the old
