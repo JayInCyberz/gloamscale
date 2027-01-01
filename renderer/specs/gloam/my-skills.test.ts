@@ -5,7 +5,7 @@ import { parseClipboard } from "@/parser";
 import { coachFor } from "@/web/gloam/coach";
 import { defaultGloam, type SkillInfo } from "@/web/gloam/config";
 import { startGear, takeSkill } from "@/web/gloam/gear-read";
-import { gemBuys } from "@/web/gloam/gems";
+import { gemBuys, suggestedFor } from "@/web/gloam/gems";
 import { rolesOf } from "@/web/gloam/roles";
 import { mainSkill, setSkills, styleOf } from "@/web/gloam/style";
 
@@ -72,6 +72,9 @@ describe("skills without a build code", () => {
     // no level is known of Spark, so nothing is said of it
     expect(ids).not.toContain("level-Spark");
     expect(ids).toContain("level-Orb of Storms");
+    expect(suggestedFor("Brutality I", cfg)).toEqual([]);
+    const pick = ids.find((id) => id.startsWith("support-Spark-"))!;
+    expect(suggestedFor(pick.slice(14), cfg)[0]).toBe("Spark");
     // a Shadow who named one skill may well have Eclipse
     cfg.chars[0].className = "Shadow";
     setSkills(cfg, [named("Shadow Assault")]);

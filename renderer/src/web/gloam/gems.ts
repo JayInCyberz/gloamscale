@@ -536,6 +536,20 @@ function suggested(s: SkillInfo, isMain: boolean, level: number): Support[] {
     why: `The game suggests it for ${s.name}. Read what it does first: it is not picked for your build.`,
   }));
 }
+/** Skills of yours the game suggests this support for, any tier of it, your
+ * main one first */
+export function suggestedFor(name: string, cfg: GloamConfig): string[] {
+  const { family } = gemTier(name);
+  const main = mainSkill(cfg);
+  return merged(mySkills(cfg))
+    .filter((s) =>
+      factsOf(s.name)?.supports.some(
+        (at) => gemTier(SUPPORT_ROWS[at][0]).family === family,
+      ),
+    )
+    .map((s) => s.name)
+    .sort((a, b) => Number(b === main) - Number(a === main));
+}
 const mineName = (s: SkillInfo, family: string) =>
   s.supports.find((n) => gemTier(n).family === family)!;
 
