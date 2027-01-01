@@ -1,12 +1,14 @@
 import { ItemCategory, type ParsedItem } from "@/parser";
-import { evaluateFit, wornAs, wornFrom } from "./build";
+import { evaluateFit, nameOf, wornAs, wornFrom } from "./build";
 import {
   ELEMENTS,
   type GloamConfig,
   RES_CAP,
   type ScoredMod,
   type WornItem,
+  type WornJewel,
 } from "./config";
+import { linesOf } from "./line-gains";
 import { meOf } from "./full-damage";
 import { type Gain, gainOf, resIn } from "./gains";
 
@@ -20,6 +22,9 @@ export interface GearRead {
   took: string[];
   /** what was worn before, to put it back */
   before: WornItem[];
+  /** how many jewels were read in, and those from before */
+  jewels?: number;
+  jewelsBefore?: WornJewel[];
 }
 
 /** nobody thinks of it any more: a find from the ground is no gear */
@@ -90,7 +95,48 @@ export const startGear = (
   char: string,
   worn: WornItem[],
   now = Date.now(),
-): GearRead => ({ char, at: now, took: [], before: worn });
+  jewels: WornJewel[] = [],
+): GearRead => ({
+  char,
+  at: now,
+  took: [],
+  before: worn,
+  jewels: 0,
+  jewelsBefore: jewels,
+});
+
+/** nobody has more sockets than this, so it is a jewel from the ground */
+const MOST_JEWELS = 20;
+/** The first one read in clears those from before, the others join it */
+export function takeJewel(
+  item: ParsedItem,
+  jewels: WornJewel[],
+  read: GearRead,
+  now = Date.now(),
+): { say: string; ok: boolean; jewels?: WornJewel[]; read?: GearRead } {
+  if (item.isUnidentified) return { ok: false, say: "Identify it first" };
+  const had = read.jewels ? jewels : [];
+  const lines = linesOf(item.rawText);
+  const name = nameOf(item);
+  const same = (j: WornJewel) =>
+    j.name === name && j.lines.join() === lines.join();
+  if (had.some(same)) return { ok: true, say: "Read already: this jewel" };
+  if (had.length >= MOST_JEWELS)
+    return { ok: false, say: `${MOST_JEWELS} jewels are read in already` };
+  const jewel: WornJewel = {
+    node: 0,
+    name,
+    base: item.info.refName,
+    rarity: item.rarity ?? "",
+    lines,
+  };
+  return {
+    ok: true,
+    say: `Read in: jewel ${had.length + 1}`,
+    jewels: [...had, jewel],
+    read: { ...read, at: now, jewels: had.length + 1 },
+  };
+}
 
 /** the slots everybody fills that are still to come */
 export const stillToRead = (read: GearRead) =>

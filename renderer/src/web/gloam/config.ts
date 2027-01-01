@@ -327,6 +327,7 @@ export const PER_CHAR = [
   "planEx",
   "farmTier",
   "myTree",
+  "readJewels",
   "targetTree",
   "guide",
   "follow",
@@ -409,6 +410,8 @@ export interface GloamConfig {
   worn: WornItem[];
   /** reading your gear in from the game, piece by piece */
   gearRead?: GearRead | null;
+  /** jewels read in that way; a build code has its own */
+  readJewels?: WornJewel[];
   /** below this many exalted an item is not worth a stash slot */
   minSellEx: number;
   campaignDone: string[];
