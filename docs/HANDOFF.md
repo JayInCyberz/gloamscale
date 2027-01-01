@@ -1,0 +1,40 @@
+# How this is worked on, and where it stands
+
+For whoever takes over, Claude or human. Kept current with every version. The Duet session's own note is [HANDOFF-from-duet.md](HANDOFF-from-duet.md).
+
+## Jay's rules
+
+- Work nonstop: look for what can be fixed or added that nobody asked for. Only "halt" from Jay stops it.
+- Small, finished versions. Nothing half built is ever merged, because credits can run out at any moment.
+- Merging needs no asking once every check passes. **Publishing (Actions, Run workflow) is always Jay's press.**
+- Every finished change is listed for Jay in plain words.
+- The overlay in the game stays tiny; details go on the browser page, into pages that exist already.
+- Trade searches only on a press by the user, never in the background. The app never clicks or types in the game.
+- The word "disenchant" is used nowhere. No game art and no loot filter of somebody else in the repo.
+
+## One version, start to end
+
+1. **Pick.** Faults before features. What finds most: load a real build, open every page, paste real items, and read what the app says as a player would. Hold advice against real exchange prices before believing it.
+2. **Build.** Facts about the game come from its data ([repoe-fork/poe2](https://github.com/repoe-fork/poe2)), poe2db.tw or a dated guide, and the source is named in the app or the code. Tables are made by `tools/make-*.py`, never by hand where a tool exists.
+3. **Look.** Open it in the packaged app, not only in tests.
+4. **Number.** Fetch `main` first, since another thread may have merged, and take the next one: 1.187, 1.188. It stands in `main/package.json` and the first line of `README.md`. What changed goes on top of `NOTES.md`.
+5. **Check.** In `renderer`: `npx vue-tsc --noEmit` and `npx vitest run`. In `main`: `npx tsc --noEmit`. Everything has to pass, and the result is read before the next step.
+6. **Merge.** One pull request per version, squashed. Then look at GitHub's own build.
+7. **Tell.** One plain line for Jay's list: what changed and where in the app.
+
+Redo the tables with each patch of the game: run every `tools/make-*.py` and compare `maps.ts` with the game's list of mods.
+
+## Changing hands
+
+Only one works on a thing at a time. The one who leaves finishes or drops the open version, brings "Where it stands" up to date in that same pull request, and stops. The one who comes reads this file, then the newest entries in `NOTES.md`, then fetches `main`. The way back is the same.
+
+History: 1.1 to 1.156 this project, 1.157 to 1.181 the Duet session, from 1.182 this project again.
+
+## Where it stands
+
+- **This version:** 1.188, Bloodmarks and tablets.
+- **Last published:** 1.183 (1 January 2027). Later ones wait for Jay. Don't publish 1.184 alone: 1.185 mends its advice on Remnants.
+- **Half built:** nothing.
+- **Also at work:** a second thread builds "Fix what my build lacks", a box to type a problem into. It merges on its own.
+- **Never checked:** anything on Windows or in the running game. All checks are on Linux.
+- **Next ideas:** read attributes off the character panel (needs a picture of that part); value passive points per weapon set; go through the next balance patch on the day it lands.

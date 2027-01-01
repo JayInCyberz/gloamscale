@@ -1119,6 +1119,29 @@ Ritual Altars in Map allow rerolling Favours 3(1-3) additional times`,
     );
     expect(filler.tone).toBe("low");
     expect(filler.why).toContain("Any three");
+    const of = (type: string, line: string) =>
+      readTablet(
+        parse(TABLET(type, "x", `{ Suffix Modifier "of Tests" }\n${line}`)),
+      );
+    expect(
+      of(
+        "Expedition",
+        "Expeditions have +40(30-40)% Surpassing chance to contain an additional Verisium Remnant",
+      ).tone,
+    ).toBe("good");
+    // in no guide, so it isn't called worthless
+    const odd = of(
+      "Abyss",
+      "Abysses in Map spawn 30(20-30)% increased Monsters",
+    );
+    expect(odd.tone).toBe("mid");
+    expect(odd.why).toContain("No guide");
+    expect(
+      of(
+        "Irradiated",
+        "Map has 90(70-100)% increased chance to contain Shrines",
+      ).tone,
+    ).toBe("low");
   });
   it("judges a waystone by the resistances you have", () => {
     const item = parse(

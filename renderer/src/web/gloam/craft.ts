@@ -163,9 +163,9 @@ function toMod(raw: RawMod, itemClass: string, weapon: boolean): Mod {
   };
 }
 
-/** The first of the mod's tags that the base has decides */
-function canSpawn(raw: RawMod, tags: string[]) {
-  for (const tag of raw[5]) {
+/** The first of the mod's tags that the base has decides; "!" means not on those */
+export function hasTag(on: string[], tags: string[]) {
+  for (const tag of on) {
     if (tag.startsWith("!")) {
       if (tags.includes(tag.slice(1))) return false;
     } else if (tags.includes(tag)) return true;
@@ -226,6 +226,14 @@ export const landing = (setAt: number, itemClass: string, weapon: boolean) =>
   DATA!.mods
     .filter((m) => canSpawn(m, DATA!.sets[setAt][1]))
     .map((m) => toMod(m, itemClass, weapon));
+
+const canSpawn = (raw: RawMod, tags: string[]) => hasTag(raw[5], tags);
+
+/** what the tables call the base: ["armour", "boots", "dex_armour"] */
+export const tagsOf = (base: string): string[] | null => {
+  const at = setAtOf(base);
+  return at == null ? null : DATA!.sets[at][1];
+};
 
 /** where a base stands in the tables, null when it isn't in them */
 export const setAtOf = (base: string): number | null =>

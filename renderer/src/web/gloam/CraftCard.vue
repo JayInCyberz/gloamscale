@@ -64,6 +64,13 @@
         Rough odds, and still luck: the game doesn't publish the real ones.
       </p>
     </template>
+    <blood-mark
+      v-if="roomy"
+      class="mt-2"
+      :base="item.info.refName"
+      :item="item"
+      :fit="fit"
+    />
   </div>
 </template>
 
@@ -72,6 +79,7 @@ import { computed } from "vue";
 import type { ParsedItem } from "@/parser";
 import type { FitResult } from "./build";
 import { roughly } from "./craft";
+import BloodMark from "./BloodMark.vue";
 import CraftSteps from "./CraftSteps.vue";
 import CraftWays from "./CraftWays.vue";
 import { useCraft } from "./use-craft";

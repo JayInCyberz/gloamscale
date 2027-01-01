@@ -1,3 +1,9 @@
+**1.188: Bloodmarks, and tablets judged by more of their lines**
+
+- **Bloodmarks**, the crafting of this league, were nowhere in the app. Craft a piece and the Item page (rare items of item level 65 and up) now name the Bloodvial that fits the slot, its price today, every mod it can become, what that does for your build where the numbers can show it, and the suffix you would miss least. It works once per item and can't be undone, and the page says so.
+- **Tablets:** 16 more lines are judged by a farming guide (Remnants, rogue exiles, Azmeri Spirits, Delirium fog and others). A tablet with lines no guide rates says so, where it was called bad before.
+- `docs/HANDOFF.md` says how the app is worked on and where it stands.
+
 **1.187: Every waystone mod is judged**
 
 - Fix: 11 of the 32 mods a waystone can have were never judged, so a map with shocked ground and monsters that freeze you easily could be called "Safe to run". All 32 count now, by your own resistances and build: shocked, ignited and chilled ground, ailments that land more often, more accurate monsters for a character on evasion, stuns, broken armour, slower cooldowns and weaker curses. (Item page, tag)

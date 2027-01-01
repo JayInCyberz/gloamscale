@@ -80,8 +80,11 @@ export function modRows(
   const unrated = UNRATED.has(item.category) || isCoin(item);
   const rate = (ref: string, side: string, pull: number): Rating | null => {
     if (side === "implicit" && (tablet || unrated)) return null;
-    if (tablet)
-      return GRADES[tablet.find((x) => x.line.ref === ref)?.line.grade ?? 0];
+    if (tablet) {
+      const known = tablet.find((x) => x.line.ref === ref);
+      // most lines are in no guide, which doesn't make them bad
+      return known ? GRADES[known.line.grade] : null;
+    }
     if (unrated) return null;
     // it is bought for its name, and the bar shows how well it rolled
     if (item.rarity === ItemRarity.Unique) return null;

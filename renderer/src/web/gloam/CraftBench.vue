@@ -210,6 +210,7 @@
             </tr>
           </table>
         </section>
+        <blood-mark :key="base" :base="base" />
         <p class="text-gray-500">
           Rough odds, and still luck: the game doesn't publish the real ones.
           Orb prices are poe.ninja's and shift fast. What the base has built in
@@ -232,6 +233,7 @@ import type { PriceCheckWidget } from "../overlay/interfaces";
 import { isPair, slotWords } from "./build";
 import { roughly, wornFit } from "./craft";
 import { startCraft } from "./use-craft-log";
+import BloodMark from "./BloodMark.vue";
 import CraftSteps from "./CraftSteps.vue";
 import CraftWays from "./CraftWays.vue";
 import { Offer, shop } from "./shop";
