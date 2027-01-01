@@ -641,7 +641,9 @@ export function adviseCraft(
     fit.wornScore != null
       ? Math.max(fit.wornScore * 1.1, fit.wornScore + 0.5)
       : 6;
-  const goal = fit.upgrade ? before + 1.5 : beat;
+  // mods that suit you better on a base that leaves you weaker: they have to get
+  // better still, or it would be "done" before the first orb
+  const goal = fit.upgrade || before >= beat ? before + 1.5 : beat;
   // a first upgrade is worth the whole budget, a better one on top half of it
   const prize = cfg.budgetEx * (fit.upgrade ? 0.5 : 1);
   const keep = Math.max(worth ?? 0, fit.upgrade ? prize : 0);
