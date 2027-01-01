@@ -1,3 +1,9 @@
+**1.211: Full sockets are no longer taken for empty ones**
+
+- Fixed: Mind Runes and Lesser Body Runes in a piece were taken for empty sockets, so the app could tell you to fill a socket that was full. Every rune, soul core and idol is now told by what it gives.
+- Fixed: some with two lines, such as the Rune of Foundations, counted as two runes.
+- A rune the app doesn't know, such as right after a patch, still counts as filling a socket.
+
 **1.210: Runes you put into an item count right**
 
 - Fixed: putting a rune into an item you price check searched for wrong numbers. A Greater Rebirth Rune asked for 27% life a second instead of 0.45%, so nothing was found; 20 runes, soul cores and idols were off like this.

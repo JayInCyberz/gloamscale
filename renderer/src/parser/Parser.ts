@@ -1351,15 +1351,18 @@ function applyAugmentSockets(item: ParsedItem) {
       .filter((f) => f.length)
       .toSorted((a, b) => b.length - a.length);
     const augs: BaseType[][] = [];
+    const named = new Set<StatCalculated>();
     for (let i = 0; i < statCombinations.length;) {
       const foundAugs = determineAugments(
         augmentMods[0],
         statCombinations[i],
         incRoll,
+        item.category,
       );
       if (foundAugs.length) {
         augs.push(foundAugs);
         for (const combStat of statCombinations[i]) {
+          named.add(combStat);
           // drop any that we use here
           statCombinations = statCombinations.filter(
             (f) => f.find((s) => s === combStat) === undefined,
@@ -1397,8 +1400,11 @@ function applyAugmentSockets(item: ParsedItem) {
     }
 
     // set all the stuff
+    const free = augments.filter((augment) => augment === null).length;
+    // a rune this list doesn't know sits in a socket all the same
+    const unnamed = augmentStats.some((stat) => !named.has(stat)) ? 1 : 0;
     item.augmentSockets.empty = Math.min(
-      augments.filter((augment) => augment === null).length,
+      Math.max(0, free - unnamed),
       item.augmentSockets.current,
     );
     item.augmentSockets.augments = augments;
@@ -2191,6 +2197,8 @@ function determineAugments(
   mod: ParsedModifier,
   statCalcs: StatCalculated[],
   rollIncr?: number,
+  /** without it a rune may be taken for one that fits other pieces */
+  category?: ItemCategory,
 ): BaseType[] {
   if (mod.info.type !== ModifierType.Augment) return [];
   const augmentAppliedValue = statCalcs
@@ -2223,32 +2231,53 @@ function determineAugments(
     .find((f) => f.length);
 
   if (!possibleAugments) return [];
-  const augmentsWithIncr = possibleAugments.map((aug) => {
-    if (!rollIncr) return aug;
+  const fits = (aug: { categories: ItemCategory[] }) =>
+    !category || aug.categories.includes(category);
+  const fitting = possibleAugments.some(fits)
+    ? possibleAugments.filter(fits)
+    : [...possibleAugments];
+  // where a soul core gives just as much, the rune is the likelier one
+  const plain = (aug: { refName: string }) =>
+    /^(\w+ )?\w+ Rune$/.test(aug.refName) ? 0 : 1;
+  fitting.sort((a, b) => plain(a) - plain(b));
+  const raised = (v: number) => {
+    const more = v * (1 + (rollIncr ?? 0) / 100);
+    // "0.45% of maximum Life per second" keeps its hundredths
+    return Number.isInteger(v)
+      ? Math.floor(more)
+      : Math.floor(more * 100 + 1e-6) / 100;
+  };
+  const augmentsWithIncr = fitting.map((aug) => {
+    // the line that raises the others isn't raised itself
+    if (!rollIncr || / effect of Socketed /.test(aug.baseStat)) return aug;
     // a copy: these entries are shared by every item that is read
     return {
       ...aug,
-      values: aug.values.map((v) => {
-        const more = v * (1 + rollIncr / 100);
-        // "0.45% of maximum Life per second" keeps its hundredths
-        return Number.isInteger(v)
-          ? Math.floor(more)
-          : Math.floor(more * 100 + 1e-6) / 100;
-      }),
+      own: aug.own.map(raised),
     };
   });
 
   // something like "Raven-Touched"
-  if (!augmentAppliedValue || !augmentAppliedValue.length) {
+  if (
+    statCalcs.length === 1 &&
+    (!augmentAppliedValue.length || !augmentsWithIncr.some((a) => a.own.length))
+  ) {
     const singleAugment = augmentsWithIncr[0];
     return [ITEM_BY_REF("ITEM", singleAugment.refName)![0]];
   }
 
-  if (augmentAppliedValue.length > 1) {
-    const likelyAugment = augmentsWithIncr.find(
-      (aug) =>
-        new Set(aug.values).intersection(new Set(augmentAppliedValue)).size ===
-        augmentAppliedValue.length,
+  if (statCalcs.length > 1) {
+    // every line must give what this one gives
+    const likelyAugment = augmentsWithIncr.find((aug) =>
+      statCalcs.every((calc, i) => {
+        const value = calc.sources[0].contributes?.value;
+        const line = AUGMENT_DATA_BY_TRADE_ID[allTradeIds[i]]?.find(
+          (a) => a.refName === aug.refName && fits(a),
+        );
+        if (!line) return false;
+        if (value === undefined || !line.own.length) return true;
+        return avg(rollIncr ? line.own.map(raised) : line.own) === value;
+      }),
     );
     if (!likelyAugment) return [];
     return [ITEM_BY_REF("ITEM", likelyAugment.refName)![0]];
@@ -2256,18 +2285,9 @@ function determineAugments(
 
   // // Calculate how many of this augment are in the item
   const availableAugmentValues = augmentsWithIncr
-    .map((augment) => {
-      if (augment.values.length === 1) return augment.values[0];
-
-      // stats like "# to # added Lightning Damage"
-      if ((augment.baseStat.match(/#/g) || []).length > 1) {
-        const sum = augment.values.reduce((a, b) => a + b, 0);
-        return sum / augment.values.length || 0;
-      }
-
-      // everything else
-      return augment.values[0];
-    })
+    .filter((aug) => aug.own.length)
+    // "# to # added Lightning Damage" counts as the middle of it
+    .map((aug) => avg(aug.own))
     .toSorted((a, b) => b - a);
 
   // BFS to find all combinations with minimum count
@@ -2276,8 +2296,7 @@ function determineAugments(
 
   return likelyValues.map((v) => {
     const augment = augmentsWithIncr.find(
-      (aug) =>
-        aug.values.some((augVal) => augVal === v) || avg(aug.values) === v,
+      (aug) => aug.own.length && avg(aug.own) === v,
     )!;
     return ITEM_BY_REF("ITEM", augment.refName)![0];
   });
