@@ -1,0 +1,152 @@
+// Unique items tried on your build, with middle rolls: which ones your budget buys
+// that leave you better off than the piece you wear in that slot.
+import { type ParsedItem, parseClipboard } from "@/parser";
+import { scoreMods, slotsFor } from "./build";
+import type { GloamConfig } from "./config";
+import { classNow } from "./profiles";
+import { compareWeapons, critNow, damageOf } from "./damage";
+import { meOf, triedOn } from "./full-damage";
+import { both, type Gain, gainOf } from "./gains";
+import { settleRolls } from "./pob";
+import { textOf, type Unique, uniquesFor } from "./pieces";
+
+export interface UniqueTry {
+  slot: string;
+  name: string;
+  base: string;
+  ex: number;
+  gain: Gain;
+  lines: string[];
+  text: string;
+}
+const SLOTS = [
+  "Helmet",
+  "Body armour",
+  "Gloves",
+  "Boots",
+  "Belt",
+  "Amulet",
+  "Left ring",
+  "Right ring",
+  "Set I main hand",
+  "Set I off hand",
+];
+/** how many a slot has tried on with the whole build, from either end */
+const EACH = 7;
+
+/** What it takes from you, which only the whole build can weigh. Resistances it
+ * takes are counted, so those can stay. */
+const TAKES =
+  /\b(reduced|less|cannot|can't|no|lose|sacrifice|instead|only|slower)\b|^Take |^-\d|^You (are|have)/i;
+const COUNTED = /^-\S+% to [\w ]+ Resistances?$/;
+export const hasCatch = (lines: string[]) =>
+  lines.some((l) => TAKES.test(l) && !COUNTED.test(l));
+
+/** Some mods break over two lines, and the second goes on in small letters */
+export const oneMod = (lines: string[]) =>
+  lines.reduce<string[]>(
+    (a, l) =>
+      a.length && /^[a-z]/.test(l)
+        ? [...a.slice(0, -1), `${a[a.length - 1]} ${l}`]
+        : [...a, l],
+    [],
+  );
+
+function textsFor(u: Unique) {
+  return textOf({
+    rarity: "Unique",
+    name: u.name,
+    base: u.base,
+    implicits: u.implicits,
+    explicits: u.explicits.map((line) => ({ line })),
+  });
+}
+
+/** they stay the same, and this runs again with every change of yours */
+const READ = new Map<string, { text: string; item: ParsedItem } | null>();
+function readOf(u: Unique) {
+  const key = `${u.name}/${u.base}`;
+  const had = READ.get(key);
+  if (had !== undefined) return had;
+  const text = textsFor(u);
+  const item = text ? parseClipboard(text) : null;
+  const out = text && item?.isOk() ? { text, item: item.value } : null;
+  READ.set(key, out);
+  return out;
+}
+
+/** What a piece brings by your panel and your weapons, at once */
+function guessOf(
+  cfg: GloamConfig,
+  slot: string,
+  item: ParsedItem,
+): Gain | null {
+  const mine = damageOf(item);
+  const row = mine
+    ? compareWeapons(
+        mine,
+        item.category,
+        cfg.worn,
+        critNow(cfg.character?.stats, cfg.worn),
+      ).find((r) => r.slot === slot)
+    : undefined;
+  if (mine && !row) return null;
+  const me = { ...meOf(cfg), full: undefined, guard: undefined };
+  return gainOf(me, slot, scoreMods(item), row?.more ?? null);
+}
+
+export function rankUniques(
+  cfg: GloamConfig,
+  priceOf: (name: string, base: string) => number | null,
+  budget: number,
+): { rows: UniqueTry[]; left: number } {
+  let left = 0;
+  const code = Boolean(cfg.character?.code);
+  const names = new Set(cfg.worn.map((w) => w.name));
+  const rows = SLOTS.flatMap((slot): UniqueTry[] => {
+    // an empty hand can be empty on purpose
+    if (!cfg.worn.some((w) => w.slot === slot) && /hand$/.test(slot)) return [];
+    const all = uniquesFor(slot, classNow(cfg) ?? "", cfg.level).flatMap(
+      (u) => {
+        const ex = priceOf(u.name, u.base);
+        if (!ex || ex > budget || u.varies || names.has(u.name)) return [];
+        if (!code && hasCatch(u.explicits)) return [];
+        const read = readOf(u);
+        if (!read || !slotsFor(read.item, cfg).includes(slot)) return [];
+        return [
+          { u, ex, text: read.text, guess: guessOf(cfg, slot, read.item) },
+        ];
+      },
+    );
+    // trying them all on would take minutes: the likeliest by their plain mods,
+    // and the dearest, which are wanted for what a plain sum can't see
+    const byGuess = [...all].sort(
+      (a, b) => worth(b.guess) - worth(a.guess) || b.ex - a.ex,
+    );
+    const byPrice = [...all].sort((a, b) => b.ex - a.ex);
+    const picked = code
+      ? [...new Set([...byGuess.slice(0, EACH), ...byPrice.slice(0, EACH)])]
+      : all;
+    return picked.flatMap(({ u, ex, text, guess }): UniqueTry[] => {
+      let gain = guess;
+      if (code) {
+        // it gets the runes of the piece it replaces
+        const what = [{ slot, text, runes: true }];
+        const damage = triedOn(cfg, what);
+        const survival = triedOn(cfg, what, "guard");
+        if (damage === undefined || survival === undefined) left++;
+        gain =
+          damage == null || survival == null
+            ? null
+            : { damage, survival, whole: true };
+      }
+      if (!gain || both(gain) <= 0.01) return [];
+      const lines = oneMod(u.explicits).map(settleRolls);
+      return [{ slot, name: u.name, base: u.base, ex, gain, lines, text }];
+    });
+  });
+  return left
+    ? { rows: [], left }
+    : { rows: rows.sort((a, b) => both(b.gain) - both(a.gain)), left };
+}
+const worth = (g: Gain | null) => (g ? both(g) : 0);

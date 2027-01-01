@@ -9,6 +9,8 @@ import { isBound, outIsBlind, PLAIN, rankRunes } from "./rune-swaps";
 import { attributesOf, lacksWith, meOf, addsOf } from "./full-damage";
 import { ownName, sayLack } from "./lacks";
 import { rankSure } from "./sure";
+import { loadPieceData } from "./pieces";
+import { rankUniques } from "./unique-fit";
 import { wornText } from "./open-item";
 import type { ShopResult } from "./shop";
 import { inText, suggest } from "./suggest";
@@ -23,7 +25,7 @@ export interface Found {
 }
 
 export const useOffers = createGlobalState(() => {
-  const { toEx, itemEx, fmtEx } = useMoney();
+  const { toEx, itemEx, uniqueEx, fmtEx } = useMoney();
   const { pieces } = useGearPlan();
   /** offers by step */
   const found = shallowReactive<Record<string, Found>>({});
@@ -143,8 +145,18 @@ export const useOffers = createGlobalState(() => {
       ? rankSure(cfg.value, texts.value, itemEx, cfg.value.budgetEx || 1)
       : { rows: [], left: 0 },
   );
+  const listed = shallowRef(false);
+  loadPieceData()
+    .then(() => (listed.value = true))
+    .catch((e) => console.warn("No list of uniques", e));
+  const uniques = computed(() =>
+    (trying.value || !cfg.value.character?.code) && listed.value && ready.value
+      ? rankUniques(cfg.value, uniqueEx, cfg.value.budgetEx || 1)
+      : { rows: [], left: 0 },
+  );
   const left = computed(
     () =>
+      uniques.value.left +
       swaps.value.left +
       (points.value?.left ?? 0) +
       quality.value.left +
@@ -192,6 +204,16 @@ export const useOffers = createGlobalState(() => {
             ]
           : [];
       }),
+      ...uniques.value.rows.map((r) => ({
+        id: `unique-${r.name}`,
+        slot: r.slot,
+        name: r.name,
+        price: `about ${fmtEx(r.ex)}`,
+        ex: r.ex,
+        gain: r.gain,
+        about: `Unique ${r.base}, tried with middle rolls: ${r.lines.join(", ")}.${r.gain.whole ? "" : " Only its resistances, life, damage, speed and crit are counted."}`,
+        lack: lackOf(r.slot, r.text),
+      })),
       // one for each piece: a second would take the first one's place
       ...cfg.value.worn.flatMap((w): Bid[] => {
         const r = pickOne(sure.value.rows.filter((x) => x.slot === w.slot));

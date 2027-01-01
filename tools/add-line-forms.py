@@ -4,7 +4,7 @@ stats: a space next to a line break, a plus sign, a minus in front of the number
 Run after the list was renewed for a patch, then
 node renderer/src/assets/make-index-files.mjs.
 
-usage: fix-lines.py
+usage: add-line-forms.py
 """
 import json, pathlib, re
 

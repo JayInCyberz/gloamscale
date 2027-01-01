@@ -1,0 +1,65 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { beforeAll, describe, expect, it } from "vitest";
+import { setupTests } from "../vitest.setup";
+import { init } from "@/assets/data";
+import { parseClipboard } from "@/parser";
+import { wornFrom } from "@/web/gloam/build";
+import { defaultGloam } from "@/web/gloam/config";
+import { setPieceData } from "@/web/gloam/pieces";
+import { hasCatch, oneMod, rankUniques } from "@/web/gloam/unique-fit";
+
+beforeAll(async () => {
+  setupTests();
+  await init("en");
+  setPieceData(
+    JSON.parse(
+      readFileSync(
+        resolve(__dirname, "../../public/data/gloam/pieces.json"),
+        "utf-8",
+      ),
+    ),
+  );
+});
+
+describe("uniques tried on your build", () => {
+  const cap = () =>
+    parseClipboard(
+      `Item Class: Helmets\nRarity: Rare\nDoom Crown\nFelt Cap\n--------\nItem Level: 70\n--------\n{ Prefix Modifier "X" (Tier: 3) }\n+20 to maximum Life`,
+    )._unsafeUnwrap();
+  const cfg = () => ({
+    ...defaultGloam(),
+    level: 84,
+    res: { fire: 38, cold: 41, lightning: 2, chaos: 16 },
+    worn: [wornFrom(cap(), "Helmet")],
+  });
+  const price = (name: string) =>
+    ({ "Goldrim": 2, "Alpha's Howl": 40, "Carnage Heart": 1 })[name] ?? null;
+
+  it("finds the ones your budget buys that beat what you wear", () => {
+    const at = (budget: number) =>
+      rankUniques(cfg(), price, budget).rows.map((r) => `${r.slot}: ${r.name}`);
+    expect(at(10)).toEqual(["Helmet: Goldrim"]);
+    expect(at(100)).toContain("Helmet: Alpha's Howl");
+    const [best] = rankUniques(cfg(), price, 10).rows;
+    expect(best.gain.survival).toBeGreaterThan(0.1);
+    expect(best.lines).toContain("+30% to all Elemental Resistances");
+  });
+  it("doesn't offer what you wear already", () => {
+    const c = cfg();
+    c.worn[0].name = "Goldrim";
+    expect(rankUniques(c, price, 10).rows).toEqual([]);
+  });
+  it("leaves those with a catch to the whole build", () => {
+    expect(hasCatch(["20% reduced maximum Life"])).toBe(true);
+    expect(hasCatch(["You have no Life Regeneration"])).toBe(true);
+    expect(
+      hasCatch(["+(25-35)% to Fire Resistance", "-10% to Cold Resistance"]),
+    ).toBe(false);
+  });
+  it("puts a mod that breaks over two lines together", () => {
+    expect(
+      oneMod(["Wind Skills count", "as being boosted", "+5 to Strength"]),
+    ).toEqual(["Wind Skills count as being boosted", "+5 to Strength"]);
+  });
+});

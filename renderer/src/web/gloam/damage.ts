@@ -63,7 +63,7 @@ const BOSS_RES = 30;
 const ELE = ["Fire", "Cold", "Lightning"];
 
 const REST: Array<[keyof Rest, RegExp]> = [
-  ["flat", /^Adds \S+ to \S+ (Fire|Cold|Lightning) Damage$/i],
+  ["flat", /^Adds \S+ to \S+ (Fire|Cold|Lightning) Damage(?: to Attacks)?$/i],
   [
     "extra",
     /^Gain \S+ of (?:(Elemental|Physical) )?Damage as Extra \w+ Damage$/,
