@@ -1647,6 +1647,14 @@ describe("loot filter", () => {
     tiers,
   );
   const needs = { level: 80, gear: true, short: ["cold", "chaos"] as const };
+  it("doesn't let rounding make an Exalted Orb small", () => {
+    const at = (name: string, ex: number) =>
+      tiers[rankDrops([row(name, ex)], 300, tiers)[0].tier].name;
+    const one = at("Chaos Orb", 1.5);
+    expect(at("Exalted Orb", 0.9)).toBe(one);
+    expect(at("Uncut Support Gem (Level 2)", 0.997)).toBe(one);
+    expect(at("Regal Orb", 0.9)).not.toBe(one);
+  });
   const made = (i: number, level = 80) =>
     makeFilter(
       base(i),

@@ -131,8 +131,9 @@ export function rankDrops(
 ): Priced[] {
   return rows
     .flatMap((r) => {
-      const ex = r.value * divEx;
-      let tier = tiers.findIndex((t) => ex >= t.from);
+      // prices come in divines and rounded: an Exalted Orb made 0.9998 exalted
+      const ex = r.name === "Exalted Orb" && !r.inChaos ? 1 : r.value * divEx;
+      let tier = tiers.findIndex((t) => ex >= t.from * 0.995);
       if (tier === -1 || !(ex > 0) || !Number.isFinite(ex)) return [];
       // hardly traded, so the price may be one person's wish
       if (tier < 2 && r.volume < 1) tier += 1;
