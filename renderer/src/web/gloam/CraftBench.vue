@@ -49,6 +49,10 @@
       <p v-if="builtIn.length" class="text-gray-400" data-test="bench-built">
         Built in:
         {{ builtIn.join(", ").replace("Blood on, Hit", "Blood on Hit") }}.
+        <template v-if="base === 'Two-Stone Ring'"
+          >It comes in three pairs of elements; this is the one that does most
+          for you.
+        </template>
         <template v-if="builtIn.some((l) => /Modifiers? allowed/.test(l))"
           >That changes how many mods fit on it, and the odds below don't count
           it.</template
@@ -94,7 +98,11 @@
             {{ bestBuilt.name }}</button>:</template
         >
         {{ sayGain(bestBuilt.gain) }}, counted on top of all you wear now. Charm
-        slots, Spirit and skills it grants have no number here.
+        slots, Spirit and skills it grants have no number here{{
+          cfg.character?.code
+            ? ""
+            : ", nor damage before your character is read in"
+        }}.
       </p>
       <p v-if="slot.startsWith('Set') && !armed" class="text-gray-400">
         The base decides most of a weapon's damage, and the fit below only
@@ -244,7 +252,7 @@ import { WEAPON_KINDS } from "./weapons";
 import { attributesOf, engine, sayTrouble } from "./full-damage";
 import { canRebase, rankBases, sayBuiltIn } from "./base-gains";
 import { both, type Gain, sayGain, signed } from "./gains";
-import { linesGain, SEEN } from "./line-gains";
+import { builtInBest, SEEN } from "./line-gains";
 import { baseOf, basePicks, byBuiltIn, loadPieceData } from "./pieces";
 import { styleOf } from "./style";
 import { useCraft } from "./use-craft";
@@ -343,7 +351,7 @@ const adds = computed(() => {
   for (const name of bench.bases(kind)) {
     const it = baseOf(name);
     if (!it?.implicits.length || it.level > mine.value) continue;
-    const gain = linesGain(cfg.value, it.implicits);
+    const { gain } = builtInBest(cfg.value, it.implicits);
     if (gain && Math.abs(both(gain)) >= SEEN) out[name] = gain;
   }
   return out;
@@ -385,7 +393,9 @@ const bases = computed(() => [
   ...picks.value.others,
 ]);
 const builtIn = computed(() =>
-  pieces.value ? (baseOf(base.value)?.implicits ?? []) : [],
+  pieces.value
+    ? builtInBest(cfg.value, baseOf(base.value)?.implicits ?? []).lines
+    : [],
 );
 const base = shallowRef("");
 /** the slot you picked the base for yourself */
