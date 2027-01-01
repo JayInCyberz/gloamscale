@@ -4,7 +4,7 @@ import { init } from "@/assets/data";
 import { parseClipboard } from "@/parser";
 import { defaultGloam, evaluateFit, wornFrom } from "@/web/gloam/build";
 import { adviseCraft, setCraftData } from "@/web/gloam/craft";
-import { adderOf, oneMore } from "@/web/gloam/one-more";
+import { adderOf, oneMore, reforge } from "@/web/gloam/one-more";
 import { wornText } from "@/web/gloam/open-item";
 import { withHeadings } from "@/web/gloam/pob";
 import { suggest } from "@/web/gloam/suggest";
@@ -74,7 +74,7 @@ describe("room for one more mod", () => {
   });
   it("is a step under What to fix, for pieces you keep", () => {
     const cfg = defaultGloam();
-    cfg.res = { fire: 20, cold: 75, lightning: 75, chaos: 40 };
+    cfg.res = { fire: 20, cold: 75, lightning: 20, chaos: 0 };
     cfg.worn = [worn(FOUR)];
     const step = suggest(cfg, price).find((s) => s.id === "one-more");
     const swapped = suggest(cfg, price).some(
@@ -109,5 +109,21 @@ describe("room for one more mod", () => {
     expect(on("Preserved Rib")).toBeNull();
     expect(on("Gnawed Collarbone")).toBeNull();
     expect(adderOf("Chaos Orb")).toBeNull();
+  });
+  it("says which mod a Forgemark should go on", () => {
+    const cfg = defaultGloam();
+    cfg.res = { fire: 20, cold: 20, lightning: 20, chaos: 0 };
+    // the evasion and the dexterity do least, the life and the cold stay
+    const gold = reforge(worn(FOUR), cfg, "Vermilion Gold")!;
+    expect(gold.out).toMatch(/Dexterity|Evasion/);
+    expect(gold.chance).toBeGreaterThan(0.1);
+    // gold is for jewellery, hides are for armour and belts
+    expect(reforge(worn(FOUR), cfg, "Scarlet Hide")).toBeNull();
+    expect(
+      reforge({ ...worn(FOUR), locked: true }, cfg, "Vermilion Gold"),
+    ).toBeNull();
+    // what the base has built in is no mod to mark, nor one that is taken
+    expect(worn(FOUR).mods.filter((m) => m.implicit)).toHaveLength(1);
+    expect(oneMore(worn(FOUR), cfg, price)!.hope).toContain("Lightning res");
   });
 });
