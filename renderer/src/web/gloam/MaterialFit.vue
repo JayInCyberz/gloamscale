@@ -50,7 +50,7 @@
 import { computed } from "vue";
 import { AppConfig } from "../Config";
 import { sayGain } from "./gains";
-import { linesGain, SEEN } from "./line-gains";
+import { linesWorth, SEEN } from "./line-gains";
 import { materialOf, ofThePiece } from "./material";
 import { kindOf, roughly } from "./craft";
 import { type Swapped, swapOn } from "./one-more";
@@ -92,7 +92,7 @@ const gains = computed(() => {
   for (const { kind, mods } of material.value?.yours ?? [])
     for (const m of mods) {
       if (ofThePiece(kind, m)) continue;
-      const g = linesGain(cfg.value, m);
+      const g = linesWorth(cfg.value, m);
       if (g && ((g.damage ?? 0) > SEEN || (g.survival ?? 0) > SEEN))
         out.set(kind + m.join(), sayGain(g));
     }

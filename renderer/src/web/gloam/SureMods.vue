@@ -56,7 +56,7 @@ import { computed, shallowRef } from "vue";
 import { AppConfig } from "../Config";
 import { sureMods } from "./craft";
 import { both, sayGain } from "./gains";
-import { linesGain, SEEN } from "./line-gains";
+import { linesWorth, SEEN } from "./line-gains";
 import { ofThePiece } from "./material";
 import { useCraft } from "./use-craft";
 import { useMoney } from "./useMoney";
@@ -78,7 +78,7 @@ const all = computed(() =>
 const tried = computed(() =>
   (open.value || props.eager ? all.value : []).map((m) => {
     const local = ofThePiece(m.kind, m.lines);
-    const gain = local ? null : linesGain(cfg.value, m.lines);
+    const gain = local ? null : linesWorth(cfg.value, m.lines);
     return {
       ...m,
       gain: gain ?? null,

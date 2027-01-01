@@ -1,3 +1,9 @@
+**1.205: Built-in lines and sure mods count without a build code**
+
+- Fix: with only your panel and your gear read in, Craft started every ring from the base you wear, so it could begin with an Iron Ring while lightning stood at 2%. What is built into rings, amulets and belts now counts by your resistances, life and energy shield, and Craft starts from the best one.
+- Fix: in the same state "A mod that always lands?" said "Trying each of them on your build" forever. It now names those that help your resistances or life, with what they add, and says at once which ones have no number. Bloodmarks and the materials on the Item page do the same.
+- The Two-Stone Ring comes with fire and cold, fire and lightning, or cold and lightning. The app knew only the first; it now counts the pair that does most for you and says which one that is.
+
 **1.204: Read your gear in straight from the game**
 
 - **Your gear can be read in straight from the game, without a Path of Building code.** Under Character, What to fix, press Start at "Read your gear in", then press the quick price key on each piece you wear. Each goes to its slot by itself, the tag at the cursor says which slot and how many are left, and nothing is searched. Until now every piece took a check, a look at the page and a press on "I wear this".
