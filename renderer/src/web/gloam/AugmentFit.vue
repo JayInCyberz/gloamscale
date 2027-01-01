@@ -16,7 +16,8 @@
           <span class="text-gray-100">{{ s.slot }}</span>
           <span class="block text-gray-400">
             <template v-if="!s.tries.length"
-              >has one, or can't take it</template
+              >has one, can't take it, or has no socket that can
+              change</template
             >
             <template v-else>
               {{ s.tries[0].does }},
@@ -38,6 +39,10 @@
       </tr>
     </table>
     <p v-if="!found.left && found.slots.length" class="mt-1 text-gray-400">
+      <template v-if="bound"
+        >This one stays in for good: nothing can take its place later, so put it
+        only in a piece you will keep.</template
+      >
       A new rune destroys the one it replaces. The app counts it against the one
       you would miss least.
     </p>
@@ -116,7 +121,7 @@ import { CATALYSTS, rankCatalysts } from "./catalysts";
 import { engine, sayTrouble } from "./full-damage";
 import { both, type Gain, sayGain } from "./gains";
 import { SEEN } from "./line-gains";
-import { outIsBlind, rankRunes } from "./rune-swaps";
+import { isBound, outIsBlind, rankRunes } from "./rune-swaps";
 import { playOf } from "./style";
 import { useMoney } from "./useMoney";
 
@@ -126,6 +131,7 @@ const cfg = computed(() => AppConfig().gloam);
 const rune = computed(
   () => (ITEM_BY_REF("ITEM", props.name)?.[0]?.augment?.length ?? 0) > 0,
 );
+const bound = computed(() => isBound(props.name));
 const found = computed(() =>
   rune.value
     ? rankRunes(cfg.value, itemEx, props.name)
@@ -166,7 +172,7 @@ const points = computed(() =>
 );
 const best = computed(() => pickAnoints(points.value.rows, "both").slice(0, 4));
 const say = (g: Gain) =>
-  Math.abs(both(g)) > SEEN ? sayGain(g) : "no difference";
+  Math.abs(both(g)) > SEEN ? sayGain(g) : "nothing the numbers show";
 const tone = (g: Gain) =>
   both(g) > SEEN
     ? "text-green-400"

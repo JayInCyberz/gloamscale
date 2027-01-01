@@ -71,7 +71,7 @@ import { reprice, rivals, tagFromNote } from "@/web/gloam/reprice";
 import { hash, remember } from "@/web/gloam/history";
 import { placeWindow } from "../../../main/src/windowing/place";
 import { checked, forget, note, worth } from "@/web/gloam/checked";
-import { itemKey, placeTag, planFor } from "@/web/gloam/quick";
+import { itemKey, nameIn, placeTag, planFor } from "@/web/gloam/quick";
 import { EMPTY, pace, stepRun } from "@/web/gloam/run-log";
 import { CHAOS, DIV, EX, findFlips, marketsOf } from "@/web/gloam/flips";
 
@@ -619,6 +619,27 @@ describe("a price to list at", () => {
     expect(readIn(72, rates).coin).toBe("exalted");
     expect(readIn(73, rates).coin).toBe("chaos");
     expect(readIn(260, rates).coin).toBe("divine");
+  });
+});
+
+describe("things the lists lack", () => {
+  const coin = (name: string) =>
+    `Item Class: Stackable Currency\nRarity: Currency\n${name}\n--------\nStack Size: 1/10`;
+  it("reads what the exchange trades", () => {
+    for (const name of [
+      "Starlit Ore",
+      "Mark of Silas",
+      "Lesser Charging Rune",
+      "Thaumaturgic Flux (Level 6)",
+      "Zarokh's Reliquary Key: Blessed Bonds",
+    ])
+      expect(parseClipboard(coin(name)).isOk(), name).toBe(true);
+  });
+  it("names an item it doesn't know", () => {
+    const read = parseClipboard(coin("Orb of Tomorrow"));
+    expect(read._unsafeUnwrapErr()).toBe("item.unknown");
+    expect(nameIn(coin("Orb of Tomorrow"))).toBe("Orb of Tomorrow");
+    expect(nameIn("hello")).toBe("");
   });
 });
 

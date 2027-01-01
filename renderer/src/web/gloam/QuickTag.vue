@@ -10,8 +10,16 @@
     data-test="quick-tag"
   >
     <template v-if="!item">
-      <p class="text-gray-100">Can't read this item.</p>
-      <p class="text-gray-400">Try {{ fullKey }} for the reason.</p>
+      <p class="text-gray-100">
+        {{ unknown ? `Not known: ${unknown}.` : "Can't read this item." }}
+      </p>
+      <p class="text-gray-400">
+        {{
+          unknown
+            ? "A patch may have added it. Is there an update?"
+            : `Try ${fullKey} for the reason.`
+        }}
+      </p>
     </template>
     <div v-else-if="glance" class="flex items-center gap-2">
       <item-art
@@ -145,6 +153,7 @@ const {
   wear,
   askTip,
   fullKey,
+  unknown,
   panelOnly,
   panelOpen,
   glance,
