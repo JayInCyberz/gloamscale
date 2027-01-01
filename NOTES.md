@@ -1,3 +1,8 @@
+**1.195: Exalted Orbs no longer shrink in the loot filter**
+
+- **Fix:** the loot filter could draw Exalted Orbs in its smallest, dimmest style, because prices come rounded and one exalted came out a hair under 1. An Exalted Orb counts as exactly 1 exalted now, and other drops right at the edge of a step stay in it.
+- Save your loot filter once more (Loot) if the app doesn't rewrite it for you.
+
 **1.194: Where an orb or a bone you hold does the most**
 
 - Check an Exalted Orb (plain, Greater or Perfect) or a bone and the Item page says which pieces you wear have room for it, how often it helps you there and what to hope for, with a press to open the piece.
