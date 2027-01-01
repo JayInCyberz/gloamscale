@@ -3,6 +3,7 @@ import { init } from "@/assets/data";
 import { defaultGloam } from "@/web/gloam/config";
 import { pickOne } from "@/web/gloam/gains";
 import {
+  isBound,
   outIsBlind,
   pointless,
   rankRunes,
@@ -135,5 +136,15 @@ describe("the one to buy", () => {
     expect(outIsBlind(slot("Rune of Renown"))).toBe(true);
     expect(outIsBlind(slot("Iron Rune"))).toBe(false);
     expect(outIsBlind(slot(null))).toBe(false);
+  });
+  it("leaves what stays in for good alone", () => {
+    expect(isBound("Legacy of Wanderlust")).toBe(true);
+    expect(isBound("Storm Rune")).toBe(false);
+    const bound = "Legacy of Deathblow";
+    said.adds = { "None@1": 0, "None@2": -0.03, "Greater Storm Rune": 0.06 };
+    said.runes = { Gloves: [bound, "Iron Rune"] };
+    expect(rankRunes(gloves(), priceOf).slots[0].out?.rune).toBe("Iron Rune");
+    said.runes = { Gloves: [bound] };
+    expect(rankRunes(gloves(), priceOf).slots).toEqual([]);
   });
 });

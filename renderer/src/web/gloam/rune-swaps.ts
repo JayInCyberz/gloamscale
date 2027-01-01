@@ -84,6 +84,9 @@ export function worthBuying(tries: RuneTry[]): RuneTry[] {
       return keep;
     });
 }
+/** It stays in for good: not even another rune takes its place */
+export const isBound = (rune: string) =>
+  (ITEM_BY_REF("ITEM", rune)?.[0]?.augment ?? []).some((a) => a.socketBound);
 /** the plain ones may go in as often as you like */
 export const PLAIN = /^((Lesser|Greater|Perfect) )?\w+ Rune$/;
 
@@ -122,7 +125,10 @@ export function rankRunes(
   const noBlock = shieldless(cfg);
   const slots = pieces.flatMap(({ slot, category, runes }): RuneSlot[] => {
     // the one that would be missed least, an empty socket before any
-    const out = runes.map((rune, i) => ({
+    const free = runes
+      .map((rune, i) => ({ rune, i }))
+      .filter((r) => !isBound(r.rune));
+    const out = free.map(({ rune, i }) => ({
       rune,
       at: i + 1,
       does: runeDoes(rune, category),

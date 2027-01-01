@@ -1,3 +1,9 @@
+**1.203: Runes that stay for good, and nine things it couldn't read**
+
+- **Runes that stay for good.** The Legacy runes and some others can never be taken out or replaced. The app treated them like any other, and could tell you to put a new rune in place of one. It leaves them alone now, and says so before you put one in.
+- **Fix:** nine things the exchange trades couldn't be read at all: Starlit Ore, Mark of Silas, Lesser Charging Rune, Thaumaturgic Flux of level 5 to 7 and three of Zarokh's Reliquary Keys.
+- An item the app doesn't know is named now, with what to do about it, instead of "Can't read this item". That matters most right after a patch.
+
 **1.202: Sure mods tried on your own pieces**
 
 - **Most for your money** under What to fix now tries Perfect and special essences and Alloys on the very pieces you wear, with your whole build: what the sure mod adds, less what you lose on average, since one of the piece's own mods goes at random. It names the mod that would hurt most to lose. Only those that come out ahead and fit your budget are listed.

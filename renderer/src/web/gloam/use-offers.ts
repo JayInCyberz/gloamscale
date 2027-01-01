@@ -5,7 +5,7 @@ import { AppConfig } from "../Config";
 import { anoints, loadAnoints, pickAnoints, rankAnoints } from "./anoint";
 import { Bid, gainOf, sayGain, pickOne, rankBids, survivalOf } from "./gains";
 import { PER_PIECE, rankCatalysts } from "./catalysts";
-import { outIsBlind, PLAIN, rankRunes } from "./rune-swaps";
+import { isBound, outIsBlind, PLAIN, rankRunes } from "./rune-swaps";
 import { attributesOf, lacksWith, meOf, addsOf } from "./full-damage";
 import { ownName, sayLack } from "./lacks";
 import { rankSure } from "./sure";
@@ -168,7 +168,7 @@ export const useOffers = createGlobalState(() => {
             price: fmtEx(r.ex),
             ex: r.ex,
             gain: r.gain,
-            about: `${r.does}, ${s.out ? `in place of ${s.out.rune} (${s.out.does})` : "in the empty socket"}`,
+            about: `${r.does}, ${s.out ? `in place of ${s.out.rune} (${s.out.does})` : "in the empty socket"}${isBound(r.rune) ? ". It stays in for good" : ""}`,
           },
         ];
       }),

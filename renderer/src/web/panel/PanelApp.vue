@@ -59,7 +59,13 @@
       </div>
     </main>
     <main v-else :class="$style.body">
-      <p v-if="!state.item" class="p-3 text-gray-300">Can't read this item.</p>
+      <p v-if="!state.item" class="p-3 text-gray-300">
+        {{
+          state.unknown
+            ? `The app doesn't know ${state.unknown}. Most likely a patch added it.`
+            : "Can't read this item."
+        }}
+      </p>
       <section v-else :class="$style.item" :data-tone="state.tone">
         <div class="flex items-center gap-3">
           <item-art

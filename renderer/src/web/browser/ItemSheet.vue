@@ -12,8 +12,19 @@
     </p>
   </div>
   <p v-else-if="!item || !fit" class="p-6 text-lg text-gray-300">
-    Can't read this item.
-    <span v-if="state.pasted" class="mt-1 block text-sm text-gray-400">
+    <template v-if="state.unknown">
+      The app doesn't know {{ state.unknown }}.
+      <span class="mt-1 block text-sm text-gray-400" data-test="unknown-item">
+        Most likely a patch added it after this version was made. Look for an
+        update under Setup, and search for it by name on the trade site until
+        then.
+      </span>
+    </template>
+    <template v-else>Can't read this item.</template>
+    <span
+      v-if="state.pasted && !state.unknown"
+      class="mt-1 block text-sm text-gray-400"
+    >
       Paste the whole text, from "Item Class" or "Rarity" down. The app reads
       English only.
     </span>

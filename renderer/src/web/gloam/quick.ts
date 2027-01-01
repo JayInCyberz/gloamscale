@@ -135,3 +135,16 @@ export function placeTag(
       : at.y + gap;
   return { x: Math.max(4, x), y: Math.max(4, y) };
 }
+
+/** The name lines of a copied item, "Grim Loop, Topaz Ring"; the app may not know it */
+export function nameIn(text: string): string {
+  const lines = text.split(/\r?\n/).map((l) => l.trim());
+  const at = lines.findIndex((l) => l.startsWith("Rarity:"));
+  const end = lines.findIndex((l, i) => i > at && l.startsWith("----"));
+  return at < 0 || end < 0
+    ? ""
+    : lines
+        .slice(at + 1, end)
+        .join(", ")
+        .slice(0, 80);
+}

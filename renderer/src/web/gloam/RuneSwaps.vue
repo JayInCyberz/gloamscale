@@ -49,7 +49,10 @@
           >
             <td :class="$style.cell">
               <span class="text-gray-100">{{ r.rune }}</span>
-              <span class="ml-2 text-gray-400">{{ r.does }}</span>
+              <span class="ml-2 text-gray-400"
+                >{{ r.does
+                }}{{ isBound(r.rune) ? ". Stays in for good" : "" }}</span
+              >
             </td>
             <td
               :class="$style.cell"
@@ -86,7 +89,7 @@ import { AppConfig } from "../Config";
 import SwitchedOff from "./SwitchedOff.vue";
 import { engine, sayTrouble } from "./full-damage";
 import { sayGain } from "./gains";
-import { rankRunes, type RuneSlot } from "./rune-swaps";
+import { isBound, rankRunes, type RuneSlot } from "./rune-swaps";
 import { playOf } from "./style";
 import { useMoney } from "./useMoney";
 

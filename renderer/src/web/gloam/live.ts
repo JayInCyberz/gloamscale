@@ -44,6 +44,7 @@ import {
   itemKey,
   keep,
   look,
+  nameIn,
   planFor,
   remembered,
   stale,
@@ -117,6 +118,8 @@ export const useLive = createGlobalState(() => {
   /** null before the first check and when the item can't be read */
   const item = shallowRef<ParsedItem | null>(null);
   const unreadable = shallowRef(false);
+  /** the name of a well copied item that the lists lack, or "" */
+  const unknown = shallowRef("");
   /** pasted on the browser page, most likely somebody else's */
   const pasted = shallowRef(false);
   const found = shallowRef<Found | null>(null);
@@ -675,7 +678,14 @@ export const useLive = createGlobalState(() => {
   });
 
   // ---- reading and looking up
+  function showText(text: string, from: "game" | "page") {
+    const read = parseClipboard(from === "page" ? withHeadings(text) : text);
+    show(read.isOk() ? read.value : null, from);
+    if (read.isErr() && read.error === "item.unknown")
+      unknown.value = nameIn(text);
+  }
   function show(next: ParsedItem | null, from: "game" | "page" = "game") {
+    unknown.value = "";
     turn += 1;
     pasted.value = from === "page";
     checkedAt.value = Date.now();
@@ -771,11 +781,10 @@ export const useLive = createGlobalState(() => {
 
   MainProcess.onEvent("MAIN->CLIENT::item-text", (e) => {
     if (e.target !== "gloam-quick" && e.target !== "price-check") return;
-    const parsed = parseClipboard(e.clipboard);
     spot = e.position;
     const last = item.value && itemKey(item.value);
     const lastAt = checkedAt.value;
-    show(parsed.isOk() ? parsed.value : null);
+    showText(e.clipboard, "game");
     queuePricesFetch();
     if (!item.value || found.value) return;
     // the full price check has its own search, unless only the window is in use
@@ -851,9 +860,8 @@ export const useLive = createGlobalState(() => {
         search(0, 0, found.value ? 120 : undefined);
         break;
       case "paste": {
-        const parsed = parseClipboard(withHeadings(act.text));
         spot = undefined;
-        show(parsed.isOk() ? parsed.value : null, "page");
+        showText(act.text, "page");
         queuePricesFetch();
         if (
           !found.value &&
@@ -946,6 +954,7 @@ export const useLive = createGlobalState(() => {
       },
       theme: AppConfig().gloam.theme,
       unreadable: unreadable.value,
+      unknown: unknown.value,
       pasted: pasted.value,
       at: checkedAt.value,
       deal: p && {
@@ -1054,6 +1063,7 @@ export const useLive = createGlobalState(() => {
   return {
     item,
     unreadable,
+    unknown,
     found,
     busy,
     error,

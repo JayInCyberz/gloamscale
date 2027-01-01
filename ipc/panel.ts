@@ -14,6 +14,8 @@ export interface PanelState {
   };
   theme: string;
   unreadable: boolean;
+  /** the name on it, when the text is fine but the app doesn't know the item */
+  unknown?: string;
   /** pasted on the page, so its price tag is what the seller asks */
   pasted: boolean;
   /** when it was checked; a new number means a new check */

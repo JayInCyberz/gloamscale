@@ -22,7 +22,7 @@ For whoever takes over, Claude or human. Kept current with every version. The Du
 6. **Merge.** One pull request per version, squashed. Its title is the version number and a plain phrase, such as "1.187: Every waystone mod is judged". Jay wants GitHub's list of runs to read like that (1 January 2027), not in few big versions. Then look at GitHub's own build.
 7. **Tell.** One plain line for Jay's list: what changed and where in the app.
 
-Redo the tables with each patch of the game: run every `tools/make-*.py` (`make-alloys.py` after `make-craft.py`, they write the same file), look at the pairs in `flux.ts` and compare `maps.ts` with the game's list of mods.
+Redo the tables with each patch of the game: run every `tools/make-*.py` and `tools/add-*.py` and `tools/add-*.py` (`make-alloys.py` after `make-craft.py`, they write the same file), look at the pairs in `flux.ts` and compare `maps.ts` with the game's list of mods.
 
 ## Changing hands
 
@@ -32,7 +32,7 @@ History: 1.1 to 1.156 this project, 1.157 to 1.181 the Duet session, from 1.182 
 
 ## Where it stands
 
-- **This version:** 1.202, Sure mods tried on your own pieces.
+- **This version:** 1.203, Runes that stay for good, and nine things it couldn't read.
 - **Last published:** 1.196 (1 January 2027). Later ones wait for Jay.
 - **Half built:** nothing.
 - **Also at work:** a second thread builds "Fix what my build lacks", a box to type a problem into. It merges on its own.
