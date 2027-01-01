@@ -1,0 +1,330 @@
+// Made by tools/make-bloodmarks.py, don't edit by hand.
+/** [vials that bring it, its lines, the base tags it can land on; "!" = not on these] */
+export const BLOODMARKS: Array<[string[], string[], string[]]> = [
+  [
+    ["Bloodvial of Eldra"],
+    ["(10-15)% of Evasion Rating also grants Elemental Damage reduction"],
+    [
+      "!shield",
+      "!focus",
+      "!helmet",
+      "!gloves",
+      "!boots",
+      "str_dex_int_armour",
+      "dex_int_armour",
+      "str_dex_armour",
+      "dex_armour",
+    ],
+  ],
+  [
+    ["Bloodvial of Eldra"],
+    ["(15-20)% of Elemental Damage taken Recouped as Life"],
+    [
+      "!shield",
+      "!focus",
+      "!helmet",
+      "!gloves",
+      "!boots",
+      "str_dex_int_armour",
+      "dex_int_armour",
+      "str_int_armour",
+      "int_armour",
+    ],
+  ],
+  [
+    ["Bloodvial of Eldra"],
+    ["100% reduced Armour Break taken"],
+    [
+      "!shield",
+      "!focus",
+      "!helmet",
+      "!gloves",
+      "!boots",
+      "str_dex_int_armour",
+      "str_int_armour",
+      "str_dex_armour",
+      "str_armour",
+    ],
+  ],
+  [
+    ["Bloodvial of Eldra"],
+    ["Corrupted Blood cannot be inflicted on you"],
+    ["body_armour"],
+  ],
+  [
+    ["Bloodvial of Eldra"],
+    ["Gain (5-10)% of maximum Life as Extra maximum Energy Shield"],
+    ["body_armour"],
+  ],
+  [["Bloodvial of Eldra"], ["Grants Skill: Heart of Ice"], ["body_armour"]],
+  [
+    ["Bloodvial of Eldra"],
+    ["Grants Skill: Withering Presence"],
+    ["body_armour"],
+  ],
+  [["Bloodvial of Eldra"], ["Cannot be Frozen"], ["boots"]],
+  [["Bloodvial of Eldra"], ["Grants Skill: Decompose"], ["boots"]],
+  [["Bloodvial of Eldra"], ["Immune to Chill"], ["boots"]],
+  [["Bloodvial of Eldra"], ["(40-50)% increased Blind Effect"], ["gloves"]],
+  [
+    ["Bloodvial of Eldra"],
+    ["Critical Strikes have Culling Strike"],
+    ["gloves"],
+  ],
+  [
+    ["Bloodvial of Eldra"],
+    ["Inflict Haunted for 6 seconds on Blinding an enemy"],
+    ["gloves"],
+  ],
+  [
+    ["Bloodvial of Eldra"],
+    [
+      "Pinned you inflict on Rare or Unique targets can be Consumed +1 time before being removed",
+    ],
+    ["gloves"],
+  ],
+  [
+    ["Bloodvial of Eldra"],
+    ["Curse Skills have (-30 to 50)% increased Skill Effect Duration"],
+    ["helmet"],
+  ],
+  [
+    ["Bloodvial of Eldra"],
+    ["Shrine Buffs you gain become Vampiric Shrine Buffs"],
+    ["helmet"],
+  ],
+  [
+    ["Bloodvial of Eldra"],
+    ["Skills generate (3-5) Glory when you Warcry"],
+    ["helmet"],
+  ],
+  [["Bloodvial of Eldra"], ["+(2-4)% to maximum Block chance"], ["shield"]],
+  [
+    ["Bloodvial of Eldra"],
+    ["(20-30)% increased Cooldown Recovery Rate"],
+    ["shield", "focus"],
+  ],
+  [
+    ["Bloodvial of Eldra"],
+    ["+1 to maximum number of Summoned Totems"],
+    ["shield", "focus"],
+  ],
+  [
+    ["Bloodvial of Eldra"],
+    ["Hits against you have (75-100)% reduced Critical Damage Bonus"],
+    ["shield", "focus"],
+  ],
+  [
+    ["Bloodvial of Komaki"],
+    [
+      "Your Sand Disks are Vampiric",
+      "Trigger Blood Pool when your Sand Disks expire",
+    ],
+    ["!one_hand_weapon", "sword"],
+  ],
+  [
+    ["Bloodvial of Komaki"],
+    ["(20-30)% chance to gain Nature's Archon when your Plants Overgrow"],
+    ["bow"],
+  ],
+  [["Bloodvial of Komaki"], ["Always Poison on Hit with Attacks"], ["bow"]],
+  [
+    ["Bloodvial of Komaki"],
+    ["Repeatable Attacks have (15-25)% chance to Repeat an additional time"],
+    ["bow"],
+  ],
+  [
+    ["Bloodvial of Komaki"],
+    ["(15-25)% chance to double Projectiles of Merging Skills"],
+    ["crossbow"],
+  ],
+  [
+    ["Bloodvial of Komaki"],
+    ["The final bolt of Crossbow Attacks inflicts Bleeding on Hit"],
+    ["crossbow"],
+  ],
+  [
+    ["Bloodvial of Komaki"],
+    ["Ambushing Hits inflict Corrupted Blood equal to (30-50)% of Damage"],
+    ["dagger"],
+  ],
+  [
+    ["Bloodvial of Komaki"],
+    ["Trigger Engulf In Darkness on Hit with Chaos Skills"],
+    ["dagger"],
+  ],
+  [
+    ["Bloodvial of Komaki"],
+    ["Trigger Toxic Pustule when you Poison an enemy"],
+    ["dagger", "bow"],
+  ],
+  [
+    ["Bloodvial of Komaki"],
+    ["Trigger Impaling Blade when you Heavy Stun an enemy"],
+    ["dagger", "sword"],
+  ],
+  [
+    ["Bloodvial of Komaki"],
+    ["Impales (1-2) times on Hit with Slam Skills"],
+    ["mace"],
+  ],
+  [
+    ["Bloodvial of Komaki"],
+    ["Spend an Endurance Charge if able when you Slam to Trigger Crater"],
+    ["mace", "talisman"],
+  ],
+  [
+    ["Bloodvial of Komaki"],
+    ["Strikes deal Splash Damage"],
+    ["mace", "talisman", "sword", "spear", "warstaff"],
+  ],
+  [
+    ["Bloodvial of Komaki"],
+    ["Trigger Skittering Stone on Slam"],
+    ["mace", "talisman", "warstaff"],
+  ],
+  [
+    ["Bloodvial of Komaki"],
+    ["(20-30)% increased Effect of Puppet Master"],
+    ["sceptre"],
+  ],
+  [
+    ["Bloodvial of Komaki"],
+    [
+      "Allies in your Presence Regenerate 3 Rage per second if you have gained Rage Recently",
+    ],
+    ["sceptre"],
+  ],
+  [
+    ["Bloodvial of Komaki"],
+    ["Inflicts Corrupted Blood equal to (25-35)% of Physical Hit Damage"],
+    ["spear"],
+  ],
+  [
+    ["Bloodvial of Komaki"],
+    ["Trigger Ice Fragments when you Hit a Frozen enemy"],
+    ["spear", "crossbow", "warstaff"],
+  ],
+  [
+    ["Bloodvial of Komaki"],
+    ["Trigger Accelerated Growth when you Drench an enemy"],
+    ["staff", "wand"],
+  ],
+  [
+    ["Bloodvial of Komaki"],
+    ["Trigger Flesh Chunks on kill"],
+    ["sword", "talisman"],
+  ],
+  [
+    ["Bloodvial of Komaki"],
+    ["Lunar Blessing remains active in Bear and Wyvern Forms"],
+    ["talisman"],
+  ],
+  [
+    ["Bloodvial of Komaki"],
+    ["Walking Calamity remains active in Werewolf and Wyvern Forms"],
+    ["talisman"],
+  ],
+  [
+    ["Bloodvial of Komaki"],
+    ["(25-40)% Surpassing chance to extract an additional Impale"],
+    ["trap"],
+  ],
+  [
+    ["Bloodvial of Komaki"],
+    ["Physical Spell Hits inflict Bleeding"],
+    ["wand", "staff"],
+  ],
+  [
+    ["Bloodvial of Komaki"],
+    ["Trigger Elemental Discharge when you Consume Ignite"],
+    ["wand", "staff"],
+  ],
+  [["Bloodvial of Komaki"], ["(10-20)% chance to Daze on Hit"], ["warstaff"]],
+  [
+    ["Bloodvial of Komaki"],
+    ["Spend a Power Charge if able when you Hit an enemy to Trigger Moonbeams"],
+    ["warstaff", "spear", "talisman"],
+  ],
+  [
+    ["Bloodvial of Komaki"],
+    ["Freeze you inflict can be Consumed +1 times before being removed"],
+    ["warstaff", "trap"],
+  ],
+  [
+    ["Bloodvial of Rithva"],
+    ["+(2-3) to Level of all Warcry Skill Gems"],
+    ["amulet"],
+  ],
+  [["Bloodvial of Rithva"], ["Grants Skill: Sigil of Power"], ["amulet"]],
+  [["Bloodvial of Rithva"], ["Grants Skill: Spellslinger"], ["amulet"]],
+  [["Bloodvial of Rithva"], ["Warcries inflict Blind"], ["amulet"]],
+  [
+    ["Bloodvial of Rithva"],
+    ["(10-12)% increased Skill Speed while in Storm Skills you use yourself"],
+    ["ring"],
+  ],
+  [
+    ["Bloodvial of Rithva"],
+    ["(5-10)% increased Reservation Efficiency of Skills"],
+    ["ring"],
+  ],
+  [["Bloodvial of Rithva"], ["+1 to Level of all Wind Skill Gems"], ["ring"]],
+  [
+    ["Bloodvial of Rithva"],
+    ["Break (10-25)% of Armour on Heavy Stunning an Enemy"],
+    ["ring"],
+  ],
+  [
+    ["Bloodvial of Rithva"],
+    ["Enemies in your Storms have -(25-15)% to all Elemental Resistances"],
+    ["ring"],
+  ],
+  [
+    ["Bloodvial of Rithva", "Bloodvial of Sevira"],
+    ["Grants Skill: Impurity"],
+    ["amulet"],
+  ],
+  [
+    ["Bloodvial of Rithva", "Bloodvial of Sevira"],
+    ["Grants Skill: Unleash"],
+    ["amulet"],
+  ],
+  [
+    ["Bloodvial of Sevira"],
+    ["Gain 1 Darkness on Hit with Chaos Skills"],
+    ["amulet"],
+  ],
+  [
+    ["Bloodvial of Sevira"],
+    ["Opening Blows Leech 30% of Physical Attack Damage as Life"],
+    ["amulet"],
+  ],
+  [
+    ["Bloodvial of Sevira"],
+    [
+      "Skills which can be boosted by Elemental Ground Surfaces can also be Boosted by Blood Ground",
+    ],
+    ["amulet"],
+  ],
+  [
+    ["Bloodvial of Sevira"],
+    ["(15-20)% increased bonuses gained from left Equipped Ring"],
+    ["belt"],
+  ],
+  [
+    ["Bloodvial of Sevira"],
+    ["(15-20)% increased bonuses gained from right Equipped Ring"],
+    ["belt"],
+  ],
+  [["Bloodvial of Sevira"], ["+1 Charm Slot"], ["belt"]],
+  [["Bloodvial of Sevira"], ["Grants Skill: Purity of Fire"], ["belt"]],
+  [["Bloodvial of Sevira"], ["Grants Skill: Purity of Ice"], ["belt"]],
+  [["Bloodvial of Sevira"], ["Grants Skill: Purity of Lightning"], ["belt"]],
+  [["Bloodvial of Sevira"], ["One random Legacy, as on Mageblood"], ["belt"]],
+  [
+    ["Bloodvial of Sevira"],
+    ["Trigger Blood Nova when you use a Life Flask"],
+    ["belt"],
+  ],
+];

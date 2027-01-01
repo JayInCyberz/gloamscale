@@ -53,7 +53,10 @@ export const LINES: TabletLine[] = [
     l("Delirium", 2, "Simulacrum Splinters", "#% increased Stack size of Simulacrum Splinters found in Map", [15, 30], "simulacrum sp"),
     l("Delirium", 2, "Fracturing Mirrors", "Delirium Fog in Map spawns #% increased Fracturing Mirrors", [15, 30], "fracturing m"),
     l("Delirium", 2, "Delirium pack size", "Delirium Monsters in Map have #% increased Pack Size", [15, 30], "delirium m.*pack"),
-    l("Expedition", 2, "Runic modifiers on Remnants", "Verisium Remnants have #% chance to add an additional Runic Modifier in Map", [25, 35], "runic modif"),
+    l("Delirium", 1, "Fog lasts longer", "Delirium Fog in Map lasts # additional seconds before dissipating", [6, 12], "before diss"),
+    l("Delirium", 1, "Rares pause the fog", "Slaying Rare Monsters in Map pauses the Delirium Mirror Timer for 1 second", [3, 5], "mirror timer"),
+    l("Expedition", 2, "Extra Remnant", "Expeditions have #% Surpassing chance to contain an additional Verisium Remnant", [30, 40], "additional verisium r"),
+    l("Expedition", 1, "Runic modifiers on Remnants", "Verisium Remnants have #% chance to add an additional Runic Modifier in Map", [25, 35], "runic modif"),
     l("Expedition", 2, "Boss encased in ice", "Expeditions contain 1 Additional Boss encased in ice in Map", null, "encased"),
     l("Temple", 2, "Extra Crystal", "#% chance to gain an additional Crystal from Vaal Beacons in Map", [5, 10], "additional cry"),
     l("Overseer", 2, "Waystones from the boss", "#% increased Quantity of Waystones dropped by Map Bosses", [18, 30], "waystones d"),
@@ -67,6 +70,18 @@ export const LINES: TabletLine[] = [
     l("Any", 1, "Item rarity", "#% increased Rarity of Items found in Map", [8, 12], "rarity of items f"),
     l("Any", 1, "Additional Essence", "Map contains an additional Essence", null, "additional ess"),
     l("Any", 1, "Waystone quantity", "#% increased Quantity of Waystones found in Map", [30, 40], "waystones f"),
+    l("Any", 1, "Essences more often", "Map has #% increased chance to contain Essences", [70, 100], "contain ess"),
+    l("Any", 1, "Rogue Exile", "Map is inhabited by # additional Rogue Exile", null, "additional rogue"),
+    l("Any", 1, "Rogue Exiles more often", "Map has #% increased chance to contain Rogue Exiles", [70, 100], "contain rogue"),
+    l("Any", 1, "Azmeri Spirit", "Map contains # additional Azmeri Spirit", null, "additional azm"),
+    l("Any", 1, "Azmeri Spirits more often", "Map has #% increased chance to contain Azmeri Spirits", [70, 100], "contain azm"),
+    l("Any", 1, "More magic monsters", "Map has #% increased Magic Monsters", [30, 40], "increased magic m"),
+    l("Any", 1, "Bosses with one more modifier", "Unique Monsters have # additional Rare Modifier", null, "additional rare mod"),
+    l("Any", 0, "Shrine", "Map contains an additional Shrine", null, "additional shr"),
+    l("Any", 0, "Shrines more often", "Map has #% increased chance to contain Shrines", [70, 100], "contain shr"),
+    l("Any", 0, "Strongbox", "Map contains # additional Strongboxes", null, "additional strongb"),
+    l("Any", 0, "Strongboxes more often", "Map has #% increased chance to contain Strongboxes", [70, 100], "contain strongb"),
+    l("Any", 0, "Summoning Circle more often", "Map has #% increased chance to contain a Summoning Circle", [70, 100], "a summoning c"),
     l("Any", 0, "Gold", "#% increased Gold found in Map", [25, 35], "gold f"),
     l("Any", 0, "Experience", "#% increased Experience gain in Map", [12, 18], "experience g"),
     l("Any", 0, "Rare chests", "Map contains an additional Rare Chest", [2, 3], "rare chest"),
@@ -191,6 +206,21 @@ export function readTablet(item: ParsedItem): TabletRead {
       tone: "mid",
       title: "Use it yourself",
       why: "It helps your maps, but it is not a line people pay up for.",
+    };
+  }
+  // most lines are in no guide: that is no reason to call them worthless
+  const unrated = stats.some(
+    (s) =>
+      s.ref !== used?.ref &&
+      !/^Adds |^Empowers the Map Boss/.test(s.ref) &&
+      !lines.some((x) => x.line.ref === s.ref),
+  );
+  if (unrated) {
+    return {
+      ...base,
+      tone: "mid",
+      title: "Use it yourself",
+      why: "No guide rates all of its lines. If one fits what you farm, look up a price before you use it up.",
     };
   }
   return {
