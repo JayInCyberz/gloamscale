@@ -1,3 +1,10 @@
+**1.183: Gems your attributes carry, and where spare points do most**
+
+- New: "Spend your spare passive points" names the points close to your tree that do most for your whole build, such as "2 × Attack Damage (+5.6% damage each)", and a Show me button opens the page with the answer. The steps for Prospero's Coins, supports and spare Spirit have the button too. (Character, What to fix)
+- Fix: gems to raise or buy were named at the highest level your character level allows, also when your attributes don't carry it and the gem would be switched off. The app names the highest level your Strength, Dexterity and Intelligence carry, and says what the next ones need. (Character, What to fix and Gems and jewels)
+- Fix: "Get Blade of Night" and "Get Shadow Assault" said nothing of the attributes they need. They do now.
+- New: check an uncut gem and the page says which attribute a skill of yours lacks before it can take it. (Item page)
+
 **1.182: Passive points that do more elsewhere**
 
 - New: Points to move. One press tries the passive points you have on your whole build and names the ones that do little where they are, with the points close by that would do more in their place, such as "Take Exposed to the Storm, give up Proficiency: +5.8% damage" on a level 95 test build. It shows both on the map, and "I moved them" updates your tree. (Character, Passive tree)

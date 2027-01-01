@@ -111,5 +111,6 @@ const buy = (b: Buff) =>
     cfg.value.budgetEx,
     itemEx,
     b.name,
+    cfg.value.character?.stats,
   );
 </script>

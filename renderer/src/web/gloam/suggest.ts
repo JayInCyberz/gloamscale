@@ -77,6 +77,8 @@ export interface Suggestion {
   buy?: string;
   /** how many of it; missing means one */
   count?: number;
+  /** the page that says which one, or where */
+  on?: "tree" | "gems";
 }
 
 export const CATEGORY: Record<string, ItemCategory> = {
@@ -174,6 +176,19 @@ export function gemAsks(
     : `At level ${gemLevel} it needs ${needs}, which you have.`;
 }
 
+/** the highest level of a skill gem that your attributes carry, 0 for none; `top`
+ * when they aren't known */
+export function gemReach(
+  skill: string,
+  top: number,
+  stats: Record<string, number>,
+): number {
+  if (!("Dex" in stats)) return top;
+  let n = top;
+  while (n > 0 && attrsShort(gemAttrs(skill, n), stats).length) n -= 1;
+  return n;
+}
+
 /**
  * The level to buy: the highest you can use that your budget covers, else the
  * one that costs least. The top level can cost a thousand times the one below.
@@ -185,17 +200,24 @@ export function levelToBuy(
   priceOf: PriceOf,
   /** the skill it is for: some are cut from Spirit gems */
   skill = "",
+  /** your attributes; a level they don't carry would be switched off */
+  stats: Record<string, number> = {},
 ) {
-  const can = maxGemLevel(level);
-  if (can <= now) return null;
+  const most = maxGemLevel(level);
+  if (most <= now) return null;
+  const reach = gemReach(skill, most, stats);
+  // when not even the next level works, the attributes come first
+  const can = reach > now ? reach : most;
+  /** your level would allow more than your attributes do */
+  const held = can < most && { held: most };
   let least: { n: number; ex: number } | undefined;
   for (let n = can; n > now; n--) {
     const ex = priceOf(uncutFor(skill, n));
     if (ex == null) continue;
-    if (ex <= budget) return { n, ex, can };
+    if (ex <= budget) return { n, ex, can, ...held };
     if (!least || ex < least.ex) least = { n, ex };
   }
-  return { ...(least ?? { n: can, ex: null }), can };
+  return { ...(least ?? { n: can, ex: null }), can, ...held };
 }
 
 /** Rolls a cheap piece can be expected to have at this level */
@@ -300,8 +322,10 @@ function plan(
       title: `Spend your ${free} spare passive points`,
       why: `The tree in your code uses ${used}. At level ${then} you have ${pointsAt(then)}: ${then - 1} from levels and ${questPoints(then)} from the campaign's quests, if you did them all.${short.length ? " Some can go to the attributes above." : ""}`,
       because:
-        "A passive point costs nothing, so it comes before anything you buy. The Build planner shows what helps most.",
+        "A passive point costs nothing, so it comes before anything you buy. Passive tree shows where it does most.",
       gains: [],
+      count: free,
+      on: "tree",
     });
   }
 
@@ -328,6 +352,7 @@ function plan(
           ? "Put Prospero's Coins in your two empty slots"
           : "Put a second Prospero's Coin in",
       why: "Your ascendancy point Prospero's Blade opens two slots, and unique bosses drop the coins. Gems and jewels shows which mods do most for you.",
+      on: "gems",
       because:
         "A coin only adds, so any you find beats an empty slot. A better one can take its place later.",
       gains: [],
@@ -540,12 +565,26 @@ function plan(
       (s.more ?? 0) / (1 + s.ex / (purse / 2));
     const behind = character.skills
       .filter((s) => can - s.level >= 2)
+      // one level more that your attributes carry isn't worth a step
+      .filter((s) => {
+        const reach = gemReach(s.name, can, character.stats);
+        return reach <= s.level || reach - s.level >= 2;
+      })
       // it is kept low on purpose: more levels cost more mana
       .filter((s) => !(style.eclipse && s.name === "Shroud"))
       .map((s) => {
-        const to = levelToBuy(s.level, level, purse, priceOf ?? NONE, s.name)!;
+        const to = levelToBuy(
+          s.level,
+          level,
+          purse,
+          priceOf ?? NONE,
+          s.name,
+          character.stats,
+        )!;
         return {
           ...s,
+          can: to.can,
+          held: to.held,
           to: to.n,
           ex: to.ex ?? 0,
           more: adds?.level(s.name, to.n),
@@ -576,10 +615,10 @@ function plan(
         }${
           dear(s)
             ? "It costs more than your budget, so it can wait. "
-            : s.to < can
-              ? `You can use level ${can}, but that one costs more than your budget. `
+            : s.to < s.can
+              ? `You can use level ${s.can}, but that one costs more than your budget. `
               : ""
-        }Use the uncut gem on it. ${gemAsks(s.name, s.to, character.stats) || "Check its attribute requirement first."}`,
+        }Use the uncut gem on it. ${gemAsks(s.name, s.to, character.stats) || "Check its attribute requirement first."}${s.held ? ` Any higher your attributes don't carry it yet. ${gemAsks(s.name, s.held, character.stats)}` : ""}`,
         because: sayGrowth(s.name),
         gains: [],
         buy: uncutFor(s.name, s.to),
@@ -608,6 +647,7 @@ function plan(
         because:
           "A support works on top of your gear and tree, so filling an empty socket is often the cheapest boost there is.",
         gains: [],
+        on: "gems",
       });
     }
     const idle = character.stats.SpiritUnreserved ?? 0;
@@ -628,6 +668,7 @@ function plan(
         group: "skill",
         title: `Use your ${Math.round(idle)} spare Spirit`,
         why: "It is enough for another persistent buff. Gems and jewels lists the ones you can use and what each does.",
+        on: "gems",
         because: "Spirit does nothing by itself. It only pays for buffs.",
         gains: [],
       });
@@ -849,7 +890,9 @@ export const plainNames = (off: string[]) =>
 export const listed = (names: string[]) =>
   names.length > 3
     ? `${names.slice(0, 2).join(", ")} and ${names.length - 2} more`
-    : names.join(", ").replace(/, ([^,]*)$/, " and $1");
+    : names.length > 1
+      ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)!}`
+      : (names[0] ?? "");
 
 /** Something is switched off, by the numbers the import came with. Only the
  * damage engine can tell what it is. */
