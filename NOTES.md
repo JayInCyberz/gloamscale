@@ -1,3 +1,9 @@
+**1.226: Every rune tried on the gear you read in**
+
+- **Every rune is tried on the pieces you read in, without a build code.** "Most for your money" knew only the resistance runes there. Now each rune, soul core and idol your budget buys is tried on each piece with a socket, for damage and survival, with what the old rune gave taken off.
+- A full socket is left alone when the rune in it does something the app has no number for, such as cooldown.
+- Fix: a rune or unique with "-10% to all Maximum Elemental Resistances" (Rune of the Prism) counted as if that cost nothing. Without a build code such a line gives it no number now.
+
 **1.225: A unique beside the step to replace a piece**
 
 - **A step such as "Replace your helmet" names a unique that does it**, when one in your budget is clearly better than what you wear: "Or a unique: Goldrim, about 0.6 ex: +29% survival". Before, you had to find it further down the page. With a build code it shows once you press Try under "Most for your money".
