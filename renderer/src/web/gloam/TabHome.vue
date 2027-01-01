@@ -2,6 +2,7 @@
   <div class="page-cols flex flex-col gap-5">
     <div class="flex flex-col gap-5">
       <now-box />
+      <ask-box @ask="(text) => show({ tab: 'character', view: 'ask' }, text)" />
       <tonight-plan :farms="farms" :xp="xp" />
       <section>
         <div class="mb-1 flex flex-wrap items-baseline gap-x-4">
@@ -179,7 +180,8 @@ import { attributesOf, addsOf } from "./full-damage";
 import { homeRows } from "./home";
 import { skillsOf } from "./full-damage";
 import { fallsShort } from "./suggest";
-import { go, keyOf, PAGE_ART } from "./nav";
+import { go, keyOf, PAGE_ART, show } from "./nav";
+import AskBox from "./AskBox.vue";
 import { isOn } from "./plan";
 import NowBox from "./NowBox.vue";
 import TonightPlan from "./TonightPlan.vue";

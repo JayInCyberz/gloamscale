@@ -1,5 +1,6 @@
 <template>
   <panes tab="character">
+    <template #ask><ask-view /></template>
     <template #goal><goal-view /></template>
     <template #whatif><what-if-view /></template>
     <template #damage><damage-view /></template>
@@ -465,6 +466,7 @@ import ProgressLine from "./ProgressLine.vue";
 import { keepReading, keepStart } from "./progress";
 import SheetBox from "./SheetBox.vue";
 import { goalOf, maxGemLevel, Suggestion, unseenSlots, Want } from "./suggest";
+import AskView from "./AskView.vue";
 import BestBuys from "./BestBuys.vue";
 import BuildCheck from "./BuildCheck.vue";
 import BuildPlanner from "./BuildPlanner.vue";

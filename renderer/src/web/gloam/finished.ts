@@ -38,19 +38,16 @@ export function finishedRequest(
   const category = CATEGORY_TO_TRADE_ID.get(item.category!);
   const forSpells = (text: string) =>
     /\bfor Spells\b|\bSpell Damage Bonus\b/.test(text);
-  // a weapon's own crit chance is another filter than the one known here
-  const usable = (key: string | null, text: string) =>
-    searchable(key) &&
-    (key !== "critChance" || !WEAPON.has(item.category!) || forSpells(text));
   const nameOf = (key: string, text: string) =>
     forSpells(text) ? (SPELL_KEYS[key] ?? key) : key;
-  const has = craft.has.filter((m) => usable(m.key, m.text));
+  const has = craft.has.filter((m) => searchable(m.key));
   const hope = craft.wanted.filter(
-    (w) => usable(w.key, w.best) && !has.some((m) => m.key === w.key),
+    (w) => searchable(w.key) && !has.some((m) => m.key === w.key),
   );
   if (!category || has.length < 2 || !hope.length) return null;
   const filter = (key: string, min: number) => ({
-    id: tradeIdOf(key),
+    // the same words are another filter on a weapon
+    id: tradeIdOf(key, WEAPON.has(item.category!) ? undefined : "worn"),
     value: { min: Math.floor(min) },
   });
   return {

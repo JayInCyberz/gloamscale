@@ -24,6 +24,8 @@ import type {
   RuneSwap,
   PointSwap,
   SkillAsk,
+  EngineVitals,
+  VitalTry,
 } from "@ipc/engine";
 import { statsNow } from "./char-sheet";
 import type { GloamConfig, TreeSpec } from "./config";
@@ -137,7 +139,8 @@ type Known =
   | EngineSupport[]
   | EngineOther
   | EngineBuff
-  | EngineLack[];
+  | EngineLack[]
+  | EngineVitals;
 
 /** by build: what its skills do */
 const builds = shallowReactive(new Map<string, EngineOpened>());
@@ -588,6 +591,20 @@ export const buffAdds = (
     { kind: "buffs", what: { on, spirit } },
     `${on}/${spirit}`,
   ) as EngineBuff | null | undefined;
+
+/** What runs out, comes back and moves you while you use a skill, with one thing
+ * changed; null when that can't be worked out */
+export const vitalsOf = (
+  cfg: GloamConfig,
+  skill: EngineSkill,
+  what: VitalTry = {},
+) =>
+  about(
+    cfg,
+    skill,
+    { kind: "vitals", what, second: skill.set === 2 },
+    JSON.stringify(what),
+  ) as EngineVitals | null | undefined;
 
 /** What passive points add to your damage; `second`: with the other weapons */
 export function pointsAdd(

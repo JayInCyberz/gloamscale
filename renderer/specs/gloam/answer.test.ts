@@ -1,0 +1,164 @@
+import fs from "fs";
+import path from "path";
+import { describe, expect, it } from "vitest";
+import { setupTests } from "@specs/vitest.setup";
+import { init } from "@/assets/data";
+import type { EngineSkill, EngineVitals } from "../../../ipc/engine";
+import { defaultGloam } from "@/web/gloam/config";
+import { aboutOf, answerFor, firstOf, judge, rollOf } from "@/web/gloam/answer";
+import type { RawMod } from "@/web/gloam/craft";
+import { SKILL_ROWS, SUPPORT_ROWS } from "@/web/gloam/skill-data";
+import { buildRequest } from "@/web/gloam/shop";
+import { hear, TROUBLES } from "@/web/gloam/troubles";
+
+const craft = JSON.parse(
+  fs.readFileSync(
+    path.join(__dirname, "../../public/data/gloam/craft.json"),
+    "utf8",
+  ),
+);
+const mods: RawMod[] = craft.mods;
+
+const base = {
+  life: 2000,
+  shield: 0,
+  mana: 500,
+  cost: 20,
+  spend: 50,
+  lifeSpend: 0,
+  manaRegen: 20,
+  manaLeech: 0,
+  manaHit: 0,
+  damage: 1000,
+  pool: 3000,
+  speed: 2.5,
+} as EngineVitals;
+const skill = {
+  name: "Shadow Assault",
+  gem: "Shadow Assault",
+  supports: ["Heft", "Brutality I"],
+} as unknown as EngineSkill;
+
+describe("the answer", () => {
+  const cfg = defaultGloam();
+  const ask = (
+    text: string,
+    vitals: Parameters<typeof answerFor>[0]["vitals"] = () => base,
+  ) =>
+    answerFor({
+      cfg,
+      heard: hear(text)[0],
+      skill,
+      vitals,
+      near: [],
+      mods,
+    });
+
+  it("has something to say for every problem without a character", () => {
+    for (const t of TROUBLES) {
+      const a = answerFor({
+        cfg,
+        heard: { trouble: t },
+        skill: null,
+        vitals: () => undefined,
+        near: [],
+        mods,
+      });
+      expect(a.waiting, t.id).toBe(0);
+      expect(a.rows.length, t.id).toBeGreaterThan(1);
+      expect(
+        a.rows.some((r) => r.effect),
+        t.id,
+      ).toBe(false);
+    }
+  });
+
+  it("says how long the mana lasts and puts what helps most on top", () => {
+    const a = ask("my mana runs out", (what) =>
+      what.gem && "on" in what.gem && what.gem.on === "Efficiency I"
+        ? { ...base, spend: 30, damage: 900 }
+        : what.line?.includes("Mana Regeneration")
+          ? { ...base, manaRegen: 25 }
+          : base,
+    );
+    expect(a.now.join(" ")).toContain("50 a second");
+    expect(a.now.join(" ")).toContain("16.7 seconds");
+    const [first, second] = firstOf(a.rows);
+    expect(first.title).toBe("Put Efficiency I on Shadow Assault");
+    expect(first.costs).toBe("−10% damage");
+    expect(second.title).toMatch(/Mana Regeneration Rate on your/);
+  });
+
+  it("waits for what isn't worked out yet", () => {
+    const a = ask("my mana runs out", (what) =>
+      Object.keys(what).length ? undefined : base,
+    );
+    expect(a.waiting).toBeGreaterThan(3);
+  });
+
+  it("does not offer what changes nothing", () => {
+    expect(ask("attack speed").rows.some((r) => r.effect)).toBe(false);
+  });
+});
+
+it("says a gain in damage once", () => {
+  const damage = TROUBLES.find((t) => t.id === "damage")!;
+  const m = damage.measure!(aboutOf(defaultGloam(), { trouble: damage }));
+  const v = judge(m, base, { ...base, damage: 1200, pool: 2700 });
+  expect(v.effect).toBe("+20% damage");
+  expect(v.costs).toBe("−10% survival");
+});
+
+describe("the names it uses", () => {
+  const a = aboutOf(defaultGloam(), { trouble: TROUBLES[0] });
+  it("has mods the game knows", () => {
+    const groups = new Set(mods.map((m) => m[1]));
+    for (const t of TROUBLES)
+      for (const way of ["attack", "spell"] as const)
+        for (const [g] of t.mods?.({ ...a, style: { ...a.style, way } }) ?? [])
+          expect(groups.has(g), `${t.id}: ${g}`).toBe(true);
+  });
+  it("has supports and buffs the game knows", () => {
+    const names = new Set([
+      ...Object.keys(SKILL_ROWS),
+      ...SUPPORT_ROWS.map(([n]) => n),
+    ]);
+    for (const t of TROUBLES)
+      for (const n of [
+        ...(t.supports ?? []),
+        ...(t.onBuff ?? []),
+        ...(t.buffs?.(a) ?? []),
+      ])
+        expect(names.has(n), `${t.id}: ${n}`).toBe(true);
+  });
+});
+
+it("takes the roll for what you wear, not for a jewel of the same name", () => {
+  expect(rollOf(mods, "CriticalStrikeChance", 80, [])?.on).toContain("amulet");
+  expect(rollOf(mods, "AttackCriticalStrikeChance", 80, [])).toBeNull();
+  expect(rollOf(mods, "AttackCriticalStrikeChance", 80, ["Quiver"])?.on).toBe(
+    "quiver",
+  );
+});
+
+it("searches with the filter for the piece", async () => {
+  await setupTests();
+  await init("en");
+  const id = (slot: string, key: string) =>
+    buildRequest(
+      {
+        slot,
+        category: undefined as never,
+        must: [{ key, label: "", min: 1 }],
+        any: [],
+        anyMin: 0,
+      },
+      20,
+      null,
+      "online",
+    ).query.stats[0].filters[0].id;
+  expect(id("Gloves", "attackSpeed")).toBe("explicit.stat_681332047");
+  expect(id("Set I main hand", "attackSpeed")).toBe("explicit.stat_210067635");
+  expect(id("Left ring", "accuracy")).toBe("explicit.stat_803737631");
+  expect(id("Amulet", "spirit")).toBe("explicit.stat_3981240776");
+});
