@@ -8,7 +8,7 @@ import { both, type Gain, sayGain } from "./gains";
 import { jewelSockets, plainJewel } from "./gems";
 import { JEWEL_ROWS } from "./jewel-data";
 import type { JewelBase } from "./jewel-wish";
-import { linesGain, linesOf, SEEN } from "./line-gains";
+import { linesGain, linesGuess, linesOf, SEEN } from "./line-gains";
 import { socketsOf, type TreeData } from "./tree";
 
 export const isPlainJewel = (item: ParsedItem) =>
@@ -41,6 +41,8 @@ export interface JewelFit {
   first: boolean;
   /** jewel sockets on your tree with nothing in them, 0 when not known */
   empty: number;
+  /** without a build code: off the panel and the weapons read in */
+  guess?: boolean;
 }
 /** Jewel sockets on your tree with nothing in them; null while that can't be told */
 export function emptySockets(
@@ -58,7 +60,19 @@ export function jewelFit(
   /** from emptySockets */
   empty: number | null = null,
 ): JewelFit | undefined {
-  if (!cfg.character?.code) return undefined;
+  if (!cfg.character?.code) {
+    const gain = linesGuess(cfg, linesOf(item.rawText));
+    return gain
+      ? {
+          gain,
+          weakest: null,
+          better: false,
+          first: both(gain) >= 0.03,
+          empty: 0,
+          guess: true,
+        }
+      : undefined;
+  }
   const gain = linesGain(cfg, linesOf(item.rawText));
   const worn = wornGains(cfg);
   if (!gain || !worn) return undefined;
@@ -73,14 +87,23 @@ export function jewelFit(
     better: weakest != null && both(gain) >= both(weakest.gain) + 0.01,
   };
 }
-export const sayJewel = ({ gain, weakest, better, first, empty }: JewelFit) =>
-  first && empty
-    ? `About ${sayGain(gain)}. You have ${empty === 1 ? "an empty jewel socket" : `${empty} empty jewel sockets`} on your tree, so it goes straight in.`
-    : weakest && better
-      ? `About ${sayGain(gain)}. Your ${weakest.jewel.name} gives ${sayGain(weakest.gain)}.`
-      : first
-        ? `About ${sayGain(gain)}. You wear no jewel yet, so it only takes a jewel socket on your tree.`
-        : `About ${sayGain(gain)}.`;
+export const sayJewel = ({
+  gain,
+  weakest,
+  better,
+  first,
+  empty,
+  guess,
+}: JewelFit) =>
+  guess
+    ? `About ${sayGain(gain)}, in a jewel socket on your tree. Compare it with the weakest jewel you wear.`
+    : first && empty
+      ? `About ${sayGain(gain)}. You have ${empty === 1 ? "an empty jewel socket" : `${empty} empty jewel sockets`} on your tree, so it goes straight in.`
+      : weakest && better
+        ? `About ${sayGain(gain)}. Your ${weakest.jewel.name} gives ${sayGain(weakest.gain)}.`
+        : first
+          ? `About ${sayGain(gain)}. You wear no jewel yet, so it only takes a jewel socket on your tree.`
+          : `About ${sayGain(gain)}.`;
 
 export interface JewelRow {
   side: "p" | "s";

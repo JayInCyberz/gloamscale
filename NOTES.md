@@ -1,3 +1,9 @@
+**1.214: What each mod of a jewel does for you**
+
+- Check a jewel and the Item page says what each of its mods does for you, so you see which one carries it.
+- Without a Path of Building code a jewel is judged too, off your panel and the weapons you read in, where the page said nothing before. Mods such as increased damage get no number that way, and the page says so.
+- On a jewel that helps, the small tag says by about how much.
+
 **1.213: Mods that were taken for something else**
 
 - Fixed: some mods were taken for others by a word in them. On a body armour "Hits have reduced Critical Hit Chance against you" counted as your own crit chance, and Craft could aim for it; the same with thorns crit, with breaking enemies' armour, and with energy shield from a focus you don't hold.

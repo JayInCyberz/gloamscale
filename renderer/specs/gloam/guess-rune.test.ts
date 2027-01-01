@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { init } from "@/assets/data";
 import { parseClipboard } from "@/parser";
 import { defaultGloam, wornFrom } from "@/web/gloam/build";
+import { jewelFit, sayJewel } from "@/web/gloam/jewel-gains";
 import { rankRunes, runeGives, sayKinds } from "@/web/gloam/rune-swaps";
 import { setupTests } from "../vitest.setup";
 
@@ -94,5 +95,35 @@ describe("a rune without a build code", () => {
     });
     expect(rune(cfg, "Greater Storm Rune")).toEqual([]);
     expect(rune(wear({ Helmet: HELMET("S ") }), "No Such Rune")).toEqual([]);
+  });
+});
+describe("a jewel without a build code", () => {
+  const jewel = (lines: string[]) =>
+    parseClipboard(`Item Class: Jewels
+Rarity: Rare
+Ghoul Spark
+Emerald
+--------
+Item Level: 78
+--------
+${lines.map((l) => `{ Suffix Modifier "X" (Tier: 1) }\n${l}`).join("\n")}`)._unsafeUnwrap();
+  it("counts what shows on your weapon", () => {
+    const fit = jewelFit(
+      wear({ "Set I main hand": DAGGER }),
+      jewel([
+        "3% increased Attack Speed",
+        "16% increased Critical Damage Bonus",
+      ]),
+    )!;
+    expect(fit.guess).toBe(true);
+    expect(fit.gain.damage).toBeGreaterThan(0.03);
+    expect(fit.gain.damage).toBeLessThan(0.15);
+    expect(sayJewel(fit)).toContain("the weakest jewel you wear");
+  });
+  it("makes up nothing for the rest", () => {
+    const cfg = wear({ "Set I main hand": DAGGER });
+    expect(
+      jewelFit(cfg, jewel(["11% increased Damage with Bows"])),
+    ).toBeUndefined();
   });
 });

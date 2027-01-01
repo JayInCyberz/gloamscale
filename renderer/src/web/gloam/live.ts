@@ -75,7 +75,7 @@ import { kindOf, withLesson } from "./learn";
 import { useTree } from "./use-tree";
 import { versus } from "./versus";
 import { engine, lacksWith, meOf } from "./full-damage";
-import { gainOf } from "./gains";
+import { gainOf, sayGain } from "./gains";
 import { shortLack } from "./lacks";
 import { wearLine } from "./wear";
 import { askFor, coinsOf, sayAsk } from "./coins";
@@ -461,9 +461,11 @@ export const useLive = createGlobalState(() => {
           return {
             label: LABEL.KEEP,
             why: sayJewel(jewel),
-            brief: jewel.first
-              ? "Helps in a free jewel socket"
-              : `Better than your ${jewel.weakest!.jewel.name}`,
+            brief: jewel.guess
+              ? `As a jewel: about ${sayGain(jewel.gain)}`
+              : jewel.first
+                ? "Helps in a free jewel socket"
+                : `Better than your ${jewel.weakest!.jewel.name}`,
             tone: "good",
           };
         }
