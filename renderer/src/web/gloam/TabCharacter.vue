@@ -20,6 +20,7 @@
     <template #fix>
       <div class="flex flex-col gap-5">
         <sheet-box />
+        <gear-box />
         <section v-if="!hasCharacter || importing">
           <h3 class="font-poe-sc mb-1 text-lg text-gray-100">
             Bring in your character
@@ -61,8 +62,7 @@
           </div>
           <p v-if="error" class="mt-1 text-red-400">{{ error }}</p>
           <p v-if="!hasCharacter" class="mt-2 text-gray-500">
-            No Path of Building? Price check each piece you wear and press "I
-            wear this".
+            No Path of Building? Read your gear in from the game, just above.
           </p>
         </section>
 
@@ -148,8 +148,9 @@
               >
             </div>
             <p v-if="!hasCharacter" class="mb-1 text-gray-300">
-              This goes by your resistances alone. Read in your character above,
-              and it names the piece to replace, your gems and your runes.
+              This goes by your resistances alone. Read in your character or
+              your gear above, and it names the piece to replace, your gems and
+              your runes.
             </p>
             <p v-else-if="unseen" class="mb-1 text-gray-300" data-test="unseen">
               {{
@@ -157,9 +158,9 @@
                   ? `${unseen} pieces aren't read in, so for those`
                   : "One piece isn't read in, so for that one"
               }}
-              this goes by your resistances alone. Price check
-              {{ unseen > 1 ? "each one" : "it" }} in the game and say "I wear
-              this" on the Item page.
+              this goes by your resistances alone. Press Start under "Read your
+              gear in" above and check
+              {{ unseen > 1 ? "each one" : "it" }} in the game.
             </p>
             <p v-if="!plan.length" class="text-gray-400">
               Nothing stands out: no slot is far behind{{
@@ -482,6 +483,7 @@ import { freshWeights, playOf, needRes } from "./style";
 import { useProfiles } from "./use-profiles";
 import ProgressLine from "./ProgressLine.vue";
 import { keepReading, keepStart } from "./progress";
+import GearBox from "./GearBox.vue";
 import SheetBox from "./SheetBox.vue";
 import { goalOf, maxGemLevel, Suggestion, unseenSlots, Want } from "./suggest";
 import AskView from "./AskView.vue";
