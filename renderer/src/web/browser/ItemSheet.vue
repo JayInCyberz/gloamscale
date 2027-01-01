@@ -304,6 +304,11 @@
           <h2>What it gives</h2>
           <p v-for="l in belt" :key="l" class="tnum text-gray-300">{{ l }}</p>
         </section>
+        <waystone-fit
+          v-if="isWaystone(item)"
+          :item="item"
+          :ex="deal?.own ? null : (deal?.list ?? null)"
+        />
         <tablet-fit
           v-if="isTablet(item)"
           :item="item"
@@ -672,7 +677,8 @@ import { attributesOf, engine, lacksWith, meOf } from "../gloam/full-damage";
 import { ownName, sayForeign, sayLack } from "../gloam/lacks";
 import { both, gainOf, sayGain, sayRate } from "../gloam/gains";
 import { keptUp } from "../gloam/gear-read";
-import { isTablet } from "../gloam/maps";
+import { isTablet, isWaystone } from "../gloam/maps";
+import WaystoneFit from "../gloam/WaystoneFit.vue";
 import TabletFit from "../gloam/TabletFit.vue";
 import { emptySockets, isPlainJewel, jewelFit } from "../gloam/jewel-gains";
 import ItemArt from "../ui/ItemArt.vue";
@@ -879,9 +885,12 @@ const cost = computed(() =>
 const rows = computed(() =>
   item.value && fit.value ? modRows(item.value, cfg.value, fit.value) : [],
 );
+/** a waystone shows these once more, added up, at its top */
+const IN_SUMMARY =
+  /^\d+% more (Waystones found|Pack size|Rarity of Items|Magic and Rare)|^(Rare )?Monsters have \d+% more (Effectiveness|chance of)/;
 const strange = computed(() =>
   (item.value?.unknownModifiers ?? []).flatMap((m) =>
-    m.type === "explicit" ? m.text : [],
+    m.type === "explicit" && !IN_SUMMARY.test(m.text) ? m.text : [],
   ),
 );
 const rated = computed(() => rows.value.some((m) => m.sell));
