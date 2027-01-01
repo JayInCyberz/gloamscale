@@ -1,3 +1,8 @@
+**1.235: Which of your skills a support is for**
+
+- **Check a support gem and it says which of your skills it is for**, without a build code: "The game suggests it for your Shadow Assault." It goes by the skills you named or read in. Item page.
+- Check a skill gem you use and it says whether this one is a higher level than yours. Item page.
+
 **1.234: Supports for the skills you named**
 
 - **Supports for the skills you named, no build code needed.** Gems and jewels stayed empty until you pasted a build. Now it lists which supports to buy for the skills you named, with their price and the orb for the socket, which of the gems you read in can go up a level, and which jewel rolls suit your main skill. The app can't see which supports are on a skill already, and says so. Character, Build, Gems and jewels.

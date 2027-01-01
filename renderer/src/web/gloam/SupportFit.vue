@@ -18,7 +18,21 @@
       The app didn't try it on your skills, because it only works where no other
       support is.
     </p>
-    <template v-else-if="cfg.character?.code && !fact">
+    <template v-else-if="!cfg.character?.code && !fact">
+      <p v-if="wants.length" class="text-gray-100">
+        The game suggests it for your {{ sayList(wants) }}.
+      </p>
+      <p v-else-if="mySkills(cfg).length" class="text-gray-400">
+        The game doesn't suggest it for any skill you named. It can still work
+        on one: in the game, a support that can't is refused.
+      </p>
+      <p v-else class="text-gray-400">
+        Name your skills under Character, Play, and this says which of them it
+        is for.
+      </p>
+    </template>
+    <p v-if="mineNow" class="text-gray-100">{{ mineNow }}</p>
+    <template v-if="cfg.character?.code && !fact && !alone">
       <p v-if="has.length" class="text-gray-100">
         You have it on {{ sayList(has) }}.
       </p>
@@ -71,9 +85,9 @@ import {
   toSwap,
 } from "./full-damage";
 import { signed } from "./gains";
-import { buyOf, textOf, WAITS } from "./gems";
+import { buyOf, suggestedFor, textOf, WAITS } from "./gems";
 import { uncutFor } from "./spirit-gems";
-import { factsOf } from "./style";
+import { factsOf, mySkills } from "./style";
 import { useMoney } from "./useMoney";
 
 const props = defineProps<{ name: string; level?: number }>();
@@ -90,6 +104,18 @@ const cut = computed(() =>
 );
 const cutEx = computed(() => itemEx(cut.value));
 const alone = computed(() => /no other Support Gems/.test(does.value));
+const wants = computed(() => suggestedFor(props.name, cfg.value));
+/** a skill gem next to the one you have */
+const mineNow = computed(() => {
+  const own =
+    fact.value && mySkills(cfg.value).find((s) => s.name === props.name);
+  if (!own || !own.level || !props.level) return "";
+  return props.level > own.level
+    ? `Yours is level ${own.level}, so this one is an upgrade.`
+    : props.level === own.level
+      ? "Yours is the same level."
+      : `Yours is level ${own.level} already.`;
+});
 const skills = computed(() => {
   if (!does.value || fact.value || alone.value || !cfg.value.character?.code)
     return undefined;
