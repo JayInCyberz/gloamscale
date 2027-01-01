@@ -7,6 +7,7 @@ import { both, type Gain } from "./gains";
 import { SEEN } from "./line-gains";
 import { guessOn } from "./sure";
 import { shieldless } from "./prospero";
+import { runeLines } from "./rune-lines";
 import type { PriceOf } from "./runes";
 
 export const RUNE_SLOTS = [
@@ -37,48 +38,12 @@ export interface RuneSlot {
 }
 
 const linesFor = (rune: string, category: string) =>
-  (ITEM_BY_REF("ITEM", rune)?.[0]?.augment ?? []).filter((l) =>
-    (l.categories as string[]).includes(category),
-  );
-/** The list keeps some numbers per minute and some times in milliseconds */
-function asShown(n: number, line: string): string {
-  const real =
-    /# seconds/.test(line) && n >= 1000
-      ? n / 1000
-      : /(Regenerat(e|ed|ion)|^Lose) .*per second/i.test(line) && n >= 20
-        ? n / 60
-        : n;
-  return String(Math.round(real * 100) / 100);
-}
+  runeLines(ITEM_BY_REF("ITEM", rune)?.[0]?.augment, category);
 /** "+22% to Cold Resistance" */
-export function runeDoes(
-  rune: string,
-  category: string,
-  /** just this line of it */
-  at?: number,
-): string {
-  // each line holds the numbers of all of them: its own come in their turn, and
-  // one without a number has a place among them too
-  let next = 0;
-  return linesFor(rune, category)
-    .map((l) => {
-      let i = next;
-      next += Math.max(1, l.string.split("#").length - 1);
-      const plus = /^#%? to (?!#)| by # of your /.test(l.string);
-      return l.string
-        .replace(/#/g, () => {
-          const n = l.values[Math.min(i++, l.values.length - 1)];
-          if (n == null) return "?";
-          return (plus && n > 0 ? "+" : "") + asShown(n, l.string);
-        })
-        .replace(/\s*\n\s*/g, " ")
-        .replace(/-([\d.]+%) increased/g, "$1 reduced")
-        .replace(/-([\d.]+%) more/g, "$1 less")
-        .replace(/-([\d.]+%) faster/g, "$1 slower");
-    })
-    .filter((_, n) => at == null || n === at)
+export const runeDoes = (rune: string, category: string) =>
+  linesFor(rune, category)
+    .map((l) => l.text.replace(/\s*\n\s*/g, " "))
     .join(", ");
-}
 const ARMOUR = ["Helmet", "Body Armour", "Gloves", "Boots"];
 const SHIELDS = ["Buckler", "TowerShield", "Targe", "CrestShield"];
 const CASTER = ["Wand", "Staff", "Sceptre"];
@@ -199,7 +164,7 @@ export function guessRune(
       guess(
         `${text.join("\n").trimEnd()}\n--------\n{ Suffix Modifier "Rune" }\n${more.join("\n")}`,
       );
-    const gain = plus(lines.map((_, i) => runeDoes(rune, w.category!, i)));
+    const gain = plus(lines.map((l) => l.text));
     if (!gain) return [];
     // what no number shows can't be held against the one it replaces
     const unseen = Math.abs(both(gain)) <= SEEN;

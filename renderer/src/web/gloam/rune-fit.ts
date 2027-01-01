@@ -4,6 +4,7 @@ import { fitOf, forYou, RES_KEY, scoreLine } from "./build";
 import { ELEMENTS, type Element, type GloamConfig } from "./config";
 import { KITS } from "./kit";
 import { classNow } from "./profiles";
+import { runeLines } from "./rune-lines";
 import { type Hit, styleOf } from "./style";
 import { goalOf } from "./suggest";
 
@@ -25,6 +26,11 @@ const NEEDS: Array<[RegExp, Hit]> = [
   [/against Shocked/, "Lightning"],
   [/against Ignited/, "Fire"],
 ];
+
+/** "-10% to all Maximum Elemental Resistances", "20% less Attack Damage" */
+const TAKES = /(^| )-\d|% (less|slower)|reduced|You have no|Cannot/;
+/** it reads like a mod you want, and is for something else */
+const NOT_YOURS = /Thorns|Equipped Focus|^Base |when on (Full|Low) Life/;
 
 export function runeFit(
   lines: AugmentLineData[] | undefined,
@@ -56,29 +62,33 @@ export function runeFit(
         !(hit === "Cold" && style.eclipse),
     );
   let best: RuneFit | null = null;
-  for (const l of lines) {
-    const on = l.categories.find((c) => mayHold.has(c));
-    const slots = l.string.split("#").length - 1;
-    // with more numbers than places it isn't clear which belongs where
-    if (!on || !slots || slots !== l.values.length) continue;
-    if (/ per #/.test(l.string) || missing(l.string)) continue;
-    let i = 0;
-    const text = l.string.replace(/#/g, () => String(l.values[i++]));
-    const value = l.values.reduce((a, v) => a + v, 0) / slots;
-    if (value <= 0) continue;
-    const mod = scoreLine("", WEAPONISH.test(on), l.string, value, {
-      line: text,
-      shown: text,
-      second: false,
+  for (const on of new Set(lines.flatMap((l) => l.categories as string[]))) {
+    if (!mayHold.has(on)) continue;
+    const gives = runeLines(lines, on);
+    // one that also takes something away is for you to weigh
+    if (gives.some((l) => TAKES.test(l.text))) continue;
+    const mods = gives.flatMap((l) => {
+      if (!l.values.length || / per #/.test(l.ref)) return [];
+      if (NOT_YOURS.test(l.ref) || missing(l.ref)) return [];
+      const value = l.values.reduce((a, v) => a + v, 0) / l.values.length;
+      return scoreLine("", WEAPONISH.test(on), l.ref, value, {
+        line: l.text,
+        shown: l.text,
+        second: false,
+      });
     });
-    const points = fitOf(forYou([mod], style), weights, base, cfg.useCaps);
+    const points = fitOf(forYou(mods, style), weights, base, cfg.useCaps);
     if (points < LEAST || (best && points <= best.points)) continue;
-    const where = l.categories.filter((c) => ARMOUR.includes(c)).length;
+    const text = gives.map((l) => l.text).join(", ");
+    const all = ARMOUR.every(
+      (k) =>
+        runeLines(lines, k)
+          .map((l) => l.text)
+          .join(", ") === text,
+    );
     best = {
       points,
-      text: `${/^[\d.]+%? to /.test(text) ? "+" : ""}${text} on ${
-        where === ARMOUR.length ? "armour" : `your ${on.toLowerCase()}`
-      }`,
+      text: `${text} on ${all ? "armour" : `your ${on.toLowerCase()}`}`,
     };
   }
   return best;
