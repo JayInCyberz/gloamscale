@@ -270,6 +270,19 @@ export function swapMod(name: string, setAt: number, itemClass: string) {
   };
 }
 
+/** Every Perfect or special essence and Alloy that works on this base, one for each mod */
+export function sureMods(base: string, ilvl: number) {
+  const setAt = setAtOf(base);
+  if (setAt == null) return [];
+  const kind = DATA!.sets[setAt][0];
+  return DATA!.swap.flatMap(([name, on]) => {
+    const i = on[kind];
+    if (i === undefined || swapFrom(name, i) > ilvl) return [];
+    const lines = DATA!.mods[i][4];
+    return NEEDS_WARD.test(lines[0]) ? [] : [{ name, kind, lines }];
+  });
+}
+
 /** every kind of base with its tags: ["Boots", ["armour", "boots", "dex_armour"]] */
 export const allSets = () => DATA?.sets ?? [];
 
