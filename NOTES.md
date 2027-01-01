@@ -1,3 +1,9 @@
+**1.213: Mods that were taken for something else**
+
+- Fixed: some mods were taken for others by a word in them. On a body armour "Hits have reduced Critical Hit Chance against you" counted as your own crit chance, and Craft could aim for it; the same with thorns crit, with breaking enemies' armour, and with energy shield from a focus you don't hold.
+- Mods that give two attributes, such as Dexterity and Intelligence, count for both: in what a piece is worth to you, and in whether you can still use your gear after a swap.
+- Armour and Energy Shield mods count as energy shield for builds that live off it.
+
 **1.212: Mods off abyssal bones judged by their own best roll**
 
 - Mods that only come off an abyssal bone (Ulaman's, Amanamu's, Kurgal's) are now judged by their own best roll. The app knew none for about 400 of them and took a good one for a weak one.

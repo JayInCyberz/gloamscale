@@ -16,6 +16,7 @@ import {
   ScoredMod,
   WornItem,
 } from "./config";
+import { givesOf } from "./build";
 import { spellPower } from "./spell-damage";
 import type { Full } from "./full-damage";
 import type { PlayStyle } from "./style";
@@ -66,7 +67,7 @@ export const esIn = (mods: ScoredMod[]) =>
   mods.reduce((a, m) => (ES.test(m.text) ? a + m.value : a), 0);
 /** 1 strength is 2 life */
 export const lifeIn = (mods: ScoredMod[]) =>
-  sum(mods, "life") + 2 * (sum(mods, "str") + sum(mods, "allAttr"));
+  sum(mods, "life") + 2 * givesOf(mods, "str");
 
 /** Raw damage it takes to kill you, equal parts of the five kinds */
 export function toKill(life: number, es: number, res: Res): number {

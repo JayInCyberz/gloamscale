@@ -29,6 +29,9 @@ export * from "./config";
 
 type Demand = number | { w: number; x: number };
 // key, label, stat, value of a top roll, general market demand 0-10
+/** "+12 to Strength and Dexterity", off an abyssal bone */
+const TWO_ATTR =
+  /to (Strength|Dexterity|Intelligence) and (Strength|Dexterity|Intelligence)\b/;
 const RULES: Array<[string, string, RegExp, number, Demand]> = [
   [
     "meleeLevel",
@@ -72,7 +75,7 @@ const RULES: Array<[string, string, RegExp, number, Demand]> = [
   [
     "es",
     "Energy shield",
-    /(maximum Energy Shield|increased Energy Shield|Evasion and Energy Shield)/,
+    /(maximum Energy Shield|increased Energy Shield|(Armour|Evasion) and Energy Shield)/,
     90,
     6,
   ],
@@ -83,6 +86,7 @@ const RULES: Array<[string, string, RegExp, number, Demand]> = [
   ["dex", "Dexterity", /^\+?# to Dexterity$/, 33, 3],
   ["str", "Strength", /^\+?# to Strength$/, 33, 2],
   ["allAttr", "All attributes", /^\+?# to all Attributes$/, 24, 4],
+  ["twoAttr", "Two attributes", TWO_ATTR, 15, 3],
   ["rarity", "Item rarity", /Rarity of Items found/, 25, 6],
   ["mana", "Mana", /^\+?# to maximum Mana$/, 160, 2],
   ["spellDmg", "Spell damage", /^#% (increased|more) Spell Damage$/, 100, 7],
@@ -126,7 +130,7 @@ const RULES: Array<[string, string, RegExp, number, Demand]> = [
  */
 const MARKET: Array<[RegExp, number, number, number]> = [
   // stat, demand on weapons, elsewhere, a top roll
-  [/^Hits against you/, 1, 1, 50],
+  [/^Hits (against you|have .* against you)/, 1, 1, 50],
   [/^Allies in your Presence/, 5, 4, 60],
   [/additional (Arrow|Projectile|bolt)/i, 8, 6, 1],
   [/to Maximum \w+ Resistances?$/i, 8, 8, 3],
@@ -257,9 +261,12 @@ export function scoreMods(item: ParsedItem): ScoredMod[] {
   return out;
 }
 
-// "Hits against you have reduced Critical Damage Bonus" is not crit damage
+// "Hits against you have reduced Critical Damage Bonus" is not crit damage,
+// breaking armour gives you none, and a shield's armour needs a shield
+const NOT_THAT =
+  /^(Hits against|Hits have .* against you|Monsters|Players|Break )|Thorns Critical|Equipped (Focus|Shield)|Rating with Bows|(Broken|Break) Armour|Armour Break/;
 const ruleFor = (ref: string) =>
-  /^(Hits against|Monsters|Players)/.test(ref)
+  NOT_THAT.test(ref)
     ? undefined
     : // crits of your minions are not your crits
       RULES.find(
@@ -373,10 +380,14 @@ export const forYou = (mods: ScoredMod[], s: PlayStyle): ScoredMod[] =>
 /** What you want a mod, 0 to 5. Levels of all attack skills, or of all skills,
  * are worth as much as those of the kind of skill you use. */
 export function weightOf(
-  m: Pick<ScoredMod, "key" | "text">,
+  m: Pick<ScoredMod, "key" | "text" | "value">,
   weights: Record<string, number>,
 ): number {
   if (!m.key) return 0;
+  if (m.key === "twoAttr")
+    return Math.max(
+      ...ATTRS.map(([key]) => (attrIn(m, key) ? (weights[key] ?? 0) : 0)),
+    );
   const own = weights[m.key] ?? 0;
   const all = m.key === "skillLevel" && ALL_SKILLS.exec(m.text);
   if (!all) return own;
@@ -775,16 +786,27 @@ export function evaluateFit(
   };
 }
 
-const ATTRS = [
+export const ATTRS = [
   ["str", "Str", "Strength"],
   ["dex", "Dex", "Dexterity"],
   ["int", "Int", "Intelligence"],
 ] as const;
-const givesOf = (mods: ScoredMod[], key: string) =>
-  mods.reduce(
-    (n, m) => n + (m.key === key || m.key === "allAttr" ? m.value : 0),
-    0,
-  );
+export type Attr = (typeof ATTRS)[number][0];
+/** what a mod gives of one attribute */
+export const attrIn = (
+  m: Pick<ScoredMod, "key" | "text" | "value">,
+  key: Attr,
+): number =>
+  m.key === key ||
+  m.key === "allAttr" ||
+  (m.key === "twoAttr" &&
+    TWO_ATTR.exec(m.text)
+      ?.slice(1)
+      .includes(ATTRS.find((a) => a[0] === key)![2]))
+    ? m.value
+    : 0;
+export const givesOf = (mods: ScoredMod[], key: Attr) =>
+  mods.reduce((n, m) => n + attrIn(m, key), 0);
 const joined = (parts: string[]) =>
   parts.join(", ").replace(/, ([^,]*)$/, " and $1");
 

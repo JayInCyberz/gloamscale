@@ -2,6 +2,7 @@
 // each brings alone would be wrong: resistances cap, and damage multiplies.
 // The same estimates as in gains.ts, worked out for the whole of your gear.
 import { Element, ELEMENTS, RES_CAP, ScoredMod, WornItem } from "./config";
+import { ATTRS, givesOf } from "./build";
 import { critNow, PER_LEVEL, stepsOf, wornDamage } from "./damage";
 import { spellPower } from "./spell-damage";
 import {
@@ -110,11 +111,6 @@ export interface WhatIf {
 
 /** marks the warnings that go by sums; the engine's word is better */
 export const DROPS = "drops to";
-const ATTR = [
-  ["str", "Str", "Strength"],
-  ["dex", "Dex", "Dexterity"],
-  ["int", "Int", "Intelligence"],
-] as const;
 const OTHER: Array<[string, string, string]> = [
   ["moveSpeed", "Movement speed", "%"],
   ["spirit", "Spirit", ""],
@@ -168,9 +164,14 @@ export function whatIf(me: Me, swaps: Swaps, rerune: boolean): WhatIf {
   else line("Life from gear", all(me.worn, lifeIn), life);
   if (s.EnergyShield) line("Energy shield", s.EnergyShield, es);
   const warnings: string[] = [];
-  for (const [k, stat, name] of ATTR) {
-    const by = change(key(k)) + change(key("allAttr"));
-    if (s[stat] == null) line(`${name} from gear`, all(me.worn, key(k)), by);
+  for (const [k, stat, name] of ATTRS) {
+    const by = change((m) => givesOf(m, k));
+    if (s[stat] == null)
+      line(
+        `${name} from gear`,
+        all(me.worn, (m) => givesOf(m, k)),
+        by,
+      );
     else {
       line(name, s[stat], by);
       const need = s[`Req${stat}`];
