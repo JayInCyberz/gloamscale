@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { FARMS, goodsMoved, rankFarms, SOURCES } from "@/web/gloam/farms";
+import {
+  FARMS,
+  goodsMoved,
+  rankFarms,
+  sellsNow,
+  SOURCES,
+} from "@/web/gloam/farms";
 
 const farm = FARMS.find((f) => f.id === "essence")!;
 const logged = Date.parse(SOURCES[farm.sources[0]].date);
@@ -57,5 +63,43 @@ describe("what a farm sells, since its income was logged", () => {
     const breach = now[place(now, "breach")];
     expect(breach.rate).toBeLessThan(10);
     expect(place(now, "breach")).toBeGreaterThan(place(now, "ritual"));
+  });
+});
+
+describe("what pays of a farm's goods now", () => {
+  const good = (name: string, value: number, volume = 50) => ({
+    name,
+    value,
+    volume,
+  });
+  it("names the dearest first and counts what isn't worth a listing", () => {
+    const got = sellsNow(
+      farm,
+      [
+        good("Essence of Ruin", 0.004),
+        good("Essence of Horror", 1.2),
+        good("Greater Essence of Opulence", 0.07),
+        // one odd sale
+        good("Essence of Command", 30, 0.1),
+        good("Divine Orb", 1),
+      ],
+      340,
+    );
+    expect(got.best.map((g) => g.name)).toEqual([
+      "Essence of Horror",
+      "Greater Essence of Opulence",
+    ]);
+    expect(got.scraps).toBe(1);
+  });
+  it("leaves the Abyss's omens out of Ritual", () => {
+    const ritual = FARMS.find((f) => f.id === "ritual")!;
+    const names = ["Omen of Light", "Omen of Whittling", "Omen of the Liege"];
+    expect(
+      sellsNow(
+        ritual,
+        names.map((n) => good(n, 5)),
+        340,
+      ).best.map((g) => g.name),
+    ).toEqual(["Omen of Whittling"]);
   });
 });

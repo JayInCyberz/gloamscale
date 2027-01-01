@@ -138,6 +138,30 @@
               <ol class="list-decimal pl-5">
                 <li v-for="s in p.farm.steps" :key="s">{{ s }}</li>
               </ol>
+              <div v-if="sells.best.length" data-test="sells-now">
+                <b>What sells now, one of each.</b>
+                <ul class="tnum mt-1 grid grid-cols-2 gap-x-6">
+                  <li
+                    v-for="g in sells.best"
+                    :key="g.name"
+                    class="flex items-center gap-2"
+                  >
+                    <item-art :named="g.name" :size="1.5" quiet bare />
+                    <span class="flex-1">{{ g.name }}</span>
+                    <span class="text-gray-100">{{
+                      fmtEx(divToEx(g.value) ?? 0)
+                    }}</span>
+                  </li>
+                </ul>
+                <p v-if="sells.scraps" class="text-gray-400">
+                  {{
+                    sells.scraps === 1
+                      ? "1 other kind brings"
+                      : `${sells.scraps} other kinds bring`
+                  }}
+                  less than {{ SCRAP }} exalted each, so sell those in stacks.
+                </p>
+              </div>
               <p class="tnum text-gray-400">
                 Start: {{ p.farm.startNote }}. Income: {{ p.farm.rateNote }}.
                 {{ p.farm.doubt }}
@@ -269,6 +293,7 @@ import { needRes } from "./style";
 import ItemArt from "@/web/ui/ItemArt.vue";
 import { computed, ref, toRef } from "vue";
 import { AppConfig } from "../Config";
+import { usePoeninja } from "../background/Prices";
 import AtlasView from "./AtlasView.vue";
 import EndgameView from "./EndgameView.vue";
 import RitualView from "./RitualView.vue";
@@ -282,6 +307,8 @@ import {
   isStale,
   LOSING,
   rollAdvice,
+  SCRAP,
+  sellsNow,
   SOURCES,
 } from "./farms";
 import { useFarms } from "./use-farms";
@@ -292,7 +319,8 @@ import { kind } from "./regex";
 import { useMoney } from "./useMoney";
 
 const cfg = computed(() => AppConfig().gloam);
-const { fmtEx } = useMoney();
+const { fmtEx, divToEx } = useMoney();
+const { listExchange, dbVersion } = usePoeninja();
 const stale = isStale();
 
 const tier = computed(() => bestTier(cfg.value));
@@ -309,6 +337,13 @@ const groups = computed(() =>
 );
 const open = toRef(wanted, "farm");
 open.value ||= picks.value[0]?.farm.id ?? "";
+const sells = computed(() => {
+  const farm = picks.value.find((p) => p.farm.id === open.value)?.farm;
+  const divine = divToEx(1);
+  return farm?.goods && divine && dbVersion.value
+    ? sellsNow(farm, listExchange(), divine)
+    : { best: [], scraps: 0 };
+});
 const cost = (p: FarmPick) =>
   p.startEx == null
     ? `${p.farm.start[0]} ${p.farm.start[1]}`
