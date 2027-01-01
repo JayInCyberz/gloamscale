@@ -1,0 +1,107 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { beforeAll, describe, expect, it } from "vitest";
+import { setupTests } from "../vitest.setup";
+import { init } from "@/assets/data";
+import { parseClipboard } from "@/parser";
+import { evaluateFit, wornFrom } from "@/web/gloam/build";
+import { defaultGloam } from "@/web/gloam/config";
+import { survivalOf } from "@/web/gloam/gains";
+import { setPieceData } from "@/web/gloam/pieces";
+import { setTiers } from "@/web/gloam/tiers";
+
+const data = (name: string) =>
+  JSON.parse(
+    readFileSync(
+      resolve(__dirname, `../../public/data/gloam/${name}.json`),
+      "utf-8",
+    ),
+  );
+beforeAll(async () => {
+  setupTests();
+  await init("en");
+  setPieceData(data("pieces"));
+  setTiers(data("tiers"));
+});
+
+const item = (kind: string, base: string, mods: string[], rarity = "Rare") =>
+  parseClipboard(
+    [
+      `Item Class: ${kind}`,
+      `Rarity: ${rarity}`,
+      rarity === "Rare" ? "Doom Mark" : "Goldrim",
+      base,
+      "--------",
+      "Item Level: 80",
+      "--------",
+      ...mods.map((m, i) =>
+        rarity === "Rare"
+          ? `{ ${i % 2 ? "Suffix" : "Prefix"} Modifier "X" (Tier: 3) }\n${m}`
+          : `{ Unique Modifier }\n${m}`,
+      ),
+    ].join("\n"),
+  )._unsafeUnwrap();
+const me = (slot: string, worn: ReturnType<typeof item>) => ({
+  ...defaultGloam(),
+  level: 84,
+  res: { fire: 38, cold: 41, lightning: 2, chaos: 16 },
+  worn: [wornFrom(worn, slot)],
+});
+
+describe("an upgrade goes by what a piece does, without a build code", () => {
+  it("is none when it costs more than its mods are worth", () => {
+    const cfg = me(
+      "Boots",
+      item("Boots", "Rawhide Boots", [
+        "+35% to Cold Resistance",
+        "+38% to Lightning Resistance",
+      ]),
+    );
+    const fast = item("Boots", "Rawhide Boots", [
+      "30% increased Movement Speed",
+      "+30 to Dexterity",
+    ]);
+    // movement speed wins the score, and the resistances are gone
+    cfg.weights = { ...cfg.weights, moveSpeed: 30 };
+    const fit = evaluateFit(fast, cfg);
+    expect(fit.score).toBeGreaterThan(fit.wornScore! * 1.1);
+    expect(fit).toMatchObject({ upgrade: false, weaker: true });
+  });
+  it("is one when it does clearly more, though its mods score no better", () => {
+    const cfg = me(
+      "Boots",
+      item("Boots", "Rawhide Boots", ["15% increased Movement Speed"]),
+    );
+    cfg.weights = { ...cfg.weights, moveSpeed: 9 };
+    const tough = item("Boots", "Rawhide Boots", [
+      "+40 to maximum Life",
+      "+40% to Lightning Resistance",
+    ]);
+    const fit = evaluateFit(tough, cfg);
+    expect(fit.score).toBeLessThan(fit.wornScore! * 1.1);
+    expect(fit).toMatchObject({ upgrade: true, byNumbers: true });
+  });
+  it("says so when you wear a unique it can't weigh", () => {
+    const cfg = me(
+      "Helmet",
+      item("Helmets", "Felt Cap", ["+10 to maximum Life"], "Unique"),
+    );
+    const crown = item("Helmets", "Felt Cap", [
+      "+100 to maximum Life",
+      "+40% to Lightning Resistance",
+    ]);
+    const fit = evaluateFit(crown, cfg);
+    expect(fit).toMatchObject({ upgrade: true, overUnique: true });
+    expect(fit.byNumbers).toBe(false);
+  });
+});
+
+it("keeps one life at one with Chaos Inoculation", () => {
+  const ci = {
+    res: { fire: 75, cold: 75, lightning: 75, chaos: 0 },
+    worn: [],
+    stats: { Life: 1, EnergyShield: 7000 },
+  };
+  expect(survivalOf(ci, { res: {}, life: 100 })).toBe(0);
+  expect(survivalOf(ci, { res: {}, es: 700 })).toBeCloseTo(0.1);
+});

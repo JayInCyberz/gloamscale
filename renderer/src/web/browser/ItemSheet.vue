@@ -371,9 +371,20 @@
               A first guess from the item alone. Your whole build is being
               worked out now, and that can change it.
             </span>
+            <span v-if="fit.byNumbers" class="block text-gray-200">
+              The score goes by its mods alone. What it does for your damage or
+              survival comes out clearly ahead, and that decides.
+            </span>
+            <span v-if="fit.overUnique" class="block text-gray-200">
+              You wear a unique there. What only it does isn't counted here, so
+              weigh that yourself.
+            </span>
             <span v-if="fit.weaker" class="block text-gray-200">
-              Its mods suit you better, but armour, damage and the rest of your
-              build taken together, you would be weaker with it.
+              {{
+                fit.whole
+                  ? "Its mods suit you better, but armour, damage and the rest of your build taken together, you would be weaker with it."
+                  : "Its mods suit you better, but what you would lose in damage or survival weighs more."
+              }}
             </span>
           </p>
           <table v-if="changes.length" class="tnum mt-1 w-full">

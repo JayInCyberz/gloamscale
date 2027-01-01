@@ -7,7 +7,8 @@ import { parseClipboard } from "@/parser";
 import { wornFrom } from "@/web/gloam/build";
 import { defaultGloam } from "@/web/gloam/config";
 import { setPieceData } from "@/web/gloam/pieces";
-import { hasCatch, oneMod, rankUniques } from "@/web/gloam/unique-fit";
+import { hasCatch } from "@/web/gloam/gains";
+import { oneMod, rankUniques } from "@/web/gloam/unique-fit";
 
 beforeAll(async () => {
   setupTests();
