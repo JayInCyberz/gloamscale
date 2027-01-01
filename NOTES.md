@@ -1,3 +1,8 @@
+**1.187: Every waystone mod is judged**
+
+- Fix: 11 of the 32 mods a waystone can have were never judged, so a map with shocked ground and monsters that freeze you easily could be called "Safe to run". All 32 count now, by your own resistances and build: shocked, ignited and chilled ground, ailments that land more often, more accurate monsters for a character on evasion, stuns, broken armour, slower cooldowns and weaker curses. (Item page, tag)
+- New: the stash search for waystones can hide six of them, and "Safe for me" hides shocked ground and easier ailments while an elemental resistance is under 50%. (Loot, stash search)
+
 **1.186: What each farm's goods sell for now**
 
 - New: each farm shows what its goods sell for now, the dearest first, and how many kinds are only worth selling in stacks. For essences, Abyss, Breach catalysts and Ritual omens. (Farm, Where to farm)
