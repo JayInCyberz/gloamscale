@@ -72,6 +72,22 @@ describe("mods that add to a hit from outside the weapon's numbers", () => {
       ),
     ).toBeGreaterThan(0.03);
   });
+  it("takes flat damage for what it is added to", () => {
+    const me: Me = {
+      res: {},
+      worn: [wornFrom(dagger(FLAT), "Set I main hand")],
+    };
+    const ring = (mod: string) =>
+      gainOf(me, "Left ring", scoreMods(read("Rings", "Pearl Ring", mod)))
+        .damage!;
+    const plain = ring("Adds 5 to 15 Lightning damage to Attacks");
+    expect(plain).toBeGreaterThan(0.1);
+    expect(ring("Adds 5 to 15 Chaos Damage to Attacks")).toBeCloseTo(plain, 5);
+    expect(ring("Adds 1 to 94 Lightning Damage to Unarmed Melee Hits")).toBe(0);
+    expect(ring("Adds 5 to 15 Lightning Damage against Shocked Enemies")).toBe(
+      0,
+    );
+  });
   it("leaves a plain weapon alone", () => {
     expect(restFactor([d()])).toBe(1);
   });

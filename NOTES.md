@@ -1,3 +1,8 @@
+**1.221: Unique items that help your build**
+
+- **"Most for your money" looks for unique items too.** Every unique that your class and level can wear and your budget buys is tried on your build with middle rolls, and the ones that leave you better off than the piece you wear join the list, with what they bring for their price. With a build code the whole build decides, drawbacks and all; the likeliest ones and the dearest ones of each slot are tried. Without a code it goes by your panel and the weapons you read in, and uniques with a drawback stay out, because that sum can't weigh it.
+- Fix: "Adds 1 to 94 Lightning Damage to Unarmed Melee Hits", "against Shocked Enemies" and "per 20 Intelligence" counted as plain flat damage for your weapons. They don't any more, and flat chaos damage to attacks, which was left out, counts.
+
 **1.220: Every unique item can be read**
 
 - **Nine unique items can be read now.** Molten Tenet, Eshtera's Path, Safrin's Resolve, Zaida's Longevity, Pledge of Absolution, Horns of Brynden, Reverie, The Biting Gale and Vow of Naoma stood in the app's item list without a name, so a check of one ended in "unknown item".

@@ -117,8 +117,11 @@ export function survivalOf(
 }
 
 const FLAT = ["flatPhys", "flatLight", "flatFire", "flatCold"];
+/** it has no score of its own, and hits like the others */
+const FLAT_CHAOS = /^Adds \S+ to \S+ Chaos damage( to Attacks)?$/i;
 export const flatIn = (mods: ScoredMod[]) =>
-  FLAT.reduce((a, key) => a + sum(mods, key), 0);
+  FLAT.reduce((a, key) => a + sum(mods, key), 0) +
+  mods.reduce((a, m) => (FLAT_CHAOS.test(m.text) ? a + m.value : a), 0);
 
 /** More damage from a ring, gloves or anything else that is not the weapon */
 function damageAround(me: Me, next: ScoredMod[], old: ScoredMod[]) {
