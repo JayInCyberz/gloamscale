@@ -304,6 +304,11 @@
           <h2>What it gives</h2>
           <p v-for="l in belt" :key="l" class="tnum text-gray-300">{{ l }}</p>
         </section>
+        <tablet-fit
+          v-if="isTablet(item)"
+          :item="item"
+          :ex="deal?.own ? null : (deal?.list ?? null)"
+        />
         <jewel-lines v-if="isPlainJewel(item)" :item="item" />
         <augment-fit :name="item.info.refName" />
         <material-fit :name="item.info.refName" />
@@ -667,6 +672,8 @@ import { attributesOf, engine, lacksWith, meOf } from "../gloam/full-damage";
 import { ownName, sayForeign, sayLack } from "../gloam/lacks";
 import { both, gainOf, sayGain, sayRate } from "../gloam/gains";
 import { keptUp } from "../gloam/gear-read";
+import { isTablet } from "../gloam/maps";
+import TabletFit from "../gloam/TabletFit.vue";
 import { emptySockets, isPlainJewel, jewelFit } from "../gloam/jewel-gains";
 import ItemArt from "../ui/ItemArt.vue";
 import { toneOf } from "../ui/art";

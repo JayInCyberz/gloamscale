@@ -18,12 +18,14 @@ export interface TabletLine {
   label: string;
   /** the game's own wording, as in stats.ndjson */
   ref: string;
-  /** roll range in 1.0, from 9SKY's table */
+  /** roll range in 1.0, from 9SKY's table or the game's own list */
   range: [number, number] | null;
   /** 2 = sells or is worth keeping, 1 = helps, 0 = weak */
   grade: 0 | 1 | 2;
   /** for the search box */
   re: string;
+  /** in the game's list of mods only */
+  noGuide?: boolean;
 }
 const l = (
   type: TabletLine["type"],
@@ -81,11 +83,49 @@ export const LINES: TabletLine[] = [
     l("Any", 0, "Shrines more often", "Map has #% increased chance to contain Shrines", [70, 100], "contain shr"),
     l("Any", 0, "Strongbox", "Map contains # additional Strongboxes", null, "additional strongb"),
     l("Any", 0, "Strongboxes more often", "Map has #% increased chance to contain Strongboxes", [70, 100], "contain strongb"),
+    l("Any", 0, "Summoning Circle", "Map contains an additional Summoning Circle", null, "additional summ"),
     l("Any", 0, "Summoning Circle more often", "Map has #% increased chance to contain a Summoning Circle", [70, 100], "a summoning c"),
     l("Any", 0, "Gold", "#% increased Gold found in Map", [25, 35], "gold f"),
     l("Any", 0, "Experience", "#% increased Experience gain in Map", [12, 18], "experience g"),
     l("Any", 0, "Rare chests", "Map contains an additional Rare Chest", [2, 3], "rare chest"),
   ],
+  // they help their own mechanic, and no guide says that anybody pays for them
+  // prettier-ignore
+  ...[
+    l("Ritual", 1, "Cheaper rerolls", "Rerolling Favours at Ritual Altars in Map costs #% increased Tribute", [20, 30], "rerolling favours at"),
+    l("Ritual", 1, "Cheaper deferring", "Deferring Favours at Ritual Altars in Map costs #% increased Tribute", [20, 30], "deferring"),
+    l("Ritual", 1, "Deferred Favours back sooner", "Favours Deferred at Ritual Altars in Map reappear #% sooner", [25, 40], "sooner"),
+    l("Ritual", 1, "Rerolls at no cost", "Favours Rerolled at Ritual Altars in Map have #% chance to cost no Tribute", [3, 6], "cost no trib"),
+    l("Ritual", 1, "More magic monsters revived", "Revived Monsters from Ritual Altars in Map have #% increased chance to be Magic", [35, 70], "revived .*magic"),
+    l("Ritual", 1, "More rare monsters revived", "Revived Monsters from Ritual Altars in Map have #% increased chance to be Rare", [25, 40], "revived .*rare"),
+    l("Breach", 1, "Higher Wombgifts", "Wombgifts have #% chance to drop one Level higher in Map", [10, 30], "wombgifts have"),
+    l("Breach", 1, "Vruun more often", "Unstable Breaches in Map have #% increased chance to contain Vruun, Marshal of Xesht", [20, 50], "vruun"),
+    l("Breach", 1, "Stronger rare Breach monsters", "#% increased Effectiveness of Rare Breach Monsters in Map", [5, 20], "of rare breach"),
+    l("Abyss", 1, "More Abyss monsters", "Abysses in Map spawn #% increased Monsters", [20, 30], "abysses .*spawn"),
+    l("Abyss", 1, "Stronger with each closed Pit", "Abyssal Monsters have #% increased Effectiveness for each closed Pit, up to 100%", [8, 12], "closed pit"),
+    l("Abyss", 1, "Abyssal modifiers on monsters", "#% increased chance for Abyssal monsters in Map to have Abyssal Modifiers", [20, 30], "abyssal modif"),
+    l("Delirium", 1, "Fog fades slower", "Delirium Fog in Map dissipates #% faster", [20, 30], "fog .*dissipates"),
+    l("Delirium", 1, "Deeper Delirium", "Delirium Fog in Map applies #% increased Deliriousness to Players", [15, 30], "deliriousness"),
+    l("Delirium", 1, "Delirium bosses more often", "Delirium Encounters in Map are #% more likely to spawn Unique Bosses", [15, 30], "delirium enc"),
+    l("Delirium", 1, "More mirror shards", "Delirium Fog in Map spawns #% increased Mirror Shards", [12, 26], "mirror sh"),
+    l("Expedition", 1, "Wider explosives", "#% increased Expedition Explosive Area of Effect in Map", [5, 10], "explosive area"),
+    l("Expedition", 1, "Logbooks", "#% increased Quantity of Expedition Logbooks dropped by Runic Monsters in Map", [15, 25], "logbooks"),
+    l("Expedition", 1, "More Runic monsters", "Map contains #% increased number of Runic Monster Markers", [15, 25], "monster mark"),
+    l("Expedition", 1, "More Verisium", "Monsters from Verisium Remnants drop #% increased Verisium", [15, 25], "from verisium"),
+    l("Expedition", 1, "First Runic monsters are rare", "The first unearthed Runic Monster will be a Rare Monster in Map", [1, 2], "unearthed"),
+    l("Expedition", 1, "Verisium Sentries", "Expeditions contain 1 Additional Verisium Sentry in Map", [1, 2], "verisium sent"),
+    l("Expedition", 1, "Expedition monster rarity", "#% increased Expedition Monster Rarity in Map", [15, 25], "expedition monster"),
+    l("Expedition", 1, "Buried Strongboxes", "Expeditions contain 1 buried Strongbox in Map", [1, 2], "buried strong"),
+    l("Expedition", 1, "Vaal Relics", "Expeditions contain 1 Vaal Relic in Map", [1, 2], "vaal relic"),
+    l("Expedition", 1, "Runic monsters twice", "Expeditions have #% Surpassing chance to Duplicate Runic Monsters in Map", [30, 40], "duplicate runic"),
+    l("Temple", 1, "Larger packs at Beacons", "#% increased Pack Size for Monsters around Vaal Beacons in Map", [10, 30], "pack size for"),
+    l("Temple", 1, "Extra pack at Beacons", "# extra pack of Monsters around Vaal Beacons in Map", null, "\\d extra pack"),
+    l("Temple", 1, "Maybe an extra pack at Beacons", "#% chance for an extra packs of Monsters around Vaal Beacons in Map", [30, 60], "an extra pack"),
+    l("Temple", 1, "Beacons call more monsters", "#% increased chance Vaal Beacons summon additional Monsters in Map", [25, 50], "beacons summon"),
+    l("Temple", 1, "Beacon boss", "#% chance to add a Vaal Beacon Unique Monster to the Map", [10, 25], "beacon unique"),
+    l("Temple", 1, "Rare Beacon chests", "#% increased chance Vaal Beacon Chests are Rare in Map", [30, 60], "beacon chests"),
+    l("Overseer", 0, "Experience from the boss", "Map Bosses grant #% increased Experience", [40, 80], "bosses grant"),
+  ].map((x) => ({ ...x, noGuide: true })),
 ];
 
 export const TYPES: Array<{ type: TabletType; adds: string; use: string }> = [
@@ -180,7 +220,7 @@ export function readTablet(item: ParsedItem): TabletRead {
     return [{ line, value, top: hi > 0 && value >= lo + (hi - lo) * 0.7 }];
   });
   const wanted = lines.filter((x) => x.line.grade === 2);
-  const helps = lines.filter((x) => x.line.grade === 1);
+  const helps = lines.filter((x) => x.line.grade === 1 && !x.line.noGuide);
   const uses = used ? used.value : null;
   const worn = uses != null && uses < 10 && uses > 0;
   const base = { type, uses, lines };
@@ -213,7 +253,7 @@ export function readTablet(item: ParsedItem): TabletRead {
     (s) =>
       s.ref !== used?.ref &&
       !/^Adds |^Empowers the Map Boss/.test(s.ref) &&
-      !lines.some((x) => x.line.ref === s.ref),
+      !lines.some((x) => x.line.ref === s.ref && !x.line.noGuide),
   );
   if (unrated) {
     return {
