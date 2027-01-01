@@ -1,3 +1,9 @@
+**1.237: The Craft page opens faster**
+
+- **The Craft page opens in about a third of the time.** It plays out some 2,000 ways to craft a piece and froze for nearly a second while it did. It now drops the hopeless ones after a few tries. The best way and its odds came out the same on all 25 real cases it was checked on. Character, Craft.
+- What to fix opens a little faster too.
+- If you never told the app your class but named Eclipse, Shadow Assault, Blade of Night or Ethereal Knives as a skill, it takes you for an Eclipse Assassin and shows that play guide. Character, Play.
+
 **1.236: Gems that bring a lot come before gear**
 
 - **What to fix tells you which gem to raise**, from the gems you read in, without a build code: to what level, what the uncut gem costs and which attributes it needs. Character, What to fix.

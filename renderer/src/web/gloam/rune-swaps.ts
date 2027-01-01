@@ -140,6 +140,14 @@ export const isBound = (rune: string) =>
 /** the plain ones may go in as often as you like */
 export const PLAIN = /^((Lesser|Greater|Perfect) )?\w+ Rune$/;
 
+type Guess = ReturnType<typeof guessOn>;
+function remember(guess: Guess): Guess {
+  const had = new Map<string, ReturnType<Guess>>();
+  return (text) => {
+    if (!had.has(text)) had.set(text, guess(text));
+    return had.get(text)!;
+  };
+}
 const RUNE_LINE = /^(?!\{).* \(rune\)\s*$/;
 /**
  * One rune in each piece you read in, without a build code: off your panel and
@@ -149,6 +157,8 @@ export function guessRune(
   cfg: GloamConfig,
   rune: string,
   ex: number,
+  /** the same pieces come up with every rune */
+  asked = new Map<string, Guess>(),
 ): RuneSlot[] {
   const noBlock = shieldless(cfg);
   return RUNE_SLOTS.flatMap((slot): RuneSlot[] => {
@@ -159,7 +169,8 @@ export function guessRune(
     if (noBlock && /Block chance/.test(does)) return [];
     const text = w.text.split(/\r?\n/);
     const had = text.filter((l) => RUNE_LINE.test(l));
-    const guess = guessOn(cfg, w, w.text);
+    const guess = asked.get(slot) ?? remember(guessOn(cfg, w, w.text));
+    asked.set(slot, guess);
     const plus = (more: string[]) =>
       guess(
         `${text.join("\n").trimEnd()}\n--------\n{ Suffix Modifier "Rune" }\n${more.join("\n")}`,
@@ -221,11 +232,12 @@ export function guessRune(
 /** Every rune your budget buys, tried that way */
 export function guessRunes(cfg: GloamConfig, priceOf: PriceOf): RuneSlot[] {
   const slots = new Map<string, RuneSlot>();
+  const asked = new Map<string, Guess>();
   for (const rune of allRunes()) {
     const ex = priceOf(rune);
     if (!ex || ex > (cfg.budgetEx || 1) || pointless(rune, ex, priceOf))
       continue;
-    for (const s of guessRune(cfg, rune, ex)) {
+    for (const s of guessRune(cfg, rune, ex, asked)) {
       const at = slots.get(s.slot) ?? { ...s, tries: [] };
       at.tries.push(...s.tries.filter((t) => both(t.gain) > 0.005));
       slots.set(s.slot, at);

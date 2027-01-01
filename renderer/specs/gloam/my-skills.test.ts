@@ -47,6 +47,11 @@ describe("skills without a build code", () => {
     const cfg = defaultGloam();
     cfg.chars[0].className = "Shadow";
     expect(coachFor(cfg)).not.toBeNull();
+    // nothing said of the class: its skills give it away, but silence doesn't
+    const blank = defaultGloam();
+    expect(coachFor(blank)).toBeNull();
+    setSkills(blank, [named("Eclipse")]);
+    expect(coachFor(blank)).not.toBeNull();
     const before = { ...cfg.weights };
     setSkills(cfg, [named("Spark"), named("Orb of Storms")]);
     // a Shadow who casts is no Eclipse Assassin

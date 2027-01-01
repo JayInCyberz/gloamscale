@@ -172,11 +172,17 @@ const bone =
     const first = draw(pool, s.mods, 3, dice, side);
     if (!first) return false;
     let best = first;
-    let top = worth([...s.mods, first]);
+    const withIt = (m: Piece) => {
+      s.mods.push(m);
+      const w = worth(s.mods);
+      s.mods.pop();
+      return w;
+    };
+    let top = withIt(first);
     for (let i = 0; i < 2; i += 1) {
       const m = draw(pool, s.mods, 3, dice, first.side);
       if (!m) break;
-      const w = worth([...s.mods, m]);
+      const w = withIt(m);
       if (w > top) [best, top] = [m, w];
     }
     s.mods.push({ ...best, bone: true });
