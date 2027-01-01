@@ -35,6 +35,104 @@ export interface WeaponDamage {
   bonus: number;
   /** levels it adds to attack skills, missing on weapons saved before 1.24 */
   levels?: number;
+  /** what else on it adds to your damage */
+  rest?: Rest;
+}
+
+/** Mods that add to a hit without standing in the weapon's own numbers, in % */
+export interface Rest {
+  /** the average of "Adds # to #" */
+  flat: PerKind;
+  /** of all your damage, as extra; or of one kind of it */
+  extra: PerKind;
+  /** "increased" damage of a kind */
+  inc: PerKind;
+  /** penetration, of every hit and of this weapon's hits only */
+  pen: PerKind;
+  ownPen: PerKind;
+}
+type PerKind = Partial<Record<string, number>>;
+
+/**
+ * "Increased" from tree and gems on a levelled character: on 11 real builds 60%
+ * more of it was worth 7 to 36%, so a usual amount of 200% stands in for it.
+ */
+const TREE_INC = 200;
+/** what a map boss resists, as Path of Building has it */
+const BOSS_RES = 30;
+const ELE = ["Fire", "Cold", "Lightning"];
+
+const REST: Array<[keyof Rest, RegExp]> = [
+  ["flat", /^Adds \S+ to \S+ (Fire|Cold|Lightning) Damage$/i],
+  [
+    "extra",
+    /^Gain \S+ of (?:(Elemental|Physical) )?Damage as Extra \w+ Damage$/,
+  ],
+  ["inc", /^\S+ increased (Elemental) Damage with Attacks$/],
+  ["inc", /^\S+ increased (Elemental|Fire|Cold|Lightning|Chaos) Damage$/],
+  ["pen", /^Damage Penetrates \S+ (\w+) Resistances?$/],
+  ["ownPen", /^Hits with this Weapon Penetrate \S+ (\w+) Resistances?$/],
+];
+export function restOf(mods: Array<{ text: string; value: number }>): Rest {
+  const out: Rest = { flat: {}, extra: {}, inc: {}, pen: {}, ownPen: {} };
+  for (const { text, value } of mods) {
+    for (const [what, re] of REST) {
+      const m = re.exec(text);
+      if (!m) continue;
+      const kind = m[1] ?? "All";
+      out[what][kind] = (out[what][kind] ?? 0) + value;
+      break;
+    }
+  }
+  return out;
+}
+
+/**
+ * What all of that makes of your hits, 1.1 = 10% more. Only good to compare with
+ * itself. `around`: the mods of everything that is no weapon.
+ */
+export function restFactor(
+  held: WeaponDamage[],
+  around: Array<{ text: string; value: number }> = [],
+): number {
+  const other = restOf(around);
+  const rests = held.map((w) => w.rest ?? restOf([]));
+  const all = (what: "extra" | "inc" | "pen", kind: string) =>
+    [other, ...rests].reduce((a, r) => a + (r[what][kind] ?? 0), 0);
+  const flat = (r: Rest) => ELE.reduce((a, k) => a + (r.flat[k] ?? 0), 0);
+  const total = held.reduce(
+    (a, w) => a + w.phys + w.ele + (w.chaos ?? 0) + flat(other),
+    0,
+  );
+  if (!total) return 1;
+  const share = (f: (w: WeaponDamage, r: Rest) => number) =>
+    held.reduce((a, w, i) => a + f(w, rests[i]), 0) / total;
+  const of: Record<string, number> = {
+    All: 1,
+    Physical: share((w) => w.phys),
+    Chaos: share((w) => w.chaos ?? 0),
+    Elemental: share((w) => w.ele + flat(other)),
+  };
+  for (const k of ELE)
+    of[k] = share((_, r) => (r.flat[k] ?? 0) + (other.flat[k] ?? 0));
+  const sum = (kinds: string[], f: (k: string) => number) =>
+    kinds.reduce((a, k) => a + of[k] * f(k), 0);
+  const own = share((_, r) =>
+    ELE.reduce(
+      (a, k) =>
+        a + ((r.flat[k] ?? 0) + (other.flat[k] ?? 0)) * (r.ownPen[k] ?? 0),
+      0,
+    ),
+  );
+  return (
+    (1 + sum(["All", "Elemental", "Physical"], (k) => all("extra", k)) / 100) *
+    (1 +
+      sum(["Elemental", "Chaos", ...ELE], (k) => all("inc", k)) /
+        (100 + TREE_INC)) *
+    (1 +
+      (sum(["Elemental", ...ELE], (k) => all("pen", k)) + own) /
+        (100 - BOSS_RES))
+  );
 }
 
 /** They cast, so their few attack numbers say nothing */
@@ -68,6 +166,11 @@ export function damageOf(item: ParsedItem): WeaponDamage | null {
       .reduce((a, s) => a + (s.roll?.value ?? 0), 0);
   const bonus = sum(/^\+?#% to Critical Damage Bonus$/);
   const levels = sum(LEVELS);
+  const rest = restOf(
+    item.newMods
+      .flatMap((m) => m.stats)
+      .map((s) => ({ text: s.stat.ref, value: s.roll?.value ?? 0 })),
+  );
   const now = item.quality ?? 0;
   const later = item.isCorrupted ? now : Math.max(20, now);
 
@@ -82,6 +185,7 @@ export function damageOf(item: ParsedItem): WeaponDamage | null {
       crit: item.weaponCRIT,
       bonus,
       levels,
+      rest,
     };
   }
   // an item from Path of Building, or a unique: work them out
@@ -102,6 +206,7 @@ export function damageOf(item: ParsedItem): WeaponDamage | null {
     ),
     bonus,
     levels,
+    rest,
   };
 }
 
@@ -116,6 +221,7 @@ export const wornDamage = (w: WornItem): WeaponDamage | null =>
             (a, m) => (m.key === "meleeLevel" ? a + m.value : a),
             0,
           ),
+        rest: w.damage.rest ?? restOf(w.mods),
       }
     : null;
 
@@ -204,8 +310,15 @@ export interface DamageRow {
   alone: number;
   /** the weapon in your other hand counts too */
   two: boolean;
-  /** where `alone` comes from; the four multiply */
-  parts: { hit: number; speed: number; crits: number; levels: number };
+  /** where `alone` comes from; they multiply */
+  parts: {
+    hit: number;
+    speed: number;
+    crits: number;
+    levels: number;
+    /** see Rest */
+    rest: number;
+  };
 }
 
 const setOf = (slot: string) => slot.replace(/ (main|off) hand$/, "");
@@ -233,6 +346,7 @@ export function compareWeapons(
       speed: a.aps / b.aps - 1,
       crits: a.crits / b.crits - 1,
       levels: (1 + level) ** ((next.levels ?? 0) - (damage.levels ?? 0)) - 1,
+      rest: restFactor([next]) / restFactor([damage]) - 1,
     };
     const other = held.find(
       (w) => w.slot !== slot && setOf(w.slot) === setOf(slot),
@@ -240,12 +354,17 @@ export function compareWeapons(
     // levels help the skill, so both hands get them
     const now = other ? perSecondOfTwo(damage, other, c) : b.perSecond;
     const then = other ? perSecondOfTwo(next, other, c) : a.perSecond;
+    const rest = other
+      ? restFactor([next, other]) / restFactor([damage, other])
+      : 1 + parts.rest;
     return [
       {
         slot,
         worn: damage,
-        more: (then / now) * (1 + parts.levels) - 1,
-        alone: (a.perSecond / b.perSecond) * (1 + parts.levels) - 1,
+        more: (then / now) * (1 + parts.levels) * rest - 1,
+        alone:
+          (a.perSecond / b.perSecond) * (1 + parts.levels) * (1 + parts.rest) -
+          1,
         two: other != null,
         parts,
       },

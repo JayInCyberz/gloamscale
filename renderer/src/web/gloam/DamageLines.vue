@@ -245,6 +245,7 @@ const from = (r: DamageRow) =>
       ["speed", r.parts.speed],
       ["crits", r.parts.crits],
       ["levels", r.parts.levels],
+      ["other mods", r.parts.rest],
     ] as const
   )
     .filter(([, n]) => Math.abs(n) >= 0.015)

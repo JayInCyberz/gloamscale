@@ -10,6 +10,7 @@
 //   damage, attack speed, crit and melee levels of the piece in place of the old.
 import {
   ALL_SKILLS,
+  SKILL_SPEED,
   Element,
   ELEMENTS,
   RES_CAP,
@@ -20,7 +21,14 @@ import { givesOf } from "./build";
 import { spellPower } from "./spell-damage";
 import type { Full } from "./full-damage";
 import type { PlayStyle } from "./style";
-import { CritFrom, critNow, PER_LEVEL, stepsOf, wornDamage } from "./damage";
+import {
+  CritFrom,
+  critNow,
+  PER_LEVEL,
+  restFactor,
+  stepsOf,
+  wornDamage,
+} from "./damage";
 
 export interface Gain {
   /** 0.05 = 5% more; null when it can't be worked out */
@@ -56,7 +64,8 @@ export const sum = (mods: ScoredMod[], key: string) =>
   mods.reduce(
     (a, m) =>
       (m.key === key && !FOR_SPELLS.test(m.text)) ||
-      (/^(melee|proj)Level$/.test(key) && ALL_SKILLS.test(m.text))
+      (/^(melee|proj)Level$/.test(key) && ALL_SKILLS.test(m.text)) ||
+      (key === "castSpeed" && SKILL_SPEED.test(m.text))
         ? a + m.value
         : a,
     0,
@@ -147,8 +156,16 @@ function damageAround(me: Me, next: ScoredMod[], old: ScoredMod[]) {
   }
   if (!now) return null;
   const level = held[0].dagger ? PER_LEVEL.dagger : PER_LEVEL.other;
+  const rest = (mods: ScoredMod[]) =>
+    restFactor(
+      held.map((h) => h.d),
+      mods,
+    );
+  const mods = around.flat();
+  const kept = mods.filter((m) => !old.includes(m));
   return (
     (then / now) *
+      (rest([...kept, ...next]) / rest(mods)) *
       ((speed + change(key("attackSpeed")) / 100) / speed) *
       (1 + level) ** change(key(levelKey(me.style))) -
     1

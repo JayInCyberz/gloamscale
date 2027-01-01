@@ -1,6 +1,6 @@
 // About how much more a spell does with other gear on. Rougher than for attacks:
 // the import doesn't say what your tree adds, so a usual amount stands in for it.
-import type { ScoredMod, WornItem } from "./config";
+import { type ScoredMod, SKILL_SPEED, type WornItem } from "./config";
 import { factsOf, type PlayStyle, uselessFor } from "./style";
 
 /** "Increased" from tree and gems on a levelled character, a rule of thumb */
@@ -19,6 +19,7 @@ export function spellPower(
   const sum = (of: (m: ScoredMod) => boolean) =>
     mods.reduce((a, m) => (of(m) ? a + m.value : a), 0);
   const key = (k: string) => sum((m) => m.key === k);
+  const speed = sum((m) => m.key === "castSpeed" || SKILL_SPEED.test(m.text));
   // on a wand or staff it says "more", which multiplies
   const more = mods.reduce(
     (a, m) => (/more Spell Damage/.test(m.text) ? a * (1 + m.value / 100) : a),
@@ -44,7 +45,7 @@ export function spellPower(
     more *
     (1 + inc / (100 + TREE.damage)) *
     (1 + key("extraDmg") / 100) *
-    (1 + key("castSpeed") / (100 + TREE.speed)) *
+    (1 + speed / (100 + TREE.speed)) *
     (1 + grows) ** sum((m) => m.key === "skillLevel" && spell(m)) *
     crits
   );

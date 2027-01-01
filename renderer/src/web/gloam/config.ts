@@ -1,6 +1,7 @@
 // Settings of the Gloamscale panels. Imports nothing that needs the config, so
 // it can load early.
 import type { GearRead } from "./gear-read";
+import type { Rest } from "./damage";
 import type { Reading } from "./progress";
 import { emptyPurse, type Goal, type Pace, type Purse } from "./goals";
 import type { Craft } from "./craft-log";
@@ -101,6 +102,7 @@ export interface WornItem {
     bonus: number;
     chaos?: number;
     levels?: number;
+    rest?: Rest;
   } | null;
   /** resistance from its runes, since version 1.13; they are lost with the piece */
   runes?: Partial<Record<Element, number>>;
@@ -623,6 +625,9 @@ export interface ScoredMod {
 
 /** every attack uses one of these, and "all Skills" is everybody's */
 export const ALL_SKILLS = /to Level of all (Attack )?Skills$/;
+
+/** and this counts for attacks and spells alike */
+export const SKILL_SPEED = /increased Skill Speed$/;
 
 /** "left ring" inside a sentence, but "Set I main hand" keeps its capitals */
 /** gloves and boots are worn as a pair: "your gloves have", "your belt has" */
