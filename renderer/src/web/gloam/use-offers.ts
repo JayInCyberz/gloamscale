@@ -126,7 +126,7 @@ export const useOffers = createGlobalState(() => {
   watch(
     [trying, () => cfg.value.worn, () => cfg.value.character?.code],
     async () => {
-      if (!trying.value) return;
+      if (!trying.value && cfg.value.character?.code) return;
       const read = await Promise.all(
         cfg.value.worn.map(async (w) => [
           w.slot,
@@ -135,9 +135,11 @@ export const useOffers = createGlobalState(() => {
       );
       texts.value = Object.fromEntries(read.filter(([, t]) => t));
     },
+    { immediate: true },
   );
   const sure = computed(() =>
-    trying.value && ready.value
+    // without a build code it is worked out at once, so no press is needed
+    (trying.value || !cfg.value.character?.code) && ready.value
       ? rankSure(cfg.value, texts.value, itemEx, cfg.value.budgetEx || 1)
       : { rows: [], left: 0 },
   );
