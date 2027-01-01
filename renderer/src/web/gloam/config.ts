@@ -146,6 +146,8 @@ export interface CharacterInfo {
   /** passive points the code's tree uses, the weapon sets' shared ones once;
    * missing when the tree couldn't be counted */
   treePoints?: number;
+  /** of those, the ones that count for weapon set I or II only */
+  setPoints?: [number, number];
   /** the code named no resistance penalty for the campaign, so this one was counted */
   penalty?: number;
   /** not you but the build on the planner; never saved */

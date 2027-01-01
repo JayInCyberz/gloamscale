@@ -5,6 +5,7 @@ import type { GloamConfig, TreeSpec } from "@/web/gloam/config";
 import {
   feedsOf,
   gearWhy,
+  grantedBy,
   layersOf,
   rulesFor,
   sayDamage,
@@ -125,6 +126,18 @@ describe("why a build works", () => {
     expect(
       feeds(["Rapid Shot"], ["Fragmentation Rounds"]).filter((x) => x.missing),
     ).toEqual([]);
+  });
+  it("counts a skill that a passive point brings", () => {
+    const cfg = build(["Shadow Assault"], ["Eclipse"]);
+    const stealth = (granted?: string[]) =>
+      feedsOf(cfg, why, granted).find((f) => f.what === "Stealth");
+    expect(stealth()?.missing).toBe(true);
+    // First Blood
+    const spec = { nodes: [19530, 1] } as unknown as TreeSpec;
+    const granted = grantedBy(tree, spec);
+    expect(granted).toEqual(["Bloodstalker"]);
+    expect(stealth(granted)).toMatchObject({ from: ["Bloodstalker"] });
+    expect(grantedBy(tree, null)).toEqual([]);
   });
   it("knows what shatters a wall", () => {
     const all = feeds(

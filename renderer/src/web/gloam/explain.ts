@@ -197,16 +197,35 @@ const BY_NATURE: Record<string, string> = {
 const SETS_OFF =
   /your ([\w, ]+?) will (?:instantly )?(?:shatter|detonate|explode)/i;
 
-export function feedsOf(cfg: GloamConfig, data: WhyData): Feed[] {
+/** Skills that come with a passive point, which a build's list of gems can lack */
+export const grantedBy = (tree: TreeData, spec: TreeSpec | null): string[] =>
+  (spec?.nodes ?? []).flatMap((id) =>
+    (tree.nodes.get(id)?.stats ?? []).flatMap(
+      (l) => /^Grants Skill: (.+)$/.exec(l)?.[1] ?? [],
+    ),
+  );
+
+export function feedsOf(
+  cfg: GloamConfig,
+  data: WhyData,
+  granted: string[] = [],
+): Feed[] {
   const skills = cfg.character?.skills ?? [];
-  const names = uniq(skills.map((s) => s.name));
+  const names = uniq([...skills.map((s) => s.name), ...granted]);
   const parts = uniq([...names, ...skills.flatMap((s) => s.supports)]);
   const { main } = styleOf(cfg);
   const out: Feed[] = [];
   for (const [what, [says, rule, else_]] of Object.entries(THINGS)) {
-    const to = parts.filter((n) => data.links[n]?.[1].includes(what));
+    // the game marks these itself; some also profit from it
+    const gives = (n: string) =>
+      what === "Stealth" && !!factsOf(n)?.kinds.has("GrantsStealth");
+    const to = parts.filter(
+      (n) => data.links[n]?.[1].includes(what) && !gives(n),
+    );
     if (!to.length) continue;
-    let from = parts.filter((n) => data.links[n]?.[0].includes(what));
+    let from = parts.filter(
+      (n) => data.links[n]?.[0].includes(what) || gives(n),
+    );
     const kind = BY_NATURE[what];
     if (!from.length && kind)
       from = names.filter((n) => {

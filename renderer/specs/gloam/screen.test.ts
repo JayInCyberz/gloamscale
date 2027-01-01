@@ -238,6 +238,26 @@ describe("naming and pricing what was read", () => {
       ).tags;
     expect(list(false).map((t) => t.tone)).toEqual(["best", "low", "good"]);
     expect(list(false)[0].boon?.gives).toBe("+10 Spirit");
+    // it can stand beside something that buys far more
+    const legacy = priceRewards(
+      {
+        kind: "remnant",
+        labels: [row("Uhtred's Boon", "Stone"), row("Aldur's Legacy", "Stone")],
+      },
+      book,
+      1,
+      NONE,
+      help({
+        boon: (n) => boonNamed(n) && { gives: "+10 Spirit", have: false },
+        worth: (n) =>
+          n === "Aldur's Legacy" ? { ex: 90_000, thin: true } : null,
+        boonEx: 1700,
+      }),
+    ).tags;
+    expect(legacy.map((t) => [t.tone, t.beats])).toEqual([
+      ["good", undefined],
+      ["best", true],
+    ]);
     // took it before: back to the money
     expect(list(true).map((t) => t.tone)).toEqual(["low", "low", "best"]);
   });

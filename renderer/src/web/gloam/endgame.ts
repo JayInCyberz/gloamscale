@@ -905,7 +905,7 @@ export const PATHS: Path[] = [
             why: "Take one more Remnant and Double. The mods stack, and so do the loot and the danger.",
           },
         ],
-        pick: "Chests until your resistances are capped, then try Remnants one at a time. A rare one with ten runes can offer a Boon: a permanent bonus that can't be bought, so take it.",
+        pick: "Chests until your resistances are capped, then try Remnants one at a time. A rare one with ten runes can offer a Boon: a permanent bonus that can't be bought. Take it, unless Aldur's Legacy is on offer too: that one sells for hundreds of divines.",
         undo: "free",
       },
     ],
