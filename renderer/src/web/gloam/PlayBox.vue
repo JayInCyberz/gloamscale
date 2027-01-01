@@ -19,9 +19,10 @@
       </select>
     </label>
     <p v-else class="text-gray-400">
-      Read in your character and it goes by your skills. Until then it goes by
-      your class.
+      Read in your character or name your skills, and it goes by them. Until
+      then it goes by your class.
     </p>
+    <skill-picker v-if="!cfg.character" />
     <p v-if="traits.length" class="text-gray-400">
       Seen on your character: {{ traits.join(", ") }}.
     </p>
@@ -44,6 +45,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import UiToggle from "@/web/ui/UiToggle.vue";
+import SkillPicker from "./SkillPicker.vue";
 import { AppConfig, saveConfig } from "../Config";
 import type { PlayConfig } from "./config";
 import {
@@ -51,6 +53,7 @@ import {
   factsOf,
   freshWeights,
   mainSkill,
+  mySkills,
   playOf,
   sayStyle,
   styleOf,
@@ -83,7 +86,7 @@ const hard = computed({
 });
 const choices = computed(() => [
   ...new Set(
-    (cfg.value.character?.skills ?? [])
+    mySkills(cfg.value)
       .map((s) => s.name)
       .filter((n) => {
         const f = factsOf(n);

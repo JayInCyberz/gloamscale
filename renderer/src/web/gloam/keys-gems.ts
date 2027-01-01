@@ -4,7 +4,7 @@ import { ItemCategory, ParsedItem } from "@/parser";
 import { LOGBOOK } from "./bosses";
 import { attrsShort, type GloamConfig } from "./build";
 import { SPIRIT_GEMS } from "./spirit-gems";
-import { mainSkill } from "./style";
+import { mainSkill, mySkills } from "./style";
 import { gemAttrs, listed, needsLevel } from "./suggest";
 import { ascendancyPointsByAreaLevel } from "@/web/price-check/filters/create-item-filters";
 import { aOrAn } from "./words";
@@ -22,21 +22,24 @@ function sayGem(name: string, cfg: GloamConfig, level: number): string {
   if (from > level)
     return `A level ${to} gem needs character level ${from}, and you are ${level}. Until then it does nothing for you.`;
   const main = mainSkill(cfg);
-  const lifts = (cfg.character?.skills ?? [])
+  const lifts = mySkills(cfg)
     .filter(
-      (s) => s.level < to && SPIRIT_GEMS.has(s.name) === (kind === "Spirit"),
+      (s) =>
+        s.level > 0 &&
+        s.level < to &&
+        SPIRIT_GEMS.has(s.name) === (kind === "Spirit"),
     )
     .sort(
       (a, b) =>
         Number(b.name === main) - Number(a.name === main) || a.level - b.level,
     )
     .map((s) => {
-      const stats = cfg.character!.stats;
+      const stats = cfg.character?.stats ?? {};
       const lack =
         "Dex" in stats ? attrsShort(gemAttrs(s.name, to), stats) : [];
       return `${s.name} (now ${s.level}${lack.length ? `, needs ${listed(lack.map((l) => `${l.more} more ${l.name}`))} first` : ""})`;
     });
-  if (cfg.character?.skills.length)
+  if (cfg.character?.skills.length || lifts.length)
     return lifts.length
       ? `It would lift one of yours to level ${to}: ${listed(lifts)}.`
       : `All your ${kind.toLowerCase()} gems are at level ${to} or higher, so it is one to sell.`;

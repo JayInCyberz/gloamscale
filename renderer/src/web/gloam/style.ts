@@ -132,10 +132,14 @@ export function setStrongest(
 /** so many times as strong as the one the code points at, and that one was no choice */
 const FAR = 3;
 
+/** From your build, or the ones you named as long as there is none */
+export const mySkills = (cfg: GloamConfig): SkillInfo[] =>
+  cfg.character?.skills ?? cfg.readSkills ?? [];
+
 /** The skill the damage comes from: yours to say, then the import, then the
  * engine's word, then a guess */
 export function mainSkill(cfg: GloamConfig): string | null {
-  const skills = cfg.character?.skills ?? [];
+  const skills = mySkills(cfg);
   const said = playOf(cfg).main;
   if (said && skills.some((s) => s.name === said)) return said;
   // the numbers go by this one then, so the words have to as well
@@ -205,7 +209,7 @@ const noShield = (stats: Record<string, number>) =>
 export function styleOf(cfg: GloamConfig): PlayStyle {
   const className = classNow(cfg) || "Shadow";
   const kit = KITS[className];
-  const skills = cfg.character?.skills ?? [];
+  const skills = mySkills(cfg);
   const all = skills.map((s) => factsOf(s.name));
   const known = all.filter((f) => f != null);
   const main = mainSkill(cfg);
@@ -228,7 +232,9 @@ export function styleOf(cfg: GloamConfig): PlayStyle {
   const eclipse = isEclipse(cfg);
   const play = playOf(cfg);
   return {
-    sure: known.length > 0 && known.length === all.length,
+    // those you named need not be all
+    sure:
+      Boolean(cfg.character) && known.length > 0 && known.length === all.length,
     known: known.length > 0,
     main,
     way,
@@ -394,7 +400,7 @@ export function wrongWeapon(
   const held = styleOf(cfg).held;
   // hands never read in say nothing
   if (!held.length) return [];
-  return (cfg.character?.skills ?? []).flatMap(({ name }) => {
+  return mySkills(cfg).flatMap(({ name }) => {
     const f = factsOf(name);
     return !f?.weapons.length ||
       f.weapons.includes("Unarmed") ||
@@ -470,6 +476,13 @@ function harder(w: Record<string, number>) {
 }
 
 /** After an import or another setting. Your own priorities always stay. */
+/** Names your skills, and priorities nobody moved follow along */
+export function setSkills(cfg: GloamConfig, skills: SkillInfo[]) {
+  const was = untouched(cfg, classNow(cfg));
+  cfg.readSkills = skills;
+  freshWeights(cfg, was);
+}
+
 export function freshWeights(
   cfg: GloamConfig,
   was = untouched(cfg, classNow(cfg)),

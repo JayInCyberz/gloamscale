@@ -12,7 +12,14 @@ import { computed, shallowRef, watch } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import { ItemCategory, ItemRarity, parseClipboard, ParsedItem } from "@/parser";
 import { AppConfig, saveConfig } from "@/web/Config";
-import { gearOn, keptUp, stillToRead, takeIn, takeJewel } from "./gear-read";
+import {
+  gearOn,
+  keptUp,
+  stillToRead,
+  takeIn,
+  takeJewel,
+  takeSkill,
+} from "./gear-read";
 import { MainProcess } from "@/web/background/IPC";
 import { useLeagues } from "@/web/background/Leagues";
 import { usePoeninja } from "@/web/background/Prices";
@@ -33,7 +40,7 @@ import {
   scoreMods,
   verdict,
 } from "./build";
-import { playOf, styleOf } from "./style";
+import { playOf, setSkills, styleOf } from "./style";
 import { selfFound } from "./self-found";
 import { useLedger } from "./use-ledger";
 import { isTablet, isWaystone, readTablet, readWaystone } from "./maps";
@@ -88,6 +95,8 @@ import { useCombos } from "./use-combos";
 import { useNeeds } from "./use-needs";
 import { aOrAn } from "./words";
 
+const isGem = (i: ParsedItem) =>
+  i.category === ItemCategory.Gem || i.category === ItemCategory.MetaGem;
 const LABEL = {
   BUY: "Buy",
   FLIP: "Flip",
@@ -819,6 +828,18 @@ export const useLive = createGlobalState(() => {
       const took = takeJewel(item.value, cfg.readJewels ?? [], cfg.gearRead!);
       if (took.jewels && took.read) {
         cfg.readJewels = took.jewels;
+        cfg.gearRead = took.read;
+        saveConfig();
+      }
+      const left = stillToRead(cfg.gearRead!).length;
+      gear.value = { say: took.say, left, ok: took.ok };
+      return true;
+    }
+    // a build code knows your skills better
+    if (isGem(item.value) && !cfg.character) {
+      const took = takeSkill(item.value, cfg.readSkills ?? [], cfg.gearRead!);
+      if (took.skills && took.read) {
+        setSkills(cfg, took.skills);
         cfg.gearRead = took.read;
         saveConfig();
       }

@@ -328,6 +328,7 @@ export const PER_CHAR = [
   "farmTier",
   "myTree",
   "readJewels",
+  "readSkills",
   "targetTree",
   "guide",
   "follow",
@@ -412,6 +413,8 @@ export interface GloamConfig {
   gearRead?: GearRead | null;
   /** jewels read in that way; a build code has its own */
   readJewels?: WornJewel[];
+  /** skills you named or read in, without their supports; level 0: not known */
+  readSkills?: SkillInfo[];
   /** below this many exalted an item is not worth a stash slot */
   minSellEx: number;
   campaignDone: string[];
