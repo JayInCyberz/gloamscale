@@ -1,8 +1,11 @@
+**1.191: Open prefixes and suffixes are back on imported gear**
+
+- **Fix:** 1.190 hid which prefixes and suffixes are open on gear from a poe.ninja build. They are back, and the new Exalted Orb step goes by them: it only counts mods that can still land. A piece with lines the tables don't know says nothing instead of guessing.
+
 **1.190: Room for one more mod on what you wear**
 
 - New step under What to fix: **rares you wear that aren't full.** An Exalted Orb adds a mod and takes nothing away. The step names the piece where it pays most, the orb your budget carries, how often the new mod helps you and what to hope for. Pieces the app says to replace are left out.
-- **Fix:** with a build from poe.ninja, every rare piece under Your gear said "3 open suffixes", full ones too. They are counted from the piece's own lines now.
-- For both, load your build once more on the Character page (poe.ninja page or build code). A piece saved with "I wear this" has to be saved again.
+- For this, load your build once more on the Character page (poe.ninja page or build code). A piece saved with "I wear this" has to be saved again.
 
 **1.189: What a Bloodvial or an essence does for you**
 

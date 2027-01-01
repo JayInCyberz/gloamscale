@@ -453,8 +453,7 @@ export function wornFrom(
   extra: Pick<WornItem, "open"> & { emptySockets?: number } = {},
 ): WornItem {
   const s = item.augmentSockets;
-  // an import says it itself; the text made from one calls every mod a prefix
-  const open = "open" in extra ? extra.open : openAffixes(item);
+  const open = extra.open ?? openAffixes(item);
   return {
     slot,
     name: nameOf(item),
@@ -535,6 +534,15 @@ export function openAffixes(item: ParsedItem): WornItem["open"] {
   const p = count("prefix");
   const s = count("suffix");
   if (!(p + s)) return undefined;
+  // text from a build names no sides: they are looked up, and a line that isn't
+  // in the tables counts as a prefix. With too many of those nothing is sure.
+  if (
+    p > 3 &&
+    item.newMods.some(
+      (m) => m.info.generation === "prefix" && m.info.tier == null,
+    )
+  )
+    return undefined;
   return { prefixes: Math.max(0, 3 - p), suffixes: Math.max(0, 3 - s) };
 }
 
