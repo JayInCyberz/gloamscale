@@ -40,6 +40,7 @@ const priceOf = (name: string) => PRICES[name] ?? null;
 const gloves = () => {
   const cfg = defaultGloam();
   cfg.budgetEx = 20;
+  cfg.character = { code: "x" } as typeof cfg.character;
   cfg.worn = [{ slot: "Gloves", name: "x", mods: [], category: "Gloves" }];
   return cfg;
 };
@@ -85,6 +86,30 @@ describe("runes in what you wear", () => {
     expect(slots[0].tries.map((t) => [t.rune, t.gain.survival])).toEqual([
       ["Glacial Rune", -0.02],
     ]);
+  });
+  it("gives each line of a rune its own number", () => {
+    const does = (rune: string, kind: string) => runeDoes(rune, kind);
+    expect(does("Rune of the Prism", "Body Armour")).toBe(
+      "+20% to all Elemental Resistances, -10% to all Maximum Elemental Resistances",
+    );
+    expect(does("Rune of the Blossom", "Body Armour")).toBe(
+      "+50 to Spirit, -1 to Spirit per 2 Levels",
+    );
+    expect(does("Warding Rune of Equinox", "Wand")).toContain(
+      "60% less Mana Regeneration Rate",
+    );
+    expect(does("Idol of Thruldana", "Dagger")).toBe(
+      "Targets can be affected by +1 of your Poisons at the same time, Poisons you inflict deal Damage 10% slower",
+    );
+  });
+  it("turns minutes and milliseconds into seconds", () => {
+    expect(runeDoes("Rebirth Rune", "Helmet")).toBe(
+      "Regenerate 0.4% of maximum Life per second",
+    );
+    expect(runeDoes("Carved Majesty", "Gloves")).toContain("for 4 seconds");
+    expect(runeDoes("Greater Rune of Tithing", "Helmet")).toBe(
+      "1 to 100 Lightning Thorns damage",
+    );
   });
   it("waits until all is known", () => {
     said.runes = {};

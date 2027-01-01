@@ -1,3 +1,10 @@
+**1.209: What a rune does, on every piece it fits**
+
+- Check a rune, soul core or idol and the Item page says what it gives on every kind of piece it goes into.
+- It is also tried on the pieces you read in, without a Path of Building code: what it does for you there, and what it would destroy.
+- Fixed: runes with two effects showed the first one's number on both. The Rune of the Prism said +20% to all Maximum Elemental Resistances; it takes 10% off.
+- Fixed: life a second from a rune read 60 times too high, and some times a thousand times too long.
+
 **1.208: What every currency and key does, and which ones to sell**
 
 - **Check any currency, key or fragment and the Item page says what it does.** About 100 of the 204 that are traded showed only a price: Orbs of Sacrifice, Vaal infusers, Sagas, Starlit Ores, Reliquary Keys, Calamity Fragments, Jeweller's Orbs and more. The words are the game's own. The search (Ctrl + K) has them too.

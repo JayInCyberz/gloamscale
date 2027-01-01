@@ -52,7 +52,7 @@ const unsummed = (text: string) =>
     "",
   );
 /** What you have with another text on that piece, next to now */
-function guessOn(cfg: GloamConfig, w: WornItem, text: string) {
+export function guessOn(cfg: GloamConfig, w: WornItem, text: string) {
   const read = (t: string) => {
     const item = parseClipboard(unsummed(t));
     return item.isOk()
