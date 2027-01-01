@@ -12,6 +12,7 @@ import { computed, shallowRef, watch } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import { ItemRarity, parseClipboard, ParsedItem } from "@/parser";
 import { AppConfig, saveConfig } from "@/web/Config";
+import { gearOn, stillToRead, takeIn } from "./gear-read";
 import { MainProcess } from "@/web/background/IPC";
 import { useLeagues } from "@/web/background/Leagues";
 import { usePoeninja } from "@/web/background/Prices";
@@ -779,6 +780,31 @@ export const useLive = createGlobalState(() => {
       fit.value!.market >= JUNK,
   );
 
+  /** while you read your gear in, a checked piece goes to its slot instead */
+  const gear = shallowRef<{ say: string; left: number; ok: boolean } | null>(
+    null,
+  );
+  function readGear() {
+    const cfg = AppConfig().gloam;
+    gear.value = null;
+    if (!item.value || !gearOn(cfg.gearRead ?? undefined, cfg.charId))
+      return false;
+    const {
+      slot,
+      say,
+      worn: now,
+      read,
+    } = takeIn(item.value, cfg.worn, cfg.gearRead!);
+    if (now && read) {
+      cfg.worn = now;
+      cfg.gearRead = read;
+      saveConfig();
+    }
+    const left = stillToRead(cfg.gearRead!).length;
+    gear.value = { say, left, ok: slot != null };
+    return true;
+  }
+
   MainProcess.onEvent("MAIN->CLIENT::item-text", (e) => {
     if (e.target !== "gloam-quick" && e.target !== "price-check") return;
     spot = e.position;
@@ -786,6 +812,7 @@ export const useLive = createGlobalState(() => {
     const lastAt = checkedAt.value;
     showText(e.clipboard, "game");
     queuePricesFetch();
+    if (readGear()) return;
     if (!item.value || found.value) return;
     // the full price check has its own search, unless only the window is in use
     // someone reads the listings on the other screen, so fetch them there too
@@ -1078,6 +1105,7 @@ export const useLive = createGlobalState(() => {
     sure,
     trend,
     wear,
+    gear,
     askTip,
     fullKey,
     checkMode,

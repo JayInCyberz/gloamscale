@@ -1,3 +1,9 @@
+**1.204: Read your gear in straight from the game**
+
+- **Your gear can be read in straight from the game, without a Path of Building code.** Under Character, What to fix, press Start at "Read your gear in", then press the quick price key on each piece you wear. Each goes to its slot by itself, the tag at the cursor says which slot and how many are left, and nothing is searched. Until now every piece took a check, a look at the page and a press on "I wear this".
+- Weapons go in the order you check them: main hand, off hand, then your second set. A piece that landed in the wrong hand or ring slot is moved with the list beside it, and "Put the old ones back" undoes it all.
+- While you read your gear in, the page stays where it is instead of jumping to the Item page for each piece. It stops by itself after 10 minutes without a piece.
+
 **1.203: Runes that stay for good, and nine things it couldn't read**
 
 - **Runes that stay for good.** The Legacy runes and some others can never be taken out or replaced. The app treated them like any other, and could tell you to put a new rune in place of one. It leaves them alone now, and says so before you put one in.

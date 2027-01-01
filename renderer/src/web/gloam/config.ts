@@ -1,5 +1,6 @@
 // Settings of the Gloamscale panels. Imports nothing that needs the config, so
 // it can load early.
+import type { GearRead } from "./gear-read";
 import type { Reading } from "./progress";
 import { emptyPurse, type Goal, type Pace, type Purse } from "./goals";
 import type { Craft } from "./craft-log";
@@ -404,6 +405,8 @@ export interface GloamConfig {
   levelRes?: true;
   play: PlayConfig;
   worn: WornItem[];
+  /** reading your gear in from the game, piece by piece */
+  gearRead?: GearRead | null;
   /** below this many exalted an item is not worth a stash slot */
   minSellEx: number;
   campaignDone: string[];

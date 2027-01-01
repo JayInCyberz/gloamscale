@@ -21,6 +21,19 @@
         }}
       </p>
     </template>
+    <template v-else-if="gear">
+      <p
+        class="text-lg leading-tight"
+        :class="gear.ok ? 'text-green-400' : 'text-red-400'"
+        data-test="gear-read"
+      >
+        {{ gear.say }}
+      </p>
+      <p class="truncate text-gray-400">{{ title }}</p>
+      <p class="tnum text-gray-300">
+        {{ gear.left ? `${gear.left} to go` : "Every slot is read in" }}
+      </p>
+    </template>
     <div v-else-if="glance" class="flex items-center gap-2">
       <item-art
         :icon="item.info.icon"
@@ -151,6 +164,7 @@ const {
   sure,
   trend,
   wear,
+  gear,
   askTip,
   fullKey,
   unknown,
@@ -212,7 +226,7 @@ watch(
 );
 
 watch(
-  [at, item, big, small, call, busy, error, trend, hint, fewLeft, wear],
+  [at, item, big, small, call, busy, error, trend, hint, fewLeft, wear, gear],
   () =>
     nextTick(() => {
       if (!at.value || !box.value) return;

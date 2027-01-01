@@ -1,4 +1,4 @@
-# Gloamscale 1.203
+# Gloamscale 1.204
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -460,7 +460,7 @@ The app aims at a price that sells within about a day. What you sell shows how c
 1. In Path of Building open Import/Export Build and import your character: passive tree, then items and skills.
 2. Press Generate, then Copy, and paste the code into the Character tab. Do it again after you change gear.
 
-You get your resistances, every roll with its tier, your skills, and a ranked list of what to fix first. **Find one** searches the trade site for that piece within your budget (20 exalted until you change it under Character, Priorities). Without Path of Building, price check each piece you wear and press "I wear this".
+You get your resistances, every roll with its tier, your skills, and a ranked list of what to fix first. **Find one** searches the trade site for that piece within your budget (20 exalted until you change it under Character, Priorities). Without Path of Building, press Start under "Read your gear in" and check each piece you wear in the game once.
 
 **How far you came.** Each time you read your character in, the numbers are kept, and the Character page says what changed since the time before, such as lightning 2% to 45% and level 84 to 86. Click it for every reading. Each character has its own list.
 
