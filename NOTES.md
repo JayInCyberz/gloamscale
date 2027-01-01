@@ -1,3 +1,7 @@
+**1.234: Supports for the skills you named**
+
+- **Supports for the skills you named, no build code needed.** Gems and jewels stayed empty until you pasted a build. Now it lists which supports to buy for the skills you named, with their price and the orb for the socket, which of the gems you read in can go up a level, and which jewel rolls suit your main skill. The app can't see which supports are on a skill already, and says so. Character, Build, Gems and jewels.
+
 **1.233: Name your skills, no build code needed**
 
 - **Name your skills, no build code needed.** Pick the skills you use under Build or How to play, or read the gems in with the quick price key while "Read your gear in" is on. How to play then sorts them by the part they play, you can say which one your damage comes from, and your priorities and the damage numbers follow it: a caster's gear is judged for spells, a minion build's for minions. Before, all of this went by your class until you pasted a build. Character, Build and Play.
