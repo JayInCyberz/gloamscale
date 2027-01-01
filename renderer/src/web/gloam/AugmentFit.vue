@@ -1,6 +1,6 @@
 <template>
-  <section v-if="cfg.character?.code && rune" data-test="augment-fit">
-    <h2>On your build</h2>
+  <section v-if="rune && tried" data-test="augment-fit">
+    <h2>{{ cfg.character?.code ? "On your build" : "On what you wear" }}</h2>
     <p v-if="engine.error && found.left" class="text-gray-400">
       {{ sayTrouble() }}
     </p>
@@ -43,8 +43,21 @@
         >This one stays in for good: nothing can take its place later, so put it
         only in a piece you will keep.</template
       >
-      A new rune destroys the one it replaces. The app counts it against the one
-      you would miss least.
+      <template v-if="cfg.character?.code"
+        >A new rune destroys the one it replaces. The app counts it against the
+        one you would miss least.</template
+      >
+      <template v-else
+        >A new rune destroys the one it replaces. Counted off your panel and the
+        weapons you read in.</template
+      >
+    </p>
+  </section>
+  <section v-if="gives.length" data-test="augment-gives">
+    <h2>What it gives</h2>
+    <p v-for="g in gives" :key="g.does">
+      <span class="text-gray-100">{{ g.on }}</span>
+      <span class="block text-gray-400">{{ g.does }}</span>
     </p>
   </section>
   <section v-else-if="cfg.character?.code && catalyst" data-test="catalyst-fit">
@@ -121,7 +134,7 @@ import { CATALYSTS, rankCatalysts } from "./catalysts";
 import { engine, sayTrouble } from "./full-damage";
 import { both, type Gain, sayGain } from "./gains";
 import { SEEN } from "./line-gains";
-import { isBound, outIsBlind, rankRunes } from "./rune-swaps";
+import { isBound, outIsBlind, rankRunes, runeGives } from "./rune-swaps";
 import { playOf } from "./style";
 import { useMoney } from "./useMoney";
 
@@ -137,6 +150,10 @@ const found = computed(() =>
     ? rankRunes(cfg.value, itemEx, props.name)
     : { slots: [], left: 0 },
 );
+const tried = computed(() =>
+  Boolean(cfg.value.character?.code || cfg.value.worn.length),
+);
+const gives = computed(() => (rune.value ? runeGives(props.name) : []));
 const catalyst = computed(
   () =>
     props.name.endsWith(" Catalyst") &&
@@ -172,7 +189,11 @@ const points = computed(() =>
 );
 const best = computed(() => pickAnoints(points.value.rows, "both").slice(0, 4));
 const say = (g: Gain) =>
-  Math.abs(both(g)) > SEEN ? sayGain(g) : "nothing the numbers show";
+  Math.abs(both(g)) > SEEN
+    ? sayGain(g)
+    : g.damage || g.survival
+      ? "about the same as now"
+      : "nothing the numbers show";
 const tone = (g: Gain) =>
   both(g) > SEEN
     ? "text-green-400"

@@ -5,6 +5,7 @@ import type { GloamConfig } from "./config";
 import { pickSkill, runeAdds, runesIn, skillsOf } from "./full-damage";
 import { both, type Gain } from "./gains";
 import { SEEN } from "./line-gains";
+import { guessOn } from "./sure";
 import { shieldless } from "./prospero";
 import type { PriceOf } from "./runes";
 
@@ -39,18 +40,102 @@ const linesFor = (rune: string, category: string) =>
   (ITEM_BY_REF("ITEM", rune)?.[0]?.augment ?? []).filter((l) =>
     (l.categories as string[]).includes(category),
   );
+/** The list keeps some numbers per minute and some times in milliseconds */
+function asShown(n: number, line: string): string {
+  const real =
+    /# seconds/.test(line) && n >= 1000
+      ? n / 1000
+      : /(Regenerat(e|ed|ion)|^Lose) .*per second/i.test(line) && n >= 20
+        ? n / 60
+        : n;
+  return String(Math.round(real * 100) / 100);
+}
 /** "+22% to Cold Resistance" */
-export function runeDoes(rune: string, category: string): string {
+export function runeDoes(
+  rune: string,
+  category: string,
+  /** just this line of it */
+  at?: number,
+): string {
+  // each line holds the numbers of all of them: its own come in their turn, and
+  // one without a number has a place among them too
+  let next = 0;
   return linesFor(rune, category)
     .map((l) => {
-      let i = 0;
-      const said = l.string.replace(/#/g, () => String(l.values[i++] ?? "?"));
-      return (/^[\d.]+%? to /.test(said) ? `+${said}` : said)
-        .replace(/\n/g, " ")
-        .replace(/^-(.+?%) increased/, "$1 reduced");
+      let i = next;
+      next += Math.max(1, l.string.split("#").length - 1);
+      const plus = /^#%? to (?!#)| by # of your /.test(l.string);
+      return l.string
+        .replace(/#/g, () => {
+          const n = l.values[Math.min(i++, l.values.length - 1)];
+          if (n == null) return "?";
+          return (plus && n > 0 ? "+" : "") + asShown(n, l.string);
+        })
+        .replace(/\s*\n\s*/g, " ")
+        .replace(/-([\d.]+%) increased/g, "$1 reduced")
+        .replace(/-([\d.]+%) more/g, "$1 less")
+        .replace(/-([\d.]+%) faster/g, "$1 slower");
     })
+    .filter((_, n) => at == null || n === at)
     .join(", ");
 }
+const ARMOUR = ["Helmet", "Body Armour", "Gloves", "Boots"];
+const SHIELDS = ["Buckler", "TowerShield", "Targe", "CrestShield"];
+const CASTER = ["Wand", "Staff", "Sceptre"];
+const MARTIAL =
+  "Bow,Claw,Crossbow,Dagger,Flail,One Hand Axe,One Hand Mace,One Hand Sword,Spear,Talisman,Two Hand Axe,Two Hand Mace,Two Hand Sword,Warstaff".split(
+    ",",
+  );
+const MANY: Record<string, string> = {
+  Gloves: "gloves",
+  Boots: "boots",
+  Staff: "staves",
+  Warstaff: "quarterstaves",
+  Focus: "foci",
+  Targe: "targes",
+  TowerShield: "tower shields",
+  CrestShield: "crest shields",
+};
+/** "Helmets, gloves and boots" */
+export function sayKinds(kinds: string[]): string {
+  // the list names shields in general and some of their kinds
+  const left = new Set(kinds);
+  const parts: string[] = [];
+  const take = (all: string[], as: string) => {
+    if (!all.every((k) => left.has(k))) return;
+    all.forEach((k) => left.delete(k));
+    parts.push(as);
+  };
+  take(MARTIAL, "weapons you attack with");
+  take(CASTER, "wands, staves and sceptres");
+  take(ARMOUR, "armour");
+  if (left.delete("Shield")) {
+    SHIELDS.forEach((k) => left.delete(k));
+    parts.push("shields");
+  }
+  take(SHIELDS, "shields");
+  if (kinds.length >= 30) return "Every kind of piece";
+  for (const k of left) parts.push(MANY[k] ?? `${k.toLowerCase()}s`);
+  const last = parts.pop() ?? "";
+  const all = parts.length ? `${parts.join(", ")} and ${last}` : last;
+  return all.charAt(0).toUpperCase() + all.slice(1);
+}
+/** What it gives on every kind of piece it goes into */
+export function runeGives(rune: string): Array<{ on: string; does: string }> {
+  const kinds = new Map<string, string[]>();
+  for (const k of new Set(
+    (ITEM_BY_REF("ITEM", rune)?.[0]?.augment ?? []).flatMap(
+      (l) => l.categories as string[],
+    ),
+  )) {
+    // no piece of this kind is in the game yet
+    if (k === "TrapTool") continue;
+    const does = runeDoes(rune, k);
+    kinds.set(does, [...(kinds.get(does) ?? []), k]);
+  }
+  return [...kinds].map(([does, on]) => ({ on: sayKinds(on), does }));
+}
+
 let names: string[] | null = null;
 const allRunes = () =>
   (names ??= [...ITEMS_ITERATOR('"augment":')]
@@ -90,6 +175,76 @@ export const isBound = (rune: string) =>
 /** the plain ones may go in as often as you like */
 export const PLAIN = /^((Lesser|Greater|Perfect) )?\w+ Rune$/;
 
+const RUNE_LINE = /^(?!\{).* \(rune\)\s*$/;
+/**
+ * One rune in each piece you read in, without a build code: off your panel and
+ * your weapons. Which runes are in a piece isn't known, only what they give.
+ */
+export function guessRune(
+  cfg: GloamConfig,
+  rune: string,
+  ex: number,
+): RuneSlot[] {
+  const noBlock = shieldless(cfg);
+  return RUNE_SLOTS.flatMap((slot): RuneSlot[] => {
+    const w = cfg.worn.find((x) => x.slot === slot);
+    const lines = w?.category ? linesFor(rune, w.category) : [];
+    if (!w?.text || !w.sockets?.current || !lines.length) return [];
+    const does = runeDoes(rune, w.category!);
+    if (noBlock && /Block chance/.test(does)) return [];
+    const text = w.text.split(/\r?\n/);
+    const had = text.filter((l) => RUNE_LINE.test(l));
+    const guess = guessOn(cfg, w, w.text);
+    const plus = (more: string[]) =>
+      guess(
+        `${text.join("\n").trimEnd()}\n--------\n{ Suffix Modifier "Rune" }\n${more.join("\n")}`,
+      );
+    const gain = plus(lines.map((_, i) => runeDoes(rune, w.category!, i)));
+    if (!gain) return [];
+    // what no number shows can't be held against the one it replaces
+    const unseen = Math.abs(both(gain)) <= SEEN;
+    // all of them off, shared out over the sockets that are filled
+    const filled = w.sockets.current - w.sockets.empty;
+    const full = !w.sockets.empty;
+    const old = had.map((l) => l.replace(" (rune)", "").trim());
+    const lost = { damage: 0, survival: 0 };
+    if (full && had.length && !unseen) {
+      // a weapon counts its runes, the mods of other pieces leave them out
+      lost.damage = /hand$/.test(slot)
+        ? -(
+            guess(text.filter((l) => !RUNE_LINE.test(l)).join("\n"))?.damage ??
+            0
+          )
+        : (plus(old)?.damage ?? 0);
+      lost.survival = plus(old)?.survival ?? 0;
+    }
+    const share = (n: number) => n / Math.max(1, filled);
+    return [
+      {
+        slot,
+        out: full
+          ? {
+              rune: filled > 1 ? "one of the runes in it" : "the rune in it",
+              does: old.join(", "),
+            }
+          : null,
+        tries: [
+          {
+            rune,
+            does,
+            ex,
+            gain: {
+              damage: unseen ? 0 : gain.damage - share(lost.damage),
+              survival: unseen ? 0 : gain.survival - share(lost.survival),
+            },
+          },
+        ],
+        blind: [],
+      },
+    ];
+  });
+}
+
 /** undefined slots are left out; `left`: still being tried */
 export function rankRunes(
   cfg: GloamConfig,
@@ -97,6 +252,8 @@ export function rankRunes(
   /** just this one, whatever it costs and does */
   only?: string,
 ): { slots: RuneSlot[]; left: number } {
+  if (only && !cfg.character?.code)
+    return { slots: guessRune(cfg, only, priceOf(only) ?? 0), left: 0 };
   const skill = pickSkill(skillsOf(cfg)?.skills ?? [], cfg);
   if (!skill) return { slots: [], left: 1 };
   let left = 0;
