@@ -22,6 +22,14 @@
             Build checklist</button
           >.
         </template>
+        <template v-else-if="oneLeft">
+          The app can make one without Path of Building, so the damage pages
+          work too. Only a build to follow is missing, for the passive tree and
+          supports: take SiahZ's Eclipse build, or
+          <button class="text-ember-400 hover:underline" @click="toGuide">
+            pick another</button
+          >.
+        </template>
         <template v-else-if="lacks.length">
           The app can make one without Path of Building, so the damage pages
           work too. Still missing: {{ lackText }}.
@@ -50,6 +58,15 @@
         </button>
       </template>
       <button
+        v-else-if="oneLeft"
+        class="btn"
+        :disabled="busy"
+        data-test="make-siahz"
+        @click="withSiahZ"
+      >
+        {{ busy ? "Working…" : "Make it with SiahZ's" }}
+      </button>
+      <button
         v-else
         class="btn"
         :disabled="busy || lacks.length > 0"
@@ -70,7 +87,9 @@ import { type Lack, lacksFor, makeCharacter, tune } from "./make-char";
 import { tryOn } from "./full-damage";
 import { needRes, styleOf } from "./style";
 import { go } from "./nav";
-import { useTree } from "./use-tree";
+import { PobError } from "./pob";
+import { classNow } from "./profiles";
+import { GUIDE, useTree } from "./use-tree";
 
 const cfg = computed(() => AppConfig().gloam);
 const made = computed(() => cfg.value.character?.made);
@@ -80,6 +99,28 @@ const from = computed(() =>
     ? "the tree you marked and the build you follow"
     : (cfg.value.targetTree?.name ?? "the build you follow"),
 );
+/** one press away: nothing but a build to follow is missing */
+const oneLeft = computed(
+  () =>
+    lacks.value.join() === "guide" &&
+    ["", "Shadow"].includes(classNow(cfg.value)),
+);
+async function withSiahZ() {
+  const who = cfg.value.charId;
+  busy.value = true;
+  error.value = "";
+  try {
+    await tree.read(GUIDE.link, "guide", GUIDE.name);
+  } catch (e) {
+    console.error(e);
+    error.value =
+      e instanceof PobError ? e.message : "The build could not be fetched.";
+    busy.value = false;
+    return;
+  }
+  if (cfg.value.charId === who) await make();
+  else busy.value = false;
+}
 const SAY: Record<Lack, string> = {
   weapon: "a weapon, read in above",
   skill: "a skill that does damage, read in above or named under Build",

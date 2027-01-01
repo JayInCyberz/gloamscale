@@ -7,8 +7,9 @@
         <template v-if="cfg.quickKey"
           >press <kbd>{{ cfg.quickKey }}</kbd></template
         ><template v-else>price check</template>
-        on each piece you wear, each flask and charm, each jewel and each skill
-        gem. Each goes to its place by itself, without a search.
+        on each piece you wear, each flask and charm, each jewel, each skill gem
+        and each Prospero's Coin. Each goes to its place by itself, without a
+        search.
       </span>
       <span v-else class="flex-1 text-gray-300" data-test="gear-next">
         <template v-if="left.length"
@@ -68,6 +69,15 @@
           (cfg.readBelt ?? []).map((b) => b.unique ?? b.base).join(", ")
         }}</span>
       </p>
+      <p
+        v-for="(c, i) in read!.coins ? (cfg.readCoins ?? []) : []"
+        :key="`coin-${i}`"
+        class="mt-1 flex gap-2"
+        data-test="gear-coin"
+      >
+        <span class="w-36 shrink-0 text-gray-400">Coin {{ i + 1 }}</span>
+        <span class="text-gray-100">{{ whole(c).join(", ") }}</span>
+      </p>
       <ul v-if="jewels.length" class="mt-1">
         <li
           v-for="(j, i) in jewels"
@@ -94,6 +104,7 @@
 import { useIntervalFn } from "@vueuse/core";
 import { computed, shallowRef } from "vue";
 import { AppConfig, saveConfig } from "../Config";
+import { whole } from "./words";
 import { gearOn, moveTo, startGear, stillToRead, wearable } from "./gear-read";
 
 const cfg = computed(() => AppConfig().gloam);

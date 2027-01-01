@@ -5,7 +5,7 @@ import { parseClipboard } from "@/parser";
 import { beltSteps, fightCharms } from "@/web/gloam/belt";
 import { needsThawing } from "@/web/gloam/charms";
 import { defaultGloam } from "@/web/gloam/config";
-import { startGear, takeBelt } from "@/web/gloam/gear-read";
+import { startGear, takeBelt, takeCoin } from "@/web/gloam/gear-read";
 
 const read = (kind: string, name: string) =>
   parseClipboard(
@@ -101,6 +101,36 @@ describe("your charms on other pages", () => {
       "Thawing Charm on",
       "Topaz Charm",
       "Grounding Charm",
+    ]);
+  });
+});
+
+describe("Prospero's Coins", () => {
+  beforeAll(async () => {
+    setupTests();
+    await init("en");
+  });
+  it("reads two in, and each one once", () => {
+    const coin = (n: number) =>
+      parseClipboard(
+        `Item Class: Prospero's Coins\nRarity: Magic\nProspero's Coin - Reaper\n--------\nItem Level: 80\n--------\nGain ${n}% of Damage as Extra Lightning Damage\n--------\nCorrupted\n`,
+      )._unsafeUnwrap();
+    let coins: string[][] = [["an old one"]];
+    let state = startGear("main", [], 0);
+    const said = [7, 7, 6, 5].map((n) => {
+      const t = takeCoin(coin(n), coins, state, 1);
+      if (t.coins && t.read) [coins, state] = [t.coins, t.read];
+      return t.say;
+    });
+    expect(said).toEqual([
+      "Read in: coin 1",
+      "Read already: this coin",
+      "Read in: coin 2",
+      "2 coins are read in already",
+    ]);
+    expect(coins).toEqual([
+      ["Gain 7% of Damage as Extra Lightning Damage"],
+      ["Gain 6% of Damage as Extra Lightning Damage"],
     ]);
   });
 });

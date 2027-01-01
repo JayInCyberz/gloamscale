@@ -1,3 +1,10 @@
+**1.243: One press to your whole character**
+
+- **One press to your whole character.** When only a build to follow is missing, "Make it with SiahZ's" fetches that Eclipse build for the passive tree and supports and makes your character at once. Character, What to fix.
+- **Prospero's Coins can be read in** like your gear. Their mods count in the made character, and a coin you check is compared with them.
+- Held against real characters on 99 item swaps, the made character came closer than the estimate the app used without a code on all three builds, and on two of them it missed by half as much or less.
+- Your damage and Builds to try tell you of this way too.
+
 **1.242: The made character, kept honest**
 
 - **The character made from what you read in keeps itself up to date**: press Done after reading in new pieces and it is made again with them.

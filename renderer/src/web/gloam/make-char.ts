@@ -178,7 +178,7 @@ export async function makeCharacter(
   const xml = await planXml({
     level: cfg.level,
     tree,
-    extra: [CARRY, ...extra],
+    extra: [CARRY, ...(cfg.readCoins ?? []).flat(), ...extra],
     guide: {
       name: "",
       importedAt: 0,
@@ -219,6 +219,7 @@ export async function makeCharacter(
     skills: info.skills.map((s) => ({ ...s, supports: [] })),
     stats: { ...cfg.panelStats },
     belt: cfg.readBelt,
+    coins: cfg.readCoins,
     code,
     made: cfg.myTree ? "" : (target?.name ?? guide?.name ?? ""),
     ...(main && { main: [main] }),

@@ -81,7 +81,7 @@
         Another skill on the gear you have
       </h3>
       <p v-if="!cfg.character?.code" :class="$style.text">
-        Read in your character under
+        Read in your character, or make one from your gear, under
         <button
           class="text-ember-400 hover:underline"
           @click="go({ tab: 'character', view: 'fix' })"
