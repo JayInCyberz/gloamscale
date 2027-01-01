@@ -1,11 +1,16 @@
 <template>
-  <section v-if="(adder || isMark) && cfg.worn.length" data-test="orb-fit">
+  <section
+    v-if="(adder || omen || isMark) && cfg.worn.length"
+    data-test="orb-fit"
+  >
     <h2>On what you wear</h2>
     <p v-if="!rows.length" class="text-gray-300">
       {{
-        isMark
-          ? "On no rare piece you wear would it be likely to help."
-          : "No rare piece you wear has room for a mod that helps you."
+        omen
+          ? "On no rare piece you keep would it beat the same orb or bone without it."
+          : isMark
+            ? "On no rare piece you wear would it be likely to help."
+            : "No rare piece you wear has room for a mod that helps you."
       }}
     </p>
     <table v-else class="tnum w-full">
@@ -37,9 +42,11 @@
     </table>
     <p class="mt-1 text-gray-400">
       {{
-        adder
-          ? "It adds a random mod and takes nothing off while there is room."
-          : "The Reforging Bench turns the mod you mark into a random one of the same side, locked for good. A piece can be reforged only once, so mark every weak mod first, and do it last."
+        omen
+          ? omenHow
+          : adder
+            ? "It adds a random mod and takes nothing off while there is room."
+            : "The Reforging Bench turns the mod you mark into a random one of the same side, locked for good. A piece can be reforged only once, so mark every weak mod first, and do it last."
       }}
       <template v-if="adder?.bone">
         At the Well of Souls you pick the best of three. An item takes a bone
@@ -56,7 +63,8 @@ import { computed, inject } from "vue";
 import { AppConfig } from "../Config";
 import type { WornItem } from "./config";
 import { roughly } from "./craft";
-import { adderOf, isForgemark, oneMore, reforge } from "./one-more";
+import { adderOf, isForgemark, omenAdder, oneMore, reforge } from "./one-more";
+import { tooDear } from "./omens";
 import { OPEN_ITEM, wornText } from "./open-item";
 import { useCraft } from "./use-craft";
 import { useOffers } from "./use-offers";
@@ -67,11 +75,23 @@ const { ready } = useCraft();
 const { itemEx } = useMoney();
 const cfg = computed(() => AppConfig().gloam);
 const adder = computed(() => adderOf(props.name));
+// one you should sell is not weighed against your pieces
+const omen = computed(() =>
+  tooDear(cfg.value, itemEx(props.name)) ? null : omenAdder(props.name),
+);
 const isMark = computed(() => isForgemark(props.name));
 const { steps } = useOffers();
 const going = computed(
   () => new Set(steps.value.flatMap((s) => (s.want ? [s.want.slot] : []))),
 );
+const sideWord = computed(() =>
+  omen.value?.with.side === "p" ? "a prefix" : "a suffix",
+);
+const omenHow = computed(() => {
+  const o = omen.value!.with;
+  const next = o.anyBone ? "bone" : "Exalted Orb";
+  return `Set the omen to active in your inventory, then use the ${next}: it adds ${sideWord.value} for sure. Without room for that, don't.`;
+});
 interface Row {
   slot: string;
   about: string;
@@ -84,12 +104,23 @@ function rowFor(w: WornItem): Row | null {
     const room = r && r.free > 1 ? `${r.free} mods` : "one mod";
     return r && { ...r, about: `Room for ${room}` };
   }
+  if (omen.value) {
+    const r = oneMore(w, cfg.value, itemEx, omen.value.with);
+    const plain = oneMore(w, cfg.value, itemEx, omen.value.plain);
+    const than = plain?.chance ?? 0;
+    // it has to buy something
+    if (!r || going.value.has(w.slot) || r.chance < than + 0.1) return null;
+    return {
+      ...r,
+      about: `Room for ${sideWord.value}. Without the omen it helps ${roughly(than)}`,
+    };
+  }
   const r = reforge(w, cfg.value, props.name);
   // under that it is likelier to lose you something
   return r && r.chance >= 0.25 ? { ...r, about: `Mark ${r.out}` } : null;
 }
 const rows = computed((): Row[] =>
-  ready.value && (adder.value || isMark.value)
+  ready.value && (adder.value || omen.value || isMark.value)
     ? cfg.value.worn
         .flatMap((w) => rowFor(w) ?? [])
         // an orb is wasted on a piece that is on its way out
