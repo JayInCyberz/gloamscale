@@ -10,7 +10,10 @@ import {
   startGear,
   stillToRead,
   takeIn,
+  takeJewel,
 } from "@/web/gloam/gear-read";
+import { wornFrom } from "@/web/gloam/build";
+import { jewelFit } from "@/web/gloam/jewel-gains";
 import { defaultGloam, type WornItem } from "@/web/gloam/config";
 
 const text = (kind: string, name: string, base: string, mods: string) =>
@@ -135,5 +138,61 @@ describe("a piece you wear that you crafted on", () => {
   it("is left alone when nothing changed or it isn't yours", () => {
     expect(keptUp(loop("+40 to maximum Life"), cfg())).toBeNull();
     expect(keptUp(loop("+80 to maximum Life", "Dire Turn"), cfg())).toBeNull();
+  });
+});
+
+describe("reading your jewels in", () => {
+  const jewel = (name: string, ...mods: string[]) =>
+    read(
+      text(
+        "Jewels",
+        name,
+        "Ruby",
+        mods.map((m) => `{ Prefix Modifier "X" (Tier: 1) }\n${m}`).join("\n"),
+      ),
+    );
+  const good = () => jewel("Bright Eye", "12% increased Attack Damage");
+  const blind = () => jewel("Odd Eye", "15% increased Warcry Speed");
+  const me = () => {
+    const cfg = defaultGloam();
+    cfg.worn = [wornFrom(dagger("Foe Bite", 10), "Set I main hand")];
+    return cfg;
+  };
+  const readIn = (...items: ReturnType<typeof read>[]) => {
+    const old = [
+      { node: 0, name: "Old", base: "Ruby", rarity: "Rare", lines: ["x"] },
+    ];
+    let jewels = old;
+    let state = startGear("main", [], 0, old);
+    const said = items.map((i) => {
+      const t = takeJewel(i, jewels, state, 1000);
+      if (t.jewels && t.read) [jewels, state] = [t.jewels, t.read];
+      return t.say;
+    });
+    return { jewels, state, said };
+  };
+
+  it("clears the old ones with the first and takes none twice", () => {
+    const r = readIn(good(), good(), blind());
+    expect(r.said).toEqual([
+      "Read in: jewel 1",
+      "Read already: this jewel",
+      "Read in: jewel 2",
+    ]);
+    expect(r.jewels.map((j) => j.name)).toEqual(["Bright Eye", "Odd Eye"]);
+    expect(r.state.jewelsBefore?.[0].name).toBe("Old");
+    expect(r.state.at).toBe(1000);
+  });
+  it("holds a new one against the weakest it can judge", () => {
+    const cfg = me();
+    const flat = jewel("Small Eye", "3% increased Attack Damage");
+    expect(jewelFit(cfg, good())).toMatchObject({ weakest: null, first: true });
+    cfg.readJewels = readIn(flat, blind()).jewels;
+    const fit = jewelFit(cfg, good())!;
+    expect(fit.weakest?.jewel.name).toBe("Small Eye");
+    expect(fit).toMatchObject({ better: true, first: false, blind: 1 });
+    expect(jewelFit(cfg, flat)).toMatchObject({ own: true, better: false });
+    cfg.readJewels = readIn(good()).jewels;
+    expect(jewelFit(cfg, flat)).toMatchObject({ better: false, first: false });
   });
 });

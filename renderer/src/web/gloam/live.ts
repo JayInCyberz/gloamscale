@@ -10,9 +10,9 @@ import {
 } from "@/web/price-check/trade/common";
 import { computed, shallowRef, watch } from "vue";
 import { createGlobalState } from "@vueuse/core";
-import { ItemRarity, parseClipboard, ParsedItem } from "@/parser";
+import { ItemCategory, ItemRarity, parseClipboard, ParsedItem } from "@/parser";
 import { AppConfig, saveConfig } from "@/web/Config";
-import { gearOn, stillToRead, takeIn, keptUp } from "./gear-read";
+import { gearOn, keptUp, stillToRead, takeIn, takeJewel } from "./gear-read";
 import { MainProcess } from "@/web/background/IPC";
 import { useLeagues } from "@/web/background/Leagues";
 import { usePoeninja } from "@/web/background/Prices";
@@ -483,11 +483,12 @@ export const useLive = createGlobalState(() => {
           return {
             label: LABEL.KEEP,
             why: sayJewel(jewel),
-            brief: jewel.guess
-              ? `As a jewel: about ${sayGain(jewel.gain)}`
-              : jewel.first
-                ? "Helps in a free jewel socket"
-                : `Better than your ${jewel.weakest!.jewel.name}`,
+            brief:
+              jewel.guess && !jewel.better
+                ? `As a jewel: about ${sayGain(jewel.gain)}`
+                : jewel.first
+                  ? "Helps in a free jewel socket"
+                  : `Better than your ${jewel.weakest!.jewel.name}`,
             tone: "good",
           };
         }
@@ -814,6 +815,17 @@ export const useLive = createGlobalState(() => {
     gear.value = null;
     if (!item.value || !gearOn(cfg.gearRead ?? undefined, cfg.charId))
       return false;
+    if (item.value.category === ItemCategory.Jewel) {
+      const took = takeJewel(item.value, cfg.readJewels ?? [], cfg.gearRead!);
+      if (took.jewels && took.read) {
+        cfg.readJewels = took.jewels;
+        cfg.gearRead = took.read;
+        saveConfig();
+      }
+      const left = stillToRead(cfg.gearRead!).length;
+      gear.value = { say: took.say, left, ok: took.ok };
+      return true;
+    }
     const {
       slot,
       say,

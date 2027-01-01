@@ -287,11 +287,15 @@
 
         <section v-if="jewel" data-test="jewel-fit">
           <h2>On your build</h2>
-          <p class="tnum text-gray-100">
+          <p v-if="jewel.own" class="tnum text-gray-100">
+            You wear this one. About {{ sayGain(jewel.gain) }}, off your panel
+            and the weapons you read in.
+          </p>
+          <p v-else class="tnum text-gray-100">
             About {{ sayGain(jewel.gain) }},
             {{
               jewel.guess
-                ? "off your panel and the weapons you read in. What the jewels you wear give isn't known, so compare it with the weakest."
+                ? `off your panel and the weapons you read in.${jewel.weakest || jewel.blind ? "" : " Compare it with the weakest jewel you wear; read yours in on Character, What to fix, and the app does."}`
                 : "with your whole build counted."
             }}
           </p>
@@ -303,6 +307,13 @@
             }}, {{ jewel.weakest.jewel.name
             }}{{ jewel.better ? ", which gives" : ", gives" }}
             {{ sayGain(jewel.weakest.gain) }}.
+          </p>
+          <p v-if="jewel.blind && !jewel.own" class="text-gray-400">
+            {{
+              jewel.blind === 1
+                ? "One of your jewels has a mod without a number, so look at that one yourself."
+                : `${jewel.blind} of your jewels have a mod without a number, so look at those yourself.`
+            }}
           </p>
           <p v-if="jewel.empty" class="tnum text-gray-300">
             {{

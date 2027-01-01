@@ -1,3 +1,8 @@
+**1.231: Your jewels are read in too**
+
+- **"Read your gear in" takes your jewels too.** Press the quick price key on each jewel in your tree and it joins the list; the first one clears the jewels read in before, and "Leave out" takes one off again. Character, What to fix.
+- From then on a jewel you check is held against the weakest you wear, without a build code: "About +7.7% damage. Your Dim Eye gives +2.2% damage." A jewel of yours with a mod that has no number is never called the weakest; the Item page says to look at it yourself. Item page, tag.
+
 **1.230: Increased damage counts by your level**
 
 - **More mods get a number without a build code:** increased attack, melee and global physical damage, damage with the weapon you hold, and on jewels evasion, armour and energy shield. "Damage with Bows" counts for nothing with a dagger in hand. Item page for jewels, gloves, rings and amulets; Try swaps.

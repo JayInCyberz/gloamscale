@@ -7,20 +7,29 @@
         <template v-if="cfg.quickKey"
           >press <kbd>{{ cfg.quickKey }}</kbd></template
         ><template v-else>price check</template>
-        on each piece you wear. Each goes to its slot by itself, without a
-        search.
+        on each piece you wear and each jewel in your tree. Each goes to its
+        place by itself, without a search.
       </span>
       <span v-else class="flex-1 text-gray-300" data-test="gear-next">
         <template v-if="left.length"
           >Still to read: {{ inText(left) }}.</template
         >
-        <template v-else>Every slot is read in. Press Done.</template>
+        <template v-else-if="jewels.length"
+          >Every slot is read in. Press Done after your last jewel.</template
+        >
+        <template v-else
+          >Every slot is read in. Now your jewels, or press Done.</template
+        >
       </span>
       <button v-if="!on" class="btn" data-test="gear-start" @click="start">
         Start
       </button>
       <template v-else>
-        <button v-if="read!.took.length" class="btn" @click="putBack">
+        <button
+          v-if="read!.took.length || read!.jewels"
+          class="btn"
+          @click="putBack"
+        >
           Put the old ones back
         </button>
         <button class="btn" data-test="gear-done" @click="done">Done</button>
@@ -29,7 +38,9 @@
     <template v-if="on">
       <p class="mt-1 text-gray-400">
         Weapons in this order: main hand, off hand, then the same for your
-        second set. It stops by itself after 10 minutes without a piece.
+        second set. If nothing happens on a jewel in your tree, put it in your
+        inventory for a moment. It stops by itself after 10 minutes without a
+        piece.
       </p>
       <ul v-if="pieces.length" class="mt-1">
         <li
@@ -49,6 +60,24 @@
           </select>
           <span v-else class="w-36 text-gray-400">{{ p.slot }}</span>
           <span class="text-gray-100">{{ p.name }}</span>
+        </li>
+      </ul>
+      <ul v-if="jewels.length" class="mt-1">
+        <li
+          v-for="(j, i) in jewels"
+          :key="i"
+          class="flex items-center gap-2"
+          data-test="gear-jewel"
+        >
+          <span class="w-36 text-gray-400">Jewel {{ i + 1 }}</span>
+          <span class="flex-1 text-gray-100">{{ j.name }}</span>
+          <button
+            class="text-gray-400 hover:text-gray-100"
+            :aria-label="`Leave out ${j.name}`"
+            @click="leaveOut(i)"
+          >
+            Leave out
+          </button>
         </li>
       </ul>
     </template>
@@ -73,6 +102,9 @@ const pieces = computed(() =>
     return w ? [{ slot, name: w.name, slots: wearable(w.category) }] : [];
   }),
 );
+const jewels = computed(() =>
+  read.value?.jewels ? (cfg.value.readJewels ?? []) : [],
+);
 const inText = (slots: string[]) =>
   slots
     .map((s, i) => (i ? s.toLowerCase().replace("set i ", "set I ") : s))
@@ -80,7 +112,12 @@ const inText = (slots: string[]) =>
 
 function start() {
   now.value = Date.now();
-  cfg.value.gearRead = startGear(cfg.value.charId, cfg.value.worn);
+  cfg.value.gearRead = startGear(
+    cfg.value.charId,
+    cfg.value.worn,
+    now.value,
+    cfg.value.readJewels,
+  );
   saveConfig();
 }
 function done() {
@@ -89,7 +126,14 @@ function done() {
 }
 function putBack() {
   cfg.value.worn = read.value!.before;
+  cfg.value.readJewels = read.value!.jewelsBefore ?? [];
   done();
+}
+function leaveOut(at: number) {
+  const rest = jewels.value.filter((_, i) => i !== at);
+  cfg.value.readJewels = rest;
+  cfg.value.gearRead = { ...read.value!, jewels: rest.length };
+  saveConfig();
 }
 function move(from: string, e: Event) {
   const to = (e.target as HTMLSelectElement).value;

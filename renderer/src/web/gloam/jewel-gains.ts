@@ -17,16 +17,28 @@ export const isPlainJewel = (item: ParsedItem) =>
   !item.isUnidentified &&
   plainJewel({ base: item.info.refName, rarity: "RARE" });
 
+const NOTHING: Gain = { damage: 0, survival: 0 };
 export interface WornGain {
   jewel: WornJewel;
   gain: Gain;
+  /** without a build code: how many of its mods have no number */
+  blind?: number;
 }
 /** Your plain jewels, the weakest first; undefined while they are worked out */
 export function wornGains(cfg: GloamConfig): WornGain[] | undefined {
-  const mine = (cfg.character?.jewels ?? []).filter(plainJewel);
-  const all = mine.map((jewel) => ({
+  const code = Boolean(cfg.character?.code);
+  const mine = code ? cfg.character?.jewels : cfg.readJewels;
+  const all = (mine ?? []).filter(plainJewel).map((jewel) => ({
     jewel,
-    gain: linesGain(cfg, jewel.lines),
+    gain: code
+      ? linesGain(cfg, jewel.lines)
+      : (linesGuess(cfg, jewel.lines) ?? NOTHING),
+    blind: code
+      ? 0
+      : jewel.lines.filter((l) => {
+          const g = linesGuess(cfg, [l]);
+          return !g || Math.abs(both(g)) <= SEEN;
+        }).length,
   }));
   if (all.some((j) => !j.gain)) return undefined;
   return (all as WornGain[]).sort((a, b) => both(a.gain) - both(b.gain));
@@ -43,6 +55,10 @@ export interface JewelFit {
   empty: number;
   /** without a build code: off the panel and the weapons read in */
   guess?: boolean;
+  /** it is one of those you read in */
+  own?: boolean;
+  /** how many of the jewels you read in have a mod without a number */
+  blind?: number;
 }
 /** Jewel sockets on your tree with nothing in them; null while that can't be told */
 export function emptySockets(
@@ -61,13 +77,21 @@ export function jewelFit(
   empty: number | null = null,
 ): JewelFit | undefined {
   if (!cfg.character?.code) {
-    const gain = linesGuess(cfg, linesOf(item.rawText));
+    const lines = linesOf(item.rawText);
+    const gain = linesGuess(cfg, lines);
+    const worn = wornGains(cfg) ?? [];
+    const own = worn.some((w) => w.jewel.lines.join() === lines.join());
+    // one with a mod that has no number may well be worth more than it looks
+    const sure = worn.filter((w) => !w.blind);
+    const weakest = own ? null : (sure[0] ?? null);
     return gain
       ? {
           gain,
-          weakest: null,
-          better: false,
-          first: both(gain) >= 0.03,
+          weakest,
+          own,
+          blind: worn.length - sure.length,
+          better: weakest != null && both(gain) >= both(weakest.gain) + 0.01,
+          first: !own && !weakest && both(gain) >= 0.03,
           empty: 0,
           guess: true,
         }
@@ -94,16 +118,19 @@ export const sayJewel = ({
   first,
   empty,
   guess,
+  own,
 }: JewelFit) =>
-  guess
-    ? `About ${sayGain(gain)}, in a jewel socket on your tree. Compare it with the weakest jewel you wear.`
-    : first && empty
-      ? `About ${sayGain(gain)}. You have ${empty === 1 ? "an empty jewel socket" : `${empty} empty jewel sockets`} on your tree, so it goes straight in.`
-      : weakest && better
-        ? `About ${sayGain(gain)}. Your ${weakest.jewel.name} gives ${sayGain(weakest.gain)}.`
-        : first
-          ? `About ${sayGain(gain)}. You wear no jewel yet, so it only takes a jewel socket on your tree.`
-          : `About ${sayGain(gain)}.`;
+  own
+    ? `You wear this jewel. It gives you about ${sayGain(gain)}.`
+    : guess && !weakest
+      ? `About ${sayGain(gain)}, in a jewel socket on your tree. Compare it with the weakest jewel you wear.`
+      : first && empty
+        ? `About ${sayGain(gain)}. You have ${empty === 1 ? "an empty jewel socket" : `${empty} empty jewel sockets`} on your tree, so it goes straight in.`
+        : weakest && better
+          ? `About ${sayGain(gain)}. Your ${weakest.jewel.name} gives ${sayGain(weakest.gain)}.`
+          : first
+            ? `About ${sayGain(gain)}. You wear no jewel yet, so it only takes a jewel socket on your tree.`
+            : `About ${sayGain(gain)}.`;
 
 export interface JewelRow {
   side: "p" | "s";
