@@ -64,7 +64,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, shallowRef } from "vue";
+import { computed, shallowRef, watch } from "vue";
 import { AppConfig, saveConfig } from "../Config";
 import { type Lack, lacksFor, makeCharacter, tune } from "./make-char";
 import { tryOn } from "./full-damage";
@@ -131,6 +131,14 @@ async function make() {
     busy.value = false;
   }
 }
+// done reading pieces in: they are in the character at once
+watch(
+  () => cfg.value.gearRead,
+  (now, before) => {
+    if (before && !now && made.value != null && !lacks.value.length)
+      void make();
+  },
+);
 function undo() {
   cfg.value.character = null;
   saveConfig();

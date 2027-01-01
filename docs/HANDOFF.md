@@ -32,8 +32,8 @@ History: 1.1 to 1.156 this project, 1.157 to 1.181 the Duet session, from 1.182 
 
 ## Where it stands
 
-- **This version:** 1.241, Your whole character without Path of Building.
-- **Last published:** 1.230 (1 January 2027). Later ones wait for Jay.
+- **This version:** 1.242, The made character, kept honest.
+- **Last published:** 1.240 (1 January 2027). Later ones wait for Jay.
 - **Half built:** nothing.
 - **Also at work:** a second thread builds "Fix what my build lacks", a box to type a problem into. It merges on its own.
 - **Never checked:** anything on Windows or in the running game. All checks are on Linux.

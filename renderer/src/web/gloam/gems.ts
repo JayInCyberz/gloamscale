@@ -555,7 +555,10 @@ const mineName = (s: SkillInfo, family: string) =>
 
 /** Skills with a support socket that is surely empty: every gem has two */
 export const emptySupports = (cfg: GloamConfig) =>
-  merged(cfg.character?.skills ?? []).filter((s) => s.supports.length < 2);
+  // the app can't see those of a character it made
+  cfg.character?.made != null
+    ? []
+    : merged(cfg.character?.skills ?? []).filter((s) => s.supports.length < 2);
 
 // --------------------------------------------------------------- the jewels
 

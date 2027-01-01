@@ -215,6 +215,8 @@ export async function makeCharacter(
   delete info.penalty;
   return {
     ...info,
+    // the guide's supports are for the engine alone: you may not have them
+    skills: info.skills.map((s) => ({ ...s, supports: [] })),
     stats: { ...cfg.panelStats },
     belt: cfg.readBelt,
     code,
