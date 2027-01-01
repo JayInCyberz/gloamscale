@@ -78,6 +78,8 @@ function sayFlask(item: ParsedItem, cfg: GloamConfig, level: number): string {
   const at = FLASKS[kind].find(([n]) => own === `${n} ${kind} Flask`)![1];
   if (at > level) return `You can use it from level ${at}.`;
   const what = `At level ${level} you can use the ${name} ${kind} Flask: ${most} ${kind.toLowerCase()} in ${over} seconds, where this one gives ${amount} in ${seconds}.`;
+  if (/^Instant Recovery/m.test(item.rawText))
+    return `${what.replace(/ in [\d.]+\.$/, " at once.")} The same mod on the bigger one is better still.`;
   return amount < most
     ? `${what} Even a white one without mods is better.`
     : `${what} With a mod like this one's it would give more still.`;
@@ -117,4 +119,68 @@ export function sayBelt(item: ParsedItem, cfg: GloamConfig, level: number) {
   if (item.category === ItemCategory.Flask) return sayFlask(item, cfg, level);
   if (item.category !== ItemCategory.Charm) return "";
   return sayCharm(item.info.refName, cfg, level).trim();
+}
+
+/**
+ * What one use gives and how soon the next one is there, off the numbers on the
+ * flask or charm. `pool`: your life and mana, where the app knows them.
+ */
+export function beltFacts(
+  item: ParsedItem,
+  pool: { Life?: number; Mana?: number } = {},
+): string[] {
+  if (
+    item.category !== ItemCategory.Flask &&
+    item.category !== ItemCategory.Charm
+  )
+    return [];
+  const text = item.rawText.replace(/ \((augmented|unmet)\)/g, "");
+  const out: string[] = [];
+  const gives =
+    /Recovers ([\d.,]+) (Life|Mana)(?: over ([\d.]+) Seconds?)?/.exec(text);
+  if (gives) {
+    const kind = gives[2] as "Life" | "Mana";
+    const amount = Number(gives[1].replace(/,/g, ""));
+    const all = pool[kind];
+    const share = all ? Math.round((100 * amount) / all) : 0;
+    const atOnce = /^Instant Recovery/m.test(text)
+      ? 100
+      : Number(
+          /(\d+)(?:\([^)]*\))?% of Recovery applied Instantly/.exec(
+            text,
+          )?.[1] ?? 0,
+        );
+    const when =
+      atOnce === 100
+        ? " at once"
+        : gives[3]
+          ? ` in ${gives[3]} seconds${atOnce ? `, ${Math.round((amount * atOnce) / 100)} of it at once` : ""}`
+          : "";
+    out.push(
+      `One use gives ${amount} ${kind.toLowerCase()}${when}${share ? `, ${share >= 100 ? "all" : `${share}%`} of yours` : ""}.`,
+    );
+  }
+  const use = /Consumes (\d+) of (\d+) Charges/.exec(text);
+  if (!use) return out;
+  const [cost, holds] = [Number(use[1]), Number(use[2])];
+  const uses = Math.floor(holds / cost);
+  if (uses)
+    out.push(`Full, it holds ${uses === 1 ? "one use" : `${uses} uses`}.`);
+  const fills = Number(
+    /Gains ([\d.]+)(?:\([^)]*\))? Charges per Second/.exec(text)?.[1] ?? 0,
+  );
+  const kills = Number(
+    /(\d+)(?:\([^)]*\))?% Chance to gain a charge when you kill/i.exec(
+      text,
+    )?.[1] ?? 0,
+  );
+  if (fills)
+    out.push(
+      `It fills by itself, one use every ${Math.round(cost / fills)} seconds, also in a boss fight with nothing to kill.`,
+    );
+  if (kills)
+    out.push(
+      `That chance makes one more use out of some ${Math.round((100 * cost) / kills)} kills, and nothing in a fight against one boss.`,
+    );
+  return out;
 }
