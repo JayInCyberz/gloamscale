@@ -1,6 +1,7 @@
 // How to play the build, in the order you press things. Written from guides read
 // on 30 and 31 December 2026. Where only one of them says something, it is not a
 // step but a tip, except the Winter's Bite opener, which is Kami-Labs' alone. For a build nobody wrote up here it says so.
+import { needsThawing } from "./charms";
 import type { Source } from "./farms";
 import { RES_CAP, type GloamConfig, type SkillInfo } from "./config";
 import { baseClass } from "./kit";
@@ -322,8 +323,8 @@ export function coachFor(cfg: GloamConfig): Coach | null {
             },
           ]
         : []),
-      // capped, the charm is not what you miss
-      ...(cold == null || cold < RES_CAP
+      // where your charms aren't known: capped, the charm is not what you miss
+      ...((needsThawing(cfg) ?? (cold == null || cold < RES_CAP))
         ? [{ text: "No charm against freeze", why: freeze }]
         : []),
     ],

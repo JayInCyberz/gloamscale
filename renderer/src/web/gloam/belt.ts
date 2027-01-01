@@ -1,5 +1,6 @@
 // Flasks and charms you check: what one does for you, and which would do more.
 // Numbers from poe2db.tw/us/Life_Flasks, Mana_Flasks and Charms, 2026-12-31.
+import { beltOf, charmsOf, needsThawing } from "./charms";
 import { ItemCategory, ParsedItem } from "@/parser";
 import { Element, ELEMENTS, GloamConfig } from "./build";
 import { needRes, styleOf } from "./style";
@@ -114,6 +115,47 @@ function sayCharm(name: string, cfg: GloamConfig, level: number): string {
     : `${helps}${other}`;
 }
 
+export interface FightCharm {
+  name: string;
+  why: string;
+  /** you wear it */
+  on: boolean;
+}
+const MOST = 3;
+/** Which charms help most in a fight with this damage */
+export function fightCharms(
+  cfg: GloamConfig,
+  types: string[],
+  short: Array<{ el: Element; have: number; want: number }>,
+): FightCharm[] {
+  const { ci } = styleOf(cfg);
+  const worst = [...short]
+    .filter((g) => !(ci && g.el === "chaos"))
+    .sort((a, b) => b.want - b.have - (a.want - a.have))[0];
+  const worn = charmsOf(cfg).list;
+  const picks: Array<[name: string, why: string]> = [];
+  // left out only where your gear keeps you from freezing
+  if (
+    types.includes("cold") &&
+    (needsThawing(cfg) !== false ||
+      worn.some((c) => c.base === "Thawing Charm"))
+  )
+    picks.push(["Thawing Charm", "frees you when you are frozen"]);
+  if (worst) {
+    const [name, adds] = RES_CHARM[worst.el];
+    picks.push([name, `+${adds}% ${worst.el} resistance while it lasts`]);
+  }
+  if (types.includes("lightning"))
+    picks.push(["Grounding Charm", "ends shock"]);
+  if (types.includes("physical")) picks.push(["Stone Charm", "stops a stun"]);
+  if (types.includes("fire")) picks.push(["Dousing Charm", "puts out ignites"]);
+  return picks.slice(0, MOST).map(([name, why]) => ({
+    name,
+    why,
+    on: worn.some((c) => c.base === name),
+  }));
+}
+
 export interface BeltStep {
   id: string;
   title: string;
@@ -122,8 +164,8 @@ export interface BeltStep {
 }
 /** What to change on your flasks and charms, as far as they are known */
 export function beltSteps(cfg: GloamConfig, level: number): BeltStep[] {
-  const mine = cfg.character ? cfg.character.belt : cfg.readBelt;
-  if (!mine?.length) return [];
+  const mine = beltOf(cfg);
+  if (!mine.length) return [];
   const { ci } = styleOf(cfg);
   const out: BeltStep[] = [];
   for (const kind of ["Life", "Mana"] as const) {
@@ -148,13 +190,9 @@ export function beltSteps(cfg: GloamConfig, level: number): BeltStep[] {
   }
   const charms = mine.filter((b) => b.base.endsWith(" Charm"));
   if (!charms.length) return out;
-  const text = cfg.worn.find((w) => w.slot === "Belt")?.text ?? "";
-  const slots = Number(
-    /(\d) Charm Slots?|Charm Slots: (\d)/.exec(text)?.slice(1).find(Boolean) ??
-      3,
-  );
+  const { slots, all } = charmsOf(cfg);
   // some may not have been read in yet
-  if (!cfg.character && charms.length < slots) return out;
+  if (!all) return out;
   const res = needRes(cfg);
   const idle = charms.flatMap((c) => {
     if (c.unique) return [];
@@ -171,17 +209,13 @@ export function beltSteps(cfg: GloamConfig, level: number): BeltStep[] {
       : [];
   })[0];
   const has = (name: string) => charms.some((c) => c.base === name);
-  const safe = cfg.worn.some((w) =>
-    /^(You )?(cannot be|Immune to) (Frozen|Freeze)/im.test(w.text ?? ""),
-  );
-  const get =
-    !has("Thawing Charm") && !safe
-      ? "Thawing Charm"
-      : idle
-        ? has("Stone Charm")
-          ? null
-          : "Stone Charm"
-        : null;
+  const get = needsThawing(cfg)
+    ? "Thawing Charm"
+    : idle
+      ? has("Stone Charm")
+        ? null
+        : "Stone Charm"
+      : null;
   if (get)
     out.push({
       id: "charm",

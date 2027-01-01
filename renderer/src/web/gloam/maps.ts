@@ -331,6 +331,8 @@ export function readWaystone(
   res: GloamConfig["res"],
   /** how you play: some mods hurt one build and mean nothing to another */
   style?: PlayStyle,
+  /** you wear a charm against freeze */
+  thaws = false,
 ): WaystoneRead {
   const dangers: Danger[] = [];
   const s = style;
@@ -447,9 +449,11 @@ export function readWaystone(
       );
       add(
         "They freeze, shock and ignite you more easily",
-        short.includes("cold")
-          ? `With ${res.cold}% cold resistance you will be frozen often. Wear a charm against freeze.`
-          : "A charm against freeze helps.",
+        thaws
+          ? "Freezing is covered by what you wear. Shock and ignite are left."
+          : short.includes("cold")
+            ? `With ${res.cold}% cold resistance you will be frozen often. Wear a charm against freeze.`
+            : "A charm against freeze helps.",
         short.length ? 2 : 1,
       );
     } else if (ref === "Monsters have #% increased Accuracy Rating") {
