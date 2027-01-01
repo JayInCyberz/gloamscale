@@ -2154,7 +2154,12 @@ function modifiedBfs(
       continue;
     }
     combo.push(augValue);
-    const result = modifiedBfs(remaining - augValue, combo, available);
+    const result = modifiedBfs(
+      // 0.9 less 0.45 twice is not quite 0 in a computer's sums
+      Math.round((remaining - augValue) * 1e4) / 1e4,
+      combo,
+      available,
+    );
     combo.pop();
     if (result) {
       if (!best || (result.length < best.length && result.length)) {
@@ -2223,7 +2228,13 @@ function determineAugments(
     // a copy: these entries are shared by every item that is read
     return {
       ...aug,
-      values: aug.values.map((v) => Math.floor(v * (1 + rollIncr / 100))),
+      values: aug.values.map((v) => {
+        const more = v * (1 + rollIncr / 100);
+        // "0.45% of maximum Life per second" keeps its hundredths
+        return Number.isInteger(v)
+          ? Math.floor(more)
+          : Math.floor(more * 100 + 1e-6) / 100;
+      }),
     };
   });
 

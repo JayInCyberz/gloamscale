@@ -402,7 +402,12 @@ export function _resolveTranslation(
   params: FindResolveParams,
 ): Stat | undefined {
   const { resolve, stats } = statGroup;
-  const { matchStr, modType, itemCategory, itemRarity, refName } = params;
+  const { matchStr, itemCategory, itemRarity, refName } = params;
+  // the trade site knows one you picked in the editor as any other rune
+  const modType =
+    params.modType === ModifierType.AddedAugment
+      ? ModifierType.Augment
+      : params.modType;
 
   // see if some exist
   const mapping = stats.map((stat) => modType in stat.trade.ids);

@@ -1,3 +1,10 @@
+**1.210: Runes you put into an item count right**
+
+- Fixed: putting a rune into an item you price check searched for wrong numbers. A Greater Rebirth Rune asked for 27% life a second instead of 0.45%, so nothing was found; 20 runes, soul cores and idols were off like this.
+- Fixed: Ward Runes and the Rune of Liberation weren't counted when you picked them there, and runes with several lines showed an error text.
+- Fixed: an item with a Rebirth Rune in it now names the rune.
+- The prices on your screen no longer praise a rune for thorns, for a focus you don't hold or for a fixed critical hit chance. Runes with several lines count as a whole, and one that also takes something away isn't praised.
+
 **1.209: What a rune does, on every piece it fits**
 
 - Check a rune, soul core or idol and the Item page says what it gives on every kind of piece it goes into.

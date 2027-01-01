@@ -1,9 +1,9 @@
 import { AugmentLineData, BaseType, ITEM_BY_REF } from "@/assets/data";
 import { ARMOUR, ItemCategory, MARTIAL_WEAPON } from "./meta";
-import { replaceHashWithValues } from "./Parser";
 import { EditorItem, ParsedItem } from "./ParsedItem";
 import { PriceCheckWidget } from "@/web/overlay/widgets";
 import { AppConfig } from "@/web/Config";
+import { linesOf } from "@/web/gloam/rune-lines";
 
 export function selectAugmentEffectByItemCategory(
   category: ItemCategory,
@@ -31,34 +31,6 @@ export function buildEditorItems(
     .filter((augment) => augment !== undefined);
 }
 
-function zipHashAndValues(strings?: string[], values?: number[][]): string {
-  if (!strings || !values) return "ns(shouldn't see this)";
-
-  // if each value array is not the same, return empty
-  if (
-    !values.every(
-      (v) =>
-        v.length === values[0].length && v.every((v, i) => v === values[0][i]),
-    )
-  )
-    return "ve(shouldn't see this)";
-
-  const valueGenerator = values[0].values();
-
-  const outString = strings
-    .map((str) => {
-      const replaceCount = str.match(/#/g)?.length ?? 0;
-      const valuesToAdd = [];
-      for (let i = 0; i < replaceCount; i++) {
-        valuesToAdd.push(valueGenerator.next().value ?? 0);
-      }
-      return replaceHashWithValues(str, valuesToAdd);
-    })
-    .join("\n");
-
-  return outString;
-}
-
 function buildEditorItem(
   augment: BaseType,
   stats: AugmentLineData[],
@@ -69,10 +41,9 @@ function buildEditorItem(
     name: augment.name,
     refName: augment.refName,
     icon: augment.icon,
-    displayString: zipHashAndValues(
-      stats?.map((s) => s.string),
-      stats?.map((s) => s.values),
-    ),
+    displayString: linesOf(stats)
+      .map((l) => l.text)
+      .join("\n"),
     stats,
     baseItem: augment,
     socketBound: stats.some((s) => s.socketBound),
