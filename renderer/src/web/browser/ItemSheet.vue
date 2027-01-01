@@ -676,7 +676,9 @@ import SupportFit from "../gloam/SupportFit.vue";
 import CoinBox from "../gloam/CoinBox.vue";
 import { sayBelt } from "../gloam/belt";
 import { sayKeyOrGem } from "../gloam/keys-gems";
-import { sayOmen } from "../gloam/omens";
+import { sayOmen, sayThing } from "../gloam/omens";
+import { loadSays } from "../gloam/says";
+import { bossBehind } from "../gloam/bosses";
 import { sayUnidentified } from "../gloam/unidentified";
 import JewelNext from "../gloam/JewelNext.vue";
 import KeyBox from "../gloam/KeyBox.vue";
@@ -786,6 +788,7 @@ const brings = computed(() => {
     item.value.rawText,
   );
 });
+loadSays().catch((e) => console.warn("No words on what things do", e));
 /** what a flask, charm, uncut gem or trial key is good for */
 const goodFor = computed(() => {
   const at = cfg.value.character?.level || cfg.value.level;
@@ -800,7 +803,11 @@ const goodFor = computed(() => {
   return (
     sayBelt(i, cfg.value, at) ||
     sayKeyOrGem(i, cfg.value, at, price) ||
-    sayOmen(i.info.refName, cfg.value, itemEx(i.info.refName), fmtEx)
+    sayOmen(i.info.refName, cfg.value, itemEx(i.info.refName), fmtEx) ||
+    // a way in to a boss, or a part of something, says so further down
+    (bossBehind(i.info.refName) || partOf(i.info.refName)
+      ? ""
+      : sayThing(i.info.refName, cfg.value, itemEx(i.info.refName), fmtEx))
   );
 });
 /** the level it asks for, when you aren't there yet */

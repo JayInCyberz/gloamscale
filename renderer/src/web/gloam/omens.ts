@@ -1,6 +1,7 @@
 // Omens you check: the two or three worth carrying, and the dear ones that only
 // pay on a piece worth far more than they are. What they do on your own pieces
 // is in OrbFit.vue.
+import { saysOf } from "./says";
 import { playOf } from "./style";
 import type { GloamConfig } from "./config";
 import { DEATH } from "./xp";
@@ -18,6 +19,25 @@ const TWO = "Omen of Greater Exaltation";
 /** An omen that costs more than you would pay for a whole upgrade */
 export const tooDear = (cfg: GloamConfig, ex: number | null) =>
   ex != null && ex > cfg.budgetEx && !playOf(cfg).ssf;
+
+/** they are money themselves */
+const MONEY = /^(Divine|Chaos|Exalted) Orb$/;
+/** these are tried on what you wear right below, with what they do */
+const SHOWN =
+  /^Augments a Rare|guaranteed modifier|^Desecrates|(Forge|Blood)mark in place|^Transforms a random/;
+/** A currency, key or fragment the app has no better advice for: what the game
+ * says it does, and whether to use it at your budget. */
+export function sayThing(
+  name: string,
+  cfg: GloamConfig,
+  ex: number | null,
+  fmt: (ex: number) => string,
+): string {
+  const says = saysOf(name);
+  const does = SHOWN.test(says) && !/Jewel|Waystone/.test(says) ? "" : says;
+  if (!says || MONEY.test(name) || !tooDear(cfg, ex)) return does;
+  return `${does} At ${fmt(ex!)} each it is over your budget for a whole upgrade, ${fmt(cfg.budgetEx)}: one to sell, not to use.`.trim();
+}
 
 export function sayOmen(
   name: string,

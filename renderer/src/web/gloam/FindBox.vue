@@ -124,6 +124,9 @@ import { useGoals } from "./use-goals";
 import { useFind } from "./use-find";
 import type { Page } from "./nav";
 import { useNav } from "./use-nav";
+import { loadSays } from "./says";
+
+loadSays().catch((e) => console.warn("No words on what things do", e));
 
 const emit = defineEmits<{ (e: "close"): void; (e: "opened"): void }>();
 
