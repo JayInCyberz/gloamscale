@@ -1,3 +1,8 @@
+**1.239: Flasks and charms count now**
+
+- **Flasks and charms count now.** Press the quick price key on them while "Read your gear in" is on, or read a build code in again. What to fix then says when a flask is too small for your level ("Yours is a Giant one: 340 life in 4 seconds. At level 84 you can use this one: 920 in 3.") and when a charm should make room, such as a Ruby Charm with your fire resistance at its cap. Character, What to fix.
+- If you have no Thawing Charm it says so: being frozen is the one thing you can do nothing about, and 13 of the 15 endgame builds the app was checked with wear one.
+
 **1.238: Long mods read as one sentence**
 
 - **Long mods read as one sentence again.** The game breaks long lines in two, and some pages put a full stop or a comma in the middle: "Tablets also provide 10% increased Rarity of Items Dropped by. Monsters from their mechanic." Atlas tree, passive tree, Prospero's Coins, anointments and Why it works are fixed.

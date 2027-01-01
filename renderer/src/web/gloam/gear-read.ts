@@ -1,6 +1,7 @@
 import { ItemCategory, type ParsedItem } from "@/parser";
 import { evaluateFit, nameOf, wornAs, wornFrom } from "./build";
 import {
+  type BeltItem,
   ELEMENTS,
   type GloamConfig,
   RES_CAP,
@@ -27,6 +28,8 @@ export interface GearRead {
   /** how many jewels were read in, and those from before */
   jewels?: number;
   jewelsBefore?: WornJewel[];
+  /** a flask or charm was read in */
+  belt?: true;
 }
 
 /** nobody thinks of it any more: a find from the ground is no gear */
@@ -106,6 +109,35 @@ export const startGear = (
   jewels: 0,
   jewelsBefore: jewels,
 });
+
+/** the most charms a belt holds */
+const MOST_CHARMS = 3;
+/** A flask or charm: one flask of a kind, and the first read in clears the old ones */
+export function takeBelt(
+  item: ParsedItem,
+  belt: BeltItem[],
+  read: GearRead,
+  now = Date.now(),
+): { say: string; ok: boolean; belt?: BeltItem[]; read?: GearRead } {
+  const base = item.info.unique?.base ?? item.info.refName;
+  const had = read.belt ? belt : [];
+  const flask = /(Life|Mana) Flask$/.exec(base)?.[0];
+  const same = (b: BeltItem) =>
+    flask ? b.base.endsWith(flask) : b.base === base;
+  const rest = had.filter((b) => !same(b));
+  if (!flask && rest.filter((b) => /Charm$/.test(b.base)).length >= MOST_CHARMS)
+    return { ok: false, say: `${MOST_CHARMS} charms are read in already` };
+  const one = {
+    base,
+    ...(item.info.unique && { unique: item.info.refName }),
+  };
+  return {
+    ok: true,
+    say: `Read in: ${base}`,
+    belt: [...rest, one],
+    read: { ...read, at: now, belt: true },
+  };
+}
 
 /** A skill gem of yours; its supports are not written on it */
 export function takeSkill(

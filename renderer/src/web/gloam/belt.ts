@@ -114,6 +114,93 @@ function sayCharm(name: string, cfg: GloamConfig, level: number): string {
     : `${helps}${other}`;
 }
 
+export interface BeltStep {
+  id: string;
+  title: string;
+  why: string;
+  because: string;
+}
+/** What to change on your flasks and charms, as far as they are known */
+export function beltSteps(cfg: GloamConfig, level: number): BeltStep[] {
+  const mine = cfg.character ? cfg.character.belt : cfg.readBelt;
+  if (!mine?.length) return [];
+  const { ci } = styleOf(cfg);
+  const out: BeltStep[] = [];
+  for (const kind of ["Life", "Mana"] as const) {
+    if (kind === "Life" && ci) continue;
+    const own = mine.find((b) => b.base.endsWith(`${kind} Flask`));
+    if (!own || own.unique) continue;
+    const tier = FLASKS[kind].find(([n]) => own.base === `${n} ${kind} Flask`);
+    const best = FLASKS[kind].find(([, at]) => at <= level);
+    if (!tier || !best) continue;
+    const less = (a: number, b: number) => a < b * 0.85;
+    // a small one that works faster can be a choice
+    if (!less(tier[2], best[2]) || !less(tier[2] / tier[3], best[2] / best[3]))
+      continue;
+    const name = `${best[0]} ${kind} Flask`;
+    out.push({
+      id: `flask-${kind}`,
+      title: `Get ${aOrAn(name)}`,
+      why: `Yours is ${aOrAn(tier[0])} one: ${tier[2]} ${kind.toLowerCase()} in ${tier[3]} seconds. At level ${level} you can use this one: ${best[2]} in ${best[3]}.`,
+      because:
+        "The size of a flask does more than its mods, and a white one is usually cheap. An Orb of Transmutation and an Orb of Augmentation give it both its mods.",
+    });
+  }
+  const charms = mine.filter((b) => b.base.endsWith(" Charm"));
+  if (!charms.length) return out;
+  const text = cfg.worn.find((w) => w.slot === "Belt")?.text ?? "";
+  const slots = Number(
+    /(\d) Charm Slots?|Charm Slots: (\d)/.exec(text)?.slice(1).find(Boolean) ??
+      3,
+  );
+  // some may not have been read in yet
+  if (!cfg.character && charms.length < slots) return out;
+  const res = needRes(cfg);
+  const idle = charms.flatMap((c) => {
+    if (c.unique) return [];
+    if (ci && /^(Amethyst|Staunching) /.test(c.base))
+      return [{ name: c.base, why: "with Chaos Inoculation it does nothing" }];
+    const el = ELEMENTS.find((e) => RES_CHARM[e][0] === c.base);
+    return el && el !== "chaos" && (res[el] ?? 0) >= goalOf(el)
+      ? [
+          {
+            name: c.base,
+            why: `your ${el} resistance is at its cap without it`,
+          },
+        ]
+      : [];
+  })[0];
+  const has = (name: string) => charms.some((c) => c.base === name);
+  const safe = cfg.worn.some((w) =>
+    /^(You )?(cannot be|Immune to) (Frozen|Freeze)/im.test(w.text ?? ""),
+  );
+  const get =
+    !has("Thawing Charm") && !safe
+      ? "Thawing Charm"
+      : idle
+        ? has("Stone Charm")
+          ? null
+          : "Stone Charm"
+        : null;
+  if (get)
+    out.push({
+      id: "charm",
+      title: `Wear a ${get}`,
+      why: `${
+        idle
+          ? `It can take the place of your ${idle.name}: ${idle.why}.`
+          : charms.length < slots
+            ? "You have room for one more charm."
+            : "Put it in place of the charm you would miss least."
+      } ${AGAINST[get]}`,
+      because:
+        get === "Thawing Charm"
+          ? "13 of the 15 endgame builds this app was checked with wear one. A white one is usually cheap."
+          : "A stun stops you in the middle of a fight, where the next hit lands. A white one is usually cheap.",
+    });
+  return out;
+}
+
 /** Empty for anything else, and where nothing sure can be said */
 export function sayBelt(item: ParsedItem, cfg: GloamConfig, level: number) {
   if (item.category === ItemCategory.Flask) return sayFlask(item, cfg, level);

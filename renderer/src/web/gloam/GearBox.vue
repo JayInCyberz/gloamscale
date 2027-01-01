@@ -7,8 +7,8 @@
         <template v-if="cfg.quickKey"
           >press <kbd>{{ cfg.quickKey }}</kbd></template
         ><template v-else>price check</template>
-        on each piece you wear, each jewel and each skill gem. Each goes to its
-        place by itself, without a search.
+        on each piece you wear, each flask and charm, each jewel and each skill
+        gem. Each goes to its place by itself, without a search.
       </span>
       <span v-else class="flex-1 text-gray-300" data-test="gear-next">
         <template v-if="left.length"
@@ -62,6 +62,12 @@
           <span class="text-gray-100">{{ p.name }}</span>
         </li>
       </ul>
+      <p v-if="read!.belt" class="mt-1 flex gap-2" data-test="gear-belt">
+        <span class="w-36 shrink-0 text-gray-400">Flasks, charms</span>
+        <span class="text-gray-100">{{
+          (cfg.readBelt ?? []).map((b) => b.unique ?? b.base).join(", ")
+        }}</span>
+      </p>
       <ul v-if="jewels.length" class="mt-1">
         <li
           v-for="(j, i) in jewels"

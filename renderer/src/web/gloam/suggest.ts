@@ -1,5 +1,6 @@
 // What to fix first on an imported character. Rules of thumb; prices only pick
 // the runes.
+import { beltSteps } from "./belt";
 import { uncutFor } from "./spirit-gems";
 import { ItemCategory } from "@/parser/meta";
 import {
@@ -801,6 +802,10 @@ function plan(
       buy: flux.name,
     });
   }
+
+  // flasks and charms, nearly free as well
+  for (const s of beltSteps(cfg, level))
+    out.push({ ...s, group: "cheap", gains: [] });
 
   // 5. quality, small but nearly free
   const rough = [...ARMOUR, "Set I main hand", "Set I off hand"].filter((s) => {
