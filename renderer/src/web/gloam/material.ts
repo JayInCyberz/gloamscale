@@ -1,4 +1,4 @@
-// A Bloodvial or an essence you hold: what it can put on each piece you wear
+// A Bloodvial, an essence or an Alloy you hold: what it can put on each piece you wear
 import { vialsFor } from "./bloodmarks";
 import { BLOODMARKS } from "./bloodmarks-data";
 import type { WornItem } from "./config";
@@ -18,8 +18,14 @@ export interface Material {
   rest: string[];
 }
 
-const stopOf = (w: WornItem) =>
-  w.corrupted ? "corrupted" : w.rarity === "Unique" ? "unique" : null;
+const stopOf = (w: WornItem, from: number) =>
+  w.corrupted
+    ? "corrupted"
+    : w.rarity === "Unique"
+      ? "unique"
+      : w.itemLevel && w.itemLevel < from
+        ? `item level ${w.itemLevel}, and it has to be ${from} or more`
+        : null;
 
 export function materialOf(name: string, worn: WornItem[]): Material | null {
   const isVial = BLOODMARKS.some(([vials]) => vials.includes(name));
@@ -39,10 +45,11 @@ export function materialOf(name: string, worn: WornItem[]): Material | null {
   for (const w of worn) {
     const kind = w.base ? kindOf(w.base) : null;
     if (!kind || !all.has(kind)) continue;
-    const mods = essence
-      ? essence.on.find((o) => o.kind === kind)!.mods
+    const on = essence?.on.find((o) => o.kind === kind);
+    const mods = on
+      ? on.mods
       : (vialsFor(tagsOf(w.base!)!).find((v) => v.vial === name)?.mods ?? []);
-    const stop = stopOf(w);
+    const stop = stopOf(w, on?.from ?? 0);
     const had = yours.get(kind);
     // one of two rings that can take it is enough
     if (!had || (had.stop && !stop)) yours.set(kind, { kind, mods, stop });

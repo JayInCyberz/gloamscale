@@ -1,3 +1,9 @@
+**1.200: Alloys, for a mod that always lands**
+
+- **Alloys.** Each of the 13 puts one sure mod on a rare item, some of them nothing else can bring: 7 to 9% attack speed on a ring (Swift), penetration on gloves (Prismatic), Spirit on boots (Mystic). The app knew only their prices. Check one and the Item page shows what it puts on each piece you wear, what that does for your build, which mods it could take in return and how often you come out better.
+- The crafting steps weigh Alloys now too, next to orbs, essences, bones and Forgemarks.
+- The same odds are there for Perfect and special essences, with the item level they ask for.
+
 **1.199: Wasted resistance becomes one you need**
 
 - **Fluxes.** A Blazing, Chilling, Crackling or Void Flux turns one resistance of a piece into another, and the app never said so. Check one and the Item page shows what it would make of each piece you wear: your resistances before and after, and if you survive more. It pays when you have more than 75% of one, since only 75% counts.

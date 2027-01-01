@@ -3,9 +3,16 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { init } from "@/assets/data";
 import { parseClipboard } from "@/parser";
 import { defaultGloam, evaluateFit, wornFrom } from "@/web/gloam/build";
-import { adviseCraft, setCraftData } from "@/web/gloam/craft";
+import { whatDoes } from "@/web/gloam/glossary";
+import { adviseCraft, essenceMods, setCraftData } from "@/web/gloam/craft";
 import { sayOmen } from "@/web/gloam/omens";
-import { adderOf, omenAdder, oneMore, reforge } from "@/web/gloam/one-more";
+import {
+  adderOf,
+  omenAdder,
+  oneMore,
+  reforge,
+  swapOn,
+} from "@/web/gloam/one-more";
 import { wornText } from "@/web/gloam/open-item";
 import { withHeadings } from "@/web/gloam/pob";
 import { suggest } from "@/web/gloam/suggest";
@@ -164,5 +171,36 @@ describe("room for one more mod", () => {
     expect(say("Omen of Whittling", 2270)).toContain("one to sell");
     expect(say("Omen of Dextral Exaltation", 12)).toBe("");
     expect(say("Omen of Whittling", null)).toBe("");
+  });
+  it("says what an Alloy does to a rare you wear", () => {
+    const cfg = defaultGloam();
+    cfg.res = { fire: 20, cold: 20, lightning: 20, chaos: 0 };
+    const two = [
+      "+40% to Cold Resistance",
+      "+20% increased Light Radius".slice(1),
+    ];
+    const swift = swapOn(worn(two), cfg, "Swift Alloy")!;
+    expect(swift).toMatchObject({
+      slot: "Left ring",
+      into: "(7-9)% increased Attack Speed",
+      chance: 0.5,
+      of: 2,
+    });
+    expect(swift.risks).toEqual(["+40% to Cold Resistance"]);
+    expect(swapOn(worn(two), cfg, "Exalted Orb")).toBeNull();
+    expect(
+      swapOn(worn(two, "\n--------\nCorrupted"), cfg, "Swift Alloy"),
+    ).toBeNull();
+    // three suffixes are on it, so there is no room for a fourth
+    const full = worn([
+      "+30% to Cold Resistance",
+      "+20 to Dexterity",
+      "+20 to Strength",
+    ]);
+    expect(swapOn(full, cfg, "Swift Alloy")).toBeNull();
+    // nothing for a build without Runic Ward
+    expect(swapOn(worn(two), cfg, "Adaptive Alloy")).toBeNull();
+    expect(essenceMods("Swift Alloy")).toMatchObject({ swaps: true });
+    expect(whatDoes("Swift Alloy")).toContain("every time");
   });
 });
