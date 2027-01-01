@@ -5,6 +5,7 @@ import { parseClipboard } from "@/parser";
 import { noVial, vialsFor, weakestSuffix } from "@/web/gloam/bloodmarks";
 import { defaultGloam } from "@/web/gloam/build";
 import { setCraftData, tagsOf } from "@/web/gloam/craft";
+import { materialOf, ofThePiece } from "@/web/gloam/material";
 import { setupTests } from "../vitest.setup";
 
 beforeAll(async () => {
@@ -63,5 +64,41 @@ describe("Bloodmarks", () => {
     const cfg = defaultGloam();
     const res = { fire: 20, cold: -26, lightning: 13, chaos: 0 };
     expect(weakestSuffix(boots(), cfg, res)!.text).toContain("Strength");
+  });
+  it("says what a vial or an essence does on each piece you wear", () => {
+    const worn = (base: string, more = {}) => ({
+      slot: "x",
+      name: base,
+      base,
+      mods: [],
+      rarity: "Rare",
+      ...more,
+    });
+    const vial = materialOf("Bloodvial of Eldra", [
+      worn("Rawhide Boots", { corrupted: true }),
+      worn("Glass Shank"),
+    ])!;
+    expect(vial.type).toBe("vial");
+    expect(vial.yours.map((y) => [y.kind, y.mods.length, y.stop])).toEqual([
+      ["Boots", 3, "corrupted"],
+    ]);
+    expect(vial.rest).toContain("Helmet");
+    expect(vial.rest).not.toContain("Belt");
+    // the unique ring can't take it, the other one can
+    const mind = materialOf("Perfect Essence of the Mind", [
+      worn("Topaz Ring", { rarity: "Unique" }),
+      worn("Ruby Ring"),
+    ])!;
+    expect([mind.type, mind.yours[0].stop, mind.rest]).toEqual([
+      "swap",
+      null,
+      [],
+    ]);
+    expect(materialOf("Greater Essence of Haste", [])!.type).toBe("essence");
+    expect(materialOf("Divine Orb", [])).toBeNull();
+    // speed on a dagger is the dagger's own, on gloves it is yours
+    const speed = ["(23-25)% increased Attack Speed"];
+    expect(ofThePiece("Dagger", speed)).toBe(true);
+    expect(ofThePiece("Gloves", speed)).toBe(false);
   });
 });

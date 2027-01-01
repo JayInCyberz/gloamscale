@@ -76,9 +76,3 @@ export function weakestSuffix(
   }
   return best;
 }
-
-/** A line at its middle roll: "(10-12)%" becomes "11%" */
-export const midRoll = (line: string) =>
-  line.replace(/\((\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\)/g, (_, a, b) =>
-    String(Math.round((Number(a) + Number(b)) * 5) / 10),
-  );

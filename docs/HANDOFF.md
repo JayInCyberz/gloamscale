@@ -19,7 +19,7 @@ For whoever takes over, Claude or human. Kept current with every version. The Du
 3. **Look.** Open it in the packaged app, not only in tests.
 4. **Number.** Fetch `main` first, since another thread may have merged, and take the next one: 1.187, 1.188. It stands in `main/package.json` and the first line of `README.md`. What changed goes on top of `NOTES.md`.
 5. **Check.** In `renderer`: `npx vue-tsc --noEmit` and `npx vitest run`. In `main`: `npx tsc --noEmit`. Everything has to pass, and the result is read before the next step.
-6. **Merge.** One pull request per version, squashed. Then look at GitHub's own build.
+6. **Merge.** One pull request per version, squashed. Its title is the version number and a plain phrase, such as "1.187: Every waystone mod is judged". Jay wants GitHub's list of runs to read like that (1 January 2027), not in few big versions. Then look at GitHub's own build.
 7. **Tell.** One plain line for Jay's list: what changed and where in the app.
 
 Redo the tables with each patch of the game: run every `tools/make-*.py` and compare `maps.ts` with the game's list of mods.
@@ -32,7 +32,7 @@ History: 1.1 to 1.156 this project, 1.157 to 1.181 the Duet session, from 1.182 
 
 ## Where it stands
 
-- **This version:** 1.188, Bloodmarks and tablets.
+- **This version:** 1.189, What a Bloodvial or an essence does for you.
 - **Last published:** 1.183 (1 January 2027). Later ones wait for Jay. Don't publish 1.184 alone: 1.185 mends its advice on Remnants.
 - **Half built:** nothing.
 - **Also at work:** a second thread builds "Fix what my build lacks", a box to type a problem into. It merges on its own.
