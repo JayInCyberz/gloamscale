@@ -1,3 +1,10 @@
+**1.220: Every unique item can be read**
+
+- **Nine unique items can be read now.** Molten Tenet, Eshtera's Path, Safrin's Resolve, Zaida's Longevity, Pledge of Absolution, Horns of Brynden, Reverie, The Biting Gale and Vow of Naoma stood in the app's item list without a name, so a check of one ended in "unknown item".
+- Byrnabas, Splinter of Lorrata and The Road Warrior were looked up under an older name; they go by the one the game shows now.
+- 29 placeholders called "INCOMPLETE" are out of the item list.
+- A few lines the app passed over are read: "+1 to Armour per Strength", Siegebreaker's Minion Revival line and some long lines that break in two. All 499 unique items of the game were run through the app to find these.
+
 **1.219: What running a waystone means for you**
 
 - **Check a waystone and the Item page says what running it means for you.** Every mod that works against you with the reason, by your own resistances and the way you play; what it pays; how many tablets it takes, how often you can come back and how much experience it still gives at your level; and what you could sell it for instead. The page showed only the price and the list of mods before.
