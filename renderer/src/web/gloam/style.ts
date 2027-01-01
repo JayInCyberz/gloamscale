@@ -480,6 +480,7 @@ function harder(w: Record<string, number>) {
 export function setSkills(cfg: GloamConfig, skills: SkillInfo[]) {
   const was = untouched(cfg, classNow(cfg));
   cfg.readSkills = skills;
+  if (cfg.character?.made != null) cfg.character.skills = skills;
   freshWeights(cfg, was);
 }
 

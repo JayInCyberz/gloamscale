@@ -1,3 +1,10 @@
+**1.242: The made character, kept honest**
+
+- **The character made from what you read in keeps itself up to date**: press Done after reading in new pieces and it is made again with them.
+- **Fix:** Gems and jewels took the guide's supports for yours once the character was made, and left them out of what to buy. It lists them again.
+- **Fix:** slots you never read in showed as "Empty" under Gear what-if; they say "Not read in".
+- You can still name skills under Build and Play with such a character.
+
 **1.241: Your whole character without Path of Building**
 
 - **Your whole character without Path of Building.** Read in your gear, name or read in your skills, follow a build, and press "Make it" under "Read your gear in". The damage engine then works from your own pieces, jewels and gems: Your damage, Supports by damage, other skills on your gear and the full numbers on the Item page. Character, What to fix.

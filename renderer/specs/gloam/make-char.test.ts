@@ -120,6 +120,8 @@ describe("a character from what was read in", () => {
       ch.info.skills.map((s) => [s.name, s.level]),
     );
     expect(back.info.skills.some((s) => s.supports.length)).toBe(true);
+    // but the pages don't take them for yours
+    expect(info.skills.some((s) => s.supports.length)).toBe(false);
   });
   it("takes no more points than your level gives", async () => {
     const { cfg } = await state();

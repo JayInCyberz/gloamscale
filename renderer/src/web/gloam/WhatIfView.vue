@@ -65,7 +65,7 @@
                     {{
                       s.worn
                         ? `${s.worn}, as now`
-                        : cfg.character
+                        : cfg.character && cfg.character.made == null
                           ? "Empty"
                           : "Not read in"
                     }}

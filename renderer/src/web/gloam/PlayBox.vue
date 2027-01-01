@@ -22,7 +22,7 @@
       Read in your character or name your skills, and it goes by them. Until
       then it goes by your class.
     </p>
-    <skill-picker v-if="!cfg.character" />
+    <skill-picker v-if="!cfg.character || cfg.character.made != null" />
     <p v-if="traits.length" class="text-gray-400">
       Seen on your character: {{ traits.join(", ") }}.
     </p>

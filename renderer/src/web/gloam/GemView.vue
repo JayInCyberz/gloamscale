@@ -26,7 +26,7 @@
                   ? "Supports are the ones that add the most damage. Follow a build and it lists that build's instead."
                   : "Supports are the ones the game itself suggests for each skill. Follow a build and it lists that build's instead."
           }}
-          <template v-if="!who">
+          <template v-if="!who || who.made != null">
             You named your skills, so the app doesn't know which supports are on
             them already, nor the level of a gem you didn't read in.
           </template>
@@ -276,7 +276,7 @@
         Name your skills, or read in your character, which brings their supports
         too.
       </p>
-      <skill-picker v-if="!who" />
+      <skill-picker v-if="!who || who.made != null" />
       <button
         class="btn self-start"
         @click="go({ tab: 'character', view: 'fix' })"
