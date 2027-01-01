@@ -103,6 +103,7 @@
 </template>
 
 <script setup lang="ts">
+import { mySkills } from "./style";
 import { computed, shallowRef } from "vue";
 import { AppConfig } from "../Config";
 import SwitchedOff from "./SwitchedOff.vue";
@@ -143,7 +144,7 @@ const found = computed(() =>
 const more = shallowRef(false);
 const best = (side: "p" | "s") =>
   found.value.rows.filter((r) => r.side === side).slice(0, more.value ? 20 : 6);
-const feeds = computed(() => feeding(cfg.value.character?.skills ?? []));
+const feeds = computed(() => feeding(mySkills(cfg.value)));
 </script>
 
 <style lang="postcss" module>

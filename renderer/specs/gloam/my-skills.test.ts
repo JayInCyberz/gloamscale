@@ -1,0 +1,63 @@
+import { beforeAll, describe, expect, it } from "vitest";
+import { setupTests } from "../vitest.setup";
+import { init } from "@/assets/data";
+import { parseClipboard } from "@/parser";
+import { coachFor } from "@/web/gloam/coach";
+import { defaultGloam, type SkillInfo } from "@/web/gloam/config";
+import { startGear, takeSkill } from "@/web/gloam/gear-read";
+import { rolesOf } from "@/web/gloam/roles";
+import { mainSkill, setSkills, styleOf } from "@/web/gloam/style";
+
+const gem = (name: string, level: number) =>
+  parseClipboard(
+    `Item Class: Skill Gems\nRarity: Gem\n${name}\n--------\nAttack, Melee\nLevel: ${level}\n--------\nRequires: Level 41\n--------\nText\n`,
+  )._unsafeUnwrap();
+const named = (name: string, level = 0): SkillInfo => ({
+  name,
+  level,
+  quality: 0,
+  supports: [],
+  sets: [],
+});
+
+describe("skills without a build code", () => {
+  beforeAll(async () => {
+    setupTests();
+    await init("en");
+  });
+  it("reads a gem in, and takes its new level later", () => {
+    const read = startGear("main", [], 0);
+    const first = takeSkill(gem("Shadow Assault", 9), [], read, 5);
+    expect(first).toMatchObject({
+      ok: true,
+      say: "Read in: Shadow Assault, level 9",
+    });
+    expect(first.read?.at).toBe(5);
+    const again = takeSkill(gem("Shadow Assault", 11), first.skills!, read);
+    expect(again.skills).toHaveLength(1);
+    expect(again.skills![0].level).toBe(11);
+    expect(
+      takeSkill(gem("Shadow Assault", 11), again.skills!, read).skills,
+    ).toBeUndefined();
+    expect(takeSkill(gem("Uncut Skill Gem", 9), [], read).ok).toBe(false);
+  });
+  it("goes by them: how you play, your priorities, the coach", () => {
+    const cfg = defaultGloam();
+    cfg.chars[0].className = "Shadow";
+    expect(coachFor(cfg)).not.toBeNull();
+    const before = { ...cfg.weights };
+    setSkills(cfg, [named("Spark"), named("Orb of Storms")]);
+    // a Shadow who casts is no Eclipse Assassin
+    expect(coachFor(cfg)).toBeNull();
+    expect(mainSkill(cfg)).toBe("Spark");
+    expect(styleOf(cfg)).toMatchObject({ known: true, way: "spell" });
+    // there may be more that weren't named
+    expect(styleOf(cfg).sure).toBe(false);
+    expect(cfg.weights).not.toEqual(before);
+    const names = rolesOf(cfg).flatMap((r) => r.skills.map((s) => s.name));
+    expect(names.sort()).toEqual(["Orb of Storms", "Spark"]);
+    setSkills(cfg, [named("Eclipse"), named("Shadow Assault")]);
+    expect(coachFor(cfg)).not.toBeNull();
+    expect(cfg.weights).toEqual(before);
+  });
+});

@@ -5,10 +5,12 @@ import {
   type GloamConfig,
   RES_CAP,
   type ScoredMod,
+  type SkillInfo,
   type WornItem,
   type WornJewel,
 } from "./config";
 import { linesOf } from "./line-gains";
+import { factsOf } from "./style";
 import { meOf } from "./full-damage";
 import { type Gain, gainOf, resIn } from "./gains";
 
@@ -104,6 +106,30 @@ export const startGear = (
   jewels: 0,
   jewelsBefore: jewels,
 });
+
+/** A skill gem of yours; its supports are not written on it */
+export function takeSkill(
+  item: ParsedItem,
+  skills: SkillInfo[],
+  read: GearRead,
+  now = Date.now(),
+): { say: string; ok: boolean; skills?: SkillInfo[]; read?: GearRead } {
+  const name = item.info.refName;
+  if (!factsOf(name))
+    return { ok: false, say: "Only skill gems, no supports or uncut gems" };
+  const level = item.gemLevel ?? 0;
+  const had = skills.find((s) => s.name === name);
+  if (had?.level === level) return { ok: true, say: `Read already: ${name}` };
+  const skill = { name, level, quality: item.quality ?? 0, supports: [] };
+  return {
+    ok: true,
+    say: `Read in: ${name}${level ? `, level ${level}` : ""}`,
+    skills: had
+      ? skills.map((s) => (s === had ? { ...s, ...skill } : s))
+      : [...skills, { ...skill, sets: [] }],
+    read: { ...read, at: now },
+  };
+}
 
 /** nobody has more sockets than this, so it is a jewel from the ground */
 const MOST_JEWELS = 20;

@@ -116,12 +116,13 @@
         </button>
       </template>
       <p v-else class="text-gray-100">
-        Read in your character first, so it knows your skills.
+        Name your skills first, so this page can go by them.
         <span class="block text-gray-400"
-          >Paste your poe.ninja link or a Path of Building code under What to
-          fix.</span
+          >Pick them here, or paste your poe.ninja link or a Path of Building
+          code under What to fix, which brings their supports too.</span
         >
       </p>
+      <skill-picker v-if="!who" />
       <section v-if="who?.skills.length">
         <h3 class="font-poe-sc text-lg text-gray-100">Weapon sets</h3>
         <table class="mt-1 w-full" :class="$style.table">
@@ -143,6 +144,7 @@
 
 <script setup lang="ts">
 import ItemArt from "@/web/ui/ItemArt.vue";
+import SkillPicker from "./SkillPicker.vue";
 import { computed } from "vue";
 import { AppConfig } from "../Config";
 import { COACH_SOURCES, coachFor, setsOf } from "./coach";

@@ -7,7 +7,7 @@
         <template v-if="cfg.quickKey"
           >press <kbd>{{ cfg.quickKey }}</kbd></template
         ><template v-else>price check</template>
-        on each piece you wear and each jewel in your tree. Each goes to its
+        on each piece you wear, each jewel and each skill gem. Each goes to its
         place by itself, without a search.
       </span>
       <span v-else class="flex-1 text-gray-300" data-test="gear-next">
@@ -39,8 +39,8 @@
       <p class="mt-1 text-gray-400">
         Weapons in this order: main hand, off hand, then the same for your
         second set. If nothing happens on a jewel in your tree, put it in your
-        inventory for a moment. It stops by itself after 10 minutes without a
-        piece.
+        inventory for a moment; skills can be named under Build as well. It
+        stops by itself after 10 minutes without a piece.
       </p>
       <ul v-if="pieces.length" class="mt-1">
         <li

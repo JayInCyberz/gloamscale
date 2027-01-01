@@ -1,3 +1,9 @@
+**1.233: Name your skills, no build code needed**
+
+- **Name your skills, no build code needed.** Pick the skills you use under Build or How to play, or read the gems in with the quick price key while "Read your gear in" is on. How to play then sorts them by the part they play, you can say which one your damage comes from, and your priorities and the damage numbers follow it: a caster's gear is judged for spells, a minion build's for minions. Before, all of this went by your class until you pasted a build. Character, Build and Play.
+- An uncut gem you check names which of your gems it would lift, once their levels are read in. Item page.
+- A build code still knows more: it brings the supports and the whole damage calculation.
+
 **1.232: Rings that grow with your gear**
 
 - **Rings that grow with your gear count now.** Eshtera's Path, Safrin's Resolve and Zaida's Longevity give two resistances for every piece you wear with a mod for the third. Without a build code that counted for nothing; now the Item page says which of your pieces it counts and what comes out, and "Most for your money" and Try swaps reckon with it. Taking a matching piece off costs you that share too. Runes don't count, as in Path of Building.

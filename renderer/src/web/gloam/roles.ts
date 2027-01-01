@@ -5,6 +5,7 @@ import {
   deals,
   factsOf,
   mainSkill,
+  mySkills,
   type SkillFacts,
   wrongWeapon,
 } from "./style";
@@ -67,7 +68,7 @@ export function rolesOf(cfg: GloamConfig): Role[] {
   const wrong = new Map(wrongWeapon(cfg).map((w) => [w.skill, w.needs]));
   const out = new Map<string, Role>();
   const seen = new Set<string>();
-  for (const { name } of cfg.character?.skills ?? []) {
+  for (const { name } of mySkills(cfg)) {
     if (seen.has(name)) continue;
     seen.add(name);
     const f = factsOf(name);
