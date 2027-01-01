@@ -28,7 +28,7 @@ import type {
   VitalTry,
 } from "@ipc/engine";
 import { statsNow } from "./char-sheet";
-import type { GloamConfig, TreeSpec } from "./config";
+import type { CharacterInfo, GloamConfig, TreeSpec } from "./config";
 import type { Me } from "./gains";
 import { WAITS, type GemGains } from "./gems";
 import { lanesOf } from "./tree";
@@ -338,6 +338,17 @@ export const sayTrouble = () =>
   engine.error.startsWith(MADE_FOR)
     ? `This build was made for patch ${engine.error.slice(MADE_FOR.length)}. The passive tree has changed since, so it can't be worked out. Read in one made for ${TREE_NOW.replace("_", ".")}.`
     : "This build could not be worked out. It is tried again in a minute.";
+
+/** What the engine makes of a character before it is yours; null when it can't */
+export async function tryOn(
+  cfg: GloamConfig,
+  character: CharacterInfo,
+): Promise<EngineOpened | null> {
+  const build = buildOf({ ...cfg, character });
+  if (!build) return null;
+  const said = await send({ build }).catch(() => null);
+  return said?.ok ? said.opened : null;
+}
 
 /**
  * What you have of each attribute and need, once the engine has been asked about

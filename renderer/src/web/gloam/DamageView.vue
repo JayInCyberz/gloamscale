@@ -32,6 +32,12 @@
             </select>
           </label>
         </div>
+        <p v-if="cfg.character.made != null" class="mt-1 text-gray-400">
+          Made from what you read in, with a guide's
+          {{ cfg.character.made ? "tree and supports" : "supports" }}. What a
+          change adds is close to the truth; the damage in all can be a few
+          times too high or low.
+        </p>
         <p v-if="!opened" class="mt-1 text-gray-300" data-test="damage-wait">
           <template v-if="engine.error">
             {{ sayTrouble() }} Until then the pages use the simpler estimate.

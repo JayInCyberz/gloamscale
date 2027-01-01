@@ -86,8 +86,12 @@ export interface Planned {
   guide: GuideBuild;
   tree: TreeSpec | null;
   level: number;
+  /** jewels for the tree's sockets, in Path of Building's own text */
+  jewels?: Array<{ node: number; text: string }>;
+  /** lines that count on top of everything */
+  extra?: string[];
 }
-export async function planXml({ guide, tree, level }: Planned) {
+export async function planXml({ guide, tree, level, jewels, extra }: Planned) {
   let root = EMPTY();
   if (guide.code) {
     // a code that no longer reads is no reason to lose the plan
@@ -108,6 +112,21 @@ export async function planXml({ guide, tree, level }: Planned) {
   build.attr.characterLevelAutoMode = "false";
   if (guide.className) build.attr.className = guide.className;
   build.attr.ascendClassName = guide.ascendancy || "None";
+
+  if (extra?.length) {
+    const config = part("Config");
+    config.attr.activeConfigSet = "1";
+    config.kids = [
+      node("ConfigSet", { id: "1", title: "Default" }, [
+        node(
+          "CustomModifierBlock",
+          { title: "Default", enabled: "true" },
+          [],
+          extra.join("\n"),
+        ),
+      ]),
+    ];
+  }
 
   // ---- skills
   const skills = part("Skills");
@@ -219,6 +238,18 @@ export async function planXml({ guide, tree, level }: Planned) {
         }),
       ]),
     );
+    if (jewels?.length) {
+      let id = Math.max(
+        0,
+        ...kids(items, "Item").map((i) => Number(i.attr.id) || 0),
+      );
+      const sockets = jewels.map(({ node: at, text }) => {
+        items.kids.unshift(node("Item", { id: String(++id) }, [], text));
+        return node("Socket", { nodeId: String(at), itemId: String(id) });
+      });
+      spec.kids = spec.kids.filter((k) => k.tag !== "Sockets");
+      spec.kids.push(node("Sockets", {}, sockets));
+    }
     trees.attr.activeSpec = String(kids(trees, "Spec").indexOf(spec) + 1);
   }
   return `<?xml version="1.0" encoding="UTF-8"?>\n${write(root)}`;

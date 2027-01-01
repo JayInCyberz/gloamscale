@@ -852,7 +852,10 @@ export const useLive = createGlobalState(() => {
       return true;
     }
     // a build code knows your skills better
-    if (isGem(item.value) && !cfg.character) {
+    if (
+      isGem(item.value) &&
+      (!cfg.character || cfg.character.made != null)
+    ) {
       const took = takeSkill(item.value, cfg.readSkills ?? [], cfg.gearRead!);
       if (took.skills && took.read) {
         setSkills(cfg, took.skills);

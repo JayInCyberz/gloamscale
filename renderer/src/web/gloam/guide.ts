@@ -156,7 +156,7 @@ function gearCheck(
   const offSet = /^Set I{2,} /.test(goal.slot);
   const level = cfg.character?.level ?? (cfg.level > 1 ? cfg.level : Infinity);
   // without an import, a slot with nothing in it was only never saved
-  const unseen = !mine && !cfg.character;
+  const unseen = !mine && (!cfg.character || cfg.character.made != null);
   /** what it takes to wear it, when that is more than you are */
   const tooHigh = (needs?: number) => (needs && needs > level ? needs : 0);
   const baseNeeds = tooHigh(baseOf(goal.base)?.level);

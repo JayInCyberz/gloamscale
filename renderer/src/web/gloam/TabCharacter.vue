@@ -21,6 +21,7 @@
       <div class="flex flex-col gap-5">
         <sheet-box />
         <gear-box />
+        <make-char />
         <section v-if="!hasCharacter || importing">
           <h3 class="font-poe-sc mb-1 text-lg text-gray-100">
             Bring in your character
@@ -492,6 +493,7 @@ import { useProfiles } from "./use-profiles";
 import ProgressLine from "./ProgressLine.vue";
 import { keepReading, keepStart } from "./progress";
 import GearBox from "./GearBox.vue";
+import MakeChar from "./MakeChar.vue";
 import SheetBox from "./SheetBox.vue";
 import { goalOf, maxGemLevel, Suggestion, unseenSlots, Want } from "./suggest";
 import AskView from "./AskView.vue";

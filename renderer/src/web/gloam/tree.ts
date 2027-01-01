@@ -317,7 +317,7 @@ export function startOf(data: TreeData, className: string) {
   }
   return null;
 }
-function ascendStartOf(data: TreeData, name: string) {
+export function ascendStartOf(data: TreeData, name: string) {
   for (const n of data.nodes.values()) {
     if (n.ascendancy === name && n.kind === "s") return n.id;
   }

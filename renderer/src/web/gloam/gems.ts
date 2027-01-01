@@ -227,7 +227,7 @@ export function gemBuys(
   real?: GemGains,
 ): Buy[] {
   /** skills you only named: no supports are known, and not always a level */
-  const named = !cfg.character;
+  const named = !cfg.character || cfg.character.made != null;
   const who = cfg.character ?? {
     skills: mySkills(cfg),
     level: cfg.level,
