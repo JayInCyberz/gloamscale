@@ -5,6 +5,7 @@ import { AppConfig } from "../Config";
 export const views = reactive({
   character: "fix" as
     | "fix"
+    | "ask"
     | "whatif"
     | "gems"
     | "patch"
@@ -91,6 +92,12 @@ export const AREAS: Area[] = [
             "fix",
             "What to fix",
             "gear and skills, what to change first",
+          ),
+          character(
+            "ask",
+            "What's wrong?",
+            "type what goes wrong, and see what to change",
+            "ask help problem lacking short of mana dying slow missing fix advice question",
           ),
           character(
             "goal",
@@ -394,6 +401,7 @@ export function pathOf(key: string): string {
 /** The picture beside each page on Home: an item that belongs to what it does */
 export const PAGE_ART: Record<string, string> = {
   "character/fix": "Assassin Garb",
+  "character/ask": "Uncut Spirit Gem",
   "character/goal": "Mirror of Kalandra",
   "character/whatif": "Sapphire Ring",
   "character/damage": "Glass Shank",
@@ -466,6 +474,8 @@ export const wanted = reactive({
   tree: "",
   sold: "",
   rule: "",
+  /** what you typed on What's wrong? */
+  ask: "",
   asked: 0,
 });
 export type Place =
@@ -506,6 +516,7 @@ export function show(to: Place, what?: string) {
     if (to.view === "paths") wanted.path = what;
     if (to.view === "sold") wanted.sold = what;
     if (to.view === "rules") wanted.rule = what;
+    if (to.view === "ask") wanted.ask = what;
     wanted.asked += 1;
   }
   go(to);

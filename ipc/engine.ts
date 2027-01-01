@@ -177,6 +177,54 @@ export interface BuffTry {
   spirit: number;
 }
 
+/** What runs out, comes back and moves you while you use one skill */
+export interface EngineVitals {
+  life: number;
+  shield: number;
+  mana: number;
+  /** mana for one use, and a second while you keep using it */
+  cost: number;
+  spend: number;
+  lifeSpend: number;
+  /** all of these a second */
+  manaRegen: number;
+  manaLeech: number;
+  manaHit: number;
+  lifeRegen: number;
+  lifeLeech: number;
+  lifeHit: number;
+  recharge: number;
+  /** seconds without damage before it starts */
+  delay: number;
+  shieldRegen: number;
+  shieldLeech: number;
+  /** 1.1 = 10% faster than bare */
+  move: number;
+  stun: number;
+  pool: number;
+  speed: number;
+  crit: number;
+  chance: number;
+  cooldown: number;
+  /** seconds the skill's effect stays */
+  lasts: number;
+  /** in metres */
+  reach: number;
+  evade: number;
+  maxPhys: number;
+  maxFire: number;
+  maxCold: number;
+  maxLightning: number;
+  maxChaos: number;
+  damage: number;
+}
+/** One change to try; none of them is how things are now */
+export interface VitalTry {
+  line?: string;
+  gem?: GemSwap;
+  points?: PointSwap;
+}
+
 export interface BaseSwap {
   slot: string;
   /** "Plate Piercer" */
@@ -232,6 +280,8 @@ export type SkillAsk =
   | { do: "skills"; list: string[] }
   /** buffs that take Spirit; false for one you can't use or pay for */
   | { do: "buffs"; list: BuffTry[] }
+  /** what runs out and comes back, with each change */
+  | { do: "vitals"; list: VitalTry[] }
   /** every support that fits; the list holds one thing of no meaning */
   | { do: "supports"; list: [null] | [SupportPart] };
 export type AskSkill = SkillAsk & {
@@ -259,12 +309,14 @@ export type EngineAnswer<A extends EngineAsk> = A extends AskOpen
         ? Array<EngineOther | false>
         : A extends { do: "buffs" }
           ? Array<EngineBuff | false>
-          : A extends { do: "lacks" }
-            ? Array<EngineLack[] | false>
-            : A extends AskSkill
-              ? /** 0.1 = 10% more; false when it can't be worked out */
-                Array<number | false>
-              : Record<string, number | string | undefined>;
+          : A extends { do: "vitals" }
+            ? Array<EngineVitals | false>
+            : A extends { do: "lacks" }
+              ? Array<EngineLack[] | false>
+              : A extends AskSkill
+                ? /** 0.1 = 10% more; false when it can't be worked out */
+                  Array<number | false>
+                : Record<string, number | string | undefined>;
 
 /** What a page sends: the build every time, since the engine may have been closed */
 export interface DamageAsk {
@@ -283,6 +335,7 @@ export type DamageAnswer =
         | EngineOther
         | EngineBuff
         | EngineLack[]
+        | EngineVitals
       >;
     }
   | { ok: false; error: string };

@@ -779,6 +779,43 @@ end
 function DO.lines(a) return each(a, mod) end
 function DO.linesGuard(a) return each(a, mod, true) end
 
+--- What runs out, comes back and moves you, with one change at a time:
+--- { line } one more mod, { gem } as in socket, { points } as in points, or none of them
+local VITALS = { life = "LifeUnreserved", shield = "EnergyShield", mana = "ManaUnreserved",
+	cost = "ManaCost", spend = "ManaPerSecondCost", lifeSpend = "LifePerSecondCost",
+	manaRegen = "ManaRegenRecovery", manaLeech = "ManaLeechGainRate", manaHit = "ManaOnHitRate",
+	lifeRegen = "LifeRegenRecovery", lifeLeech = "LifeLeechGainRate", lifeHit = "LifeOnHitRate",
+	recharge = "EnergyShieldRecharge", delay = "EnergyShieldRechargeDelay",
+	shieldRegen = "EnergyShieldRegenRecovery", shieldLeech = "EnergyShieldLeechGainRate",
+	move = "MovementSpeedMod", stun = "StunThreshold", pool = "TotalEHP",
+	speed = "Speed", crit = "CritChance", chance = "HitChance", cooldown = "Cooldown", lasts = "Duration",
+	reach = "AreaOfEffectRadiusMetres", evade = "EvadeChance",
+	maxPhys = "PhysicalMaximumHitTaken", maxFire = "FireMaximumHitTaken", maxCold = "ColdMaximumHitTaken",
+	maxLightning = "LightningMaximumHitTaken", maxChaos = "ChaosMaximumHitTaken" }
+function DO.vitals(a)
+	local _, name = now(a)
+	local out = {}
+	for i, x in ipairs(a.list) do
+		out[i] = false
+		local back, with
+		if x.line then back = mod(x.line)
+		elseif x.gem then back = socket(x.gem, a.group)
+		elseif x.points then back, with = points(x.points)
+		else back = function() end end
+		if back then
+			local env = work(a.group, a.active, a.set, with, true)
+			back()
+			if env and env.player.mainSkill.activeEffect.grantedEffect.name == name then
+				local o, v = env.player.output, {}
+				for key, from in pairs(VITALS) do v[key] = finite(o[from]) end
+				v.damage = both(env, a.minions)
+				out[i] = v
+			end
+		end
+	end
+	return out
+end
+
 --- For the tests: a piece as Path of Building reads it
 function DO.read(a)
 	local item = made(a.text, a.old and made(a.old), a.runes)

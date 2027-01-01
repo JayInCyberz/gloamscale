@@ -10,6 +10,7 @@ import { PARTS } from "./home";
 import { CHEAP_UNIQUES, TYPES } from "./maps";
 import { RULES } from "./mechanics";
 import { AREAS, keyOf, pathOf, type Place } from "./nav";
+import { hear, nameOfTrouble, near } from "./troubles";
 
 export type Kind =
   | "Price"
@@ -21,7 +22,8 @@ export type Kind =
   | "Word"
   | "Tablet"
   | "Campaign"
-  | "Page";
+  | "Page"
+  | "Help";
 
 export interface Hit {
   id: string;
@@ -328,19 +330,6 @@ const plain = (s: string) =>
     .trim();
 const words = (s: string) => plain(s).split(" ").filter(Boolean);
 
-/** One letter wrong, missing, extra or swapped */
-function near(a: string, b: string): boolean {
-  if (Math.abs(a.length - b.length) > 1) return false;
-  let i = 0;
-  while (i < a.length && a[i] === b[i]) i += 1;
-  if (a.slice(i + 1) === b.slice(i + 1)) return true;
-  if (a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i))
-    return true;
-  return (
-    a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2)
-  );
-}
-
 interface Ready {
   hit: Hit;
   name: string;
@@ -399,6 +388,29 @@ export function search(ready: Ready[], query: string, most = 9): Hit[] {
     .sort((a, b) => b.at - a.at || a.hit.name.length - b.hit.name.length)
     .slice(0, most)
     .map((x) => x.hit);
+}
+
+/** "My mana runs out": what helps is a page away. Names of things come first, unless
+ * it is a sentence. */
+export function helpFor(query: string): { hit: Hit; first: boolean } | null {
+  const [it] = hear(query);
+  if (!it) return null;
+  return {
+    hit: {
+      id: "help",
+      kind: "Help",
+      name: nameOfTrouble(it.trouble, it.ailment),
+      value: "what helps",
+      lines: [
+        "What to change in your skills, gems, gear and passive points, tried on your own build.",
+      ],
+      also: "",
+      weight: 1,
+      to: { tab: "character", view: "ask" },
+      show: query.trim(),
+    },
+    first: words(query).length >= 3,
+  };
 }
 
 /** "250 ex", "3.5 div in chaos", "12 annul": how many and of what */

@@ -3,7 +3,15 @@ import { createGlobalState } from "@vueuse/core";
 import { AppConfig } from "../Config";
 import { usePoeninja } from "../background/Prices";
 import { useFarms } from "./use-farms";
-import { amountOf, collect, convert, Hit, prepare, search } from "./find";
+import {
+  amountOf,
+  collect,
+  convert,
+  helpFor,
+  Hit,
+  prepare,
+  search,
+} from "./find";
 import { useLedger } from "./use-ledger";
 import { useSales } from "./use-sales";
 import { num, useMoney } from "./useMoney";
@@ -95,7 +103,11 @@ export const useFind = createGlobalState(() => {
         (n) => (n === "Exalted Orb" ? 1 : itemEx(n)),
         num,
       );
-    return sum ? [sum] : search(ready.value, q);
+    if (sum) return [sum];
+    const named = search(ready.value, q);
+    const help = looking.value ? helpFor(q) : null;
+    if (!help) return named;
+    return help.first ? [help.hit, ...named] : [...named.slice(0, 8), help.hit];
   });
 
   return { query, hits, looking };

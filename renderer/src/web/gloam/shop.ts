@@ -1,5 +1,9 @@
 // Trade searches for a suggested upgrade. Only ever run on a button press.
-import { pseudoStatByRef, resolveFirstStatRef } from "@/assets/data";
+import {
+  pseudoStatByRef,
+  resolveFirstStatRef,
+  STAT_BY_REF_V2,
+} from "@/assets/data";
 import { ItemRarity, parseClipboard, type ParsedItem } from "@/parser";
 import { magicBasetype } from "@/parser/magic-name";
 import { AppConfig } from "@/web/Config";
@@ -58,12 +62,27 @@ const BY_NAME: Record<string, string> = {
   minionLife: "Minions have #% increased maximum Life",
   attackEle: "#% increased Elemental Damage with Attacks",
   spiritPct: "#% increased Spirit",
+  manaRegen: "#% increased Mana Regeneration Rate",
+  mana: "# to maximum Mana",
+  manaLeech: "Leech #% of Physical Attack Damage as Mana",
+  lifeLeech: "Leech #% of Physical Attack Damage as Life",
+  lifeRegen: "# Life Regeneration per second",
+  stunThreshold: "# to Stun Threshold",
+  accuracy: "# to Accuracy Rating",
+  spirit: "# to Spirit",
 };
-export function tradeIdOf(key: string): string {
+/** The trade site has one filter for these on a weapon, another on the rest */
+const TWO = new Set(["attackSpeed", "critChance", "accuracy", "spirit"]);
+export function tradeIdOf(key: string, slot?: string): string {
+  const name = EXPLICIT[key] ?? BY_NAME[key];
+  const both =
+    TWO.has(key) && slot && !slot.endsWith("hand")
+      ? STAT_BY_REF_V2(name)
+      : undefined;
   const id = PSEUDO[key]
     ? pseudoStatByRef(PSEUDO[key])?.trade.ids.pseudo?.[0]
-    : resolveFirstStatRef(EXPLICIT[key] ?? BY_NAME[key]).trade.ids
-        .explicit?.[0];
+    : (both && "stats" in both ? both.stats[1] : resolveFirstStatRef(name))
+        .trade.ids.explicit?.[0];
   if (!id) throw new Error(`No trade filter for ${key}`);
   return id;
 }
@@ -77,7 +96,7 @@ export function buildRequest(
   worn: WornItem[] = [],
 ): TradeRequest {
   const toFilter = (s: WantedStat) => ({
-    id: tradeIdOf(s.key),
+    id: tradeIdOf(s.key, want.slot),
     value: { min: s.min },
   });
   const req: Record<string, { max: number }> = {};

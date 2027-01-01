@@ -1,3 +1,10 @@
+**1.192: Type what your build lacks, get what to change**
+
+- New: type what your character is short of in your own words, such as "mana is getting too low too fast", and the app says what to change. Every gem, mod on gear and passive point it names is tried on your whole build first, and shows before and after, what it costs you in damage or survival, and the price of the gem. The three best are on top. (Home; Character, What's wrong?; or in the search with Ctrl + K)
+- It knows 25 problems: mana, dying, big hits, life and energy shield that don't come back, damage, clearing, missing, crits, speed, stuns, ailments, freezing, Spirit, attributes, resistances, flasks, cooldowns, short effects, Eclipse and Stealth, minions, currency, XP and loot. Name a skill, an element or an ailment and the answer is about that one.
+- "Find one" beside a mod looks for a piece with it on the trade site, within your budget and only when you press it.
+- Fix: the search for what a crafted ring, amulet, helmet or pair of gloves sells for asked for the attack speed or crit chance of a weapon, so it found nothing. (Item page, crafting)
+
 **1.191: Open prefixes and suffixes are back on imported gear**
 
 - **Fix:** 1.190 hid which prefixes and suffixes are open on gear from a poe.ninja build. They are back, and the new Exalted Orb step goes by them: it only counts mods that can still land. A piece with lines the tables don't know says nothing instead of guessing.

@@ -39,7 +39,7 @@ import {
 } from "./build";
 
 /** side, group, modifier level, affix name, stat lines, where it can appear */
-type RawMod = [Side, string, number, string, string[], string[]];
+export type RawMod = [Side, string, number, string, string[], string[]];
 export interface CraftData {
   mods: RawMod[];
   bases: Record<string, number>;
@@ -54,6 +54,8 @@ let DATA: CraftData | null = null;
 export function setCraftData(data: CraftData) {
   DATA = data;
 }
+/** every mod there is, once loaded */
+export const rawMods = (): RawMod[] => DATA?.mods ?? [];
 let loading: Promise<void> | null = null;
 export function loadCraftData(): Promise<void> {
   loading ??= fetch(`${import.meta.env.BASE_URL}data/gloam/craft.json`)

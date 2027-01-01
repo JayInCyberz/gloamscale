@@ -11,7 +11,7 @@
       <input
         ref="input"
         v-model="query"
-        placeholder="Price, boss, farm, crafting word or page"
+        placeholder="Price, boss, page, or what goes wrong"
         spellcheck="false"
         autocomplete="off"
         role="combobox"
@@ -127,7 +127,14 @@ import { useNav } from "./use-nav";
 
 const emit = defineEmits<{ (e: "close"): void; (e: "opened"): void }>();
 
-const TRY = ["whittling", "250 ex", "arbiter", "desecrate", "cold resistance"];
+const TRY = [
+  "whittling",
+  "250 ex",
+  "arbiter",
+  "desecrate",
+  "cold resistance",
+  "my mana runs out",
+];
 const ICON: Record<Kind, string> = {
   Price: "fa-coins",
   Yours: "fa-user",
@@ -139,6 +146,7 @@ const ICON: Record<Kind, string> = {
   Tablet: "fa-scroll",
   Campaign: "fa-flag",
   Page: "fa-file",
+  Help: "fa-question-circle",
 };
 
 const { query, hits, looking } = useFind();

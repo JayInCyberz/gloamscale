@@ -13,6 +13,7 @@ import {
 import {
   type EngineLack,
   type EngineSkill,
+  type EngineVitals,
   olderPatch,
   TREE_NOW,
 } from "../../../ipc/engine";
@@ -422,6 +423,31 @@ describe("the damage engine", () => {
       life,
       9,
     );
+  });
+
+  it("says what a change does to mana, life and speed", () => {
+    const { skills } = open(read("pob-mixed.xml"));
+    const { group, active } = named(skills, "Spark");
+    const at = { group, active };
+    const [was, mana, regen, off, none] = pob.ask({
+      do: "vitals",
+      ...at,
+      list: [
+        {},
+        { line: "+100 to maximum Mana" },
+        { line: "50% increased Mana Regeneration Rate" },
+        {},
+        { line: "Makes the moon wobble" },
+      ],
+    }) as EngineVitals[];
+    expect(was.mana).toBeGreaterThan(0);
+    expect(was.cost).toBeGreaterThan(0);
+    expect(mana.mana).toBeGreaterThan(was.mana + 99);
+    expect(regen.manaRegen).toBeGreaterThan(was.manaRegen);
+    expect(regen.mana).toBe(was.mana);
+    // and it is gone again afterwards
+    expect(off).toEqual(was);
+    expect(none).toBe(false);
   });
 
   it("puts one rune over another, and takes one out", () => {
