@@ -64,6 +64,12 @@
         Rough odds, and still luck: the game doesn't publish the real ones.
       </p>
     </template>
+    <sure-mods
+      v-if="roomy && changeable"
+      class="mt-2"
+      :base="item.info.refName"
+      :level="item.itemLevel ?? 0"
+    />
     <blood-mark
       v-if="roomy"
       class="mt-2"
@@ -76,10 +82,11 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import type { ParsedItem } from "@/parser";
+import { ItemRarity, type ParsedItem } from "@/parser";
 import type { FitResult } from "./build";
 import { roughly } from "./craft";
 import BloodMark from "./BloodMark.vue";
+import SureMods from "./SureMods.vue";
 import CraftSteps from "./CraftSteps.vue";
 import CraftWays from "./CraftWays.vue";
 import { useCraft } from "./use-craft";
@@ -97,6 +104,13 @@ const props = defineProps<{
 const { fmtEx } = useMoney();
 const { craftFor } = useCraft();
 const advice = computed(() => craftFor(props.item, props.fit, props.worth));
+const changeable = computed(
+  () =>
+    props.item.rarity === ItemRarity.Rare &&
+    !props.item.isCorrupted &&
+    !props.item.isMirrored &&
+    !props.item.isSanctified,
+);
 const result = computed(() =>
   props.fit.upgrade || props.fit.own
     ? "Gets clearly better"

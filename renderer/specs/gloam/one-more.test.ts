@@ -4,7 +4,12 @@ import { init } from "@/assets/data";
 import { parseClipboard } from "@/parser";
 import { defaultGloam, evaluateFit, wornFrom } from "@/web/gloam/build";
 import { whatDoes } from "@/web/gloam/glossary";
-import { adviseCraft, essenceMods, setCraftData } from "@/web/gloam/craft";
+import {
+  adviseCraft,
+  essenceMods,
+  setCraftData,
+  sureMods,
+} from "@/web/gloam/craft";
 import { sayOmen } from "@/web/gloam/omens";
 import {
   adderOf,
@@ -202,5 +207,15 @@ describe("room for one more mod", () => {
     expect(swapOn(worn(two), cfg, "Adaptive Alloy")).toBeNull();
     expect(essenceMods("Swift Alloy")).toMatchObject({ swaps: true });
     expect(whatDoes("Swift Alloy")).toContain("every time");
+  });
+  it("lists the mods that always land on a base", () => {
+    const names = (base: string, level: number) =>
+      sureMods(base, level).map((m) => m.name);
+    expect(names("Topaz Ring", 75)).toContain("Swift Alloy");
+    expect(names("Topaz Ring", 75)).toContain("Essence of Hysteria");
+    // the essences ask for more than the Alloy
+    expect(names("Topaz Ring", 50)).toContain("Swift Alloy");
+    expect(names("Topaz Ring", 50)).not.toContain("Essence of Hysteria");
+    expect(names("Suede Bracers", 75)).not.toContain("Adaptive Alloy");
   });
 });

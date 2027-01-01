@@ -210,6 +210,7 @@
             </tr>
           </table>
         </section>
+        <sure-mods :key="`sure-${base}`" :base="base" :level="level" eager />
         <blood-mark :key="base" :base="base" />
         <p class="text-gray-500">
           Rough odds, and still luck: the game doesn't publish the real ones.
@@ -234,6 +235,7 @@ import { isPair, slotWords } from "./build";
 import { roughly, wornFit } from "./craft";
 import { startCraft } from "./use-craft-log";
 import BloodMark from "./BloodMark.vue";
+import SureMods from "./SureMods.vue";
 import CraftSteps from "./CraftSteps.vue";
 import CraftWays from "./CraftWays.vue";
 import { Offer, shop } from "./shop";

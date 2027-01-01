@@ -1,3 +1,7 @@
+**1.201: The mods you can be sure of, best first**
+
+- **A mod that always lands.** The Craft page lists, for the slot you pick, every Perfect or special essence and every Alloy that works on it: the mod it brings, what that does for your build, the price, the best first. On a level 74 Assassin a Perfect Essence of Electricity on the main dagger is worth about 19% damage for some 8 exalted. The Item page has the same list for a rare item you check.
+
 **1.200: Alloys, for a mod that always lands**
 
 - **Alloys.** Each of the 13 puts one sure mod on a rare item, some of them nothing else can bring: 7 to 9% attack speed on a ring (Swift), penetration on gloves (Prismatic), Spirit on boots (Mystic). The app knew only their prices. Check one and the Item page shows what it puts on each piece you wear, what that does for your build, which mods it could take in return and how often you come out better.
