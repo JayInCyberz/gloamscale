@@ -17,6 +17,7 @@ import {
   keptUp,
   stillToRead,
   takeBelt,
+  takeCoin,
   takeIn,
   takeJewel,
   takeSkill,
@@ -838,6 +839,17 @@ export const useLive = createGlobalState(() => {
       gear.value = { say: took.say, left, ok: took.ok };
       return true;
     }
+    if (isCoin(item.value)) {
+      const took = takeCoin(item.value, cfg.readCoins ?? [], cfg.gearRead!);
+      if (took.coins && took.read) {
+        cfg.readCoins = took.coins;
+        cfg.gearRead = took.read;
+        saveConfig();
+      }
+      const left = stillToRead(cfg.gearRead!).length;
+      gear.value = { say: took.say, left, ok: took.ok };
+      return true;
+    }
     if (isBelt(item.value)) {
       const took = takeBelt(item.value, cfg.readBelt ?? [], cfg.gearRead!);
       if (took.belt && took.read) {
@@ -852,10 +864,7 @@ export const useLive = createGlobalState(() => {
       return true;
     }
     // a build code knows your skills better
-    if (
-      isGem(item.value) &&
-      (!cfg.character || cfg.character.made != null)
-    ) {
+    if (isGem(item.value) && (!cfg.character || cfg.character.made != null)) {
       const took = takeSkill(item.value, cfg.readSkills ?? [], cfg.gearRead!);
       if (took.skills && took.read) {
         setSkills(cfg, took.skills);

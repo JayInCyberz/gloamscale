@@ -6,7 +6,8 @@
         Read in your character under
         <button class="text-ember-400 hover:underline" @click="toFix">
           What to fix</button
-        >, and this page shows what every skill of yours does.
+        >, or read your gear and skills in there and press "Make it". Then this
+        page shows what every skill of yours does.
       </p>
     </section>
     <section v-else-if="!cfg.character.code" data-test="damage-old">

@@ -10,6 +10,7 @@ import {
   type WornItem,
   type WornJewel,
 } from "./config";
+import { COIN_SLOTS } from "./coin-slots";
 import { linesOf } from "./line-gains";
 import { factsOf } from "./style";
 import { meOf } from "./full-damage";
@@ -30,6 +31,8 @@ export interface GearRead {
   jewelsBefore?: WornJewel[];
   /** a flask or charm was read in */
   belt?: true;
+  /** how many Prospero's Coins were read in */
+  coins?: number;
 }
 
 /** nobody thinks of it any more: a find from the ground is no gear */
@@ -193,6 +196,28 @@ export function takeJewel(
     say: `Read in: jewel ${had.length + 1}`,
     jewels: [...had, jewel],
     read: { ...read, at: now, jewels: had.length + 1 },
+  };
+}
+
+/** A Prospero's Coin, of which an Assassin wears two */
+export function takeCoin(
+  item: ParsedItem,
+  coins: string[][],
+  read: GearRead,
+  now = Date.now(),
+): { say: string; ok: boolean; coins?: string[][]; read?: GearRead } {
+  if (item.isUnidentified) return { ok: false, say: "Identify it first" };
+  const had = read.coins ? coins : [];
+  const lines = linesOf(item.rawText);
+  if (had.some((c) => c.join() === lines.join()))
+    return { ok: true, say: "Read already: this coin" };
+  if (had.length >= COIN_SLOTS)
+    return { ok: false, say: `${COIN_SLOTS} coins are read in already` };
+  return {
+    ok: true,
+    say: `Read in: coin ${had.length + 1}`,
+    coins: [...had, lines],
+    read: { ...read, at: now, coins: had.length + 1 },
   };
 }
 

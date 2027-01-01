@@ -97,7 +97,7 @@ export function coinCall(cfg: GloamConfig, lines: string[]): CoinCall {
   if (!lines.length) return mid("Identify it first.");
   if (!cfg.character?.code) {
     return mid(
-      "Read in your character under What to fix, and this says what the coin does for you.",
+      "Read in your character or your gear under What to fix, and this says what the coin does for you.",
     );
   }
   const gain = linesGain(cfg, lines);
@@ -114,7 +114,11 @@ export function coinCall(cfg: GloamConfig, lines: string[]): CoinCall {
   if (mine.some((g) => !g)) return mid("Trying it on your build.");
   if (!cfg.character.coins) {
     return mid(
-      `${does}.${rest} Read in your character again to compare it with your own coins.`,
+      `${does}.${rest} ${
+        cfg.character.made == null
+          ? "Read in your character again"
+          : "Read your own coins in under What to fix"
+      } to compare it with your own coins.`,
     );
   }
   if (mine.length < COIN_SLOTS) {

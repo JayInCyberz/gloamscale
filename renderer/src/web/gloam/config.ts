@@ -341,6 +341,7 @@ export const PER_CHAR = [
   "readJewels",
   "readSkills",
   "readBelt",
+  "readCoins",
   "targetTree",
   "guide",
   "follow",
@@ -427,6 +428,8 @@ export interface GloamConfig {
   readJewels?: WornJewel[];
   /** flasks and charms read in that way */
   readBelt?: BeltItem[];
+  /** the mods of each Prospero's Coin read in that way */
+  readCoins?: string[][];
   /** skills you named or read in, without their supports; level 0: not known */
   readSkills?: SkillInfo[];
   /** below this many exalted an item is not worth a stash slot */
