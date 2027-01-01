@@ -3,6 +3,7 @@
 import { uncutFor } from "./spirit-gems";
 import { ItemCategory } from "@/parser/meta";
 import {
+  isPair,
   Element,
   ELEMENTS,
   GloamConfig,
@@ -44,6 +45,8 @@ import {
   STAT_LABELS,
 } from "./build";
 import { GEM_ATTRS } from "./gem-data";
+import { oneMore } from "./one-more";
+import { roughly } from "./craft";
 import { aOrAn } from "./words";
 
 export { CHAOS_GOAL };
@@ -248,6 +251,7 @@ export const inText = (slot: string) => {
   return m ? `${m[2]} (set ${m[1]})` : slot.toLowerCase();
 };
 
+const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
 const NONE: PriceOf = () => null;
 /** "Put 2 Greater Storm Runes in your helmet" */
 const putIn = (name: string, n: number, slot: string) => {
@@ -691,6 +695,36 @@ function plan(
         gains: [],
       });
     }
+  }
+
+  // rares you keep that aren't full yet
+  const more = replaced
+    ? cfg.worn
+        .filter((w) => !replaced.has(w.slot))
+        .flatMap((w) => oneMore(w, cfg, priceOf ?? NONE) ?? [])
+        .filter((m) => m.chance >= 0.15)
+        .sort((a, b) => b.adds - a.adds)
+    : [];
+  if (more.length) {
+    const orb = more[0].orb;
+    const sure = more.every((m) => worn.get(m.slot)!.open);
+    out.push({
+      id: "one-more",
+      group: "cheap",
+      title: `Use ${aOrAn(orb)} on your ${inText(more[0].slot)}`,
+      why: `${isPair(more[0].slot) ? "They have" : "It has"} room for ${more[0].free > 1 ? `${more[0].free} more mods` : "one more mod"}. ${capital(roughly(more[0].chance))} times the new one helps you${more[0].hope.length ? `: ${more[0].hope.join(", ").toLowerCase()}` : ""}.${
+        more.length > 1
+          ? ` Then your ${more
+              .slice(1, 4)
+              .map((m) => inText(m.slot))
+              .join(", ")}.`
+          : ""
+      }`,
+      because: `An Exalted Orb adds a random mod and takes nothing away, so the piece can't get worse. Rough odds: the game doesn't publish the real ones.${sure ? "" : " How many mods a piece has is counted from its lines. Hold Alt over it in the game to be sure; on a full piece the orb just doesn't work."}`,
+      gains: [],
+      buy: orb,
+      count: more[0].free,
+    });
   }
 
   // 5. quality, small but nearly free

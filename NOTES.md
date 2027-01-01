@@ -1,3 +1,9 @@
+**1.190: Room for one more mod on what you wear**
+
+- New step under What to fix: **rares you wear that aren't full.** An Exalted Orb adds a mod and takes nothing away. The step names the piece where it pays most, the orb your budget carries, how often the new mod helps you and what to hope for. Pieces the app says to replace are left out.
+- **Fix:** with a build from poe.ninja, every rare piece under Your gear said "3 open suffixes", full ones too. They are counted from the piece's own lines now.
+- For both, load your build once more on the Character page (poe.ninja page or build code). A piece saved with "I wear this" has to be saved again.
+
 **1.189: What a Bloodvial or an essence does for you**
 
 - Check a Bloodvial or an essence and the Item page shows what it can put on each piece you wear, what that does for your build, whether your own piece can take it, and how it works. Before, it had a price and nothing else.

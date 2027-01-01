@@ -107,6 +107,9 @@ export interface WornItem {
   sockets?: { empty: number; current: number; max: number };
   /** known only when the source says which mods are prefixes and suffixes */
   open?: { prefixes: number; suffixes: number };
+  /** how many mods a rare still takes, going by how many it has; since 1.190 */
+  free?: number;
+  itemLevel?: number;
   /** as copied, since 1.57; not on what came with the import, its code has that */
   text?: string;
 }

@@ -453,6 +453,8 @@ export function wornFrom(
   extra: Pick<WornItem, "open"> & { emptySockets?: number } = {},
 ): WornItem {
   const s = item.augmentSockets;
+  // an import says it itself; the text made from one calls every mod a prefix
+  const open = "open" in extra ? extra.open : openAffixes(item);
   return {
     slot,
     name: nameOf(item),
@@ -473,7 +475,9 @@ export function wornFrom(
       current: s.current,
       max: s.normal,
     },
-    open: extra.open ?? openAffixes(item),
+    open,
+    free: open ? open.prefixes + open.suffixes : freeMods(item),
+    itemLevel: item.itemLevel,
     text: item.rawText,
   };
 }
@@ -532,6 +536,18 @@ export function openAffixes(item: ParsedItem): WornItem["open"] {
   const s = count("suffix");
   if (!(p + s)) return undefined;
   return { prefixes: Math.max(0, 3 - p), suffixes: Math.max(0, 3 - s) };
+}
+
+/** Without prefixes and suffixes named only the lines can be counted. Two mods in
+ * one line look like one, so this can be one too many. */
+function freeMods(item: ParsedItem) {
+  if (item.rarity !== ItemRarity.Rare || item.isCorrupted || item.isMirrored)
+    return undefined;
+  const has = item.newMods.filter(
+    (m) =>
+      !REPLACEABLE.has(m.info.type) && m.info.type !== ModifierType.Implicit,
+  ).length;
+  return has ? Math.max(0, 6 - has) : undefined;
 }
 
 /** The item without its price tag, so a new tag doesn't make it a new item */

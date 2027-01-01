@@ -32,8 +32,8 @@ History: 1.1 to 1.156 this project, 1.157 to 1.181 the Duet session, from 1.182 
 
 ## Where it stands
 
-- **This version:** 1.189, What a Bloodvial or an essence does for you.
-- **Last published:** 1.183 (1 January 2027). Later ones wait for Jay. Don't publish 1.184 alone: 1.185 mends its advice on Remnants.
+- **This version:** 1.190, Room for one more mod on what you wear.
+- **Last published:** 1.188 (1 January 2027). Later ones wait for Jay.
 - **Half built:** nothing.
 - **Also at work:** a second thread builds "Fix what my build lacks", a box to type a problem into. It merges on its own.
 - **Never checked:** anything on Windows or in the running game. All checks are on Linux.
