@@ -160,6 +160,9 @@ export interface CharacterInfo {
   setPoints?: [number, number];
   /** the code named no resistance penalty for the campaign, so this one was counted */
   penalty?: number;
+  /** made from what you read in off the game: whose tree and supports it goes
+   * by, "" when the tree is your own */
+  made?: string;
   /** not you but the build on the planner; never saved */
   planned?: true;
 }

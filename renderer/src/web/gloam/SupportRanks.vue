@@ -29,7 +29,13 @@
     </p>
     <template v-else>
       <template v-if="own.length">
-        <p class="mt-1 text-gray-400">What yours add now</p>
+        <p class="mt-1 text-gray-400">
+          {{
+            cfg.character.made == null
+              ? "What yours add now"
+              : "What the guide's supports add. The app can't see which ones you use"
+          }}
+        </p>
         <ul>
           <li
             v-for="s in own"

@@ -119,7 +119,7 @@ const SLOTS = [HANDS[0], ...Object.keys(CATEGORY)];
 /** Slots nothing is known of. With an import a slot that isn't there is empty;
  * without one its piece was only never saved. */
 export const unseenSlots = (cfg: GloamConfig) =>
-  cfg.character
+  cfg.character && cfg.character.made == null
     ? []
     : SLOTS.filter((slot) => !cfg.worn.some((w) => w.slot === slot));
 

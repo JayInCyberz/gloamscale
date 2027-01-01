@@ -1,3 +1,9 @@
+**1.241: Your whole character without Path of Building**
+
+- **Your whole character without Path of Building.** Read in your gear, name or read in your skills, follow a build, and press "Make it" under "Read your gear in". The damage engine then works from your own pieces, jewels and gems: Your damage, Supports by damage, other skills on your gear and the full numbers on the Item page. Character, What to fix.
+- The game's copy text holds neither the passive tree nor the supports, so those come from the build you follow, with no more points than your level gives. Life, armour, evasion, energy shield and resistances are brought to the numbers on your own panel.
+- Held against real builds: what a change adds comes out within a few points of the real character's, while the damage in all can be a few times too high or low. The pages say so. Undo takes it out again.
+
 **1.240: Charms for every boss**
 
 - **Every boss names up to three charms for the fight**, by the damage it does and the resistance you lack most, and marks those you wear. Farm, Bosses.
