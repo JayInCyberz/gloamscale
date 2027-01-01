@@ -1,6 +1,14 @@
 import { ItemCategory, type ParsedItem } from "@/parser";
-import { wornFrom } from "./build";
-import type { WornItem } from "./config";
+import { evaluateFit, wornAs, wornFrom } from "./build";
+import {
+  ELEMENTS,
+  type GloamConfig,
+  RES_CAP,
+  type ScoredMod,
+  type WornItem,
+} from "./config";
+import { meOf } from "./full-damage";
+import { type Gain, gainOf, resIn } from "./gains";
 
 /** Reading your gear in from the game: every worn piece you check goes to its
  * slot by itself, until you are done. */
@@ -120,6 +128,54 @@ export function takeIn(
     say: `Read in: ${slot}`,
     worn: [...worn.filter((w) => w.slot !== slot), wornFrom(item, slot)],
     read: { ...read, at: now, took: [...read.took, slot] },
+  };
+}
+
+const modsOf = (mods: ScoredMod[]) =>
+  mods
+    .map((m) => `${m.key ?? m.els.join()} ${Math.round(m.value)}`)
+    .sort()
+    .join();
+/**
+ * A piece you wear that you crafted on since it was read in: the new one in its
+ * slot, and what that brings. null when it is as it was, or not yours.
+ */
+export function keptUp(
+  item: ParsedItem,
+  cfg: GloamConfig,
+): {
+  slot: string;
+  worn: WornItem[];
+  gain: Gain;
+  /** your panel was read with the old one on */
+  res: GloamConfig["res"];
+} | null {
+  const was = wornAs(item, cfg.worn);
+  if (!was) return null;
+  const now = wornFrom(item, was.slot);
+  const filled = (w: WornItem) => w.sockets && w.sockets.empty;
+  const same =
+    modsOf(was.mods) === modsOf(now.mods) &&
+    (was.sockets == null ||
+      now.sockets == null ||
+      (filled(was) === filled(now) &&
+        JSON.stringify(was.runes ?? {}) === JSON.stringify(now.runes ?? {})));
+  if (same) return null;
+  const { damage } = evaluateFit(item, cfg, was.slot);
+  // a plain estimate: it must be there at once
+  const me = { ...meOf(cfg), full: undefined, guard: undefined };
+  const res = { ...cfg.res };
+  for (const el of ELEMENTS) {
+    if (res[el] == null) continue;
+    const from = (w: WornItem) => resIn(w.mods, el) + (w.runes?.[el] ?? 0);
+    const to = res[el]! + from(now) - from(was);
+    res[el] = Math.min(to, Math.max(RES_CAP, res[el]!));
+  }
+  return {
+    slot: was.slot,
+    res,
+    worn: cfg.worn.map((w) => (w === was ? now : w)),
+    gain: gainOf(me, was.slot, now.mods, damage, item.rawText),
   };
 }
 

@@ -310,14 +310,24 @@
         <orb-fit :name="item.info.refName" />
         <flux-fit :name="item.info.refName" />
         <support-fit :name="item.info.refName" :level="item.gemLevel" />
-        <section v-if="fit.usable && fit.own">
+        <section v-if="(fit.usable && fit.own) || kept" data-test="yours">
           <h2>You wear this</h2>
           <p class="text-gray-300">
-            As your {{ slotWords(fit.slot!) }}. Everything on this page takes
-            that into account.
+            As your {{ slotWords(kept?.slot ?? fit.slot!) }}. Everything on this
+            page takes that into account.
+          </p>
+          <p v-if="brought" class="tnum text-gray-300">
+            It changed since the app last saw it: {{ brought }}.
+            <template v-if="kept"
+              >If you checked it in the game, the app takes it over when the
+              price window closes.
+              <button class="btn" data-test="keep-up" @click="keepUp">
+                Take it over now
+              </button></template
+            >
           </p>
         </section>
-        <section v-if="fit.usable && !fit.own">
+        <section v-if="fit.usable && !fit.own && !kept">
           <h2>
             Against your
             {{ fit.slot ? slotWords(fit.slot) : "gear" }}
@@ -656,6 +666,7 @@ import {
 import { attributesOf, engine, lacksWith, meOf } from "../gloam/full-damage";
 import { ownName, sayForeign, sayLack } from "../gloam/lacks";
 import { both, gainOf, sayGain, sayRate } from "../gloam/gains";
+import { keptUp } from "../gloam/gear-read";
 import { emptySockets, isPlainJewel, jewelFit } from "../gloam/jewel-gains";
 import ItemArt from "../ui/ItemArt.vue";
 import { toneOf } from "../ui/art";
@@ -1014,6 +1025,27 @@ function askedFor() {
     do: "paste",
     text: withNote(text.value, `~b/o ${ask.amount} ${ask.coin}`),
   });
+}
+
+/** a piece you wear, crafted on since; the gain stays once it is taken over */
+const kept = computed(() => item.value && keptUp(item.value, cfg.value));
+const brought = shallowRef("");
+watch(text, () => {
+  brought.value = "";
+});
+watch(
+  kept,
+  (k) => {
+    if (k) brought.value = sayGain(k.gain);
+  },
+  { immediate: true },
+);
+function keepUp() {
+  if (!kept.value) return;
+  const { worn, res } = kept.value;
+  cfg.value.worn = worn;
+  cfg.value.res = res;
+  saveConfig();
 }
 
 const saved = shallowRef(false);
