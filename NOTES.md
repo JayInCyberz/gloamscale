@@ -1,3 +1,8 @@
+**1.219: What running a waystone means for you**
+
+- **Check a waystone and the Item page says what running it means for you.** Every mod that works against you with the reason, by your own resistances and the way you play; what it pays; how many tablets it takes, how often you can come back and how much experience it still gives at your level; and what you could sell it for instead. The page showed only the price and the list of mods before.
+- Waystone mods that come off a bone are judged too, on the overlay as well: grasping vines, getting slower with every skill, rares that eat souls, mana siphoning ground, and waystones overrun by Abysses.
+
 **1.218: What a tablet is for**
 
 - **Check a tablet and the Item page says what it is for.** What it adds to the map, which of its mods sell and which only help you, which farm takes it and what you still need for that farm, what buyers look for on others of its kind, and what a map with it costs you when you use it instead of selling it.

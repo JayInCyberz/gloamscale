@@ -294,6 +294,38 @@ export interface WaystoneRead {
 const words = (hits: string[]) =>
   hits.map((h) => h.toLowerCase()).join(" and ");
 
+/** What a waystone pays, off its own summary and the mods that bring something */
+export function paysOf(item: ParsedItem): string[] {
+  const sure: Array<[number | undefined, string]> = [
+    [item.mapItemRarity, "item rarity"],
+    [item.mapPackSize, "pack size"],
+    [item.mapRareMonsters, "rare monsters"],
+    [item.mapMagicMonsters, "magic monsters"],
+    [item.mapMonsterRarity, "monster rarity"],
+    [item.mapEffectiveness, "monster effectiveness"],
+    [item.mapDropChance, "waystones"],
+    [item.mapGold, "gold"],
+  ];
+  const refs = statsOf(item);
+  const has = (re: RegExp) => refs.find((s) => re.test(s.ref));
+  const abysses = has(/^Map contains (an|#) additional Abyss(es)?$/);
+  return [
+    ...sure.flatMap(([n, what]) => (n ? [`+${n}% ${what}`] : [])),
+    ...(abysses
+      ? [
+          abysses.value > 1
+            ? `${abysses.value} extra Abysses`
+            : "an extra Abyss",
+        ]
+      : []),
+    ...(has(/lead to an Abyssal Depths/) ? ["an Abyssal Depths"] : []),
+    ...(has(/lead to an Abyssal Boss/) ? ["an Abyssal boss"] : []),
+    ...(has(/^Abyss Pits in (Map|Area) (are twice|always)/)
+      ? ["better rewards from Abyss Pits"]
+      : []),
+  ];
+}
+
 export function readWaystone(
   item: ParsedItem,
   res: GloamConfig["res"],
@@ -486,6 +518,36 @@ export function readWaystone(
         "You can't kill your way out of trouble then.",
         2,
       );
+    } else if (/Mana Siphoning Ground/.test(ref)) {
+      add(
+        "Mana siphoning ground",
+        "It drains your mana while you stand on it.",
+        0.5,
+      );
+    } else if (/Grasping Vine on Hit/.test(ref)) {
+      add("Grasping vines", "Every hit you take slows you down more.", 1);
+    } else if (/Skill Speed for each time they've used a Skill/.test(ref)) {
+      add(
+        "Slower with every skill",
+        `Each skill you use takes ${value}% off your movement and skill speed for a while.`,
+        1.5,
+      );
+    } else if (/^Natural Rare Monsters in Area Eat the Souls/.test(ref)) {
+      add(
+        "Rares eat souls",
+        "They grow stronger with everything that dies near them, so kill the rare first.",
+        1,
+      );
+    } else if (/^Natural Rare Monsters in Area have #/.test(ref)) {
+      add("An Abyssal modifier on every rare", "Each of them hits harder.", 1);
+    } else if (/overrun by the Abyssal/.test(ref)) {
+      add(
+        "Overrun by Abysses",
+        "Packs come out of the ground all over the map.",
+        1.5,
+      );
+    } else if (/lead to an Abyssal Boss/.test(ref)) {
+      add("An Abyssal boss", "It waits at the end of an Abyss.", 1);
     }
   }
   const mods = affixes(item).length;
