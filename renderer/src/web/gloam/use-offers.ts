@@ -10,7 +10,7 @@ import { attributesOf, lacksWith, meOf, addsOf } from "./full-damage";
 import { ownName, sayLack } from "./lacks";
 import { rankSure } from "./sure";
 import { loadPieceData } from "./pieces";
-import { rankUniques } from "./unique-fit";
+import { rankUniques, uniqueIn } from "./unique-fit";
 import { wornText } from "./open-item";
 import type { ShopResult } from "./shop";
 import { inText, suggest } from "./suggest";
@@ -261,7 +261,19 @@ export const useOffers = createGlobalState(() => {
   }
   /** where uniques couldn't be held against anything */
   const unseen = computed(() => uniques.value.unseen);
+  /** "Goldrim, about 0.6 ex: +29% survival", beside a step to replace a piece */
+  const uniqueSay = (slot: string) => {
+    const r = uniqueIn(
+      uniques.value.rows.filter((x) => !lackOf(x.slot, x.text)),
+      slot,
+    );
+    return (
+      r &&
+      `${r.name}, about ${fmtEx(r.ex)}: ${sayGain(r.gain)}${r.gain.whole ? "" : ", what only it does left out"}`
+    );
+  };
   return {
+    uniqueSay,
     found,
     steps,
     me,
