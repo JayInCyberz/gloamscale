@@ -96,7 +96,8 @@
                 ? "the piece you wear there isn't known"
                 : `your ${slotWords(fit.slot ?? "")} is empty`
             }}</template
-          ><template v-if="fit.weaker">. Weaker with your whole build</template>
+          ><template v-if="fit.weaker">. You would be weaker with it</template
+          ><template v-if="fit.byNumbers">. It does more for you</template>
         </span>
         <ui-popover trigger="click" placement="bottom">
           <template #target>

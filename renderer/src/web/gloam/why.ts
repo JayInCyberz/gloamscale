@@ -94,7 +94,9 @@ export function whyCall(
         return "As it is, it is unlikely to sell for much, but a mod that matters can still land on it. A good result, times the chance of getting it, is worth more than the orbs cost.";
       const than = fit.slot ? slotWords(fit.slot) : "gear";
       return [
-        `It scores ${fit.score} for your build against ${fit.wornScore} for your ${than}. A swap needs at least a tenth more, or it isn't worth the bother.`,
+        fit.byNumbers
+          ? `Its mods score ${fit.score} against ${fit.wornScore} for your ${than}, but it does clearly more for your damage or survival, and that decides.`
+          : `It scores ${fit.score} for your build against ${fit.wornScore} for your ${than}. A swap needs at least a tenth more, or it isn't worth the bother.`,
         deal?.listed && deal.list >= minSellEx
           ? `It could also sell for ${fmt(deal.list)}, so sell it if you can buy a better one for that.`
           : "",

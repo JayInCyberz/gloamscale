@@ -108,7 +108,8 @@ export function survivalOf(
   const now = toKill(life ?? 1, life ? es : 0, me.res);
   const then = life
     ? toKill(
-        Math.max(1, life + (add.life ?? 0)),
+        // Chaos Inoculation keeps you at one life whatever a piece adds
+        life <= 1 && es > 0 ? life : Math.max(1, life + (add.life ?? 0)),
         Math.max(0, es + (add.es ?? 0)),
         after,
       )
@@ -233,6 +234,14 @@ export function gainOf(
 export const takesRunes = (text: string) =>
   !/\(rune\)/.test(text) &&
   (/^Sockets:/m.test(text) || !/^Corrupted\s*$/m.test(text));
+
+/** What it takes from you, which only the whole build can weigh. Resistances it
+ * takes are counted, so those can stay. */
+const TAKES =
+  /\b(reduced|less|cannot|can't|no|lose|sacrifice|instead|only|slower)\b|^Take |^-\d|^You (are|have)/i;
+const COUNTED = /^-\S+% to [\w ]+ Resistances?$/;
+export const hasCatch = (lines: string[]) =>
+  lines.some((l) => TAKES.test(l) && !COUNTED.test(l));
 
 /** Damage and survival count the same */
 export const both = (g: Gain) => (g.damage ?? 0) + (g.survival ?? 0);

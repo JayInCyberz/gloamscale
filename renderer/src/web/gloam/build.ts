@@ -6,8 +6,8 @@ import { ItemCategory, ItemRarity, ParsedItem } from "@/parser";
 import { ModifierType } from "@/parser/modifiers";
 import { WEAPON } from "@/parser/meta";
 import { compareWeapons, critNow, damageOf } from "./damage";
-import { fullOf, secondShare } from "./full-damage";
-import { takesRunes } from "./gains";
+import { fullOf, meOf, secondShare } from "./full-damage";
+import { both, type Gain, gainOf, hasCatch, takesRunes } from "./gains";
 import { KITS } from "./kit";
 import { classNow } from "./profiles";
 import { type PlayStyle, styleOf, uselessFor } from "./style";
@@ -472,6 +472,10 @@ export interface FitResult {
   upgrade: boolean;
   /** its mods fit you better, yet the whole build gets weaker with it */
   weaker?: boolean;
+  /** an upgrade by what it does, where the score of its mods says no */
+  byNumbers?: boolean;
+  /** you wear a unique there, and what only it does is in no number here */
+  overUnique?: boolean;
   /** it is the very piece you wear in `slot` */
   own?: boolean;
   /** what you would deal next to now, 0.1 = 10% more; null when it isn't known */
@@ -668,6 +672,10 @@ export function wornAs<T extends WornItem>(
   });
 }
 
+/** clearly more on the whole, and no clear loss on one side */
+const clearly = (g: Gain) =>
+  both(g) >= 0.08 && (g.damage ?? 0) > -0.05 && (g.survival ?? 0) > -0.05;
+
 /** `slot`: compare with the piece in this slot instead of your weakest one */
 export function evaluateFit(
   item: ParsedItem,
@@ -757,8 +765,37 @@ export function evaluateFit(
     ? score > weakest.fit * 1.1 && score > weakest.fit + 0.5
     : score >= (free ? 1 : 6);
   // the score only knows the mods; the whole build knows what they do for you
-  const weaker = fits && all !== undefined && all <= -0.03;
+  // without a build code your panel and weapons say what it does; the score
+  // alone misses what a unique or a lopsided rare adds up to
+  const guess =
+    usable && weakest && !mine && !cfg.character?.code
+      ? gainOf(
+          { ...meOf(cfg), full: undefined, guard: undefined },
+          weakest.slot,
+          mods,
+        )
+      : null;
+  // a guess has to be clearer than the whole build before it overrules a score
+  const weaker =
+    fits && (all !== undefined ? all <= -0.03 : !!guess && both(guess) <= -0.1);
   const better = fits && !weaker;
+  const unique = item.rarity === ItemRarity.Unique;
+  const numbers =
+    guess != null &&
+    clearly(guess) &&
+    // what only the unique you wear does is in no number
+    weakest!.rarity !== "Unique" &&
+    score >= weakest!.fit * (unique ? 0.5 : 0.85) &&
+    !(unique && hasCatch(mods.map((m) => m.text)));
+  // mods can look better on a weapon that hits softer, so its damage has a say
+  const upgrade =
+    usable &&
+    !own &&
+    (damage == null
+      ? better || numbers
+      : softer
+        ? false
+        : better || ((all ?? damage) >= 0.08 && score >= weakest!.fit * 0.85));
   const ranked = [...mods].sort(
     (a, b) => b.demand * b.quality - a.demand * a.quality,
   );
@@ -770,17 +807,10 @@ export function evaluateFit(
     wornScore: weakest?.fit ?? null,
     wornName: weakest?.name ?? null,
     blind: usable && !weakest && !bare(free ?? empty),
-    // mods can look better on a weapon that hits softer, so its damage has a say
-    upgrade:
-      usable &&
-      !own &&
-      (damage == null
-        ? better
-        : softer
-          ? false
-          : better ||
-            ((all ?? damage) >= 0.08 && score >= weakest!.fit * 0.85)),
+    upgrade,
     weaker,
+    byNumbers: upgrade && !better,
+    overUnique: upgrade && whole === undefined && weakest?.rarity === "Unique",
     own,
     damage,
     whole: whole !== undefined,

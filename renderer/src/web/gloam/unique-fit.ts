@@ -6,7 +6,7 @@ import type { GloamConfig } from "./config";
 import { classNow } from "./profiles";
 import { compareWeapons, critNow, damageOf } from "./damage";
 import { meOf, triedOn } from "./full-damage";
-import { both, type Gain, gainOf } from "./gains";
+import { both, type Gain, gainOf, hasCatch } from "./gains";
 import { settleRolls } from "./pob";
 import { textOf, type Unique, uniquesFor } from "./pieces";
 
@@ -33,14 +33,6 @@ const SLOTS = [
 ];
 /** how many a slot has tried on with the whole build, from either end */
 const EACH = 7;
-
-/** What it takes from you, which only the whole build can weigh. Resistances it
- * takes are counted, so those can stay. */
-const TAKES =
-  /\b(reduced|less|cannot|can't|no|lose|sacrifice|instead|only|slower)\b|^Take |^-\d|^You (are|have)/i;
-const COUNTED = /^-\S+% to [\w ]+ Resistances?$/;
-export const hasCatch = (lines: string[]) =>
-  lines.some((l) => TAKES.test(l) && !COUNTED.test(l));
 
 /** Some mods break over two lines, and the second goes on in small letters */
 export const oneMod = (lines: string[]) =>

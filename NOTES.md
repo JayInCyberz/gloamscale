@@ -1,3 +1,10 @@
+**1.222: An upgrade goes by what it does for you**
+
+- **Fix: "Upgrade for you" without a build code.** The app went by the score of the mods alone, so a piece could be called an upgrade while it cost a good part of your damage or survival. What you would lose now counts against it, and the page says so. Tried on all unique items and on the gear of 17 real builds.
+- The other way round too: a piece whose mods score no better but that does clearly more for your damage or survival is an upgrade now, and the page says why.
+- When the piece you wear there is a unique, the page says that what only it does isn't counted.
+- Fix: with Chaos Inoculation (1 life), a piece with life on it looked as if it cut your survival in half. Life on gear does nothing for such a build now.
+
 **1.221: Unique items that help your build**
 
 - **"Most for your money" looks for unique items too.** Every unique that your class and level can wear and your budget buys is tried on your build with middle rolls, and the ones that leave you better off than the piece you wear join the list, with what they bring for their price. With a build code the whole build decides, drawbacks and all; the likeliest ones and the dearest ones of each slot are tried. Without a code it goes by your panel and the weapons you read in, and uniques with a drawback stay out, because that sum can't weigh it.
