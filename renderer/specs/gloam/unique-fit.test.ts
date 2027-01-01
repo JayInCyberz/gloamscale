@@ -8,7 +8,7 @@ import { wornFrom } from "@/web/gloam/build";
 import { defaultGloam } from "@/web/gloam/config";
 import { setPieceData } from "@/web/gloam/pieces";
 import { hasCatch } from "@/web/gloam/gains";
-import { oneMod, rankUniques } from "@/web/gloam/unique-fit";
+import { oneMod, rankUniques, uniqueIn } from "@/web/gloam/unique-fit";
 
 beforeAll(async () => {
   setupTests();
@@ -58,6 +58,12 @@ describe("uniques tried on your build", () => {
     ).rows;
     // 25% cold resistance alone comes to 6.6%
     expect(vest.gain.survival).toBeGreaterThan(0.1);
+  });
+  it("has one to name beside a step to replace the piece", () => {
+    const { rows } = rankUniques(cfg(), price, 100);
+    // the dearer one brings more, but not for its price
+    expect(uniqueIn(rows, "Helmet")?.name).toBe("Goldrim");
+    expect(uniqueIn(rows, "Boots")).toBeUndefined();
   });
   it("leaves slots alone that weren't read in", () => {
     const { rows, unseen } = rankUniques(cfg(), () => 1, 10);

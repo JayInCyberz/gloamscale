@@ -8,7 +8,7 @@ import { classNow } from "./profiles";
 import { compareWeapons, critNow, damageOf } from "./damage";
 import { meOf, triedOn } from "./full-damage";
 import { withTop } from "./bulk";
-import { both, type Gain, gainOf, hasCatch } from "./gains";
+import { both, type Gain, gainOf, hasCatch, pickOne } from "./gains";
 import { settleRolls } from "./pob";
 import { textOf, type Unique, uniquesFor } from "./pieces";
 
@@ -164,4 +164,16 @@ export function rankUniques(
     ? { rows: [], left, unseen }
     : { rows: rows.sort((a, b) => both(b.gain) - both(a.gain)), left, unseen };
 }
+/** The one to name beside "look for a piece" in a slot: clearly better than
+ * yours, worse on no side, and the most for its price */
+export const uniqueIn = (rows: UniqueTry[], slot: string) =>
+  pickOne(
+    rows.filter(
+      (r) =>
+        r.slot === slot &&
+        both(r.gain) >= 0.05 &&
+        (r.gain.damage ?? 0) > -0.05 &&
+        (r.gain.survival ?? 0) > -0.05,
+    ),
+  );
 const worth = (g: Gain | null) => (g ? both(g) : 0);

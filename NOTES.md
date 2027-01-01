@@ -1,3 +1,7 @@
+**1.225: A unique beside the step to replace a piece**
+
+- **A step such as "Replace your helmet" names a unique that does it**, when one in your budget is clearly better than what you wear: "Or a unique: Goldrim, about 0.6 ex: +29% survival". Before, you had to find it further down the page. With a build code it shows once you press Try under "Most for your money".
+
 **1.224: Alloys are tried on the weapon itself**
 
 - **Alloys on the weapon itself.** "Most for your money" skipped mods that change the piece they land on, such as the Transcendent Alloy's physical damage on a dagger. They are tried on your very weapon now.

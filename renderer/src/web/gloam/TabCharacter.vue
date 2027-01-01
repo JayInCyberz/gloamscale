@@ -196,6 +196,13 @@
                   <p v-if="s.want" class="text-gray-400">
                     Look for {{ wantText(s.want) }}.
                   </p>
+                  <p
+                    v-if="s.want && !ssf && uniqueSay(s.want.slot)"
+                    class="tnum text-gray-300"
+                    data-test="step-unique"
+                  >
+                    Or a unique: {{ uniqueSay(s.want.slot) }}.
+                  </p>
                   <p v-if="s.gains.length" class="tnum flex flex-wrap gap-x-3">
                     <span v-for="g in s.gains" :key="g.el">
                       <span class="capitalize text-gray-400">{{ g.el }}</span>
@@ -536,7 +543,7 @@ const heading = computed(() =>
       ? "Your character"
       : `Level ${cfg.value.level}`,
 );
-const { found: results, steps: plan, forget } = useOffers();
+const { found: results, steps: plan, forget, uniqueSay } = useOffers();
 const spareBest = useSparePoints(
   computed(() => plan.value.find((s) => s.id === "points")?.count ?? 0),
 );
