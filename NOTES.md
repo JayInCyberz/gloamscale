@@ -1,3 +1,11 @@
+**1.228: Good items are priced by their own tiers**
+
+- **A good item is no longer priced by the cheapest junk.** The trade site shows the cheapest first, so of 5,376 amulets with spirit and resistance the app only saw the bargain bin, and a better amulet came out at 2 exalted. It now asks for items at your own tiers first, and looks at weaker ones only when there are none. Goes for rings, amulets, belts, armour and weapons, and for the bargain finder too.
+- The cheapest few out of thousands count little now, and they no longer say what a better mod adds.
+- **A range where nothing as good is up.** The tag and the Item page say "6 to 29 ex" instead of one exact wrong price, and your own listing gets "No fair match" instead of "Lower to 2 exalted".
+- The Item page says how many put up in the past day have your best mods as good or nearly.
+- Measured on made-up markets of 48,000 items: good items came out at about a third to four fifths of their worth before, and at seven tenths to all of it now. Rings, amulets and boots take about as many searches as before, weapons half a search more. Not yet held against the real trade site.
+
 **1.227: Catalysts without a build code**
 
 - **Catalysts without a build code.** Check one and the Item page says what it does for each ring and the amulet you read in, and "Most for your money" names those worth their price. Before, that needed a Path of Building code. Held against the full engine on 12 real builds, the guess is off by about 1 point. A piece that has quality already is left out, since the app can't tell how much of its mods that is.

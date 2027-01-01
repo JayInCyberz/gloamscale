@@ -76,6 +76,24 @@ export function reprice(
       : `${cheaper} of ${cheapest.size} sellers ${cheaper === 1 ? "is" : "are"} cheaper.`;
   const to = toListPrice(price.list, rates);
   const target = `${to.amount} ${to.currency}`;
+  if (price.span) {
+    const [low, high] = price.span;
+    const say = (ex: number) => {
+      const t = toListPrice(ex, rates);
+      return `${t.amount} ${t.currency}`;
+    };
+    if (tag.ex >= low) {
+      const range = `By what weaker ones ask it is worth ${say(low)} to ${say(high)}.`;
+      return tag.ex <= high
+        ? { move: "leave", label: "Leave the price", why: range, tone: "good" }
+        : {
+            move: "unknown",
+            label: "No fair match",
+            why: `${range} Yours asks more, so lower it if nobody bites.`,
+            tone: "mid",
+          };
+    }
+  }
   const same = to.amount === tag.amount && to.currency === tag.currency;
   const ratio = tag.ex / price.list;
   // with little to compare, only a wide gap is worth acting on

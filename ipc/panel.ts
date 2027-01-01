@@ -38,6 +38,8 @@ export interface PanelState {
     notes: string[];
     /** how much a point of better mods adds to the price, from the listings */
     slope?: number;
+    /** nothing as good was up, so it is somewhere in here */
+    span?: [number, number];
     /** set by you */
     own?: boolean;
     /** the list price before your own sales had a say, and what they said */

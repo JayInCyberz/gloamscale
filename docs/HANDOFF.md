@@ -32,7 +32,7 @@ History: 1.1 to 1.156 this project, 1.157 to 1.181 the Duet session, from 1.182 
 
 ## Where it stands
 
-- **This version:** 1.227, Catalysts without a build code.
+- **This version:** 1.228, Good items are priced by their own tiers.
 - **Last published:** 1.222 (1 January 2027). Later ones wait for Jay.
 - **Half built:** nothing.
 - **Also at work:** a second thread builds "Fix what my build lacks", a box to type a problem into. It merges on its own.

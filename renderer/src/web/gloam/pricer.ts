@@ -20,8 +20,9 @@ import {
 import { Pause, RATE_LIMIT_RULES } from "@/web/price-check/trade/common";
 import { RateLimiter } from "@/web/price-check/trade/RateLimiter";
 import { whiteAsks, WhiteBase, whiteBase, whiteBasis } from "./bases";
-import { scoreLine, scoreMods } from "./build";
+import { CLOSE, isNear, scoreLine, scoreMods } from "./build";
 import { readListing } from "./shop";
+import { tierStart } from "./tiers";
 
 type TradeRequest = ReturnType<typeof createTradeRequest>;
 
@@ -35,6 +36,8 @@ export interface Trait {
   /** how much a buyer cares, 0 to about 10 */
   pull: number;
   filter: StatFilter;
+  /** where its tier starts, for a line that is one mod */
+  tier?: number;
 }
 export interface Likeness {
   /** 0 to 1: how much of what makes yours worth something it has too */
@@ -43,6 +46,11 @@ export interface Likeness {
   asGood: boolean;
   /** how much more there is on it than on yours, in the points of the traits */
   more: number;
+  /**
+   * 0 to 1: how much of what its search found was looked at. The site gives the
+   * cheapest first, so of 5,000 hits only the bargain bin is ever seen.
+   */
+  reach?: number;
 }
 
 const CASTER = new Set([
@@ -172,7 +180,22 @@ export function traitsOf(item: ParsedItem, stats: StatFilter[]): Trait[] {
         : 0
       : pullOf(f, item, itemClass);
     if (pull < SAYS_LITTLE) continue;
-    out.push({ id, label: label(f), value: f.roll.value, pull, filter: f });
+    const tier =
+      f.tag === FilterTag.Property
+        ? null
+        : tierStart(
+            itemClass,
+            plain(f.statRef).replace(/^[+-]/, ""),
+            f.roll.value,
+          );
+    out.push({
+      id,
+      label: label(f),
+      value: f.roll.value,
+      pull,
+      filter: f,
+      ...(tier != null && { tier }),
+    });
   }
   // middling mods matter when there is little else
   return out
@@ -273,6 +296,17 @@ export function compareAll(
   return out;
 }
 
+/**
+ * For a search that was set by hand: the cheapest page and every one of them
+ * weaker is the bargain bin too, however many there were in all.
+ */
+export function asBin(likes: Map<string, Likeness>): Map<string, Likeness> {
+  const all = [...likes];
+  if (all.length < 8 || all.some(([, l]) => isNear(l) || l.more > 0))
+    return likes;
+  return new Map(all.map(([id, l]) => [id, { ...l, reach: 0 }]));
+}
+
 export function likeness(traits: Trait[], has: Map<string, number>) {
   let got = 0;
   let all = 0;
@@ -297,6 +331,8 @@ export function requestFor(
   traits: Trait[],
   share: number,
   among: Among = "kind",
+  /** the same tier will do, where that is known */
+  tiers = false,
 ): TradeRequest {
   const filters = {
     ...preset.filters,
@@ -317,11 +353,12 @@ export function requestFor(
     const n = v * share;
     return n >= 10 ? Math.floor(n) : Math.floor(n * 10) / 10;
   };
+  const least = (t: Trait) => (tiers && t.tier) || floor(t.value);
   const asked = (t: Trait): StatFilter => ({
     ...t.filter,
     disabled: false,
     hidden: undefined,
-    roll: { ...t.filter.roll!, min: floor(t.value), max: undefined },
+    roll: { ...t.filter.roll!, min: least(t), max: undefined },
   });
   const keep = preset.stats.filter(
     (f) =>
@@ -365,6 +402,8 @@ export interface Comparison {
   /** the site wanted a break before the last search */
   cut: boolean;
   wide?: Wide;
+  /** how many of the past day have its best mods as good or nearly */
+  peers?: { count: number; of: string[] };
 }
 
 /**
@@ -379,6 +418,8 @@ export interface Ask {
   traits: Trait[];
   share: number;
   among: Among;
+  /** ask for the same tiers instead of a share of the number */
+  tiers?: boolean;
 }
 const SPEED = /^#% increased Movement Speed$/;
 
@@ -433,6 +474,50 @@ export function asksFor(traits: Trait[], category?: ItemCategory): Ask[] {
   ];
 }
 
+/**
+ * Asks for what is nearly as good first. With thousands on sale, a search for
+ * anything weaker only ever shows the cheapest of them, which say nothing about
+ * a good one.
+ */
+export function tightAsks(traits: Trait[]): Ask[] {
+  const own = traits.filter((t) => t.filter.tag === FilterTag.Property);
+  const mods = traits.filter((t) => t.filter.tag !== FilterTag.Property);
+  const dps = own.filter((t) => t.id.endsWith("_dps"));
+  if (dps.length) {
+    const base = { traits: own.slice(0, 3), among: "base" } as const;
+    if (!mods.length) return [{ ...base, share: 0.9 }];
+    return [
+      { traits: [dps[0], mods[0]], share: 0.9, among: "all" },
+      ...(mods[1]
+        ? [{ traits: mods.slice(0, 2), share: 0.93, among: "base" } as const]
+        : []),
+      { ...base, share: 0.93 },
+    ];
+  }
+  if (mods.length < 2) {
+    // one number of its own and one mod, such as an armour with life
+    return own.length && mods.length
+      ? [{ traits: [own[0], mods[0]], share: 0.9, among: "all", tiers: true }]
+      : [];
+  }
+  const sets =
+    mods.length < 3
+      ? [[0, 1]]
+      : mods.length < 4
+        ? [[0, 1, 2]]
+        : [
+            [0, 1, 2],
+            [0, 1, 3],
+            [1, 2, 3],
+          ];
+  return sets.map((set, i) => ({
+    traits: set.map((n) => mods[n]),
+    share: i ? 0.93 : 0.88,
+    among: set.length < 3 ? "base" : "all",
+    tiers: true,
+  }));
+}
+
 /** From somewhat weaker ones to anything of the past week. In person counts too. */
 export function wideAsks(
   traits: Trait[],
@@ -454,15 +539,19 @@ const widened = (body: TradeRequest, listed: string): TradeRequest => {
   return out;
 };
 
-/** a close copy, and how many of those are enough to go by */
-const CLOSE = 0.75;
+/** listings of one search that are read at most */
+const READ = 40;
+/** with more hits than this, those are only the bargain bin */
+const CROWD = 100;
 /** one of a lower item level is a cheaper thing to a crafter */
 const whiteLike = (b: WhiteBase, l: PricingResult): Likeness => {
   const short = b.level > 0 && Number(l.itemLevel) < b.level;
   return { like: short ? 0.7 : 1, asGood: !short, more: 0 };
 };
+const sayTrait = (t: Trait) => t.label.replace(/^\+/, "");
 const waitFor = (rules: Iterable<RateLimiter>) =>
   RateLimiter.estimateTime(1, rules);
+/** so many close copies are enough to go by */
 const ENOUGH = 5;
 /**
  * After so many searches without a single hit it goes wider at once. On made-up
@@ -506,14 +595,18 @@ export async function compareWith(
   let total = 0;
   let cut = false;
   let wide: Wide | undefined;
+  let peers: Comparison["peers"];
   const unique = item.rarity === ItemRarity.Unique;
 
   const run = async (body: TradeRequest) => {
     const list = await requestTradeResultList(body, league, maxAge);
     total = Math.max(total, list.total);
+    const from = new Set<string>();
     // the cheapest, then a look further up where the better ones are
     for (const at of [0, 10, 30, 60]) {
       if (at >= 30 && (!traits.length || unique || enough())) break;
+      // further up the bargain bin is more of the same: ask for better ones
+      if (at >= 10 && crowded(list.total) && !unique) break;
       const ids = list.result.slice(at, at + 10).filter((id) => !seen.has(id));
       if (!ids.length) continue;
       if (seen.size && Date.now() + waitFor(RATE_LIMIT_RULES.FETCH) > until) {
@@ -530,8 +623,15 @@ export async function compareWith(
         // another kind of item, or one the app can't read
         if (!like && traits.length) continue;
         seen.set(l.id, l);
+        from.add(l.id);
         if (like) likes.set(l.id, like);
       }
+    }
+    const looked = Math.min(1, READ / Math.max(1, list.total));
+    for (const id of list.result) {
+      const like = likes.get(id);
+      if (!like || (!from.has(id) && like.reach == null)) continue;
+      likes.set(id, { ...like, reach: Math.max(like.reach ?? 0, looked) });
     }
     return list.total;
   };
@@ -544,7 +644,8 @@ export async function compareWith(
 
   // when the site is slow, some listings in time beat all of them too late
   let until = Date.now() + PATIENCE;
-  const enough = () => sellers((l) => (l?.like ?? 0) >= CLOSE) >= ENOUGH;
+  const enough = () => sellers(isNear) >= ENOUGH;
+  const crowded = (found: number) => traits.length > 1 && found > CROWD;
   const white = whiteBase(item);
   try {
     if (white) {
@@ -560,19 +661,27 @@ export async function compareWith(
         await run(requestFor(item, preset, traits, 0.93));
       }
     } else {
-      for (const [i, ask] of asksFor(
-        traits,
-        item.category ?? undefined,
-      ).entries()) {
-        if (i >= most) break;
+      const loose = asksFor(traits, item.category ?? undefined);
+      const tight = isMap ? [] : tightAsks(traits);
+      let last = 0;
+      for (let i = 0; i < most; i++) {
         // two came back empty: the wider search tells more than a third
         if (widen && i >= EMPTY && !total) break;
-        if (i >= 2 && sellers(() => true) >= FEW) break;
+        const few = sellers(() => true) < FEW;
+        const bin = last > CROWD && !sellers(isNear);
+        if (i >= 2 && !few && !bin) break;
         if (seen.size && Date.now() > until) {
           cut = true;
           break;
         }
-        await run(requestFor(item, preset, ask.traits, ask.share, ask.among));
+        // so many that only the cheapest were seen: ask for better ones
+        const ask =
+          tight.length && (!i || last > CROWD) ? tight.shift() : loose.shift();
+        if (!ask) break;
+        last = await run(
+          requestFor(item, preset, ask.traits, ask.share, ask.among, ask.tiers),
+        );
+        if (ask.tiers) peers ??= { count: last, of: ask.traits.map(sayTrait) };
         if (traits.length ? enough() : sellers(() => true) >= ENOUGH) break;
       }
     }
@@ -614,5 +723,6 @@ export async function compareWith(
     basis: white ? whiteBasis(item, white) : traits.map((t) => t.label),
     cut,
     wide,
+    peers,
   };
 }

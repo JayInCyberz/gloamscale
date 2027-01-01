@@ -5,7 +5,9 @@ import { init } from "@/assets/data";
 import { ItemRarity, parseClipboard } from "@/parser";
 import { AppConfig } from "@/web/Config";
 import { priceFromListings } from "@/web/gloam/build";
+import { reprice } from "@/web/gloam/reprice";
 import {
+  asBin,
   asksFor,
   compareAll,
   compareWith,
@@ -426,6 +428,107 @@ describe("prices against a made-up market", () => {
     });
     expect(sent.length).toBeLessThanOrEqual(4);
     expect(new Set(sent).size).toBe(sent.length);
+  });
+});
+
+// Jay's Eagle Clasp, 2027-01-01: 5,376 amulets with spirit and resistance, the
+// cheapest at 1 to 3 exalted, and the app said "Lower to 2 exalted"
+describe("one good amulet among thousands of cheap ones", () => {
+  const mine = [
+    "+42 to Spirit",
+    "50% increased Armour",
+    "16% increased Evasion Rating",
+    "+35% to Cold Resistance",
+    "+35% to Fire Resistance",
+    "+22 to all Attributes",
+  ];
+  const bin = () => {
+    kind = "amulet";
+    commonBase = 1;
+    const roll = dice(3);
+    return Array.from({ length: 400 }, (_, i) =>
+      ad(
+        i,
+        [
+          `+${37 + Math.floor(roll() * 7)} to Spirit`,
+          `+${26 + Math.floor(roll() * 8)}% to Cold Resistance`,
+          `+${26 + Math.floor(roll() * 8)}% to Fire Resistance`,
+        ],
+        1 + Math.floor(i / 130),
+        1 + roll() * 5,
+      ),
+    );
+  };
+  const rates = { chaos: 17.9, divine: 347 };
+  const fiveDivine = { amount: 5, currency: "divine", ex: 5 * 347 };
+
+  it("goes by the ones at its own tiers", async () => {
+    market = [
+      ...bin(),
+      ...[60, 70, 75, 90].map((ex, i) => ad(1000 + i, mine, ex, 3 + i)),
+    ];
+    searches = [];
+    const { price, got } = await priceOf(mine, true);
+    // at the start of its tiers, not at a share of the number
+    expect(JSON.stringify(searches[0])).toContain('"min":38');
+    expect(got.peers).toMatchObject({ count: 4 });
+    expect(price!.list).toBeGreaterThan(45);
+    expect(price!.list).toBeLessThanOrEqual(60);
+    expect(price!.span).toBeUndefined();
+  });
+
+  it("gives a range, not the price of the cheap ones, when it is alone", async () => {
+    market = bin();
+    const { price, got } = await priceOf(mine, true);
+    expect(got.peers!.count).toBe(0);
+    expect(price!.trust).toBe("thin");
+    const [low, high] = price!.span!;
+    expect(low).toBeGreaterThan(3);
+    expect(high).toBeGreaterThan(low);
+    const said = reprice(fiveDivine, price, [{ ex: 2, seller: "a" }], rates);
+    expect(said.label).toBe("No fair match");
+    const fair = { amount: 12, currency: "exalted", ex: (low + high) / 2 };
+    expect(reprice(fair, price, [], rates).move).toBe("leave");
+  });
+
+  it.each(["amulet", "boots", "dagger"])(
+    "good ones come out near their worth in a crowd: %s",
+    async (what) => {
+      kind = what;
+      commonBase = 6;
+      const roll = dice(7);
+      market = [];
+      for (let i = 0; market.length < 14_000; i++) {
+        const { lines, fair } = piece(roll);
+        const over = roll() < 0.8 ? 0.75 + roll() * 0.7 : 2 + roll() * 8;
+        const floor = 1 + Math.floor(roll() * 3);
+        const ask = Math.max(floor, Math.round(fair * over));
+        market.push(ad(i, lines, ask, roll() * 24));
+      }
+      const off: number[] = [];
+      while (off.length < 40) {
+        const { lines, fair } = piece(roll);
+        if (fair < 20) continue;
+        const { price } = await priceOf(lines, true);
+        if (price) off.push(price.list / fair);
+      }
+      off.sort((a, b) => a - b);
+      expect(off[20]).toBeGreaterThan(0.7);
+      expect(off[20]).toBeLessThan(1.4);
+    },
+    60_000,
+  );
+
+  it("reads a page of only weaker ones as the cheap end, too", () => {
+    const weak = new Map(
+      Array.from({ length: 10 }, (_, i) => [
+        `${i}`,
+        { like: 0.6, asGood: false, more: -8 },
+      ]),
+    );
+    expect([...asBin(weak).values()].every((l) => l.reach === 0)).toBe(true);
+    weak.set("near", { like: 0.9, asGood: false, more: -1 });
+    expect(asBin(weak)).toBe(weak);
   });
 });
 
