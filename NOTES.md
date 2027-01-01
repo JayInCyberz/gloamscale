@@ -1,3 +1,8 @@
+**1.236: Gems that bring a lot come before gear**
+
+- **What to fix tells you which gem to raise**, from the gems you read in, without a build code: to what level, what the uncut gem costs and which attributes it needs. Character, What to fix.
+- A gem that brings 15% more damage or more, for a price within your budget, now comes before new gear, with a build code too. Before, every gem came last, whatever it did: on a sample character that was eight levels on the main skill, about 48% more damage for some 14 exalted, below a new pair of boots.
+
 **1.235: Which of your skills a support is for**
 
 - **Check a support gem and it says which of your skills it is for**, without a build code: "The game suggests it for your Shadow Assault." It goes by the skills you named or read in. Item page.
