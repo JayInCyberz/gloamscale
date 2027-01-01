@@ -31,6 +31,10 @@ describe("uncut gems and trial keys", () => {
     expect(say(gem("Uncut Skill Gem (Level 19)"), cfg)).toBe(
       "It would lift one of yours to level 19: Shadow Assault (now 17).",
     );
+    cfg.character!.stats = { Str: 50, Dex: 60, Int: 200 };
+    expect(say(gem("Uncut Skill Gem (Level 19)"), cfg)).toMatch(
+      /Shadow Assault \(now 17, needs \d+ more Dexterity first\)/,
+    );
     expect(say(gem("Uncut Skill Gem (Level 16)"), cfg)).toContain("to sell");
   });
 

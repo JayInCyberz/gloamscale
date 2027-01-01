@@ -181,6 +181,13 @@
                 <div class="min-w-0 flex-1">
                   <p class="text-gray-100">{{ s.title }}</p>
                   <p class="text-gray-400">{{ s.why }}</p>
+                  <p
+                    v-if="s.id === 'points' && spareBest"
+                    class="tnum text-gray-300"
+                    data-test="spare-best"
+                  >
+                    Close by, the most for you: {{ spareBest }}.
+                  </p>
                   <why-box v-if="s.because" title="Why this">{{
                     s.because
                   }}</why-box>
@@ -272,6 +279,20 @@
                   @click="find(s)"
                 >
                   {{ found[s.id]?.busy ? "Looking…" : "Find one" }}
+                </button>
+                <button
+                  v-else-if="s.on"
+                  class="btn shrink-0 self-start"
+                  data-test="step-show"
+                  @click="
+                    go(
+                      s.on === 'tree'
+                        ? { tab: 'tree' }
+                        : { tab: 'character', view: 'gems' },
+                    )
+                  "
+                >
+                  Show me
                 </button>
               </li>
             </ol>
@@ -458,7 +479,9 @@ import WhyView from "./WhyView.vue";
 import WhyBox from "./WhyBox.vue";
 import Panes from "./Panes.vue";
 import { useGearPlan } from "./use-gear-plan";
+import { go } from "./nav";
 import { useOffers } from "./use-offers";
+import { useSparePoints } from "./use-spare-points";
 import WhatIfView from "./WhatIfView.vue";
 import GemView from "./GemView.vue";
 import CoachView from "./CoachView.vue";
@@ -492,6 +515,9 @@ const heading = computed(() =>
       : `Level ${cfg.value.level}`,
 );
 const { found: results, steps: plan, forget } = useOffers();
+const spareBest = useSparePoints(
+  computed(() => plan.value.find((s) => s.id === "points")?.count ?? 0),
+);
 /** a gem level you can use can still cost more than you want to spend */
 const affordable = computed(() =>
   plan.value.filter((s) => s.buy && (itemEx(s.buy) ?? 0) <= cfg.value.budgetEx),

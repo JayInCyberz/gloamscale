@@ -2,10 +2,10 @@
 // character. Both used to come with nothing but a price.
 import { ItemCategory, ParsedItem } from "@/parser";
 import { LOGBOOK } from "./bosses";
-import type { GloamConfig } from "./build";
+import { attrsShort, type GloamConfig } from "./build";
 import { SPIRIT_GEMS } from "./spirit-gems";
 import { mainSkill } from "./style";
-import { listed, needsLevel } from "./suggest";
+import { gemAttrs, listed, needsLevel } from "./suggest";
 import { ascendancyPointsByAreaLevel } from "@/web/price-check/filters/create-item-filters";
 import { aOrAn } from "./words";
 
@@ -30,7 +30,12 @@ function sayGem(name: string, cfg: GloamConfig, level: number): string {
       (a, b) =>
         Number(b.name === main) - Number(a.name === main) || a.level - b.level,
     )
-    .map((s) => `${s.name} (now ${s.level})`);
+    .map((s) => {
+      const stats = cfg.character!.stats;
+      const lack =
+        "Dex" in stats ? attrsShort(gemAttrs(s.name, to), stats) : [];
+      return `${s.name} (now ${s.level}${lack.length ? `, needs ${listed(lack.map((l) => `${l.more} more ${l.name}`))} first` : ""})`;
+    });
   if (cfg.character?.skills.length)
     return lifts.length
       ? `It would lift one of yours to level ${to}: ${listed(lifts)}.`

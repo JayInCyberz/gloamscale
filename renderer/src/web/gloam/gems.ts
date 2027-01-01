@@ -255,7 +255,7 @@ export function gemBuys(
 
   for (const s of skills) {
     const share = shareOf(s.name);
-    const to = levelToBuy(s.level, level, budget, priceOf, s.name);
+    const to = levelToBuy(s.level, level, budget, priceOf, s.name, who.stats);
     // Shroud is kept low on purpose: more levels cost more mana
     if (to && !(eclipse && s.name === "Shroud")) {
       const up = to.n - s.level;
@@ -284,13 +284,15 @@ export function gemBuys(
         why:
           to.n < to.can
             ? `You can use level ${to.can}, but that one costs more than your budget.`
-            : eclipse && s.name === "Blade of Night"
-              ? "The guides raise this one first: it clears your maps."
-              : eclipse && s.name === "Shadow Assault"
-                ? "The guides raise this one second: it kills bosses."
-                : !eclipse && s.name === main
-                  ? "Your damage comes from this one, so it goes first."
-                  : `Level ${to.can} is the highest your character level allows.`,
+            : to.held
+              ? `Your attributes don't carry it any higher yet. ${gemAsks(s.name, to.held, who.stats)}`
+              : eclipse && s.name === "Blade of Night"
+                ? "The guides raise this one first: it clears your maps."
+                : eclipse && s.name === "Shadow Assault"
+                  ? "The guides raise this one second: it kills bosses."
+                  : !eclipse && s.name === main
+                    ? "Your damage comes from this one, so it goes first."
+                    : `Level ${to.can} is the highest your character level allows.`,
         worth: sure
           ? known.more * 100 * (known.of ? 1 : share)
           : damage * 100 * share,
@@ -414,7 +416,7 @@ export function gemBuys(
     ["Blade of Night", "Every guide clears maps with it."],
     ["Shadow Assault", "Every guide uses it on bosses."],
   ]) {
-    const buy = levelToBuy(0, level, budget, priceOf);
+    const buy = levelToBuy(0, level, budget, priceOf, name, who.stats);
     if (!eclipse || has(who.skills, name) || !buy || buy.can < 5) continue;
     add({
       id: `get-${name}`,
@@ -422,20 +424,30 @@ export function gemBuys(
       gem: name,
       buy: uncutFor(name, buy.n),
       ex: buy.ex,
-      what: "Cut it from this gem.",
+      what: [
+        "Cut it from this gem.",
+        gemAsks(name, buy.held ?? buy.n, who.stats),
+      ]
+        .filter((x) => x && !x.endsWith("which you have."))
+        .join(" "),
       why,
       worth: 60,
     });
   }
   if (eclipse && maxGemLevel(level) >= 13 && !has(who.skills, "Eclipse")) {
-    const buy = levelToBuy(12, level, budget, priceOf)!;
+    const buy = levelToBuy(12, level, budget, priceOf, "Eclipse", who.stats)!;
     add({
       id: "get-Eclipse",
       title: "Get Eclipse",
       gem: "Eclipse",
       buy: uncutFor("Eclipse", buy.n),
       ex: buy.ex,
-      what: "While it runs, every attack counts as made from Stealth.",
+      what: [
+        "While it runs, every attack counts as made from Stealth.",
+        gemAsks("Eclipse", buy.held ?? buy.n, who.stats),
+      ]
+        .filter((x) => x && !x.endsWith("which you have."))
+        .join(" "),
       why: "The whole build turns on it, so it comes before any upgrade.",
       worth: 100,
     });

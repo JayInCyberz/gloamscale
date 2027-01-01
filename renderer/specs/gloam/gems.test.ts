@@ -14,7 +14,13 @@ import {
   worthHaving,
 } from "@/web/gloam/gems";
 import { readCharacter } from "@/web/gloam/pob";
-import { gemAsks, gemAttrs, levelToBuy, suggest } from "@/web/gloam/suggest";
+import {
+  gemAsks,
+  gemAttrs,
+  gemReach,
+  levelToBuy,
+  suggest,
+} from "@/web/gloam/suggest";
 import { openTree, socketsOf } from "@/web/gloam/tree";
 import { jewelRequest } from "@/web/gloam/use-gems";
 
@@ -128,6 +134,23 @@ describe("what a gem level asks of your attributes", () => {
     expect(gemAsks("Whirling Blades", 17, {})).toBe(
       "At level 17 it needs 70 Dexterity and 70 Intelligence.",
     );
+  });
+  it("names no level that your attributes don't carry", () => {
+    const stats = { Str: 56, Dex: 72, Int: 33 };
+    const reach = gemReach("Whirling Blades", 17, stats);
+    expect(gemAttrs("Whirling Blades", reach).int).toBeLessThanOrEqual(33);
+    expect(gemAttrs("Whirling Blades", reach + 1).int).toBeGreaterThan(33);
+    expect(gemReach("Whirling Blades", 17, {})).toBe(17);
+    const buy = (now: number) =>
+      levelToBuy(now, 74, 9999, price, "Whirling Blades", stats);
+    expect(buy(2)).toMatchObject({ n: reach, can: reach, held: 17 });
+    // already past what they carry: the attributes come first
+    expect(buy(reach)).toMatchObject({ n: 17, can: 17 });
+    const cfg = who([skill("Whirling Blades", 2, ["a", "b"])], 74);
+    cfg.character!.stats = stats;
+    const step = suggest(cfg).find((s) => s.id === "gem-Whirling Blades")!;
+    expect(step.title).toBe(`Raise Whirling Blades to level ${reach}`);
+    expect(step.why).toMatch(/Any higher .* 37 more Intelligence first/);
   });
   it("puts it in the step that raises the gem", () => {
     const cfg = who([skill("Whirling Blades", 9, ["a", "b"])], 74);
