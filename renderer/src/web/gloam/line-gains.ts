@@ -36,7 +36,6 @@ export function linesGain(cfg: GloamConfig, lines: string[]): Gain | undefined {
     : { damage, survival, whole: true };
 }
 
-const EXTRA = /^Gain ([\d.]+)% of Damage as Extra \w+ Damage$/;
 /**
  * The same without your build's code: resistances, life and energy shield count
  * off your panel, damage off the weapons you read in, the rest has no number. null when none of it helps.
@@ -51,12 +50,6 @@ export function linesGuess(cfg: GloamConfig, lines: string[]): Gain | null {
   );
   if (item.isErr()) return null;
   const gain = gainOf(meOf(cfg), "", scoreMods(item.value));
-  // a share of every hit on top, whatever you hit with
-  const extra = lines
-    .map(settleRolls)
-    .reduce((a, l) => a + Number(EXTRA.exec(l)?.[1] ?? 0), 0);
-  if (extra && gain.damage != null)
-    gain.damage = (1 + gain.damage) * (1 + extra / 100) - 1;
   return Math.abs(both(gain)) > 1e-6 ? gain : null;
 }
 

@@ -3,7 +3,7 @@
 // The same estimates as in gains.ts, worked out for the whole of your gear.
 import { Element, ELEMENTS, RES_CAP, ScoredMod, WornItem } from "./config";
 import { ATTRS, givesOf } from "./build";
-import { critNow, PER_LEVEL, stepsOf, wornDamage } from "./damage";
+import { critNow, PER_LEVEL, restFactor, stepsOf, wornDamage } from "./damage";
 import { spellPower } from "./spell-damage";
 import {
   esIn,
@@ -75,10 +75,15 @@ export function power(
     const s = stepsOf(d, from);
     return a + (s.hit + flat) * s.crits;
   }, 0);
+  const rest = restFactor(
+    held.map((h) => h.d),
+    then.flatMap((w) => w.mods),
+  );
   // two weapons take turns
   const time = held.reduce((a, { d }) => a + 1 / d.aps, 0);
   return (
     (hits / time) *
+    rest *
     (1 + all(then, key("attackSpeed")) / 100) *
     (1 + level) ** levels
   );

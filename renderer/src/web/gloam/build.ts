@@ -15,6 +15,7 @@ import { judge } from "./risk";
 import { topRoll } from "./tiers";
 import {
   ALL_SKILLS,
+  SKILL_SPEED,
   Element,
   ELEMENTS,
   GloamConfig,
@@ -60,7 +61,7 @@ const RULES: Array<[string, string, RegExp, number, Demand]> = [
   ["flatLight", "Flat lightning", /^Adds # to # Lightning Damage/i, 90, 5],
   ["flatFire", "Flat fire", /^Adds # to # Fire Damage/i, 70, 4],
   ["flatCold", "Flat cold", /^Adds # to # Cold Damage/i, 60, 4],
-  ["attackSpeed", "Attack speed", /^#% increased Attack Speed$/, 26, 7],
+  ["attackSpeed", "Attack speed", /^#% increased (Attack|Skill) Speed$/, 26, 7],
   ["critDamage", "Crit damage", /Critical (Spell )?Damage Bonus/, 38, 6],
   ["critChance", "Crit chance", /Critical Hit Chance/, 5, 6],
   [
@@ -389,6 +390,7 @@ export function weightOf(
       ...ATTRS.map(([key]) => (attrIn(m, key) ? (weights[key] ?? 0) : 0)),
     );
   const own = weights[m.key] ?? 0;
+  if (SKILL_SPEED.test(m.text)) return Math.max(own, weights.castSpeed ?? 0);
   const all = m.key === "skillLevel" && ALL_SKILLS.exec(m.text);
   if (!all) return own;
   const kinds = ["meleeLevel", "projLevel"];

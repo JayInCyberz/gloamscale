@@ -1,3 +1,9 @@
+**1.217: Every damage mod on your gear counts**
+
+- **Every damage mod on your gear counts, also without a build code.** "% increased Elemental Damage with Attacks", "Hits with this Weapon Penetrate" a resistance, damage gained "as Extra", "% increased" damage of one element and "increased Skill Speed" added nothing to the damage the app gives for a piece when it only knows your gear. They now count by how much of your hit they work on. The size of it was set by what the full engine says on real builds: it is an estimate against map bosses, and with a build code the engine still decides.
+- "Your damage with it" on the Item page names them as "other mods", next to hit, speed, crits and levels. Try swaps counts the same way.
+- "Increased Skill Speed" now counts in the fit score, for attacks and for spells.
+
 **1.216: A piece you wear keeps up with your crafting**
 
 - **A piece you wear keeps up with your crafting.** Craft on something you wear and press the quick price key on it: the app takes the new one over in its slot by itself and the tag says what it brought, such as "Yours, changed: +8.9% survival". Until now it went on reckoning with the piece as it was, and called your own helmet an upgrade over itself.
