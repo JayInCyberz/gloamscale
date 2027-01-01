@@ -31,6 +31,7 @@ import { statsNow } from "./char-sheet";
 import type { CharacterInfo, GloamConfig, TreeSpec } from "./config";
 import type { Me } from "./gains";
 import { WAITS, type GemGains } from "./gems";
+import { ownTree } from "./own-tree";
 import { lanesOf } from "./tree";
 import { mainSkill, playOf, setStrongest, styleOf } from "./style";
 
@@ -50,6 +51,8 @@ export const enemyOf = (
 export function buildOf(cfg: GloamConfig): EngineBuild | null {
   const code = cfg.character?.code;
   if (!code) return null;
+  // a few points marked are no tree beside the guide's it was made with
+  const tree = cfg.character?.made != null ? ownTree(cfg) : cfg.myTree?.spec;
   return {
     code,
     // only what you put on after the import carries its text
@@ -63,9 +66,9 @@ export function buildOf(cfg: GloamConfig): EngineBuild | null {
     ],
     enemy: enemyOf(cfg),
     // the points you marked as taken since then count too
-    ...(cfg.myTree?.spec.nodes.length && {
-      tree: pointsOf(cfg.myTree.spec),
-      class: cfg.myTree.spec.classId,
+    ...(tree?.nodes.length && {
+      tree: pointsOf(tree),
+      class: tree.classId,
     }),
   };
 }

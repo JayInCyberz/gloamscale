@@ -121,7 +121,7 @@ export function coinCall(cfg: GloamConfig, lines: string[]): CoinCall {
       } to compare it with your own coins.`,
     );
   }
-  if (mine.length < COIN_SLOTS) {
+  if (mine.length < COIN_SLOTS && cfg.character.made == null) {
     return {
       label: "Put it in",
       why: `${does}, and you have a free slot for a coin.${rest}`,

@@ -6,24 +6,16 @@ import {
   type Element,
   type GloamConfig,
   type GuideBuild,
-  type Lane,
   type SkillInfo,
-  type TreeSpec,
 } from "./config";
 import { pieceOf } from "./guide";
+import { ownTree, treeAt } from "./own-tree";
 import { encodePob, planXml } from "./pob-write";
 import { readCharacter } from "./pob";
 import { classNow } from "./profiles";
 import { maxGemLevel } from "./suggest";
 import { deals, factsOf } from "./style";
-import {
-  classOf,
-  countPoints,
-  type Needs,
-  openTree,
-  planTree,
-  type TreeData,
-} from "./tree";
+import { classOf, type Needs, type TreeData } from "./tree";
 
 export type Lack = "weapon" | "skill" | "guide" | "class";
 /** What is still missing before a character can be made, the first one first */
@@ -38,64 +30,14 @@ export function lacksFor(cfg: GloamConfig): Lack[] {
     })
   )
     out.push("skill");
-  if (!cfg.myTree && !cfg.guide) out.push("guide");
-  else if (!cfg.myTree && !cfg.targetTree?.specs.length) out.push("guide");
-  else if (classNow(cfg) && cfg.guide && !cfg.myTree) {
+  if (!ownTree(cfg) && !cfg.guide) out.push("guide");
+  else if (!ownTree(cfg) && !cfg.targetTree?.specs.length) out.push("guide");
+  else if (classNow(cfg) && cfg.guide && !ownTree(cfg)) {
     if (guideClass(cfg.guide) !== classNow(cfg)) out.push("class");
   }
   return out;
 }
 const guideClass = (g: GuideBuild) => g.className;
-
-/** the points everyone has from quests by the end of the campaign */
-const QUESTS = 24;
-const ASCENDED: Array<[level: number, points: number]> = [
-  [75, 8],
-  [65, 6],
-  [45, 4],
-  [0, 2],
-];
-/** The guide's tree with no more points than your level gives, its best ones first */
-export function treeAt(
-  data: TreeData,
-  goal: TreeSpec,
-  level: number,
-  needs: Needs,
-): TreeSpec {
-  const n = countPoints(data, goal);
-  const sets = Math.max(...n.sets);
-  const have = level - 1 + QUESTS;
-  const asc = ASCENDED.find(([at]) => level >= at)![1];
-  if (n.main + sets <= have && n.ascendancy <= asc) return goal;
-  const part = Math.min(1, have / (n.main + sets));
-  const left = {
-    0: Math.floor(n.main * part),
-    1: Math.floor(n.sets[1] * part),
-    2: Math.floor(n.sets[2] * part),
-    3: Math.floor(n.sets[3] * part),
-    asc,
-  };
-  const nodes: number[] = [];
-  const own: TreeSpec["sets"] = {};
-  const took = new Set<number>();
-  const plan = planTree(data, null, goal, needs);
-  for (const s of plan.steps) {
-    for (const { id, lane } of s.path) {
-      if (took.has(id) || left[s.lane] <= 0) continue;
-      left[s.lane] -= 1;
-      took.add(id);
-      nodes.push(id);
-      if (lane) (own[lane as Exclude<Lane, 0>] ??= []).push(id);
-    }
-  }
-  // some ascendancies hang on points the tree file has no way to
-  for (const id of plan.loose) {
-    if (!data.nodes.get(id)?.ascendancy || left.asc <= 0) continue;
-    left.asc -= 1;
-    nodes.push(id);
-  }
-  return { ...goal, nodes, sets: own };
-}
 
 /** how each number of your panel is written as a mod */
 const TUNE: Array<
@@ -169,7 +111,7 @@ export async function makeCharacter(
   const target = cfg.targetTree;
   const goal = target && (target.specs[target.pick] ?? target.specs[0]);
   const tree =
-    cfg.myTree?.spec ?? (goal ? treeAt(data, goal, cfg.level, needs) : null);
+    ownTree(cfg) ?? (goal ? treeAt(data, goal, cfg.level, needs) : null);
   const who = tree && classOf(data, tree);
   const jewels = cfg.readJewels ?? [];
   const sockets =
@@ -221,7 +163,7 @@ export async function makeCharacter(
     belt: cfg.readBelt,
     coins: cfg.readCoins,
     code,
-    made: cfg.myTree ? "" : (target?.name ?? guide?.name ?? ""),
+    made: ownTree(cfg) ? "" : (target?.name ?? guide?.name ?? ""),
     ...(main && { main: [main] }),
   };
 }

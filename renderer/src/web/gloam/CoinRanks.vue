@@ -21,7 +21,12 @@
       </li>
     </ul>
     <p
-      v-if="cfg.character?.coins && worn.length < 2 && !no"
+      v-if="
+        cfg.character?.coins &&
+        cfg.character.made == null &&
+        worn.length < 2 &&
+        !no
+      "
       class="text-gray-100"
     >
       {{ worn.length ? "One of your slots is" : "Both slots are" }} empty in the
