@@ -7,14 +7,16 @@ import { setCraftData } from "@/web/gloam/craft";
 import { oneMore } from "@/web/gloam/one-more";
 import { withHeadings } from "@/web/gloam/pob";
 import { suggest } from "@/web/gloam/suggest";
+import { setTiers } from "@/web/gloam/tiers";
 import { setupTests } from "../vitest.setup";
 
 beforeAll(async () => {
   setupTests();
   await init("en");
-  setCraftData(
-    JSON.parse(readFileSync("public/data/gloam/craft.json", "utf8")),
-  );
+  const data = (name: string) =>
+    JSON.parse(readFileSync(`public/data/gloam/${name}.json`, "utf8"));
+  setCraftData(data("craft"));
+  setTiers(data("tiers"));
 });
 
 const ring = (lines: string[], more = "") =>
@@ -46,8 +48,11 @@ const price = (name: string) => (name === "Greater Exalted Orb" ? 4.7 : null);
 describe("room for one more mod", () => {
   it("counts the mods of a worn rare", () => {
     expect(worn(FOUR)).toMatchObject({ free: 2, itemLevel: 75 });
-    // every line was called a prefix once, and that read as 3 open suffixes
-    expect(worn(FOUR).open).toBeUndefined();
+    // the sides are looked up: life and evasion, cold and dexterity
+    expect(worn(FOUR).open).toEqual({ prefixes: 1, suffixes: 1 });
+    // lines the tables don't know may be either
+    const odd = [...FOUR, "Immune to Chill", "Cannot be Frozen"];
+    expect(worn(odd)).toMatchObject({ free: 0, open: undefined });
     expect(worn(FOUR, "\n--------\nCorrupted").free).toBeUndefined();
   });
   it("names the orb, the odds and what to hope for", () => {

@@ -707,7 +707,6 @@ function plan(
     : [];
   if (more.length) {
     const orb = more[0].orb;
-    const sure = more.every((m) => worn.get(m.slot)!.open);
     out.push({
       id: "one-more",
       group: "cheap",
@@ -720,7 +719,7 @@ function plan(
               .join(", ")}.`
           : ""
       }`,
-      because: `An Exalted Orb adds a random mod and takes nothing away, so the piece can't get worse. Rough odds: the game doesn't publish the real ones.${sure ? "" : " How many mods a piece has is counted from its lines. Hold Alt over it in the game to be sure; on a full piece the orb just doesn't work."}`,
+      because: `An Exalted Orb adds a random mod and takes nothing away, so the piece can't get worse. Rough odds: the game doesn't publish the real ones. Hold Alt over the piece in the game to see how many mods it has; on a full one the orb just doesn't work.`,
       gains: [],
       buy: orb,
       count: more[0].free,
