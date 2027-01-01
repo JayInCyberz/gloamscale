@@ -1,3 +1,8 @@
+**1.182: Passive points that do more elsewhere**
+
+- New: Points to move. One press tries the passive points you have on your whole build and names the ones that do little where they are, with the points close by that would do more in their place, such as "Take Exposed to the Storm, give up Proficiency: +5.8% damage" on a level 95 test build. It shows both on the map, and "I moved them" updates your tree. (Character, Passive tree)
+- It only gives up points whose every line the numbers cover, so a point that works in certain moments is never called useless. It keeps the attributes your gear and gems need, and it checks that neither survival nor your other strong skills pay for it.
+
 **1.181: Bloodstalker needs First Blood**
 
 - Fixed: How to play told you to use Bloodstalker whether or not you had it. It comes from the Assassin's ascendancy point First Blood, not from a gem, so it is now marked "You don't have it yet. Take the ascendancy point First Blood" until your tree has that point. (Character, How to play)

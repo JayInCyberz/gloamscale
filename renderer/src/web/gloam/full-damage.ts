@@ -610,6 +610,37 @@ export function pointsAdd(
   );
 }
 
+/** What it does to your other strong skills: the worst of them, 0 without any */
+export function othersGain(
+  cfg: GloamConfig,
+  swap: PointSwap,
+): number | undefined {
+  const all = skillsOf(cfg)?.skills;
+  const main = all && pickSkill(all, cfg);
+  if (!main) return undefined;
+  const gains = all
+    .filter(
+      (s) =>
+        nameOf(s) !== nameOf(main) &&
+        totalOf(s, cfg) > totalOf(main, cfg) * 0.1,
+    )
+    .sort((a, b) => totalOf(b, cfg) - totalOf(a, cfg))
+    .slice(0, 3)
+    .map((s) =>
+      num(
+        about(
+          cfg,
+          s,
+          { kind: "points", what: swap, second: s.set === 2 },
+          `${swap.on?.join(";") ?? ""}/${swap.off?.join(";") ?? ""}`,
+        ),
+      ),
+    );
+  return gains.some((g) => g === undefined)
+    ? undefined
+    : Math.min(0, ...(gains as number[]));
+}
+
 /** The skill of yours that a gem gives, the one that does damage if there are more */
 export function skillOf(cfg: GloamConfig, gem: string): EngineSkill | null {
   const all = skillsOf(cfg)?.skills ?? [];

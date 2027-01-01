@@ -413,7 +413,7 @@ function walk(seen: Map<number, Way>, to: number) {
 }
 
 /** Points that still hang together with the start, weapon sets on top of the shared ones */
-function connected(data: TreeData, start: Set<number>, own: Map<number, Lane>) {
+export function connected(data: TreeData, start: Set<number>, own: Map<number, Lane>) {
   const none = () => 0;
   const main = ways(data, start, (id) => own.get(id) === 0, none);
   const out = new Set(main.keys());
