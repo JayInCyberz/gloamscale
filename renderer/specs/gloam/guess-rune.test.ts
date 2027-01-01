@@ -3,7 +3,13 @@ import { init } from "@/assets/data";
 import { parseClipboard } from "@/parser";
 import { defaultGloam, wornFrom } from "@/web/gloam/build";
 import { jewelFit, sayJewel } from "@/web/gloam/jewel-gains";
-import { rankRunes, runeGives, sayKinds } from "@/web/gloam/rune-swaps";
+import {
+  guessRunes,
+  outIsBlind,
+  rankRunes,
+  runeGives,
+  sayKinds,
+} from "@/web/gloam/rune-swaps";
 import { setupTests } from "../vitest.setup";
 
 beforeAll(async () => {
@@ -125,5 +131,35 @@ ${lines.map((l) => `{ Suffix Modifier "X" (Tier: 1) }\n${l}`).join("\n")}`)._uns
     expect(
       jewelFit(cfg, jewel(["11% increased Damage with Bows"])),
     ).toBeUndefined();
+  });
+});
+
+describe("all runes without a build code", () => {
+  const price = (n: string) =>
+    ({
+      "Greater Storm Rune": 1.5,
+      "Greater Body Rune": 1.5,
+      "Rune of the Prism": 1,
+      "Greater Desert Rune": 90,
+    })[n] ?? null;
+  it("tries those your budget buys, without the ones that cost you", () => {
+    const cfg = { ...wear({ Helmet: HELMET("S ") }), budgetEx: 20 };
+    const [s] = guessRunes(cfg, price);
+    const names = s.tries.map((t) => t.rune);
+    expect(names).toContain("Greater Storm Rune");
+    // -10% to maximum resistances has no number here
+    expect(names).not.toContain("Rune of the Prism");
+    expect(names).not.toContain("Greater Desert Rune");
+  });
+  it("marks a full socket whose rune no number shows", () => {
+    const out = (line: string) =>
+      outIsBlind(
+        guessRunes(
+          wear({ Helmet: HELMET("S ", `\n${line} (rune)\n--------`) }),
+          price,
+        )[0],
+      );
+    expect(out("+12% to Fire Resistance")).toBe(false);
+    expect(out("8% increased Cooldown Recovery Rate")).toBe(true);
   });
 });

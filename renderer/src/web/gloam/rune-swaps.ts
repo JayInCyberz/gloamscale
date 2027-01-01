@@ -3,7 +3,7 @@
 import { ITEM_BY_REF, ITEMS_ITERATOR } from "@/assets/data";
 import type { GloamConfig } from "./config";
 import { pickSkill, runeAdds, runesIn, skillsOf } from "./full-damage";
-import { both, type Gain } from "./gains";
+import { both, type Gain, hasCatch } from "./gains";
 import { SEEN } from "./line-gains";
 import { guessOn } from "./sure";
 import { shieldless } from "./prospero";
@@ -167,11 +167,24 @@ export function guessRune(
     const gain = plus(lines.map((l) => l.text));
     if (!gain) return [];
     // what no number shows can't be held against the one it replaces
-    const unseen = Math.abs(both(gain)) <= SEEN;
+    const unseen =
+      Math.abs(both(gain)) <= SEEN || hasCatch(lines.map((l) => l.text));
     // all of them off, shared out over the sockets that are filled
     const filled = w.sockets.current - w.sockets.empty;
     const full = !w.sockets.empty;
     const old = had.map((l) => l.replace(" (rune)", "").trim());
+    // "Bonded" lines need points that few have
+    const dark = old.some((l) => {
+      if (/^Bonded: /.test(l)) return false;
+      const g = plus([l]);
+      return !g || Math.abs(both(g)) <= SEEN;
+    });
+    const out = full
+      ? {
+          rune: filled > 1 ? "one of the runes in it" : "the rune in it",
+          does: old.join(", "),
+        }
+      : null;
     const lost = { damage: 0, survival: 0 };
     if (full && had.length && !unseen) {
       // a weapon counts its runes, the mods of other pieces leave them out
@@ -187,12 +200,7 @@ export function guessRune(
     return [
       {
         slot,
-        out: full
-          ? {
-              rune: filled > 1 ? "one of the runes in it" : "the rune in it",
-              does: old.join(", "),
-            }
-          : null,
+        out,
         tries: [
           {
             rune,
@@ -204,10 +212,29 @@ export function guessRune(
             },
           },
         ],
-        blind: [],
+        blind: out && dark ? [out] : [],
       },
     ];
   });
+}
+
+/** Every rune your budget buys, tried that way */
+export function guessRunes(cfg: GloamConfig, priceOf: PriceOf): RuneSlot[] {
+  const slots = new Map<string, RuneSlot>();
+  for (const rune of allRunes()) {
+    const ex = priceOf(rune);
+    if (!ex || ex > (cfg.budgetEx || 1) || pointless(rune, ex, priceOf))
+      continue;
+    for (const s of guessRune(cfg, rune, ex)) {
+      const at = slots.get(s.slot) ?? { ...s, tries: [] };
+      at.tries.push(...s.tries.filter((t) => both(t.gain) > 0.005));
+      slots.set(s.slot, at);
+    }
+  }
+  return [...slots.values()].map((s) => ({
+    ...s,
+    tries: worthBuying(s.tries),
+  }));
 }
 
 /** undefined slots are left out; `left`: still being tried */

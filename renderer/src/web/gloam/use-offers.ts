@@ -5,7 +5,13 @@ import { AppConfig } from "../Config";
 import { anoints, loadAnoints, pickAnoints, rankAnoints } from "./anoint";
 import { Bid, gainOf, sayGain, pickOne, rankBids, survivalOf } from "./gains";
 import { PER_PIECE, rankCatalysts } from "./catalysts";
-import { isBound, outIsBlind, PLAIN, rankRunes } from "./rune-swaps";
+import {
+  isBound,
+  outIsBlind,
+  PLAIN,
+  guessRunes,
+  rankRunes,
+} from "./rune-swaps";
 import { attributesOf, lacksWith, meOf, addsOf } from "./full-damage";
 import { ownName, sayLack } from "./lacks";
 import { rankSure } from "./sure";
@@ -86,6 +92,12 @@ export const useOffers = createGlobalState(() => {
     steps.value.flatMap((s) => {
       const ex = s.buy && itemEx(s.buy);
       if (!ex || !s.gains.length) return [];
+      // named for a piece of yours already, with all it does
+      if (
+        !cfg.value.character?.code &&
+        swaps.value.slots.some((x) => pickOne(x.tries)?.rune === s.buy)
+      )
+        return [];
       const n = s.count ?? 1;
       const survival = survivalOf(me.value, {
         res: Object.fromEntries(
@@ -110,7 +122,11 @@ export const useOffers = createGlobalState(() => {
   // ---- other runes in what you wear, and the point on your amulet
   const trying = shallowRef(false);
   const swaps = computed(() =>
-    trying.value ? rankRunes(cfg.value, itemEx) : { slots: [], left: 0 },
+    !cfg.value.character?.code
+      ? { slots: guessRunes(cfg.value, itemEx), left: 0 }
+      : trying.value
+        ? rankRunes(cfg.value, itemEx)
+        : { slots: [], left: 0 },
   );
   const points = computed(() => {
     const worn = cfg.value.worn.find((w) => w.slot === "Amulet");

@@ -293,7 +293,7 @@ export const takesRunes = (text: string) =>
  * takes are counted, so those can stay. */
 const TAKES =
   /\b(reduced|less|cannot|can't|no|lose|sacrifice|instead|only|slower)\b|^Take |^-\d|^You (are|have)/i;
-const COUNTED = /^-\S+% to [\w ]+ Resistances?$/;
+const COUNTED = /^-\S+% to (?!.*Maximum)[\w ]+ Resistances?$/i;
 export const hasCatch = (lines: string[]) =>
   lines.some((l) => TAKES.test(l) && !COUNTED.test(l));
 
