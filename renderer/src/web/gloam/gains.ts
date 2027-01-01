@@ -18,6 +18,7 @@ import {
   WornItem,
 } from "./config";
 import { givesOf } from "./build";
+import { armourTakes, type Bulk, bulkAfter, bulkIn, evadeChance } from "./bulk";
 import { spellPower } from "./spell-damage";
 import type { Full } from "./full-damage";
 import type { PlayStyle } from "./style";
@@ -44,6 +45,7 @@ type Res = Partial<Record<Element, number | null>>;
 export interface Me {
   res: Res;
   worn: WornItem[];
+  level?: number;
   stats?: Record<string, number>;
   /** how you play; left out, everything is an attack */
   style?: PlayStyle;
@@ -78,24 +80,47 @@ export const esIn = (mods: ScoredMod[]) =>
 export const lifeIn = (mods: ScoredMod[]) =>
   sum(mods, "life") + 2 * givesOf(mods, "str");
 
-/** Raw damage it takes to kill you, equal parts of the five kinds */
-export function toKill(life: number, es: number, res: Res): number {
+/**
+ * Raw damage it takes to kill you, equal parts of the five kinds. `off`: the
+ * share of physical hits that armour takes, and of all hits that miss.
+ */
+export function toKill(
+  life: number,
+  es: number,
+  res: Res,
+  off: { phys?: number; miss?: number } = {},
+): number {
   const lets = (el: Element) => 1 - Math.min(RES_CAP, res[el] ?? 0) / 100;
   const pool = life + es;
   // one life means Chaos Inoculation, and that can't be hurt by chaos
   const immune = life <= 1 && es > 0;
-  let taken = 1 / pool;
+  let taken = (1 - (off.phys ?? 0)) / pool;
   for (const el of ELEMENTS) {
     if (immune && el === "chaos") continue;
     taken += lets(el) / (el === "chaos" ? life + es / 2 : pool);
   }
-  return 5 / taken;
+  return 5 / taken / (1 - (off.miss ?? 0));
 }
+
+type Swapped = ReturnType<typeof bulkAfter>;
+/** Your sums with the piece in `slot` swapped, known once its text is */
+export function bulkSwap(
+  me: Me,
+  gone: WornItem[],
+  come: Array<{ text?: string; mods: ScoredMod[] }>,
+): Swapped | undefined {
+  const armour = (w: WornItem) => BULKY.test(w.slot);
+  if ([...come, ...gone.filter(armour)].some((p) => !p.text)) return undefined;
+  const of = (p: { text?: string; mods: ScoredMod[] }) =>
+    bulkIn(p.text, p.mods, esIn);
+  return bulkAfter(me.stats, me.worn.map(of), gone.map(of), come.map(of));
+}
+const BULKY = /^(Helmet|Body armour|Gloves|Boots|.* off hand)$/;
 
 /** More survival with these resistances, life and shield added; 0.1 = 10% */
 export function survivalOf(
   me: Me,
-  add: { res: Res; life?: number; es?: number },
+  add: { res: Res; life?: number; es?: number; bulk?: Swapped },
 ): number | null {
   // one unknown resistance would skew all of it
   if (ELEMENTS.some((el) => me.res[el] == null)) return null;
@@ -105,15 +130,26 @@ export function survivalOf(
     ELEMENTS.map((el) => [el, me.res[el]! + (add.res[el] ?? 0)]),
   );
   // without your life only the resistances can be compared
-  const now = toKill(life ?? 1, life ? es : 0, me.res);
+  const level = me.level ?? 84;
+  const off = (b?: Bulk) =>
+    b && {
+      phys: armourTakes(b.armour, level),
+      miss: evadeChance(b.evasion, level),
+    };
+  const { from, to } = add.bulk ?? {};
+  const now = toKill(life ?? 1, life ? es : 0, me.res, off(from));
   const then = life
     ? toKill(
         // Chaos Inoculation keeps you at one life whatever a piece adds
         life <= 1 && es > 0 ? life : Math.max(1, life + (add.life ?? 0)),
-        Math.max(0, es + (add.es ?? 0)),
+        Math.max(
+          0,
+          es + (to && from ? to.shield - from.shield : (add.es ?? 0)),
+        ),
         after,
+        off(to),
       )
-    : toKill(1, 0, after);
+    : toKill(1, 0, after, off(to));
   return then / now - 1;
 }
 
@@ -223,6 +259,13 @@ export function gainOf(
         ),
         life: lifeIn(mods) - lifeIn(old),
         es: esIn(mods) - esIn(old),
+        bulk: text
+          ? bulkSwap(
+              me,
+              me.worn.filter((w) => w.slot === slot),
+              [{ text, mods }],
+            )
+          : undefined,
       }),
   };
 }

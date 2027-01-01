@@ -6,6 +6,7 @@ import { ATTRS, givesOf } from "./build";
 import { critNow, PER_LEVEL, restFactor, stepsOf, wornDamage } from "./damage";
 import { spellPower } from "./spell-damage";
 import {
+  bulkSwap,
   esIn,
   flatIn,
   levelKey,
@@ -141,7 +142,8 @@ export function whatIf(me: Me, swaps: Swaps, rerune: boolean): WhatIf {
     ]),
   ) as Record<Element, number>;
   const life = change(lifeIn);
-  const es = change(esIn);
+  const bulk = bulkSwap(me, gone, come);
+  const es = bulk ? bulk.to.shield - bulk.from.shield : change(esIn);
 
   const ratio = (set: WeaponSet) => {
     const was = power(me, me.worn, set);
@@ -168,6 +170,11 @@ export function whatIf(me: Me, swaps: Swaps, rerune: boolean): WhatIf {
   if (s.Life) line("Life", s.Life, life);
   else line("Life from gear", all(me.worn, lifeIn), life);
   if (s.EnergyShield) line("Energy shield", s.EnergyShield, es);
+  for (const [k, label] of [
+    ["armour", "Armour"],
+    ["evasion", "Evasion"],
+  ] as const)
+    if (bulk && s[label]) line(label, bulk.from[k], bulk.to[k] - bulk.from[k]);
   const warnings: string[] = [];
   for (const [k, stat, name] of ATTRS) {
     const by = change((m) => givesOf(m, k));
@@ -215,7 +222,7 @@ export function whatIf(me: Me, swaps: Swaps, rerune: boolean): WhatIf {
     damage2,
     survival:
       (pieces.some((p) => p.text === "") ? undefined : me.guard?.(pieces)) ??
-      survivalOf(me, { res: dRes, life, es }),
+      survivalOf(me, { res: dRes, life, es, bulk }),
     res,
     lines,
     warnings,

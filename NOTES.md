@@ -1,3 +1,9 @@
+**1.223: A piece's own armour and evasion count**
+
+- **Armour, evasion and energy shield of a piece count without a build code.** Until now only its mods did, so boots with 400 evasion were worth as much as boots with 90. How much a point on your gear comes to is told by your character panel next to your pieces; the chances are the ones Path of Building 2 works with. Held against the full engine on 319 real swaps, the guess misses by 4.5 points of survival instead of 7.3, and by 13 instead of 29 on body armours.
+- "30% increased Evasion Rating" and the like on amulets and belts count too.
+- The Item page's table shows the real armour, evasion and energy shield next to your piece, where it showed the percent of a mod ("Evasion 0 to 65"). Try swaps shows what your armour and evasion would become.
+
 **1.222: An upgrade goes by what it does for you**
 
 - **Fix: "Upgrade for you" without a build code.** The app went by the score of the mods alone, so a piece could be called an upgrade while it cost a good part of your damage or survival. What you would lose now counts against it, and the page says so. Tried on all unique items and on the gear of 17 real builds.

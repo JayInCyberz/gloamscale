@@ -708,6 +708,7 @@ export const gemGains = (cfg: GloamConfig): GemGains => ({
 export const meOf = (cfg: GloamConfig): Me => ({
   res: cfg.res,
   worn: cfg.worn,
+  level: cfg.level,
   stats: statsNow(cfg),
   style: styleOf(cfg),
   full: fullOf(cfg),
