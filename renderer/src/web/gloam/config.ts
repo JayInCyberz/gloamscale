@@ -109,6 +109,8 @@ export interface WornItem {
   open?: { prefixes: number; suffixes: number };
   /** how many mods a rare still takes, going by how many it has; since 1.190 */
   free?: number;
+  /** a fractured mod: no Forgemark works on it any more */
+  locked?: true;
   itemLevel?: number;
   /** as copied, since 1.57; not on what came with the import, its code has that */
   text?: string;
@@ -612,6 +614,8 @@ export interface ScoredMod {
   quality: number;
   demand: number;
   tier?: number;
+  /** built into the base: no orb puts it there or takes it away */
+  implicit?: true;
 }
 
 /** "left ring" inside a sentence, but "Set I main hand" keeps its capitals */

@@ -240,13 +240,16 @@ export function scoreMods(item: ParsedItem): ScoredMod[] {
       const value = stat.roll?.value ?? 0;
       const text = lineOf(stat.translation.string, value);
       const shown = written.get(bare(stat.translation.string))?.shift() ?? text;
+      const line = scoreLine(itemClass, isWeapon, ref, value, {
+        line: text,
+        shown,
+        tier: mod.info.tier,
+        second: idx > 0,
+      });
       out.push(
-        scoreLine(itemClass, isWeapon, ref, value, {
-          line: text,
-          shown,
-          tier: mod.info.tier,
-          second: idx > 0,
-        }),
+        mod.info.type === ModifierType.Implicit
+          ? { ...line, implicit: true }
+          : line,
       );
     });
   }
@@ -477,6 +480,7 @@ export function wornFrom(
     open,
     free: open ? open.prefixes + open.suffixes : freeMods(item),
     itemLevel: item.itemLevel,
+    ...(item.isFractured && { locked: true as const }),
     text: item.rawText,
   };
 }

@@ -1,8 +1,12 @@
 <template>
-  <section v-if="adder && cfg.worn.length" data-test="orb-fit">
+  <section v-if="(adder || isMark) && cfg.worn.length" data-test="orb-fit">
     <h2>On what you wear</h2>
     <p v-if="!rows.length" class="text-gray-300">
-      No rare piece you wear has room for a mod that helps you.
+      {{
+        isMark
+          ? "On no rare piece you wear would it be likely to help."
+          : "No rare piece you wear has room for a mod that helps you."
+      }}
     </p>
     <table v-else class="tnum w-full">
       <tr v-for="r in rows" :key="r.slot">
@@ -12,7 +16,7 @@
             >, which What to fix says to replace</span
           >
           <span class="block text-gray-400"
-            >Room for {{ r.free > 1 ? `${r.free} mods` : "one mod"
+            >{{ r.about
             }}<template v-if="r.hope.length"
               >. Best: {{ r.hope.join(", ") }}</template
             ></span
@@ -32,8 +36,12 @@
       </tr>
     </table>
     <p class="mt-1 text-gray-400">
-      It adds a random mod and takes nothing off while there is room.
-      <template v-if="adder.bone">
+      {{
+        adder
+          ? "It adds a random mod and takes nothing off while there is room."
+          : "The Reforging Bench turns the mod you mark into a random one of the same side, locked for good. A piece can be reforged only once, so mark every weak mod first, and do it last."
+      }}
+      <template v-if="adder?.bone">
         At the Well of Souls you pick the best of three. An item takes a bone
         only once.</template
       >
@@ -43,11 +51,12 @@
 </template>
 
 <script setup lang="ts">
-// An Exalted Orb or a bone you hold: on which of your pieces it does the most
+// An Exalted Orb, a bone or a Forgemark you hold: on which of your pieces it does the most
 import { computed, inject } from "vue";
 import { AppConfig } from "../Config";
+import type { WornItem } from "./config";
 import { roughly } from "./craft";
-import { adderOf, oneMore } from "./one-more";
+import { adderOf, isForgemark, oneMore, reforge } from "./one-more";
 import { OPEN_ITEM, wornText } from "./open-item";
 import { useCraft } from "./use-craft";
 import { useOffers } from "./use-offers";
@@ -58,14 +67,31 @@ const { ready } = useCraft();
 const { itemEx } = useMoney();
 const cfg = computed(() => AppConfig().gloam);
 const adder = computed(() => adderOf(props.name));
+const isMark = computed(() => isForgemark(props.name));
 const { steps } = useOffers();
 const going = computed(
   () => new Set(steps.value.flatMap((s) => (s.want ? [s.want.slot] : []))),
 );
-const rows = computed(() =>
-  ready.value && adder.value
+interface Row {
+  slot: string;
+  about: string;
+  hope: string[];
+  chance: number;
+}
+function rowFor(w: WornItem): Row | null {
+  if (adder.value) {
+    const r = oneMore(w, cfg.value, itemEx, adder.value);
+    const room = r && r.free > 1 ? `${r.free} mods` : "one mod";
+    return r && { ...r, about: `Room for ${room}` };
+  }
+  const r = reforge(w, cfg.value, props.name);
+  // under that it is likelier to lose you something
+  return r && r.chance >= 0.25 ? { ...r, about: `Mark ${r.out}` } : null;
+}
+const rows = computed((): Row[] =>
+  ready.value && (adder.value || isMark.value)
     ? cfg.value.worn
-        .flatMap((w) => oneMore(w, cfg.value, itemEx, adder.value!) ?? [])
+        .flatMap((w) => rowFor(w) ?? [])
         // an orb is wasted on a piece that is on its way out
         .sort(
           (a, b) =>

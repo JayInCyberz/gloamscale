@@ -1,3 +1,8 @@
+**1.196: Which mod a Forgemark should go on**
+
+- Check a **Forgemark** (the Iron, Hide and Gold ones, from about 2 exalted) and the Item page says on which piece you wear it would help, which mod to mark there, how often something better comes, and how it works. Pieces where you would more likely lose something are left out.
+- **Fix:** the Exalted Orb step took the resistance built into a ring for a mod that is already there, and left that resistance out of what can land.
+
 **1.195: Exalted Orbs no longer shrink in the loot filter**
 
 - **Fix:** the loot filter could draw Exalted Orbs in its smallest, dimmest style, because prices come rounded and one exalted came out a hair under 1. An Exalted Orb counts as exactly 1 exalted now, and other drops right at the edge of a step stay in it.

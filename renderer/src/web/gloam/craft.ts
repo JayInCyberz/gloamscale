@@ -221,6 +221,10 @@ function gearOf(kind: string, weapon: boolean) {
   return { bone: "Rib", marks: FORGE.armour };
 }
 
+/** The three Forgemarks for this kind, the one without a lowest level first */
+export const marksOf = (kind: string) =>
+  gearOf(kind, !NOT_WEAPON.test(kind)).marks;
+
 /** "Rib" for gloves: the bones that work on this kind */
 export const boneOf = (kind: string) =>
   gearOf(kind, !NOT_WEAPON.test(kind)).bone;

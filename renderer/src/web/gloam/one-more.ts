@@ -4,6 +4,7 @@ import {
   type Element,
   ELEMENTS,
   type GloamConfig,
+  type ScoredMod,
   type WornItem,
 } from "./config";
 import { forYou, resOf, STAT_LABELS } from "./build";
@@ -12,6 +13,7 @@ import {
   fitWorth,
   kindOf,
   landing,
+  marksOf,
   NOT_WEAPON,
   poolFor,
   setAtOf,
@@ -69,6 +71,35 @@ export function adderOf(name: string): Adder | null {
 const shape = (line: string) =>
   line.replace(/\((-?[\d.]+)-(-?[\d.]+)\)|\d+(?:\.\d+)?/g, "#");
 
+/** "Life", "Cold res": the best of what helps */
+const hopeOf = (good: Array<{ lines: ScoredMod[]; gain: number }>) =>
+  [
+    ...new Set(
+      [...good]
+        .sort((a, b) => b.gain - a.gain)
+        .flatMap(({ lines: [main] }) => {
+          if (main.key) return [STAT_LABELS[main.key]];
+          return main.els.length === 3 ? ["All elemental res"] : [];
+        }),
+    ),
+  ].slice(0, 3);
+
+/** What the tables know of a piece you wear */
+function readPiece(w: WornItem, cfg: GloamConfig, kind: string, setAt: number) {
+  const base: Partial<Record<Element, number>> = {};
+  for (const el of ELEMENTS) {
+    const now = cfg.res[el];
+    if (now != null) base[el] = now - resOf(w.mods, el);
+  }
+  const has = new Set(
+    w.mods.filter((m) => !m.implicit).map((m) => shape(m.text)),
+  );
+  const all = landing(setAt, itemClassOf(w.base!), !NOT_WEAPON.test(kind));
+  const own = all.filter((m) => m.lines.every((l) => has.has(shape(l.text))));
+  const taken = new Set(own.map((m) => m.side + m.group));
+  return { style: styleOf(cfg), base, all, own, taken };
+}
+
 export function oneMore(
   w: WornItem,
   cfg: GloamConfig,
@@ -85,21 +116,9 @@ export function oneMore(
   if (only?.bone && only.bone !== boneOf(kind)) return null;
   if (only?.upTo && w.itemLevel > only.upTo) return null;
 
-  const style = styleOf(cfg);
-  const base: Partial<Record<Element, number>> = {};
-  for (const el of ELEMENTS) {
-    const now = cfg.res[el];
-    if (now != null) base[el] = now - resOf(w.mods, el);
-  }
+  const { style, base, all, taken } = readPiece(w, cfg, kind, setAt);
   const { vec, worth } = fitWorth(cfg, base, forYou(w.mods, style));
   const before = worth([]);
-  const has = new Set(w.mods.map((m) => shape(m.text)));
-  const all = landing(setAt, itemClassOf(w.base), !NOT_WEAPON.test(kind));
-  const taken = new Set(
-    all
-      .filter((m) => m.lines.every((l) => has.has(shape(l.text))))
-      .map((m) => m.side + m.group),
-  );
   const tried = (only ? [only] : ORBS).flatMap(
     ({ name: orb, floor, picks }) => {
       const price = orb === "Exalted Orb" ? 1 : priceOf(orb);
@@ -129,19 +148,86 @@ export function oneMore(
     null,
   );
   if (!best?.good.length) return null;
-  const hope = [...best.good]
-    .sort((a, b) => b.gain - a.gain)
-    .flatMap(({ lines }) => {
-      const [main] = lines;
-      if (main.key) return [STAT_LABELS[main.key as keyof typeof STAT_LABELS]];
-      return main.els.length === 3 ? ["All elemental res"] : [];
-    });
   return {
     slot: w.slot,
     free: w.free,
     orb: best.orb,
     chance: best.chance,
-    hope: [...new Set(hope)].slice(0, 3),
+    hope: hopeOf(best.good),
     adds: best.adds,
   };
+}
+
+export interface Reforge {
+  slot: string;
+  /** the mod to mark, as it stands on the piece */
+  out: string;
+  /** 0-1, how often what comes is better for you than what goes */
+  chance: number;
+  hope: string[];
+  /** what it adds on average, in points of the build fit */
+  adds: number;
+}
+const MARK_FLOOR = [0, 35, 50];
+export const isForgemark = (name: string) =>
+  ["Dagger", "Gloves", "Ring"].some((kind) => marksOf(kind)?.includes(name));
+
+/** The mod of a worn rare that a Forgemark would best be put on */
+export function reforge(
+  w: WornItem,
+  cfg: GloamConfig,
+  mark: string,
+): Reforge | null {
+  if (w.rarity !== "Rare" || w.corrupted || w.locked || !w.itemLevel || !w.base)
+    return null;
+  const kind = kindOf(w.base);
+  const setAt = setAtOf(w.base);
+  if (!kind || setAt == null || kind === "Jewel") return null;
+  const at = marksOf(kind)?.indexOf(mark) ?? -1;
+  if (at < 0) return null;
+
+  const { style, base, all, own, taken } = readPiece(w, cfg, kind, setAt);
+  const pool = poolFor(all, w.itemLevel, MARK_FLOOR[at]);
+  const before = fitWorth(cfg, base, forYou(w.mods, style)).worth([]);
+  const tries = w.mods.flatMap((mod) => {
+    if (mod.implicit) return [];
+    const places = own.filter((m) =>
+      m.lines.some((l) => shape(l.text) === shape(mod.text)),
+    );
+    // part of a mod with two lines, or a line two kinds of mod can give
+    const ids = new Set(places.map((m) => m.side + m.group));
+    if (ids.size !== 1 || places[0].lines.length !== 1) return [];
+    const { side, group } = places[0];
+    const { vec, worth } = fitWorth(
+      cfg,
+      base,
+      forYou(
+        w.mods.filter((m) => m !== mod),
+        style,
+      ),
+    );
+    const land = pool
+      .filter(
+        (m) =>
+          m.side === side &&
+          (m.group === group || !taken.has(m.side + m.group)),
+      )
+      .map((m) => {
+        const lines = forYou(m.lines, style);
+        return { lines, gain: worth([{ v: vec(lines) } as never]) - before };
+      });
+    if (!land.length) return [];
+    const good = land.filter((l) => l.gain >= HELPS);
+    return [
+      {
+        slot: w.slot,
+        out: mod.text,
+        chance: good.length / land.length,
+        hope: hopeOf(good),
+        adds: land.reduce((a, l) => a + l.gain, 0) / land.length,
+      },
+    ];
+  });
+  const best = tries.sort((a, b) => b.adds - a.adds)[0];
+  return best && best.adds > 0 && best.chance > 0 ? best : null;
 }
