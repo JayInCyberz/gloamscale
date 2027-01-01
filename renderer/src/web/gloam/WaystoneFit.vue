@@ -27,6 +27,7 @@
 
 <script setup lang="ts">
 // What a waystone has against you, what it pays, and what running it costs you
+import { needsThawing } from "./charms";
 import { computed } from "vue";
 import type { ParsedItem } from "@/parser";
 import { AppConfig } from "../Config";
@@ -39,7 +40,12 @@ const props = defineProps<{ item: ParsedItem; ex?: number | null }>();
 const { fmtEx } = useMoney();
 const cfg = computed(() => AppConfig().gloam);
 const way = computed(() =>
-  readWaystone(props.item, cfg.value.res, styleOf(cfg.value)),
+  readWaystone(
+    props.item,
+    cfg.value.res,
+    styleOf(cfg.value),
+    needsThawing(cfg.value) === false,
+  ),
 );
 const pays = computed(() => paysOf(props.item));
 const fits = computed(() => {

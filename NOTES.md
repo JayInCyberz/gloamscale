@@ -1,3 +1,9 @@
+**1.240: Charms for every boss**
+
+- **Every boss names up to three charms for the fight**, by the damage it does and the resistance you lack most, and marks those you wear. Farm, Bosses.
+- **How to play and the waystone page go by your charms**: with a Thawing Charm read in, they no longer warn that you have nothing against freeze.
+- **Fix:** with a build code loaded, reading in a single charm made What to fix think it was the only one you wear.
+
 **1.239: Flasks and charms count now**
 
 - **Flasks and charms count now.** Press the quick price key on them while "Read your gear in" is on, or read a build code in again. What to fix then says when a flask is too small for your level ("Yours is a Giant one: 340 life in 4 seconds. At level 84 you can use this one: 920 in 3.") and when a charm should make room, such as a Ruby Charm with your fire resistance at its cap. Character, What to fix.

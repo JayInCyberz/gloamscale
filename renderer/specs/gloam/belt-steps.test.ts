@@ -2,7 +2,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { setupTests } from "../vitest.setup";
 import { init } from "@/assets/data";
 import { parseClipboard } from "@/parser";
-import { beltSteps } from "@/web/gloam/belt";
+import { beltSteps, fightCharms } from "@/web/gloam/belt";
+import { needsThawing } from "@/web/gloam/charms";
 import { defaultGloam } from "@/web/gloam/config";
 import { startGear, takeBelt } from "@/web/gloam/gear-read";
 
@@ -68,5 +69,38 @@ describe("flasks and charms you use", () => {
       "Wear a Stone Charm",
     );
     expect(ids("Topaz Charm", "Thawing Charm", "Silver Charm")).toEqual([]);
+  });
+});
+
+describe("your charms on other pages", () => {
+  const wear = (...bases: string[]) => {
+    const cfg = defaultGloam();
+    cfg.readBelt = bases.map((base) => ({ base: `${base} Charm` }));
+    return cfg;
+  };
+  it("knows whether you can be frozen", () => {
+    expect(needsThawing(wear())).toBeNull();
+    expect(needsThawing(wear("Ruby"))).toBeNull();
+    expect(needsThawing(wear("Ruby", "Stone", "Silver"))).toBe(true);
+    expect(needsThawing(wear("Thawing"))).toBe(false);
+  });
+  it("doesn't take one charm read in for all, next to a build code", () => {
+    const cfg = wear();
+    cfg.character = { belt: [{ base: "Ruby Charm" }] } as never;
+    expect(needsThawing(cfg)).toBe(true);
+    cfg.gearRead = { ...startGear("main", [], 0), belt: true };
+    expect(needsThawing(cfg)).toBeNull();
+  });
+  it("names charms for a fight", () => {
+    const say = (cfg: ReturnType<typeof wear>, types: string[]) =>
+      fightCharms(cfg, types, [
+        { el: "fire", have: 60, want: 75 },
+        { el: "lightning", have: 2, want: 75 },
+      ]).map((c) => c.name + (c.on ? " on" : ""));
+    expect(say(wear("Thawing"), ["cold", "lightning", "fire"])).toEqual([
+      "Thawing Charm on",
+      "Topaz Charm",
+      "Grounding Charm",
+    ]);
   });
 });

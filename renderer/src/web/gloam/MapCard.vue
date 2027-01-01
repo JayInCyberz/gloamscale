@@ -53,6 +53,7 @@
 </template>
 
 <script setup lang="ts">
+import { needsThawing } from "./charms";
 import { computed } from "vue";
 import type { ParsedItem } from "@/parser";
 import { AppConfig } from "@/web/Config";
@@ -73,7 +74,12 @@ const tablet = computed(() =>
 );
 const way = computed(() =>
   isWaystone(props.item)
-    ? readWaystone(props.item, cfg.value.res, styleOf(cfg.value))
+    ? readWaystone(
+        props.item,
+        cfg.value.res,
+        styleOf(cfg.value),
+        needsThawing(cfg.value) === false,
+      )
     : null,
 );
 const xp = computed(() => {

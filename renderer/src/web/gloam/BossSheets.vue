@@ -83,6 +83,14 @@
             }}</template>
           </p>
           <p v-if="b.boss.note" class="text-gray-300">{{ b.boss.note }}</p>
+          <p v-if="b.charms.length" data-test="boss-charms">
+            <span class="text-gray-400">Charms for this fight: </span>
+            <template v-for="(c, i) in b.charms" :key="c.name"
+              >{{ i ? ", " : "" }}<b class="text-gray-100">{{ c.name }}</b> ({{
+                c.why
+              }}{{ c.on ? ", you wear it" : "" }})</template
+            >.
+          </p>
           <ul class="flex flex-col gap-1.5">
             <li v-for="a in b.boss.attacks" :key="a.name">
               <span class="flex flex-wrap items-baseline gap-x-2.5">
@@ -117,6 +125,7 @@
 </template>
 
 <script setup lang="ts">
+import { fightCharms } from "./belt";
 import LogButton from "./LogButton.vue";
 import { needRes, playOf } from "./style";
 import ItemArt from "@/web/ui/ItemArt.vue";
@@ -157,6 +166,11 @@ const groups = computed(() =>
       boss,
       wayIn: wayIn(boss, itemEx),
       gaps: gaps(boss, needRes(AppConfig().gloam)),
+      charms: fightCharms(
+        AppConfig().gloam,
+        boss.types,
+        gaps(boss, needRes(AppConfig().gloam)),
+      ),
       sources: sourcesOf(boss),
     })),
   })),
