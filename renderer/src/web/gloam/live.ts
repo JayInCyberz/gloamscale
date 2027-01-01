@@ -12,7 +12,7 @@ import { computed, shallowRef, watch } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import { ItemRarity, parseClipboard, ParsedItem } from "@/parser";
 import { AppConfig, saveConfig } from "@/web/Config";
-import { gearOn, stillToRead, takeIn } from "./gear-read";
+import { gearOn, stillToRead, takeIn, keptUp } from "./gear-read";
 import { MainProcess } from "@/web/background/IPC";
 import { useLeagues } from "@/web/background/Leagues";
 import { usePoeninja } from "@/web/background/Prices";
@@ -75,7 +75,7 @@ import { kindOf, withLesson } from "./learn";
 import { useTree } from "./use-tree";
 import { versus } from "./versus";
 import { engine, lacksWith, meOf } from "./full-damage";
-import { gainOf, sayGain } from "./gains";
+import { both, type Gain, gainOf, sayGain } from "./gains";
 import { shortLack } from "./lacks";
 import { wearLine } from "./wear";
 import { askFor, coinsOf, sayAsk } from "./coins";
@@ -173,6 +173,8 @@ export const useLive = createGlobalState(() => {
     () => tag.value != null && !pasted.value && AppConfig().gloam.tagsAreMine,
   );
   /** on your character, so there is nothing to sell or to look up */
+  /** the piece of yours that is on show was crafted on since */
+  const changed = shallowRef<{ slot: string; gain: Gain } | null>(null);
   const worn = computed(
     () =>
       item.value != null &&
@@ -435,6 +437,16 @@ export const useLive = createGlobalState(() => {
           price.value || found.value || style.ssf || !canSearch.value
             ? "You wear this"
             : "You wear this. Press again for a price";
+        if (changed.value) {
+          const { gain } = changed.value;
+          const does = Math.abs(both(gain)) > 0.0005 ? sayGain(gain) : "";
+          return {
+            label: LABEL.KEEP,
+            why: `You wear this, and it changed since the app last saw it${does ? `: about ${does}` : ""}. Everything goes by the new one now.`,
+            brief: does ? `Yours, changed: ${does}` : "Yours, changed: noted",
+            tone: "good",
+          };
+        }
         return { label: LABEL.KEEP, why: `${why}.`, brief: why, tone: "good" };
       }
       const alone = style.ssf ? selfFound(i, fit.value) : null;
@@ -689,6 +701,7 @@ export const useLive = createGlobalState(() => {
   }
   function show(next: ParsedItem | null, from: "game" | "page" = "game") {
     unknown.value = "";
+    changed.value = null;
     turn += 1;
     pasted.value = from === "page";
     checkedAt.value = Date.now();
@@ -807,6 +820,17 @@ export const useLive = createGlobalState(() => {
     return true;
   }
 
+  /** crafted on a piece you wear: what the app knows of it goes along */
+  function keepUp() {
+    const cfg = AppConfig().gloam;
+    const next = item.value && keptUp(item.value, cfg);
+    if (!next) return;
+    cfg.worn = next.worn;
+    cfg.res = next.res;
+    saveConfig();
+    changed.value = next;
+  }
+
   MainProcess.onEvent("MAIN->CLIENT::item-text", (e) => {
     if (e.target !== "gloam-quick" && e.target !== "price-check") return;
     spot = e.position;
@@ -815,6 +839,7 @@ export const useLive = createGlobalState(() => {
     showText(e.clipboard, "game");
     queuePricesFetch();
     if (readGear()) return;
+    keepUp();
     if (!item.value || found.value) return;
     // the full price check has its own search, unless only the window is in use
     // someone reads the listings on the other screen, so fetch them there too

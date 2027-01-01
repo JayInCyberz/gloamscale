@@ -4,13 +4,14 @@ import { init } from "@/assets/data";
 import { parseClipboard } from "@/parser";
 import {
   gearOn,
+  keptUp,
   GEAR_MS,
   moveTo,
   startGear,
   stillToRead,
   takeIn,
 } from "@/web/gloam/gear-read";
-import type { WornItem } from "@/web/gloam/config";
+import { defaultGloam, type WornItem } from "@/web/gloam/config";
 
 const text = (kind: string, name: string, base: string, mods: string) =>
   `Item Class: ${kind}
@@ -96,5 +97,43 @@ describe("reading your gear in", () => {
     expect(gearOn(r, "main", GEAR_MS - 1)).toBe(true);
     expect(gearOn(r, "main", GEAR_MS)).toBe(false);
     expect(gearOn(r, "other", 1)).toBe(false);
+  });
+});
+
+describe("a piece you wear that you crafted on", () => {
+  const loop = (mods: string, name = "Grim Loop") =>
+    read(
+      text(
+        "Rings",
+        name,
+        "Ruby Ring",
+        mods.replace(/^/gm, '{ Suffix Modifier "X" (Tier: 3) }\n'),
+      ),
+    );
+  const cfg = () => ({
+    ...defaultGloam(),
+    res: { fire: 38, cold: 41, lightning: 2, chaos: 16 },
+    worn: takeIn(
+      loop("+40 to maximum Life"),
+      [],
+      startGear("main", [], 0),
+      1000,
+    ).worn!,
+  });
+  it("is taken over with what it brought", () => {
+    const next = keptUp(
+      loop("+40 to maximum Life\n+30% to Lightning Resistance"),
+      cfg(),
+    )!;
+    expect(next.slot).toBe("Left ring");
+    expect(next.worn).toHaveLength(1);
+    expect(next.worn[0].mods).toHaveLength(2);
+    expect(next.gain.survival).toBeGreaterThan(0.03);
+    expect(next.res.lightning).toBe(32);
+    expect(next.res.fire).toBe(38);
+  });
+  it("is left alone when nothing changed or it isn't yours", () => {
+    expect(keptUp(loop("+40 to maximum Life"), cfg())).toBeNull();
+    expect(keptUp(loop("+80 to maximum Life", "Dire Turn"), cfg())).toBeNull();
   });
 });

@@ -1,3 +1,9 @@
+**1.216: A piece you wear keeps up with your crafting**
+
+- **A piece you wear keeps up with your crafting.** Craft on something you wear and press the quick price key on it: the app takes the new one over in its slot by itself and the tag says what it brought, such as "Yours, changed: +8.9% survival". Until now it went on reckoning with the piece as it was, and called your own helmet an upgrade over itself.
+- Resistances you read off your panel move along with it, so a mod you just added counts at once.
+- On the Item page "You wear this" says the same. A copy you pasted there is only taken over when you press the button.
+
 **1.215: What a flask or charm gives you**
 
 - Check a flask or a charm and the Item page says what one use gives you (as a share of your life, when the app knows it), how many uses it holds, and how soon the next one is there. A flask that fills by itself gives a use every so many seconds, also in a boss fight with nothing to kill.
