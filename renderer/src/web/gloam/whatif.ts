@@ -15,6 +15,7 @@ import {
   resIn,
   sum,
   survivalOf,
+  yourMods,
 } from "./gains";
 
 export type Swaps = Record<string, WornItem | null>;
@@ -78,7 +79,11 @@ export function power(
   }, 0);
   const rest = restFactor(
     held.map((h) => h.d),
-    then.flatMap((w) => w.mods),
+    yourMods(
+      me,
+      then.flatMap((w) => w.mods),
+    ),
+    me.level,
   );
   // two weapons take turns
   const time = held.reduce((a, { d }) => a + 1 / d.aps, 0);

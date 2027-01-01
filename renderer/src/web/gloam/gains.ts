@@ -36,6 +36,7 @@ import {
   restFactor,
   stepsOf,
   wornDamage,
+  yours,
 } from "./damage";
 
 export interface Gain {
@@ -171,6 +172,14 @@ export const flatIn = (mods: ScoredMod[]) =>
   FLAT.reduce((a, key) => a + sum(mods, key), 0) +
   mods.reduce((a, m) => (FLAT_CHAOS.test(m.text) ? a + m.value : a), 0);
 
+/** without "with Bows" when you hold none, and the like */
+export const yourMods = (me: Me, mods: ScoredMod[]) =>
+  yours(
+    mods,
+    me.worn.filter((w) => w.slot.startsWith("Set I ")).map((w) => w.category),
+    !me.style?.known || me.style.melee || me.style.kinds.has("Melee"),
+  );
+
 /** More damage from a ring, gloves or anything else that is not the weapon */
 function damageAround(me: Me, next: ScoredMod[], old: ScoredMod[]) {
   const held = me.worn.flatMap((w) => {
@@ -210,7 +219,8 @@ function damageAround(me: Me, next: ScoredMod[], old: ScoredMod[]) {
   const rest = (mods: ScoredMod[]) =>
     restFactor(
       held.map((h) => h.d),
-      mods,
+      yourMods(me, mods),
+      me.level,
     );
   const mods = around.flat();
   const kept = mods.filter((m) => !old.includes(m));

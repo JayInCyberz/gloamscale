@@ -49,7 +49,13 @@ export function linesGuess(cfg: GloamConfig, lines: string[]): Gain | null {
     ),
   );
   if (item.isErr()) return null;
-  const gain = gainOf(meOf(cfg), "", scoreMods(item.value));
+  const gain = gainOf(
+    meOf(cfg),
+    "",
+    scoreMods(item.value),
+    null,
+    item.value.rawText,
+  );
   return Math.abs(both(gain)) > 1e-6 ? gain : null;
 }
 

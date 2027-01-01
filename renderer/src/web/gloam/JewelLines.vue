@@ -23,7 +23,7 @@
       </tr>
     </table>
     <p v-if="!left && !code && rows.some((r) => !r.does)" class="text-gray-400">
-      A mod such as increased damage adds to all the others you have, and those
+      A mod for one kind of skill or for now and then depends on things that
       aren't on your panel.
     </p>
   </section>

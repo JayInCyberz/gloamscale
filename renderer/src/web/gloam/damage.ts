@@ -54,13 +54,39 @@ export interface Rest {
 type PerKind = Partial<Record<string, number>>;
 
 /**
- * "Increased" from tree and gems on a levelled character: on 11 real builds 60%
- * more of it was worth 7 to 36%, so a usual amount of 200% stands in for it.
+ * "Increased" from tree and gems: 12% more of it was worth 6.6% of damage on a
+ * real build of level 74, and around 2% on nine of level 89 to 98.
  */
-const TREE_INC = 200;
+const treeInc = (level: number) =>
+  level < 74 ? level : Math.min(550, 80 + 26 * (level - 74));
 /** what a map boss resists, as Path of Building has it */
 const BOSS_RES = 30;
 const ELE = ["Fire", "Cold", "Lightning"];
+
+/** of every hit of yours, if you hit that way: see `yours` */
+const GENERAL =
+  /^\S+ increased (?:Attack |Melee )?Damage(?: with (?:(One|Two) Handed Weapons|Daggers|Claws|Swords|Axes|Maces|Flails|Spears|Quarterstaves|Bows|Crossbows))?$/;
+const WITH: Record<string, RegExp> = {
+  "Quarterstaves": /Warstaff|Quarterstaff/,
+  "Crossbows": /Crossbow/,
+  "Bows": /^Bow/,
+  "One Handed Weapons": /^(Dagger|Claw|Flail|Sceptre|Wand)|One.?Hand/,
+  "Two Handed Weapons": /Warstaff|Quarterstaff|Bow|Crossbow|Talisman|Two.?Hand/,
+};
+/** Without the lines for hits you don't have: "with Bows" and a dagger in hand */
+export function yours<T extends { text: string }>(
+  mods: T[],
+  held: Array<string | undefined>,
+  melee = true,
+): T[] {
+  return mods.filter(({ text }) => {
+    if (/ increased Melee Damage$/.test(text)) return melee;
+    if (!GENERAL.test(text)) return true;
+    const kind = / with (.+)$/.exec(text)?.[1];
+    const re = kind && (WITH[kind] ?? new RegExp(kind.replace(/s$/, "")));
+    return !re || held.some((h) => h && re.test(h));
+  });
+}
 
 const REST: Array<[keyof Rest, RegExp]> = [
   ["flat", /^Adds \S+ to \S+ (Fire|Cold|Lightning) Damage(?: to Attacks)?$/i],
@@ -70,6 +96,9 @@ const REST: Array<[keyof Rest, RegExp]> = [
   ],
   ["inc", /^\S+ increased (Elemental) Damage with Attacks$/],
   ["inc", /^\S+ increased (Elemental|Fire|Cold|Lightning|Chaos) Damage$/],
+  // without "Global" it is the weapon's own, and in its numbers already
+  ["inc", /^\S+ increased Global (Physical) Damage$/],
+  ["inc", GENERAL],
   ["pen", /^Damage Penetrates \S+ (\w+) Resistances?$/],
   ["ownPen", /^Hits with this Weapon Penetrate \S+ (\w+) Resistances?$/],
 ];
@@ -79,7 +108,7 @@ export function restOf(mods: Array<{ text: string; value: number }>): Rest {
     for (const [what, re] of REST) {
       const m = re.exec(text);
       if (!m) continue;
-      const kind = m[1] ?? "All";
+      const kind = (re === GENERAL ? null : m[1]) ?? "All";
       out[what][kind] = (out[what][kind] ?? 0) + value;
       break;
     }
@@ -94,6 +123,7 @@ export function restOf(mods: Array<{ text: string; value: number }>): Rest {
 export function restFactor(
   held: WeaponDamage[],
   around: Array<{ text: string; value: number }> = [],
+  level = 84,
 ): number {
   const other = restOf(around);
   const rests = held.map((w) => w.rest ?? restOf([]));
@@ -127,8 +157,10 @@ export function restFactor(
   return (
     (1 + sum(["All", "Elemental", "Physical"], (k) => all("extra", k)) / 100) *
     (1 +
-      sum(["Elemental", "Chaos", ...ELE], (k) => all("inc", k)) /
-        (100 + TREE_INC)) *
+      sum(["All", "Physical", "Elemental", "Chaos", ...ELE], (k) =>
+        all("inc", k),
+      ) /
+        (100 + treeInc(level))) *
     (1 +
       (sum(["Elemental", ...ELE], (k) => all("pen", k)) + own) /
         (100 - BOSS_RES))

@@ -32,7 +32,7 @@ History: 1.1 to 1.156 this project, 1.157 to 1.181 the Duet session, from 1.182 
 
 ## Where it stands
 
-- **This version:** 1.229, What holds now and then isn't always on.
+- **This version:** 1.230, Increased damage counts by your level.
 - **Last published:** 1.222 (1 January 2027). Later ones wait for Jay.
 - **Half built:** nothing.
 - **Also at work:** a second thread builds "Fix what my build lacks", a box to type a problem into. It merges on its own.

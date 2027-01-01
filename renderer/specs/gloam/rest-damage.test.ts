@@ -38,8 +38,9 @@ describe("mods that add to a hit from outside the weapon's numbers", () => {
 
   it("count on a weapon, by how much of the hit they work on", () => {
     const share = 30 / (30 + d().phys);
+    // at level 84 on top of some 340% from tree and gems
     const inc = more("60% increased Elemental Damage with Attacks");
-    expect(inc.more).toBeCloseTo((share * 60) / 300, 3);
+    expect(inc.more).toBeCloseTo((share * 60) / 440, 3);
     expect(inc.parts.rest).toBeCloseTo(inc.more, 3);
     const pen = "Hits with this Weapon Penetrate 20% Lightning Resistance";
     expect(more(pen).more).toBeCloseTo((share * 20) / 70, 3);
@@ -110,5 +111,27 @@ describe("mods that add to a hit from outside the weapon's numbers", () => {
     expect(spellPower([{ mods: [m] }], s, undefined)).toBeGreaterThan(
       spellPower([], s, undefined),
     );
+  });
+  it("count for all your hits, if you hit that way", () => {
+    const me: Me = {
+      res: {},
+      level: 74,
+      worn: [wornFrom(dagger(FLAT), "Set I main hand")],
+    };
+    const ring = (mod: string, level = 74) =>
+      gainOf(
+        { ...me, level },
+        "Left ring",
+        scoreMods(read("Rings", "Pearl Ring", mod)),
+      ).damage!;
+    // the engine has 6.6% for it on a real level 74 build
+    expect(ring("12% increased Attack Damage")).toBeCloseTo(0.067, 2);
+    expect(ring("12% increased Attack Damage", 92)).toBeCloseTo(0.018, 2);
+    expect(ring("12% increased Melee Damage")).toBeGreaterThan(0.05);
+    expect(ring("12% increased Damage with Daggers")).toBeGreaterThan(0.05);
+    expect(ring("12% increased Damage with Bows")).toBeCloseTo(0, 5);
+    const physical = ring("12% increased Global Physical Damage");
+    expect(physical).toBeGreaterThan(0.005);
+    expect(physical).toBeLessThan(0.05);
   });
 });
