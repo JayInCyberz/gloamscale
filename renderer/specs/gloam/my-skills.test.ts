@@ -7,6 +7,7 @@ import { defaultGloam, type SkillInfo } from "@/web/gloam/config";
 import { startGear, takeSkill } from "@/web/gloam/gear-read";
 import { gemBuys, suggestedFor } from "@/web/gloam/gems";
 import { rolesOf } from "@/web/gloam/roles";
+import { suggest } from "@/web/gloam/suggest";
 import { mainSkill, setSkills, styleOf } from "@/web/gloam/style";
 
 const gem = (name: string, level: number) =>
@@ -81,5 +82,30 @@ describe("skills without a build code", () => {
     expect(
       gemBuys(cfg, () => 5).filter((b) => b.id.startsWith("get-")),
     ).toEqual([]);
+  });
+  it("makes raising a gem a step, for the ones with a level", () => {
+    const cfg = defaultGloam();
+    cfg.chars[0].className = "Huntress";
+    cfg.level = 84;
+    setSkills(cfg, [named("Orb of Storms", 9), named("Spark", 11)]);
+    const gems = () =>
+      suggest(cfg, () => 5)
+        .filter((s) => s.group === "skill")
+        .map((s) => s.title);
+    // the one your damage comes from goes first
+    expect(mainSkill(cfg)).toBe("Spark");
+    expect(gems()).toEqual([
+      "Raise Spark to level 19",
+      "Raise Orb of Storms to level 19",
+    ]);
+    // a third more damage for 5 exalted goes before any piece of gear
+    cfg.res = { fire: 10, cold: 10, lightning: 10, chaos: 0 };
+    cfg.worn = [{ slot: "Helmet", name: "Dim Hat", mods: [] }];
+    const all = suggest(cfg, () => 5).map((s) => s.title);
+    const at = (t: RegExp) => all.findIndex((x) => t.test(x));
+    expect(at(/^Replace/)).toBeGreaterThan(at(/^Raise Spark/));
+    expect(at(/^Raise Orb/)).toBeGreaterThan(at(/^Replace/));
+    setSkills(cfg, [named("Spark")]);
+    expect(gems()).toEqual([]);
   });
 });

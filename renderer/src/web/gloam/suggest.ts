@@ -12,8 +12,10 @@ import {
   ScoredMod,
   WornItem,
 } from "./config";
+import { statsNow } from "./char-sheet";
 import {
   factsOf,
+  mySkills,
   type PlayStyle,
   styleOf,
   wrongWeapon,
@@ -256,6 +258,7 @@ export const inText = (slot: string) => {
   return m ? `${m[2]} (set ${m[1]})` : slot.toLowerCase();
 };
 
+const BIG_GEM = 0.15;
 const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
 const NONE: PriceOf = () => null;
 /** "Put 2 Greater Storm Runes in your helmet" */
@@ -582,19 +585,25 @@ function plan(
 
   if (replaced) out.push(...blindGear(blind));
 
-  // 4. skills
-  if (character) {
+  /** gems that bring more than most pieces would, so they go before gear */
+  const big = new Set<string>();
+  // 4. skills; of those you named only what was read in has a level
+  const skilled = character ?? {
+    skills: mySkills(cfg).filter((s) => s.level > 0),
+    stats: statsNow(cfg),
+  };
+  if (skilled.skills.length) {
     const can = maxGemLevel(level);
     const purse = cfg.budgetEx || 1;
     const dear = (s: { ex: number }) => Number(s.ex > purse);
     /** what helps most for its price first */
     const worth = (s: { ex: number; more?: number }) =>
       (s.more ?? 0) / (1 + s.ex / (purse / 2));
-    const behind = character.skills
+    const behind = skilled.skills
       .filter((s) => can - s.level >= 2)
       // one level more that your attributes carry isn't worth a step
       .filter((s) => {
-        const reach = gemReach(s.name, can, character.stats);
+        const reach = gemReach(s.name, can, skilled.stats);
         return reach <= s.level || reach - s.level >= 2;
       })
       // it is kept low on purpose: more levels cost more mana
@@ -606,7 +615,7 @@ function plan(
           purse,
           priceOf ?? NONE,
           s.name,
-          character.stats,
+          skilled.stats,
         )!;
         return {
           ...s,
@@ -626,16 +635,32 @@ function plan(
           !factsOf(s.name)?.kinds.has("Hit"),
       )
       .sort(
-        (a, b) => dear(a) - dear(b) || worth(b) - worth(a) || a.level - b.level,
+        (a, b) =>
+          dear(a) - dear(b) ||
+          worth(b) - worth(a) ||
+          // for skills you named, the one your damage comes from
+          (character
+            ? 0
+            : Number(b.name === style.main) - Number(a.name === style.main)) ||
+          a.level - b.level,
       );
     for (const s of behind.slice(0, 3)) {
+      const grows = factsOf(s.name)?.grows ?? 0;
+      // for skills you named: by what the game gives each level
+      const guess =
+        !character && s.name === style.main && !dear(s)
+          ? (1 + grows) ** (s.to - s.level) - 1
+          : 0;
+      if (!dear(s) && (s.more ?? guess) >= BIG_GEM) big.add(`gem-${s.name}`);
       out.push({
         id: `gem-${s.name}`,
         group: "skill",
         title: `Raise ${s.name} to level ${s.to}`,
         why: `It is level ${s.level}. ${
           s.more === undefined
-            ? ""
+            ? guess >= BIG_GEM
+              ? `About ${Math.round(guess * 100)}% more damage from it. `
+              : ""
             : s.more > 0.003
               ? `That gives your main skill ${signed(s.more)} damage. `
               : "Your damage stays the same, only its own effect grows. "
@@ -645,12 +670,14 @@ function plan(
             : s.to < s.can
               ? `You can use level ${s.can}, but that one costs more than your budget. `
               : ""
-        }Use the uncut gem on it. ${gemAsks(s.name, s.to, character.stats) || "Check its attribute requirement first."}${s.held ? ` Any higher your attributes don't carry it yet. ${gemAsks(s.name, s.held, character.stats)}` : ""}`,
+        }Use the uncut gem on it. ${gemAsks(s.name, s.to, skilled.stats) || "Check its attribute requirement first."}${s.held ? ` Any higher your attributes don't carry it yet. ${gemAsks(s.name, s.held, skilled.stats)}` : ""}`,
         because: sayGrowth(s.name),
         gains: [],
         buy: uncutFor(s.name, s.to),
       });
     }
+  }
+  if (character) {
     // what you hit with first: a buff often goes without one
     const thin = character.skills
       .filter((s) => s.supports.length < 2)
@@ -808,15 +835,14 @@ function plan(
       gains: [],
     });
   }
-  const order = { cheap: 0, gear: 1, skill: 2 };
+  const order = { cheap: 0, gear: 2, skill: 3 };
+  const rank = (s: Suggestion) => (big.has(s.id) ? 1 : order[s.group]);
   /** a gem you can't pay yet goes last */
   const later = (s: Suggestion) =>
     s.group === "skill" && s.buy
       ? Number((priceOf?.(s.buy) ?? 0) > (cfg.budgetEx || 1))
       : 0;
-  return out.sort(
-    (a, b) => order[a.group] - order[b.group] || later(a) - later(b),
-  );
+  return out.sort((a, b) => rank(a) - rank(b) || later(a) - later(b));
 }
 
 export interface Adds {

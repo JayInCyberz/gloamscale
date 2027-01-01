@@ -168,8 +168,9 @@
               }}.
             </p>
             <p v-else-if="hasCharacter" class="mb-1 text-gray-400">
-              Free and cheap fixes come first, then the piece that helps most,
-              then skills. Each step counts on the ones above being done.
+              Free and cheap fixes come first, then a gem that adds a lot of
+              damage, then the piece that helps most, then other skills. Each
+              step counts on the ones above being done.
             </p>
             <ol v-if="plan.length">
               <li
