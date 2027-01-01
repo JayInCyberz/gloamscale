@@ -773,6 +773,8 @@ export function evaluateFit(
           { ...meOf(cfg), full: undefined, guard: undefined },
           weakest.slot,
           mods,
+          null,
+          item.rawText,
         )
       : null;
   // a guess has to be clearer than the whole build before it overrules a score

@@ -20,6 +20,7 @@ import {
   WornItem,
 } from "./build";
 import { isTablet, readTablet } from "./maps";
+import { bulkOf } from "./bulk";
 import { styleOf, uselessFor } from "./style";
 import { CraftAdvice, roughly, SELLS } from "./craft";
 
@@ -156,6 +157,11 @@ export function spots(item: ParsedItem) {
   };
 }
 
+const TOPS = [
+  ["armourStat", "armour"],
+  ["evasion", "evasion"],
+  ["es", "shield"],
+] as const;
 /** Stat by stat against the piece you wear, the biggest changes for your build first */
 export function versusWorn(
   item: ParsedItem,
@@ -179,6 +185,11 @@ export function versusWorn(
   const news = scoreMods(item);
   const a = sum(olds);
   const b = sum(news);
+  // the number on top of the piece has its percent in it already
+  const tops = [worn.text, item.rawText].map((t) => (t ? bulkOf(t) : null));
+  if (tops.every(Boolean) && tops.some((t) => Object.values(t!).some(Boolean)))
+    for (const [k, top] of TOPS)
+      [a, b].forEach((has, i) => has.set(k, tops[i]![top]));
   const style = styleOf(cfg);
   /** all the lines behind it do nothing for the skills you have */
   const dead = (k: string) => {
