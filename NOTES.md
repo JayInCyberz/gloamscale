@@ -1,3 +1,8 @@
+**1.199: Wasted resistance becomes one you need**
+
+- **Fluxes.** A Blazing, Chilling, Crackling or Void Flux turns one resistance of a piece into another, and the app never said so. Check one and the Item page shows what it would make of each piece you wear: your resistances before and after, and if you survive more. It pays when you have more than 75% of one, since only 75% counts.
+- What to fix has a step for it: when a resistance goes to waste on a piece you keep, and a Flux fits your budget, it names the piece and the Flux.
+
 **1.198: What to do with an omen**
 
 - **Omens.** Check an omen and the Item page says what to do with it, where it showed only a price before. Amelioration, Resurgence and Refreshment: when to carry one. Exaltation and Necromancy omens: which piece you keep has the room for it, and how often it helps with the omen and without. An omen that costs more than your budget for a whole upgrade is one to sell, not to use. Greater Exaltation does no more than two plain Exalted Orbs, so it goes with a Perfect one.

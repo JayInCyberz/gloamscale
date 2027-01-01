@@ -46,6 +46,7 @@ import {
 } from "./build";
 import { GEM_ATTRS } from "./gem-data";
 import { oneMore } from "./one-more";
+import { FLUX_NAMES, fluxOf, fluxOn } from "./flux";
 import { roughly } from "./craft";
 import { aOrAn } from "./words";
 
@@ -726,6 +727,49 @@ function plan(
       buy: orb,
       count: more[0].free,
       look: more[0].slot,
+    });
+  }
+
+  // resistance past the cap counts for nothing, and a Flux makes another of it
+  const flux = replaced
+    ? FLUX_NAMES.flatMap((name) => {
+        const ex = priceOf?.(name);
+        const to = fluxOf(name)!;
+        if (ex == null || ex > cfg.budgetEx) return [];
+        return cfg.worn
+          .filter((w) => !replaced.has(w.slot))
+          .flatMap((w) => fluxOn(w, cfg, to, res) ?? [])
+          .filter(
+            (f) =>
+              (f.survival ?? 0) >= 0.02 &&
+              f.worst! >= 0 &&
+              f.turns.every((t) => t.was[0] > RES_CAP),
+          )
+          .map((f) => ({ ...f, name, to }));
+      }).sort((a, b) => b.survival! - a.survival!)[0]
+    : undefined;
+  if (flux) {
+    const { from, lose, was, now } = flux.turns[0];
+    const many = flux.turns.length > 1;
+    const on = inText(flux.slot);
+    out.push({
+      id: "flux",
+      group: "cheap",
+      title: many
+        ? `Turn a resistance on your ${on} into ${flux.to}`
+        : `Turn the ${from} resistance on your ${on} into ${flux.to}`,
+      why: many
+        ? `Use ${aOrAn(flux.name)} on ${isPair(flux.slot) ? "them" : "it"}. It takes one of ${flux.turns.length} resistances at random, and each of them pays: ${flux.turns.map((t) => `${t.from} ${t.was[0]}% to ${t.now[0]}%`).join(", or ")}.`
+        : `You have ${was[0]}% ${from}, and only ${goalOf(from)}% counts. ${capital(aOrAn(flux.name))} turns those ${lose}% into ${flux.to === "chaos" ? "about " : ""}${flux.turns[0].get}% ${flux.to}, and ${from} goes to ${now[0]}%.`,
+      because: `A Flux changes one fire, cold or lightning resistance of a piece into ${flux.to} of the matching tier. That is ${signed(flux.survival!)} survival${many ? " on average" : ""}, and you keep the piece. Steps above that change your resistances come first: load the build again after them.`,
+      gains: [
+        {
+          el: flux.to,
+          from: flux.turns[0].was[1],
+          to: Math.min(...flux.turns.map((t) => t.now[1])),
+        },
+      ],
+      buy: flux.name,
     });
   }
 
