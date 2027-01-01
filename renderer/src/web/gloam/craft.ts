@@ -348,25 +348,38 @@ export function fitWorth(
     }
     return v;
   };
-  const per = ELEMENTS.map((el) => ({
-    at: EL_AT[el],
-    each: (cfg.weights[RES_KEY[el]] ?? 0) / RES_TOP[el],
-    room:
-      cfg.useCaps && base[el] != null
-        ? Math.max(0, RES_CAP - base[el]!)
-        : Infinity,
-  })).filter((p) => p.each);
-  const start = vec(fixed);
+  const each: Vec = [1, 0, 0, 0, 0];
+  const room: Vec = [0, Infinity, Infinity, Infinity, Infinity];
+  for (const el of ELEMENTS) {
+    each[EL_AT[el]] = (cfg.weights[RES_KEY[el]] ?? 0) / RES_TOP[el];
+    if (cfg.useCaps && base[el] != null)
+      room[EL_AT[el]] = Math.max(0, RES_CAP - base[el]!);
+  }
+  const [s0, s1, s2, s3, s4] = vec(fixed);
+  const [, e1, e2, e3, e4] = each;
+  const [, r1, r2, r3, r4] = room;
+  // written out, for half the time of a loop over the kinds
   const worth = (mods: Piece[]) => {
-    let sum = start[0];
-    for (let i = 0; i < mods.length; i += 1) sum += mods[i].v[0];
-    for (let k = 0; k < per.length; k += 1) {
-      const { at, each, room } = per[k];
-      let gain = start[at];
-      for (let i = 0; i < mods.length; i += 1) gain += mods[i].v[at];
-      sum += each * Math.min(gain, room);
+    let a = s0;
+    let b = s1;
+    let c = s2;
+    let d = s3;
+    let e = s4;
+    for (let i = 0; i < mods.length; i += 1) {
+      const { v } = mods[i];
+      a += v[0];
+      b += v[1];
+      c += v[2];
+      d += v[3];
+      e += v[4];
     }
-    return sum;
+    return (
+      a +
+      e1 * (b < r1 ? b : r1) +
+      e2 * (c < r2 ? c : r2) +
+      e3 * (d < r3 ? d : r3) +
+      e4 * (e < r4 ? e : r4)
+    );
   };
   return { vec, worth };
 }
@@ -436,9 +449,25 @@ export function pickWay(
   tryOut: (w: Way, runs: number) => Outcome,
   net: (o: Outcome) => number,
 ) {
-  const rough = ways
-    .map((way) => ({ way, net: net(tryOut(way, RUNS)) }))
-    .sort((a, b) => b.net - a.net);
+  const ranked = (list: Way[], runs: number) =>
+    list
+      .map((way) => ({ way, net: net(tryOut(way, runs)) }))
+      .sort((a, b) => b.net - a.net);
+  // most are far off, and a few runs are enough to see that
+  const quick = ways.length > 60 ? ranked(ways, RUNS / 4) : null;
+  const rough = ranked(
+    quick
+      ? [
+          ...new Set([
+            ...quick.slice(0, Math.max(40, ways.length / 8)),
+            ...[hasOmen, hasBone].flatMap((is) =>
+              quick.filter((t) => is(t.way.steps)).slice(0, 30),
+            ),
+          ]),
+        ].map((t) => t.way)
+      : ways,
+    RUNS,
+  );
   // the best with an omen and with a bone always get their odds worked out, so
   // you can see them even when something plain wins
   const top = rough.slice(0, 12);

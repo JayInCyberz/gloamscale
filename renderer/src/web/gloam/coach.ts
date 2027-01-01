@@ -82,12 +82,16 @@ export const has = (skills: SkillInfo[], name: string) =>
   skills.some((s) => s.name === name);
 
 export function isEclipse(cfg: GloamConfig): boolean {
-  if (baseClass(classNow(cfg) ?? "") !== "Shadow") return false;
+  const cls = classNow(cfg);
+  if (cls && baseClass(cls) !== "Shadow") return false;
   const who = cfg.character;
   if (who?.ascendancy === "Infiltrator") return false;
   const skills = who?.skills ?? cfg.readSkills ?? [];
   // a Shadow without any of the build's skills plays something else
-  return !skills.length || Object.keys(OWN).some((g) => has(skills, g));
+  return (
+    (!skills.length && Boolean(cls)) ||
+    Object.keys(OWN).some((g) => has(skills, g))
+  );
 }
 
 const list = (names: string[]) =>
