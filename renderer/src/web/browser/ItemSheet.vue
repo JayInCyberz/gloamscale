@@ -286,6 +286,7 @@
         </section>
         <augment-fit :name="item.info.refName" />
         <material-fit :name="item.info.refName" />
+        <orb-fit :name="item.info.refName" />
         <support-fit :name="item.info.refName" :level="item.gemLevel" />
         <section v-if="fit.usable && fit.own">
           <h2>You wear this</h2>
@@ -657,6 +658,7 @@ import VersusTable from "../gloam/VersusTable.vue";
 import WrongPrice from "../gloam/WrongPrice.vue";
 import AugmentFit from "../gloam/AugmentFit.vue";
 import MaterialFit from "../gloam/MaterialFit.vue";
+import OrbFit from "../gloam/OrbFit.vue";
 import SupportFit from "../gloam/SupportFit.vue";
 import CoinBox from "../gloam/CoinBox.vue";
 import { sayBelt } from "../gloam/belt";

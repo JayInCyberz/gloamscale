@@ -221,6 +221,10 @@ function gearOf(kind: string, weapon: boolean) {
   return { bone: "Rib", marks: FORGE.armour };
 }
 
+/** "Rib" for gloves: the bones that work on this kind */
+export const boneOf = (kind: string) =>
+  gearOf(kind, !NOT_WEAPON.test(kind)).bone;
+
 const classOf = (item: ParsedItem) =>
   /^Item Class: (.+)$/m.exec(item.rawText)?.[1].trim() ?? "";
 
