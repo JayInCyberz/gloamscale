@@ -16,6 +16,7 @@ import {
   gearOn,
   keptUp,
   stillToRead,
+  takeBelt,
   takeIn,
   takeJewel,
   takeSkill,
@@ -95,6 +96,8 @@ import { useCombos } from "./use-combos";
 import { useNeeds } from "./use-needs";
 import { aOrAn } from "./words";
 
+const isBelt = (i: ParsedItem) =>
+  i.category === ItemCategory.Flask || i.category === ItemCategory.Charm;
 const isGem = (i: ParsedItem) =>
   i.category === ItemCategory.Gem || i.category === ItemCategory.MetaGem;
 const LABEL = {
@@ -829,6 +832,19 @@ export const useLive = createGlobalState(() => {
       if (took.jewels && took.read) {
         cfg.readJewels = took.jewels;
         cfg.gearRead = took.read;
+        saveConfig();
+      }
+      const left = stillToRead(cfg.gearRead!).length;
+      gear.value = { say: took.say, left, ok: took.ok };
+      return true;
+    }
+    if (isBelt(item.value)) {
+      const took = takeBelt(item.value, cfg.readBelt ?? [], cfg.gearRead!);
+      if (took.belt && took.read) {
+        cfg.readBelt = took.belt;
+        cfg.gearRead = took.read;
+        // the newer word counts
+        if (cfg.character) cfg.character.belt = took.belt;
         saveConfig();
       }
       const left = stillToRead(cfg.gearRead!).length;

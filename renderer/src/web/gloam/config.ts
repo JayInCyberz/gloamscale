@@ -143,6 +143,8 @@ export interface CharacterInfo {
   unread: string[];
   /** what sits in the tree's jewel sockets; missing when read before 1.39 */
   jewels?: WornJewel[];
+  /** flasks and charms; missing when read before 1.239 */
+  belt?: BeltItem[];
   /** the mods of each Prospero's Coin; missing when read before 1.85 */
   coins?: string[][];
   /** the Path of Building code itself, for the damage engine; missing before 1.57 */
@@ -160,6 +162,12 @@ export interface CharacterInfo {
   penalty?: number;
   /** not you but the build on the planner; never saved */
   planned?: true;
+}
+/** a flask or charm you use */
+export interface BeltItem {
+  base: string;
+  /** the name of a unique one */
+  unique?: string;
 }
 export interface WornJewel {
   /** the socket, a point of the tree */
@@ -329,6 +337,7 @@ export const PER_CHAR = [
   "myTree",
   "readJewels",
   "readSkills",
+  "readBelt",
   "targetTree",
   "guide",
   "follow",
@@ -413,6 +422,8 @@ export interface GloamConfig {
   gearRead?: GearRead | null;
   /** jewels read in that way; a build code has its own */
   readJewels?: WornJewel[];
+  /** flasks and charms read in that way */
+  readBelt?: BeltItem[];
   /** skills you named or read in, without their supports; level 0: not known */
   readSkills?: SkillInfo[];
   /** below this many exalted an item is not worth a stash slot */

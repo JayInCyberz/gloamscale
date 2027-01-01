@@ -12,6 +12,7 @@ import type {
   GuideBuild,
   SkillInfo,
   TreeSpec,
+  BeltItem,
   WornJewel,
 } from "./config";
 
@@ -570,6 +571,26 @@ function readCoins(root: Node, set: Node | undefined): string[][] {
   });
 }
 
+/** A magic one has its base inside its name */
+const BELT_BASE = /\w+ (?:(?:Life|Mana) Flask|Charm)\b/;
+function readBelt(root: Node, set: Node | undefined): BeltItem[] {
+  const byId = new Map(
+    kids(kid(root, "Items"), "Item").map((n) => [n.attr.id, n.text]),
+  );
+  return kids(set, "Slot").flatMap(({ attr }) => {
+    const raw = /^(Flask|Charm) \d$/.test(attr.name) && byId.get(attr.itemId);
+    const [head = "", name = "", next = ""] = raw
+      ? raw
+          .trim()
+          .split(/\r?\n/)
+          .map((l) => clean(l))
+      : [];
+    const unique = /UNIQUE/i.test(head);
+    const base = BELT_BASE.exec(unique ? next : name)?.[0];
+    return base ? [{ base, ...(unique && { unique: name }) }] : [];
+  });
+}
+
 /** Jewels belong to the tree in use, not to a gear set */
 function readJewels(root: Node): WornJewel[] {
   const tree = kid(root, "Tree");
@@ -756,6 +777,7 @@ export async function readCharacter(input: string): Promise<PobCharacter> {
       main: groups.find((g) => g.at === mainAt)?.skills.map((s) => s.name),
       unread,
       jewels: readJewels(root),
+      belt: readBelt(root, sets[active]),
       coins: readCoins(root, sets[active]),
       ...(bonuses && { bonuses: true as const }),
       ...(penalty != null && { penalty }),
