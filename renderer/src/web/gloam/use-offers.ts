@@ -10,6 +10,7 @@ import { attributesOf, lacksWith, meOf, addsOf } from "./full-damage";
 import { ownName, sayLack } from "./lacks";
 import type { ShopResult } from "./shop";
 import { suggest } from "./suggest";
+import { useCraft } from "./use-craft";
 import { useGearPlan } from "./use-gear-plan";
 import { num, useMoney } from "./useMoney";
 
@@ -25,9 +26,17 @@ export const useOffers = createGlobalState(() => {
   /** offers by step */
   const found = shallowReactive<Record<string, Found>>({});
   const cfg = computed(() => AppConfig().gloam);
-  const steps = computed(() =>
-    suggest(cfg.value, itemEx, attributesOf(cfg.value), addsOf(cfg.value)),
-  );
+  // one of the steps reads the crafting tables, so it comes when they are in
+  const { ready } = useCraft();
+  const steps = computed(() => {
+    void ready.value;
+    return suggest(
+      cfg.value,
+      itemEx,
+      attributesOf(cfg.value),
+      addsOf(cfg.value),
+    );
+  });
   const me = computed(() => meOf(cfg.value));
 
   const lackOf = (slot: string, text = "") =>
