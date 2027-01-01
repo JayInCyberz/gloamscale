@@ -1,3 +1,7 @@
+**1.227: Catalysts without a build code**
+
+- **Catalysts without a build code.** Check one and the Item page says what it does for each ring and the amulet you read in, and "Most for your money" names those worth their price. Before, that needed a Path of Building code. Held against the full engine on 12 real builds, the guess is off by about 1 point. A piece that has quality already is left out, since the app can't tell how much of its mods that is.
+
 **1.226: Every rune tried on the gear you read in**
 
 - **Every rune is tried on the pieces you read in, without a build code.** "Most for your money" knew only the resistance runes there. Now each rune, soul core and idol your budget buys is tried on each piece with a socket, for damage and survival, with what the old rune gave taken off.

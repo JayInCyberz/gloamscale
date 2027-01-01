@@ -60,7 +60,7 @@
       <span class="block text-gray-400">{{ g.does }}</span>
     </p>
   </section>
-  <section v-else-if="cfg.character?.code && catalyst" data-test="catalyst-fit">
+  <section v-else-if="tried && catalyst" data-test="catalyst-fit">
     <h2>On your rings and amulet</h2>
     <p v-if="engine.error && quality.left" class="text-gray-400">
       {{ sayTrouble() }}
@@ -89,7 +89,11 @@
       </tr>
     </table>
     <p v-if="!quality.left && quality.slots.length" class="mt-1 text-gray-400">
-      With 20% quality of it, in place of the quality the piece has now.
+      With 20% quality of it{{
+        cfg.character?.code
+          ? ", in place of the quality the piece has now"
+          : ". Counted off your panel and the weapons you read in; a piece that has quality already can't be worked out without a build code"
+      }}.
     </p>
   </section>
   <section v-else-if="cfg.character?.code && liquid" data-test="liquid-fit">

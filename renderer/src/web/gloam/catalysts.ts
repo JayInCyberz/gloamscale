@@ -1,8 +1,8 @@
 // Quality for your rings and amulet: a catalyst makes the mods of one kind stronger.
-// Each kind is tried on your whole build.
-import type { GloamConfig } from "./config";
-import { catalystAdds, pickSkill, skillsOf } from "./full-damage";
-import { both, type Gain } from "./gains";
+// Each kind is tried on your whole build, or on your panel without its code.
+import type { GloamConfig, ScoredMod, WornItem } from "./config";
+import { catalystAdds, meOf, pickSkill, skillsOf } from "./full-damage";
+import { both, type Gain, gainOf } from "./gains";
 import type { PriceOf } from "./runes";
 
 /** what each makes stronger */
@@ -25,6 +25,46 @@ export const CATALYSTS: Record<string, string> = {
 export const PER_PIECE = 4;
 const SLOTS = ["Amulet", "Left ring", "Right ring"];
 const LEAST = 0.005;
+
+/** the mods each works on, by their words */
+const WORKS_ON: Record<string, RegExp> = {
+  "Flesh": /\bLife\b/,
+  "Neural": /\bMana\b/,
+  "Carapace": /\b(Armour|Evasion|Energy Shield)\b/,
+  "Uul-Netol's": /\bPhysical\b/,
+  "Xoph's": /\bFire\b|Elemental Resistances/,
+  "Tul's": /\bCold\b|Elemental Resistances/,
+  "Esh's": /\bLightning\b|Elemental Resistances/,
+  "Chayula's": /\bChaos\b/,
+  "Reaver": /\b(Attacks?|Accuracy|Melee|Projectile)\b/,
+  "Sibilant": /\b(Spells?|Cast)\b/,
+  "Skittering": /\bSpeed\b/,
+  "Adaptive": /\b(Strength|Dexterity|Intelligence|Attributes)\b/,
+  "Necrotic": /\bMinions?\b/,
+};
+/** Its mods with 20% of that quality; a whole number stays one, rounded down */
+const withQuality = (mods: ScoredMod[], id: string) =>
+  mods.map((m) => {
+    if (!WORKS_ON[id].test(m.text)) return m;
+    const more = m.value * 1.2;
+    return {
+      ...m,
+      value: Number.isInteger(m.value) ? Math.floor(more + 1e-9) : more,
+    };
+  });
+/** Off your panel and the weapons you read in. A piece that has quality is left
+ * out: how much of its mods is that isn't known. */
+function guessed(cfg: GloamConfig, w: WornItem, id: string): Gain | null {
+  if (/^Quality\b/m.test(w.text ?? "")) return null;
+  const { damage, survival } = gainOf(
+    { ...meOf(cfg), full: undefined, guard: undefined },
+    w.slot,
+    withQuality(w.mods, id),
+    null,
+    w.text,
+  );
+  return { damage: damage ?? 0, survival: survival ?? 0 };
+}
 
 export interface CatalystRow {
   /** "Reaver Catalyst" */
@@ -51,8 +91,9 @@ export function rankCatalysts(
   /** just this one, "Reaver Catalyst" */
   only?: string,
 ): { slots: CatalystSlot[]; left: number } {
-  const skill = pickSkill(skillsOf(cfg)?.skills ?? [], cfg);
-  if (!skill) return { slots: [], left: 1 };
+  const code = Boolean(cfg.character?.code);
+  const skill = code ? pickSkill(skillsOf(cfg)?.skills ?? [], cfg) : null;
+  if (code && !skill) return { slots: [], left: 1 };
   let left = 0;
   const slots = SLOTS.flatMap((slot): CatalystSlot[] => {
     const worn = cfg.worn.find((w) => w.slot === slot);
@@ -65,6 +106,12 @@ export function rankCatalysts(
       const one = priceOf(name);
       const ex = one == null ? null : one * PER_PIECE;
       if (!only && most != null && (ex == null || ex > most)) return [];
+      if (!skill) {
+        const gain = guessed(cfg, worn, id);
+        return gain && (only || both(gain) > LEAST)
+          ? [{ name, kind, ex, gain }]
+          : [];
+      }
       const swap = { slot, name: id };
       const damage = catalystAdds(cfg, skill, swap);
       const survival = catalystAdds(cfg, skill, swap, "catalyseGuard");

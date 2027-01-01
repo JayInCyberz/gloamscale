@@ -26,6 +26,7 @@ const PRICES: Record<string, number> = {
 const priceOf = (name: string) => PRICES[name] ?? null;
 const you = () => {
   const cfg = defaultGloam();
+  cfg.character = { code: "x" } as never;
   cfg.worn = [
     { slot: "Amulet", name: "A", mods: [], rarity: "Rare", corrupted: true },
     { slot: "Left ring", name: "L", mods: [], rarity: "Rare" },
