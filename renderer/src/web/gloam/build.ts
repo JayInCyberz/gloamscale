@@ -949,6 +949,8 @@ export interface Listing {
   asGood?: boolean;
   /** how much more there is on it than on yours, 0 when they are even */
   more?: number;
+  /** how much of its search was looked at, cheapest first, 0 to 1 */
+  reach?: number;
   /** can be bought on the spot, so the price is real */
   instant?: boolean;
 }
@@ -972,6 +974,8 @@ export interface PriceInfo {
   from?: number;
   /** how much each point of better mods adds here, in log */
   slope?: number;
+  /** nothing as good was up, so it is somewhere in here */
+  span?: [number, number];
   /** the cheapest that is at least as good as yours */
   cap?: number;
   /** the list price before your own sales had a say, and what they said */
@@ -1010,6 +1014,7 @@ function perPoint(
 ): number {
   const sure = 25;
   const all = s.reduce((a, l) => a + weigh(l), 0);
+  if (!all) return usual;
   const x = s.reduce((a, l) => a + weigh(l) * (l.more ?? 0), 0) / all;
   const y = s.reduce((a, l) => a + weigh(l) * Math.log(l.ex), 0) / all;
   let xy = sure * usual;
@@ -1021,6 +1026,22 @@ function perPoint(
   }
   return Math.min(0.4, Math.max(0, xy / xx));
 }
+
+/** a close copy */
+export const CLOSE = 0.75;
+/** points a listing may be short of yours and still tell its price */
+const SHORT = 3;
+export const isNear = (l?: { like: number; more: number }) =>
+  l != null && l.like >= CLOSE && l.more > -SHORT;
+
+/** a guess needs no decimals */
+const whole = (n: number) => (n >= 3 ? Math.round(n) : n);
+/** How far off a price by weaker ones alone was in 8 of 10 made-up cases */
+const UNDER = 2;
+const OVER = 2.5;
+
+/** with less than this of a search looked at, only its bargain bin was seen */
+const SEEN = 0.4;
 
 /** Rule of thumb: how much too dear one is that sat for a whole day, in log */
 const SITS = 0.3;
@@ -1084,10 +1105,29 @@ export function priceFromListings(
     s.shift();
     skipped += 1;
   }
+  // The cheapest few of thousands cost next to nothing whatever is on them, so
+  // they say little about a better one, and nothing about what a mod adds.
+  const bin = (l: Listing) =>
+    (l.reach ?? 1) < SEEN && !isNear({ like: l.like ?? 1, more: l.more ?? 0 });
+  // nothing but that bin to go by: the gap to yours decides
+  const open = s.some(bin) && !s.some((l) => !bin(l));
+  const wide = far || open;
+  // nothing as good or nearly, so there is a range and no price
+  const lost = !s.some(
+    (l) =>
+      (l.more ?? 0) > 0 || isNear({ like: l.like ?? 1, more: l.more ?? 0 }),
+  );
   // close in what counts, and not much better or worse in the rest
   const weigh = (l: Listing) =>
-    Math.max(0.02, (l.like ?? 1) ** 4 / (1 + ((l.more ?? 0) / 4) ** 2));
-  const slope = perPoint(s.slice(0, 20), weigh, far ? 0.27 : 0.2);
+    Math.max(
+      0.02,
+      (l.like ?? 1) ** 4 / (1 + ((l.more ?? 0) / 4) ** 2) / (bin(l) ? 4 : 1),
+    );
+  const slope = perPoint(
+    s.filter((l) => !bin(l)).slice(0, 20),
+    weigh,
+    wide ? 0.27 : 0.2,
+  );
   // what each would ask if it had what yours has
   // An extra mod on yours adds a little less than a missing one takes away:
   // nobody has shown yet that a buyer pays for it. And one that is still up
@@ -1096,7 +1136,7 @@ export function priceFromListings(
     const more = l.more ?? 0;
     return (
       Math.log(l.ex) -
-      slope * (more < 0 ? more * (far ? 0.9 : 0.8) : more) -
+      slope * (more < 0 ? more * (wide ? 0.9 : 0.8) : more) -
       SITS * Math.min(1, (l.age ?? 0) / FRESH)
     );
   };
@@ -1143,7 +1183,12 @@ export function priceFromListings(
       : all >= 2.5 && spread <= 4
         ? "fair"
         : "thin";
-  if (s.length < 4) {
+  if (lost) {
+    trust = "thin";
+    notes.push(
+      "Weaker ones don't tell what a better one brings, so the range goes by how much more yours has. Start near the top and drop it by a tenth each day it sits.",
+    );
+  } else if (s.length < 4) {
     notes.push(
       `Only ${s.length} seller${s.length > 1 ? "s" : ""} in the past 24 hours. Start here and drop it by a tenth each day it sits.`,
     );
@@ -1175,6 +1220,9 @@ export function priceFromListings(
     skipped,
     notes,
     slope,
+    ...(lost && {
+      span: [whole(list / UNDER), whole(list * OVER)] as [number, number],
+    }),
     ...(better.length && { cap }),
   };
 }
@@ -1339,6 +1387,17 @@ function judged(
           ? "Looks cheap, but there is too little to compare it with to bet on it."
           : "Cheaper than most, but too little is left if you have to sell it fast.",
       );
+    }
+    if (price.span && ask >= price.span[0]) {
+      return ask <= price.span[1]
+        ? say(
+            "CHECK",
+            "Only weaker ones are up to compare it with, so nobody can say if that is a fair price.",
+          )
+        : say(
+            "PASS",
+            "Asks more than the weaker ones on sale would suggest, and nothing as good is up to compare it with.",
+          );
     }
     return say(
       "PASS",

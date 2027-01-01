@@ -53,6 +53,22 @@ export interface TierPlace {
   of: number;
 }
 
+/** The least its tier can roll: +42 to Spirit is T3, which starts at 38. Null for two numbers in one line, or a total no one mod gives. */
+export function tierStart(
+  itemClass: string,
+  line: string,
+  value: number,
+): number | null {
+  const cls = itemClass === "Shields" ? "Tower Shields" : itemClass;
+  for (const [, template, tiers] of ROWS[cls] ?? []) {
+    if (template !== line || !tiers.length || tiers[0][2].length !== 1)
+      continue;
+    if (value > tiers[0][2][0][1]) return null;
+    return tiers.find(([, , [r]]) => value >= r[0])?.[2][0][0] ?? null;
+  }
+  return null;
+}
+
 /** Which tier a single stat line falls in, 1 being the best. Null when no one mod gives this line. */
 export function placeLine(itemClass: string, line: string): TierPlace | null {
   const wanted = line.replace(NUMBER, "#");

@@ -77,6 +77,8 @@ export interface Found {
   basis?: string[];
   cut?: boolean;
   wide?: Wide;
+  /** how many of the past day have its best mods as good or nearly */
+  peers?: { count: number; of: string[] };
   /** from an earlier check, because the site could not be asked now */
   stale?: boolean;
 }

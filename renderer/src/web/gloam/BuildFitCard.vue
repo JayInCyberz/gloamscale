@@ -15,7 +15,7 @@
           {{ price.own ? "Your price" : "List at" }}
         </p>
         <p class="tnum text-xl leading-tight text-gray-100">
-          {{ listTag(price.list) }}
+          {{ price.span ? fmtRange(...price.span) : listTag(price.list) }}
         </p>
       </div>
       <div v-if="!price.own">
@@ -153,7 +153,7 @@ import DamageLines from "./DamageLines.vue";
 import CraftCard from "./CraftCard.vue";
 import { isTablet, isWaystone } from "./maps";
 import { useLive } from "./live";
-import { compareAll, presetOf, traitsOf } from "./pricer";
+import { asBin, compareAll, presetOf, traitsOf } from "./pricer";
 import { reprice, rivals, tagFromNote } from "./reprice";
 import { useMoney } from "./useMoney";
 import { ownTarget } from "./own";
@@ -198,7 +198,7 @@ const mine = computed(() => tag.value != null && AppConfig().gloam.tagsAreMine);
 const likes = computed(() => {
   const preset = presetOf(props.item, "");
   const traits = traitsOf(props.item, preset.stats);
-  return compareAll(props.item, preset, traits, props.listings);
+  return asBin(compareAll(props.item, preset, traits, props.listings));
 });
 const others = computed(() =>
   rivals(props.listings, mine.value ? tag.value : null).flatMap((l) => {

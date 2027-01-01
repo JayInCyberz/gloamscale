@@ -50,7 +50,7 @@ import {
   remembered,
   stale,
 } from "./quick";
-import { compareAll, presetOf, traitsOf } from "./pricer";
+import { asBin, compareAll, presetOf, traitsOf } from "./pricer";
 import { checked, forget, note, worth } from "./checked";
 import {
   earlier,
@@ -225,6 +225,14 @@ export const useLive = createGlobalState(() => {
         Boolean(found.value.wide),
       );
     const live = plain && withLesson(plain, sales.lesson(kindOf(item.value!)));
+    const peers = found.value?.peers;
+    if (live && peers) {
+      live.notes.unshift(
+        peers.count
+          ? `${peers.count.toLocaleString("en-US")} put up in the past 24 hours ${peers.count === 1 ? "has" : "have"} its best mods as good or nearly: ${peers.of.join(", ")}.`
+          : `Nobody put one up in the past 24 hours with its best mods as good or nearly: ${peers.of.join(", ")}.`,
+      );
+    }
     if (live && found.value?.cut) {
       live.notes.push(
         "The trade site was slow or few searches were free, so not every one went out. Refresh in a minute.",
@@ -318,6 +326,7 @@ export const useLive = createGlobalState(() => {
       return `${num(own.value!.amount)} ${own.value!.coin}`;
     }
     if (p.source === "poe.ninja") return fmtEx(p.mid * count.value);
+    if (p.span) return fmtRange(...p.span);
     return listTag(p.list);
   });
   const small = computed(() => {
@@ -338,6 +347,7 @@ export const useLive = createGlobalState(() => {
           ? "Average of finished trades"
           : "poe.ninja average";
     }
+    if (p?.span) return "Nothing as good is up, only weaker ones";
     if (p?.from) return `From your check ${ago(p.from)}`;
     if (p) {
       return p.count > 1
@@ -875,7 +885,7 @@ export const useLive = createGlobalState(() => {
       listings,
       modsMatched,
       at: Date.now(),
-      likes: compareAll(of, preset, traits, listings),
+      likes: asBin(compareAll(of, preset, traits, listings)),
     };
     keep(of, result);
     clearTimeout(timer);
@@ -1021,6 +1031,7 @@ export const useLive = createGlobalState(() => {
         listed: p.source === "listings",
         notes: p.notes,
         own: p.own,
+        span: p.span,
         slope: p.slope,
         raw: p.raw,
         lesson: p.lesson,

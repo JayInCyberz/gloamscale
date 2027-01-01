@@ -213,6 +213,9 @@ export function withLesson(p: PriceInfo, lesson: KindLesson | null): PriceInfo {
     raw: p.list,
     list,
     quick: p.quick * factor,
+    ...(p.span && {
+      span: p.span.map((x) => x * factor) as [number, number],
+    }),
     lesson: sayLesson({ ...lesson, factor }),
   };
 }

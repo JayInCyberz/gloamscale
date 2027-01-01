@@ -55,6 +55,13 @@ export function whyPrice(
     `The price comes from ${deal.count} seller${deal.count === 1 ? "" : "s"}, nothing older than 24 hours. One seller counts once, and asks far above the rest are left out, because they sit and don't sell.`,
     `Listings most like yours count most. Together they come to ${fmt(deal.mid)}.`,
   );
+  if (deal.span) {
+    out.push(
+      `None of those is as good as yours. What sits at the bottom of the market asks next to nothing whatever is on it, so the range goes by how much more yours has: ${fmt(deal.span[0])} to ${fmt(deal.span[1])}. What a buyer really pays for it only shows once it is up.`,
+    );
+    if (deal.lesson) out.push(deal.lesson);
+    return out;
+  }
   const before = deal.raw ?? deal.list;
   // the price is either a bit under the average, or held down by a better one
   out.push(

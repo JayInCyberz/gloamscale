@@ -103,13 +103,25 @@
       <dl v-if="deal" class="tnum flex gap-8">
         <div>
           <dt>
-            {{ deal.own ? "Your price" : deal.listed ? "List at" : "Average" }}
+            {{
+              deal.own
+                ? "Your price"
+                : deal.span
+                  ? "Worth about"
+                  : deal.listed
+                    ? "List at"
+                    : "Average"
+            }}
           </dt>
           <dd class="text-gray-100">
-            {{ deal.listed && !deal.own ? listTag(deal.list) : state.price }}
+            {{
+              deal.listed && !deal.own && !deal.span
+                ? listTag(deal.list)
+                : state.price
+            }}
           </dd>
         </div>
-        <div v-if="deal.listed && !deal.own">
+        <div v-if="deal.listed && !deal.own && !deal.span">
           <dt>Quick sale</dt>
           <dd class="text-gray-300">{{ listTag(deal.quick) }}</dd>
         </div>
