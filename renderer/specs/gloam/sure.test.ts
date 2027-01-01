@@ -80,7 +80,10 @@ Adds 5 to 9 Cold Damage
     const { rows, left } = rankSure(
       cfg,
       { [slot]: DAGGER },
-      (n) => (/^Perfect Essence of (Ice|Flames)$/.test(n) ? 6 : null),
+      (n) =>
+        /^Perfect Essence of (Ice|Flames)$|^Transcendent Alloy$/.test(n)
+          ? 6
+          : null,
       20,
     );
     expect(left).toBe(0);
@@ -93,5 +96,18 @@ Adds 5 to 9 Cold Damage
     expect(ice.gain.damage).toBeLessThan(0.17);
     expect(ice.gain.damage).toBeGreaterThan(0.01);
     expect(ice.gain.whole).toBe(false);
+    // what raises the dagger itself is tried on the dagger; here it costs more
+    // than it brings, until nothing much is left to lose
+    expect(rows.some((r) => r.name === "Transcendent Alloy")).toBe(false);
+    const plain = DAGGER.replace(/\{[^\n]*\nAdds 5 to 9 Cold Damage\n/, "");
+    cfg.worn = [wornFrom(parseClipboard(plain)._unsafeUnwrap(), slot)];
+    const alloy = rankSure(
+      cfg,
+      { [slot]: plain },
+      (n) => (n === "Transcendent Alloy" ? 6 : null),
+      20,
+    ).rows[0];
+    expect(alloy.lines).toContain("(15-20)% increased Physical Damage");
+    expect(alloy.gain.damage).toBeGreaterThan(0.01);
   });
 });

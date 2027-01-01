@@ -12,6 +12,8 @@ import { both, type Gain, gainOf } from "./gains";
 import { linesWorth, SEEN } from "./line-gains";
 import { ofThePiece } from "./material";
 import { swapOn } from "./one-more";
+import { settleRolls } from "./pob";
+import { retop } from "./bulk";
 import type { PriceOf } from "./runes";
 
 const HEAD = /^\{ (?:Crafted )?(?:Prefix|Suffix) Modifier/;
@@ -32,6 +34,21 @@ export function without(text: string): Array<{ mod: string; text: string }> {
   });
 }
 
+/** And with one mod more, its rolls in the middle */
+export const withMod = (text: string, lines: string[]) => {
+  const all = text.split(/\r?\n/);
+  const at = all.findIndex((l) => HEAD.test(l));
+  const mod = ['{ Prefix Modifier "" }', ...lines.map(settleRolls)];
+  return [...all.slice(0, at), ...mod, ...all.slice(at)].join("\n");
+};
+
+interface Found {
+  name: string;
+  lines: string[];
+  ex: number;
+  /** null for what changes the piece itself, until it was tried on it */
+  gain: Gain | null;
+}
 export interface SureTry {
   slot: string;
   name: string;
@@ -63,7 +80,7 @@ export function guessOn(cfg: GloamConfig, w: WornItem, text: string) {
   if (!own) return () => null;
   const worn = cfg.worn.map((x) =>
     x.slot === w.slot
-      ? { ...x, mods: own.mods, damage: own.damage ?? undefined }
+      ? { ...x, text, mods: own.mods, damage: own.damage ?? undefined }
       : x,
   );
   const me = { ...meOf(cfg), worn };
@@ -74,7 +91,7 @@ export function guessOn(cfg: GloamConfig, w: WornItem, text: string) {
       ? compareWeapons(next.damage, w.category, worn, critNow(me.stats, worn))
       : [];
     const held = rows.find((r) => r.slot === w.slot)?.more ?? null;
-    const gain = gainOf(me, w.slot, next.mods, held);
+    const gain = gainOf(me, w.slot, next.mods, held, retop(text, t));
     return { damage: gain.damage ?? 0, survival: gain.survival ?? 0 };
   };
 }
@@ -99,16 +116,18 @@ export function rankSure(
     const text = texts[w.slot];
     if (!text || !w.base || !w.itemLevel || w.slot.startsWith("Set II "))
       return [];
-    const picks = sureMods(w.base, w.itemLevel).flatMap((m) => {
+    const found = sureMods(w.base, w.itemLevel).flatMap<Found>((m) => {
       const ex = priceOf(m.name);
-      if (!ex || ex > budget || ofThePiece(m.kind, m.lines)) return [];
+      if (!ex || ex > budget) return [];
       // no room, or it has such a mod already
       if (!swapOn(w, cfg, m.name)) return [];
+      // what changes the piece itself has to be tried on it
+      if (ofThePiece(m.kind, m.lines)) return [{ ...m, ex, gain: null }];
       const gain = wait(linesWorth(cfg, m.lines));
       return gain && both(gain) > SEEN ? [{ ...m, ex, gain }] : [];
     });
     const outs = without(text);
-    if (!picks.length || !outs.length || outs.length > 6) return [];
+    if (!found.length || !outs.length || outs.length > 6) return [];
     const guess = code ? null : guessOn(cfg, w, text);
     const on = (t: string) => {
       if (guess) return guess(t);
@@ -120,10 +139,19 @@ export function rankSure(
     const now = on(text);
     const lost = outs.map((o) => ({ mod: o.mod, then: on(o.text) }));
     if (!now || lost.some((l) => !l.then)) return [];
+    const since = (then: { damage: number; survival: number }) => ({
+      damage: (1 + then.damage) / (1 + now.damage) - 1,
+      survival: (1 + then.survival) / (1 + now.survival) - 1,
+    });
+    const picks = found.flatMap((p) => {
+      if (p.gain) return [{ ...p, gain: p.gain }];
+      const then = on(withMod(text, p.lines));
+      const gain = then && since(then);
+      return gain && both(gain) > SEEN ? [{ ...p, gain }] : [];
+    });
     const costs = lost.map(({ mod, then }) => ({
       mod,
-      damage: (1 + then!.damage) / (1 + now.damage) - 1,
-      survival: (1 + then!.survival) / (1 + now.survival) - 1,
+      ...since(then!),
     }));
     const mean = (k: "damage" | "survival") =>
       costs.reduce((a, c) => a + c[k], 0) / costs.length;

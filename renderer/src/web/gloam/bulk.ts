@@ -18,19 +18,78 @@ const STAT: Record<Key, string> = {
 const KEYS = Object.keys(STAT) as Key[];
 const NONE: Bulk = { armour: 0, evasion: 0, shield: 0 };
 
+/** known once the language is loaded */
+const START = (): Record<Key, string> => ({
+  armour: _$.ARMOUR,
+  evasion: _$.EVASION,
+  shield: _$.ENERGY_SHIELD,
+});
 /** The three numbers at the top of a piece, in the language it was copied in */
 export function bulkOf(text: string): Bulk {
   const out = { ...NONE };
-  const start: Record<Key, string> = {
-    armour: _$.ARMOUR,
-    evasion: _$.EVASION,
-    shield: _$.ENERGY_SHIELD,
-  };
+  const start = START();
   for (const line of text.split("\n"))
     for (const key of KEYS)
       if (line.startsWith(start[key]))
         out[key] = parseInt(line.slice(start[key].length), 10) || 0;
   return out;
+}
+
+const PART: Record<Key, string> = {
+  armour: "Armour",
+  evasion: "Evasion",
+  shield: "Energy Shield",
+};
+const PERCENT =
+  /^(\d+)% increased ((?:(?:Armour|Evasion Rating|Evasion|Energy Shield)(?:, | and )?)+)(?: \(rune\))?$/;
+const PLUS = /^\+(\d+) to (?:maximum )?(Armour|Evasion Rating|Energy Shield)/;
+/** What the lines of a piece put on its own numbers: points and percent */
+function ownLines(text: string, key: Key) {
+  let plus = 0;
+  let percent = 0;
+  for (const line of text.split(/\r?\n/)) {
+    const more = PERCENT.exec(line);
+    if (more?.[2].includes(PART[key])) percent += Number(more[1]);
+    const flat = PLUS.exec(line);
+    if (flat?.[2].startsWith(PART[key])) plus += Number(flat[1]);
+  }
+  return { plus, more: 1 + percent / 100 };
+}
+/**
+ * `next` is the same piece with other mods: its three numbers are still the old
+ * ones, and come out as the game would write them.
+ */
+export function retop(was: string, next: string): string {
+  const top = bulkOf(was);
+  const quality = 1 + Number(/^Quality: \+(\d+)%/m.exec(was)?.[1] ?? 0) / 100;
+  let out = next;
+  for (const key of KEYS) {
+    if (!top[key]) continue;
+    const old = ownLines(was, key);
+    const now = ownLines(next, key);
+    const base = top[key] / old.more / quality - old.plus;
+    const sum = Math.round((base + now.plus) * quality * now.more);
+    out = out
+      .split("\n")
+      .map((l) => (l.startsWith(START()[key]) ? START()[key] + sum : l))
+      .join("\n");
+  }
+  return out;
+}
+
+type Base = { ar?: number[]; ev?: number[]; es?: number[] };
+/** A text without those numbers, such as a unique's from the list, gets them
+ * from its base and its mods. */
+export function withTop(text: string, base: Base | undefined): string {
+  const start = START();
+  const mid = ([a, b]: number[]) => Math.round((a + b) / 2);
+  const top = [
+    base?.ar && start.armour + mid(base.ar),
+    base?.ev && start.evasion + mid(base.ev),
+    base?.es && start.shield + mid(base.es),
+  ].filter(Boolean);
+  if (!top.length || Object.values(bulkOf(text)).some(Boolean)) return text;
+  return retop(top.join("\n"), [...top, text].join("\n"));
 }
 
 /** "30% increased Evasion Rating" on an amulet works on all you wear */

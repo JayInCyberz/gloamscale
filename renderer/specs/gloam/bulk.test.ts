@@ -9,6 +9,8 @@ import {
   bulkIn,
   bulkOf,
   evadeChance,
+  retop,
+  withTop,
 } from "@/web/gloam/bulk";
 import { defaultGloam } from "@/web/gloam/config";
 import { versusWorn } from "@/web/gloam/sheet";
@@ -88,4 +90,24 @@ it("stand in the table next to what you wear, not their percent", () => {
   };
   const rows = versusWorn(now, cfg, evaluateFit(now, cfg));
   expect(rows).toContainEqual({ label: "Evasion", was: 90, now: 412 });
+});
+
+describe("the numbers of a piece with other mods", () => {
+  const was =
+    "Quality: +20%\nEvasion Rating: 360\n--------\n+50 to Evasion Rating\n100% increased Evasion Rating";
+  it("go by its base, quality and mods", () => {
+    // 100 on the base
+    expect(bulkOf(retop(was, was)).evasion).toBe(360);
+    const less = was.replace("\n100% increased Evasion Rating", "");
+    expect(bulkOf(retop(was, less)).evasion).toBe(180);
+    const more = `${was}\n50% increased Armour and Evasion`;
+    expect(bulkOf(retop(was, more)).evasion).toBe(450);
+  });
+});
+
+it("come from the base where a text has none", () => {
+  const text = withTop("125% increased Evasion Rating", { ev: [190, 198] });
+  expect(bulkOf(text)).toEqual({ ...NONE, evasion: 437 });
+  expect(withTop(text, { ev: [1, 1] })).toBe(text);
+  expect(withTop("+5 to Strength", undefined)).toBe("+5 to Strength");
 });

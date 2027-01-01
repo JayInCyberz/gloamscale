@@ -1,3 +1,10 @@
+**1.224: Alloys are tried on the weapon itself**
+
+- **Alloys on the weapon itself.** "Most for your money" skipped mods that change the piece they land on, such as the Transcendent Alloy's physical damage on a dagger. They are tried on your very weapon now.
+- Without a build code, a mod that leaves your piece also costs the armour, evasion or energy shield it gave, and runes that raise those count. Before, losing "100% increased Evasion Rating" looked free.
+- Unique items in that list count with their own armour, evasion and energy shield, worked out from their base and their mods.
+- No unique is suggested any more for a slot you haven't read in: what you wear there is in your numbers already, so an amulet looked like "+102% damage" on top of the one you have. The list names those slots instead.
+
 **1.223: A piece's own armour and evasion count**
 
 - **Armour, evasion and energy shield of a piece count without a build code.** Until now only its mods did, so boots with 400 evasion were worth as much as boots with 90. How much a point on your gear comes to is told by your character panel next to your pieces; the chances are the ones Path of Building 2 works with. Held against the full engine on 319 real swaps, the guess misses by 4.5 points of survival instead of 7.3, and by 13 instead of 29 on body armours.

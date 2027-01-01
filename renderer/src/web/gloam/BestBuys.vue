@@ -23,6 +23,11 @@
       >
     </p>
     <switched-off v-if="trying && !left" />
+    <p v-if="unseen.length" class="text-gray-400" data-test="unseen">
+      No unique is tried for your {{ unseenWords }}: the app doesn't know what
+      you wear there. “Read your gear in” at the top of this page takes them
+      from the game.
+    </p>
     <p v-if="!bids.length" class="text-gray-400">
       {{
         offers
@@ -132,9 +137,9 @@
           old one.</template
         >
         <template v-else
-          >Both are estimates to compare pieces with. Armour, evasion, runes,
-          the base defences of a piece and special effects are left
-          out.</template
+          >Both are estimates to compare pieces with. Armour counts against
+          physical hits and evasion against all of them, at the level you are.
+          Special effects are left out.</template
         >
       </p>
     </why-box>
@@ -149,6 +154,7 @@ import { Bid, sayGain, sayRate } from "./gains";
 import { AppConfig } from "../Config";
 import SwitchedOff from "./SwitchedOff.vue";
 import { attributesOf, engine, sayTrouble } from "./full-damage";
+import { slotWords } from "./build";
 import { playOf } from "./style";
 import { useGoals } from "./use-goals";
 import { useOffers } from "./use-offers";
@@ -156,7 +162,13 @@ import { num, useMoney } from "./useMoney";
 import WhyBox from "./WhyBox.vue";
 
 const { rates } = useMoney();
-const { me, offers, bids, trying, left, trySmall } = useOffers();
+const { me, offers, bids, trying, left, trySmall, unseen } = useOffers();
+const unseenWords = computed(() =>
+  unseen.value
+    .map((s) => slotWords(s))
+    .join(", ")
+    .replace(/, ([^,]*)$/, " and $1"),
+);
 const canTry = computed(() => {
   const cfg = AppConfig().gloam;
   return Boolean(cfg.character?.code) && !playOf(cfg).ssf;

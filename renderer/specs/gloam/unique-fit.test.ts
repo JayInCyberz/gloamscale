@@ -46,6 +46,25 @@ describe("uniques tried on your build", () => {
     expect(best.gain.survival).toBeGreaterThan(0.1);
     expect(best.lines).toContain("+30% to all Elemental Resistances");
   });
+  it("counts the evasion on its base", () => {
+    const vest0 = parseClipboard(
+      `Item Class: Body Armours\nRarity: Rare\nDoom Coat\nStudded Vest\n--------\nEvasion Rating: 194\n--------\nItem Level: 70\n--------\n{ Prefix Modifier "X" (Tier: 3) }\n+10 to maximum Mana`,
+    )._unsafeUnwrap();
+    const c = { ...cfg(), worn: [wornFrom(vest0, "Body armour")] };
+    const [vest] = rankUniques(
+      c,
+      (n) => (n === "Dustbloom" ? 2 : null),
+      10,
+    ).rows;
+    // 25% cold resistance alone comes to 6.6%
+    expect(vest.gain.survival).toBeGreaterThan(0.1);
+  });
+  it("leaves slots alone that weren't read in", () => {
+    const { rows, unseen } = rankUniques(cfg(), () => 1, 10);
+    expect(new Set(rows.map((r) => r.slot))).toEqual(new Set(["Helmet"]));
+    expect(unseen).toContain("Amulet");
+    expect(unseen).not.toContain("Helmet");
+  });
   it("doesn't offer what you wear already", () => {
     const c = cfg();
     c.worn[0].name = "Goldrim";
