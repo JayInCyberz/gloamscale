@@ -9,7 +9,8 @@ import { SKILL_GEMS, SUPPORT_TIER } from "./gem-data";
 import { gemTier } from "./guide";
 import { rollsFor } from "./jewel-wish";
 import { SUPPORT_ROWS } from "./skill-data";
-import { deals, factsOf, mainSkill, styleOf } from "./style";
+import { statsNow } from "./char-sheet";
+import { deals, factsOf, mainSkill, mySkills, styleOf } from "./style";
 import { gemAsks, levelToBuy, maxGemLevel, needsLevel } from "./suggest";
 
 export const GEM_SOURCES = [
@@ -225,8 +226,14 @@ export function gemBuys(
   priceOf: Price,
   real?: GemGains,
 ): Buy[] {
-  const who = cfg.character;
-  if (!who?.skills.length) return [];
+  /** skills you only named: no supports are known, and not always a level */
+  const named = !cfg.character;
+  const who = cfg.character ?? {
+    skills: mySkills(cfg),
+    level: cfg.level,
+    stats: statsNow(cfg),
+  };
+  if (!who.skills.length) return [];
   const eclipse = isEclipse(cfg);
   const skills = merged(who.skills);
   const level = Math.max(cfg.level, who.level);
@@ -255,7 +262,10 @@ export function gemBuys(
 
   for (const s of skills) {
     const share = shareOf(s.name);
-    const to = levelToBuy(s.level, level, budget, priceOf, s.name, who.stats);
+    const to =
+      s.level > 0 || !named
+        ? levelToBuy(s.level, level, budget, priceOf, s.name, who.stats)
+        : null;
     // Shroud is kept low on purpose: more levels cost more mana
     if (to && !(eclipse && s.name === "Shroud")) {
       const up = to.n - s.level;
@@ -428,7 +438,8 @@ export function gemBuys(
     ["Shadow Assault", "Every guide uses it on bosses."],
   ]) {
     const buy = levelToBuy(0, level, budget, priceOf, name, who.stats);
-    if (!eclipse || has(who.skills, name) || !buy || buy.can < 5) continue;
+    if (named || !eclipse || has(who.skills, name) || !buy || buy.can < 5)
+      continue;
     add({
       id: `get-${name}`,
       title: `Get ${name}`,
@@ -442,7 +453,12 @@ export function gemBuys(
       worth: 60,
     });
   }
-  if (eclipse && maxGemLevel(level) >= 13 && !has(who.skills, "Eclipse")) {
+  if (
+    !named &&
+    eclipse &&
+    maxGemLevel(level) >= 13 &&
+    !has(who.skills, "Eclipse")
+  ) {
     const buy = levelToBuy(12, level, budget, priceOf, "Eclipse", who.stats)!;
     add({
       id: "get-Eclipse",

@@ -1,6 +1,6 @@
 <template>
   <div class="flex flex-col gap-6" data-test="gems">
-    <template v-if="who?.skills.length">
+    <template v-if="skills.length">
       <section>
         <div class="flex flex-wrap items-end justify-between gap-3">
           <h3 class="font-poe-sc text-lg text-gray-100">Gems to buy next</h3>
@@ -26,6 +26,10 @@
                   ? "Supports are the ones that add the most damage. Follow a build and it lists that build's instead."
                   : "Supports are the ones the game itself suggests for each skill. Follow a build and it lists that build's instead."
           }}
+          <template v-if="!who">
+            You named your skills, so the app doesn't know which supports are on
+            them already, nor the level of a gem you didn't read in.
+          </template>
         </p>
         <p v-if="!buys.length" class="mt-2 text-gray-100">
           Nothing to buy. Your gems are as high as your level allows, with the
@@ -269,8 +273,10 @@
     </template>
     <template v-else>
       <p class="text-gray-100">
-        Read in your character first, so it knows your gems.
+        Name your skills, or read in your character, which brings their supports
+        too.
       </p>
+      <skill-picker v-if="!who" />
       <button
         class="btn self-start"
         @click="go({ tab: 'character', view: 'fix' })"
@@ -307,6 +313,8 @@ import RuneSwaps from "./RuneSwaps.vue";
 import { linesGain, SEEN } from "./line-gains";
 import { go } from "./nav";
 import SupportRanks from "./SupportRanks.vue";
+import SkillPicker from "./SkillPicker.vue";
+import { mySkills } from "./style";
 import { socketsOf } from "./tree";
 import { useGems } from "./use-gems";
 import { useMoney } from "./useMoney";
@@ -316,6 +324,7 @@ import { aOrAn } from "./words";
 const SHORT = 6;
 const cfg = computed(() => AppConfig().gloam);
 const who = computed(() => cfg.value.character);
+const skills = computed(() => mySkills(cfg.value));
 const eclipse = computed(() => isEclipse(cfg.value));
 const { itemEx, fmtEx } = useMoney();
 const { kinds, found, look } = useGems();

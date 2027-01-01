@@ -5,6 +5,7 @@ import { parseClipboard } from "@/parser";
 import { coachFor } from "@/web/gloam/coach";
 import { defaultGloam, type SkillInfo } from "@/web/gloam/config";
 import { startGear, takeSkill } from "@/web/gloam/gear-read";
+import { gemBuys } from "@/web/gloam/gems";
 import { rolesOf } from "@/web/gloam/roles";
 import { mainSkill, setSkills, styleOf } from "@/web/gloam/style";
 
@@ -59,5 +60,23 @@ describe("skills without a build code", () => {
     setSkills(cfg, [named("Eclipse"), named("Shadow Assault")]);
     expect(coachFor(cfg)).not.toBeNull();
     expect(cfg.weights).toEqual(before);
+  });
+  it("names supports and levels to buy, for what it knows", () => {
+    const cfg = defaultGloam();
+    cfg.chars[0].className = "Huntress";
+    cfg.level = 84;
+    expect(gemBuys(cfg, () => 5)).toEqual([]);
+    setSkills(cfg, [named("Spark"), named("Orb of Storms", 9)]);
+    const ids = gemBuys(cfg, () => 5).map((b) => b.id);
+    expect(ids.filter((id) => id.startsWith("support-Spark-"))).not.toEqual([]);
+    // no level is known of Spark, so nothing is said of it
+    expect(ids).not.toContain("level-Spark");
+    expect(ids).toContain("level-Orb of Storms");
+    // a Shadow who named one skill may well have Eclipse
+    cfg.chars[0].className = "Shadow";
+    setSkills(cfg, [named("Shadow Assault")]);
+    expect(
+      gemBuys(cfg, () => 5).filter((b) => b.id.startsWith("get-")),
+    ).toEqual([]);
   });
 });
