@@ -1,3 +1,7 @@
+**1.202: Sure mods tried on your own pieces**
+
+- **Most for your money** under What to fix now tries Perfect and special essences and Alloys on the very pieces you wear, with your whole build: what the sure mod adds, less what you lose on average, since one of the piece's own mods goes at random. It names the mod that would hurt most to lose. Only those that come out ahead and fit your budget are listed.
+
 **1.201: The mods you can be sure of, best first**
 
 - **A mod that always lands.** The Craft page lists, for the slot you pick, every Perfect or special essence and every Alloy that works on it: the mod it brings, what that does for your build, the price, the best first. On a level 74 Assassin a Perfect Essence of Electricity on the main dagger is worth about 19% damage for some 8 exalted. The Item page has the same list for a rare item you check.

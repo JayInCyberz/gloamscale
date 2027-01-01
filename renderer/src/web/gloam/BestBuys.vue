@@ -8,18 +8,18 @@
         data-test="try-small"
         @click="trySmall"
       >
-        Try runes, catalysts and the point on my amulet
+        Try runes, catalysts, sure mods and the point on my amulet
       </button>
       <span v-else-if="engine.error" class="text-gray-400">{{
         sayTrouble()
       }}</span>
       <span v-else-if="left" class="tnum text-gray-400"
-        >Trying runes, soul cores and amulet points on your build, {{ left }} to
-        go. This can take a minute.</span
+        >Trying runes, soul cores, sure mods and amulet points on your build,
+        {{ left }} to go. This can take a minute.</span
       >
       <span v-else class="text-gray-400"
-        >Runes, catalysts and the amulet point are in the list. More of them
-        under Build, Gems and jewels.</span
+        >Runes, catalysts, essences, Alloys and the amulet point are in the
+        list. More of them under Build, Gems and jewels.</span
       >
     </p>
     <switched-off v-if="trying && !left" />
