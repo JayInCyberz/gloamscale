@@ -4,7 +4,8 @@ import { init } from "@/assets/data";
 import { parseClipboard } from "@/parser";
 import { defaultGloam, evaluateFit, wornFrom } from "@/web/gloam/build";
 import { adviseCraft, setCraftData } from "@/web/gloam/craft";
-import { adderOf, oneMore, reforge } from "@/web/gloam/one-more";
+import { sayOmen } from "@/web/gloam/omens";
+import { adderOf, omenAdder, oneMore, reforge } from "@/web/gloam/one-more";
 import { wornText } from "@/web/gloam/open-item";
 import { withHeadings } from "@/web/gloam/pob";
 import { suggest } from "@/web/gloam/suggest";
@@ -141,5 +142,27 @@ describe("room for one more mod", () => {
     )!;
     expect(Number(goal)).toBeGreaterThan(Number(now));
     expect(plan!.cost).toBeGreaterThan(0.5);
+  });
+  it("says what an omen makes of the next orb or bone", () => {
+    const cfg = defaultGloam();
+    cfg.res = { fire: 20, cold: 20, lightning: 20, chaos: 0 };
+    const w = worn(["+30% to Cold Resistance", "+80 to maximum Life"]);
+    const chance = (name: string, kind: "with" | "plain") =>
+      oneMore(w, cfg, price, omenAdder(name)![kind])!.chance;
+    // resistances are suffixes
+    const dex = "Omen of Dextral Exaltation";
+    expect(chance(dex, "with")).toBeGreaterThan(chance(dex, "plain"));
+    expect(omenAdder("Omen of Whittling")).toBeNull();
+  });
+  it("says which omens to carry and which to sell", () => {
+    const cfg = defaultGloam();
+    const fmt = (ex: number) => `${ex} ex`;
+    const say = (name: string, ex: number | null) =>
+      sayOmen(name, cfg, ex, fmt);
+    expect(say("Omen of Amelioration", 41)).toContain("2.5% of a level");
+    expect(say("Omen of Greater Exaltation", 5)).toContain("do the same");
+    expect(say("Omen of Whittling", 2270)).toContain("one to sell");
+    expect(say("Omen of Dextral Exaltation", 12)).toBe("");
+    expect(say("Omen of Whittling", null)).toBe("");
   });
 });

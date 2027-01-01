@@ -46,6 +46,10 @@ interface Adder {
   bone?: string;
   /** the highest item level it works on */
   upTo?: number;
+  /** an omen holds it to prefixes or suffixes */
+  side?: "p" | "s";
+  /** works with any bone, as an omen for them does */
+  anyBone?: boolean;
 }
 const ORBS: Adder[] = [
   { name: "Exalted Orb", floor: 0, picks: 1 },
@@ -66,6 +70,19 @@ export function adderOf(name: string): Adder | null {
         upTo: m[1] === "Gnawed" ? 64 : undefined,
       }
     : null;
+}
+
+/** What an omen turns the next Exalted Orb or bone into, and that orb without it */
+export function omenAdder(name: string): { with: Adder; plain: Adder } | null {
+  const plain = ORBS[0];
+  const m = /^Omen of (Sinistral|Dextral) (Exaltation|Necromancy)$/.exec(name);
+  if (!m) return null;
+  const side = m[1] === "Sinistral" ? "p" : "s";
+  const next: Adder =
+    m[2] === "Exaltation"
+      ? plain
+      : { name: "a Preserved bone", floor: 0, picks: 3, anyBone: true };
+  return { plain: next, with: { ...next, side } };
 }
 
 const shape = (line: string) =>
@@ -114,6 +131,7 @@ export function oneMore(
   if (!kind || setAt == null || kind === "Jewel") return null;
 
   if (only?.bone && only.bone !== boneOf(kind)) return null;
+  if (only?.anyBone && !boneOf(kind)) return null;
   if (only?.upTo && w.itemLevel > only.upTo) return null;
 
   const { style, base, all, taken } = readPiece(w, cfg, kind, setAt);
@@ -128,6 +146,7 @@ export function oneMore(
         .filter(
           (m) =>
             !taken.has(m.side + m.group) &&
+            (!only?.side || m.side === only.side) &&
             (!w.open || (m.side === "p" ? w.open.prefixes : w.open.suffixes)),
         )
         .map((m) => {

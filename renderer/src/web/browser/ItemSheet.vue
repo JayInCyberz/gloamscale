@@ -663,6 +663,7 @@ import SupportFit from "../gloam/SupportFit.vue";
 import CoinBox from "../gloam/CoinBox.vue";
 import { sayBelt } from "../gloam/belt";
 import { sayKeyOrGem } from "../gloam/keys-gems";
+import { sayOmen } from "../gloam/omens";
 import { sayUnidentified } from "../gloam/unidentified";
 import JewelNext from "../gloam/JewelNext.vue";
 import KeyBox from "../gloam/KeyBox.vue";
@@ -783,7 +784,11 @@ const goodFor = computed(() => {
     const ex = itemEx(name);
     return ex ? fmtEx(ex) : "";
   };
-  return sayBelt(i, cfg.value, at) || sayKeyOrGem(i, cfg.value, at, price);
+  return (
+    sayBelt(i, cfg.value, at) ||
+    sayKeyOrGem(i, cfg.value, at, price) ||
+    sayOmen(i.info.refName, cfg.value, itemEx(i.info.refName), fmtEx)
+  );
 });
 /** the level it asks for, when you aren't there yet */
 const tooHigh = computed(() => {

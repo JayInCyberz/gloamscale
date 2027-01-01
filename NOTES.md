@@ -1,3 +1,7 @@
+**1.198: What to do with an omen**
+
+- **Omens.** Check an omen and the Item page says what to do with it, where it showed only a price before. Amelioration, Resurgence and Refreshment: when to carry one. Exaltation and Necromancy omens: which piece you keep has the room for it, and how often it helps with the omen and without. An omen that costs more than your budget for a whole upgrade is one to sell, not to use. Greater Exaltation does no more than two plain Exalted Orbs, so it goes with a Perfect one.
+
 **1.197: Crafting is not done before the first orb**
 
 - **Fix:** on a piece whose mods suit you better but that would leave you weaker all in all, such as armour boots on an evasion build, the app said crafting works "nearly 10 in 10 times" and costs nothing. It counted the craft as done before the first orb. Now it has to get clearly better first, with honest odds and costs.
