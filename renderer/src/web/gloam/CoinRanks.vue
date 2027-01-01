@@ -12,7 +12,9 @@
     </p>
     <ul v-if="worn.length" class="mt-2">
       <li v-for="(c, i) in worn" :key="i" class="flex gap-4 py-1">
-        <span class="flex-1 text-gray-100">{{ c.lines.join(", ") }}</span>
+        <span class="flex-1 text-gray-100">{{
+          whole(c.lines).join(", ")
+        }}</span>
         <span class="tnum text-green-400">{{
           c.gain ? sayGain(c.gain) : ""
         }}</span>
@@ -58,7 +60,7 @@
                 data-test="coin-row"
               >
                 <td :class="$style.cell" class="text-gray-100">
-                  {{ r.lines.join(", ") }}
+                  {{ whole(r.lines).join(", ") }}
                 </td>
                 <td
                   :class="$style.cell"
@@ -79,7 +81,7 @@
           </p>
           <ul>
             <li v-for="f in feeds" :key="f.lines[0]" class="py-0.5">
-              <span class="text-gray-100">{{ f.lines.join(", ") }}</span>
+              <span class="text-gray-100">{{ whole(f.lines).join(", ") }}</span>
               <span class="text-gray-400"
                 >, {{ f.side === "p" ? "prefix" : "suffix" }}: {{ f.why }}</span
               >
@@ -103,6 +105,7 @@
 </template>
 
 <script setup lang="ts">
+import { whole } from "./words";
 import { mySkills } from "./style";
 import { computed, shallowRef } from "vue";
 import { AppConfig } from "../Config";

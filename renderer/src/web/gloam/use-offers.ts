@@ -1,4 +1,5 @@
 // What your searches found so far, for every slot, by what a coin of it buys.
+import { whole } from "./words";
 import { computed, shallowReactive, shallowRef, watch } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import { AppConfig } from "../Config";
@@ -256,7 +257,7 @@ export const useOffers = createGlobalState(() => {
               price: fmtEx(best.ex),
               ex: best.ex,
               gain: best.gain,
-              about: `${best.stats.join(", ")}. Take ${best.liquids.join(", then ")}.`,
+              about: `${whole(best.stats).join(", ")}. Take ${best.liquids.join(", then ")}.`,
             },
           ]
         : []),

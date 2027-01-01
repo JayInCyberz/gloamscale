@@ -180,7 +180,7 @@
               <b class="text-ember-400">{{ k.name }}</b>
               <span class="text-gray-400">, keystone{{ inSet(k.set) }}</span>
             </p>
-            <p class="text-gray-400">{{ k.stats.join(". ") }}</p>
+            <p class="text-gray-400">{{ whole(k.stats).join(". ") }}</p>
             <p>{{ k.why }}</p>
           </div>
         </article>
@@ -193,7 +193,7 @@
                 <span class="min-w-0"
                   ><span class="text-gray-100">{{ p.name }}</span>
                   <span class="block text-gray-400">{{
-                    p.stats.join(". ")
+                    whole(p.stats).join(". ")
                   }}</span></span
                 >
               </td>
@@ -215,7 +215,7 @@
                   ><span class="text-gray-100">{{ p.name }}</span
                   ><span class="text-gray-400">{{ inSet(p.set) }}</span>
                   <span class="block text-gray-400">{{
-                    p.stats.join(". ")
+                    whole(p.stats).join(". ")
                   }}</span></span
                 >
               </td>
@@ -248,7 +248,8 @@
             </p>
             <p class="text-gray-400">
               {{
-                u.lines.join(". ") || "The app doesn't know what this one does."
+                whole(u.lines).join(". ") ||
+                "The app doesn't know what this one does."
               }}
             </p>
           </div>
@@ -345,6 +346,7 @@
 </template>
 
 <script setup lang="ts">
+import { whole } from "./words";
 import { WAITS } from "./gems";
 // Why a build is the way it is, for the one you follow or your own character.
 import { computed, onMounted, shallowRef } from "vue";

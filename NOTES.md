@@ -1,3 +1,7 @@
+**1.238: Long mods read as one sentence**
+
+- **Long mods read as one sentence again.** The game breaks long lines in two, and some pages put a full stop or a comma in the middle: "Tablets also provide 10% increased Rarity of Items Dropped by. Monsters from their mechanic." Atlas tree, passive tree, Prospero's Coins, anointments and Why it works are fixed.
+
 **1.237: The Craft page opens faster**
 
 - **The Craft page opens in about a third of the time.** It plays out some 2,000 ways to craft a piece and froze for nearly a second while it did. It now drops the hopeless ones after a few tries. The best way and its odds came out the same on all 25 real cases it was checked on. Character, Craft.

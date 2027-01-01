@@ -88,7 +88,7 @@
                   >
                 </p>
                 <p v-else class="text-gray-400">
-                  {{ (s.node.s ?? []).join(". ") }}
+                  {{ whole(s.node.s ?? []).join(". ") }}
                 </p>
                 <p
                   v-if="whyOf(s.node.n)"
@@ -194,7 +194,7 @@
           <div :class="$style.about">
             <template v-if="over">
               <p class="text-gray-100">{{ over.n }}</p>
-              <p v-for="s in over.s" :key="s">{{ s }}</p>
+              <p v-for="s in whole(over.s ?? [])" :key="s">{{ s }}</p>
               <p v-if="whyOf(over.n)" class="text-gray-300">
                 {{ whyOf(over.n) }}
               </p>
@@ -239,6 +239,7 @@
 </template>
 
 <script setup lang="ts">
+import { whole } from "./words";
 import { computed, ref, shallowRef, watch } from "vue";
 import { AppConfig } from "../Config";
 import {

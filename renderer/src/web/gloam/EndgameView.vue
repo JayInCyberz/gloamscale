@@ -355,6 +355,7 @@
 
 <script setup lang="ts">
 // Which endgame path to take, when, where and why
+import { whole } from "./words";
 import ItemArt from "@/web/ui/ItemArt.vue";
 import { computed, nextTick, shallowRef, toRef, watch } from "vue";
 import { AppConfig } from "../Config";
@@ -421,7 +422,7 @@ function nextPoints(path: Path) {
     name: step.goal.n,
     cost,
     pick: pickFor(plan, step.goal, frail.value)?.n,
-    why: whyOf(step.goal.n) || `${(step.goal.s ?? []).join(". ")}.`,
+    why: whyOf(step.goal.n) || `${whole(step.goal.s ?? []).join(". ")}.`,
   }));
 }
 const fronts = computed(() => {
