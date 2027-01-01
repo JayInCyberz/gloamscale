@@ -511,7 +511,8 @@ export interface GloamConfig {
   /** with the price window open, also show prices over the game */
   overGame: boolean;
   /** your passive tree, and when it was read */
-  myTree: { spec: TreeSpec; at: number } | null;
+  /** `first`: marked in one press, the followed build's points for your level */
+  myTree: { spec: TreeSpec; at: number; first?: true } | null;
   targetTree: TargetTree | null;
   guide: GuideBuild | null;
   follow: Follow | null;

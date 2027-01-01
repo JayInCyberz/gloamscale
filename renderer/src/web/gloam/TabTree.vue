@@ -136,6 +136,27 @@
             <p v-if="!mine" class="mb-1 text-gray-400">
               No tree of yours yet, so this starts at level 1. Import your
               character, or press Took it as you go.
+              <template v-if="cfg.level > 5 && target">
+                Following this build already?
+                <button
+                  class="text-ember-400 hover:underline"
+                  data-test="tree-first"
+                  @click="markFirst"
+                >
+                  Mark the points you'd have at level {{ cfg.level }}</button
+                >, then click on the map what is different.
+              </template>
+            </p>
+            <p
+              v-else-if="cfg.myTree?.first"
+              class="mb-1 text-gray-400"
+              data-test="tree-marked"
+            >
+              Marked as this build would have it at level {{ cfg.level }}. Click
+              a point on the map to change it.
+              <button class="text-ember-400 hover:underline" @click="unmark">
+                Take them all off
+              </button>
             </p>
             <p v-if="!steps.length" class="text-gray-300">
               You have every point of this build{{
@@ -383,6 +404,7 @@
 </template>
 
 <script setup lang="ts">
+import { ownTree } from "./own-tree";
 import PassiveArt from "@/web/ui/PassiveArt.vue";
 import { computed, shallowRef, watch } from "vue";
 import { AppConfig, saveConfig } from "../Config";
@@ -423,6 +445,8 @@ const {
   whyOf,
   read,
   setMine,
+  markFirst,
+  unmark,
   take,
   PobError,
 } = useTree();
@@ -522,9 +546,20 @@ function bring(swap: PointSwap, second = false): Gain | undefined {
     ? undefined
     : { damage, survival, whole: true };
 }
+const turned = (g: Gain) => {
+  const back = (n: number | null) =>
+    n == null || n <= -1 ? n : 1 / (1 + n) - 1;
+  return { damage: back(g.damage), survival: back(g.survival) };
+};
 function adds(s: Step) {
   if (!real.value || s.lane === 3) return undefined;
-  return bring({ on: s.path.map((p) => [p.id, p.lane]) }, s.lane === 2);
+  const second = s.lane === 2;
+  const on = () => bring({ on: s.path.map((p) => [p.id, p.lane]) }, second);
+  if (cfg.value.character?.made == null || ownTree(cfg.value)) return on();
+  // the character has the guide's points already: what it loses without them
+  const less = bring({ off: s.path.map((p) => p.id) }, second);
+  if (!less) return undefined;
+  return both(less) ? { ...less, ...turned(less) } : on();
 }
 /** by what it adds; what adds nothing keeps the order of your priorities behind it */
 const ranked = (list: Step[]) => {

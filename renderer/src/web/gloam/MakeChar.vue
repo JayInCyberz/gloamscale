@@ -87,6 +87,7 @@ import { type Lack, lacksFor, makeCharacter, tune } from "./make-char";
 import { tryOn } from "./full-damage";
 import { needRes, styleOf } from "./style";
 import { go } from "./nav";
+import { ownTree } from "./own-tree";
 import { PobError } from "./pob";
 import { classNow } from "./profiles";
 import { GUIDE, useTree } from "./use-tree";
@@ -95,7 +96,7 @@ const cfg = computed(() => AppConfig().gloam);
 const made = computed(() => cfg.value.character?.made);
 const lacks = computed(() => lacksFor(cfg.value));
 const from = computed(() =>
-  cfg.value.myTree
+  ownTree(cfg.value)
     ? "the tree you marked and the build you follow"
     : (cfg.value.targetTree?.name ?? "the build you follow"),
 );

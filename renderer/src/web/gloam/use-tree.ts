@@ -1,4 +1,5 @@
 // The passive tree tab and the price window share this: your tree, the target, the plan.
+import { treeAt } from "./own-tree";
 import { computed, shallowRef } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import { AppConfig, saveConfig } from "../Config";
@@ -351,12 +352,28 @@ export const useTree = createGlobalState(() => {
     saveConfig();
   }
 
+  /** the followed build's points, as many as your level gives */
+  function markFirst() {
+    const c = cfg.value;
+    if (!data.value || !target.value) return;
+    c.myTree = {
+      spec: treeAt(data.value, target.value, c.level, needs.value),
+      at: Date.now(),
+      first: true,
+    };
+    saveConfig();
+  }
+  function unmark() {
+    cfg.value.myTree = null;
+    saveConfig();
+  }
   function setMine(ids: number[], lane: Lane | null) {
     const like = mine.value ?? target.value;
     if (!like || otherClass.value) return;
     cfg.value.myTree = {
       spec: mark(mine.value ?? emptyTree(like), ids, lane),
       at: cfg.value.myTree?.at ?? Date.now(),
+      ...(cfg.value.myTree?.first && { first: true as const }),
     };
     saveConfig();
   }
@@ -365,7 +382,11 @@ export const useTree = createGlobalState(() => {
     if (!spec || otherClass.value) return;
     const path = chain(data.value!, spec, plan.value?.steps ?? [], step);
     for (const { id, lane } of path) spec = mark(spec, [id], lane);
-    cfg.value.myTree = { spec, at: cfg.value.myTree?.at ?? Date.now() };
+    cfg.value.myTree = {
+      spec,
+      at: cfg.value.myTree?.at ?? Date.now(),
+      ...(cfg.value.myTree?.first && { first: true as const }),
+    };
     saveConfig();
   }
 
@@ -391,6 +412,8 @@ export const useTree = createGlobalState(() => {
     skipNews,
     fillIn,
     setMine,
+    markFirst,
+    unmark,
     take,
     PobError,
   };

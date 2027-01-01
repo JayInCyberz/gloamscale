@@ -1,3 +1,10 @@
+**1.244: Mark your passive points in one press**
+
+- **Mark your passive points in one press.** If you follow a build and have no tree of your own in the app, the Passive tree page can mark the points that build would have at your level. What to take next then starts where you are; click a point on the map to change it, or take them all off again.
+- **Fix:** with a character made from what you read in, every step on the Passive tree page said "No change in damage or survival". Each now says what you would lose without it.
+- **Fix:** marking a few points as taken no longer replaces the whole tree of a made character.
+- **Fix:** one Prospero's Coin read in no longer means that your second slot is empty.
+
 **1.243: One press to your whole character**
 
 - **One press to your whole character.** When only a build to follow is missing, "Make it with SiahZ's" fetches that Eclipse build for the passive tree and supports and makes your character at once. Character, What to fix.

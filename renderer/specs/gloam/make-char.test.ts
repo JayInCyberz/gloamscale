@@ -8,7 +8,8 @@ import {
   type GloamConfig,
   type TreeSpec,
 } from "@/web/gloam/config";
-import { lacksFor, makeCharacter, treeAt, tune } from "@/web/gloam/make-char";
+import { lacksFor, makeCharacter, tune } from "@/web/gloam/make-char";
+import { ownTree, treeAt } from "@/web/gloam/own-tree";
 import { readBuild, readCharacter } from "@/web/gloam/pob";
 import { needRes, styleOf } from "@/web/gloam/style";
 import {
@@ -157,5 +158,15 @@ describe("a character from what was read in", () => {
     });
     expect(two.lines[0]).toBe("+250 to maximum Life");
     expect(two.lines.slice(1)).toEqual(one.lines.slice(1));
+  });
+  it("goes by your own tree once most of it is marked", () => {
+    const cfg = defaultGloam();
+    cfg.level = 84;
+    const mark = (n: number) => {
+      cfg.myTree = { spec: { ...goal, nodes: goal.nodes.slice(0, n) }, at: 1 };
+      return ownTree(cfg) != null;
+    };
+    expect(ownTree(cfg)).toBeNull();
+    expect([5, 60, 65, 110].map(mark)).toEqual([false, false, true, true]);
   });
 });
