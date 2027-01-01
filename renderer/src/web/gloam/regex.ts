@@ -128,6 +128,12 @@ export const WAY: Group[] = [
     ["Your crits do less", "extra damage from c"],
     ["Temporal Chains", "temporal"],
     ["Marked for Death", "marked for"],
+    ["Shocked ground", "shocked g"],
+    ["Ignited ground", "ignited g"],
+    ["Chilled ground", "chilled g"],
+    ["Ailments more often", "ailment app"],
+    ["More accurate monsters", "accuracy"],
+    ["More stuns", "stun build"],
   ]),
 ];
 // one entry per line in maps.ts, so the search and the price check agree
@@ -251,6 +257,9 @@ export function presetsFor(cfg: GloamConfig, s: PlayStyle): Preset[] {
       hide.push(`Extra ${el} damage`);
   }
   hide.push("Lower max resistance");
+  // what freezes and shocks you, with little to hold against it
+  if (ELEMENTS.some((el) => el !== "chaos" && (cfg.res[el] ?? 75) < 50))
+    hide.push("Ailments more often", "Shocked ground");
   if (lacks.some((el) => el !== "chaos")) hide.push("Elemental Weakness");
   if (s.hard) {
     hide.push("More monster crits", "Less recovery", "Penetrates resistance");

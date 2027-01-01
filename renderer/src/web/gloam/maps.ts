@@ -315,6 +315,75 @@ export function readWaystone(
         `${s!.main} does ${words(s!.hits)} damage, so kills take longer.`,
         1,
       );
+    } else if (ref === "Area has patches of Shocked Ground") {
+      add(
+        "Shocked ground",
+        "On it you take 20% more from every hit. Watch where you fight.",
+        1.5,
+      );
+    } else if (ref === "Area has patches of Ignited Ground") {
+      const have = res.fire;
+      const low = have != null && have < 50;
+      add(
+        "Ignited ground",
+        low
+          ? `It burns you while you stand on it, and your fire resistance is ${have}%.`
+          : "It burns you while you stand on it.",
+        low ? 1.5 : 0.5,
+      );
+    } else if (ref === "Area has patches of Chilled Ground") {
+      add(
+        "Chilled ground",
+        !s || s.melee
+          ? "It slows your attacks and your steps right where you fight."
+          : "It slows your skills and your steps.",
+        1,
+      );
+    } else if (/increased Elemental Ailment Application$/.test(ref)) {
+      const short = ELEMENTS.filter(
+        (e) => e !== "chaos" && res[e] != null && res[e]! < 50,
+      );
+      add(
+        "They freeze, shock and ignite you more easily",
+        short.includes("cold")
+          ? `With ${res.cold}% cold resistance you will be frozen often. Wear a charm against freeze.`
+          : "A charm against freeze helps.",
+        short.length ? 2 : 1,
+      );
+    } else if (ref === "Monsters have #% increased Accuracy Rating") {
+      if (s?.evades)
+        add(
+          `${value}% more monster accuracy`,
+          "You live on evasion, and more of their hits land.",
+          1,
+        );
+    } else if (ref === "Monsters have #% increased Stun Buildup") {
+      add(
+        "They stun you more easily",
+        s?.hard
+          ? "Stunned in a pack is how hardcore characters die."
+          : "Don't stand in the middle of a pack.",
+        s?.hard ? 1.5 : 1,
+      );
+    } else if (/^Monsters Break Armour/.test(ref)) {
+      if (s?.armoured)
+        add("They break your armour", "Armour is what you live on.", 1);
+    } else if (/Cooldown Recovery Rate$/.test(ref)) {
+      if (s?.kinds.has("Cooldown"))
+        add(
+          `${value}% slower cooldowns`,
+          "Some of your skills have one, so they come back later.",
+          0.5,
+        );
+    } else if (/less effect of Curses on Monsters/.test(ref)) {
+      if (s?.kinds.has("AppliesCurse"))
+        add("Your curses do less", `They have ${value}% less effect.`, 0.5);
+    } else if (
+      /^Monsters (have #% increased Stun Threshold|gain #% of maximum Life as Extra)/.test(
+        ref,
+      )
+    ) {
+      toughness++;
     } else if (/^#% (more Monster Life|Monster Elemental Res)/.test(ref)) {
       toughness++;
     } else if (/reduced Extra Damage from Critical Hits/.test(ref)) {

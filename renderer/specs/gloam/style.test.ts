@@ -424,6 +424,45 @@ ${mods.map((m, i) => `{ ${i % 2 ? "Suffix" : "Prefix"} Modifier "x" (Tier: 1) }\
     ci.character!.stats = { Life: 1, EnergyShield: 6000 };
     expect(said(ci, mod).dangers).toHaveLength(0);
   });
+  it("judge every mod a waystone can have", () => {
+    const cfg = spark();
+    cfg.res = { fire: 20, cold: -26, lightning: 13, chaos: 0 };
+    const bad = said(
+      cfg,
+      "Area has patches of Shocked Ground",
+      "Monster have 90(80-99)% increased Elemental Ailment Application",
+      "Area has patches of Ignited Ground",
+      "Monsters have 95(90-100)% increased Stun Buildup",
+    );
+    expect(bad.tone).toBe("low");
+    expect(bad.dangers.map((d) => d.text)).toEqual([
+      "They freeze, shock and ignite you more easily",
+      "Shocked ground",
+      "Ignited ground",
+      "They stun you more easily",
+    ]);
+    expect(bad.dangers[0].why).toContain("-26% cold resistance");
+    expect(
+      said(cfg, "Area has patches of Chilled Ground").dangers[0].text,
+    ).toBe("Chilled ground");
+    // only who lives on it needs to know
+    const acc = "Monsters have 45(40-50)% increased Accuracy Rating";
+    const arm =
+      "Monsters Break Armour equal to 40(30-45)% of Physical Damage dealt";
+    const of = (evades: boolean, armoured: boolean) =>
+      readWaystone(stone(acc, arm), cfg.res, {
+        ...styleOf(cfg),
+        evades,
+        armoured,
+      }).dangers.map((d) => d.text);
+    expect(of(true, false)).toEqual(["45% more monster accuracy"]);
+    expect(of(false, true)).toEqual(["They break your armour"]);
+    const cool = "Players have 27(30-25)% less Cooldown Recovery Rate";
+    const style = { ...styleOf(cfg), kinds: new Set(["Cooldown"]) };
+    expect(
+      readWaystone(stone(cool), cfg.res, style).dangers.map((d) => d.text),
+    ).toEqual(["27% slower cooldowns"]);
+  });
 });
 
 describe("self-found", () => {
