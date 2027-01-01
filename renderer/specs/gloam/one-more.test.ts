@@ -126,4 +126,20 @@ describe("room for one more mod", () => {
     expect(worn(FOUR).mods.filter((m) => m.implicit)).toHaveLength(1);
     expect(oneMore(worn(FOUR), cfg, price)!.hope).toContain("Lightning res");
   });
+  it("never calls a craft done before the first orb", () => {
+    // the mods beat what you wear, the whole build says you would be weaker
+    const cfg = defaultGloam();
+    cfg.res = { fire: 20, cold: 20, lightning: 20, chaos: 0 };
+    cfg.worn = [worn(["+10 to maximum Life"])];
+    const fit = {
+      ...evaluateFit(ring(FOUR), cfg, "Left ring"),
+      upgrade: false,
+    };
+    const { plan, stop } = adviseCraft(ring(FOUR), fit, cfg, price, null)!;
+    const [, goal, now] = /reaches ([\d.]+) \(now ([\d.]+)\)/.exec(
+      stop.join(),
+    )!;
+    expect(Number(goal)).toBeGreaterThan(Number(now));
+    expect(plan!.cost).toBeGreaterThan(0.5);
+  });
 });

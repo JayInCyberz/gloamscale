@@ -4,7 +4,7 @@ For whoever takes over, Claude or human. Kept current with every version. The Du
 
 ## Jay's rules
 
-- Work nonstop: look for what can be fixed or added that nobody asked for. Only "halt" from Jay stops it.
+- Work nonstop, and go straight from one version to the next: look for what can be fixed or added that nobody asked for. Only "halt" from Jay stops it.
 - Small, finished versions. Nothing half built is ever merged, because credits can run out at any moment.
 - Merging needs no asking once every check passes. **Publishing (Actions, Run workflow) is always Jay's press.**
 - Every finished change is listed for Jay in plain words.
@@ -32,8 +32,8 @@ History: 1.1 to 1.156 this project, 1.157 to 1.181 the Duet session, from 1.182 
 
 ## Where it stands
 
-- **This version:** 1.196, Which mod a Forgemark should go on.
-- **Last published:** 1.188 (1 January 2027). Later ones wait for Jay.
+- **This version:** 1.197, Crafting is not done before the first orb.
+- **Last published:** 1.196 (1 January 2027). Later ones wait for Jay.
 - **Half built:** nothing.
 - **Also at work:** a second thread builds "Fix what my build lacks", a box to type a problem into. It merges on its own.
 - **Never checked:** anything on Windows or in the running game. All checks are on Linux.

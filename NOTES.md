@@ -1,3 +1,7 @@
+**1.197: Crafting is not done before the first orb**
+
+- **Fix:** on a piece whose mods suit you better but that would leave you weaker all in all, such as armour boots on an evasion build, the app said crafting works "nearly 10 in 10 times" and costs nothing. It counted the craft as done before the first orb. Now it has to get clearly better first, with honest odds and costs.
+
 **1.196: Which mod a Forgemark should go on**
 
 - Check a **Forgemark** (the Iron, Hide and Gold ones, from about 2 exalted) and the Item page says on which piece you wear it would help, which mod to mark there, how often something better comes, and how it works. Pieces where you would more likely lose something are left out.
