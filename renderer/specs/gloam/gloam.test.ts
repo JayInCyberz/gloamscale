@@ -1099,7 +1099,7 @@ describe("farms and tablets", () => {
       expect(hits.length, line.ref).toBeGreaterThan(0);
       const texts: string[] = hits
         .flatMap((s) => s.matchers.map((m: { string: string }) => m.string))
-        .filter((t: string) => !/reduced|slower|Area|Your Maps/.test(t));
+        .filter((t: string) => !/reduced|slower|Area(?! of Effect)|Your Maps/.test(t));
       const re = new RegExp(line.re, "i");
       const found = texts.filter((t) => re.test(t.replaceAll("#", "2")));
       expect(found.length, `${line.re} in ${texts}`).toBeGreaterThan(0);

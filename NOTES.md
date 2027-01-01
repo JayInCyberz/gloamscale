@@ -1,3 +1,8 @@
+**1.218: What a tablet is for**
+
+- **Check a tablet and the Item page says what it is for.** What it adds to the map, which of its mods sell and which only help you, which farm takes it and what you still need for that farm, what buyers look for on others of its kind, and what a map with it costs you when you use it instead of selling it.
+- The app now knows every mod a tablet can roll: 34 more, from cheaper Ritual rerolls to Vaal Beacon chests. No guide rates those, and the app says so. They can be picked in the stash search for tablets too.
+
 **1.217: Every damage mod on your gear counts**
 
 - **Every damage mod on your gear counts, also without a build code.** "% increased Elemental Damage with Attacks", "Hits with this Weapon Penetrate" a resistance, damage gained "as Extra", "% increased" damage of one element and "increased Skill Speed" added nothing to the damage the app gives for a piece when it only knows your gear. They now count by how much of your hit they work on. The size of it was set by what the full engine says on real builds: it is an estimate against map bosses, and with a build code the engine still decides.
