@@ -1,3 +1,8 @@
+**1.232: Rings that grow with your gear**
+
+- **Rings that grow with your gear count now.** Eshtera's Path, Safrin's Resolve and Zaida's Longevity give two resistances for every piece you wear with a mod for the third. Without a build code that counted for nothing; now the Item page says which of your pieces it counts and what comes out, and "Most for your money" and Try swaps reckon with it. Taking a matching piece off costs you that share too. Runes don't count, as in Path of Building.
+- A piece that takes a resistance away ("You have no Lightning Resistance" on The Leviathan) shows that in your resistances after the swap.
+
 **1.231: Your jewels are read in too**
 
 - **"Read your gear in" takes your jewels too.** Press the quick price key on each jewel in your tree and it joins the list; the first one clears the jewels read in before, and "Leave out" takes one off again. Character, What to fix.

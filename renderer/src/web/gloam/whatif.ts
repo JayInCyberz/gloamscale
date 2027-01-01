@@ -12,7 +12,7 @@ import {
   levelKey,
   lifeIn,
   Me,
-  resIn,
+  resChange,
   sum,
   survivalOf,
   yourMods,
@@ -139,11 +139,15 @@ export function whatIf(me: Me, swaps: Swaps, rerune: boolean): WhatIf {
   const runes = (list: WornItem[], el: Element) =>
     list.reduce((a, w) => a + (w.runes?.[el] ?? 0), 0);
 
+  const dMods = resChange(
+    me,
+    gone.map((w) => w.slot),
+    come,
+  );
   const dRes = Object.fromEntries(
     ELEMENTS.map((el) => [
       el,
-      change((m) => resIn(m, el)) +
-        (rerune ? 0 : runes(come, el) - runes(gone, el)),
+      dMods[el] + (rerune ? 0 : runes(come, el) - runes(gone, el)),
     ]),
   ) as Record<Element, number>;
   const life = change(lifeIn);
