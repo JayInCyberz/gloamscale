@@ -362,6 +362,8 @@ export interface AugmentDataByTradeId {
         augment: string;
         baseStat: string;
         values: number[];
+        /** those of `values` that belong to this line */
+        own: number[];
         id: string;
         categories: ItemCategory[];
         icon: string;

@@ -14,6 +14,7 @@ import { loadClientStrings } from "../client-string-loader";
 import { useTradeData } from "@/web/background/TradeData";
 import { GEM, ItemCategory } from "@/parser/meta";
 import { ItemRarity } from "@/parser/ParsedItem";
+import { linesOf } from "@/web/gloam/rune-lines";
 
 export * from "./interfaces";
 
@@ -463,11 +464,16 @@ function augmentsToLookupTradeId(
       if (!augmentDataByAugment[tradeId[0]]) {
         augmentDataByAugment[tradeId[0]] = [];
       }
+      const together = augment.augment.filter((a) =>
+        a.categories.includes(categories[0]),
+      );
       augmentDataByAugment[tradeId[0]]!.push({
         refName: augment.refName,
         augment: augment.name,
         baseStat: text,
         values,
+        // the lines on one kind of piece share their numbers
+        own: linesOf(together)[together.indexOf(augmentStat)].values,
         id: tradeId[0],
         categories,
         icon: augment.icon,
