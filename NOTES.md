@@ -1,3 +1,9 @@
+**1.212: Mods off abyssal bones judged by their own best roll**
+
+- Mods that only come off an abyssal bone (Ulaman's, Amanamu's, Kurgal's) are now judged by their own best roll. The app knew none for about 400 of them and took a good one for a weak one.
+- Fixed: three kinds of line, such as "Grenade Skills have +1 Cooldown Use", couldn't be read.
+- Checked against the game's own list: nearly all of the 6,604 lines that gear, jewels, flasks, charms, tablets and waystones can have are read (two on Fists of Stone are not), and the crafting table matches it.
+
 **1.211: Full sockets are no longer taken for empty ones**
 
 - Fixed: Mind Runes and Lesser Body Runes in a piece were taken for empty sockets, so the app could tell you to fill a socket that was full. Every rune, soul core and idol is now told by what it gives.

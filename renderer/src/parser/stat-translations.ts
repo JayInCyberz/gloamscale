@@ -165,6 +165,17 @@ function* _statPlaceholderGenerator(stat: string) {
     }
   }
 
+  // a few stats keep the sign: "Grenade Skills have +# Cooldown Use"
+  if (matches.some((m) => m.rollStr.startsWith("+"))) {
+    let idx = -1;
+    yield {
+      stat: withPlaceholders.replace(/#/g, () =>
+        matches[++idx]?.rollStr.startsWith("+") ? "+#" : "#",
+      ),
+      values: matches,
+    };
+  }
+
   // fallback to exact stat text, without any placeholders
   // N # -> max 0 #
   yield { stat, values: [] };
