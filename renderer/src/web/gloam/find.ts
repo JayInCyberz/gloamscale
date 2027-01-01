@@ -1,7 +1,7 @@
 // One search over everything the app knows. No Vue here, so it can be tested
 // alone. The answer is in the hit itself; opening the page is a second step.
 import { BOSSES } from "./bosses";
-import { CAMPAIGN } from "./campaign";
+import { AFTER, CAMPAIGN } from "./campaign";
 import type { GloamConfig } from "./config";
 import { MASTERS, PATHS } from "./endgame";
 import type { FarmPick } from "./farms";
@@ -255,6 +255,19 @@ export function collect(s: FindInput): Hit[] {
         done ? "You have it." : "Not ticked off yet.",
       ],
       also: `campaign bonus act ${c.act} ${c.where} ${c.gives}`,
+      weight: done ? 0.2 : 0.5,
+      to: { tab: "xp" },
+    });
+  }
+  for (const c of AFTER) {
+    const done = s.cfg.campaignDone.includes(c.id);
+    out.push({
+      id: `campaign:${c.id}`,
+      kind: "Campaign",
+      name: c.what,
+      value: c.gives,
+      lines: [`${c.where}.`, done ? "You have it." : "Not ticked off yet."],
+      also: `permanent bonus ${c.where} ${c.gives} boon free point`,
       weight: done ? 0.2 : 0.5,
       to: { tab: "xp" },
     });

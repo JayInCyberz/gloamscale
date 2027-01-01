@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { ReadLine } from "../../../main/src/vision/tess";
@@ -5,6 +6,7 @@ import { createReader, openTess } from "../../../main/src/vision/tess";
 import { readScreen } from "../../../main/src/vision/read-screen";
 import type { ScreenLabel } from "../../../ipc/types";
 import { picture } from "./png";
+import { boonNamed } from "@/web/gloam/campaign";
 import {
   findName,
   makeBook,
@@ -211,6 +213,42 @@ describe("naming and pricing what was read", () => {
     expect(list("1x Lesser Charging Rune", "1x Skyfall").tags[0].tone).toBe(
       "low",
     );
+  });
+
+  it("puts a permanent bonus before whatever sells best", () => {
+    const list = (have: boolean) =>
+      priceRewards(
+        {
+          kind: "remnant",
+          labels: [
+            row("Uhtred's Boon", "Stone"),
+            row("2x Regal Orb", "Stone"),
+            row("1x Greater Regal Orb", "Stone"),
+          ],
+        },
+        book,
+        1,
+        NONE,
+        help({
+          boon: (n) => {
+            const b = boonNamed(n);
+            return b && { gives: b.gives, have };
+          },
+        }),
+      ).tags;
+    expect(list(false).map((t) => t.tone)).toEqual(["best", "low", "good"]);
+    expect(list(false)[0].boon?.gives).toBe("+10 Spirit");
+    // took it before: back to the money
+    expect(list(true).map((t) => t.tone)).toEqual(["low", "low", "best"]);
+  });
+
+  it("knows every Boon a Remnant can offer", () => {
+    const { rewards } = JSON.parse(
+      readFileSync("public/data/remnants.json", "utf8"),
+    ) as { rewards: Array<{ refReward: string }> };
+    const boons = rewards.filter((r) => r.refReward.endsWith(" Boon"));
+    expect(boons).toHaveLength(4);
+    for (const b of boons) expect(boonNamed(b.refReward)).toBeTruthy();
   });
 
   it("marks the reward that pays most, and a safer one", () => {

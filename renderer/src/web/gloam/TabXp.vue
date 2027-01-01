@@ -90,7 +90,8 @@
       <div class="mb-1 flex items-baseline gap-3">
         <h3 class="font-poe-sc text-lg text-gray-100">Campaign bonuses</h3>
         <span class="tnum text-gray-500"
-          >{{ cfg.campaignDone.length }} of {{ CAMPAIGN.length }}</span
+          >{{ CAMPAIGN.filter((c) => isDone(c.id)).length }} of
+          {{ CAMPAIGN.length }}</span
         >
         <div class="flex-1" />
         <button class="btn" data-test="tick-all" @click="tickAll">
@@ -123,6 +124,36 @@
           </label>
         </li>
       </ul>
+      <h3 class="font-poe-sc mt-4 text-lg text-gray-100">
+        Permanent bonuses in the endgame
+      </h3>
+      <p class="mb-1 text-gray-400">
+        Each once per character. A Remnant that offers a Boon is rare, and a
+        Boon can't be bought, so take it over any reward you can sell. The
+        Martyr's point needs the league's first level 100 Martyr: softcore has
+        had it since mid-December, hardcore and self-found leagues need their
+        own.
+      </p>
+      <ul data-test="after-campaign">
+        <li v-for="c in later" :key="c.id">
+          <label :class="[$style.bonus, { [$style.done]: isDone(c.id) }]">
+            <input
+              type="checkbox"
+              :checked="isDone(c.id)"
+              @change="toggle(c.id)"
+            />
+            <span class="flex-1"
+              >{{ c.what }}
+              <span class="text-gray-500">{{ c.where }}</span></span
+            >
+            <span
+              class="text-right"
+              :class="c.res ? 'text-ember-400' : 'text-gray-300'"
+              >{{ c.gives }}</span
+            >
+          </label>
+        </li>
+      </ul>
     </section>
   </div>
 </template>
@@ -139,7 +170,7 @@ import { bestTier, xpLimit } from "./farms";
 import { needRes, playOf } from "./style";
 import { advise, DEATH, tierLevel, xpShare } from "./xp";
 import { useMoney } from "./useMoney";
-import { CAMPAIGN } from "./campaign";
+import { AFTER, CAMPAIGN } from "./campaign";
 
 const cfg = computed(() => AppConfig().gloam);
 const { playerLevel: level, areaLevel, setPlayerLevel } = useClientLog();
@@ -181,6 +212,9 @@ const pill = computed({
 const resOnly = ref(false);
 const shown = computed(() =>
   resOnly.value ? CAMPAIGN.filter((c) => c.res) : CAMPAIGN,
+);
+const later = computed(() =>
+  resOnly.value ? AFTER.filter((c) => c.res) : AFTER,
 );
 const isDone = (id: string) => cfg.value.campaignDone.includes(id);
 const allDone = computed(() => shown.value.every((c) => isDone(c.id)));

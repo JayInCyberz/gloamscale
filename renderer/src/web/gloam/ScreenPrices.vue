@@ -13,16 +13,25 @@
       >
         <b class="tnum">
           {{
-            t.ex == null
-              ? whyNone(t.name)
-              : `${t.thin ? "about " : ""}${fmtEx(t.ex)}`
+            t.boon
+              ? t.boon.gives
+              : t.ex == null
+                ? whyNone(t.name)
+                : `${t.thin ? "about " : ""}${fmtEx(t.ex)}`
           }}
         </b>
         <span v-if="t.thin" class="text-gray-400">rarely sells</span>
         <span v-if="t.stack > 1 && t.ex != null" class="tnum text-gray-400">
           {{ fmtEx(t.ex / t.stack) }} each
         </span>
-        <span v-if="t.tone === 'best'" :class="$style.best">pays most</span>
+        <span v-if="t.boon" :class="t.boon.have ? '' : $style.best">{{
+          t.boon.have
+            ? "you have this one"
+            : "take it: yours for good, can't be bought"
+        }}</span>
+        <span v-else-if="t.tone === 'best'" :class="$style.best"
+          >pays most</span
+        >
         <span v-if="t === answer.build" :class="$style.build">
           best for your build: {{ t.fit!.text
           }}{{ answer.buildCheap ? ", cheaper to buy" : "" }}
@@ -66,6 +75,7 @@
 
 <script setup lang="ts">
 import { needRes } from "./style";
+import { boonNamed } from "./campaign";
 import ItemArt from "@/web/ui/ItemArt.vue";
 import { computed, shallowRef, watch } from "vue";
 import {
@@ -207,7 +217,7 @@ const line = computed(() => {
     return "No prices loaded yet. Try again in a moment.";
   }
   if (a.kind === "remnant") {
-    if (!a.tags.some((t) => t.ex != null)) {
+    if (!a.tags.some((t) => t.ex != null || t.boon)) {
       return "None of these rewards has a market price.";
     }
     return sales.value.length
@@ -288,6 +298,15 @@ function remnant(e: ScreenRead) {
       worth: worthOf,
       fit: (name) =>
         runeFit(ITEM_BY_REF("ITEM", name)?.[0].augment, AppConfig().gloam),
+      boon: (name) => {
+        const b = boonNamed(name);
+        return (
+          b && {
+            gives: b.gives,
+            have: AppConfig().gloam.campaignDone.includes(b.id),
+          }
+        );
+      },
     },
   );
 }

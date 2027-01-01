@@ -1,3 +1,9 @@
+**1.184: Permanent bonuses you can't buy**
+
+- New: the permanent bonuses of the endgame. Rare Expedition Remnants with ten runes can offer a Boon, once per character: 1 weapon set point, +5% to fire, cold and lightning resistance, +10 Spirit, or 5% more maximum life and mana. Behind the Origin Tower waits the Martyr's free passive point, once you beat the Arbiter of Ash and your league has its first level 100 Martyr. All five can be ticked off, and a build that has Vorana's, Uhtred's or Medved's Boon ticks those by itself. (Farm, XP and campaign; the Fortress path; search)
+- Fix: the key that prices a Remnant's rewards went by money only, so a Boon showed "no market price" beside an orb marked "pays most". Now the Boon says what it gives and "take it: yours for good, can't be bought", unless you ticked it off already. (In game)
+- Fix: "Get Blade of Night" named a gem above what your attributes carry. It says up to which level they carry it and which attribute the next one lacks. (Character, Gems and jewels)
+
 **1.183: Gems your attributes carry, and where spare points do most**
 
 - New: "Spend your spare passive points" names the points close to your tree that do most for your whole build, such as "2 × Attack Damage (+5.6% damage each)", and a Show me button opens the page with the answer. The steps for Prospero's Coins, supports and spare Spirit have the button too. (Character, What to fix)

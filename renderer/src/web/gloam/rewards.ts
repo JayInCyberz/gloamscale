@@ -167,6 +167,8 @@ export interface PriceTag {
   thin?: boolean;
   /** what it does for your build */
   fit?: RuneFit | null;
+  /** a permanent bonus: what it gives, and whether you took it before */
+  boon?: { gives: string; have: boolean } | null;
 }
 
 function uniqueNamed(text: string, book: Book) {
@@ -226,6 +228,7 @@ export interface RewardHelp {
   /** for one, by its full name */
   worth: (name: string) => Worth | null;
   fit: (name: string) => RuneFit | null;
+  boon?: (name: string) => PriceTag["boon"];
 }
 
 /** The rewards of a Remnant: which one pays most, and which helps you most */
@@ -240,6 +243,7 @@ export function priceRewards(
     const { stack, name } = rewardIn(l, help.table, book);
     const one = help.worth(name);
     const ex = one && one.ex * stack;
+    const boon = help.boon?.(name) ?? null;
     return {
       x: l.x1,
       y: (l.y0 + l.y1) / 2,
@@ -247,7 +251,14 @@ export function priceRewards(
       name,
       ex,
       thin: one?.thin ?? false,
-      tone: ex != null && !one!.thin && ex >= minSellEx ? "good" : "low",
+      // no orb buys it, so it goes before whatever pays most
+      tone:
+        boon && !boon.have
+          ? "best"
+          : ex != null && !one!.thin && ex >= minSellEx
+            ? "good"
+            : "low",
+      boon,
       notes: runeNotes(l.runes ?? [], res),
       fit: help.fit(name),
     };
@@ -257,7 +268,8 @@ export function priceRewards(
     .filter((t) => t.ex != null && !t.thin)
     .sort((a, b) => b.ex! - a.ex!);
   const [top] = ranked;
-  if (ranked.length > 1) top.tone = "best";
+  if (ranked.length > 1 && !tags.some((t) => t.boon && !t.boon.have))
+    top.tone = "best";
   const risky = (t: PriceTag) => t.notes.some((n) => n.risk);
   // one worth next to nothing is no alternative
   const safer =

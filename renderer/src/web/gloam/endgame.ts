@@ -107,6 +107,16 @@ export const PATH_SOURCES = {
     url: "https://conquestcapped.com/guides/path-of-exile-2/abyss-encounters/",
     date: "2026-12-27",
   },
+  martyr: {
+    name: "Maxroll, the Martyr's passive point",
+    url: "https://maxroll.gg/poe2/getting-started/how-to-get-the-martyr-passive-point",
+    date: "2026-12-11",
+  },
+  boons: {
+    name: "ConquestCapped, Expedition rewards",
+    url: "https://conquestcapped.com/guides/path-of-exile-2/expedition-rewards/",
+    date: "2026-12-12",
+  },
   expedition: {
     name: "ConquestCapped, Expedition",
     url: "https://conquestcapped.com/guides/path-of-exile-2/expedition-league-guide/",
@@ -594,6 +604,12 @@ export const PATHS: Path[] = [
         boss: "ash",
       },
       {
+        id: "fort-martyr",
+        text: "Site of the Chosen, right behind the Origin Tower: a free passive point",
+        danger: 1,
+        once: true,
+      },
+      {
         id: "fort-halls",
         text: "Patriarch and Matriarch Halls, for the Origin Spark and Cradle",
         tier: 15,
@@ -635,6 +651,7 @@ export const PATHS: Path[] = [
       "points",
       "tree",
       "factory",
+      "martyr",
     ],
   },
   {
@@ -888,11 +905,11 @@ export const PATHS: Path[] = [
             why: "Take one more Remnant and Double. The mods stack, and so do the loot and the danger.",
           },
         ],
-        pick: "Chests until your resistances are capped, then try Remnants one at a time.",
+        pick: "Chests until your resistances are capped, then try Remnants one at a time. A rare one with ten runes can offer a Boon: a permanent bonus that can't be bought, so take it.",
         undo: "free",
       },
     ],
-    sources: ["expedition", "start", "domistae", "points"],
+    sources: ["expedition", "boons", "start", "domistae", "points"],
   },
   {
     id: "ritual",
