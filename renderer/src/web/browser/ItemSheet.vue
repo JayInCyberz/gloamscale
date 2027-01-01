@@ -276,7 +276,12 @@
         <section v-if="jewel" data-test="jewel-fit">
           <h2>On your build</h2>
           <p class="tnum text-gray-100">
-            About {{ sayGain(jewel.gain) }}, with your whole build counted.
+            About {{ sayGain(jewel.gain) }},
+            {{
+              jewel.guess
+                ? "off your panel and the weapons you read in. What the jewels you wear give isn't known, so compare it with the weakest."
+                : "with your whole build counted."
+            }}
           </p>
           <p v-if="jewel.weakest" class="tnum text-gray-300">
             {{
@@ -295,6 +300,7 @@
             }}
           </p>
         </section>
+        <jewel-lines v-if="isPlainJewel(item)" :item="item" />
         <augment-fit :name="item.info.refName" />
         <material-fit :name="item.info.refName" />
         <orb-fit :name="item.info.refName" />
@@ -680,6 +686,7 @@ import { sayOmen, sayThing } from "../gloam/omens";
 import { loadSays } from "../gloam/says";
 import { bossBehind } from "../gloam/bosses";
 import { sayUnidentified } from "../gloam/unidentified";
+import JewelLines from "../gloam/JewelLines.vue";
 import JewelNext from "../gloam/JewelNext.vue";
 import KeyBox from "../gloam/KeyBox.vue";
 import { sayCombine } from "../gloam/combine";
