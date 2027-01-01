@@ -18,7 +18,14 @@ import {
   WornItem,
 } from "./config";
 import { givesOf } from "./build";
-import { armourTakes, type Bulk, bulkAfter, bulkIn, evadeChance } from "./bulk";
+import {
+  armourTakes,
+  type Bulk,
+  bulkAfter,
+  bulkIn,
+  bulkOf,
+  evadeChance,
+} from "./bulk";
 import { spellPower } from "./spell-damage";
 import type { Full } from "./full-damage";
 import type { PlayStyle } from "./style";
@@ -110,7 +117,11 @@ export function bulkSwap(
   come: Array<{ text?: string; mods: ScoredMod[] }>,
 ): Swapped | undefined {
   const armour = (w: WornItem) => BULKY.test(w.slot);
-  if ([...come, ...gone.filter(armour)].some((p) => !p.text)) return undefined;
+  const bare = (text?: string) =>
+    !text || !Object.values(bulkOf(text)).some(Boolean);
+  // a piece of armour whose numbers aren't known would look like none at all
+  if (gone.some((w) => armour(w) && bare(w.text))) return undefined;
+  if (gone.some(armour) && come.some((p) => bare(p.text))) return undefined;
   const of = (p: { text?: string; mods: ScoredMod[] }) =>
     bulkIn(p.text, p.mods, esIn);
   return bulkAfter(me.stats, me.worn.map(of), gone.map(of), come.map(of));

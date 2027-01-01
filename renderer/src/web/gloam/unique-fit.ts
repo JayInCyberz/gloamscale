@@ -1,11 +1,13 @@
 // Unique items tried on your build, with middle rolls: which ones your budget buys
 // that leave you better off than the piece you wear in that slot.
+import { ITEM_BY_REF } from "@/assets/data";
 import { type ParsedItem, parseClipboard } from "@/parser";
 import { scoreMods, slotsFor } from "./build";
 import type { GloamConfig } from "./config";
 import { classNow } from "./profiles";
 import { compareWeapons, critNow, damageOf } from "./damage";
 import { meOf, triedOn } from "./full-damage";
+import { withTop } from "./bulk";
 import { both, type Gain, gainOf, hasCatch } from "./gains";
 import { settleRolls } from "./pob";
 import { textOf, type Unique, uniquesFor } from "./pieces";
@@ -84,20 +86,41 @@ function guessOf(
     : undefined;
   if (mine && !row) return null;
   const me = { ...meOf(cfg), full: undefined, guard: undefined };
-  return gainOf(me, slot, scoreMods(item), row?.more ?? null);
+  const [base] =
+    ITEM_BY_REF("ITEM", item.info.unique?.base ?? item.info.refName) ?? [];
+  return gainOf(
+    me,
+    slot,
+    scoreMods(item),
+    row?.more ?? null,
+    withTop(item.rawText, base?.armour),
+  );
 }
 
 export function rankUniques(
   cfg: GloamConfig,
   priceOf: (name: string, base: string) => number | null,
   budget: number,
-): { rows: UniqueTry[]; left: number } {
+): {
+  rows: UniqueTry[];
+  left: number;
+  /** slots it can't compare with, since what you wear there isn't known */
+  unseen: string[];
+} {
   let left = 0;
+  const unseen: string[] = [];
   const code = Boolean(cfg.character?.code);
   const names = new Set(cfg.worn.map((w) => w.name));
   const rows = SLOTS.flatMap((slot): UniqueTry[] => {
-    // an empty hand can be empty on purpose
-    if (!cfg.worn.some((w) => w.slot === slot) && /hand$/.test(slot)) return [];
+    if (!cfg.worn.some((w) => w.slot === slot)) {
+      // an empty hand can be empty on purpose
+      if (/hand$/.test(slot)) return [];
+      // your sums have that piece in them already, so nothing adds to them
+      if (!code) {
+        unseen.push(slot);
+        return [];
+      }
+    }
     const all = uniquesFor(slot, classNow(cfg) ?? "", cfg.level).flatMap(
       (u) => {
         const ex = priceOf(u.name, u.base);
@@ -138,7 +161,7 @@ export function rankUniques(
     });
   });
   return left
-    ? { rows: [], left }
-    : { rows: rows.sort((a, b) => both(b.gain) - both(a.gain)), left };
+    ? { rows: [], left, unseen }
+    : { rows: rows.sort((a, b) => both(b.gain) - both(a.gain)), left, unseen };
 }
 const worth = (g: Gain | null) => (g ? both(g) : 0);

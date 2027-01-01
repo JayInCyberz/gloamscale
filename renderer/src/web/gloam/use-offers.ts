@@ -152,7 +152,7 @@ export const useOffers = createGlobalState(() => {
   const uniques = computed(() =>
     (trying.value || !cfg.value.character?.code) && listed.value && ready.value
       ? rankUniques(cfg.value, uniqueEx, cfg.value.budgetEx || 1)
-      : { rows: [], left: 0 },
+      : { rows: [], left: 0, unseen: [] },
   );
   const left = computed(
     () =>
@@ -211,7 +211,7 @@ export const useOffers = createGlobalState(() => {
         price: `about ${fmtEx(r.ex)}`,
         ex: r.ex,
         gain: r.gain,
-        about: `Unique ${r.base}, tried with middle rolls: ${r.lines.join(", ")}.${r.gain.whole ? "" : " Only its resistances, life, damage, speed and crit are counted."}`,
+        about: `Unique ${r.base}, tried with middle rolls: ${r.lines.join(", ")}.${r.gain.whole ? "" : " Only its resistances, life, armour, evasion, shield, damage, speed and crit are counted."}`,
         lack: lackOf(r.slot, r.text),
       })),
       // one for each piece: a second would take the first one's place
@@ -259,5 +259,18 @@ export const useOffers = createGlobalState(() => {
   function forget() {
     for (const id in found) delete found[id];
   }
-  return { found, steps, me, offers, bids, forget, trying, left, trySmall };
+  /** where uniques couldn't be held against anything */
+  const unseen = computed(() => uniques.value.unseen);
+  return {
+    found,
+    steps,
+    me,
+    offers,
+    bids,
+    forget,
+    trying,
+    left,
+    trySmall,
+    unseen,
+  };
 });
