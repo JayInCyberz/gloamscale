@@ -1,3 +1,7 @@
+**1.229: What holds now and then isn't always on**
+
+- **Fix: mods that hold only now and then no longer count as always on.** 40 lines, all on unique items, were taken for plain numbers, such as "150% increased Global Evasion Rating when on Low Life" (Starkonja's Head), "Gain 20% of Damage as Extra Cold Damage against Frozen targets" (Riptide), or "Critical Hits Break 625 Armour", which even stood in the table as armour for you. All 499 uniques and the game's own list of mods were run through the app again.
+
 **1.228: Good items are priced by their own tiers**
 
 - **A good item is no longer priced by the cheapest junk.** The trade site shows the cheapest first, so of 5,376 amulets with spirit and resistance the app only saw the bargain bin, and a better amulet came out at 2 exalted. It now asks for items at your own tiers first, and looks at weaker ones only when there are none. Goes for rings, amulets, belts, armour and weapons, and for the bargain finder too.
