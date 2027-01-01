@@ -74,13 +74,7 @@ import { computed, shallowRef } from "vue";
 import type { ParsedItem } from "@/parser";
 import ItemArt from "@/web/ui/ItemArt.vue";
 import { AppConfig } from "../Config";
-import {
-  MARK_SOURCES,
-  midRoll,
-  noVial,
-  vialsFor,
-  weakestSuffix,
-} from "./bloodmarks";
+import { MARK_SOURCES, noVial, vialsFor, weakestSuffix } from "./bloodmarks";
 import type { FitResult } from "./build";
 import { tagsOf } from "./craft";
 import { sayGain } from "./gains";
@@ -124,7 +118,7 @@ const known = computed(() => {
   const out = new Map<string, { say: string; good: boolean }>();
   for (const p of open.value ? picks.value : [])
     for (const m of p.mods) {
-      const g = linesGain(cfg.value, m.map(midRoll));
+      const g = linesGain(cfg.value, m);
       const seen = g && ((g.damage ?? 0) > SEEN || (g.survival ?? 0) > SEEN);
       out.set(m.join(), {
         good: Boolean(seen),

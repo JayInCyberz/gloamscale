@@ -1,3 +1,7 @@
+**1.189: What a Bloodvial or an essence does for you**
+
+- Check a Bloodvial or an essence and the Item page shows what it can put on each piece you wear, what that does for your build, whether your own piece can take it, and how it works. Before, it had a price and nothing else.
+
 **1.188: Bloodmarks, and tablets judged by more of their lines**
 
 - **Bloodmarks**, the crafting of this league, were nowhere in the app. Craft a piece and the Item page (rare items of item level 65 and up) now name the Bloodvial that fits the slot, its price today, every mod it can become, what that does for your build where the numbers can show it, and the suffix you would miss least. It works once per item and can't be undone, and the page says so.

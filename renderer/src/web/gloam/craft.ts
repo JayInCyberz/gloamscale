@@ -229,6 +229,22 @@ export const landing = (setAt: number, itemClass: string, weapon: boolean) =>
 
 const canSpawn = (raw: RawMod, tags: string[]) => hasTag(raw[5], tags);
 
+/** What an essence puts on each kind of item; null for anything else */
+export function essenceMods(name: string) {
+  if (!DATA) return null;
+  const swaps = DATA.swap.find(([n]) => n === name);
+  const at = swaps ?? DATA.essences.find(([n]) => n === name);
+  if (!at) return null;
+  const on = Object.entries(at[1]).map(([kind, i]) => ({
+    kind,
+    mods: [DATA!.mods[i][4]],
+  }));
+  return { on, swaps: Boolean(swaps) };
+}
+
+/** every kind of base with its tags: ["Boots", ["armour", "boots", "dex_armour"]] */
+export const allSets = () => DATA?.sets ?? [];
+
 /** what the tables call the base: ["armour", "boots", "dex_armour"] */
 export const tagsOf = (base: string): string[] | null => {
   const at = setAtOf(base);
