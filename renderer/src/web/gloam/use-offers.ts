@@ -1,15 +1,17 @@
 // What your searches found so far, for every slot, by what a coin of it buys.
-import { computed, shallowReactive, shallowRef } from "vue";
+import { computed, shallowReactive, shallowRef, watch } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import { AppConfig } from "../Config";
 import { anoints, loadAnoints, pickAnoints, rankAnoints } from "./anoint";
-import { Bid, gainOf, pickOne, rankBids, survivalOf } from "./gains";
+import { Bid, gainOf, sayGain, pickOne, rankBids, survivalOf } from "./gains";
 import { PER_PIECE, rankCatalysts } from "./catalysts";
 import { outIsBlind, PLAIN, rankRunes } from "./rune-swaps";
 import { attributesOf, lacksWith, meOf, addsOf } from "./full-damage";
 import { ownName, sayLack } from "./lacks";
+import { rankSure } from "./sure";
+import { wornText } from "./open-item";
 import type { ShopResult } from "./shop";
-import { suggest } from "./suggest";
+import { inText, suggest } from "./suggest";
 import { useCraft } from "./use-craft";
 import { useGearPlan } from "./use-gear-plan";
 import { num, useMoney } from "./useMoney";
@@ -119,8 +121,32 @@ export const useOffers = createGlobalState(() => {
       ? rankCatalysts(cfg.value, itemEx, cfg.value.budgetEx || 1)
       : { slots: [], left: 0 },
   );
+  /** what each piece says, for trying it without one of its mods */
+  const texts = shallowRef<Record<string, string>>({});
+  watch(
+    [trying, () => cfg.value.worn, () => cfg.value.character?.code],
+    async () => {
+      if (!trying.value) return;
+      const read = await Promise.all(
+        cfg.value.worn.map(async (w) => [
+          w.slot,
+          await wornText(cfg.value, w.slot).catch(() => null),
+        ]),
+      );
+      texts.value = Object.fromEntries(read.filter(([, t]) => t));
+    },
+  );
+  const sure = computed(() =>
+    trying.value && ready.value
+      ? rankSure(cfg.value, texts.value, itemEx, cfg.value.budgetEx || 1)
+      : { rows: [], left: 0 },
+  );
   const left = computed(
-    () => swaps.value.left + (points.value?.left ?? 0) + quality.value.left,
+    () =>
+      swaps.value.left +
+      (points.value?.left ?? 0) +
+      quality.value.left +
+      sure.value.left,
   );
   const small = computed((): Bid[] => {
     if (left.value) return [];
@@ -164,6 +190,23 @@ export const useOffers = createGlobalState(() => {
             ]
           : [];
       }),
+      // one for each piece: a second would take the first one's place
+      ...cfg.value.worn.flatMap((w): Bid[] => {
+        const r = pickOne(sure.value.rows.filter((x) => x.slot === w.slot));
+        return r
+          ? [
+              {
+                id: `sure-${w.slot}`,
+                slot: `Mod on your ${inText(w.slot)}`,
+                name: r.name,
+                price: fmtEx(r.ex),
+                ex: r.ex,
+                gain: r.gain,
+                about: `${r.lines.join(", ")}, every time. One of its ${r.of} mods goes at random, and that is counted. The worst to lose is ${r.worst.mod}: ${sayGain(r.worst.gain)} then. It can't be undone.`,
+              },
+            ]
+          : [];
+      }),
       ...(best
         ? [
             {
@@ -186,7 +229,7 @@ export const useOffers = createGlobalState(() => {
 
   const offers = computed(() => market.value.length);
   const bids = computed(() =>
-    rankBids([...market.value, ...small.value, ...runes.value], 9),
+    rankBids([...market.value, ...small.value, ...runes.value], 12),
   );
 
   function forget() {

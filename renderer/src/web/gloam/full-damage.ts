@@ -396,19 +396,27 @@ export function fullOf(
   cfg: GloamConfig,
   kind: "compare" | "guard" = "compare",
 ): Full {
-  return (pieces, set) => {
-    const skills = skillsOf(cfg)?.skills;
-    if (!skills) return undefined;
-    const second = set
-      ? set === 2
-      : pieces.every((p) => p.slot.startsWith("Set II "));
-    const skill = pickSkill(skills, cfg, second ? 2 : undefined);
-    if (!skill) return undefined;
-    const id = pieces
-      .map((p) => `${p.slot}=${hash(p.text ?? "")}${p.runes ? "r" : ""}`)
-      .join("|");
-    return num(about(cfg, skill, { kind, what: pieces, second }, id));
-  };
+  return (pieces, set) => num(triedOn(cfg, pieces, kind, set));
+}
+/** The same, with null where the engine can't say and undefined while it works */
+export function triedOn(
+  cfg: GloamConfig,
+  pieces: EnginePiece[],
+  kind: "compare" | "guard" = "compare",
+  set?: 1 | 2,
+): number | null | undefined {
+  const skills = skillsOf(cfg)?.skills;
+  if (!skills) return undefined;
+  const second = set
+    ? set === 2
+    : pieces.every((p) => p.slot.startsWith("Set II "));
+  const skill = pickSkill(skills, cfg, second ? 2 : undefined);
+  if (!skill) return undefined;
+  const id = pieces
+    .map((p) => `${p.slot}=${hash(p.text ?? "")}${p.runes ? "r" : ""}`)
+    .join("|");
+  return about(cfg, skill, { kind, what: pieces, second }, id) as
+    number | null | undefined;
 }
 /** What your second weapon set does beside your main skill: 1 = as much, 0 = no damage */
 export function secondShare(cfg: GloamConfig): number {
