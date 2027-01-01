@@ -1,3 +1,9 @@
+**1.208: What every currency and key does, and which ones to sell**
+
+- **Check any currency, key or fragment and the Item page says what it does.** About 100 of the 204 that are traded showed only a price: Orbs of Sacrifice, Vaal infusers, Sagas, Starlit Ores, Reliquary Keys, Calamity Fragments, Jeweller's Orbs and more. The words are the game's own. The search (Ctrl + K) has them too.
+- What costs more than your budget for a whole upgrade says so: "one to sell, not to use". Before, only some omens did. With an Ancient Jawbone at 7 divine the page showed what it could add to your dagger, and nothing about its price.
+- Two splinters that no longer do anything since an update say that as well.
+
 **1.207: Sure mods in Most for your money, without a build code**
 
 - "Most for your money" names sure mods without a build code too: Perfect and special essences and Alloys are tried on the very pieces you read in, off your weapons and your panel. What the mod adds, less what you lose on average for the one it takes out, and which of yours would hurt most to lose. Character, What to fix. It needs no press there, since nothing has to be worked out by the engine.

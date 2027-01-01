@@ -1,5 +1,6 @@
 // Words of crafting and combat, for the search. What each orb does comes from
 // craft.ts, so the two never say different things.
+import { saysOf } from "./says";
 import { CRAFT_OMENS } from "./bench";
 import { orbDoes } from "./craft";
 import { WORDS } from "./why";
@@ -128,11 +129,11 @@ export function whatDoes(name: string): string {
       return `The next Perfect Essence takes a ${side}, so your ${rest} are safe.`;
     return "";
   }
-  if (/^Omen/.test(name)) return "";
+  if (/^Omen/.test(name)) return saysOf(name);
   if (/Essence| Alloy$|(^| )(Rib|Jawbone|Collarbone)$/.test(name))
     return orbDoes(name);
   if (ORBS.includes(name)) return orbDoes(name);
-  return "";
+  return saysOf(name);
 }
 
 /** crafting items worth finding even before prices have loaded */
