@@ -1,3 +1,9 @@
+**1.206: Levels of all attack skills count, and bases you can really find**
+
+- Fix: "+ to Level of all Attack Skills" and "+ to Level of all Skills" counted for almost nothing on a melee or projectile build, because the app took them for spell levels. They count like your own skill levels now, in the fit, the gain, crafting and the build planner. And attack levels no longer count for spells.
+- Fix: Craft could tell you to start from a Kinetic, Biostatic, Vitalic or other ring, amulet or belt that only the Genesis Tree makes, out of a Wombgift. Those 14 bases are no longer recommended; pick one and the page says where it comes from.
+- Without a build code, "A mod that always lands?", the bases and the materials on the Item page now count damage too, off the weapons you read in: a Perfect Essence of Ice on a dagger about 18% more damage, a Swift Alloy on a ring about 8%. Of those that do the same, the cheapest comes first.
+
 **1.205: Built-in lines and sure mods count without a build code**
 
 - Fix: with only your panel and your gear read in, Craft started every ring from the base you wear, so it could begin with an Iron Ring while lightning stood at 2%. What is built into rings, amulets and belts now counts by your resistances, life and energy shield, and Craft starts from the best one.

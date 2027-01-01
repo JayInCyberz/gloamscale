@@ -621,6 +621,9 @@ export interface ScoredMod {
   implicit?: true;
 }
 
+/** every attack uses one of these, and "all Skills" is everybody's */
+export const ALL_SKILLS = /to Level of all (Attack )?Skills$/;
+
 /** "left ring" inside a sentence, but "Set I main hand" keeps its capitals */
 /** gloves and boots are worn as a pair: "your gloves have", "your belt has" */
 export const isPair = (slot: string) => /^(gloves|boots)$/i.test(slot);

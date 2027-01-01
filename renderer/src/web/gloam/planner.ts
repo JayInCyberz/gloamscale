@@ -23,6 +23,7 @@ import {
   resOf,
   type WornItem,
   wornFrom,
+  weightOf,
 } from "./build";
 import { pieceOf } from "./guide";
 import { settleRolls } from "./pob";
@@ -262,7 +263,7 @@ export function byWeight(
         (l.els.length
           ? l.els.reduce((b, el) => b + (weights[RES_KEY[el]] ?? 0), 0)
           : l.key
-            ? (weights[l.key] ?? 0)
+            ? weightOf(l, weights)
             : 0) *
           l.quality,
       0,

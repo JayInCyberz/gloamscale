@@ -148,6 +148,24 @@ export function basesFor(kind: string): Base[] {
 
 /** only ever found as a unique */
 const NEVER_WHITE = new Set(["Ring", "Golden Visage"]);
+/** Only the Genesis Tree makes these, out of Wombgifts. ConquestCapped
+ * (12 December 2026), expcarry (10 August 2026) and GamesFuze agree. */
+export const TREE_ONLY = new Set([
+  "Biostatic Ring",
+  "Vitalic Ring",
+  "Mnemonic Ring",
+  "Kinetic Ring",
+  "Oneiric Ring",
+  "Grasping Ring",
+  "Lament Amulet",
+  "Portent Amulet",
+  "Absent Amulet",
+  "Corona Amulet",
+  "Stalking Belt",
+  "Invoking Belt",
+  "Sinew Belt",
+  "Forking Belt",
+]);
 export interface BasePick {
   /** they suit your class and level, the best first */
   yours: Base[];
@@ -172,6 +190,7 @@ export function basePicks(
     .filter(
       (b) =>
         have.has(b.name) &&
+        !TREE_ONLY.has(b.name) &&
         b.level <= level &&
         (suits(b, className) ||
           (own != null && b.needs.every((n, i) => n <= own[i]))),
@@ -236,7 +255,10 @@ export function bestBase(
   hands: string[] = [],
 ): Base | null {
   const can = basesFor(kind).filter(
-    (b) => b.level <= Math.max(1, level) && usedWith(b, hands),
+    (b) =>
+      b.level <= Math.max(1, level) &&
+      !TREE_ONLY.has(b.name) &&
+      usedWith(b, hands),
   );
   const fit = can.filter((b) => suits(b, className));
   return (

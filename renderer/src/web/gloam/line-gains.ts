@@ -1,10 +1,11 @@
 // What the mods of a coin or a jewel do for your whole build. The engine counts
 // them as if they were on you, which gives the same as wearing the piece.
-import type { Element, GloamConfig } from "./config";
+import type { GloamConfig } from "./config";
 import { lineAdds, meOf, pickSkill, skillsOf } from "./full-damage";
-import { both, type Gain, survivalOf } from "./gains";
-import { elementsOf } from "./build";
-import { settleRolls } from "./pob";
+import { both, type Gain, gainOf } from "./gains";
+import { scoreMods } from "./build";
+import { parseClipboard } from "@/parser";
+import { settleRolls, withHeadings } from "./pob";
 
 /** under this a mod does nothing worth a word */
 export const SEEN = 0.002;
@@ -35,28 +36,28 @@ export function linesGain(cfg: GloamConfig, lines: string[]): Gain | undefined {
     : { damage, survival, whole: true };
 }
 
+const EXTRA = /^Gain ([\d.]+)% of Damage as Extra \w+ Damage$/;
 /**
- * The same without your build's code: resistances, life and energy shield are
- * counted off your panel, the rest has no number. null when none of it helps.
+ * The same without your build's code: resistances, life and energy shield count
+ * off your panel, damage off the weapons you read in, the rest has no number. null when none of it helps.
  */
 export function linesGuess(cfg: GloamConfig, lines: string[]): Gain | null {
-  const res: Partial<Record<Element, number>> = {};
-  let life = 0;
-  let es = 0;
-  for (const line of lines.map(settleRolls)) {
-    const m = /^\+?([\d.]+)(%?) to (.+)$/.exec(line.trim());
-    if (!m) continue;
-    const n = Number(m[1]);
-    if (m[2]) {
-      for (const el of elementsOf(`#% to ${m[3]}`))
-        res[el] = (res[el] ?? 0) + n;
-    } else if (m[3] === "maximum Life") life += n;
-    else if (m[3] === "maximum Energy Shield") es += n;
-    // 1 strength is 2 life
-    else if (/^(Strength|all Attributes)$/.test(m[3])) life += 2 * n;
-  }
-  const survival = survivalOf(meOf(cfg), { res, life, es });
-  return survival ? { damage: null, survival } : null;
+  if (!lines.length) return null;
+  // read like the mods of a piece that fills an empty slot
+  const item = parseClipboard(
+    withHeadings(
+      `Item Class: Rings\nRarity: Rare\nNew Loop\nIron Ring\n--------\nItem Level: 80\n--------\n${lines.map(settleRolls).join("\n")}`,
+    ),
+  );
+  if (item.isErr()) return null;
+  const gain = gainOf(meOf(cfg), "", scoreMods(item.value));
+  // a share of every hit on top, whatever you hit with
+  const extra = lines
+    .map(settleRolls)
+    .reduce((a, l) => a + Number(EXTRA.exec(l)?.[1] ?? 0), 0);
+  if (extra && gain.damage != null)
+    gain.damage = (1 + gain.damage) * (1 + extra / 100) - 1;
+  return Math.abs(both(gain)) > 1e-6 ? gain : null;
 }
 
 /** One name, three rings: the Two-Stone Ring comes with any two of the elements */

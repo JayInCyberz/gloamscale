@@ -14,6 +14,7 @@ import { type PlayStyle, styleOf, uselessFor } from "./style";
 import { judge } from "./risk";
 import { topRoll } from "./tiers";
 import {
+  ALL_SKILLS,
   Element,
   ELEMENTS,
   GloamConfig,
@@ -369,6 +370,21 @@ export const forYou = (mods: ScoredMod[], s: PlayStyle): ScoredMod[] =>
     return { ...m, key: ruleFor(ref)?.[0] ?? null };
   });
 
+/** What you want a mod, 0 to 5. Levels of all attack skills, or of all skills,
+ * are worth as much as those of the kind of skill you use. */
+export function weightOf(
+  m: Pick<ScoredMod, "key" | "text">,
+  weights: Record<string, number>,
+): number {
+  if (!m.key) return 0;
+  const own = weights[m.key] ?? 0;
+  const all = m.key === "skillLevel" && ALL_SKILLS.exec(m.text);
+  if (!all) return own;
+  const kinds = ["meleeLevel", "projLevel"];
+  if (!all[1]) kinds.push("minionLevel", "skillLevel");
+  return Math.max(...kinds.map((k) => weights[k] ?? 0));
+}
+
 /** `base` is the resistance without the item in that slot. Resistance past 75% counts for nothing. */
 export const fitOf = (...on: Parameters<typeof fitParts>) =>
   round1(fitParts(...on).reduce((a, p) => a + p.points, 0));
@@ -414,7 +430,7 @@ export function fitParts(
       ];
     }
     if (!m.key) return [];
-    const weight = weights[m.key] ?? 0;
+    const weight = weightOf(m, weights);
     return [{ mod: m, weight, points: weight * m.quality, wasted: false }];
   });
 }
