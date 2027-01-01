@@ -858,6 +858,7 @@ describe("a campaign code that names no resistance penalty", () => {
 
 it("ticks the campaign bonuses that the tree says you took", () => {
   expect(takenIn([1, 34570, 55625])).toEqual(["beira", "blight"]);
+  expect(takenIn([1, 44745])).toEqual(["boon-vorana"]);
   expect(takenIn([1, 2])).toEqual([]);
 });
 

@@ -412,6 +412,17 @@ export function gemBuys(
       });
   }
 
+  /** what a new skill asks of your attributes, when that holds you back */
+  const needsOf = (name: string, buy: { n: number; held?: number }) => {
+    const asks = gemAsks(name, buy.held ?? buy.n, who.stats);
+    if (!buy.held) return / first\.$/.test(asks) ? asks : "";
+    const ex = priceOf(uncutFor(name, buy.held));
+    return `Your attributes carry it up to level ${buy.n}. ${asks}${
+      ex != null && ex <= budget && ex < (priceOf(uncutFor(name, buy.n)) ?? 0)
+        ? ` The gem for that costs less, so get the attributes first if you can.`
+        : ""
+    }`;
+  };
   for (const [name, why] of [
     ["Blade of Night", "Every guide clears maps with it."],
     ["Shadow Assault", "Every guide uses it on bosses."],
@@ -424,11 +435,8 @@ export function gemBuys(
       gem: name,
       buy: uncutFor(name, buy.n),
       ex: buy.ex,
-      what: [
-        "Cut it from this gem.",
-        gemAsks(name, buy.held ?? buy.n, who.stats),
-      ]
-        .filter((x) => x && !x.endsWith("which you have."))
+      what: ["Cut it from this gem.", needsOf(name, buy)]
+        .filter(Boolean)
         .join(" "),
       why,
       worth: 60,
@@ -444,9 +452,9 @@ export function gemBuys(
       ex: buy.ex,
       what: [
         "While it runs, every attack counts as made from Stealth.",
-        gemAsks("Eclipse", buy.held ?? buy.n, who.stats),
+        needsOf("Eclipse", buy),
       ]
-        .filter((x) => x && !x.endsWith("which you have."))
+        .filter(Boolean)
         .join(" "),
       why: "The whole build turns on it, so it comes before any upgrade.",
       worth: 100,

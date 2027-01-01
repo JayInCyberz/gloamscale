@@ -253,9 +253,47 @@ export const CAMPAIGN: CampaignBonus[] = [
   },
 ];
 
+/** What a Boon is for, by its name on a Remnant: each once per character */
+const boon = (
+  name: string,
+  gives: string,
+  res: boolean,
+  node?: number,
+): LaterBonus => ({
+  id: `boon-${name.toLowerCase()}`,
+  where: "Expedition, a rare Remnant with ten runes",
+  what: `${name}'s Boon`,
+  gives,
+  res,
+  node,
+});
+
+export type LaterBonus = Omit<CampaignBonus, "act">;
+
+/** Permanent bonuses that only the endgame has */
+export const AFTER: LaterBonus[] = [
+  {
+    id: "martyr",
+    where: "Site of the Chosen, behind the Origin Tower",
+    what: "Claim the Martyr's blessing, once the Arbiter of Ash is beaten",
+    gives: "1 passive point",
+    res: false,
+  },
+  boon("Olroth", "1 weapon set point", false),
+  boon("Vorana", "+5% to fire, cold and lightning resistance", true, 44745),
+  boon("Uhtred", "+10 Spirit", false, 7753),
+  boon("Medved", "5% increased maximum life and mana", false, 57906),
+];
+
+/** The bonus a Remnant's reward is, if it is one */
+export const boonNamed = (name: string) =>
+  AFTER.find((b) => b.id.startsWith("boon-") && b.what === name) ?? null;
+
 /** Which of them a passive tree says you took; none when it lists no such thing,
  * because then it only doesn't know */
 export const takenIn = (nodes: Iterable<number>): string[] => {
   const own = new Set(nodes);
-  return CAMPAIGN.filter((c) => c.node && own.has(c.node)).map((c) => c.id);
+  return [...CAMPAIGN, ...AFTER]
+    .filter((c) => c.node && own.has(c.node))
+    .map((c) => c.id);
 };
