@@ -757,7 +757,7 @@ export const PATHS: Path[] = [
           },
           {
             n: "Sell it",
-            why: "It was worth about 6 Divine Orbs on 27 December. Check the price before you list it.",
+            why: "It brings several Divine Orbs. Today's price stands under Bosses and Ritual.",
           },
         ],
         pick: "Use the first for the quest. Sell the next ones until you beat Xesht safely.",

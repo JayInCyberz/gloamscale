@@ -1,3 +1,9 @@
+**1.186: What each farm's goods sell for now**
+
+- New: each farm shows what its goods sell for now, the dearest first, and how many kinds are only worth selling in stacks. For essences, Abyss, Breach catalysts and Ritual omens. (Farm, Where to farm)
+- Fix: the essence farm said to sell Battle, Opulence, Ruin and the resistance essences first. On real trades of January 1 Ruin and the resistance ones brought about 3 exalted, while Essence of Horror brought about 410 and Hysteria about 210. The fixed tip is gone.
+- Fix: the income of the Ritual farm moved with the price of omens that only the Abyss drops, such as Omen of Light. It goes by Ritual's own omens now.
+
 **1.185: Aldur's Legacy before a Boon, free weapon set points**
 
 - Fix: 1.184 told you to take a Boon over everything else. The same rare Remnants can offer Aldur's Legacy, which sold for about 280 divine on January 1. A reward that sells for 5 divine or more now comes first ("take it: sells for more than a Boon is worth"); a Boon still beats everything cheaper. (In game; Farm, XP and campaign)

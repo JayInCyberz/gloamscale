@@ -133,7 +133,6 @@ export const FARMS: Farm[] = [
       "Roll waystones to three mods, which fits two tablets.",
       "Use a Vaal Orb on essences you don't want. Free the rest.",
       "Turn three spare essences into one at the Forgemaster's Bench.",
-      "Sell Battle, Opulence, Ruin and the resistance ones first. They hold value best.",
       "Atlas: Overlord's Domain adds an essence when the map has a powerful boss.",
     ],
     doubt:
@@ -204,7 +203,7 @@ export const FARMS: Farm[] = [
     steps: [
       "Follow Amanamu on the Abyss tree.",
       "Close every Pit. Go down whenever a way into the Depths opens.",
-      "Sell the Kulemak invitations and Omens. Invitations made up 41% of the value.",
+      "Sell the Kulemak invitations and Omens.",
     ],
     doubt: "The author calls 20 maps an early result, so it may be luck.",
     sources: ["foeAbyss", "ccStart", "vtomes"],
@@ -256,7 +255,9 @@ export const FARMS: Farm[] = [
   },
   {
     id: "ritual",
-    goods: /^Omen of /,
+    // the ones Ritual sells; those for bones come from the Abyss
+    goods:
+      /^Omen of .*(Erasure|Annulment|Chance|Sanctification|Whittling|the Blessed|Crystallisation|Exaltation|Amelioration|Resurgence|Refreshment|the Ancients|Bartering|Gambling)$/,
     art: "Ritual Tablet",
     name: "Ritual for Omens",
     tier: 15,
@@ -415,6 +416,33 @@ export const ageText = (date: string, now = Date.now()) => {
 /** the newest page decides: past three weeks the whole list needs a fresh look */
 export const isStale = (now = Date.now()) =>
   Math.min(...Object.values(SOURCES).map((s) => ageDays(s.date, now))) > 21;
+
+/**
+ * What of its goods pays now, the dearest first, and how many kinds bring next to
+ * nothing. In divines, like the rows. What is hardly traded next to the rest is left
+ * out of the first: its price hangs on a few odd sales.
+ */
+export function sellsNow(
+  farm: Farm,
+  rows: Array<Pick<ExchangeRow, "name" | "value" | "volume">>,
+  /** a divine in exalted */
+  divine: number,
+  most = 8,
+) {
+  const own = rows
+    .filter((r) => farm.goods?.test(r.name) && r.value > 0)
+    .sort((a, b) => b.value - a.value);
+  const busy = Math.max(...own.map((r) => r.volume)) * 0.003;
+  const scraps = own.filter((r) => r.value * divine < SCRAP);
+  return {
+    best: own
+      .filter((r) => r.value * divine >= SCRAP && r.volume >= busy)
+      .slice(0, most),
+    scraps: scraps.length,
+  };
+}
+/** in exalted: one of these is not worth a listing of its own */
+export const SCRAP = 2;
 
 /** measured on real trades: smaller moves come and go from day to day */
 const NOTABLE = 0.1;
