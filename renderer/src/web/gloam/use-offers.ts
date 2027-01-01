@@ -135,7 +135,7 @@ export const useOffers = createGlobalState(() => {
       : null;
   });
   const quality = computed(() =>
-    trying.value
+    trying.value || !cfg.value.character?.code
       ? rankCatalysts(cfg.value, itemEx, cfg.value.budgetEx || 1)
       : { slots: [], left: 0 },
   );
