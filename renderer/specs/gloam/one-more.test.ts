@@ -2,9 +2,10 @@ import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { init } from "@/assets/data";
 import { parseClipboard } from "@/parser";
-import { defaultGloam, wornFrom } from "@/web/gloam/build";
-import { setCraftData } from "@/web/gloam/craft";
+import { defaultGloam, evaluateFit, wornFrom } from "@/web/gloam/build";
+import { adviseCraft, setCraftData } from "@/web/gloam/craft";
 import { oneMore } from "@/web/gloam/one-more";
+import { wornText } from "@/web/gloam/open-item";
 import { withHeadings } from "@/web/gloam/pob";
 import { suggest } from "@/web/gloam/suggest";
 import { setTiers } from "@/web/gloam/tiers";
@@ -80,5 +81,17 @@ describe("room for one more mod", () => {
       (s) => s.want?.slot === "Left ring",
     );
     expect(Boolean(step)).toBe(!swapped);
+  });
+  it("opens the piece itself, from the copy or from the build's code", async () => {
+    const cfg = defaultGloam();
+    cfg.worn = [worn(FOUR)];
+    expect(await wornText(cfg, "Left ring")).toContain("Grim Loop");
+    expect(await wornText(cfg, "Right ring")).toBeNull();
+    // crafting on what you wear ends in wearing it, never in listing it
+    const fit = evaluateFit(ring(FOUR), cfg);
+    expect(fit.own).toBe(true);
+    cfg.res = { fire: 20, cold: 20, lightning: 20, chaos: 0 };
+    const advice = adviseCraft(ring(FOUR), fit, cfg, price, null)!;
+    expect(advice.route?.kind).toBe("own");
   });
 });

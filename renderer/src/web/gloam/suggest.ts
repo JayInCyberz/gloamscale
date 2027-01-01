@@ -82,6 +82,8 @@ export interface Suggestion {
   count?: number;
   /** the page that says which one, or where */
   on?: "tree" | "gems";
+  /** the piece you wear in this slot has the answer on its Item page */
+  look?: string;
 }
 
 export const CATEGORY: Record<string, ItemCategory> = {
@@ -719,10 +721,11 @@ function plan(
               .join(", ")}.`
           : ""
       }`,
-      because: `An Exalted Orb adds a random mod and takes nothing away, so the piece can't get worse. Rough odds: the game doesn't publish the real ones. Hold Alt over the piece in the game to see how many mods it has; on a full one the orb just doesn't work.`,
+      because: `An Exalted Orb adds a random mod and takes nothing away, so the piece can't get worse. Rough odds: the game doesn't publish the real ones. Hold Alt over the piece in the game to see how many mods it has; on a full one the orb just doesn't work. Look at it weighs the other ways too, such as a bone first.`,
       gains: [],
       buy: orb,
       count: more[0].free,
+      look: more[0].slot,
     });
   }
 

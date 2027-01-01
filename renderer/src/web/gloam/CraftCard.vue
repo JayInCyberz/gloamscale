@@ -98,7 +98,7 @@ const { fmtEx } = useMoney();
 const { craftFor } = useCraft();
 const advice = computed(() => craftFor(props.item, props.fit, props.worth));
 const result = computed(() =>
-  props.fit.upgrade
+  props.fit.upgrade || props.fit.own
     ? "Gets clearly better"
     : props.fit.wornScore == null
       ? "Ends up worth wearing"

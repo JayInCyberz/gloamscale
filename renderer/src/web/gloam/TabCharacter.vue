@@ -282,6 +282,14 @@
                   {{ found[s.id]?.busy ? "Looking…" : "Find one" }}
                 </button>
                 <button
+                  v-else-if="s.look && openItem && canLook(s.look)"
+                  class="btn shrink-0 self-start"
+                  data-test="step-look"
+                  @click="look(s.look)"
+                >
+                  Look at it
+                </button>
+                <button
                   v-else-if="s.on"
                   class="btn shrink-0 self-start"
                   data-test="step-show"
@@ -365,6 +373,15 @@
                     ></span
                   >
                   <button
+                    v-if="openItem && canLook(w.slot)"
+                    class="text-gray-400 underline hover:text-gray-100"
+                    title="Its mods, what it is worth, and whether to craft on it"
+                    data-test="gear-open"
+                    @click="look(w.slot)"
+                  >
+                    Look at it
+                  </button>
+                  <button
                     class="text-gray-500 hover:text-red-400"
                     @click="drop(w.slot)"
                   >
@@ -443,7 +460,8 @@
 
 <script setup lang="ts">
 import { whyFailed } from "@/web/price-check/trade/common";
-import { computed, shallowRef, watch, watchEffect } from "vue";
+import { computed, inject, shallowRef, watch, watchEffect } from "vue";
+import { OPEN_ITEM, wornText } from "./open-item";
 import ItemArt from "../ui/ItemArt.vue";
 import { glyphOfSlot } from "../ui/art";
 import { AppConfig, saveConfig } from "../Config";
@@ -719,6 +737,13 @@ function ago(at: number) {
   return `${Math.round(min / 1440)} days ago`;
 }
 const open = (link: string) => window.open(link);
+const openItem = inject(OPEN_ITEM, null);
+const canLook = (slot: string) =>
+  Boolean(who.value?.code || gear.value.find((w) => w.slot === slot)?.text);
+async function look(slot: string) {
+  const text = await wornText(cfg.value, slot).catch(() => null);
+  if (text) openItem?.(text);
+}
 function drop(slot: string) {
   cfg.value.worn = cfg.value.worn.filter((w) => w.slot !== slot);
   saveConfig();

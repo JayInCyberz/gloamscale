@@ -86,8 +86,11 @@ const landsAt = (i: number) => {
   const b = props.route!.branches[i];
   return !b.early && b.lands >= 0.01;
 };
-const done = computed(() =>
-  props.route?.kind === "sell" ? "Stop and list it." : "Stop and wear it.",
+const done = computed(
+  () =>
+    ({ sell: "Stop and list it.", own: "Stop there." })[
+      props.route?.kind as string
+    ] ?? "Stop and wear it.",
 );
 
 const { fmtEx, itemEx } = useMoney();

@@ -1,3 +1,9 @@
+**1.193: Look at each piece you wear, and how to craft on it**
+
+- **Look at it:** every piece under Your gear opens on the Item page with one press: how good each mod is, whether to craft on it, step by step with odds and costs, and which Bloodmark it could take. Before, you had to copy it in the game.
+- The Exalted Orb step under What to fix leads there too.
+- Crafting advice on a piece you wear no longer ends in "Stop and wear it" or "list it".
+
 **1.192: Type what your build lacks, get what to change**
 
 - New: type what your character is short of in your own words, such as "mana is getting too low too fast", and the app says what to change. Every gem, mod on gear and passive point it names is tried on your whole build first, and shows before and after, what it costs you in damage or survival, and the price of the gem. The three best are on top. (Home; Character, What's wrong?; or in the search with Ctrl + K)
