@@ -1,6 +1,7 @@
 // What is usually so when you fight: an enemy that is shocked, charges you keep up.
 // The damage engine counts none of it until someone says so, which makes passives
 // and mods that hang on it look worth nothing.
+import { bringsAbout, type OwnLines } from "./brought-lines";
 import type { GloamConfig } from "./config";
 import { pickSkill, skillsOf, stateAdds } from "./full-damage";
 import type { Gain } from "./gains";
@@ -134,13 +135,14 @@ const BY: Record<string, [word: string, type?: string]> = {
 };
 /** of a skill's damage, before its type is called "yours" */
 const SHARE = 0.1;
-/** What of your own build can bring it about: gems by name, or the damage of the
- * skill the app goes by. Empty when nothing known does. */
+/** What of your own build can bring it about: gems, passives and uniques by name, or
+ * the damage of the skill the app goes by. Empty when nothing known does. */
 export function broughtBy(
   id: string,
   cfg: GloamConfig,
   data: WhyData,
   skill: EngineSkill | null,
+  own: OwnLines[] = [],
 ): string[] {
   const [word, type] = BY[id] ?? [];
   if (!word) return [];
@@ -156,5 +158,6 @@ export function broughtBy(
   const all = Object.values(types).reduce((a, b) => a + b, 0);
   if (type && all > 0 && (types[type] ?? 0) / all >= SHARE)
     from.unshift(`your ${type.toLowerCase()} damage`);
-  return from;
+  const lines = own.filter((x) => x.lines.some((l) => bringsAbout(word, l)));
+  return [...new Set([...from, ...lines.map((x) => x.name)])];
 }

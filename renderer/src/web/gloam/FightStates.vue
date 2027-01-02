@@ -4,7 +4,7 @@
     <p class="max-w-xl text-gray-400">
       Tick what is usually so when you fight. Until you do, none of it counts,
       and passives or mods that need it look worth nothing. It counts everywhere
-      in the app. Where your own gems or damage can bring it about, it says so.
+      in the app. Where something of yours can bring it about, it says so.
     </p>
     <p v-if="!parts" class="mt-1 text-gray-300">
       Trying what each would do for you.
@@ -52,6 +52,8 @@ import {
   turned,
   YOU_HAVE,
 } from "./fight-states";
+import { ownLines } from "./brought-lines";
+import { useTree } from "./use-tree";
 import { pickSkill, skillsOf } from "./full-damage";
 import { loadWhyData, whyData } from "./why-data";
 import { sayGain } from "./gains";
@@ -76,16 +78,21 @@ watchEffect(() => {
   if (now.value) parts.value = now.value;
 });
 
-onMounted(loadWhyData);
+const tree = useTree();
+onMounted(() => {
+  loadWhyData();
+  tree.open();
+});
 /** by state, what of yours brings it about */
 const by = computed(() => {
   const data = whyData.value;
   if (!data) return new Map<string, string[]>();
   const skill = pickSkill(skillsOf(cfg.value)?.skills ?? [], cfg.value);
+  const own = ownLines(cfg.value, tree.data.value);
   return new Map(
     [...ENEMY_IS, ...YOU_HAVE].map((s) => [
       s.id,
-      broughtBy(s.id, cfg.value, data, skill),
+      broughtBy(s.id, cfg.value, data, skill, own),
     ]),
   );
 });
