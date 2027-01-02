@@ -762,6 +762,7 @@ function DO.buffs(a)
 end
 
 --- The build without the buffs of each list of names, and the Spirit that frees.
+--- "Ghost Dance/Direstrike II" switches off that support on that buff alone.
 --- false when none of them is there or the skill goes with them.
 function DO.without(a)
 	local dealt, name = now(a)
@@ -773,9 +774,13 @@ function DO.without(a)
 		out[i] = false
 		local off, groups = {}, {}
 		for _, g in ipairs(build.skillsTab.socketGroupList) do
+			local function called(gem) return gem.gemData and gem.enabled and gem.gemData.name or "" end
 			for _, gem in ipairs(g.gemList) do
-				local e = gem.gemData and gem.gemData.grantedEffect
-				if e and not e.support and gem.enabled and isValueInArray(names, gem.gemData.name) then
+				local hit = isValueInArray(names, called(gem))
+				for _, other in ipairs(g.gemList) do
+					hit = hit or isValueInArray(names, called(other) .. "/" .. called(gem))
+				end
+				if hit then
 					gem.enabled = false
 					off[#off + 1], groups[g] = gem, true
 				end

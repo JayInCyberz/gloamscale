@@ -141,6 +141,22 @@ describe("the damage engine", () => {
     const { skills, stats } = open(xml);
     const { group, active } = skills[0];
     const list = [["Ghost Dance"], ["Ghost Dance", "Herald of Ice"], ["No"]];
+    // a support of it alone
+    const dire = open(
+      xml.replace(
+        'nameSpec="Ghost Dance" quality="0"/>',
+        '$&<Gem count="1" enableGlobal1="true" enableGlobal2="true" enabled="true" level="1" nameSpec="Direstrike II" quality="0"/>',
+      ),
+    );
+    expect(stats.spiritLeft - dire.stats.spiritLeft).toBe(40);
+    const names = [
+      ["Ghost Dance/Direstrike II"],
+      ["Herald of Ice/Direstrike II"],
+    ];
+    const [off, other] = pob.ask({ do: "without", group, active, list: names });
+    expect(off && off.spirit).toBe(40);
+    expect(other).toBe(false);
+    open(xml);
     const ask = { do: "without", group, active, list } as const;
     const [one, two, none] = pob.ask({ ...ask, list });
     expect(none).toBe(false);

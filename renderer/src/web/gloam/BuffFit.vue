@@ -21,27 +21,33 @@
       <ul>
         <li
           v-for="way in fit.ways.slice(0, FEW)"
-          :key="way.map((b) => b.name).join()"
+          :key="way.map(nameHeld).join()"
           data-test="buff-way"
           class="tnum text-gray-300"
         >
-          {{ listed(way.map((b) => b.name)) }}: {{ freed(way) }} Spirit
+          {{ listed(way.map(nameHeld)) }}: {{ freed(way) }} Spirit
         </li>
       </ul>
       <p class="tnum mt-2 text-gray-400">
-        Or get {{ fit.over }} more Spirit, on your amulet or body armour.
-        Supports make a buff ask for more Spirit, so taking one out frees some
-        too.
+        Or get {{ fit.over }} more Spirit, on your amulet or body armour. Some
+        supports take Spirit too, and are counted in their buff's number.
+      </p>
+      <p v-if="fit.guessed.length" class="mt-2 text-ember-400">
+        The supports on {{ listed(fit.guessed) }} aren't named, so your guide's
+        are counted. Name yours further up if they are others.
       </p>
       <ul class="mt-2">
         <li
           v-for="b in fit.rows"
-          :key="b.name"
-          class="flex gap-3 border-t border-gray-700 py-1"
+          :key="nameHeld(b)"
+          :class="[
+            'flex gap-3 py-1',
+            b.on ? 'pl-10' : 'border-t border-gray-700',
+          ]"
         >
           <item-art :named="b.name" :size="1.75" quiet />
           <div class="min-w-0 flex-1">
-            <p class="text-gray-100">{{ b.name }}</p>
+            <p class="text-gray-100">{{ nameHeld(b) }}</p>
             <p class="text-gray-400">{{ b.text }}</p>
           </div>
           <div class="tnum w-40 shrink-0 text-right">
@@ -64,7 +70,7 @@
 import { computed } from "vue";
 import { AppConfig } from "../Config";
 import ItemArt from "../ui/ItemArt.vue";
-import { buffFit, type Held } from "./buff-fit";
+import { buffFit, type Held, nameHeld } from "./buff-fit";
 import { engine, sayTrouble } from "./full-damage";
 import { sayGain } from "./gains";
 import { SEEN } from "./line-gains";

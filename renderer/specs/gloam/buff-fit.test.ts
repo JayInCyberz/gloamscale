@@ -1,8 +1,9 @@
 import { expect, it } from "vitest";
 import { type Held, waysToFree } from "@/web/gloam/buff-fit";
 
-const buff = (name: string, spirit: number, damage = 0): Held => ({
+const buff = (name: string, spirit: number, damage = 0, on = ""): Held => ({
   name,
+  on,
   spirit,
   gain: { damage, survival: 0, whole: true },
   text: "",
@@ -27,4 +28,11 @@ it("finds what to leave out when the buffs ask for too much Spirit", () => {
   mine[1] = buff("Grim Bargain", 60, -0.2);
   expect(said(waysToFree(mine, 58))[0]).toBe("Ghost Dance");
   expect(waysToFree(mine, 300)).toEqual([]);
+  // supports go before whole buffs, and never beside the buff they are on
+  const all = [...mine];
+  all.push(buff("Direstrike II", 40, 0, "Ghost Dance"));
+  all.push(buff("Direstrike I", 20, 0, "Wind Dancer"));
+  const ways = said(waysToFree(all, 58));
+  expect(ways[0]).toBe("Direstrike II+Direstrike I");
+  expect(ways).not.toContain("Wind Dancer+Direstrike I");
 });

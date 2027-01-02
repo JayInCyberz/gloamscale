@@ -1,3 +1,8 @@
+**1.279: Supports that take your Spirit**
+
+- "Your buffs don't all fit in your Spirit" counts the supports that take Spirit too, one by one. Leaving a support out can be enough to keep every buff on: with SiahZ's setup, Direstrike II on Ghost Dance takes 40 Spirit and only helps while you are on Low Life. Where your supports aren't named, it says that it counts your guide's.
+- "Gems to buy next" says when a support takes Spirit, and how much.
+
 **1.278: Which buffs fit in your Spirit**
 
 - When your buffs ask for more Spirit than you have, the app says which to leave out: what each one takes with its supports, what it does, and the ways that free enough, the cheapest one first. It tries your build without each of them. Your damage has a button to it.

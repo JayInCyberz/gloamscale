@@ -339,6 +339,12 @@ describe("what to buy next", () => {
         .map((b) => b.id)
         .filter((i) => /^support/.test(i)),
     ).toEqual(["support-Blade of Night-Impale"]);
+    // and says what one of them takes in Spirit, past the tier that is there
+    const dance = (on: string) => skill("Ghost Dance", 9, [on]);
+    c.character!.skills = [dance("Direstrike I")];
+    c.guide!.skillSets[0].skills = [dance("Direstrike II")];
+    const buy = gemBuys(c, price).find((b) => b.gem === "Direstrike II");
+    expect(buy?.what).toContain("It takes 20 more Spirit.");
   });
 });
 

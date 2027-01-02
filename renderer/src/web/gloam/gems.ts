@@ -5,7 +5,7 @@ import { uncutFor } from "./spirit-gems";
 import { COACH_SOURCES, has, isEclipse } from "./coach";
 import type { GloamConfig, SkillInfo, WornJewel } from "./config";
 import { PER_LEVEL } from "./damage";
-import { SKILL_GEMS, SUPPORT_TIER } from "./gem-data";
+import { SKILL_GEMS, SUPPORT_SPIRIT, SUPPORT_TIER } from "./gem-data";
 import { gemTier } from "./guide";
 import { rollsFor } from "./jewel-wish";
 import { SUPPORT_ROWS } from "./skill-data";
@@ -362,6 +362,9 @@ export function gemBuys(
       // the guides' own words say when to skip one, and here is when
       if (more < 0 && !followed) continue;
       const buy = buyOf(w.name);
+      const asks =
+        (SUPPORT_SPIRIT[w.name] ?? 0) -
+        ((mine && SUPPORT_SPIRIT[mineName(s, family)]) || 0);
       add({
         id: `support-${s.name}-${w.name}`,
         gem: w.name,
@@ -371,9 +374,14 @@ export function gemBuys(
         buy,
         ex: priceOf(buy),
         socketOn: mine ? undefined : s.name,
-        what: more
-          ? `${percent(more)} ${more > 0 ? "more" : "less"} damage${known?.of ? ` from ${known.of}` : ""}. ${w.what}`.trim()
-          : w.what,
+        what: [
+          more &&
+            `${percent(more)} ${more > 0 ? "more" : "less"} damage${known?.of ? ` from ${known.of}` : ""}.`,
+          w.what,
+          asks > 0 && `It takes ${asks} more Spirit.`,
+        ]
+          .filter(Boolean)
+          .join(" "),
         why: w.why,
         worth:
           more > 0
