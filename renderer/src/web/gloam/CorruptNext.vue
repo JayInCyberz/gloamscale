@@ -37,7 +37,10 @@
           >: {{ f.line }} becomes {{ f.to }}, and one of {{ f.of }} mods goes.
           <span :class="both(f.gain) > 0 ? 'text-green-400' : 'text-gray-400'"
             >{{ sayGain(f.gain) || "No change" }} on average</span
-          >, better {{ roughly(f.better) }} times.
+          >, better
+          {{
+            f.better === 1 ? "whichever goes" : `${roughly(f.better)} times`
+          }}.
           <template v-if="both(f.worst.gain) < -0.01"
             >At worst it takes {{ f.worst.mod }}:
             {{ sayGain(f.worst.gain) }}.</template
