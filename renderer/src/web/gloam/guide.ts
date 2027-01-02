@@ -300,6 +300,8 @@ export function compareBuild(
   const checks: Check[] = [];
 
   const mySkills = merged(character?.skills ?? []);
+  // one made off the game knows only the gems you read in, never their supports
+  const made = character?.made != null;
   // the code points at its first group until its maker picks one
   const said = skills?.main[0];
   const main =
@@ -317,11 +319,12 @@ export function compareBuild(
           })
         : null;
   for (const goal of merged(skills?.skills ?? [])) {
+    const mine = mySkills.find((s) => s.name === goal.name);
     checks.push(
-      character
+      character && (mine || !made)
         ? skillCheck(
             goal,
-            mySkills.find((s) => s.name === goal.name),
+            made && mine ? { ...mine, supports: goal.supports } : mine,
             goal.name === main,
             character.level,
           )

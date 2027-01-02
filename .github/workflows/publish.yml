@@ -1,11 +1,10 @@
-# Every push to main and every pull request is built and tested, so a failing
-# test shows before the merge. A release only goes out when someone presses
+# Every push to main is built and tested, once per version: the full tests also
+# run before each merge, so a pull request has no run of its own. A release only goes out when someone presses
 # "Run workflow" under Actions > Publish a new version.
 name: Publish a new version
 on:
   push:
     branches: [main]
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -38,12 +37,9 @@ jobs:
         working-directory: renderer
       - run: npm run build
         working-directory: main
-      # a pull request only needs the tests
       - id: pack
-        if: github.event_name != 'pull_request'
         run: ./package-win.sh "$RUNNER_TEMP/out"
-      - if: github.event_name != 'pull_request'
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: windows
           path: ${{ runner.temp }}/out/*.zip

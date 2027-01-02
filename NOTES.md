@@ -1,3 +1,8 @@
+**1.269: Skills you haven't read in aren't called missing**
+
+- **Fix:** with a character made from your gear, How to play, the Build checklist and Home said "You don't have it yet" or "Get Blade of Night" about skills you only hadn't read in. They say "Not read in yet" now, and the checklist lists them for you to tick. What to fix no longer says a skill has no supports when the app can't see them.
+- GitHub checks each version once, after it is merged, instead of twice.
+
 **1.268: Find waystones that are safe for you in your stash**
 
 - **Your stash shows only waystones that are safe for you.** Once you marked a mod with "Never run it", the Item page has a button "Find safe waystones in my stash". It opens the game's search text ready to copy: what you never run is hidden, along with the mods that hurt your resistances, and a mod you called "No bother" isn't. The same is under Loot, Regex, Waystones, "Safe for me".

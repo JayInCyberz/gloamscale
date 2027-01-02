@@ -4,9 +4,11 @@
       <p class="text-gray-400">
         Eclipse Assassin with daggers.
         {{
-          who
-            ? "Skills you don't have yet are marked."
-            : "Read in your character and it marks what you still miss."
+          who?.made != null
+            ? `Skills you haven't read in are marked. Hold the cursor on a gem and press ${cfg.sheetKey || "the key for your character panel"}.`
+            : who
+              ? "Skills you don't have yet are marked."
+              : "Read in your character and it marks what you still miss."
         }}
       </p>
       <div :class="$style.cols">
@@ -24,7 +26,11 @@
                 </p>
                 <p class="text-gray-300">{{ s.do }}</p>
                 <p class="text-gray-500">{{ s.why }}</p>
-                <p v-if="s.missing" class="text-red-400">
+                <p v-if="s.unread" class="text-gray-400">
+                  Not read in yet. If you don't have it:
+                  {{ s.missing![0].toLowerCase() + s.missing!.slice(1) }}
+                </p>
+                <p v-else-if="s.missing" class="text-red-400">
                   You don't have it yet. {{ s.missing }}
                 </p>
               </div>
