@@ -17,6 +17,7 @@ import { retop } from "./bulk";
 import type { PriceOf } from "./runes";
 
 const HEAD = /^\{ (?:Crafted )?(?:Prefix|Suffix) Modifier/;
+const HEAD_ANY = new RegExp(HEAD.source, "m");
 /** The text of a piece once for each of its mods, without that one */
 export function without(text: string): Array<{ mod: string; text: string }> {
   const lines = text.split(/\r?\n/);
@@ -41,6 +42,28 @@ export const withMod = (text: string, lines: string[]) => {
   const mod = ['{ Prefix Modifier "" }', ...lines.map(settleRolls)];
   return [...all.slice(0, at), ...mod, ...all.slice(at)].join("\n");
 };
+
+/** What one mod more does on a piece as it stands, on your whole build: undefined
+ * while it is worked out, null where the engine can't say */
+export function modOn(
+  cfg: GloamConfig,
+  on: { slot: string; text: string },
+  lines: string[],
+): Gain | null | undefined {
+  if (!HEAD_ANY.test(on.text)) return null;
+  const tried = [on.text, withMod(on.text, lines)].map((text) => {
+    const what = [{ slot: on.slot, text, runes: true }];
+    return [triedOn(cfg, what), triedOn(cfg, what, "guard")];
+  });
+  const [[d0, s0], [d1, s1]] = tried;
+  if ([d0, s0, d1, s1].includes(undefined)) return undefined;
+  if (d0 == null || s0 == null || d1 == null || s1 == null) return null;
+  return {
+    damage: (1 + d1) / (1 + d0) - 1,
+    survival: (1 + s1) / (1 + s0) - 1,
+    whole: true,
+  };
+}
 
 interface Found {
   name: string;

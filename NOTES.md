@@ -1,3 +1,7 @@
+**1.303: Sure mods tried on your own pieces**
+
+- "A mod that always lands?" and "What only an Abyss bone brings?" now try mods that change the weapon or armour piece itself on that very piece. Until now they stood under "Without a number for your build", such as cold penetration on a dagger. Character, Craft a piece; Item page, How to craft it.
+
 **1.302: What only an Abyss bone brings**
 
 - "What only an Abyss bone brings?": the mods of Ulaman, Amanamu and Kurgal for your kind of piece, with what each does for your build, such as lightning and chaos resistance in one. On weapons, rings and amulets it names the omen that makes sure one of the three you pick from is of that lord, with its price. Character, Craft a piece; Item page, How to craft it.

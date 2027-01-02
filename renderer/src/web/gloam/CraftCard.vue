@@ -80,12 +80,14 @@
       class="mt-2"
       :base="item.info.refName"
       :level="item.itemLevel ?? 0"
+      :on="fit.slot ? { slot: fit.slot, text: item.rawText } : null"
     />
     <bone-mods
       v-if="roomy && changeable"
       class="mt-2"
       :base="item.info.refName"
       :level="item.itemLevel ?? 0"
+      :on="fit.slot ? { slot: fit.slot, text: item.rawText } : null"
     />
     <blood-mark
       v-if="roomy"

@@ -62,7 +62,7 @@ export function materialOf(name: string, worn: WornItem[]): Material | null {
 }
 
 const ON_WEAPON =
-  /^Adds .* Damage$|increased (Physical Damage|Attack Speed|Critical Hit Chance)$|Accuracy/;
+  /^Adds .* Damage$|increased (Physical Damage|Attack Speed|Critical Hit Chance)$|Accuracy|this Weapon/;
 const ON_ARMOUR =
   /increased (Armour|Evasion|Energy Shield)|to (Armour|Evasion Rating|maximum Energy Shield)$/;
 /** Lines that change the piece itself: as a mod of yours they would count wrong */
