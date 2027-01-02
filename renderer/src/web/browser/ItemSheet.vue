@@ -372,6 +372,7 @@
         <jewel-lines v-if="isPlainJewel(item)" :item="item" />
         <augment-fit :name="item.info.refName" />
         <jewel-sure :name="item.info.refName" />
+        <corrupt-next :name="item.info.refName" />
         <material-fit :name="item.info.refName" />
         <orb-fit :name="item.info.refName" />
         <gem-orb-fit :name="item.info.refName" />
@@ -667,6 +668,7 @@
             roomy
           />
           <vaal-orb :item="item" :fit="fit" />
+          <corrupt-next :item="item" :fit="fit" />
           <craft-sale
             v-if="!ssf"
             :item="item"
@@ -846,6 +848,7 @@ import { sayUnidentified } from "../gloam/unidentified";
 import JewelLines from "../gloam/JewelLines.vue";
 import JewelNext from "../gloam/JewelNext.vue";
 import JewelSure from "../gloam/JewelSure.vue";
+import CorruptNext from "../gloam/CorruptNext.vue";
 import KeyBox from "../gloam/KeyBox.vue";
 import { sayCombine } from "../gloam/combine";
 import { useNeeds } from "../gloam/use-needs";
@@ -1128,7 +1131,9 @@ const nextJewel = computed(
 );
 const noCraft = computed(() =>
   room.value?.locked
-    ? "It can't be changed any more."
+    ? item.value?.isCorrupted
+      ? "Ordinary orbs don't work on it any more."
+      : "It can't be changed any more."
     : // a magic one can still be made rare, which only charms and flasks can't
       room.value &&
         !(room.value.prefixes + room.value.suffixes) &&

@@ -17,8 +17,9 @@
     </button>
     <div v-if="open" class="mt-1 flex flex-col gap-2 leading-snug">
       <p class="text-gray-300">
-        It can't be undone, and nothing can change the piece after that. One of
-        these happens; the game doesn't publish how often:
+        It can't be undone, and ordinary orbs don't work on the piece after
+        that. One of these happens. The game doesn't publish how often; players
+        find them about equally likely:
       </p>
       <ul class="list-disc pl-5 text-gray-300">
         <li v-for="c in can" :key="c">{{ c }}</li>
@@ -38,12 +39,24 @@
             class="border-t border-gray-700"
             data-test="vaal-row"
           >
-            <td class="py-1 pr-3 text-gray-100">{{ r.text }}</td>
+            <td class="py-1 pr-3 text-gray-100">
+              {{ r.text }}
+              <span
+                v-if="raised.get(r.text)"
+                class="block text-gray-400"
+                data-test="vaal-raised"
+                >{{ raised.get(r.text) }}</span
+              >
+            </td>
             <td class="whitespace-nowrap py-1 text-right text-green-400">
               {{ sayGain(r.gain!) }}
             </td>
           </tr>
         </table>
+        <p v-if="raised.size" class="text-gray-400">
+          {{ orb }}{{ orbPrice }} raises the enchantment once and takes out a
+          random mod of a rare for it.
+        </p>
         <p v-if="rest.length" class="text-gray-500">
           {{ good.length ? "The rest do" : "They do" }} little for you or have
           no number: {{ rest.map((r) => r.text).join("; ") }}.
@@ -60,6 +73,8 @@ import { AppConfig } from "../Config";
 import type { FitResult } from "./build";
 import { engine, sayTrouble } from "./full-damage";
 import { both, sayGain } from "./gains";
+import { raisedFrom, raisedGain, sacrificeFor } from "./sacrifice";
+import { useMoney } from "./useMoney";
 import { rankVaal, vaalCan, vaalMods } from "./vaal";
 
 const props = defineProps<{ item: ParsedItem; fit: FitResult }>();
@@ -69,6 +84,7 @@ watch(
   () => (open.value = false),
 );
 
+const { itemEx, fmtEx } = useMoney();
 const cfg = computed(() => AppConfig().gloam);
 const unique = computed(() => props.item.rarity === ItemRarity.Unique);
 const worn = computed(() =>
@@ -96,5 +112,22 @@ const left = computed(
 const good = computed(() =>
   rows.value.filter((r) => r.gain && both(r.gain) > 0.005),
 );
+/** what an Orb of Sacrifice would make of the best few */
+const orb = computed(() => sacrificeFor(props.item.category));
+const orbPrice = computed(() => {
+  const ex = itemEx(orb.value);
+  return ex ? ` (${fmtEx(ex)})` : "";
+});
+const raised = computed(() => {
+  const out = new Map<string, string>();
+  if (unique.value || left.value || !worn.value) return out;
+  for (const { text } of good.value.slice(0, 4)) {
+    const to = raisedFrom(text);
+    if (!to) continue;
+    const gain = raisedGain(cfg.value, worn.value, props.item.rawText, to);
+    out.set(text, `then up to ${to}${gain ? `: ${sayGain(gain)}` : ""}`);
+  }
+  return out;
+});
 const rest = computed(() => rows.value.filter((r) => !good.value.includes(r)));
 </script>
