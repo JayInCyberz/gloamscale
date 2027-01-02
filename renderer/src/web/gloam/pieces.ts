@@ -270,6 +270,25 @@ export function bestBase(
   );
 }
 
+/** The best base you can use for each kind of built-in line: "Ambushing Strikes are
+ * Lunaris Boosted" on the one hand, "Gain 10 Life per enemy killed" on the other */
+export function withLines(
+  kind: string,
+  className: string,
+  level: number,
+): Base[] {
+  const best = new Map<string, Base>();
+  for (const b of basesFor(kind)) {
+    if (!b.implicits.length || b.level > level || TREE_ONLY.has(b.name))
+      continue;
+    if (!suits(b, className)) continue;
+    const line = b.implicits.join("|").replace(/[\d().-]+/g, "#");
+    const old = best.get(line);
+    if (!old || worthOf(b) > worthOf(old)) best.set(line, b);
+  }
+  return [...best.values()];
+}
+
 /** Every unique for a slot that this class and level can wear */
 export function uniquesFor(
   slot: string,

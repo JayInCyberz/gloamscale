@@ -357,17 +357,28 @@ describe("added damage", () => {
       rarity: "Rare",
       mods: [],
     }));
-    const steps = (more: number) =>
+    const steps = (more: number, base = {}) =>
       suggest(cfg, undefined, undefined, {
         rune: () => undefined,
         level: () => undefined,
-        weapon: (slot) => (slot.endsWith("off hand") ? more : 0.1),
+        weapon: (slot) =>
+          slot.endsWith("off hand") ? { more, ...base } : { more: 0.1 },
       }).filter((s) => s.group === "gear");
     expect(steps(2)[0]).toMatchObject({
       title: "Replace your off hand (set I)",
       why: expect.stringMatching(/^A fair rare one .* about \+200% damage/),
     });
     expect(steps(0.1)[0].why).not.toContain("fair");
+    const [moon] = steps(7, {
+      base: "Crescent Dagger",
+      plain: 2,
+      says: "each strike counts as Empowered",
+    });
+    expect(moon.why).toMatch(
+      /^A fair rare Crescent Dagger gives about \+700% damage, .*; on another base it is about \+200%/,
+    );
+    expect(moon.because).toContain("Empowered");
+    expect(moon.want?.base).toBe("Crescent Dagger");
   });
   it("spends nothing more on a weapon that goes, but for a cheap good rune", () => {
     const cfg = you();
@@ -387,7 +398,7 @@ describe("added damage", () => {
       suggest(cfg, () => ex, undefined, {
         rune: () => rune,
         level: () => undefined,
-        weapon: () => 2,
+        weapon: () => ({ more: 2 }),
       }).map((s) => s.id);
     expect(ids(0.5, 1)).toEqual(
       expect.arrayContaining(["rune-Set I main hand", "gear-Set I main hand"]),

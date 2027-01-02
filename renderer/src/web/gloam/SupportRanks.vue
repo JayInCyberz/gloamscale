@@ -50,9 +50,11 @@
                 v-if="s === weakest && own.length > 1"
                 class="text-gray-500"
                 >, does the least</span
-              ><span v-if="WAITS[s.name]" class="block text-gray-500">{{
-                WAITS[s.name]
-              }}</span></span
+              ><span
+                v-if="WAITS[s.name] && s.more < 0.005"
+                class="block text-gray-500"
+                >{{ WAITS[s.name] }}</span
+              ></span
             >
             <span
               class="tnum"

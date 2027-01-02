@@ -37,6 +37,7 @@ import {
   resRune,
   type RuneShop,
 } from "./runes";
+import type { FairWeapon } from "./fair-weapon";
 import { esIn, lifeIn, signed } from "./gains";
 import { emptyCoins } from "./coin-slots";
 import {
@@ -74,6 +75,8 @@ export interface Want {
   anyMin: number;
   /** a second list to match, for the gear plan */
   also?: { min: number; any: WantedStat[] };
+  /** only on this base: "Crescent Dagger" */
+  base?: string;
 }
 /** What a step costs in all, null while the price isn't known */
 export function costOf(
@@ -650,6 +653,7 @@ function plan(
       want.any = added.any;
       want.anyMin = 1;
     }
+    if (added?.base) want.base = added.base;
     out.push({
       id: `gear-${slot}`,
       group: "gear",
@@ -661,7 +665,7 @@ function plan(
           ? `Replace your ${inText(slot)}`
           : `Fill your empty ${inText(slot)} slot`,
       why: added
-        ? `${added.says} ${signed(added.more)} damage, with your whole build counted.${added.any ? "" : ` ${whyWeak(item, slot)}`}`
+        ? `${added.says} ${signed(added.more)} damage, with your whole build counted${sayPlain(added)}.${added.any ? "" : ` ${whyWeak(item, slot)}`}`
         : whyWeak(item, slot),
       because: added?.any
         ? `It is added to every hit, and everything else you have multiplies it.${sayKept(keep, item)}`
@@ -674,7 +678,9 @@ function plan(
                 : "It holds more damage mods than any other slot."
               : "",
             els,
-          ) + sayKept(keep, item),
+          ) +
+          (added?.does ? ` On a ${added.base} ${added.does}.` : "") +
+          sayKept(keep, item),
       gains,
       want,
       more: added?.more,
@@ -962,15 +968,19 @@ function plan(
       : // a rune for a few exalted that does more than all of the others
         s.id.startsWith("rune-") && (s.more ?? 0) >= MUCH
         ? 0.1
-        : // a handful of orbs on a chance waits for what is sure to help
-          s.id === "one-more" &&
-            (priceOf?.(s.buy!) ?? 0) * (s.count ?? 1) > (cfg.budgetEx || 1) / 4
-          ? 2.5
-          : big.has(s.id)
-            ? 1
-            : gem && s.want && (s.more ?? 0) > gem
-              ? 0.5
-              : order[s.group];
+        : // and a weapon that at least doubles your damage
+          isTwice(s)
+          ? 0.15
+          : // a handful of orbs on a chance waits for what is sure to help
+            s.id === "one-more" &&
+              (priceOf?.(s.buy!) ?? 0) * (s.count ?? 1) >
+                (cfg.budgetEx || 1) / 4
+            ? 2.5
+            : big.has(s.id)
+              ? 1
+              : gem && s.want && (s.more ?? 0) > gem
+                ? 0.5
+                : order[s.group];
   /** a gem you can't pay yet goes last */
   const later = (s: Suggestion) =>
     s.group === "skill" && s.buy
@@ -986,7 +996,7 @@ export interface Adds {
   /** the same for one more mod on your gear */
   line?: (text: string) => number | undefined;
   /** the same for a fair rare weapon of your level in that hand */
-  weapon?: (slot: string) => number | undefined;
+  weapon?: (slot: string) => FairWeapon | undefined;
   /** how to get under your Spirit; undefined when all fits or it isn't known */
   spirit?: SpiritTip;
 }
@@ -1464,7 +1474,18 @@ interface Sure {
   says: string;
   /** what to look for, when it isn't the usual for that slot */
   any?: WantedStat[];
+  /** the base that makes the difference, and what any other one gives */
+  base?: string;
+  plain?: number;
+  /** what that base does */
+  does?: string;
 }
+const isTwice = (s: Suggestion) =>
+  isHand(s.want?.slot ?? "") && (s.more ?? 0) >= 1 && !s.gains.length;
+const sayPlain = (s: Sure) =>
+  s.base && s.plain != null
+    ? `; on another base it is about ${signed(s.plain)}`
+    : "";
 /** Weapons, and added damage on a ring or gloves, when they help you that much */
 function sureDamage(
   cfg: GloamConfig,
@@ -1477,11 +1498,17 @@ function sureDamage(
     .filter((slot) =>
       cfg.worn.some((w) => w.slot === slot && w.rarity !== "Unique"),
     )
-    .map((slot) => ({
-      slot,
-      more: adds?.weapon?.(slot) ?? 0,
-      says: "A fair rare one for your level gives about",
-    }))
+    .map((slot) => {
+      const fair = adds?.weapon?.(slot) ?? { more: 0 };
+      return {
+        ...fair,
+        slot,
+        does: fair.says,
+        says: fair.base
+          ? `A fair rare ${fair.base} gives about`
+          : "A fair rare one for your level gives about",
+      };
+    })
     .filter((h) => h.more >= MUCH);
   const flat = addedDamage(cfg, left, runed, style, adds);
   return [...hands, ...(flat ? [flat] : [])].sort((a, b) => b.more - a.more);
