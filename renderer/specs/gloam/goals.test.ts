@@ -7,6 +7,7 @@ import {
   progress,
   rateOf,
   sayHours,
+  listedFor,
   sayStep,
 } from "@/web/gloam/goals";
 
@@ -24,6 +25,22 @@ const goal = (id: string, amount: number, more: Partial<Goal> = {}): Goal => ({
 const ex = (g: Goal) => g.amount;
 const you = { from: "you" as const, perHour: 50, ms: H };
 const say = (n: number) => `${n} ex`;
+
+describe("the tag on something you save up for", () => {
+  const list = [
+    goal("Goldrim", 0.6, { about: "Helmet" }),
+    goal("2 × Greater Storm Rune", 5.4, { about: "Body armour rune" }),
+    goal("Mageblood", 300, { coin: "divine" }),
+  ];
+  it("says where it goes and for how much", () => {
+    expect(listedFor(list, ["Goldrim"])).toBe("Helmet, planned at 0.6 ex");
+    expect(listedFor(list, ["Greater Storm Rune"])).toBe(
+      "Body armour rune, planned at 5.4 ex",
+    );
+    expect(listedFor(list, ["Mageblood"])).toBe("Planned at 300 div");
+    expect(listedFor(list, ["Felt Cap"])).toBeNull();
+  });
+});
 
 describe("money goes to the goals in order", () => {
   it("fills the first, then the next", () => {

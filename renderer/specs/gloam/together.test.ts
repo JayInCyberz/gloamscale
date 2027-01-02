@@ -80,6 +80,11 @@ describe("what to buy together", () => {
     expect(bundle!.picks).toHaveLength(2);
     expect(bundle!.ex).toBe(5);
   });
+  it("doesn't spend most of the money on next to nothing", () => {
+    const all = [one("rune", "rune", 1, 0.02), one("dear", "belt", 18, 0.02)];
+    const { bundle } = bundleFor(all, 20, plain);
+    expect(bundle!.picks.map((p) => p.pick.id)).toEqual(["rune"]);
+  });
   it("wears one of a kind once, and leaves out what can't be put on", () => {
     const twice = [
       one("unique", "main hand", 2, 0.5),
