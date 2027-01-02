@@ -152,6 +152,11 @@ export const PATH_SOURCES = {
     url: "https://www.gamerfuzion.com/path-of-exile-2-best-faction-ezomyte-maraketh-karui-troops-buildings-castle-war-compared/",
     date: "2026-12-14",
   },
+  ggg: {
+    name: "GGG's news, kept by poe2db",
+    url: "https://poe2db.tw/us/news",
+    date: "2026-12-27",
+  },
 } satisfies Record<string, Source>;
 export type PathSource = keyof typeof PATH_SOURCES;
 /** the newest page decides, as for the farms */
@@ -1089,7 +1094,7 @@ export const PATHS: Path[] = [
     art: "Gold",
     tree: null,
     where: "Varric's stronghold, after the campaign.",
-    pays: "Commanders who run your spare waystones, and castles with an item rarity bonus.",
+    pays: "Commanders who run your spare waystones, and castles with an item rarity bonus. Since 27 December there is also a corruption zone where Weylin Acropolis stood: 100% monster effectiveness, so harder monsters, better loot and more experience.",
     why: "It runs beside your maps, so it costs little time. The faction gives your character no stats.",
     wait: "Nothing to wait for. Send commanders with waystones you don't need.",
     points: "None for the atlas tree.",
@@ -1129,7 +1134,7 @@ export const PATHS: Path[] = [
     ],
     doubt:
       "You choose once for all your characters in the league. You can betray the faction after the endgame story, reportedly with a wait of about 8 hours, and then build your troops again. Every castle a faction holds makes its next one harder to take, so the side with the fewest castles has it easiest.",
-    sources: ["faction", "factions", "factionCount"],
+    sources: ["faction", "factions", "factionCount", "ggg"],
   },
 ];
 export const pathNamed = (id: string) => PATHS.find((p) => p.id === id);
