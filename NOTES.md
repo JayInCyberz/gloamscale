@@ -1,3 +1,7 @@
+**1.333: Which states you bring yourself**
+
+- **Which of these you bring yourself.** "In a fight" under "Your damage" now says beside each line what of your own build can bring it about: a skill or support among your gems, by what its text in the game says, or the damage type of your main skill. For example "Critically Weak through Assassin's Mark", "Blinded through Shroud", "Frozen through your cold damage". That makes it easier to see what is fair to tick. Nothing is ticked for you, and what an item or a passive brings is not in it.
+
 **1.332: The right main skill**
 
 - **The right main skill.** All advice goes by the one skill your damage comes from, and when a guide names it the app takes that one. "Your damage" now says so when another of your skills does at least one and a half times as much, such as Blade of Night against Shadow Assault, with a button to go by that one instead. Once you have chosen a skill yourself it says nothing.

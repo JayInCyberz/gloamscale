@@ -7,6 +7,8 @@ export interface WhyData {
   patch: string;
   /** by skill or support: [what it leaves, what it uses] */
   links: Record<string, [string[], string[]]>;
+  /** by skill or support: what else it leaves on an enemy or on you */
+  brings: Record<string, string[]>;
   /** by support: what it does, and its lines with numbers at the top level */
   supports: Record<string, [string, string[]]>;
   /** the game's keyword texts: [name, text] */
