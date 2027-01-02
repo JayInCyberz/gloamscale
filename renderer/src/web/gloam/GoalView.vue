@@ -112,10 +112,10 @@
             {{ s.goal.coin }}
           </span>
           <button
-            v-if="s.goal.link"
+            v-if="linkOf(s.goal)"
             class="btn"
             title="See it on the trade site"
-            @click="open(s.goal.link)"
+            @click="open(linkOf(s.goal)!)"
           >
             Trade site
           </button>
@@ -338,6 +338,8 @@ import { howLong } from "./sales";
 import { useGoals } from "./use-goals";
 import { useLedger } from "./use-ledger";
 import { useOffers } from "./use-offers";
+import { uniqueLink } from "./trade-link";
+import { useLeagues } from "@/web/background/Leagues";
 import { useSales } from "./use-sales";
 import { useMoney } from "./useMoney";
 
@@ -358,6 +360,9 @@ const glyphFor = (g: Goal) =>
   g.art ? undefined : glyphOfSlot(`${g.about} ${g.name}`);
 const lower = (s: string) => s[0].toLowerCase() + s.slice(1);
 const open = (link: string) => window.open(link);
+const leagues = useLeagues();
+const linkOf = (g: Goal) =>
+  g.link ?? uniqueLink(g.name, leagues.selectedId.value);
 
 function price(g: Goal, e: Event) {
   const n = Number((e.target as HTMLInputElement).value);

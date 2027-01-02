@@ -62,6 +62,13 @@
             <span v-if="r.pick.again > 0.05" class="block text-gray-400"
               >and {{ fmtEx(r.pick.again) }} for its runes</span
             >
+            <button
+              v-if="r.pick.bid.link"
+              class="block w-full text-right text-gray-400 underline hover:text-gray-100"
+              @click="open(r.pick.bid.link!)"
+            >
+              Trade site
+            </button>
           </td>
         </tr>
       </table>
@@ -149,6 +156,7 @@ const keep = (rows: Rows) => addTyped(...goalsOf(rows));
 const kept = computed(() =>
   goalsOf(found.value?.bundle?.picks ?? []).every((g) => has(g.name, g.about)),
 );
+const open = (link: string) => window.open(link);
 const crafts = computed(() =>
   found.value?.bundle?.picks.some((p) => p.pick.bid.craft),
 );
