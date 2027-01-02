@@ -1,3 +1,9 @@
+**1.246: Fast boots are an upgrade**
+
+- **Fix:** boots that make you much faster were "No upgrade" as soon as they cost 3% of damage and survival together, once the app knew your whole build. Now each 10% of movement speed you gain makes up for 2%, a rule of thumb: 35% speed in place of none may cost 6%. Item page, tag.
+- A Prospero's Coin you wear is told as yours when you check it, not as one to put in.
+- When you have gained two levels since your character was made from what you read in, Home says how to bring it up to date.
+
 **1.245: Forgemarks only where they work**
 
 - **Scarlet Hide, Crimson Iron and Vermilion Gold are no longer suggested above item level 64**, where the game doesn't let you use them. Crafting steps and "On what you wear" now go by the greater and perfect kinds there, or by something else that works.

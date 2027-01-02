@@ -1,14 +1,16 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { setupTests } from "../vitest.setup";
 import { init } from "@/assets/data";
 import { parseClipboard } from "@/parser";
 import { evaluateFit, wornFrom } from "@/web/gloam/build";
 import { defaultGloam } from "@/web/gloam/config";
+import { setSend } from "@/web/gloam/full-damage";
 import { survivalOf } from "@/web/gloam/gains";
 import { setPieceData } from "@/web/gloam/pieces";
 import { setTiers } from "@/web/gloam/tiers";
+import type { DamageAnswer, EngineSkill, EngineStats } from "@ipc/engine";
 
 const data = (name: string) =>
   JSON.parse(
@@ -104,4 +106,56 @@ it("keeps one life at one with Chaos Inoculation", () => {
   };
   expect(survivalOf(ci, { res: {}, life: 100 })).toBe(0);
   expect(survivalOf(ci, { res: {}, es: 700 })).toBeCloseTo(0.1);
+});
+
+describe("boots that run faster, with the whole build counted", () => {
+  it("may cost a little survival", async () => {
+    vi.useFakeTimers();
+    const own = {
+      ...({} as EngineSkill),
+      name: "Spark",
+      group: 1,
+      active: 1,
+      set: 1,
+      own: 100,
+      minion: 0,
+      supports: [],
+    };
+    setSend((a) =>
+      Promise.resolve<DamageAnswer>({
+        ok: true,
+        opened: {
+          skills: [own],
+          unread: [],
+          level: 84,
+          stats: {} as EngineStats,
+        },
+        // no damage lost, 6% harder to stay alive
+        said: a.ask?.list.map(() => (a.ask!.do === "guard" ? -0.06 : 0)),
+      }),
+    );
+    const cfg = me(
+      "Boots",
+      item("Boots", "Rawhide Boots", ["+40 to maximum Life"]),
+    );
+    cfg.character = {
+      code: "abc",
+      stats: {},
+      skills: [],
+    } as never as typeof cfg.character;
+    const verdict = async (speed: number) => {
+      const fast = item("Boots", "Rawhide Boots", [
+        `${speed}% increased Movement Speed`,
+        "+20% to Chaos Resistance",
+      ]);
+      for (let i = 0; i < 4; i++) {
+        evaluateFit(fast, cfg);
+        await vi.advanceTimersByTimeAsync(200);
+      }
+      return evaluateFit(fast, cfg);
+    };
+    expect(await verdict(35)).toMatchObject({ upgrade: true, weaker: false });
+    expect(await verdict(10)).toMatchObject({ upgrade: false, weaker: true });
+    vi.useRealTimers();
+  });
 });

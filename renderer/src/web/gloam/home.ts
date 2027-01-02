@@ -172,8 +172,15 @@ export function homeRows(s: HomeInput): Row[] {
       out.push({
         id: "reimport",
         about: "Character",
-        title: "Read in your character again",
-        why: `You were level ${cfg.character!.level} then and are ${cfg.level} now, so the advice below may be out of date.`,
+        title:
+          cfg.character!.made == null
+            ? "Read in your character again"
+            : "Bring your whole character up to date",
+        why: `You were level ${cfg.character!.level} then and are ${cfg.level} now, so the advice below may be out of date.${
+          cfg.character!.made == null
+            ? ""
+            : " Read in what you changed, and it is made again."
+        }`,
         to: { tab: "character", view: "fix" },
       });
     }
