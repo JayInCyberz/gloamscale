@@ -425,6 +425,7 @@ import { both, type Gain, sayGain } from "./gains";
 import { classNow } from "./profiles";
 import { playOf } from "./style";
 import { GUIDE, useTree } from "./use-tree";
+import { wanted } from "./nav";
 import TreeMap from "./TreeMap.vue";
 import TreeMoves from "./TreeMoves.vue";
 
@@ -676,6 +677,18 @@ const hits = computed(() => {
   }
   return out;
 });
+
+/** opened from the search with one point in mind */
+watch(
+  [() => wanted.asked, data],
+  () => {
+    if (!wanted.passive || !data.value) return;
+    query.value = wanted.passive;
+    wanted.passive = "";
+    setTimeout(() => map.value?.look([...hits.value], 3500), 50);
+  },
+  { immediate: true },
+);
 
 const gainText = (g: ResSource["gain"]) =>
   sentence(

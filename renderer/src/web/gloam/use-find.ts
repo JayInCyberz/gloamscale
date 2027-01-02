@@ -1,4 +1,4 @@
-import { computed, shallowRef } from "vue";
+import { computed, shallowRef, watch } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import { AppConfig } from "../Config";
 import { usePoeninja } from "../background/Prices";
@@ -12,8 +12,11 @@ import {
   prepare,
   search,
 } from "./find";
+import { gemHits, passiveHits, uniqueSays } from "./find-gems";
+import { loadPieceData, uniqueNamed, uniqueNames } from "./pieces";
 import { useLedger } from "./use-ledger";
 import { useSales } from "./use-sales";
+import { useTree } from "./use-tree";
 import { num, useMoney } from "./useMoney";
 
 export const useFind = createGlobalState(() => {
@@ -25,6 +28,23 @@ export const useFind = createGlobalState(() => {
   /** collected only while somebody looks */
   const looking = shallowRef(false);
   const query = shallowRef("");
+  const { data: tree, open, mine } = useTree();
+  /** what the uniques are; null until the list is in */
+  const uniques = shallowRef<Map<string, { says: string[]; fixed: boolean }>>();
+  watch(looking, (on) => {
+    if (!on || uniques.value) return;
+    open();
+    loadPieceData()
+      .then(() => {
+        const all = new Map<string, { says: string[]; fixed: boolean }>();
+        for (const name of uniqueNames()) {
+          const u = uniqueNamed(name);
+          if (u) all.set(name, { says: uniqueSays(u), fixed: !u.varies });
+        }
+        uniques.value = all;
+      })
+      .catch((e) => console.warn("No list of uniques", e));
+  });
 
   const ready = computed(() => {
     if (!looking.value) return [];
@@ -88,6 +108,13 @@ export const useFind = createGlobalState(() => {
           ),
         ],
         fmtEx,
+        uniques: uniques.value,
+        more: [
+          ...gemHits(cfg, itemEx, fmtEx),
+          ...(tree.value
+            ? passiveHits(tree.value, mine.value?.nodes ?? [])
+            : []),
+        ],
       }),
     );
   });

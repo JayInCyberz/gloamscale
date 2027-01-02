@@ -13,8 +13,8 @@
     <p v-if="fact && AT_20[name]" class="text-gray-300" data-test="at-20">
       At 20% quality, on top: {{ AT_20[name].join(", ") }}.
     </p>
-    <p v-if="fact?.weapons.length" class="text-gray-300">
-      You can use it with: {{ fact.weapons.join(", ").toLowerCase() }}.
+    <p v-if="fact && withWeapons(fact)" class="text-gray-300">
+      {{ withWeapons(fact) }}
     </p>
     <p v-if="WAITS[name]" class="text-gray-300">{{ WAITS[name] }}.</p>
     <p v-if="alone" class="text-gray-300">
@@ -92,7 +92,7 @@ import { signed } from "./gains";
 import { buyOf, suggestedFor, textOf, WAITS } from "./gems";
 import { AT_20 } from "./quality-data";
 import { uncutFor } from "./spirit-gems";
-import { factsOf, mySkills } from "./style";
+import { factsOf, mySkills, withWeapons } from "./style";
 import { useMoney } from "./useMoney";
 
 const props = defineProps<{ name: string; level?: number }>();

@@ -23,7 +23,9 @@ export type Kind =
   | "Tablet"
   | "Campaign"
   | "Page"
-  | "Help";
+  | "Help"
+  | "Gem"
+  | "Passive";
 
 export interface Hit {
   id: string;
@@ -44,6 +46,8 @@ export interface Hit {
   ex?: number;
   /** poe.ninja's name for it, when that price can be followed */
   live?: string;
+  /** a unique that can be tried on */
+  wear?: string;
   /** what the page should show: a boss, a farm or a name to look for */
   show?: string;
 }
@@ -70,6 +74,10 @@ export interface FindInput {
     show?: string;
   }>;
   fmtEx: (ex: number) => string;
+  /** gems and passive points, from find-gems.ts */
+  more?: Hit[];
+  /** what each unique is, by its name */
+  uniques?: Map<string, { says: string[]; fixed: boolean }>;
 }
 
 const ALSO: Record<string, string> = {
@@ -97,12 +105,14 @@ export function collect(s: FindInput): Hit[] {
     seen.add(id);
     seen.add(p.name);
     const does = whatDoes(p.name);
+    const is = p.unique ? s.uniques?.get(p.name) : undefined;
     out.push({
       id,
       kind: "Price",
       name,
       value: s.fmtEx(p.ex),
       lines: [
+        ...(is?.says ?? []),
         ...(p.change
           ? [
               `${p.change > 0 ? "Up" : "Down"} ${Math.round(Math.abs(p.change))}% in 7 days, counted in divines.`,
@@ -117,6 +127,7 @@ export function collect(s: FindInput): Hit[] {
       weight: 0.3 + 0.7 * Math.sqrt((p.volume ?? 0) / most),
       art: p.name,
       ex: p.ex,
+      ...(is?.fixed && { wear: p.name }),
       ...(!p.unique && {
         live: p.name,
         to: { tab: "market", view: "prices" } as const,
@@ -124,6 +135,22 @@ export function collect(s: FindInput): Hit[] {
       }),
     });
   }
+  for (const [name, is] of s.uniques ?? []) {
+    if (seen.has(name)) continue;
+    seen.add(name);
+    out.push({
+      id: `price:${name}`,
+      kind: "Price",
+      name,
+      value: "",
+      lines: [...is.says, "No price for it right now."],
+      also: "unique",
+      weight: 0.3,
+      art: name,
+      ...(is.fixed && { wear: name }),
+    });
+  }
+  out.push(...(s.more ?? []).filter((h) => !seen.has(h.name)));
   // what they do is worth knowing when their price isn't known
   for (const name of CRAFT_ITEMS) {
     if (seen.has(name)) continue;

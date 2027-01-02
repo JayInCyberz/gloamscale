@@ -477,6 +477,10 @@ export const wanted = reactive({
   tree: "",
   sold: "",
   rule: "",
+  /** a passive point to find on the tree */
+  passive: "",
+  /** a unique to try on */
+  tryOn: "",
   /** what you typed on What's wrong? */
   ask: "",
   asked: 0,
@@ -512,6 +516,10 @@ export function go(to: Place) {
 
 /** Goes there with one thing already open */
 export function show(to: Place, what?: string) {
+  if (what && to.tab === "tree") {
+    wanted.passive = what;
+    wanted.asked += 1;
+  }
   if (what && "view" in to) {
     if (to.view === "prices") wanted.price = what;
     if (to.view === "bosses") wanted.boss = what;
@@ -521,6 +529,7 @@ export function show(to: Place, what?: string) {
     if (to.view === "rules") wanted.rule = what;
     if (to.view === "ask") wanted.ask = what;
     if (to.view === "craft") wanted.craft = what;
+    if (to.view === "whatif") wanted.tryOn = what;
     wanted.asked += 1;
   }
   go(to);
