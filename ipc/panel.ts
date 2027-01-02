@@ -20,6 +20,8 @@ export interface PanelState {
   pasted: boolean;
   /** when it was checked; a new number means a new check */
   at: number;
+  /** it was read in as a piece you wear, so nobody asked for its page */
+  readIn?: boolean;
   tone: string;
   label: string;
   why: string;

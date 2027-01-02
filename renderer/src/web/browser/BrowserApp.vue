@@ -71,7 +71,6 @@ import { OPEN_ITEM } from "../gloam/open-item";
 import { usePanel } from "./use-panel";
 import "../app.css";
 import { AppConfig, saveConfig } from "../Config";
-import { gearOn } from "../gloam/gear-read";
 import { Host } from "../background/IPC";
 import { useLeagues } from "../background/Leagues";
 import { usePoeninja } from "../background/Prices";
@@ -158,7 +157,7 @@ watch(
     // these two ask for the presses themselves
     if (["health", "setup", "phone"].includes(cfg.value.tab)) return;
     // nor do the pieces you read in one after the other
-    if (gearOn(cfg.value.gearRead ?? undefined, cfg.value.charId)) return;
+    if (state.value?.readIn) return;
     cfg.value.tab = "item";
   },
 );

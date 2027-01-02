@@ -49,7 +49,6 @@ export interface PageFacts {
   attributes?: number[];
   keys: {
     check: string;
-    quick?: string | null;
     screen: string | null;
     sheet: string | null;
   };
@@ -283,16 +282,17 @@ export function checkUp(h: Health, p: PageFacts, now: number): Row[] {
     },
     "Do the numbers under Character match the game?",
   );
-  // the one that looks without a search, as the page itself says
-  const key = p.keys.quick ?? p.keys.check;
+  const key = p.keys.sheet;
   const title = `Reading your gear in, ${key}`;
-  if (!p.gear) {
+  if (!key) {
+    // the row of the character panel says already that it has no key
+  } else if (!p.gear) {
     add(
       "press",
       "gear",
       "wait",
       title,
-      `Under Character, What to fix, press Start. Then press ${key} on a piece you wear, a jewel, a skill gem, a flask and a Prospero's Coin.`,
+      `Open your inventory in the game, hold the cursor on a piece you wear and press ${key}. It works on a flask, a jewel, a skill gem and a Prospero's Coin too.`,
     );
   } else {
     const { took, refused, at } = p.gear;

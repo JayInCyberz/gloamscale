@@ -18,6 +18,7 @@ import {
   setStats,
 } from "./char-sheet";
 import { ELEMENTS } from "./config";
+import { stillToRead } from "./gear-read";
 import { baseClass } from "./kit";
 import { charRows, classNow, editChar, titleOf } from "./profiles";
 import { goalOf } from "./suggest";
@@ -60,7 +61,7 @@ export const useSheet = createGlobalState(() => {
       throw new Error(
         read.panel
           ? "The resistances are out of sight. Scroll the character panel back to the top and try again."
-          : "No character panel or Death Summary found. Open one of them and try again.",
+          : "Nothing found to read. Hold the cursor on a piece you wear, or open the character panel or the Death Summary.",
       );
     }
     rightCharacter(read);
@@ -133,7 +134,16 @@ export const useSheet = createGlobalState(() => {
       } else {
         try {
           const { title, text } = take(e);
-          say(title, text, "fa-user", 9000);
+          const { worn, sheetKey } = AppConfig().gloam;
+          const left = stillToRead(worn).length;
+          say(
+            title,
+            left
+              ? `${text} Next, your gear: hold the cursor on each piece you wear and press ${sheetKey}.`
+              : text,
+            "fa-user",
+            9000,
+          );
         } catch (err) {
           say("Nothing was changed", (err as Error).message, "fa-user", 9000);
         }

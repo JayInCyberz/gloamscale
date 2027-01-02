@@ -81,6 +81,7 @@
 </template>
 
 <script setup lang="ts">
+import { useDebounceFn } from "@vueuse/core";
 import { computed, shallowRef, watch } from "vue";
 import { AppConfig, saveConfig } from "../Config";
 import { type Lack, lacksFor, makeCharacter, tune } from "./make-char";
@@ -136,6 +137,7 @@ const tree = useTree();
 async function make() {
   const c = cfg.value;
   const who = c.charId;
+  const began = Date.now();
   busy.value = true;
   error.value = "";
   try {
@@ -165,6 +167,9 @@ async function make() {
     // you may have turned to another character meanwhile
     if (cfg.value.charId !== who) return;
     c.character = info;
+    // a piece read in meanwhile isn't in it yet
+    if (c.gearRead && c.gearRead.at <= began) c.gearRead.inMade = true;
+    else if (c.gearRead) void again();
     saveConfig();
   } catch (e) {
     console.error(e);
@@ -173,14 +178,16 @@ async function make() {
     busy.value = false;
   }
 }
-// done reading pieces in: they are in the character at once
-watch(
-  () => cfg.value.gearRead,
-  (now, before) => {
-    if (before && !now && made.value != null && !lacks.value.length)
-      void make();
-  },
-);
+// a little after the last piece you read in, the character is made again
+const stale = computed(() => {
+  const read = cfg.value.gearRead;
+  return read && !read.inMade && read.char === cfg.value.charId ? read.at : 0;
+});
+const again = useDebounceFn(() => {
+  if (stale.value && made.value != null && !lacks.value.length && !busy.value)
+    void make();
+}, 6000);
+watch(stale, (at) => at && again(), { immediate: true });
 function undo() {
   cfg.value.character = null;
   saveConfig();

@@ -1,4 +1,4 @@
-# Gloamscale 1.257
+# Gloamscale 1.258
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -123,7 +123,12 @@ Open your character panel in the game and press **Ctrl + 9**. The resistances ne
 
 - It reads the four resistances, and your level when it is in the picture. Everything that depends on them follows: price checks, fixes, the gear plan and the loot filter. **Undo** puts the old numbers back.
 - What it can't read it says, and leaves as it was. It reads English only. The picture stays on your PC and is not saved.
-- It can't see your gear. For that, use poe.ninja or Path of Building, below.
+
+**Your gear, with the same key.** Open your inventory, hold the cursor on a piece you wear and press **Ctrl + 9**. The piece goes to the slot it is in, left or right ring and weapon set I or II included, and the tag at the cursor says which one and what is still missing. After new gear, press it on that piece alone.
+
+- It takes flasks, charms, jewels, skill gems and Prospero's Coins too. On something in your bag or stash it asks for a second press, so a find never ends up on your character by mistake.
+- **Character > What to fix** shows what was read in, slot by slot. Press a slot there to move a piece or take it off.
+- One press copies one item, the way the price key does. Nothing is searched and nothing is clicked for you.
 
 ## League
 
@@ -460,7 +465,7 @@ The app aims at a price that sells within about a day. What you sell shows how c
 1. In Path of Building open Import/Export Build and import your character: passive tree, then items and skills.
 2. Press Generate, then Copy, and paste the code into the Character tab. Do it again after you change gear.
 
-You get your resistances, every roll with its tier, your skills, and a ranked list of what to fix first. **Find one** searches the trade site for that piece within your budget (20 exalted until you change it under Character, Priorities). Without Path of Building, press Start under "Read your gear in" and check each piece you wear in the game once.
+You get your resistances, every roll with its tier, your skills, and a ranked list of what to fix first. **Find one** searches the trade site for that piece within your budget (20 exalted until you change it under Character, Priorities). Without Path of Building, hold the cursor on each piece you wear in the game and press **Ctrl + 9**.
 
 **How far you came.** Each time you read your character in, the numbers are kept, and the Character page says what changed since the time before, such as lightning 2% to 45% and level 84 to 86. Click it for every reading. Each character has its own list.
 

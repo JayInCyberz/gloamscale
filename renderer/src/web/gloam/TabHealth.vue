@@ -238,7 +238,6 @@ const rows = computed<Row[]>(() => {
     attributes: attributes.value,
     keys: {
       check: keyName(check),
-      quick: cfg.value.quickKey && keyName(cfg.value.quickKey),
       screen: screenKey && keyName(screenKey),
       sheet: sheetKey && keyName(sheetKey),
     },

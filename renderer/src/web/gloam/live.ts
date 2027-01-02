@@ -10,20 +10,18 @@ import {
 } from "@/web/price-check/trade/common";
 import { computed, shallowRef, watch } from "vue";
 import { createGlobalState } from "@vueuse/core";
-import { ItemCategory, ItemRarity, parseClipboard, ParsedItem } from "@/parser";
+import { ItemRarity, parseClipboard, ParsedItem } from "@/parser";
 import { AppConfig, saveConfig } from "@/web/Config";
 import {
-  gearOn,
+  inText,
   keptUp,
+  mustAsk,
   seen,
-  type SeenKind,
+  startGear,
   stillToRead,
-  takeBelt,
-  takeCoin,
-  takeIn,
-  takeJewel,
-  takeSkill,
+  takeMine,
 } from "./gear-read";
+import type { Place } from "@ipc/doll";
 import { MainProcess } from "@/web/background/IPC";
 import { useLeagues } from "@/web/background/Leagues";
 import { usePoeninja } from "@/web/background/Prices";
@@ -100,10 +98,6 @@ import { useCombos } from "./use-combos";
 import { useNeeds } from "./use-needs";
 import { aOrAn } from "./words";
 
-const isBelt = (i: ParsedItem) =>
-  i.category === ItemCategory.Flask || i.category === ItemCategory.Charm;
-const isGem = (i: ParsedItem) =>
-  i.category === ItemCategory.Gem || i.category === ItemCategory.MetaGem;
 const LABEL = {
   BUY: "Buy",
   FLIP: "Flip",
@@ -118,6 +112,16 @@ const LABEL = {
 const WORTH_SAYING = 3;
 /** a second press on a piece you wear within this time looks it up after all */
 const AGAIN_MS = 60_000;
+/** and on something in your bag, to say that you wear it */
+const ASK_MS = 20_000;
+
+interface MineSaid {
+  say: string;
+  tone: "good" | "low" | "ask";
+  /** the piece that made way */
+  was?: string;
+  note: string;
+}
 
 export const useLive = createGlobalState(() => {
   const saved = AppConfig().gloam;
@@ -830,91 +834,60 @@ export const useLive = createGlobalState(() => {
       fit.value!.market >= JUNK,
   );
 
-  /** while you read your gear in, a checked piece goes to its slot instead */
-  const gear = shallowRef<{ say: string; left: number; ok: boolean } | null>(
-    null,
-  );
-  function takeOne(): SeenKind | null {
+  /** the key for what is yours was pressed on it: what became of that */
+  const gear = shallowRef<MineSaid | null>(null);
+  /** a second press on the same thing says that it is yours */
+  let asked = { key: "", at: 0 };
+  function readMine(place: Place) {
     const cfg = AppConfig().gloam;
-    gear.value = null;
-    if (!item.value || !gearOn(cfg.gearRead ?? undefined, cfg.charId))
-      return null;
-    if (item.value.category === ItemCategory.Jewel) {
-      const took = takeJewel(item.value, cfg.readJewels ?? [], cfg.gearRead!);
-      if (took.jewels && took.read) {
-        cfg.readJewels = took.jewels;
-        cfg.gearRead = took.read;
-        saveConfig();
+    const one = item.value;
+    // unreadable: the tag says so itself
+    const name = one?.info.refName ?? (unknown.value || "An item");
+    if (one && mustAsk(one, place)) {
+      const key = itemKey(one);
+      if (asked.key !== key || Date.now() - asked.at > ASK_MS) {
+        asked = { key, at: Date.now() };
+        gear.value = {
+          say: "Do you wear this one?",
+          tone: "ask",
+          note: `Then press ${cfg.sheetKey} on it once more. What you wear is read in at once, at the top of your inventory.`,
+        };
+        return;
       }
-      const left = stillToRead(cfg.gearRead!).length;
-      gear.value = { say: took.say, left, ok: took.ok };
-      return "jewels";
+      asked.at = 0;
     }
-    if (isCoin(item.value)) {
-      const took = takeCoin(item.value, cfg.readCoins ?? [], cfg.gearRead!);
-      if (took.coins && took.read) {
-        cfg.readCoins = took.coins;
-        cfg.gearRead = took.read;
-        saveConfig();
-      }
-      const left = stillToRead(cfg.gearRead!).length;
-      gear.value = { say: took.say, left, ok: took.ok };
-      return "coins";
-    }
-    if (isBelt(item.value)) {
-      const took = takeBelt(item.value, cfg.readBelt ?? [], cfg.gearRead!);
-      if (took.belt && took.read) {
-        cfg.readBelt = took.belt;
-        cfg.gearRead = took.read;
-        // the newer word counts
-        if (cfg.character) cfg.character.belt = took.belt;
-        saveConfig();
-      }
-      const left = stillToRead(cfg.gearRead!).length;
-      gear.value = { say: took.say, left, ok: took.ok };
-      return "belt";
-    }
-    // a build code knows your skills better
-    if (isGem(item.value) && (!cfg.character || cfg.character.made != null)) {
-      const took = takeSkill(item.value, cfg.readSkills ?? [], cfg.gearRead!);
-      if (took.skills && took.read) {
-        setSkills(cfg, took.skills);
-        cfg.gearRead = took.read;
-        saveConfig();
-      }
-      const left = stillToRead(cfg.gearRead!).length;
-      gear.value = { say: took.say, left, ok: took.ok };
-      return "gems";
-    }
-    const {
-      slot,
-      say,
-      worn: now,
-      read,
-    } = takeIn(item.value, cfg.worn, cfg.gearRead!);
-    if (now && read) {
-      cfg.worn = now;
-      cfg.gearRead = read;
-      saveConfig();
-    }
-    const left = stillToRead(cfg.gearRead!).length;
-    gear.value = { say, left, ok: slot != null };
-    return "pieces";
-  }
-
-  function readGear() {
-    const kind = takeOne();
-    if (!kind) return false;
-    const cfg = AppConfig().gloam;
+    const took = one
+      ? takeMine(one, cfg, place)
+      : {
+          kind: "pieces" as const,
+          ok: false,
+          say: "It can't be read",
+          now: {},
+        };
+    Object.assign(cfg, took.now);
+    if (took.now.readBelt && cfg.character)
+      cfg.character.belt = took.now.readBelt;
+    if ("skills" in took && took.skills) setSkills(cfg, took.skills);
     cfg.gearSeen = seen(
       cfg.gearSeen,
-      kind,
-      item.value!.info.refName,
-      gear.value!,
-      cfg.gearRead!,
+      took.kind,
+      name,
+      took,
+      cfg.gearRead ?? startGear(cfg.charId, cfg.worn),
     );
-    saveConfig();
-    return true;
+    const left = stillToRead(cfg.worn);
+    gear.value = {
+      say: took.say,
+      tone: took.ok ? "good" : "low",
+      was: "was" in took ? took.was : undefined,
+      note: left.length
+        ? `Still to read: ${inText(left, 3)}`
+        : (cfg.gearRead?.changed ?? 0) > (cfg.sheet?.at ?? Infinity)
+          ? `Now ${cfg.sheetKey} on your character panel, for the new resistances.`
+          : "Every slot is read in",
+    };
+    // the tag is on the screen, and the page shows it now
+    saveConfig({ now: true });
   }
 
   /** crafted on a piece you wear: what the app knows of it goes along */
@@ -935,7 +908,11 @@ export const useLive = createGlobalState(() => {
     const lastAt = checkedAt.value;
     showText(e.clipboard, "game");
     queuePricesFetch();
-    if (readGear()) return;
+    gear.value = null;
+    if (e.mine) {
+      readMine(e.mine);
+      return;
+    }
     keepUp();
     if (!item.value || found.value) return;
     // the full price check has its own search, unless only the window is in use
@@ -1108,6 +1085,7 @@ export const useLive = createGlobalState(() => {
       unknown: unknown.value,
       pasted: pasted.value,
       at: checkedAt.value,
+      readIn: gear.value != null,
       deal: p && {
         list: p.list,
         quick: p.quick,

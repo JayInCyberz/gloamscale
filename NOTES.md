@@ -1,3 +1,12 @@
+**1.258: Ctrl + 9 on what you wear reads it in**
+
+- **Fix: reading your gear in told you to press a key that did nothing.** The page said "Ctrl + Minus", and that key is switched off in the layout with the small tag, which is the normal one. So nothing was ever read in.
+- **New way: Ctrl + 9 on a piece you wear.** The same key as for your resistances. Open your inventory, hold the cursor on a piece and press it: the piece goes to the slot it is in, left or right ring and weapon set I or II included. No Start, no Done. The tag says which slot, which piece made way, and what is still missing.
+- It takes flasks, charms, jewels, skill gems and Prospero's Coins too. On something in your bag or stash it asks for a second press first.
+- **Your gear is laid out like in the game** under Character, What to fix. Press a slot to open the piece, move it to another slot or take it off.
+- When you change a piece after your resistances were read, the tag and the page remind you to press Ctrl + 9 on the character panel too.
+- The price key never takes a piece in any more, so you can check prices in between.
+
 **1.257: Priorities that don't flatten on a weak weapon**
 
 - **Fix: what counts for your build was flat on a weak weapon.** With a weapon far behind your level, every kind of added damage looks huge, and that pushed melee levels, attack speed, crit and life down to 0, so items with those mods looked bad for you. They keep their place now. Press "Work them out on my build" under Priorities once, or read your character in again.

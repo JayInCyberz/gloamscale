@@ -23,11 +23,16 @@ const WorkerBody = {
     });
   },
   /** `game`: the whole screen, not a picture someone cut out */
-  async readSheet(image: ImageData, dir: string, game: boolean) {
+  async readSheet(
+    image: ImageData,
+    dir: string,
+    game: boolean,
+    part?: "quick" | "rest",
+  ) {
     _reader ??= openTess(dir);
     const tess = await _reader;
     const img = fromBgra(image.data, image.width, image.height);
-    return readSheet(img, tess, game);
+    return readSheet(img, tess, game, part);
   },
 };
 Comlink.expose(WorkerBody, nodeEndpoint(parentPort!));

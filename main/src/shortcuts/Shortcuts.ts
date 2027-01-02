@@ -12,6 +12,7 @@ import { typeInChat } from "./chat";
 import { HostClipboard } from "./HostClipboard";
 import { OcrWorker } from "../vision/link-main";
 import { tooltipLines } from "../vision/read-screen";
+import { placeAt, setShown } from "../../../ipc/doll";
 import type {
   CheckMode,
   IpcEventPayload,
@@ -43,6 +44,8 @@ export class Shortcuts {
   private checkKeys: string[] = [];
   private misses = 0;
   private reading = false;
+  /** counts presses of the key for what is yours: a newer one calls a long look off */
+  private mineTurn = 0;
   private lastCheck = { text: "", x: 0, y: 0 };
 
   static async create(
@@ -248,10 +251,21 @@ export class Shortcuts {
     }
   }
 
-  /** One press, one look at the character panel */
-  private async readSheet() {
+  /** The item under the cursor, or null when there is none */
+  private copyMine(heldKeys: string[]): Promise<string | null> {
+    const text = this.clipboard.readItemText().catch(() => null);
+    pressKeysToCopyItemText(heldKeys, this.gameConfig.showModsKey);
+    return text;
+  }
+
+  /**
+   * The key for what is yours: on a piece you wear it takes that piece in, on
+   * the character panel its numbers. One press, one copy or one look.
+   */
+  private async readMine(heldKeys: string[]) {
     if (this.reading) return;
     this.reading = true;
+    const turn = ++this.mineTurn;
     const tell = (payload: IpcEventPayload<"MAIN->CLIENT::sheet-read">) =>
       this.server.sendEventTo("overlay", {
         name: "MAIN->CLIENT::sheet-read",
@@ -260,10 +274,61 @@ export class Shortcuts {
     const at0 = Date.now();
     let blank = false;
     try {
+      const position = screen.getCursorScreenPoint();
+      const at = this.poeWindow.cursor();
+      const { width, height } = this.poeWindow.bounds;
+      const { other, ...place } = placeAt(at, width / height);
+      // at once, before the cursor moves on. The picture is taken after the
+      // keys are pressed: the copy doesn't wait for it
+      const copied = this.copyMine(heldKeys);
       const image = await this.poeWindow.picture();
       blank = isBlank(image.data);
-      tell({ state: "looking" });
-      const text = await this.ocrWorker.readSheet(image, true);
+      if (place.hand && !blank) {
+        const shown = setShown(image, place.hand);
+        if (shown) place.set = other ? (shown === 1 ? 2 : 1) : shown;
+      }
+      const takeIn = (clipboard: string) => {
+        status.lastCopy = {
+          ok: true,
+          name: itemTitle(clipboard),
+          at: Date.now(),
+        };
+        this.areaTracker.removeListeners();
+        this.server.sendEventTo("overlay", {
+          name: "MAIN->CLIENT::item-text",
+          payload: {
+            target: "gloam-quick",
+            clipboard,
+            position,
+            focusOverlay: false,
+            mine: place,
+          },
+        });
+      };
+      if (place.where === "worn") {
+        const item = await copied;
+        if (item) {
+          takeIn(item);
+          return;
+        }
+      }
+      // the reader takes the picture with it, and a second look may follow
+      const again = { ...image, data: image.data.slice() };
+      let text = await this.ocrWorker.readSheet(image, true, "quick");
+      if (!text.rows.length) {
+        // no panel where it always is, so the cursor may be on a jewel, a gem
+        // or something in your bag
+        const item = await copied;
+        if (item) {
+          takeIn(item);
+          return;
+        }
+        tell({ state: "looking" });
+        // this takes seconds, and the next piece needn't wait for it
+        this.reading = false;
+        text = await this.ocrWorker.readSheet(again, true, "rest");
+        if (turn !== this.mineTurn) return;
+      }
       status.sheet = {
         at: Date.now(),
         ok: true,
@@ -278,12 +343,13 @@ export class Shortcuts {
       };
       tell({ state: "done", ...text });
     } catch (e) {
+      if (turn !== this.mineTurn) return;
       const why = e instanceof Error ? e.message : String(e);
       status.sheet = { at: Date.now(), ok: false, blank, why };
       this.logger.write(`error [Sheet] ${why}`);
       tell({ state: "failed", why });
     } finally {
-      this.reading = false;
+      if (turn === this.mineTurn) this.reading = false;
     }
   }
 
@@ -475,7 +541,9 @@ export class Shortcuts {
           } else if (entry.action.type === "read-screen") {
             this.readScreen();
           } else if (entry.action.type === "read-sheet") {
-            this.readSheet();
+            this.readMine(
+              entry.shortcut.split(" + ").filter((key) => isModKey(key)),
+            );
           } else if (entry.action.type === "find") {
             this.areaTracker.removeListeners();
             this.setCheck(false);

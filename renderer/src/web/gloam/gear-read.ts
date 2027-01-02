@@ -1,4 +1,4 @@
-import { ItemCategory, type ParsedItem } from "@/parser";
+import { ItemCategory, ItemRarity, type ParsedItem } from "@/parser";
 import { evaluateFit, nameOf, wornAs, wornFrom } from "./build";
 import {
   type BeltItem,
@@ -10,14 +10,17 @@ import {
   type WornItem,
   type WornJewel,
 } from "./config";
+import type { Place } from "@ipc/doll";
+import { beltOf } from "./charms";
 import { COIN_SLOTS } from "./coin-slots";
+import { isCoin } from "./prospero";
 import { linesOf } from "./line-gains";
 import { factsOf } from "./style";
 import { meOf } from "./full-damage";
 import { type Gain, gainOf, resIn } from "./gains";
 
-/** Reading your gear in from the game: every worn piece you check goes to its
- * slot by itself, until you are done. */
+/** Reading your gear in from the game: the panel's key on a piece you wear puts
+ * it in its slot. Presses that follow each other are one round, to undo it whole. */
 export interface GearRead {
   char: string;
   /** when it started or last took a piece in */
@@ -28,6 +31,8 @@ export interface GearRead {
   took: string[];
   /** what was worn before, to put it back */
   before: WornItem[];
+  /** the last time a piece made way for another one: your panel has changed too */
+  changed?: number;
   /** how many jewels were read in, and those from before */
   jewels?: number;
   jewelsBefore?: WornJewel[];
@@ -35,6 +40,8 @@ export interface GearRead {
   belt?: true;
   /** how many Prospero's Coins were read in */
   coins?: number;
+  /** it is in the character that was made of your gear */
+  inMade?: boolean;
 }
 
 export type SeenKind = "pieces" | "jewels" | "belt" | "gems" | "coins";
@@ -68,7 +75,7 @@ export function seen(
     : { at: now, round, took, refused: `${name}: ${say}` };
 }
 
-/** nobody thinks of it any more: a find from the ground is no gear */
+/** after this long without a press, the next one starts a new round */
 export const GEAR_MS = 10 * 60_000;
 export const gearOn = (
   read: GearRead | undefined,
@@ -149,7 +156,9 @@ export const startGear = (
 
 /** the most charms a belt holds */
 const MOST_CHARMS = 3;
-/** A flask or charm: one flask of a kind, and the first read in clears the old ones */
+const isCharm = (b: BeltItem) => b.base.endsWith(" Charm");
+/** A flask or charm: one of a kind. A fourth charm takes the place of the one
+ * that was read in first */
 export function takeBelt(
   item: ParsedItem,
   belt: BeltItem[],
@@ -157,13 +166,12 @@ export function takeBelt(
   now = Date.now(),
 ): { say: string; ok: boolean; belt?: BeltItem[]; read?: GearRead } {
   const base = item.info.unique?.base ?? item.info.refName;
-  const had = read.belt ? belt : [];
   const flask = /(Life|Mana) Flask$/.exec(base)?.[0];
-  const same = (b: BeltItem) =>
-    flask ? b.base.endsWith(flask) : b.base === base;
-  const rest = had.filter((b) => !same(b));
-  if (!flask && rest.filter((b) => /Charm$/.test(b.base)).length >= MOST_CHARMS)
-    return { ok: false, say: `${MOST_CHARMS} charms are read in already` };
+  const rest = belt.filter((b) =>
+    flask ? !b.base.endsWith(flask) : b.base !== base,
+  );
+  const charms = rest.filter(isCharm);
+  const gone = !flask && charms.length >= MOST_CHARMS ? charms[0] : undefined;
   const one = {
     base,
     ...(item.info.unique && { unique: item.info.refName }),
@@ -171,7 +179,7 @@ export function takeBelt(
   return {
     ok: true,
     say: `Read in: ${base}`,
-    belt: [...rest, one],
+    belt: [...rest.filter((b) => b !== gone), one],
     read: { ...read, at: now, belt: true },
   };
 }
@@ -202,7 +210,7 @@ export function takeSkill(
 
 /** nobody has more sockets than this, so it is a jewel from the ground */
 const MOST_JEWELS = 20;
-/** The first one read in clears those from before, the others join it */
+/** Each one joins those you have; "Leave out" on the page takes one off */
 export function takeJewel(
   item: ParsedItem,
   jewels: WornJewel[],
@@ -210,7 +218,7 @@ export function takeJewel(
   now = Date.now(),
 ): { say: string; ok: boolean; jewels?: WornJewel[]; read?: GearRead } {
   if (item.isUnidentified) return { ok: false, say: "Identify it first" };
-  const had = read.jewels ? jewels : [];
+  const had = jewels;
   const lines = linesOf(item.rawText);
   const name = nameOf(item);
   const same = (j: WornJewel) =>
@@ -229,11 +237,12 @@ export function takeJewel(
     ok: true,
     say: `Read in: jewel ${had.length + 1}`,
     jewels: [...had, jewel],
-    read: { ...read, at: now, jewels: had.length + 1 },
+    read: { ...read, at: now, jewels: (read.jewels ?? 0) + 1 },
   };
 }
 
-/** A Prospero's Coin, of which an Assassin wears two */
+/** A Prospero's Coin, of which an Assassin wears two: a third one takes the
+ * place of the older */
 export function takeCoin(
   item: ParsedItem,
   coins: string[][],
@@ -241,28 +250,65 @@ export function takeCoin(
   now = Date.now(),
 ): { say: string; ok: boolean; coins?: string[][]; read?: GearRead } {
   if (item.isUnidentified) return { ok: false, say: "Identify it first" };
-  const had = read.coins ? coins : [];
   const lines = linesOf(item.rawText);
-  if (had.some((c) => c.join() === lines.join()))
+  if (coins.some((c) => c.join() === lines.join()))
     return { ok: true, say: "Read already: this coin" };
-  if (had.length >= COIN_SLOTS)
-    return { ok: false, say: `${COIN_SLOTS} coins are read in already` };
+  const next = [...coins, lines].slice(-COIN_SLOTS);
   return {
     ok: true,
-    say: `Read in: coin ${had.length + 1}`,
-    coins: [...had, lines],
-    read: { ...read, at: now, coins: had.length + 1 },
+    say: `Read in: coin ${next.length}`,
+    coins: next,
+    read: { ...read, at: now, coins: (read.coins ?? 0) + 1 },
   };
 }
 
-/** the slots everybody fills that are still to come */
-export const stillToRead = (read: GearRead) =>
-  WANTED.filter((s) => !read.took.includes(s));
+/** the slots everybody fills of which the app knows no piece */
+export const stillToRead = (worn: WornItem[]) =>
+  WANTED.filter((s) => !worn.some((w) => w.slot === s));
+
+/** "Boots, belt and 3 more" */
+export function inText(slots: string[], most = slots.length) {
+  const names = slots.map((s, i) =>
+    i ? s.toLowerCase().replace("set i ", "set I ") : s,
+  );
+  const more = names.length - most;
+  return more > 1
+    ? `${names.slice(0, most).join(", ")} and ${more} more`
+    : names.join(", ");
+}
+
+/** The slot a piece is in, by where the cursor was; a guess where that says nothing */
+function slotFor(
+  item: ParsedItem,
+  worn: WornItem[],
+  read: GearRead,
+  place: Place,
+): string | null {
+  const slots = wearable(item.category);
+  if (slots.length < 2) return slots[0] ?? null;
+  if (place.ring && slots.includes(place.ring)) return place.ring;
+  const hand = (place.hand === "off" ? OFF : MAIN).filter((s) =>
+    slots.includes(s),
+  );
+  const near = place.hand && hand.length ? hand : slots;
+  if (place.hand && place.set && hand.length === 2) return hand[place.set - 1];
+  const mine = wornAs(item, worn)?.slot;
+  if (mine && near.includes(mine)) return mine;
+  const open = near.filter((s) => !read.took.includes(s));
+  const empty = (s: string) => !worn.some((w) => w.slot === s);
+  // both hands of set I before set II, which many leave empty on purpose
+  const first = open.filter((s) => !s.startsWith("Set II "));
+  return (
+    first.find(empty) ?? first[0] ?? open.find(empty) ?? open[0] ?? near[0]
+  );
+}
 
 export interface Taken {
   /** null: nothing was taken in */
   slot: string | null;
   say: string;
+  /** the piece that made way */
+  was?: string;
   worn?: WornItem[];
   read?: GearRead;
 }
@@ -272,25 +318,133 @@ export function takeIn(
   worn: WornItem[],
   read: GearRead,
   now = Date.now(),
+  place: Place = { where: "worn" },
 ): Taken {
-  const slots = wearable(item.category);
-  if (!slots.length) return { slot: null, say: "Not a piece of gear" };
+  const slot = slotFor(item, worn, read, place);
+  if (!slot) return { slot: null, say: "Not a piece of gear" };
   if (item.isUnidentified) return { slot: null, say: "Identify it first" };
-  const again = worn.find(
-    (w) => read.took.includes(w.slot) && w.text === item.rawText,
+  const next = wornFrom(item, slot);
+  const old = worn.find((w) => w.slot === slot);
+  const same = old && wornAs(item, [old]);
+  // it was in another slot before. A rare one is one of a kind; of the others
+  // you can wear two, so what this round put there stays
+  const twin = worn.find(
+    (w) =>
+      w.slot !== slot &&
+      wornAs(item, [w]) &&
+      (item.rarity === ItemRarity.Rare || !read.took.includes(w.slot)),
   );
-  if (again) return { slot: again.slot, say: `Read already: ${again.slot}` };
-  const slot = slots.find((s) => !read.took.includes(s));
-  if (!slot)
-    return {
-      slot: null,
-      say: `${slots.length > 1 ? "These slots are" : `${slots[0]} is`} read in already`,
-    };
+  const other = old && !same ? old : undefined;
   return {
     slot,
-    say: `Read in: ${slot}`,
-    worn: [...worn.filter((w) => w.slot !== slot), wornFrom(item, slot)],
-    read: { ...read, at: now, took: [...read.took, slot] },
+    say:
+      old?.text === item.rawText ? `Read already: ${slot}` : `Read in: ${slot}`,
+    ...(other && { was: other.name }),
+    worn: [...worn.filter((w) => w !== old && w !== twin), next],
+    read: {
+      ...read,
+      at: now,
+      took: [...read.took.filter((s) => s !== slot), slot],
+      ...(other && { changed: now }),
+    },
+  };
+}
+
+/** What one press took in, or why not */
+export interface TookMine {
+  kind: SeenKind;
+  ok: boolean;
+  say: string;
+  was?: string;
+  /** what changes in the settings */
+  now: Partial<
+    Pick<
+      GloamConfig,
+      "worn" | "res" | "readJewels" | "readBelt" | "readCoins" | "gearRead"
+    >
+  >;
+  skills?: SkillInfo[];
+}
+const isBelt = (i: ParsedItem) =>
+  i.category === C.Flask || i.category === C.Charm;
+const isGem = (i: ParsedItem) =>
+  i.category === C.Gem || i.category === C.MetaGem;
+
+/**
+ * Whether one more press has to say that it is yours: what lies in your bag or
+ * stash may be a find. Gems, and jewels outside the bag, can't be told apart.
+ */
+export const mustAsk = (item: ParsedItem, { where }: Place) =>
+  !isGem(item) &&
+  where !== "worn" &&
+  (where === "bag" || !(item.category === C.Jewel || isCoin(item)));
+
+export function takeMine(
+  item: ParsedItem,
+  cfg: GloamConfig,
+  place: Place,
+  now = Date.now(),
+): TookMine {
+  const had = cfg.gearRead ?? undefined;
+  const read = gearOn(had, cfg.charId, now)
+    ? { ...had!, inMade: false }
+    : startGear(cfg.charId, cfg.worn, now, cfg.readJewels);
+  // a build code knows these better, and the pages go by it
+  const coded = cfg.character != null && cfg.character.made == null;
+  const fromCode = (kind: SeenKind, what: string): TookMine => ({
+    kind,
+    ok: false,
+    say: `Your ${what} come from your build code`,
+    now: {},
+  });
+  if (item.category === C.Jewel) {
+    if (coded) return fromCode("jewels", "jewels");
+    const t = takeJewel(item, cfg.readJewels ?? [], read, now);
+    return {
+      ...t,
+      kind: "jewels",
+      now: t.jewels ? { readJewels: t.jewels, gearRead: t.read } : {},
+    };
+  }
+  if (isCoin(item)) {
+    if (coded) return fromCode("coins", "coins");
+    const t = takeCoin(item, cfg.readCoins ?? [], read, now);
+    return {
+      ...t,
+      kind: "coins",
+      now: t.coins ? { readCoins: t.coins, gearRead: t.read } : {},
+    };
+  }
+  if (isBelt(item)) {
+    const t = takeBelt(item, beltOf(cfg), read, now);
+    return { ...t, kind: "belt", now: { readBelt: t.belt, gearRead: t.read } };
+  }
+  if (isGem(item)) {
+    if (coded) return fromCode("gems", "skills");
+    const t = takeSkill(item, cfg.readSkills ?? [], read, now);
+    return {
+      kind: "gems",
+      ok: t.ok,
+      say: t.say,
+      skills: t.skills,
+      now: t.read ? { gearRead: t.read } : {},
+    };
+  }
+  const t = takeIn(item, cfg.worn, read, now, place);
+  // crafted on since: the numbers of your panel move with it
+  const crafted = t.worn ? keptUp(item, cfg) : null;
+  return {
+    kind: "pieces",
+    ok: t.slot != null,
+    say: t.say,
+    was: t.was,
+    now: t.worn
+      ? {
+          worn: t.worn,
+          gearRead: t.read,
+          ...(crafted?.slot === t.slot && { res: crafted.res }),
+        }
+      : {},
   };
 }
 
@@ -342,29 +496,16 @@ export function keptUp(
   };
 }
 
-/** You had it in another hand: puts it there, and what was there in its place */
-export function moveTo(
+/** You wear it in another slot: what was there trades places with it */
+export const moveTo = (
   worn: WornItem[],
-  read: GearRead,
   from: string,
   to: string,
-): { worn: WornItem[]; read: GearRead } {
-  const swapped = worn.find((w) => w.slot === to);
-  // a piece from before this reading gives way, one read in now trades places
-  const trades = swapped && read.took.includes(to);
-  return {
-    worn: worn
-      .filter((w) => w.slot !== to || trades)
-      .map((w) =>
-        w.slot === from
-          ? { ...w, slot: to }
-          : w.slot === to
-            ? { ...w, slot: from }
-            : w,
-      ),
-    read: {
-      ...read,
-      took: trades ? read.took : read.took.map((s) => (s === from ? to : s)),
-    },
-  };
-}
+): WornItem[] =>
+  worn.map((w) =>
+    w.slot === from
+      ? { ...w, slot: to }
+      : w.slot === to
+        ? { ...w, slot: from }
+        : w,
+  );

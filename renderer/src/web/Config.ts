@@ -36,8 +36,9 @@ export function saveOwed() {
   if (_owed) saveConfig();
 }
 
-export function saveConfig(opts?: { isTemporary: boolean }) {
-  const rawConfig = toRaw(_config.value!);
+/** `now`: also while a window over the game is open */
+export function saveConfig(opts?: { isTemporary?: boolean; now?: boolean }) {
+  let rawConfig = toRaw(_config.value!);
   if (Host.isBrowserTab) {
     saveFromBrowser(rawConfig);
     return;
@@ -48,7 +49,14 @@ export function saveConfig(opts?: { isTemporary: boolean }) {
     )
   ) {
     _owed = true;
-    return;
+    if (!opts?.now) return;
+    // which window is open is no setting
+    rawConfig = {
+      ...rawConfig,
+      widgets: rawConfig.widgets.map((w) =>
+        w.wmZorder === "exclusive" ? { ...w, wmWants: "hide" } : w,
+      ),
+    };
   }
   _owed = false;
 
@@ -58,7 +66,7 @@ export function saveConfig(opts?: { isTemporary: boolean }) {
     Host.sendEvent({
       name: "CLIENT->MAIN::save-config",
       payload: {
-        contents: JSON.stringify(AppConfig()),
+        contents: JSON.stringify(rawConfig),
         isTemporary: opts?.isTemporary ?? false,
       },
     });

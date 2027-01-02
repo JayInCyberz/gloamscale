@@ -4,7 +4,7 @@
     ref="box"
     :class="$style.tag"
     :style="{ left: `${place.x}px`, top: `${place.y}px` }"
-    :data-tone="tone"
+    :data-tone="gear ? gear.tone : tone"
     :data-glance="glance"
     :data-rarity="item && toneOf(item.rarity, item.category)"
     data-test="quick-tag"
@@ -24,15 +24,18 @@
     <template v-else-if="gear">
       <p
         class="text-lg leading-tight"
-        :class="gear.ok ? 'text-green-400' : 'text-red-400'"
+        :class="GEAR_TONE[gear.tone]"
         data-test="gear-read"
       >
         {{ gear.say }}
       </p>
-      <p class="truncate text-gray-400">{{ title }}</p>
-      <p class="tnum text-gray-300">
-        {{ gear.left ? `${gear.left} to go` : "Every slot is read in" }}
+      <p v-if="!gear.say.includes(title)" class="truncate text-gray-400">
+        {{ title }}
       </p>
+      <p v-if="gear.was" class="truncate text-gray-400">
+        in place of {{ gear.was }}
+      </p>
+      <p class="mt-1 leading-tight text-gray-300">{{ gear.note }}</p>
     </template>
     <div v-else-if="glance" class="flex items-center gap-2">
       <item-art
@@ -174,6 +177,11 @@ const {
   cancel,
 } = useLive();
 
+const GEAR_TONE = {
+  good: "text-green-400",
+  low: "text-red-400",
+  ask: "text-ember-400",
+};
 // "Lower to 12 chaos" names the price already; what you leave has none
 const price = computed(() =>
   /\d|^Skip$/.test(call.value?.label ?? "") ? "" : big.value,
@@ -190,13 +198,13 @@ const box = shallowRef<HTMLElement | null>(null);
 const place = shallowRef({ x: 0, y: 0 });
 
 MainProcess.onEvent("MAIN->CLIENT::item-text", (e) => {
-  if (e.target !== "gloam-quick" || panelOnly.value) return;
+  if (e.target !== "gloam-quick" || (panelOnly.value && !e.mine)) return;
   at.value = {
     x: e.position.x - window.screenX,
     y: e.position.y - window.screenY,
   };
-  hint.value = glance.value && !panelOpen.value && !hinted;
-  hinted = true;
+  hint.value = !e.mine && glance.value && !panelOpen.value && !hinted;
+  hinted ||= !e.mine;
   wm.show(props.config.wmId);
   if (Host.isElectron) {
     MainProcess.sendEvent({
