@@ -381,7 +381,7 @@ describe("the search for it", () => {
       aim,
       aim.rungs[0],
       ItemCategory.Ring,
-      { character: null },
+      { character: null, level: 1 },
       "securable",
     );
     expect(req.query.stats).toHaveLength(1);

@@ -1,5 +1,10 @@
 import { needRes, styleOf } from "./style";
-import { whyFailed } from "@/web/price-check/trade/common";
+import {
+  whyFailed,
+  getTradeEndpoint,
+  RATE_LIMIT_RULES,
+  searchesLeft,
+} from "@/web/price-check/trade/common";
 // The searches behind the gear plan. They run only when you press the button,
 // one after the other, and wait whenever the trade site's limit is near.
 import { computed, shallowRef } from "vue";
@@ -7,17 +12,13 @@ import { createGlobalState } from "@vueuse/core";
 import { AppConfig } from "@/web/Config";
 import { useLeagues } from "@/web/background/Leagues";
 import {
-  getTradeEndpoint,
-  RATE_LIMIT_RULES,
-  searchesLeft,
-} from "@/web/price-check/trade/common";
-import {
   PricingResult,
   requestResults,
   requestTradeResultList,
 } from "@/web/price-check/trade/pathofexile-trade";
 import { RateLimiter } from "@/web/price-check/trade/RateLimiter";
 import { RES_KEY, resOf, runeRes, scoreMods, STAT_LABELS } from "./build";
+import { wearer } from "./char-sheet";
 import { Element, ELEMENTS, GloamConfig } from "./config";
 import { GearPlans, Piece, PLAN_SLOTS, planGear, Res } from "./gear-plan";
 import { buildRequest, listingTypeOf, readListing } from "./shop";
@@ -219,7 +220,7 @@ export const useGearPlan = createGlobalState(() => {
         const body = buildRequest(
           want,
           c.planEx,
-          c.character,
+          wearer(c),
           listingTypeOf(),
           c.worn,
         );

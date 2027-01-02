@@ -3,7 +3,7 @@
 // "Cold Resistance" beside "31% (Uncapped 31% Max 75%)".
 // A number that does not add up is left out instead of guessed.
 import type { SheetText, SheetWord } from "@ipc/types";
-import { Element, ELEMENTS, GloamConfig } from "./config";
+import { type CharacterInfo, Element, ELEMENTS, GloamConfig } from "./config";
 import { baseClass, KITS } from "./kit";
 
 export interface SheetRead {
@@ -268,6 +268,17 @@ export type SheetBefore = Pick<GloamConfig, "res" | "level"> & {
 export const statsNow = (
   cfg: Pick<GloamConfig, "character" | "panelStats">,
 ): Record<string, number> => cfg.character?.stats ?? cfg.panelStats ?? {};
+/** Your level and attributes, for a search that leaves out what you can't wear;
+ * null while nothing told them */
+export function wearer(
+  cfg: Pick<GloamConfig, "character" | "panelStats" | "level">,
+): Wearer | null {
+  const stats = statsNow(cfg);
+  if (!cfg.character && !("Dex" in stats)) return null;
+  // the panel knows of levels gained since the character was read in
+  return { level: Math.max(cfg.character?.level ?? 1, cfg.level), stats };
+}
+export type Wearer = Pick<CharacterInfo, "level" | "stats">;
 export function setStats(cfg: GloamConfig, stats: Record<string, number>) {
   const who = cfg.character;
   if (who) who.stats = stats;
