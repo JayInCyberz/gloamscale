@@ -11,6 +11,7 @@ import {
   otherWays,
   pickWay,
   planOf,
+  oftenIn,
   poolFor,
   type Route,
   routeOf,
@@ -440,8 +441,9 @@ export function halfDone(
   if (rung.need < 3) return null;
   const pool = poolFor(modsOn(base, itemClass), itemLevel, 0);
   const eases = (m: AimMod) =>
-    pool.filter((p) => idOf(p) === m.id && p.level >= floorOf(m, rung)).length /
-    Math.max(1, pool.filter((p) => p.side === m.side).length);
+    oftenIn(
+      pool.filter((p) => idOf(p) === m.id && p.level >= floorOf(m, rung)),
+    ) / Math.max(1, oftenIn(pool.filter((p) => p.side === m.side)));
   const byEase = [...mods].sort((a, b) => eases(a) - eases(b));
   const has = byEase.slice(0, rung.need - 1);
   const craft = craftToward(

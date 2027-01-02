@@ -1,3 +1,8 @@
+**1.299: Real crafting odds**
+
+- Crafting odds go by how often each mod really comes up, as players counted it (shown on poe2db). Until now every tier counted as equally likely, which made the best rolls look far too easy. The numbers are still rough: mods nobody counted are a guess. Character, Craft a piece, What to fix, Upgrade goals; Item page.
+- The Item page says what crafting on a piece would give your whole build, next to what it gives as it is.
+
 **1.298: What a craft would give you**
 
 - Craft a piece shows what one that works looks like and what it would give your whole build, such as "+27% survival" for a helmet that takes about 9 exalted to craft; it says so when that is hardly better than yours.

@@ -15,6 +15,7 @@ import {
   landing,
   marksOf,
   NOT_WEAPON,
+  oftenIn,
   poolFor,
   setAtOf,
   swapMod,
@@ -157,9 +158,11 @@ export function oneMore(
           return { m, lines, gain: worth([{ v } as never]) - before };
         });
       if (!land.length) return [];
-      const adds = land.reduce((a, l) => a + l.gain, 0) / land.length;
+      const sum = oftenIn(land.map((l) => l.m));
+      const adds = land.reduce((a, l) => a + l.gain * oftenIn([l.m]), 0) / sum;
       const good = land.filter((l) => l.gain >= HELPS);
-      const chance = 1 - (1 - good.length / land.length) ** picks;
+      const share = oftenIn(good.map((l) => l.m)) / sum;
+      const chance = 1 - (1 - share) ** picks;
       return [{ orb, land, good, adds, chance }];
     },
   );
@@ -239,17 +242,22 @@ export function reforge(
       )
       .map((m) => {
         const lines = forYou(m.lines, style);
-        return { lines, gain: worth([{ v: vec(lines) } as never]) - before };
+        return {
+          lines,
+          gain: worth([{ v: vec(lines) } as never]) - before,
+          often: oftenIn([m]),
+        };
       });
     if (!land.length) return [];
+    const sum = (list: typeof land) => list.reduce((a, l) => a + l.often, 0);
     const good = land.filter((l) => l.gain >= HELPS);
     return [
       {
         slot: w.slot,
         out: mod.text,
-        chance: good.length / land.length,
+        chance: sum(good) / sum(land),
         hope: hopeOf(good),
-        adds: land.reduce((a, l) => a + l.gain, 0) / land.length,
+        adds: land.reduce((a, l) => a + l.gain * l.often, 0) / sum(land),
       },
     ];
   });

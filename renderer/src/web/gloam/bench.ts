@@ -14,8 +14,8 @@
 //   at item level 64 like Gnawed bones (poe2db.tw, 1 Jan 2027)
 // - a Perfect Essence swaps a random mod for the one it names; an item holds one
 //   crafted mod
-// How often each mod comes up is not published, so every tier counts as equally
-// likely. The special mods only a bone can bring are not in the tables, so a bone
+// How often each mod comes up is not in the game's files. What players counted is
+// in craft.json (tools/add-weights.py); the rest is a guess. The special mods only a bone can bring are not in the tables, so a bone
 // does a little better than it says here.
 
 /** Gnawed bones and plain Forgemarks don't work on an item above this level */
