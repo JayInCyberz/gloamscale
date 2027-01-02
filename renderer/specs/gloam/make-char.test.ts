@@ -191,6 +191,13 @@ describe("a character from what was read in", () => {
     });
     expect(two.lines[0]).toBe("+250 to maximum Life");
     expect(two.lines.slice(1)).toEqual(one.lines.slice(1));
+    // attributes too, where the engine gave them
+    cfg.panelStats = { ...cfg.panelStats!, Int: 80, Str: 30 };
+    const attrs = tune(cfg, { ...bare, Int: 56, Str: 40 });
+    expect(attrs.lines.slice(0, 2)).toEqual([
+      "-10 to Strength",
+      "+24 to Intelligence",
+    ]);
   });
   it("goes by your own tree once most of it is marked", () => {
     const cfg = defaultGloam();
