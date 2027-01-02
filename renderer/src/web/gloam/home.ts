@@ -49,6 +49,8 @@ export interface HomeInput {
   fmtEx: (ex: number) => string;
   /** what of yours a game update changed; null = not looked at yet */
   changed?: number | null;
+  /** GGG's newest notes you haven't looked at that name something of yours */
+  notes?: { title: string; yours: Set<string> } | null;
   /** what you save for, with where you stand */
   goal?: Step | null;
 }
@@ -144,6 +146,22 @@ export function homeRows(s: HomeInput): Row[] {
         ? `Patch ${patch.patch} changed ${s.changed} thing${s.changed === 1 ? "" : "s"} you use`
         : `The game is at patch ${patch.patch}`,
       why: "See the numbers before and after, and what is out of date here.",
+      to: { tab: "character", view: "patch" },
+      now: true,
+    });
+  }
+
+  if (s.notes) {
+    const [line] = s.notes.yours;
+    out.push({
+      id: "notes",
+      about: "Hotfix",
+      title: `${s.notes.title} names something you use`,
+      why:
+        line +
+        (s.notes.yours.size > 1
+          ? ` ${more(s.notes.yours.size - 1, "line")}.`
+          : ""),
       to: { tab: "character", view: "patch" },
       now: true,
     });

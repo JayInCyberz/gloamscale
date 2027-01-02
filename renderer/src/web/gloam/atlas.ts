@@ -51,7 +51,7 @@ export type Atlas = Record<TreeId, AtlasTree> & {
 const costs = (n: AtlasNode) => n.k !== "s" && n.k !== "f";
 
 /** Lines GGG switched off without a new tree: their hotfix notes, last read up
- * to 1.0.1 hotfix 9 (31 December 2026). Take one out once it is back */
+ * to 1.0.1 hotfix 10 (2 January 2027). Take one out once it is back */
 export const SWITCHED_OFF: Array<{
   node: string;
   line: RegExp;

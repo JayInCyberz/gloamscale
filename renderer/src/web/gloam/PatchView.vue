@@ -60,46 +60,43 @@
       </button>
     </section>
 
-    <section class="flex flex-col gap-2">
-      <h3 class="font-poe-sc text-lg text-gray-100">
-        The patch notes, only what matters to you
-      </h3>
-      <p class="text-gray-400">
-        Uniques, farms and orbs aren't in that data. Copy the
-        <a
-          class="underline hover:text-gray-100"
-          href="https://www.pathofexile.com/forum/view-forum/2212"
-          target="_blank"
-          rel="noopener"
-          >official patch notes</a
-        >
-        and paste them here to see the lines about what you use.
-      </p>
-      <textarea
-        v-model="notes"
-        rows="3"
-        placeholder="Paste the patch notes"
-        class="rounded border border-gray-700 bg-gray-900 px-2 py-1 text-gray-100"
-        data-test="patch-notes"
-      />
-      <template v-if="notes.trim()">
-        <p v-if="!found.length" class="text-gray-300">
-          Nothing in there names what you use, wear, farm or keep.
+    <hotfix-list />
+
+    <details>
+      <summary class="cursor-pointer text-gray-300 hover:text-gray-100">
+        Other notes, such as those of a new league
+      </summary>
+      <div class="mt-2 flex flex-col gap-2">
+        <p class="text-gray-400">
+          Paste them here to see only the lines about what you use, wear, farm
+          or keep.
         </p>
-        <div v-for="g in groups" :key="g" data-test="patch-group">
-          <p class="text-gray-400">{{ g }}</p>
-          <ul>
-            <li
-              v-for="n in found.filter((x) => x.group === g)"
-              :key="n.line"
-              :class="$style.note"
-            >
-              {{ n.line }}
-            </li>
-          </ul>
-        </div>
-      </template>
-    </section>
+        <textarea
+          v-model="notes"
+          rows="3"
+          placeholder="Paste the patch notes"
+          class="rounded border border-gray-700 bg-gray-900 px-2 py-1 text-gray-100"
+          data-test="patch-notes"
+        />
+        <template v-if="notes.trim()">
+          <p v-if="!found.length" class="text-gray-300">
+            Nothing in there names what you use, wear, farm or keep.
+          </p>
+          <div v-for="g in groups" :key="g" data-test="patch-group">
+            <p class="text-gray-400">{{ g }}</p>
+            <ul>
+              <li
+                v-for="n in found.filter((x) => x.group === g)"
+                :key="n.line"
+                :class="$style.note"
+              >
+                {{ n.line }}
+              </li>
+            </ul>
+          </div>
+        </template>
+      </div>
+    </details>
 
     <section v-if="kept">
       <h3 class="font-poe-sc mb-1 text-lg text-gray-100">
@@ -162,12 +159,11 @@ import { PATH_SOURCES } from "./endgame";
 import { BOSS_SOURCES } from "./bosses";
 import ChangeList from "./ChangeList.vue";
 import { COACH_SOURCES } from "./coach";
-import { FARMS, SOURCES } from "./farms";
-import { useFarms } from "./use-farms";
+import { SOURCES } from "./farms";
 import { go, type Place } from "./nav";
-import { agedOf, Part, patchSummary, readNotes, Term } from "./patch";
-import { classNow } from "./profiles";
-import { useLedger } from "./use-ledger";
+import { agedOf, Part, patchSummary, readNotes } from "./patch";
+import HotfixList from "./HotfixList.vue";
+import { useNotes } from "./use-notes";
 import { usePatch } from "./use-patch";
 
 const {
@@ -184,8 +180,6 @@ const {
   saw,
 } = usePatch();
 const cfg = computed(() => AppConfig().gloam);
-const { tabs } = useLedger();
-const farms = useFarms();
 onMounted(() => {
   if (!kept.value && Host.isBrowserTab) check();
 });
@@ -243,47 +237,8 @@ const todo = computed(() => {
 
 // ---- the notes
 const notes = shallowRef("");
-const terms = computed((): Term[] => {
-  const c = cfg.value;
-  const farm = FARMS.find((f) => f.id === c.atlas.farm) ?? farms.value[0].farm;
-  const of = (group: string, words: Array<string | undefined>): Term[] =>
-    words.flatMap((word) => (word ? [{ group, word }] : []));
-  return [
-    ...of("Your skills and supports", [
-      // "Rapid Attacks II" is often only named by its family
-      ...[...mine.value.gems.keys()].flatMap((g) => [
-        g,
-        g.replace(/ (I|II|III|IV|V)$/, ""),
-      ]),
-    ]),
-    ...of("Your class", [
-      c.character?.ascendancy,
-      classNow(c),
-      ...(classNow(c) === "Shadow" ? ["Darkness", "Shade", "Glory"] : []),
-    ]),
-    ...of("What you wear", [
-      ...c.worn.filter((w) => w.rarity === "Unique").map((w) => w.name),
-      ...c.worn.map((w) => w.base),
-      ...c.worn.filter((w) => w.slot.includes("hand")).map((w) => w.category),
-    ]),
-    ...of("What you farm", [
-      ...[
-        "Essence",
-        "Expedition",
-        "Abyss",
-        "Breach",
-        "Ritual",
-        "Trial of Chaos",
-      ].filter((w) => farm?.name.includes(w)),
-      "Waystone",
-      "Tablet",
-    ]),
-    ...of("What you save for or keep", [
-      ...c.goals.map((g) => g.name),
-      ...tabs.value.flatMap((t) => t.list.map((r) => r.name)),
-    ]),
-  ];
-});
+const { terms, seen: sawNotes } = useNotes();
+onMounted(sawNotes);
 const found = computed(() => readNotes(notes.value, terms.value));
 const groups = computed(() => [...new Set(found.value.map((n) => n.group))]);
 

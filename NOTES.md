@@ -1,3 +1,10 @@
+**1.293: GGG's hotfix notes in the app**
+
+- "After a patch" shows GGG's own patch and hotfix notes, newest first, with the lines that name a skill, piece, farm or item of yours marked. No more copying them over by hand.
+- Home tells you when a new hotfix names something you use.
+- The castle war knows 1.0.1 hotfix 10 of January 2: enemy veterans and elites are far weaker than the game shows.
+- Fix: the build planner said "A amulet doesn't go in this slot".
+
 **1.292: Better answers on low damage**
 
 - "What's wrong?": on too little damage it names a better weapon, a rune for it and a higher gem level with the damage each adds, best first. They stood at the end without a number.

@@ -259,7 +259,7 @@ function paste() {
   }
   const b = baseOf(item.info.unique?.base ?? item.info.refName);
   if (b && !kinds.includes(b.kind)) {
-    error.value = `A ${b.kind.toLowerCase()} doesn't go in this slot.`;
+    error.value = `${aOrAn(b.kind.toLowerCase()).replace(/^a/, "A")} doesn't go in this slot.`;
     return;
   }
   give(pieceFrom(item, props.slotName));
