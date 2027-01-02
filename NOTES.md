@@ -1,3 +1,7 @@
+**1.343: What in your build brings a condition about**
+
+- "In a fight" under Your damage also names the passives, jewels, uniques and mods you wear that bring a condition about, such as "Intimidated through Paralysed in Fear". Before, it knew only gems and your skill's own damage.
+
 **1.342: Shadow Assault with its Shades**
 
 - Shadow Assault counts as the game plays it with Eclipse on: every use is the Final Strike with both daggers, and the Shade it makes and every other one you have dash at the enemy for full damage. Before, only its weak first strikes counted, so it looked far weaker than it is. The number of Shades you picked under Your damage counts here too.

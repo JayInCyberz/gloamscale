@@ -1,5 +1,6 @@
 import { expect, it, vi } from "vitest";
 import type { GloamConfig } from "@/web/gloam/config";
+import { bringsAbout } from "@/web/gloam/brought-lines";
 import {
   broughtBy,
   ENEMY_IS,
@@ -77,4 +78,52 @@ it("can say no to what the loaded build has ticked", () => {
   expect(turned([id], id, true)).toEqual([]);
   expect(turned([], id, true)).toEqual([`!${id}`]);
   expect(turned([`!${id}`], id, false)).toEqual([]);
+});
+
+it("names the passives and pieces whose lines bring it about", () => {
+  const yes: Array<[string, string]> = [
+    [
+      "Intimidate",
+      "Enemies are Intimidated for 4 seconds when you Immobilise them",
+    ],
+    ["Maim", "Attacks have 25% chance to Maim on Hit"],
+    ["Broken Armour", "Breaks 120 Armour on Hit"],
+    ["Broken Armour", "Ambushing Hits with this weapon Break 450 Armour"],
+    ["Power Charge", "20% chance to gain a Power Charge on Hit"],
+    ["Onslaught", "You gain Onslaught for 4 seconds on Kill"],
+    ["Critical Weakness", "Parrying applies 10 Stacks of Critical Weakness"],
+    ["Bleeding", "25% chance to inflict Bleeding on Hit"],
+  ];
+  for (const [word, line] of yes)
+    expect([line, bringsAbout(word, line)]).toEqual([line, true]);
+  const no: Array<[string, string]> = [
+    ["Maim", "Immune to Maim"],
+    ["Poison", "Immune to Poison"],
+    ["Shock", "15% increased chance to Shock"],
+    ["Broken Armour", "You can Break Enemy Armour to below 0"],
+    ["Broken Armour", "Armour Break and Armour"],
+    ["Onslaught", "Companions have 50% chance to gain Onslaught on Kill"],
+    [
+      "Power Charge",
+      "10% chance when you gain a Power Charge to gain an additional Power Charge",
+    ],
+    ["Bleeding", "Deflected Hits cannot inflict Bleeding on you"],
+    ["Endurance Charge", "Gain Endurance Charges instead of Power Charges"],
+  ];
+  for (const [word, line] of no)
+    expect([line, bringsAbout(word, line)]).toEqual([line, false]);
+  const own = [
+    { name: "Paralysed in Fear", lines: [yes[0][1]] },
+    { name: "your gloves", lines: ["+20 to Dexterity"] },
+  ];
+  const c = { character: { skills: [] } } as never;
+  expect(
+    broughtBy(
+      "conditionEnemyIntimidated",
+      c,
+      { links: {} } as never,
+      null,
+      own,
+    ),
+  ).toEqual(["Paralysed in Fear"]);
 });
