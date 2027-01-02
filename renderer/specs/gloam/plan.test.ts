@@ -120,6 +120,7 @@ describe("tonight's plan", () => {
     const ex = (n: string) => (n === "Storm" ? 2 : 1);
     const trip = runeTrip(steps, ex, (n) => `${n} ex`);
     expect(trip).toEqual({
+      steps: 2,
       title: "Runes for your first 2 steps, about 5 ex in all",
       why: "2 × Storm and Artificer's Orb. Lightning 2% to 38%.",
     });

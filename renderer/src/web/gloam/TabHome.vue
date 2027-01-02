@@ -167,7 +167,7 @@
 </template>
 
 <script setup lang="ts">
-import { needRes } from "./style";
+import { needRes, playOf } from "./style";
 import ItemArt from "@/web/ui/ItemArt.vue";
 import { computed, shallowRef, watch, watchEffect } from "vue";
 import { AppConfig, saveConfig } from "../Config";
@@ -182,7 +182,7 @@ import { skillsOf } from "./full-damage";
 import { fallsShort } from "./suggest";
 import { go, keyOf, PAGE_ART, show } from "./nav";
 import AskBox from "./AskBox.vue";
-import { isOn } from "./plan";
+import { isOn, runeTrip } from "./plan";
 import NowBox from "./NowBox.vue";
 import TonightPlan from "./TonightPlan.vue";
 import { goalOf, suggest } from "./suggest";
@@ -319,18 +319,19 @@ const inPlan = (id: string) =>
   id === "sales" ||
   id === "farm" ||
   (id === "upgrade" && cfg.value.plan?.aim !== "money");
+const upgrades = computed(() =>
+  suggest(cfg.value, itemEx, attributesOf(cfg.value), addsOf(cfg.value)),
+);
 const rows = computed(() =>
   homeRows({
     cfg: cfg.value,
     asked: asked.value,
     now: now.value,
     sales: sales.value,
-    upgrades: suggest(
-      cfg.value,
-      itemEx,
-      attributesOf(cfg.value),
-      addsOf(cfg.value),
-    ),
+    upgrades: upgrades.value,
+    trip: playOf(cfg.value).ssf
+      ? null
+      : runeTrip(upgrades.value, itemEx, fmtEx),
     passive: passive.value,
     build: buildCheck.value?.todo ?? [],
     tier: tier.value,

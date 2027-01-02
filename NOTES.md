@@ -1,3 +1,8 @@
+**1.275: Home names all your first runes**
+
+- Home's upgrade card names all the runes of your first steps too, with what they cost in all and what comes after them
+- Fix: What to fix offered to raise a skill "from level 0" when its level just wasn't read in
+
 **1.274: Tonight's plan buys all your runes in one trip**
 
 - **Tonight's plan buys all your first runes in one trip.** For XP or an upgrade it named only the first of several cheap steps. Now it says "Runes for your first 6 steps, about 10.5 ex in all", with the whole list and what your resistances come to

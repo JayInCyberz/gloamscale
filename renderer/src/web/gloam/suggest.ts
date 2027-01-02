@@ -603,9 +603,9 @@ function plan(
   /** gems that bring more than most pieces would, so they go before gear */
   const big = new Set<string>();
   // 4. skills; of those you named only what was read in has a level
-  const skilled = character ?? {
+  const skilled = {
     skills: mySkills(cfg).filter((s) => s.level > 0),
-    stats: statsNow(cfg),
+    stats: character?.stats ?? statsNow(cfg),
   };
   if (skilled.skills.length) {
     const can = maxGemLevel(level);
