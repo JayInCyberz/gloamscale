@@ -56,6 +56,8 @@ export interface EngineOpened {
   skills: EngineSkill[];
   /** slots whose piece could not be read */
   unread: string[];
+  /** Eclipse is on, so the attacks you use count as ambushing */
+  ambush?: boolean;
   level: number;
   attributes?: Record<"Str" | "Dex" | "Int", EngineAttribute>;
   /** what keeps the character alive */

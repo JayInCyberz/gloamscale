@@ -56,6 +56,9 @@ export function linesFor(s: PlayStyle, lead?: string): Try[] {
     t("35% increased Critical Hit Chance", "amulet, jewels"),
     t("35% increased Critical Damage Bonus", "amulet, gloves, jewels"),
     t("25% increased Elemental Damage with Attacks", "jewels, quiver"),
+    ...(s.eclipse
+      ? [t("20% increased Damage with Ambushing Skills", "jewels")]
+      : []),
     t("+150 to Accuracy Rating", "gloves, helmet, rings"),
   ];
 }

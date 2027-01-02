@@ -87,6 +87,13 @@
             </tr>
           </table>
         </template>
+        <p
+          v-if="opened?.ambush"
+          class="mt-2 max-w-xl text-gray-400"
+          data-test="damage-ambush"
+        >
+          Worked out with Eclipse on, so the attacks you use count as ambushing.
+        </p>
         <p v-if="opened?.unread.length" class="mt-2 text-ember-400">
           Left out, because it could not be read:
           {{ opened.unread.map(slotWords).join(", ") }}.

@@ -541,9 +541,47 @@ local base = {}
 local aside = {}
 local DO = {}
 
+--- While Eclipse lasts, each attack counts as used from stealth, so it ambushes;
+--- one that something else sets off isn't used, and some never leave stealth. You
+--- aren't in stealth yourself, so this says nothing on how fast you walk.
+local function eclipse()
+	local gems, on = {}, false
+	for _, g in ipairs(build.skillsTab.socketGroupList) do
+		for _, gem in ipairs(g.gemList or {}) do
+			if gem.gemData then
+				gems[#gems + 1] = gem
+				on = on or g.enabled and gem.enabled and gem.gemData.name == "Eclipse"
+			end
+		end
+	end
+	if not on then return false end
+	-- a skill that does something else then, such as Blade of Night, does that
+	for _, gem in ipairs(gems) do
+		local effect = gem.gemData.grantedEffect
+		for i, set in ipairs(effect.statSets or {}) do
+			gem.statSet = gem.statSet or {}
+			if set.label == "Ambushing" and (gem.statSet[effect.id] or 1) == 1 then
+				gem.statSet[effect.id] = i
+			end
+		end
+	end
+	local config = build.configTab
+	local was = config.BuildModList
+	config.BuildModList = function(self)
+		was(self)
+		self.modList:NewMod("Condition:InStealth", "FLAG", true, "Eclipse",
+			{ type = "SkillType", skillType = SkillType.Attack },
+			{ type = "SkillType", skillType = SkillType.Triggered, neg = true },
+			{ type = "SkillType", skillType = SkillType.DoesNotBreakStealth, neg = true })
+	end
+	config:BuildModList()
+	return true
+end
+
 function DO.open(a)
 	base, aside = {}, {}
 	loadBuildFromXML(a.xml, "Gloamscale")
+	local ambush = eclipse()
 	if a.enemy then
 		build.configTab.input.enemyIsBoss = a.enemy
 		build.configTab:BuildModList()
@@ -569,7 +607,7 @@ function DO.open(a)
 			end
 		end
 	end
-	return { skills = list, unread = unread, enemy = build.configTab.input.enemyIsBoss or "Pinnacle",
+	return { skills = list, unread = unread, ambush = ambush, enemy = build.configTab.input.enemyIsBoss or "Pinnacle",
 		level = build.characterLevel, stats = body(), attributes = lacking() }
 end
 

@@ -43,6 +43,9 @@ function weightOf(line: string, s: PlayStyle): number {
   if (minion) return 0;
   if (/increased Attack Speed$/.test(line)) return attack ? 10 : 0;
   if (/increased Attack Damage$/.test(line)) return attack ? 9 : 0;
+  // while Eclipse lasts every attack you use is one
+  if (/Damage with Ambushing Skills$/.test(line))
+    return attack && s.eclipse ? 9 : 0;
   if (/increased Damage with (?!Hits|Ambush|Plant|Warcr)/.test(line))
     return attack ? 9 : 0;
   if (/increased Melee Damage$/.test(line)) return attack && s.melee ? 9 : 0;

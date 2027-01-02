@@ -1,5 +1,5 @@
 // Path of Building's own engine as the app runs it. The numbers to match were read
-// from the unchanged Path of Building PoE2 (commit 1c42e59) for the same build.
+// from the unchanged Path of Building PoE2 (commit 1c42e59, and the same with fcd1c18) for the same build.
 import fs from "fs";
 import path from "path";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -432,6 +432,45 @@ describe("the damage engine", () => {
     expect(total(xml, 2).off).not.toBeCloseTo(here.off, 4);
   });
 
+  it("counts an attack as ambushing while Eclipse is on", () => {
+    const xml = read("pob-mixed.xml");
+    expect(open(xml).ambush).toBe(false);
+    // a dagger build of our own making, with and without the gem
+    const gem = (name: string, id: string) =>
+      `<Skill enabled="true" mainActiveSkill="1"><Gem nameSpec="${name}" gemId="Metadata/Items/Gems/SkillGem${id}" variantId="${id}" level="10" quality="0" enabled="true" count="1"/></Skill>`;
+    const dagger =
+      "Item Class: Daggers\r\nRarity: Rare\r\nGale Thorn\r\nOrnate Knife\r\n--------\r\nItem Level: 80\r\n--------\r\nAdds 20 to 30 Physical Damage\r\n";
+    const both = (eclipse: boolean) => {
+      const own = xml.replace(
+        /<SkillSet[\s\S]*<\/SkillSet>/,
+        `<SkillSet id="1">${gem("Blade of Night", "BladeOfNight")}${eclipse ? gem("Eclipse", "Eclipse") : ""}</SkillSet>`,
+      );
+      const o = pob.ask({
+        do: "open",
+        xml: own,
+        worn: [{ slot: "Set I main hand", text: dagger }],
+        enemy: "Pinnacle",
+      });
+      const s = named(o.skills, "Blade of Night");
+      const [dmg, other] = pob.ask({
+        do: "lines",
+        group: s.group,
+        active: s.active,
+        list: [
+          "20% increased Damage with Ambushing Skills",
+          "10% increased Movement Speed while in Stealth",
+        ],
+      }) as number[];
+      return { ambush: o.ambush, own: s.own, dmg, other };
+    };
+    const without = both(false);
+    const withIt = both(true);
+    expect(without).toMatchObject({ ambush: false, dmg: 0 });
+    expect(withIt).toMatchObject({ ambush: true, other: 0 });
+    expect(withIt.dmg).toBeGreaterThan(0.02);
+    expect(withIt.own).toBeGreaterThan(without.own * 1.05);
+  });
+
   it("knows every mod the page asks about", () => {
     const { skills } = open(read("pob-mixed.xml"));
     const style = (way: string, melee = false) =>
@@ -610,7 +649,11 @@ describe("the damage engine", () => {
     const data = openTree(
       JSON.parse(read("../../public/data/gloam/passive-tree.json")) as RawTree,
     );
-    const bare = xmlOf(read("pob-import.txt"));
+    const eclipsed = xmlOf(read("pob-import.txt"));
+    // the known numbers are of attacks that don't ambush
+    const bare = eclipsed.replace(/<Gem [^>]*nameSpec="Eclipse"[^>]*>/, (gem) =>
+      gem.replace('enabled="true"', 'enabled="false"'),
+    );
     // the 60 points around the start, the last ten for weapon set I
     const near = [startOf(data, "Shadow")!];
     for (const id of near) {
@@ -688,6 +731,18 @@ describe("the damage engine", () => {
       });
       expect(less).toBeCloseTo(214.0103139254 / BASE - 1, 8);
       expect(none).toBe(0);
+    });
+
+    it("says with Eclipse what Path of Building says from stealth", () => {
+      const on = (xml: string) => start(xml, tree).own;
+      const ticked = bare.replace(
+        /<ConfigSet [^>]*[^/]>/,
+        '$&<Input name="conditionInStealth" boolean="true"/>',
+      );
+      expect(ticked).not.toBe(bare);
+      expect(bare).not.toBe(eclipsed);
+      expect(on(eclipsed)).toBeGreaterThan(BASE * 1.3);
+      expect(on(eclipsed)).toBeCloseTo(on(ticked), 6);
     });
 
     it("counts a boost that comes every few seconds for its share", () => {

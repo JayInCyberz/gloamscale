@@ -68,8 +68,12 @@
           it.</template
         >
         <template v-if="sayBuiltIn(builtIn)">
-          That means {{ sayBuiltIn(builtIn) }}. No number here counts
-          it.</template
+          That means {{ sayBuiltIn(builtIn) }}.
+          {{
+            isCounted(builtIn, skillsOf(cfg)?.ambush)
+              ? "The numbers here count it, because your attacks ambush while Eclipse lasts."
+              : "No number here counts it."
+          }}</template
         >
       </p>
       <p v-if="armed" class="text-gray-400" data-test="bench-best-base">
@@ -299,8 +303,8 @@ import CraftSteps from "./CraftSteps.vue";
 import CraftWays from "./CraftWays.vue";
 import { Offer, shop } from "./shop";
 import { wantIn } from "./suggest";
-import { engine, sayTrouble } from "./full-damage";
-import { rankBases, sayBuiltIn } from "./base-gains";
+import { engine, sayTrouble, skillsOf } from "./full-damage";
+import { isCounted, rankBases, sayBuiltIn } from "./base-gains";
 import { both, sayGain, signed } from "./gains";
 import { builtInBest, SEEN } from "./line-gains";
 import { baseOf, byBuiltIn, TREE_ONLY } from "./pieces";
@@ -354,12 +358,22 @@ const slot = computed({
   get: () => picked.value || first.value,
   set: (s) => (picked.value = s),
 });
-/** it waits a moment for the engine, then stays while you work on it */
+/** it waits for the engine, which takes longer right after a start, and a moment
+ * for its first answers; then it stays while you work on it */
 const first = shallowRef(weakest());
-const settled = setTimeout(() => {
-  picked.value ||= first.value;
-}, 4000);
-onUnmounted(() => clearTimeout(settled));
+const settle = (ms: number) =>
+  setTimeout(() => {
+    picked.value ||= first.value;
+  }, ms);
+const settled = [settle(20_000)];
+watch(
+  () => Boolean(skillsOf(cfg.value)),
+  (known) => {
+    if (known || !cfg.value.character?.code) settled.push(settle(4000));
+  },
+  { immediate: true },
+);
+onUnmounted(() => settled.forEach(clearTimeout));
 watch(steps, () => (first.value = weakest()));
 watch(
   () => cfg.value.charId,

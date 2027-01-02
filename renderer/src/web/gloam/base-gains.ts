@@ -31,7 +31,7 @@ export function rankBases(
   return left ? undefined : out;
 }
 
-/** what the engine has no number for, in words from the game's own texts */
+/** what the numbers can't say, in words from the game's own texts */
 const SAYS: Array<[RegExp, string]> = [
   [
     /Lunaris Boosted/,
@@ -49,5 +49,9 @@ const SAYS: Array<[RegExp, string]> = [
   [/Corrupted Blood/, "the enemy loses extra life from what you do to it"],
   [/additional Impale/, "more stored damage comes out with each hit"],
 ];
+/** the engine counts these for attacks that ambush, so with Eclipse */
+const FOR_AMBUSH = /Lunaris Boosted|Lucky/;
+export const isCounted = (lines: string[], ambush?: boolean) =>
+  Boolean(ambush) && lines.some((l) => FOR_AMBUSH.test(l));
 export const sayBuiltIn = (lines: string[]) =>
   SAYS.find(([re]) => lines.some((l) => re.test(l)))?.[1] ?? "";
