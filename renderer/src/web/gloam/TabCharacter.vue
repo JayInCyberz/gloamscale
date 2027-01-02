@@ -308,16 +308,7 @@
                 >
                   {{ found[s.id]?.busy ? "Looking…" : "Find one" }}
                 </button>
-                <button
-                  v-if="s.want"
-                  class="btn shrink-0 self-start"
-                  data-test="step-craft"
-                  @click="
-                    show({ tab: 'character', view: 'craft' }, s.want!.slot)
-                  "
-                >
-                  Craft it
-                </button>
+                <step-craft v-if="s.want" :piece="s.want.slot" :after="2 + i" />
                 <button
                   v-if="!s.want && s.look && openItem && canLook(s.look)"
                   class="btn shrink-0 self-start"
@@ -507,6 +498,7 @@
 </template>
 
 <script setup lang="ts">
+import StepCraft from "./StepCraft.vue";
 import { keyName } from "./health";
 import { whyFailed } from "@/web/price-check/trade/common";
 import { computed, inject, shallowRef, watch, watchEffect } from "vue";
@@ -559,7 +551,7 @@ import WhyView from "./WhyView.vue";
 import WhyBox from "./WhyBox.vue";
 import Panes from "./Panes.vue";
 import { useGearPlan } from "./use-gear-plan";
-import { go, show } from "./nav";
+import { go } from "./nav";
 import { useOffers } from "./use-offers";
 import { useSparePoints } from "./use-spare-points";
 import WhatIfView from "./WhatIfView.vue";

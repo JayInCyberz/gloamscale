@@ -1,3 +1,7 @@
+**1.305: What a craft costs, beside Find one**
+
+- What to fix says what a craft costs until one works, under "Craft it" beside "Find one", so you can weigh it against the offers. The same number opens on Craft a piece. Character, What to fix.
+
 **1.304: More room on a phone**
 
 - On a phone the top of the page takes half the room it did: the rates are one line you can swipe, the menu stays on one row, and Search is a button with a glass. Every page on a narrow screen; the in-game overlay and wide screens stay as they were.
