@@ -30,7 +30,7 @@
         Finish and recap
       </button>
     </div>
-    <p class="tnum text-gray-300">
+    <p v-if="loot.ex || outcome.cost || s.maps" class="tnum text-gray-300">
       Loot {{ fmtEx(loot.ex) }}, less {{ fmtEx(outcome.cost) }} for
       {{ s.maps }} map{{ s.maps === 1 ? "" : "s" }} at
       {{ fmtEx(each) }} each<template v-if="s.other"
