@@ -1,4 +1,11 @@
-import { expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { beforeAll, expect, it } from "vitest";
+import { setupTests } from "../vitest.setup";
+import { init } from "@/assets/data";
+import { parseClipboard } from "@/parser";
+import { slotsFor } from "@/web/gloam/build";
+import { defaultGloam } from "@/web/gloam/config";
 import {
   baseIn,
   costOf,
@@ -10,7 +17,22 @@ import {
   sayTrade,
   uniqueForges,
 } from "@/web/gloam/forge";
+import { setPieceData, uniqueNamed } from "@/web/gloam/pieces";
 import { pobItem } from "@/web/gloam/pob-write";
+import { textsFor } from "@/web/gloam/unique-fit";
+
+beforeAll(async () => {
+  setupTests();
+  await init("en");
+  setPieceData(
+    JSON.parse(
+      readFileSync(
+        resolve(__dirname, "../../public/data/gloam/pieces.json"),
+        "utf-8",
+      ),
+    ),
+  );
+});
 
 it("knows what the Verisium Anvil gives and takes", () => {
   const low = forgeOf("Spiral Wraps")!;
@@ -64,4 +86,12 @@ it("writes the remade unique for the engine", () => {
   );
   expect(made).not.toContain("Armour: 145");
   expect(pobItem(made)).toContain("Base Type Id: Metadata/Items/Armours/");
+});
+it("reads a remade unique as a piece of its own", () => {
+  const u = uniqueNamed("Goldrim")!;
+  const [form] = uniqueForges(u.name, u.base);
+  const text = forgedUnique(textsFor(u)!, u.base, form);
+  const item = parseClipboard(text)._unsafeUnwrap();
+  expect(item.info.refName).toBe("Goldrim");
+  expect(slotsFor(item, defaultGloam())).toContain("Helmet");
 });
