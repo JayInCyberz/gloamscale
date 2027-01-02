@@ -66,7 +66,9 @@
             >
           </button>
           <span class="flex shrink-0 flex-col items-end gap-1">
-            <span class="tnum text-gray-300">{{ long(s.mins) }}</span>
+            <span v-if="s.mins" class="tnum text-gray-300">{{
+              long(s.mins)
+            }}</span>
             <template v-if="s.id === 'run' && tier">
               <span v-if="running" class="text-gray-500">Being timed</span>
               <button
@@ -233,6 +235,9 @@ const tonight = computed(() => {
       piece: ssf
         ? null
         : (fixes.value.slice(1).find((f) => f.want || f.buy) ?? null),
+      gear: ssf
+        ? null
+        : (fixes.value.find((f) => f.want && f.group === "gear") ?? null),
       trip: ssf ? null : runeTrip(fixes.value, itemEx, fmtEx, lives.value),
       goal: ssf ? null : (goals.value[0] ?? null),
       have: have.value,

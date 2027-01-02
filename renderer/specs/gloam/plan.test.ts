@@ -238,6 +238,25 @@ describe("orders and pieces", () => {
     expect(step(s, "buy")!.title).toBe("New boots");
     expect(step(s, "buy")!.why).toContain("Cold 2% to 30%. Weak.");
   });
+  it("says what the money of the evening is for after a small purchase", () => {
+    const piece = {
+      title: "New boots",
+      why: "Weak.",
+      want: {},
+      gains: [],
+    } as never;
+    const trip = { steps: 3, title: "Runes", why: "Three.", brings: "" };
+    const s = input({ aim: "upgrade", trip, gear: piece } as never);
+    expect(step(s, "buy")!.title).toBe("Runes");
+    expect(planTonight(s).steps.at(-1)).toMatchObject({
+      id: "next",
+      title: "New boots",
+      mins: 0,
+    });
+    expect(
+      step(input({ aim: "currency", trip, gear: piece } as never), "next"),
+    ).toBeUndefined();
+  });
   it("never opens a sentence with a stray None", () => {
     for (const f of input().farms) expect(f.farm.tablets).not.toMatch(/^None/);
   });
