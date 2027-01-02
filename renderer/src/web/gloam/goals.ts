@@ -146,6 +146,17 @@ export function sayStep(s: Step, fmtEx: (ex: number) => string): string {
   }.`;
 }
 
+/** What you wrote down for something you save up for: "Helmet, planned at 1.5 ex";
+ * null when it isn't on the list */
+export function listedFor(goals: Goal[], names: string[]): string | null {
+  const g = goals.find((x) => names.includes(x.name.replace(/^\d+ × /, "")));
+  if (!g) return null;
+  const coin = { exalted: "ex", chaos: "chaos", divine: "div" }[g.coin];
+  const plan = g.amount ? `planned at ${g.amount} ${coin}` : "";
+  const all = [g.about, plan].filter(Boolean).join(", ");
+  return all && all[0].toUpperCase() + all.slice(1);
+}
+
 export function move(goals: Goal[], id: string, by: 1 | -1): Goal[] {
   const at = goals.findIndex((g) => g.id === id);
   const to = at + by;

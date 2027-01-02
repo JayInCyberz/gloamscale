@@ -93,6 +93,7 @@ import { askFor, coinsOf, sayAsk } from "./coins";
 import { emptySockets, isPlainJewel, jewelFit, sayJewel } from "./jewel-gains";
 import { linesOf, untagged } from "./line-gains";
 import { coinCall, isCoin } from "./prospero";
+import { listedFor } from "./goals";
 import { COIN, sayTrend, trendsOf } from "./trends";
 import { useCoins } from "./use-coins";
 import { useCombos } from "./use-combos";
@@ -416,6 +417,13 @@ export const useLive = createGlobalState(() => {
       : null,
   );
 
+  /** something you save up for is not for sale */
+  const listed = computed(() => {
+    const info = item.value?.info;
+    return info && !worn.value && !mine.value
+      ? listedFor(AppConfig().gloam.goals, [info.refName, info.name])
+      : null;
+  });
   const call = computed(
     (): null | {
       label: string;
@@ -429,6 +437,15 @@ export const useLive = createGlobalState(() => {
       const style = styleOf(AppConfig().gloam);
       if (!style.ssf && mine.value && (price.value || found.value)) {
         return reprice(tag.value!, price.value, others.value, rates());
+      }
+      if (listed.value != null) {
+        const why = listed.value || "You save up for it";
+        return {
+          label: "On your list",
+          why: listed.value ? `${why}.` : "You save up for it.",
+          brief: why,
+          tone: "good",
+        };
       }
       if (isWaystone(i)) {
         const w = waystoneFor(AppConfig().gloam, i);
@@ -594,6 +611,7 @@ export const useLive = createGlobalState(() => {
     if (inBulk.value) void coins.load();
   });
   const askTip = computed(() => {
+    if (listed.value != null) return "";
     if (need.value)
       return count.value > need.value
         ? `Keep ${need.value}, What to fix needs them`

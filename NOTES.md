@@ -1,3 +1,8 @@
+**1.313: On your list**
+
+- An item you save up for under Upgrade goals, or that is on a shopping list you kept, says "On your list" on the price tag in the game and on the Item page, with the slot and the price you planned. Before, it could say "List it".
+- "What to buy with your money" no longer spends a large part of your money on something that hardly helps.
+
 **1.312: Runes count in the price**
 
 - "What to buy with your money" adds the price of new runes to a piece that takes the place of one with runes in it, since runes stay in the old piece. Before, such a piece looked cheaper than it is. "Keep this list" saves the price with the runes.

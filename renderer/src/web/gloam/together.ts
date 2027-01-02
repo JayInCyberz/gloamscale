@@ -16,8 +16,10 @@ const worthOf = (g: Gain) =>
 const LEAST = 0.005;
 /** two lists closer than this are as good as each other */
 const STEP = 0.001;
-/** not worth its place on the list */
+/** what it would take to be worth its place on the list */
 const SMALL = 0.01;
+/** and for all the money there is, this much more */
+const DEAR = 0.03;
 const ROUNDS = 6;
 const MORE = 4;
 interface Way<T> {
@@ -98,6 +100,7 @@ export function bundleFor<T extends Choice>(
     if (!had || worth.get(had)! < worth.get(c)!) top.set(c.id, c);
   });
   const able = [...top.values()];
+  const least = (c: T) => SMALL + (DEAR * c.ex) / money;
   /** how many answers the list at hand waits for */
   let waits = 0;
   const look = (picks: T[]): Bundle<T> | null => {
@@ -135,17 +138,17 @@ export function bundleFor<T extends Choice>(
   // what does nothing beside the rest goes off it again, all at once if it can
   while (best) {
     const had: Bundle<T> = best;
-    const idle = had.picks.filter((p) => worthOf(p.part) < SMALL);
+    const idle = had.picks.filter((p) => worthOf(p.part) < least(p.pick));
     if (!idle.length || idle.length === had.picks.length) break;
     const without = (gone: Picked<T>[]) =>
       look(had.picks.filter((p) => !gone.includes(p)).map((p) => p.pick));
     let next = without(idle);
     if (waits) return { left: waits, bundle: null };
     if (!next || worthOf(next.gain) < worthOf(had.gain) - SMALL) {
-      const least = idle.reduce((a, b) =>
+      const worst = idle.reduce((a, b) =>
         worthOf(b.part) < worthOf(a.part) ? b : a,
       );
-      next = without([least]);
+      next = without([worst]);
       if (waits) return { left: waits, bundle: null };
     }
     if (!next) break;
@@ -162,9 +165,11 @@ export function bundleFor<T extends Choice>(
     const tries = room.map((c) => tryOn([...picks, c]));
     const wait = tries.filter((g) => g === undefined).length;
     if (wait) return { left: wait, bundle: null };
-    const adds = tries.map((g) => (g ? worthOf(g) - worthOf(had.gain) : 0));
+    const adds = tries.map((g, n) =>
+      g ? worthOf(g) - worthOf(had.gain) - least(room[n]) : 0,
+    );
     const at = adds.indexOf(Math.max(...adds));
-    if (!room.length || adds[at] < SMALL) break;
+    if (!room.length || adds[at] <= 0) break;
     const next = look([...picks, room[at]]);
     if (waits) return { left: waits, bundle: null };
     if (!next) break;
