@@ -1,3 +1,7 @@
+**1.354: A weapon step speaks for both your skills**
+
+- A weapon step under What to fix also says what the new weapon does for your other strong skill. On the test character a fair Crescent Dagger gives Blade of Night about ten times its damage and Shadow Assault far less, and the step only told you the first.
+
 **1.353: What Ancestral Crescendo does that no number shows**
 
 - Supports by damage says what Ancestral Crescendo and Ancestral Call do that no number counts: two ancestral spirits repeat your strike for half its damage, and the strike counts as Empowered. Before, Ancestral Crescendo stood there as "does the least, no damage", and every other support was tried in its place.

@@ -4,7 +4,7 @@
 import { shallowRef } from "vue";
 import { roleOf, WEAPON_KINDS } from "./weapons";
 import type { GloamConfig } from "./config";
-import { attributesOf, triedOn } from "./full-damage";
+import { attributesOf, otherGain, triedOn } from "./full-damage";
 import { sayBuiltIn } from "./base-gains";
 import { attrsOff } from "./build";
 import {
@@ -38,6 +38,8 @@ export interface FairWeapon {
   bare?: number;
   /** the piece itself, to try another one beside it */
   text?: string;
+  /** what it does for your other strong skill, once that is known */
+  other?: { skill: string; more: number };
 }
 /** less than this over what you hold is no reason to look for another */
 const BETTER = 0.1;
@@ -132,7 +134,11 @@ export function fairWeapon(
   const [top] = others
     .map((o) => ({ ...o, more: o.more ?? 0 }))
     .sort((a, b) => b.more - a.more);
-  return top && 1 + top.more >= CLEARLY * (1 + more)
-    ? { ...top, text: top.text(), bare: top.bare(), plain: more }
-    : { more, text: textOn(usual) ?? undefined };
+  const best = top && 1 + top.more >= CLEARLY * (1 + more);
+  const text = best ? top.text() : (textOn(usual) ?? undefined);
+  // the second of two is weighed with the first one on, which this can't do
+  const other = text && !beside ? otherGain(cfg, slot, text, true) : undefined;
+  return best
+    ? { ...top, text, bare: top.bare(), plain: more, other }
+    : { more, text, other };
 }

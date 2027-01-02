@@ -10,6 +10,10 @@ const own = vi.hoisted(() => ({ at: undefined as unknown }));
 vi.mock("@/web/gloam/full-damage", () => ({
   triedOn: tried,
   attributesOf: () => own.at,
+  otherGain: (_c: unknown, _slot: string, text: string) => ({
+    skill: "Shadow Assault",
+    more: text.includes("Crescent Dagger") ? 0.7 : 2,
+  }),
 }));
 vi.mock("@/web/gloam/profiles", () => ({ classNow: () => "Assassin" }));
 beforeAll(async () => {
@@ -44,6 +48,8 @@ it("names the base whose own line does far more", async () => {
     plain: 2,
     says: expect.stringContaining("Empowered"),
   });
+  // the other strong skill gains far less from it
+  expect((await fair())?.other).toEqual({ skill: "Shadow Assault", more: 0.7 });
   // and the same one without mods, for a cheap start
   expect((await fair())?.bare).toBe(7);
   // at a lower level it is the smaller one of the same line

@@ -513,11 +513,21 @@ export function otherGain(
   cfg: GloamConfig,
   slot: string,
   text: string,
+  /** with your runes in it */
+  runes = false,
 ): { skill: string; more: number } | undefined {
   if (slot.startsWith("Set II ")) return undefined;
   const skill = otherStrong(cfg);
   if (!skill) return undefined;
-  const more = num(triedFor(cfg, skill, [{ slot, text }], "compare", false));
+  const more = num(
+    triedFor(
+      cfg,
+      skill,
+      [{ slot, text, ...(runes && { runes }) }],
+      "compare",
+      false,
+    ),
+  );
   return more === undefined ? undefined : { skill: nameOf(skill), more };
 }
 /** What your second weapon set does beside your main skill: 1 = as much, 0 = no damage */

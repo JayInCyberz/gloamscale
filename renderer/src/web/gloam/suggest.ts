@@ -677,7 +677,7 @@ function plan(
           ? `Replace your ${inText(slot)}`
           : `Fill your empty ${inText(slot)} slot`,
       why: added
-        ? `${added.says} ${signed(added.more)} damage, with your whole build counted${sayPlain(added)}.${plainDoes(added) ? ` Even a white one without mods gives about ${signed(added.bare!)}, so a cheap one helps at once.` : ""}${added.any ? "" : ` ${whyWeak(item, slot)}`}`
+        ? `${added.says} ${signed(added.more)} damage, with your whole build counted${sayPlain(added)}.${plainDoes(added) ? ` Even a white one without mods gives about ${signed(added.bare!)}, so a cheap one helps at once.` : ""}${sayOther(added)}${added.any ? "" : ` ${whyWeak(item, slot)}`}`
         : whyWeak(item, slot),
       because: added?.any
         ? `It is added to every hit, and everything else you have multiplies it.${sayKept(keep, item)}`
@@ -1525,7 +1525,13 @@ interface Sure {
   /** what that base does */
   does?: string;
   bare?: number;
+  other?: FairWeapon["other"];
 }
+/** a base can do a lot for one of your skills and little for the other */
+const sayOther = ({ other, more }: Sure) =>
+  other && Math.abs(other.more - more) >= 0.05
+    ? ` For ${other.skill}, your other strong skill, it is about ${signed(other.more)}.`
+    : "";
 const isTwice = (s: Suggestion) =>
   isHand(s.want?.slot ?? "") && (s.more ?? 0) >= 1 && !s.gains.length;
 const sayPlain = (s: Sure) =>
