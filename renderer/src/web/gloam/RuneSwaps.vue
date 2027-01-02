@@ -44,7 +44,7 @@
           </tr>
           <tr
             v-for="r in s.tries.slice(0, more ? 8 : 3)"
-            :key="r.rune"
+            :key="r.rune + r.lifts?.at"
             data-test="rune-row"
           >
             <td :class="$style.cell">
@@ -52,6 +52,12 @@
               <span class="ml-2 text-gray-400"
                 >{{ r.does
                 }}{{ isBound(r.rune) ? ". Stays in for good" : "" }}</span
+              >
+              <span
+                v-if="r.buy"
+                class="block text-gray-300"
+                data-test="rune-buy"
+                >{{ r.lifts ? "Put" : "Buy" }} {{ sayBuy(r) }}</span
               >
             </td>
             <td
@@ -112,7 +118,7 @@ import SwitchedOff from "./SwitchedOff.vue";
 import { engine, sayTrouble } from "./full-damage";
 import { sayGain } from "./gains";
 import { quietRunes } from "./quiet-runes";
-import { isBound, rankRunes, type RuneSlot } from "./rune-swaps";
+import { isBound, rankRunes, type RuneSlot, sayBuy } from "./rune-swaps";
 import { playOf } from "./style";
 import { useMoney } from "./useMoney";
 

@@ -1,3 +1,9 @@
+**1.387: Perfect Runes for a quarter of their price**
+
+- **Perfect Runes for about a quarter of their price.** A Masterwork Rune lifts a rune that is in a piece already by one size, so a Greater rune and a Masterwork Rune make a Perfect one. Ready made that costs about four times as much. Runes and soul cores, Most for your money and the best list now take the cheaper way and say what to buy.
+- **A rune you wear already** can be lifted the same way without losing it, and is tried too.
+- **Item page.** A Masterwork Rune shows what it does on each rune you wear, and a Perfect Rune says how much cheaper the other way is today.
+
 **1.386: A Vaal Orb on a jewel, and after it**
 
 - **A Vaal Orb on a jewel.** Copy a magic or rare jewel and the Item page says what can happen to it and what each enchantment would do for your build, as it lands and raised later.

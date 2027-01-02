@@ -13,6 +13,7 @@ import {
   guessRunes,
   RUNE_SLOTS,
   rankRunes,
+  sayBuy,
 } from "./rune-swaps";
 import { helpOf } from "./buff-fit";
 import { specialBases } from "./fair-weapon";
@@ -279,12 +280,16 @@ export const useOffers = createGlobalState(() => {
             // most of the others can be worn once
             id: PLAIN.test(r.rune) ? `swap-${s.slot}` : r.rune,
             slot: `${s.slot} rune`,
-            name: r.rune,
+            name: r.buy?.join(" + ") ?? r.rune,
+            item: r.rune,
             price: fmtEx(r.ex),
             ex: r.ex,
             gain: r.gain,
-            put: ["rune", { slot: s.slot, rune: r.rune, at: s.at }],
-            about: `${r.does}, ${s.out ? `in place of ${s.out.rune} (${s.out.does})` : "in the empty socket"}${isBound(r.rune) ? ". It stays in for good" : ""}`,
+            put: [
+              "rune",
+              { slot: s.slot, rune: r.rune, at: r.lifts?.at ?? s.at },
+            ],
+            about: `${r.buy ? `Makes a ${r.rune}: ${sayBuy(r)}. ` : ""}${r.does}, ${r.lifts ? "where the smaller one is" : s.out ? `in place of ${s.out.rune} (${s.out.does})` : "in the empty socket"}${isBound(r.rune) ? ". It stays in for good" : ""}`,
           },
         ];
       }),
