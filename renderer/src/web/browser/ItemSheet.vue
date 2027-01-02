@@ -501,6 +501,14 @@
             >.
           </p>
           <p
+            v-if="other"
+            class="tnum mt-1 text-gray-300"
+            data-test="other-skill"
+          >
+            For {{ other.skill }}, your other strong skill:
+            {{ sayGain({ damage: other.more, survival: null, whole: true }) }}.
+          </p>
+          <p
             v-for="l in lacks"
             :key="l"
             class="mt-1 text-ember-400"
@@ -756,6 +764,7 @@ import {
   gemGains,
   lacksWith,
   meOf,
+  otherGain,
 } from "../gloam/full-damage";
 import { ownName, sayForeign, sayLack } from "../gloam/lacks";
 import { both, gainOf, sayGain, sayRate } from "../gloam/gains";
@@ -914,6 +923,14 @@ const jewel = computed(() =>
     : undefined,
 );
 /** what it does for you next to what you wear there */
+/** a base can do a lot for one of your skills and little for the other */
+const TELLS = 0.05;
+const other = computed(() => {
+  const f = fit.value;
+  if (!item.value || !f?.slot || !f.whole || f.own) return undefined;
+  const o = otherGain(cfg.value, f.slot, item.value.rawText);
+  return o && Math.abs(o.more - (f.damage ?? 0)) >= TELLS ? o : undefined;
+});
 const brings = computed(() => {
   const f = fit.value;
   if (!item.value || !f?.usable || !f.wornName || !f.slot) return null;

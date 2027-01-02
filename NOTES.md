@@ -1,3 +1,7 @@
+**1.345: What a piece does for your other strong skill**
+
+- **Two strong skills.** The Item page says what a piece does for your other strong skill too when that is clearly different: a white Crescent Dagger gives Blade of Night +508% and Shadow Assault +74% on the test character. A skill counts as strong from a quarter of your main skill's damage.
+
 **1.344: What's new, in the app itself**
 
 - **What's new.** After an update, Home lists every version since the one you had, by name; press one to read what it brought, and "Got it" puts the list away. All of it stays at the bottom of Health. Until now the app never told you what an update changed.
