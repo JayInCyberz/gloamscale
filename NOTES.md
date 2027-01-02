@@ -1,3 +1,9 @@
+**1.367: What brings Eclipse back sooner**
+
+- Your damage says what brings Eclipse back sooner: a Rune of Renown in the gloves fills Glory 50% faster, with its price today. The Item page of that rune says the same; before it only read "nothing the numbers show".
+- While the price tag waits for a free search it keeps saying why it told you to keep or sell a piece.
+- Fix: "Keep 1, What to fix needs them" reads "needs it".
+
 **1.366: What a waystone's damage mods do together**
 
 - A waystone with several damage mods now says what they make of a hit together at your resistances ("hits 63% harder"), on the tag and on the Item page. Before, each mod was judged alone, though they multiply each other; the verdict counts that now.

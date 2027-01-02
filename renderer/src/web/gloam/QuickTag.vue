@@ -79,7 +79,9 @@
           {{ askTip }}
         </p>
         <p v-if="error" class="leading-tight text-red-400">{{ error }}</p>
-        <p v-else-if="reason" :class="$style.reason">{{ reason }}</p>
+        <p v-if="reason && (!error || !wear)" :class="$style.reason">
+          {{ reason }}
+        </p>
         <p
           v-if="askAgain"
           class="leading-tight text-gray-400"
