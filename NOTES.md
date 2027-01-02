@@ -1,3 +1,11 @@
+**1.326: Darkness counts**
+
+- **Darkness counts.** While Eclipse lasts every attack deals damage as if it spent all the Darkness you can have, 2% more a point. Neither Path of Building nor the app had that in its numbers. Now "+10 to Maximum Darkness" on a dagger is worth about 13 to 15% damage on the two dagger builds it was tried on, and a passive point with Darkness shows its gain too.
+- Grim Bargain makes each point of Darkness count for more, about 10% damage on the same builds. Until now the app saw no damage in it, so it looked like the first buff to leave out when Spirit is short.
+- Leaving Eclipse itself out under Gems and jewels now says how much of your damage goes with it.
+- "What one more good mod adds" under Your damage has Maximum Darkness and damage with Ambushing Skills for an Eclipse build.
+- What your Shades add when they repeat an attack is still not in the numbers.
+
 **1.325: Attacks ambush while Eclipse is on**
 
 - **With Eclipse your attacks ambush, and the numbers know it now.** While Eclipse lasts every attack you use counts as used from stealth. The app left that out, so passives, jewels, supports and dagger bases that only help ambushing attacks looked worthless. Blade of Night also hits with both daggers then. All of it counts now when Eclipse is among your gems, and gives the same as Path of Building with "Are you in Stealth?" ticked.

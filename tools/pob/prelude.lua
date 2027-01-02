@@ -55,10 +55,38 @@ function io.open(name, mode)
 	return f
 end
 function io.lines(name) return assert(io.open(name)):lines() end
+-- Path of Building has nothing on Darkness yet. These are the lines that add to what
+-- an attack spends; bridge.lua says what that does, and when.
+local DARK = {
+	{ "^%+([%d%.]+) to maximum darkness$", function(n)
+		return { "Multiplier:Darkness", "BASE", n } end },
+	{ "^skills that consume darkness count as consuming ([%d%.]+)%% increased amount of darkness$", function(n)
+		return { "Multiplier:DarknessCounts", "BASE", n } end },
+	{ "^([%d%.]+)%% increased chaos damage per darkness spent in the last 8 seconds up to ([%d%.]+)%%$", function(n, most)
+		return { "ChaosDamage", "INC", n, "", { type = "Multiplier", var = "DarknessSpent", limit = most, limitTotal = true } } end },
+}
+local function withDarkness(parse, cache)
+	return function(line, ...)
+		local low = line:lower()
+		if low:find("darkness", 1, true) then
+			for _, d in ipairs(DARK) do
+				local n, most = low:match(d[1])
+				if n then
+					return { modLib.createMod(unpack(d[2](tonumber(n), tonumber(most)))) }
+				end
+			end
+		end
+		return parse(line, ...)
+	end, cache
+end
 function loadfile(name)
 	local text = read(name)
 	if not text then return nil, "cannot open " .. name end
-	return load(text, "@" .. name)
+	local chunk, wrong = load(text, "@" .. name)
+	if chunk and clean(name) == "Modules/ModParser.lua" then
+		return function(...) return withDarkness(chunk(...)) end
+	end
+	return chunk, wrong
 end
 function dofile(name) return assert(loadfile(name))() end
 loadstring = load

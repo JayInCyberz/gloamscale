@@ -741,8 +741,37 @@ describe("the damage engine", () => {
       );
       expect(ticked).not.toBe(bare);
       expect(bare).not.toBe(eclipsed);
-      expect(on(eclipsed)).toBeGreaterThan(BASE * 1.3);
-      expect(on(eclipsed)).toBeCloseTo(on(ticked), 6);
+      expect(on(ticked)).toBeGreaterThan(BASE * 1.3);
+      // and 2% more a point of Darkness, which it leaves out: 30 to begin with
+      const plain = start(ticked, tree);
+      const [by60, by80, by65] = (
+        pob.ask({
+          do: "lines",
+          group: plain.group,
+          active: plain.active,
+          list: ["60% more Damage", "80% more Damage", "65% more Damage"],
+        }) as number[]
+      ).map((n) => 1 + n);
+      expect(on(eclipsed) / plain.own).toBeCloseTo(by60, 4);
+
+      const s = start(eclipsed, tree);
+      const at = { group: s.group, active: s.active };
+      const [dark, counts, chaos] = pob.ask({
+        do: "lines",
+        ...at,
+        list: [
+          "+10 to Maximum Darkness",
+          "Skills that consume Darkness count as consuming 8% increased amount of Darkness",
+          "1% Increased Chaos Damage per Darkness spent in the last 8 seconds up to 30%",
+        ],
+      });
+      expect(dark).toBeCloseTo(by80 / by60 - 1, 4);
+      expect(counts).toBeCloseTo(by65 / by60 - 1, 4);
+      expect(chaos).not.toBe(false);
+      // leaving Eclipse out takes all of it along, and it is back after
+      const [off] = pob.ask({ do: "without", ...at, list: [["Eclipse"]] });
+      expect(off && off.more).toBeCloseTo(BASE / on(eclipsed) - 1, 3);
+      expect(start(eclipsed, tree).own).toBeCloseTo(s.own, 6);
     });
 
     it("counts a boost that comes every few seconds for its share", () => {

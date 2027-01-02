@@ -389,7 +389,7 @@ export const RULES: Rule[] = [
     id: "stealth",
     group: "Skills and gems",
     name: "Stealth, darkness and shades",
-    says: "In stealth enemies don't see you. An attack out of it spends all your darkness, 2% more damage for each point. Shades are copies of you that repeat such an attack for 50% less damage.",
+    says: "In stealth enemies don't see you. An attack out of it spends all your darkness, 2% more damage for each point. While Eclipse lasts every attack counts as one, with all the darkness you can have. Shades are copies of you that repeat such an attack for 50% less damage.",
     so: "One prepared strike does the work of many. So dagger builds go in and out of stealth all the time, instead of standing there hitting.",
     words: ["Stealth", "Darkness", "Shade"],
     also: "shadow assassin ambush shroud",
