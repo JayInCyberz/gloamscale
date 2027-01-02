@@ -308,6 +308,21 @@
                 >
                   {{ found[s.id]?.busy ? "Looking…" : "Find one" }}
                 </button>
+                <button
+                  v-if="s.want && s.plain && !ssf"
+                  class="btn shrink-0 self-start"
+                  :disabled="searching"
+                  data-test="find-plain"
+                  title="The cheapest ones on that base, whatever mods they have"
+                  @click="
+                    find({
+                      ...s,
+                      want: { ...s.want, must: [], any: [], anyMin: 0 },
+                    })
+                  "
+                >
+                  Find the cheapest
+                </button>
                 <step-craft v-if="s.want" :piece="s.want.slot" :after="2 + i" />
                 <button
                   v-if="!s.want && s.look && openItem && canLook(s.look)"

@@ -984,6 +984,14 @@ describe("what to fix first", () => {
       trade_filters: { filters: { price: { max: 20 } } },
       req_filters: { filters: { lvl: { max: 74 }, dex: { max: 72 } } },
     });
+    // one base, whatever mods it has
+    const any = { ...want, must: [], any: [], anyMin: 0, base: "Ruby Ring" };
+    const plain = buildRequest(any, 20, cfg.character, "securable").query;
+    expect(plain).toMatchObject({
+      type: "Ruby Ring",
+      stats: [{ type: "and", filters: [] }],
+    });
+    expect(query).not.toHaveProperty("type");
     // the ring it replaces gives 8 Dexterity, which goes with it
     expect(want.slot).toBe("Right ring");
     const off = buildRequest(want, 20, cfg.character, "securable", cfg.worn);
