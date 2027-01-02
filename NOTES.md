@@ -1,3 +1,9 @@
+**1.272: Tell it which supports your skills have**
+
+- Tell the app which supports your skills have: under Gems and jewels, "Your skills and their supports". "Same as my guide" takes over the whole set of the build you follow in one press, and you can take off or add single ones
+- "Gems to buy next", the damage and the Build checklist go by them then, instead of listing supports you have already
+- Ctrl + 9 on a support gem right after its skill puts it on that skill, if the game lets you copy it
+
 **1.271: What an uncut support gem cuts for your build**
 
 - An uncut support gem you check says which support on your list it cuts: "Keep it for yourself: it cuts Close Combat II on Shadow Assault"

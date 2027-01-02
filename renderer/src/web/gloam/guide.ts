@@ -5,7 +5,6 @@ import {
   CharacterInfo,
   ELEMENTS,
   GloamConfig,
-  GuideBuild,
   GuidePiece,
   SkillInfo,
   isPair,
@@ -300,7 +299,8 @@ export function compareBuild(
   const checks: Check[] = [];
 
   const mySkills = merged(character?.skills ?? []);
-  // one made off the game knows only the gems you read in, never their supports
+  // one made off the game knows only the gems you read in, and not always their
+  // supports
   const made = character?.made != null;
   // the code points at its first group until its maker picks one
   const said = skills?.main[0];
@@ -324,7 +324,9 @@ export function compareBuild(
       character && (mine || !made)
         ? skillCheck(
             goal,
-            made && mine ? { ...mine, supports: goal.supports } : mine,
+            made && mine && !mine.supports.length
+              ? { ...mine, supports: goal.supports }
+              : mine,
             goal.name === main,
             character.level,
           )

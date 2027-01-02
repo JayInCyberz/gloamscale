@@ -34,10 +34,10 @@
           </label>
         </div>
         <p v-if="cfg.character.made != null" class="mt-1 text-gray-400">
-          Made from what you read in, with a guide's
-          {{ cfg.character.made ? "tree and supports" : "supports" }}. What a
-          change adds is close to the truth; the damage in all can be a few
-          times too high or low.
+          Made from what you read in{{
+            lent.length ? `, with a guide's ${lent.join(" and ")}` : ""
+          }}. What a change adds is close to the truth; the damage in all can be
+          a few times too high or low.
         </p>
         <p v-if="!opened" class="mt-1 text-gray-300" data-test="damage-wait">
           <template v-if="engine.error">
@@ -195,6 +195,7 @@ import { signed } from "./gains";
 import { go } from "./nav";
 import { freshWeights, playOf, styleOf } from "./style";
 import { untouched } from "./kit";
+import { bareSkills } from "./my-supports";
 import { classNow } from "./profiles";
 import { num } from "./useMoney";
 import { linesFor } from "./what-adds";
@@ -202,6 +203,11 @@ import WhyBox from "./WhyBox.vue";
 
 const cfg = computed(() => AppConfig().gloam);
 const opened = computed(() => skillsOf(cfg.value));
+/** what a made character has from a guide */
+const lent = computed(() => [
+  ...(cfg.value.character?.made ? ["tree"] : []),
+  ...(bareSkills(cfg.value).length ? ["supports"] : []),
+]);
 /** life, resistances, Spirit and weak spot, from the same numbers */
 const holds = computed(() =>
   opened.value ? holdsUp(opened.value.stats, true) : [],

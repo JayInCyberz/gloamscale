@@ -27,10 +27,31 @@
                   : "Supports are the ones the game itself suggests for each skill. Follow a build and it lists that build's instead."
           }}
           <template v-if="!who || who.made != null">
-            You named your skills, so the app doesn't know which supports are on
-            them already, nor the level of a gem you didn't read in.
+            <template v-if="unsaid.length"
+              >The app doesn't know which supports are on {{ sayList(unsaid) }},
+              so some of these may be on already. Name them below.</template
+            >
+            <template v-else>It goes by the supports you named.</template>
           </template>
         </p>
+        <details
+          v-if="!who || who.made != null"
+          class="mt-2"
+          data-test="my-supports"
+        >
+          <summary class="text-gray-100">
+            Your skills and their supports
+          </summary>
+          <p class="mt-1 text-gray-400">
+            What you name here counts everywhere in the app.
+            <template v-if="cfg.sheetKey">
+              In the game, {{ cfg.sheetKey }} on a skill gem reads it in. A
+              support read right after it goes on that skill, if the game lets
+              you copy it.
+            </template>
+          </p>
+          <skill-picker class="mt-2" />
+        </details>
         <p v-if="!buys.length" class="mt-2 text-gray-100">
           Nothing to buy. Your gems are as high as your level allows, with the
           supports the build wants.
@@ -314,11 +335,13 @@ import { linesGain, SEEN } from "./line-gains";
 import { go } from "./nav";
 import SupportRanks from "./SupportRanks.vue";
 import SkillPicker from "./SkillPicker.vue";
+import { bareSkills } from "./my-supports";
 import { mySkills } from "./style";
 import { socketsOf } from "./tree";
 import { useGems } from "./use-gems";
 import { useMoney } from "./useMoney";
 import { useTree } from "./use-tree";
+import { listed } from "./suggest";
 import { aOrAn } from "./words";
 
 const SHORT = 6;
@@ -341,6 +364,9 @@ const thorns = computed(() => {
   const lead = pickSkill(skillsOf(cfg.value)?.skills ?? [], cfg.value);
   return lead != null && nameOf(lead) === THORNS;
 });
+const unsaid = computed(() => bareSkills(cfg.value));
+const sayList = (names: string[]) =>
+  names.length > 3 ? `${names.length} of your skills` : listed(names);
 const bare = computed(() => emptySupports(cfg.value));
 
 const mine = computed(() => {

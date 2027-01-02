@@ -15,6 +15,7 @@ import { beltOf } from "./charms";
 import { COIN_SLOTS } from "./coin-slots";
 import { isCoin } from "./prospero";
 import { linesOf } from "./line-gains";
+import { MOST_SUPPORTS, putSupport, SUPPORT_NAMES } from "./my-supports";
 import { factsOf } from "./style";
 import { meOf } from "./full-damage";
 import { type Gain, gainOf, resIn } from "./gains";
@@ -40,6 +41,8 @@ export interface GearRead {
   belt?: true;
   /** how many Prospero's Coins were read in */
   coins?: number;
+  /** the skill gem read last: a support read next sits on it */
+  skill?: string;
   /** it is in the character that was made of your gear */
   inMade?: boolean;
 }
@@ -184,7 +187,8 @@ export function takeBelt(
   };
 }
 
-/** A skill gem of yours; its supports are not written on it */
+/** A skill gem of yours. Its supports are not written on it: read next, each goes
+ * on the skill before it. */
 export function takeSkill(
   item: ParsedItem,
   skills: SkillInfo[],
@@ -192,19 +196,48 @@ export function takeSkill(
   now = Date.now(),
 ): { say: string; ok: boolean; skills?: SkillInfo[]; read?: GearRead } {
   const name = item.info.refName;
+  if (SUPPORT_NAMES.includes(name)) {
+    const on = skills.find((s) => s.name === read.skill);
+    if (!on)
+      return { ok: false, say: "Read in the skill it is on first, then this" };
+    if (on.supports.includes(name))
+      return { ok: true, say: `Read already: ${name} on ${on.name}` };
+    const next = putSupport(skills, on.name, name);
+    return next
+      ? {
+          ok: true,
+          say: `Read in: ${name} on ${on.name}`,
+          skills: next,
+          read: { ...read, at: now },
+        }
+      : {
+          ok: false,
+          say: `${on.name} has ${MOST_SUPPORTS} supports already`,
+        };
+  }
   if (!factsOf(name))
-    return { ok: false, say: "Only skill gems, no supports or uncut gems" };
+    return { ok: false, say: "Only skill and support gems, no uncut ones" };
   const level = item.gemLevel ?? 0;
   const had = skills.find((s) => s.name === name);
-  if (had?.level === level) return { ok: true, say: `Read already: ${name}` };
-  const skill = { name, level, quality: item.quality ?? 0, supports: [] };
+  if (had?.level === level)
+    return {
+      ok: true,
+      say: `Read already: ${name}`,
+      read: { ...read, skill: name },
+    };
+  const skill = {
+    name,
+    level,
+    quality: item.quality ?? 0,
+    supports: had?.supports ?? [],
+  };
   return {
     ok: true,
     say: `Read in: ${name}${level ? `, level ${level}` : ""}`,
     skills: had
       ? skills.map((s) => (s === had ? { ...s, ...skill } : s))
       : [...skills, { ...skill, sets: [] }],
-    read: { ...read, at: now },
+    read: { ...read, at: now, skill: name },
   };
 }
 
@@ -427,7 +460,12 @@ export function takeMine(
       ok: t.ok,
       say: t.say,
       skills: t.skills,
-      now: t.read ? { gearRead: t.read } : {},
+      now: t.read
+        ? {
+            // nothing new: the made character still holds all of it
+            gearRead: t.skills ? t.read : { ...t.read, inMade: had?.inMade },
+          }
+        : {},
     };
   }
   const t = takeIn(item, cfg.worn, read, now, place);

@@ -31,7 +31,7 @@
       <template v-if="own.length">
         <p class="mt-1 text-gray-400">
           {{
-            cfg.character.made == null
+            cfg.character.made == null || yours
               ? "What yours add now"
               : "What the guide's supports add. The app can't see which ones you use"
           }}
@@ -186,6 +186,13 @@ const picked = computed({
   },
 });
 
+/** you named the supports of this skill */
+const yours = computed(() => {
+  const gem = skill.value && (skill.value.gem ?? nameOf(skill.value));
+  return cfg.value.character?.skills.some(
+    (s) => s.name === gem && s.supports.length > 0,
+  );
+});
 const own = computed(() => supportsOf(cfg.value, skill.value!));
 const weakest = computed(() => toSwap(own.value));
 

@@ -129,6 +129,15 @@ describe("a character from what was read in", () => {
     expect(back.info.skills.some((s) => s.supports.length)).toBe(true);
     // but the pages don't take them for yours
     expect(info.skills.some((s) => s.supports.length)).toBe(false);
+    // the ones you named take the place of the guide's on that skill
+    const [one] = cfg.readSkills!;
+    cfg.readSkills![0] = { ...one, supports: ["Conceal"] };
+    const named = await makeCharacter(cfg, data, needs(cfg));
+    const said = await readCharacter(named.code!);
+    const at = (list: typeof info.skills) =>
+      list.find((s) => s.name === one.name)?.supports;
+    expect(at(said.info.skills)).toEqual(["Conceal"]);
+    expect(at(named.skills)).toEqual(["Conceal"]);
   });
   it("is made again after a level up or new numbers, not for another build", async () => {
     const { cfg } = await state();
