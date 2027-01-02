@@ -31,8 +31,8 @@ export const isOn = (p: Plan | null | undefined, now: number): p is Plan =>
   p != null && now - p.at < LASTS;
 
 export interface PlanStep {
-  id: "sell" | "order" | "fix" | "buy" | "run" | "after";
-  verb: "Sell" | "Order" | "Buy" | "Fix" | "Run" | "Then";
+  id: "sell" | "order" | "fix" | "buy" | "run" | "after" | "next";
+  verb: "Sell" | "Order" | "Buy" | "Fix" | "Run" | "Then" | "Next";
   title: string;
   why: string;
   mins: number;
@@ -75,6 +75,8 @@ export interface PlanInput {
   next: Suggestion | null;
   /** the first of them that you can buy, when `next` costs nothing */
   piece?: Suggestion | null;
+  /** the first piece of gear to replace, for when the evening's money is in */
+  gear?: Suggestion | null;
   /** the runes of the first steps, when one trip gets several */
   trip?: Trip | null;
   goal: Step | null;
@@ -370,6 +372,21 @@ export function planTonight(s: PlanInput): Tonight {
     mins: wrap,
     to: { tab: "market", view: "checked" },
   });
+
+  // what the evening was for, where the first purchase was a small one
+  if (
+    s.aim === "upgrade" &&
+    s.gear &&
+    !steps.some((x) => x.title === s.gear!.title)
+  )
+    steps.push({
+      id: "next",
+      verb: "Next",
+      title: s.gear.title,
+      why: `With what you make tonight. ${s.gear.why} Find one there looks for the best one you can pay for, and Craft it says what making one costs.`,
+      mins: 0,
+      to: { tab: "character", view: "fix" },
+    });
 
   return { steps, expect: expectOf(s, money) };
 }

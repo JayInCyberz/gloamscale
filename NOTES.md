@@ -1,3 +1,7 @@
+**1.307: What tonight's money is for**
+
+- Tonight's plan for "An upgrade" ends with what the money is for: the first piece of gear to replace and what it gives you ("about +224% damage"), when the first purchase of the evening is a small one such as runes. Home.
+
 **1.306: The crafting log knows your plan**
 
 - Crafting log: a craft started from Craft a piece or the build planner shows the orbs, essences, bones and omens of its own plan as buttons, in order, and "New base" for starting over. Until now it showed the same six plain orbs for every craft. Character, Craft.
