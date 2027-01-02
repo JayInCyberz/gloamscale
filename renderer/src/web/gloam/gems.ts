@@ -7,6 +7,7 @@ import type { GloamConfig, SkillInfo, WornJewel } from "./config";
 import { PER_LEVEL } from "./damage";
 import { SKILL_GEMS, SUPPORT_SPIRIT, SUPPORT_TIER } from "./gem-data";
 import { gemTier } from "./guide";
+import { lowLife } from "./low-life";
 import { rollsFor } from "./jewel-wish";
 import { SUPPORT_ROWS } from "./skill-data";
 import { statsNow } from "./char-sheet";
@@ -382,7 +383,7 @@ export function gemBuys(
         ]
           .filter(Boolean)
           .join(" "),
-        why: w.why,
+        why: [w.why, lowLife(cfg, w.name)].filter(Boolean).join(" "),
         worth:
           more > 0
             ? more * 100 * (known?.of ? 1 : share)

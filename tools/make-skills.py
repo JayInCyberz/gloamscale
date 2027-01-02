@@ -96,7 +96,11 @@ for gem in gems.values():
     out_of_game = (gem.get("base_item") or {}).get("release_state") == "unreleased"
     if n and gem.get("support_text") and (n in used or not (out_of_game or n.startswith("[DNT"))):
         texts.setdefault(n, clean(gem["support_text"]))
-order = sorted(texts)
+# the game's data marks it as not released, and Path of Building has it; at the end,
+# because the skills name their supports by number
+LATE = {"Oisin's Oath": "Supports any Skill that Hits, causing it to Leech Mana based on Elemental damage instead of Physical damage."}
+order = sorted(n for n in texts if n not in LATE) + sorted(LATE)
+texts.update(LATE)
 at = {n: i for i, n in enumerate(order)}
 dump = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":"))
 out = ["// Made by tools/make-skills.py from the game's own data, github.com/repoe-fork/poe2 (MIT).",

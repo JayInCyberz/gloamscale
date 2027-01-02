@@ -46,7 +46,8 @@ export const useMake = createGlobalState(() => {
       const bare = await tryOn(c, info);
       const tries: Try[] = [];
       let said = "";
-      for (let n = 0; bare && n < 4; n++) {
+      for (let n = 0; n < 4; n++) {
+        if (!bare) break;
         const { add, lines } = tune(c, tuneStats(bare), tries);
         if (lines.join() === said) break;
         said = lines.join();

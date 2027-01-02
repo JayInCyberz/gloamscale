@@ -169,7 +169,13 @@ describe("why a build works", () => {
     expect(supportWhy("Execute III", why).text).toMatch(
       /^Supported Skills deal 30% more/,
     );
-    expect(supportWhy("Oisin's Oath", why).text).toMatch(/no text/);
+    expect(supportWhy("Oisin's Oath", why).text).toMatch(/Leech Mana/);
+    // the size of the shocked ground says nothing of what there is
+    expect(supportWhy("Charged Mark", why)).toMatchObject({
+      job: "Weakens enemies",
+      text: expect.stringMatching(/^Supports Mark Skills.*2\.3 metres/),
+    });
+    expect(supportWhy("No such support", why).text).toMatch(/no text/);
     expect(supportWhy("No such support", why)).toMatchObject({
       job: "",
       lines: [],

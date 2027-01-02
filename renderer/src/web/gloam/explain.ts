@@ -323,6 +323,9 @@ const JOBS: Array<[RegExp, string]> = [
   ],
   [/Damage|Cull/i, "Damage"],
 ];
+/** a line that says what the support changes, and not only how big something is */
+const TELLS =
+  /%|Supported|\bYou|increased|\bmore\b|chance|\bGain|additional|instead/;
 export function supportWhy(name: string, data: WhyData): SupportWhy {
   const [says, lines] = data.supports[name] ?? ["", []];
   // what it gives counts, not what it takes
@@ -332,6 +335,8 @@ export function supportWhy(name: string, data: WhyData): SupportWhy {
   // its numbers tell more than its text, which names what it can't support too
   const of = (text: string) => JOBS.find(([re]) => re.test(text))?.[1];
   const told = says.replace(/\s*Cannot support.*/i, "");
+  // "Explosion radius is 2 metres" alone says nothing of an explosion
+  const tells = good.some((l) => TELLS.test(l));
   const numbers = lines.length ? `${lines.join(". ")}.` : "";
   return {
     name,
@@ -339,11 +344,12 @@ export function supportWhy(name: string, data: WhyData): SupportWhy {
     lines,
     // numbers that are only its price would hide what you get for it
     text:
-      good.length && numbers
+      tells && numbers
         ? numbers
         : [told, numbers].filter(Boolean).join(" ") ||
           "The app has no text for this one, so read it in the game.",
-    job: of(good.join(" ")) ?? of(says.replace(/Cannot.*/, "")) ?? "",
+    job:
+      (tells && of(good.join(" "))) || of(says.replace(/Cannot.*/, "")) || "",
   };
 }
 
