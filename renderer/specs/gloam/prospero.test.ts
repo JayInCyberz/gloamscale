@@ -118,6 +118,10 @@ describe("Prospero's Coins", () => {
     const feeds = feeding([eclipse]);
     expect(feeds.map((f) => f.lines[0])).toContain("+1 to Shade Limit");
     expect(feeds.length).toBeLessThan(10);
+    expect(feeds.some((f) => /Banner/.test(f.lines[0]))).toBe(false);
+    expect(all).toContain(
+      "+1 to Level of all Skills with a Dexterity requirement",
+    );
   });
 });
 

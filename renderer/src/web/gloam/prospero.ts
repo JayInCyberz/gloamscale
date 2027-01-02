@@ -78,7 +78,7 @@ const FEEDS: Array<[skill: string, re: RegExp, why: string]> = [
     /retain 40% of Glory/,
     "leaves Glory behind for the next Eclipse",
   ],
-  ["Eclipse", /\bGlory\b/, "fills Eclipse sooner"],
+  ["Eclipse", /^(?!.*\bBanner).*\bGlory\b/, "fills Eclipse sooner"],
   ["Eclipse", /Maximum Darkness/, "more Darkness to spend"],
   ["Eclipse", /Shade Limit/, "one more Shade under Eclipse"],
   [
@@ -86,6 +86,20 @@ const FEEDS: Array<[skill: string, re: RegExp, why: string]> = [
     /Remnants you create have \d+% increased effect/,
     "more Darkness from Remnants",
   ],
+  ...["Blade of Night", "Shadow Assault"].flatMap(
+    (skill): Array<[string, RegExp, string]> => [
+      [
+        skill,
+        /^Physical Damage is Pinning/,
+        "holds what you hit in place, and with a second coin that stops Pinned enemies from acting they do nothing at all",
+      ],
+      [
+        skill,
+        /^Pinned enemies cannot perform actions/,
+        "keeps enemies you Pin from doing anything, once something of yours Pins",
+      ],
+    ],
+  ),
   [
     "Shroud",
     /^(?!.*(Meta|Warcry|Minion|Companion)).*increased Cooldown Recovery Rate$/,

@@ -71,3 +71,21 @@ it("says what another piece does to it, and nothing when it is the same", () => 
   );
   expect(sayRefill(now, now)).toBe("");
 });
+it("counts coins, and names the one that fills it", () => {
+  const cfg = cfgOf(gem("Eclipse"), gem("Grim Bargain"));
+  const who = (coins: string[][]) => {
+    cfg.character = {
+      ascendancy: "Assassin",
+      stats: {},
+      skills: cfg.readSkills,
+      coins,
+    } as never;
+    return fuelsOf(cfg, [], [])!;
+  };
+  expect(fuelSteps(who([])).map((s) => s.id)).toContain("coin");
+  const mine = who([
+    ["Skills which require Glory generate 3 Glory every 2 seconds"],
+    ["30(20-35)% increased Glory generation"],
+  ]);
+  expect(refill(mine).alone).toBeCloseTo(100 / (4.5 * 1.3));
+});
