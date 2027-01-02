@@ -69,6 +69,7 @@
 
 <script setup lang="ts">
 import { followWeights } from "../gloam/use-auto-weights";
+import { useMake } from "../gloam/use-make";
 import { computed, provide, shallowRef, watch } from "vue";
 import ItemSheet from "./ItemSheet.vue";
 import { OPEN_ITEM } from "../gloam/open-item";
@@ -192,6 +193,8 @@ window.addEventListener("keydown", (e) => {
 syncLevel();
 followFights();
 followWeights();
+// a character made from your gear keeps up with your level and panel
+useMake();
 
 // a screenshot pasted anywhere on the page is one of the character panel, and
 // the text of an item gets its price check here

@@ -85,21 +85,17 @@
 </template>
 
 <script setup lang="ts">
-import { useDebounceFn } from "@vueuse/core";
-import { computed, shallowRef, watch } from "vue";
-import { AppConfig, saveConfig } from "../Config";
-import { type Lack, lacksFor, makeCharacter, tune } from "./make-char";
-import { tryOn } from "./full-damage";
-import { needRes, styleOf } from "./style";
+import { computed } from "vue";
+import { AppConfig } from "../Config";
+import type { Lack } from "./make-char";
 import { go } from "./nav";
 import { ownTree } from "./own-tree";
-import { PobError } from "./pob";
 import { classNow } from "./profiles";
-import { GUIDE, useTree } from "./use-tree";
+import { useMake } from "./use-make";
 
 const cfg = computed(() => AppConfig().gloam);
 const made = computed(() => cfg.value.character?.made);
-const lacks = computed(() => lacksFor(cfg.value));
+const { busy, error, lacks, make, withSiahZ, undo } = useMake();
 const from = computed(() =>
   ownTree(cfg.value)
     ? "the tree you marked and the build you follow"
@@ -111,22 +107,6 @@ const oneLeft = computed(
     lacks.value.join() === "guide" &&
     ["", "Shadow"].includes(classNow(cfg.value)),
 );
-async function withSiahZ() {
-  const who = cfg.value.charId;
-  busy.value = true;
-  error.value = "";
-  try {
-    await tree.read(GUIDE.link, "guide", GUIDE.name);
-  } catch (e) {
-    console.error(e);
-    error.value =
-      e instanceof PobError ? e.message : "The build could not be fetched.";
-    busy.value = false;
-    return;
-  }
-  if (cfg.value.charId === who) await make();
-  else busy.value = false;
-}
 const SAY: Record<Lack, string> = {
   weapon: "a weapon, read in above",
   skill: "a skill that does damage, read in above or named under Build",
@@ -134,68 +114,6 @@ const SAY: Record<Lack, string> = {
   class: "",
 };
 const lackText = computed(() => lacks.value.map((l) => SAY[l]).join("; "));
-const busy = shallowRef(false);
-const error = shallowRef("");
-const tree = useTree();
-
-async function make() {
-  const c = cfg.value;
-  const who = c.charId;
-  const began = Date.now();
-  busy.value = true;
-  error.value = "";
-  try {
-    await tree.open();
-    const data = tree.data.value;
-    if (!data) throw new Error("no tree");
-    const needs = {
-      weights: c.weights,
-      res: { ...needRes(c) },
-      style: styleOf(c),
-    };
-    let info = await makeCharacter(c, data, needs);
-    // then twice more, to bring it to the numbers on your panel
-    const bare = await tryOn(c, info);
-    if (bare) {
-      const first = tune(c, bare.stats);
-      info = await makeCharacter(c, data, needs, first.lines);
-      const now = first.lines.length ? await tryOn(c, info) : null;
-      if (now)
-        info = await makeCharacter(
-          c,
-          data,
-          needs,
-          tune(c, bare.stats, { add: first.add, gave: now.stats }).lines,
-        );
-    }
-    // you may have turned to another character meanwhile
-    if (cfg.value.charId !== who) return;
-    c.character = info;
-    // a piece read in meanwhile isn't in it yet
-    if (c.gearRead && c.gearRead.at <= began) c.gearRead.inMade = true;
-    else if (c.gearRead) void again();
-    saveConfig();
-  } catch (e) {
-    console.error(e);
-    error.value = "That didn't work. Nothing was changed.";
-  } finally {
-    busy.value = false;
-  }
-}
-// a little after the last piece you read in, the character is made again
-const stale = computed(() => {
-  const read = cfg.value.gearRead;
-  return read && !read.inMade && read.char === cfg.value.charId ? read.at : 0;
-});
-const again = useDebounceFn(() => {
-  if (stale.value && made.value != null && !lacks.value.length && !busy.value)
-    void make();
-}, 6000);
-watch(stale, (at) => at && again(), { immediate: true });
-function undo() {
-  cfg.value.character = null;
-  saveConfig();
-}
 const toGuide = () => go({ tab: "character", view: "build" });
 </script>
 
