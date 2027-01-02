@@ -169,9 +169,10 @@
               }}.
             </p>
             <p v-else-if="hasCharacter" class="mb-1 text-gray-400">
-              Free and cheap fixes come first, then a gem that adds a lot of
-              damage, then the piece that helps most, then other skills. Each
-              step counts on the ones above being done.
+              Free and cheap fixes come first, then a gem or a weapon that adds
+              a lot of damage, then the piece that helps most, then other
+              skills. Resistances count on the steps above being done; damage is
+              what each step does by itself.
             </p>
             <ol v-if="plan.length">
               <li
