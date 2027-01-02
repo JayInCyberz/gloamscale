@@ -1,3 +1,7 @@
+**1.317: Off your list once you wear it**
+
+- Reading a unique you wear with Ctrl + 9 takes it off Upgrade goals and your shopping list, and the tag says so. What you typed in as your money stays as it is.
+
 **1.316: Uniques one press from the trade site**
 
 - Uniques in "Most for your money", in "What to buy with your money" and under Upgrade goals have a "Trade site" button that opens the trade site in your browser with that unique looked up, the cheapest first. The app itself asks the site nothing for it.
