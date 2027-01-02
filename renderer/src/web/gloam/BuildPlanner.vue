@@ -690,7 +690,10 @@ const totals = computed(() => {
       .filter((r) => r.to != null)
       .map((r) => ({
         name: `${r.el[0].toUpperCase()}${r.el.slice(1)} resistance`,
-        value: `${Math.round(r.from!)}% to ${Math.round(r.to!)}%`,
+        value:
+          Math.round(r.from!) === Math.round(r.to!)
+            ? `${Math.round(r.to!)}%, the same`
+            : `${Math.round(r.from!)}% to ${Math.round(r.to!)}%`,
         tone:
           Math.min(75, r.to!) >= Math.min(75, r.from!)
             ? "text-gray-100"

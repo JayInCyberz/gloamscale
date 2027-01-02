@@ -73,7 +73,7 @@ export function sayLevels(
     `At level ${to}: ${lines.join(". ")}.`,
     ...(longer != null
       ? [
-          `So it lasts about ${longer.toFixed(1)} seconds longer with your ${darknessOf(cfg)} maximum Darkness.`,
+          `So it lasts ${longer < 0.05 ? "no" : `about ${longer.toFixed(1)} seconds`} longer with your ${darknessOf(cfg)} maximum Darkness.`,
         ]
       : []),
   ].join(" ");
