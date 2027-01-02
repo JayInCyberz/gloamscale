@@ -472,6 +472,13 @@ export const runesIn = (cfg: GloamConfig, skill: EngineSkill, slot: string) =>
   about(cfg, skill, { kind: "inside", what: slot }, slot) as
     string[] | null | undefined;
 
+/** The runes in a slot, empty sockets left out; none until it is known */
+export function runesOn(cfg: GloamConfig, slot: string): string[] {
+  const skill = pickSkill(skillsOf(cfg)?.skills ?? [], cfg);
+  const all = skill && runesIn(cfg, skill, slot);
+  return (all ?? []).filter((r) => r !== "None");
+}
+
 /** What another rune in a socket does; null when the engine doesn't know it */
 export const runeAdds = (
   cfg: GloamConfig,

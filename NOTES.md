@@ -1,3 +1,7 @@
+**1.312: Runes count in the price**
+
+- "What to buy with your money" adds the price of new runes to a piece that takes the place of one with runes in it, since runes stay in the old piece. Before, such a piece looked cheaper than it is. "Keep this list" saves the price with the runes.
+
 **1.311: Faster answers**
 
 - The button under What to fix that tries runes, catalysts, sure mods, uniques, crafts and the amulet point is done in less than half the time, with the same answers (57 seconds became 23 in our test copy). "Find the best list" is faster too.
