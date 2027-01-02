@@ -1831,11 +1831,12 @@ describe("loot filter", () => {
           uniques: ["Ruby Ring"],
           bases: ["Topaz Ring", "No Such"],
           crafts: { bases: ["Ruby Ring", "Not This"], level: 75 },
+          listed: ["Divine Orb", "Not This Either"],
         },
       },
       new Date(0),
     );
-    const [first, second, third] = text.split("\n\n").slice(1);
+    const [first, second, third, fourth] = text.split("\n\n").slice(1);
     expect(first).toContain("your build: uniques");
     expect(first).toContain('BaseType == "Ruby Ring"');
     expect(first).toContain("Rarity Unique");
@@ -1845,6 +1846,8 @@ describe("loot filter", () => {
     expect(text).not.toMatch(/No Such|Not This/);
     expect(third).toContain('BaseType == "Ruby Ring"\n');
     expect(third).toContain("ItemLevel >= 75");
+    expect(fourth).toContain("on your list");
+    expect(fourth).toContain('BaseType == "Divine Orb"\n');
   });
   it("in strict mode hides what your class can't use and won't sell", () => {
     const strict = (i: number, level = 80) =>

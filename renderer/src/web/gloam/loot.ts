@@ -157,6 +157,8 @@ export interface Wanted {
   bases: string[];
   /** what you picked under Craft a piece, and from which item level */
   crafts?: { bases: string[]; level: number };
+  /** runes, gems and currency you save up for; such uniques are in `uniques` */
+  listed?: string[];
 }
 /** the best tiers need a base from about here */
 const CRAFT_LEVEL = 80;
@@ -189,6 +191,7 @@ function wantedBlocks(wanted: Wanted, known: Set<string>): string[] {
           "MinimapIcon 2 Green Diamond",
         ])
       : []),
+    ...block("on your list", wanted.listed ?? [], GEAR_LOOK),
   ];
 }
 

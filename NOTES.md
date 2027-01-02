@@ -1,3 +1,7 @@
+**1.314: Your list in the loot filter**
+
+- The loot filter lights up what you save up for under Upgrade goals, shopping lists you kept included: runes and currency by name, uniques by their base. It writes itself again about a minute after the list changes (reload it in the game), and drops what you wear by now. The Loot page names them.
+
 **1.313: On your list**
 
 - An item you save up for under Upgrade goals, or that is on a shopping list you kept, says "On your list" on the price tag in the game and on the Item page, with the slot and the price you planned. Before, it could say "List it".
