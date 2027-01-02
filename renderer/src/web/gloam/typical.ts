@@ -19,23 +19,27 @@ export const builtInto = (item: ParsedItem) =>
 export interface Typical {
   lines: string[];
   gain: Gain;
+  /** what all of them do on average */
+  mean: Gain;
   /** hardly better than what you wear */
   poor: boolean;
 }
-/** what one piece does in place of yours, with your runes in it */
+/** what one piece does in place of yours, with your runes in it; undefined while
+ * it is worked out */
 export function putOn(
   cfg: GloamConfig,
   slot: string,
   text: string,
-): Gain | null {
+): Gain | null | undefined {
   const on = [{ slot, text, runes: true }];
   const damage = triedOn(cfg, on);
   const survival = triedOn(cfg, on, "guard");
+  if (damage === undefined || survival === undefined) return undefined;
   return typeof damage === "number" && typeof survival === "number"
     ? { damage, survival, whole: true }
     : null;
 }
-/** null while it is worked out, and where the engine can't say */
+/** undefined while it is worked out, null where the engine can't say */
 export function typicalOf(
   cfg: GloamConfig,
   slot: string,
@@ -43,8 +47,9 @@ export function typicalOf(
   implicits: string[],
   /** the mods of each finished one */
   like: string[][],
-): Typical | null {
+): Typical | null | undefined {
   if (!like.length || !cfg.character) return null;
+  let waits = false;
   const known = like.flatMap((mods) => {
     const lines = mods.map(settleRolls);
     const text = textOf({
@@ -56,11 +61,23 @@ export function typicalOf(
     });
     if (!text) return [];
     const gain = putOn(cfg, slot, text);
+    waits ||= gain === undefined;
     return gain ? [{ lines, gain }] : [];
   });
+  if (waits) return undefined;
   if (known.length < like.length) return null;
   const mid = known.sort((a, b) => both(a.gain) - both(b.gain))[
     Math.floor(known.length / 2)
   ];
-  return { ...mid, poor: both(mid.gain) < 0.02 };
+  const mean = (key: "damage" | "survival") =>
+    known.reduce((sum, k) => sum + k.gain[key]!, 0) / known.length;
+  return {
+    ...mid,
+    mean: {
+      damage: mean("damage"),
+      survival: mean("survival"),
+      whole: true,
+    },
+    poor: both(mid.gain) < 0.02,
+  };
 }

@@ -7,6 +7,7 @@ import {
   Me,
   perCoin,
   rankBids,
+  rankCrafts,
   sayGain,
   sayRate,
   sum,
@@ -166,5 +167,27 @@ describe("for the money", () => {
       "under 0.1%",
     );
     expect(sayGain({ damage: null, survival: -0.031 })).toBe("−3.1% survival");
+  });
+});
+
+describe("which piece is most worth crafting", () => {
+  it("puts the most for your money first and leaves out what hardly helps", () => {
+    const row = (
+      slot: string,
+      ex: number,
+      damage: number,
+      survival: number,
+    ) => ({
+      slot,
+      ex,
+      gain: { damage, survival },
+    });
+    const list = rankCrafts([
+      row("Belt", 20, 0, 0.1),
+      row("Left ring", 8, 1, 0.02),
+      row("Amulet", 5, -0.2, 0.9),
+      row("Boots", 2, 0, 0.01),
+    ]);
+    expect(list.map((r) => r.slot)).toEqual(["Left ring", "Belt"]);
   });
 });

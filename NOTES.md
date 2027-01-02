@@ -1,3 +1,8 @@
+**1.300: Which piece is worth crafting**
+
+- New button "Which piece is most worth crafting?": it tries a craft on every piece you wear (uniques aside) and lists what each gives your whole build, what it costs until one works, and the best for your money first. Character, Craft a piece.
+- Craft a piece opens a weapon or armour slot on the base that does most with the mods you have, when that is clearly better than the base you wear; it used to open on your old base, even a level 1 dagger.
+
 **1.299: Real crafting odds**
 
 - Crafting odds go by how often each mod really comes up, as players counted it (shown on poe2db). Until now every tier counted as equally likely, which made the best rolls look far too easy. The numbers are still rough: mods nobody counted are a guess. Character, Craft a piece, What to fix, Upgrade goals; Item page.
