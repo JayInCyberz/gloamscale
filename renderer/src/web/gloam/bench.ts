@@ -15,8 +15,10 @@
 // - a Perfect Essence swaps a random mod for the one it names; an item holds one
 //   crafted mod
 // How often each mod comes up is not in the game's files. What players counted is
-// in craft.json (tools/add-weights.py); the rest is a guess. The special mods only a bone can bring are not in the tables, so a bone
-// does a little better than it says here.
+// in craft.json (tools/add-weights.py); the rest is a guess. Nobody
+// has counted how often a bone offers one of the mods only bones bring, so they
+// count only with the omen that makes sure of one; without it a bone does a little
+// better than it says here.
 
 /** Gnawed bones and plain Forgemarks don't work on an item above this level */
 export const PLAIN_TO = 64;
@@ -38,6 +40,8 @@ export interface Piece {
   crafted?: boolean;
   /** a bone put it there */
   bone?: boolean;
+  /** the Abyss lord whose mod it is */
+  lord?: string;
 }
 
 export type Grade = "" | "Greater" | "Perfect";
@@ -76,6 +80,8 @@ export interface Tools {
   swaps: Array<{ name: string; piece: Piece }>;
   /** "Rib", "Jawbone", "Collarbone", null where none fits */
   bone: string | null;
+  /** omens that make a bone offer a mod of one Abyss lord, and what those can be */
+  lords?: Array<{ omen: string; pool: Piece[] }>;
   /** plain, 35+ and 50+ Forgemark for this kind of item */
   marks: [string, string, string] | null;
   priceOf: (name: string) => number | null;
@@ -117,8 +123,16 @@ const OMEN: Record<Side, Record<"add" | "chaos" | "bone" | "swap", string>> = {
   },
 };
 const WHITTLE = "Omen of Whittling";
+/** Each makes one of the three a bone offers a mod of that Abyss lord, on weapons
+ * and jewellery */
+export const LORD_OMENS = {
+  Ulaman: "Omen of the Sovereign",
+  Amanamu: "Omen of the Liege",
+  Kurgal: "Omen of the Blackblooded",
+};
 /** every omen the ways out can ask for */
 export const CRAFT_OMENS = [
+  ...Object.values(LORD_OMENS),
   ...Object.values(OMEN.p),
   ...Object.values(OMEN.s),
   WHITTLE,
@@ -169,11 +183,11 @@ const add =
   };
 
 const bone =
-  (pool: Piece[], side?: Side): Move["run"] =>
+  (pool: Piece[], side?: Side, lord?: Piece[]): Move["run"] =>
   (s, dice, worth) => {
     if (s.mods.some((m) => m.bone)) return false;
     // the side is settled first, then three to pick from
-    const first = draw(pool, s.mods, 3, dice, side);
+    const first = draw(lord ?? pool, s.mods, 3, dice, side);
     if (!first) return false;
     let best = first;
     const withIt = (m: Piece) => {
@@ -318,14 +332,24 @@ export function waysFrom(start: Start, tools: Tools, worth: Worth): Way[] {
       ["Preserved", 0],
       ["Ancient", 40],
     ];
-    return kinds.flatMap(([kind, floor]) =>
-      [undefined, ...sidesOpen].map((side) => ({
+    const lords = (tools.lords ?? []).filter(({ pool }) =>
+      pool.some((m) => worth([...start.mods, m]) - now >= 1),
+    );
+    return kinds.flatMap(([kind, floor]) => [
+      ...[undefined, ...sidesOpen].map((side) => ({
         use: `${kind} ${tools.bone}`,
         omen: side && OMEN[side].bone,
         n: 1,
         run: bone(tools.pool(floor), side),
       })),
-    );
+      // the floor of an Ancient one is no help to a lord's mod
+      ...(kind === "Preserved" ? lords : []).map(({ omen, pool }) => ({
+        use: `${kind} ${tools.bone}`,
+        omen,
+        n: 1,
+        run: bone(tools.pool(floor), undefined, pool),
+      })),
+    ]);
   };
 
   if (start.rarity === "rare") {
@@ -431,6 +455,7 @@ export function waysFrom(start: Start, tools: Tools, worth: Worth): Way[] {
       ...good.flatMap((side) => [1, 2].map((n) => [exalt(g, n, side)])),
       ...bones(good).map((b) => [b]),
       ...bones([])
+        .filter((b) => !b.omen)
         .slice(-2)
         .flatMap((b) => [1, 2].map((n) => [b, exalt(g, n)])),
     ];

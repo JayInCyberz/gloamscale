@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Puts how often each mod comes up into craft.json.
+"""Puts how often each mod comes up into craft.json, and the mods only an Abyss bone brings.
 
 usage: add-weights.py pages-dir renderer/public/data/gloam/craft.json
 pages-dir: poe2db.tw/us/<kind>, one file for each kind of item, Daggers.html and so on
@@ -20,6 +20,7 @@ def plain(text):
     return re.sub(r"[^a-z0-9.%-]", "", text.lower())
 
 found = collections.defaultdict(dict)
+lords = {}
 for f in sorted(glob.glob(pages + "/*.html")):
     s = open(f, encoding="utf8").read()
     i = s.find("new ModsView(")
@@ -30,6 +31,14 @@ for f in sorted(glob.glob(pages + "/*.html")):
         side = {"1": "p", "2": "s"}.get(str(m["ModGenerationTypeID"]))
         w = int(float(m.get("DropChance") or 0))
         if side and w: found[side, int(m["Level"]), plain(m["str"])][page] = w
+    for m in view.get("desecrated") or []:
+        side = {"1": "p", "2": "s"}[str(m["ModGenerationTypeID"])]
+        family = m["ModFamilyList"]
+        if isinstance(family, str): family = re.findall(r"'([^']+)'", family)
+        lines = [" ".join(html.unescape(re.sub(r"<[^>]+>", "", x)).replace("\u2014", "-").split())
+                 for x in re.split(r"<br\s*/?>", m["str"])]
+        key = side, (family or [re.sub(r"[^A-Za-z]", "", lines[0])])[0], int(m["Level"]), m["Name"], tuple(x for x in lines if x)
+        lords.setdefault(key, set()).add(page)
 if len(sys.argv) > 3:
     json.dump([[*k, v] for k, v in found.items()], open(sys.argv[3], "w"))
 
@@ -64,6 +73,10 @@ for m in data["mods"]:
     m.append(w)
     own = {str(i): x for p, x in sorted(got.items()) for i in at[p] if x != w}
     if own: m.append(own)
+data["lords"] = [[*key[:4], list(key[4]), sorted({i for p in on for i in (at.get(p) or sets_of(p))})]
+                 for key, on in sorted(lords.items())]
+data["lords"] = [m for m in data["lords"] if m[5]]  # traps are not in the game yet
+print(len(data["lords"]), "only from bones")
 print(counted, "counted,", guessed, "guessed by their place among the tiers")
 if len(sys.argv) < 4:
     json.dump(data, open(out, "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
