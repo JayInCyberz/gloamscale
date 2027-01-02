@@ -1,3 +1,10 @@
+**1.320: Quality that frees Spirit**
+
+- **Quality that frees Spirit.** Gems and jewels says how much Spirit 20% quality on a buff gives back (12 from Ghost Dance on the test character, for about 16 exalted), there and where your buffs don't all fit.
+- "What's wrong?" tries 20% quality on each of your skill gems too, and names it when it helps with what you asked, such as Spirit, cooldowns or damage.
+- The Item page of a skill gem says what 20% quality adds to it.
+- Fix: the Item page of a support that Path of Building doesn't know could say "Trying it on your skills" for ever.
+
 **1.319: Quality for your skill gems**
 
 - **Quality for your skills.** Gems and jewels lists what 20% quality adds to each of your skill gems, in the game's own words ("Gains 20% of damage as Chaos damage"), what it does for your damage, and the price of the Gemcutter's Prisms it takes. Gems the build you follow puts quality on are marked.

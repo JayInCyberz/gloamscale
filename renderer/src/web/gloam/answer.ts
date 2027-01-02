@@ -15,6 +15,7 @@ import { nameOf, totalOf } from "./full-damage";
 import { WAITS } from "./gems";
 import { gemTier } from "./guide";
 import { buffFit, coinWay, spiritUnread } from "./buff-fit";
+import { FULL, PRISM, roomIn } from "./gem-quality";
 import { SUPPORT_SPIRIT } from "./gem-data";
 import { spareSpirit } from "./spirit-buffs";
 import { SPIRIT_GEMS } from "./spirit-gems";
@@ -548,6 +549,26 @@ export function answerFor(i: Input): Answer {
         art: name,
         buy: name,
       });
+  // ---- quality on your skill gems
+  for (const g of roomIn(cfg)) {
+    const its = i.opened?.skills.find((s) => s.gem === g.name);
+    if (!its) continue;
+    const found = tried({
+      gem: { group: its.group, on: g.name, quality: FULL },
+    });
+    if (found && found.helps)
+      add(
+        {
+          id: `quality-${g.name}`,
+          where: "Skills and gems",
+          title: `20% quality on ${g.name}`,
+          why: `${g.adds.join(", ")}. It takes about ${g.prisms} ${PRISM}s.`,
+          art: PRISM,
+          buy: PRISM,
+        },
+        found,
+      );
+  }
   // ---- on a buff that is always on
   const left = i.opened?.stats.spiritLeft;
   /** Spirit you have free; null while that is a guess */

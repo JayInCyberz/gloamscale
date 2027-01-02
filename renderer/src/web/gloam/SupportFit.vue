@@ -10,6 +10,9 @@
           : "It is worth no more than that."
       }}
     </p>
+    <p v-if="fact && AT_20[name]" class="text-gray-300" data-test="at-20">
+      At 20% quality, on top: {{ AT_20[name].join(", ") }}.
+    </p>
     <p v-if="fact?.weapons.length" class="text-gray-300">
       You can use it with: {{ fact.weapons.join(", ").toLowerCase() }}.
     </p>
@@ -77,6 +80,7 @@ import { AppConfig } from "../Config";
 import {
   engine,
   gemAdds,
+  gemTried,
   sayTrouble,
   nameOf,
   skillsOf,
@@ -86,6 +90,7 @@ import {
 } from "./full-damage";
 import { signed } from "./gains";
 import { buyOf, suggestedFor, textOf, WAITS } from "./gems";
+import { AT_20 } from "./quality-data";
 import { uncutFor } from "./spirit-gems";
 import { factsOf, mySkills } from "./style";
 import { useMoney } from "./useMoney";
@@ -142,10 +147,10 @@ const rows = computed(() => {
     )
     .sort((a, b) => totalOf(b, cfg.value) - totalOf(a, cfg.value))
     .slice(0, 3);
-  const tried = mine.map((s) => gemAdds(cfg.value, s, { on: props.name }));
+  const tried = mine.map((s) => gemTried(cfg.value, s, { on: props.name }));
   if (tried.includes(undefined)) return undefined;
   return mine.flatMap((s, i) => {
-    if (tried[i]! <= SOME) return [];
+    if ((tried[i] ?? 0) <= SOME) return [];
     const off = toSwap(supportsOf(cfg.value, s))?.name;
     return [
       {

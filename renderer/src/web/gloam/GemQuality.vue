@@ -38,6 +38,9 @@
           >
             {{ signed(r.own) }} to its own damage
           </p>
+          <p v-if="r.spirit" class="text-green-400">
+            frees {{ r.spirit }} Spirit
+          </p>
           <p class="text-gray-400">
             {{ r.ex == null ? "No price yet" : fmtEx(r.ex) }} for
             {{ r.prisms }}
