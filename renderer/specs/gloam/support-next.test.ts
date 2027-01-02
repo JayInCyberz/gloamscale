@@ -40,7 +40,10 @@ describe("the next support for your main skill", () => {
   beforeEach(() => {
     engine.best = [
       { name: "Uruk's Smelting", more: 0.9, lineage: true },
-      { name: "Concentrated Area", more: 0.3 },
+      // these would change how the skill works
+      { name: "Concentrated Area", more: 0.6 },
+      { name: "Hourglass", more: 0.5 },
+      { name: "Considered Casting", more: 0.3 },
       { name: "Rapid Casting II", more: 0.25 },
       { name: "Magnified Area I", more: 0.01 },
     ];
@@ -49,7 +52,7 @@ describe("the next support for your main skill", () => {
     const { best, left } = nextSupport(you(TWO), priceOf, 10);
     expect(left).toBe(0);
     expect(best).toMatchObject({
-      name: "Concentrated Area",
+      name: "Considered Casting",
       orb: "Lesser Jeweller's Orb",
       ex: 1.5,
       group: 4,
@@ -65,14 +68,16 @@ describe("the next support for your main skill", () => {
       name === "Uruk's Smelting" ? 8 : priceOf(name);
     const flow = { name: "Uruk's Smelting", buy: "Uruk's Smelting", ex: 9 };
     expect(nextSupport(you(TWO), dear, 10).best).toMatchObject(flow);
-    expect(nextSupport(you(TWO), dear, 8).best?.name).toBe("Concentrated Area");
+    expect(nextSupport(you(TWO), dear, 8).best?.name).toBe(
+      "Considered Casting",
+    );
     const cfg = you(TWO);
     cfg.character!.skills.push({
       ...cfg.character!.skills[0],
       name: "Arc",
       supports: ["Uruk's Smelting"],
     });
-    expect(nextSupport(cfg, dear, 10).best?.name).toBe("Concentrated Area");
+    expect(nextSupport(cfg, dear, 10).best?.name).toBe("Considered Casting");
   });
   it("puts a higher tier in the place of the one you have when the orb is too dear", () => {
     const { best } = nextSupport(you(TWO), priceOf, 0.9);
@@ -88,6 +93,6 @@ describe("the next support for your main skill", () => {
   it("keeps the last sockets for the build you follow", () => {
     const wants = [...TWO, "Magnified Area I", "Crescendo I", "Armour Break I"];
     const { best } = nextSupport(you(TWO, wants), priceOf, 10);
-    expect(best?.name).not.toBe("Concentrated Area");
+    expect(best?.name).not.toBe("Considered Casting");
   });
 });

@@ -50,11 +50,9 @@
                 v-if="s === weakest && own.length > 1"
                 class="text-gray-500"
                 >, does the least</span
-              ><span
-                v-if="WAITS[s.name] && s.more < 0.005"
-                class="block text-gray-500"
-                >{{ WAITS[s.name] }}</span
-              ></span
+              ><span v-if="noteOf(s)" class="block text-gray-500">{{
+                noteOf(s)
+              }}</span></span
             >
             <span
               class="tnum"
@@ -72,10 +70,25 @@
       <p v-if="!found" class="text-gray-400">
         Trying every support that fits. This takes some seconds.
       </p>
-      <p v-else-if="!rows.length" class="text-gray-100">
+      <p v-else-if="!parts.length" class="text-gray-100">
         No other support adds damage to it.
       </p>
-      <table v-else class="tnum w-full" :class="$style.table">
+      <table
+        v-for="part in parts"
+        v-else
+        :key="part.id"
+        class="tnum w-full"
+        :class="$style.table"
+      >
+        <caption
+          v-if="part.says"
+          class="pb-1 pt-4 text-left text-gray-400"
+          data-test="support-changes"
+        >
+          {{
+            part.says
+          }}
+        </caption>
         <thead v-if="weakest">
           <tr class="text-right text-gray-500">
             <th />
@@ -84,7 +97,7 @@
             <th>costs</th>
           </tr>
         </thead>
-        <tr v-for="r in rows" :key="r.name" data-test="support-row">
+        <tr v-for="r in part.rows" :key="r.name" :data-test="part.id">
           <td>
             <item-art
               class="float-left mr-2"
@@ -97,7 +110,18 @@
             <span v-if="r.over" class="text-gray-500">
               takes the place of {{ r.over }}</span
             >
-            <span class="block text-gray-500">{{ textOf(r.name) }}</span>
+            <span
+              v-for="c in r.catches"
+              :key="c"
+              class="block text-ember-400"
+              >{{ c }}</span
+            >
+            <span class="block text-gray-500"
+              >{{ textOf(r.name)
+              }}{{
+                r.mana > 0 ? ` The skill costs ${r.mana}% more mana.` : ""
+              }}</span
+            >
           </td>
           <td class="whitespace-nowrap text-right text-green-400">
             {{ r.over ? "" : say(r.more) }}
@@ -117,8 +141,8 @@
           </td>
         </tr>
       </table>
-      <button v-if="all.length > SHORT" class="btn mt-2" @click="more = !more">
-        {{ more ? "Show fewer" : `Show ${Math.min(all.length, LONG)}` }}
+      <button v-if="most > SHORT" class="btn mt-2" @click="more = !more">
+        {{ more ? "Show fewer" : `Show ${Math.min(most, LONG)}` }}
       </button>
       <why-box title="How this is worked out" class="mt-2">
         <p>
@@ -128,9 +152,11 @@
           can do less than their numbers say.
         </p>
         <p>
-          Read what a support does before you buy it. This counts damage only,
-          not mana, area or safety. One that works only in some moments, such as
-          against an enemy low on life, can show less than it gives.
+          The numbers count damage only. A support that makes the skill wait for
+          something, stops your hits from freezing or shocking, or takes area or
+          life away stands in the second list, unless your build's guide has it
+          on this skill. Execute counts for the last 35% of an enemy's life.
+          Others that work only in some moments can show less than they give.
         </p>
         <p>
           Supports that aren't cut from an uncut gem are left out, except the
@@ -159,8 +185,10 @@ import {
   sayTrouble,
 } from "./full-damage";
 import { signed } from "./gains";
-import { buyOf, textOf, WAITS, worthHaving } from "./gems";
+import { buyOf, textOf, worthHaving } from "./gems";
 import { gemTier } from "./guide";
+import { SUPPORT_MANA } from "./gem-data";
+import { aboutNumber, catchOf, keeps, noCatch, WAITS } from "./support-catch";
 import { useMoney } from "./useMoney";
 import WhyBox from "./WhyBox.vue";
 
@@ -196,13 +224,15 @@ const yours = computed(() => {
   );
 });
 const own = computed(() => supportsOf(cfg.value, skill.value!));
-const weakest = computed(() => toSwap(own.value));
+const weakest = computed(() =>
+  skill.value ? toSwap(cfg.value, skill.value, own.value) : undefined,
+);
 
 const found = computed(() => supportsFor(cfg.value, skill.value!));
 const all = computed(() => worthHaving(found.value ?? []));
 const more = shallowRef(false);
-const rows = computed(() =>
-  all.value.slice(0, more.value ? LONG : SHORT).map((s) => {
+const rowsOf = (list: typeof all.value) =>
+  list.slice(0, more.value ? LONG : SHORT).map((s) => {
     const { family } = gemTier(s.name);
     // the next tier of one you have goes in the same socket
     const over = skill.value!.supports.find(
@@ -216,9 +246,34 @@ const rows = computed(() =>
         ? gemAdds(cfg.value, skill.value!, { off, on: s.name })
         : undefined,
       ex: itemEx(buyOf(s.name)),
+      catches: catchOf(cfg.value, s.name, skill.value!.types),
+      mana: SUPPORT_MANA[s.name] ?? 0,
     };
-  }),
+  });
+const gemOf = computed(() => skill.value!.gem ?? nameOf(skill.value!));
+/** those that only add, then those that change how the skill works */
+const split = computed(() => {
+  const fine = (s: { name: string }) =>
+    noCatch(cfg.value, gemOf.value, s.name, skill.value!.types);
+  return [all.value.filter(fine), all.value.filter((s) => !fine(s))];
+});
+const most = computed(() => Math.max(...split.value.map((l) => l.length)));
+const parts = computed(() =>
+  [
+    { id: "support-row", says: "", rows: rowsOf(split.value[0]) },
+    {
+      id: "support-change-row",
+      says: "These change how the skill works, and can break your build. Take one only if you want to play that way",
+      rows: rowsOf(split.value[1]),
+    },
+  ].filter((p) => p.rows.length),
 );
+const noteOf = (s: { name: string; more: number }) =>
+  aboutNumber(cfg.value, s.name) ||
+  // what it waits for is there, so its number says it all
+  (WAITS[s.name] && s.more >= 0.005
+    ? ""
+    : keeps(cfg.value, gemOf.value, s.name, s.more));
 const say = (n: number) => (Math.abs(n) > 0.0005 ? signed(n) : "no damage");
 </script>
 

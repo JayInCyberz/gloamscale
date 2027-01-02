@@ -347,7 +347,7 @@
 
 <script setup lang="ts">
 import { whole } from "./words";
-import { WAITS } from "./gems";
+import { keeps, WAITS } from "./support-catch";
 // Why a build is the way it is, for the one you follow or your own character.
 import { computed, onMounted, shallowRef } from "vue";
 import { AppConfig } from "../Config";
@@ -545,7 +545,10 @@ const free = computed(() =>
     // damage that needs a condition can show nothing here
     .filter(
       (x) =>
-        x.job !== "Damage" && !WAITS[x.name] && x.n !== undefined && x.n < IDLE,
+        x.job !== "Damage" &&
+        x.n !== undefined &&
+        x.n < IDLE &&
+        !keeps(now.value!, style.value?.main ?? "", x.name, x.n),
     )
     .map((x) => x.name),
 );

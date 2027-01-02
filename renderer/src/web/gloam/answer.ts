@@ -12,7 +12,7 @@ import type { GloamConfig, WornItem } from "./config";
 import { type RawMod, wornFit } from "./craft";
 import { holdsUp } from "./explain";
 import { nameOf, totalOf } from "./full-damage";
-import { WAITS } from "./gems";
+import { keeps } from "./support-catch";
 import { gemTier } from "./guide";
 import { buffFit, coinWay, spiritUnread } from "./buff-fit";
 import { FULL, PRISM, roomIn } from "./gem-quality";
@@ -469,7 +469,13 @@ export function answerFor(i: Input): Answer {
     const known = without.flatMap((x) => (x.v ? [{ ...x, v: x.v }] : []));
     /** the one you would miss least */
     const spare = known
-      .filter((x) => !WAITS[x.name] && !trouble.supports?.includes(x.name))
+      .filter(
+        (x) =>
+          // these numbers are against an enemy on full life
+          !/^Execute I/.test(x.name) &&
+          !keeps(i.cfg, skill.gem ?? nameOf(skill), x.name) &&
+          !trouble.supports?.includes(x.name),
+      )
       .sort((x, y) => y.v.damage - x.v.damage)[0];
     if (trouble.lighter)
       for (const { name, v } of known) {

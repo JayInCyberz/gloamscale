@@ -3,6 +3,7 @@
 import type { GloamConfig } from "./config";
 import {
   pickSkill,
+  safeOnes,
   skillsOf,
   supportsFor,
   supportsOf,
@@ -11,7 +12,7 @@ import {
 } from "./full-damage";
 import { type Gain, pickOne } from "./gains";
 import { SUPPORT_SPIRIT } from "./gem-data";
-import { buyOf, MOST, ORB, textOf, worthHaving } from "./gems";
+import { buyOf, MOST, ORB, worthHaving } from "./gems";
 import { gemTier } from "./guide";
 import { bareSkills } from "./my-supports";
 
@@ -33,8 +34,6 @@ export interface NextSupport {
 }
 /** tried in place of another one */
 const FEW = 6;
-/** a skill that waits for something is a choice of its own */
-const ASKS = /only be used/;
 
 export function nextSupport(
   cfg: GloamConfig,
@@ -64,11 +63,8 @@ export function nextSupport(
     (cfg.character?.skills ?? []).flatMap((s) => s.supports),
   );
   // some of them cost no more than a rune; without a price none is offered
-  const fits = worthHaving(all ?? []).filter(
-    (s) =>
-      !(s.lineage && used.has(s.name)) &&
-      !SUPPORT_SPIRIT[s.name] &&
-      !ASKS.test(textOf(s.name)),
+  const fits = worthHaving(safeOnes(cfg, main, all ?? [])).filter(
+    (s) => !(s.lineage && used.has(s.name)) && !SUPPORT_SPIRIT[s.name],
   );
   const rows: NextSupport[] = [];
   let left = 0;
@@ -103,7 +99,7 @@ export function nextSupport(
   }
   // all sockets full and no build to go by: the one that does the least makes room
   if (n >= MOST && !wants.length) {
-    const least = toSwap(supportsOf(cfg, main));
+    const least = toSwap(cfg, main, supportsOf(cfg, main));
     if (least) for (const s of fresh.slice(0, FEW)) swap(s.name, least.name);
   }
   if (left) return { left };

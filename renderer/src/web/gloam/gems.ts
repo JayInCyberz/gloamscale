@@ -11,6 +11,7 @@ import { gemTier } from "./guide";
 import { lowLife } from "./low-life";
 import { rollsFor } from "./jewel-wish";
 import { SUPPORT_ROWS } from "./skill-data";
+import { keeps, noCatch } from "./support-catch";
 import { statsNow } from "./char-sheet";
 import { deals, factsOf, mainSkill, mySkills, styleOf } from "./style";
 import { gemAsks, levelToBuy, maxGemLevel, needsLevel } from "./suggest";
@@ -182,7 +183,8 @@ export interface GemGains {
   part: (skill: string) => number | undefined;
   /** the support on it that adds the least, and what it adds */
   least: (skill: string) => SupportGain | undefined;
-  /** supports the skill doesn't have, the most damage first */
+  /** supports the skill doesn't have, the most damage first; only those that change
+   * nothing else about it */
   best: (skill: string) => SupportGain[] | undefined;
 }
 export interface SupportGain {
@@ -190,11 +192,6 @@ export interface SupportGain {
   more: number;
   lineage?: boolean;
 }
-/** Supports the engine counts as nothing, since they wait for something it can't see */
-export const WAITS: Record<string, string> = {
-  "Rakiata's Flow":
-    "Counts on Empowered hits only. With Eclipse, a Moon Dagger or a Crescent Dagger makes every ambushing strike one, and then it does far more",
-};
 const percent = (n: number) => `${pretty(Math.abs(n) * 100)}%`;
 const pretty = (n: number) =>
   n < 10 ? Math.round(n * 10) / 10 : Math.round(n);
@@ -334,7 +331,7 @@ export function gemBuys(
         : eclipse
           ? written
           : (byDamage(s, s.name === main, real) ??
-            suggested(s, s.name === main, level))),
+            suggested(cfg, s, s.name === main, level))),
     ];
     // what the engine finds best for your main skill, on top of what is written up
     if (s.name === main && (followed || eclipse)) {
@@ -403,13 +400,11 @@ export function gemBuys(
   // five supports, and one of them adds nothing: say what would
   const full5 = skills.find((s) => s.name === main && s.supports.length >= 5);
   const least =
-    full5 && !guide && !full5.supports.some((n) => WAITS[n])
+    full5 && !guide && !full5.supports.some((n) => keeps(cfg, full5.name, n, 1))
       ? real?.least(full5.name)
       : undefined;
   if (full5 && least && least.more <= SOME) {
     const [swap] = cuttable(real?.best(full5.name) ?? [])
-      // a skill you can't always press is a choice of its own
-      .filter((x) => !/only be used/.test(textOf(x.name)))
       .slice(0, 4)
       .map((x) => ({
         name: x.name,
@@ -528,7 +523,12 @@ function byDamage(s: SkillInfo, isMain: boolean, real?: GemGains) {
  * What the game itself suggests for a skill, when no build is followed. Only as
  * many as belong in its sockets, and one tier of each.
  */
-function suggested(s: SkillInfo, isMain: boolean, level: number): Support[] {
+function suggested(
+  cfg: GloamConfig,
+  s: SkillInfo,
+  isMain: boolean,
+  level: number,
+): Support[] {
   const f = factsOf(s.name);
   if (!f) return [];
   const own = new Set(s.supports.map((n) => gemTier(n).family));
@@ -541,6 +541,7 @@ function suggested(s: SkillInfo, isMain: boolean, level: number): Support[] {
     const [name, text] = SUPPORT_ROWS[at];
     const { family, tier } = gemTier(name);
     if (own.has(family) || (SUPPORT_TIER[name] ?? 9) > cap) continue;
+    if (!noCatch(cfg, s.name, name)) continue;
     const old = best.get(family);
     if (!old || gemTier(old.name).tier < tier) best.set(family, { name, text });
   }

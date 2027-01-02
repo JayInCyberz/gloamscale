@@ -156,7 +156,7 @@
 import { computed, shallowRef } from "vue";
 import ItemArt from "@/web/ui/ItemArt.vue";
 import type { SkillInfo } from "./config";
-import { skillOf, supportsFor, totalOf } from "./full-damage";
+import { safeOnes, skillOf, supportsFor, totalOf } from "./full-damage";
 import { signed } from "./gains";
 import { gemNeeds, textOf } from "./gems";
 import { SKILL_ROWS, SUPPORT_ROWS } from "./skill-data";
@@ -214,7 +214,9 @@ function hitOf(s: SkillInfo) {
 const ranked = (s: SkillInfo) => {
   const p = known.value;
   const hit = p && skillOf(p, s.name);
-  return hit && totalOf(hit, p) ? (supportsFor(p, hit) ?? null) : null;
+  return hit && totalOf(hit, p)
+    ? safeOnes(p, hit, supportsFor(p, hit) ?? [])
+    : null;
 };
 function offers(s: SkillInfo) {
   const free = (n: string) => !s.supports.includes(n);

@@ -32,7 +32,8 @@ import type {
 import { statsNow } from "./char-sheet";
 import type { CharacterInfo, GloamConfig, TreeSpec } from "./config";
 import type { Gain, Me } from "./gains";
-import { WAITS, type GemGains } from "./gems";
+import type { GemGains } from "./gems";
+import { keeps, noCatch } from "./support-catch";
 import { ownTree } from "./own-tree";
 import { lanesOf } from "./tree";
 import { mainSkill, playOf, setStrongest, styleOf } from "./style";
@@ -678,9 +679,29 @@ export function supportsOf(cfg: GloamConfig, skill: EngineSkill) {
 }
 
 /** The one you would miss least. One that costs damage is there for something else,
- * such as keeping your minions alive, so it is never that one */
-export const toSwap = (own: ReturnType<typeof supportsOf>) =>
-  own.filter((s) => !WAITS[s.name] && s.more > -0.01).at(-1);
+ * such as keeping your minions alive, so it is never that one; nor is one that the
+ * rest of the build hangs on */
+export const toSwap = (
+  cfg: GloamConfig,
+  skill: EngineSkill,
+  own: ReturnType<typeof supportsOf>,
+) =>
+  own
+    .filter(
+      (s) =>
+        s.more > -0.01 &&
+        !keeps(cfg, skill.gem ?? nameOf(skill), s.name, s.more),
+    )
+    .at(-1);
+/** The same supports without those that change how the skill works */
+export const safeOnes = (
+  cfg: GloamConfig,
+  skill: EngineSkill,
+  list: EngineSupport[],
+) =>
+  list.filter((s) =>
+    noCatch(cfg, skill.gem ?? nameOf(skill), s.name, skill.types),
+  );
 
 /** Every support that fits a skill and that you don't have on it, best first */
 export function supportsFor(
@@ -856,12 +877,13 @@ export const gemGains = (cfg: GloamConfig): GemGains => ({
   least(name) {
     const skill = skillOf(cfg, name);
     if (!skill || !totalOf(skill, cfg)) return undefined;
-    return toSwap(supportsOf(cfg, skill));
+    return toSwap(cfg, skill, supportsOf(cfg, skill));
   },
   best(name) {
     const skill = skillOf(cfg, name);
     if (!skill || !totalOf(skill, cfg)) return undefined;
-    return supportsFor(cfg, skill) ?? undefined;
+    const all = supportsFor(cfg, skill);
+    return all ? safeOnes(cfg, skill, all) : undefined;
   },
 });
 
