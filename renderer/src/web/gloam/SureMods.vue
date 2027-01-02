@@ -29,7 +29,7 @@
         >
           <td class="py-1 pr-3 text-gray-100">{{ m.name }}</td>
           <td class="pr-3 text-gray-300">{{ m.lines.join(", ") }}</td>
-          <td class="whitespace-nowrap pr-3 text-green-400">{{ m.say }}</td>
+          <td class="pr-3 text-green-400">{{ m.say }}</td>
           <td class="whitespace-nowrap text-right text-gray-400">
             {{ m.ex ? fmtEx(m.ex) : "no price" }}
           </td>

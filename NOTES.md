@@ -1,3 +1,7 @@
+**1.304: More room on a phone**
+
+- On a phone the top of the page takes half the room it did: the rates are one line you can swipe, the menu stays on one row, and Search is a button with a glass. Every page on a narrow screen; the in-game overlay and wide screens stay as they were.
+
 **1.303: Sure mods tried on your own pieces**
 
 - "A mod that always lands?" and "What only an Abyss bone brings?" now try mods that change the weapon or armour piece itself on that very piece. Until now they stood under "Without a number for your build", such as cold penetration on a dagger. Character, Craft a piece; Item page, How to craft it.

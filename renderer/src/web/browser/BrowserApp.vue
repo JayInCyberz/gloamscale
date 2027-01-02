@@ -23,11 +23,13 @@
       </nav>
       <button
         class="btn flex items-center gap-2"
+        aria-label="Search"
         data-test="find-open"
         @click="finding = true"
       >
-        <i class="fas fa-search text-xs text-ember-500" />Search
-        <span class="text-gray-500">Ctrl + K</span>
+        <i class="fas fa-search text-xs text-ember-500" />
+        <span :class="$style.word">Search</span>
+        <span class="text-gray-500" :class="$style.word">Ctrl + K</span>
       </button>
       <league-picker />
       <char-picker />
@@ -257,15 +259,26 @@ fetch("/status/log")
 }
 .header {
   @apply flex flex-wrap items-center gap-x-3 px-4;
+  @media (max-width: 40rem) {
+    @apply gap-x-2;
+    select {
+      max-width: 9.5rem;
+    }
+  }
 }
 /* a narrow window: the tabs get a row of their own */
 .nav {
   @media (max-width: 1480px) {
     @apply order-last w-full flex-none;
   }
+  @media (max-width: 40rem) {
+    @apply flex-nowrap overflow-x-auto;
+    scrollbar-width: none;
+  }
 }
 .tab {
   @apply whitespace-nowrap px-1.5 py-3 leading-none text-gray-500;
+  flex-shrink: 0;
   border-bottom: 2px solid transparent;
 
   &:hover {
@@ -274,6 +287,11 @@ fetch("/status/log")
   &.active {
     @apply border-ember-500 text-gray-100;
     background: linear-gradient(transparent, rgb(var(--e-500) / 0.14));
+  }
+}
+.word {
+  @media (max-width: 40rem) {
+    display: none;
   }
 }
 .gone {
