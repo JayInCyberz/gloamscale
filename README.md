@@ -1,4 +1,4 @@
-# Gloamscale 1.258
+# Gloamscale 1.259
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -48,7 +48,7 @@ Every key can be changed: Settings, Hotkeys, click a key and press the new one. 
 | Ctrl + 0                  | Which reward pays most at an Expedition Remnant, what a Ritual favour is worth, and what sold in Sales History |
 | Ctrl + = on an item       | Small tag at the cursor, full sheet on the browser page. Also starts check mode                                |
 | Ctrl + K                  | Search everything, in the game and on the browser page                                                         |
-| Ctrl + 9                  | Reads your open character panel and updates your resistances and level                                         |
+| Ctrl + 9                  | On a piece you wear: reads it in. On your open character panel: your resistances and level                     |
 | Ctrl + Alt + D on an item | The full card over the game, stays open, for when you have one screen                                          |
 | Shift + Space             | Menu: Home, Character, Farm, Market, Loot, Setup, and the overlay's settings                                   |
 | Esc                       | Back to the game                                                                                               |

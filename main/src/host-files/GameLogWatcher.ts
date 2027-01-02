@@ -1,36 +1,23 @@
 import { promises as fs, watchFile, unwatchFile } from "fs";
 import path from "path";
 import { app } from "electron";
-import { guessFileLocation } from "./utils";
+import { newestFile, wholeLines, windowsLogs } from "./log-place";
 import { lastZone } from "./zone-lines";
 import { ServerEvents } from "../server";
 import { Logger } from "../RemoteLogger";
 
-const POSSIBLE_PATH =
-  process.platform === "win32"
-    ? [
-        "C:\\Program Files (x86)\\Grinding Gear Games\\Path of Exile 2\\logs\\Client.txt",
-        "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt",
-      ]
-    : process.platform === "linux"
-      ? [
-          path.join(
-            app.getPath("home"),
-            ".wine/drive_c/Program Files (x86)/Grinding Gear Games/Path of Exile 2/logs/Client.txt",
-          ),
-          path.join(
-            app.getPath("home"),
-            ".local/share/Steam/steamapps/common/Path of Exile 2/logs/Client.txt",
-          ),
-        ]
-      : process.platform === "darwin"
-        ? [
-            path.join(
-              app.getPath("home"),
-              "Library/Caches/com.GGG.PathOfExile/Logs/Client.txt",
-            ),
-          ]
-        : [];
+const home = (file: string) => path.join(app.getPath("home"), file);
+const places = async (): Promise<string[]> => {
+  if (process.platform === "win32") return await windowsLogs();
+  if (process.platform === "darwin")
+    return [home("Library/Caches/com.GGG.PathOfExile/Logs/Client.txt")];
+  return [
+    home(
+      ".wine/drive_c/Program Files (x86)/Grinding Gear Games/Path of Exile 2/logs/Client.txt",
+    ),
+    home(".local/share/Steam/steamapps/common/Path of Exile 2/logs/Client.txt"),
+  ];
+};
 
 /** what happened since the start, without chat, for a browser tab opened later */
 export const recentLog: string[] = [];
@@ -105,22 +92,16 @@ export class GameLogWatcher {
     }
 
     if (!logFile.length) {
-      const guessedPath = await guessFileLocation(POSSIBLE_PATH);
-      if (guessedPath) {
-        logFile = guessedPath;
-      } else {
-        if (guessedPath === null) {
-          this.logger.write(
-            "error [GameLogWatcher] Found 2 log files, please enter one into settings:",
-          );
-          for (const path of POSSIBLE_PATH) {
-            this.logger.write(`\n ${path}`);
-          }
-        } else {
-          this.logger.write("error [GameLogWatcher] No log file found");
-        }
+      const found = await newestFile(await places());
+      // another restart asked for a file or turned it off meanwhile
+      if (this._wantedPath !== "") return;
+      if (!found) {
+        this.logger.write("error [GameLogWatcher] No log file found");
+        // the next start of this looks again
+        this._wantedPath = null;
         return;
       }
+      logFile = found;
     }
 
     try {
@@ -147,18 +128,30 @@ export class GameLogWatcher {
     }
   }
 
-  private handleFileChange() {
-    if (this._state && !this._state.isReading) {
-      this._state.isReading = true;
-      this.readToEOF();
+  private async handleFileChange(now: { size: number }) {
+    const state = this._state;
+    if (!state || state.isReading) return;
+    state.isReading = true;
+    // deleted or emptied, as people do once it is huge: the old handle and
+    // place would never see another line
+    if (now.size && now.size < state.offset) {
+      const file = await fs.open(state.path, "r").catch(() => null);
+      if (file && this._state === state) {
+        await state.file.close();
+        state.file = file;
+        state.offset = 0;
+      } else await file?.close();
     }
+    if (this._state === state) this.readToEOF();
   }
 
   private async readToEOF() {
     if (!this._state) return;
 
     const { file, readBuff, offset } = this._state;
-    const { bytesRead } = await file.read(readBuff, 0, readBuff.length, offset);
+    const got = await file.read(readBuff, 0, readBuff.length, offset);
+    // the end of a line that is still being written comes with the next look
+    const bytesRead = wholeLines(readBuff, got.bytesRead);
 
     if (bytesRead) {
       this.wroteAt = Date.now();

@@ -423,6 +423,17 @@ export const usePoeninja = createGlobalState(() => {
     load();
   }
 
+  /** On a press: a try that failed doesn't hold the next one back. What to say
+   * when no newer prices came, "" when they did. */
+  async function askForPrices(): Promise<string> {
+    const had = lastUpdateTime;
+    lastInterestTime = Date.now();
+    failedAt = 0;
+    await load();
+    if (lastUpdateTime !== had || isLoading.value) return "";
+    return failedAt ? "No answer, try later" : "Nothing newer yet";
+  }
+
   function selectedLeagueToUrl(proxy: boolean): string {
     const league = leagues.selectedId.value!;
     switch (league) {
@@ -712,6 +723,7 @@ export const usePoeninja = createGlobalState(() => {
     findPriceByQuery,
     autoCurrency,
     queuePricesFetch,
+    askForPrices,
     cachedCurrencyByQuery,
     initialLoading: () => isLoading.value && !PRICES_DB.length,
     availableCoreCurrencies: readonly(availableCoreCurrencies),

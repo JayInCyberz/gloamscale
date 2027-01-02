@@ -765,6 +765,7 @@ import OrbFit from "../gloam/OrbFit.vue";
 import FluxFit from "../gloam/FluxFit.vue";
 import SupportFit from "../gloam/SupportFit.vue";
 import CoinBox from "../gloam/CoinBox.vue";
+import { whitePitch } from "../gloam/bases";
 import { beltFacts, sayBelt } from "../gloam/belt";
 import { sayKeyOrGem } from "../gloam/keys-gems";
 import { sayOmen, sayThing } from "../gloam/omens";
@@ -1018,7 +1019,9 @@ const noCraft = computed(() =>
         !(room.value.prefixes + room.value.suffixes) &&
         (item.value?.rarity !== ItemRarity.Magic || !rated.value)
       ? "It is full, so there is nothing to add."
-      : "Leave it. Too little on it that a buyer or your build wants.",
+      : item.value && whitePitch(item.value)
+        ? "Sell it as it is. Who buys it wants to do the crafting."
+        : "Leave it. Too little on it that a buyer or your build wants.",
 );
 
 const callReason = computed(() =>

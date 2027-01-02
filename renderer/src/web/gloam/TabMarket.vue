@@ -1,8 +1,15 @@
 <template>
   <panes tab="market">
     <template #actions>
-      <button class="btn" :disabled="busy" @click="refresh">
-        <i class="fas fa-sync-alt" :class="{ 'fa-spin': busy }" /> Refresh
+      <button
+        class="btn"
+        :disabled="busy"
+        title="poe.ninja has new averages about every half hour"
+        data-test="market-refresh"
+        @click="refresh"
+      >
+        <i class="fas fa-sync-alt" :class="{ 'fa-spin': busy }" />
+        {{ (!busy && said) || "Refresh" }}
       </button>
     </template>
     <template #selling><selling-view /></template>
@@ -32,11 +39,14 @@ import SoldView from "./SoldView.vue";
 import StashView from "./StashView.vue";
 import TradeView from "./TradeView.vue";
 
-const { queuePricesFetch, isLoading } = usePoeninja();
+const { askForPrices, isLoading } = usePoeninja();
+/** said for a moment, so a press never looks ignored */
+const said = shallowRef("");
 const flips = shallowRef<InstanceType<typeof FlipsView> | null>(null);
 const busy = computed(() => isLoading.value || Boolean(flips.value?.busy));
-function refresh() {
-  queuePricesFetch();
+async function refresh() {
   flips.value?.refresh();
+  said.value = await askForPrices();
+  setTimeout(() => (said.value = ""), 2500);
 }
 </script>

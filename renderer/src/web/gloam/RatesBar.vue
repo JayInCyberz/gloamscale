@@ -104,7 +104,7 @@
   </section>
   <p v-else-if="!loading" :class="$style.none">
     No currency rates loaded.
-    <button class="btn ml-2" @click="queuePricesFetch">Try again</button>
+    <button class="btn ml-2" @click="askForPrices">Try again</button>
   </p>
 </template>
 
@@ -126,6 +126,7 @@ const {
   fromExchange,
   isLoading,
   queuePricesFetch,
+  askForPrices,
 } = usePoeninja();
 const { add } = useAlerts();
 const { rates: inEx } = useMoney();

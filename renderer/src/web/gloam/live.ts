@@ -687,6 +687,8 @@ export const useLive = createGlobalState(() => {
     if (seen === counted) return;
     counted = seen;
     if (worn.value) return;
+    // looking at your own listing is no find
+    if (tag.value && AppConfig().gloam.ledger.countTo?.to === "loot") return;
     ledger.count(
       i,
       i.rarity === ItemRarity.Rare ? titleOf(i) : title.value,
@@ -733,7 +735,7 @@ export const useLive = createGlobalState(() => {
 
   // ---- reading and looking up
   function showText(text: string, from: "game" | "page") {
-    const read = parseClipboard(from === "page" ? withHeadings(text) : text);
+    const read = parseClipboard(withHeadings(text));
     show(read.isOk() ? read.value : null, from);
     if (read.isErr() && read.error === "item.unknown")
       unknown.value = nameIn(text);

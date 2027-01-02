@@ -10,7 +10,8 @@
           data-test="alert-item"
           @focus="open = true"
           @input="picked = null"
-          @blur="open = false"
+          @blur="settle(false)"
+          @keydown.enter.prevent="settle(true)"
         />
         <ul v-if="open && hits.length && !picked" :class="$style.hits">
           <li v-for="r in hits" :key="alertKey(r)">
@@ -37,6 +38,7 @@
         class="tnum w-24 rounded border border-gray-700 bg-gray-900 px-2 py-1"
         aria-label="Price"
         data-test="alert-price"
+        @focus="selectSoon"
       />
       <select v-model="currency" :class="$style.select" aria-label="Currency">
         <option value="exalted">exalted</option>
@@ -113,7 +115,7 @@
 
 <script setup lang="ts">
 import ItemArt from "@/web/ui/ItemArt.vue";
-import { computed, shallowRef } from "vue";
+import { computed, nextTick, shallowRef } from "vue";
 import { PricedRow, usePoeninja } from "../background/Prices";
 import { alertKey, fullName, inWanted, reached } from "./alerts";
 import type { PriceAlert } from "./config";
@@ -158,17 +160,32 @@ const nowOf = (a: PriceAlert) => {
   return it ? `${num(it.amount)} ${it.currency}` : priceOf(a);
 };
 
+/** the price put in from today's; one you typed stays */
+let filled = 0;
 function pick(r: PricedRow) {
   picked.value = r;
   query.value = fullName(r);
   open.value = false;
   // start from today's price, in the currency people would ask for
   const ex = priceEx(r);
-  if (ex != null) {
+  if (ex != null && (!Number(amount.value) || amount.value === filled)) {
     const { coin, each } = readIn(ex, rates());
     currency.value = coin;
-    amount.value = Number((ex / each).toPrecision(3));
+    amount.value = filled = Number((ex / each).toPrecision(3));
   }
+}
+/** typed out in full, or the only one there is, it needs no click. Enter takes
+ * the first. */
+function settle(enter: boolean) {
+  open.value = false;
+  if (picked.value) {
+    if (enter && draft.value) add();
+    return;
+  }
+  const q = query.value.trim().toLowerCase();
+  const same = hits.value.filter((r) => fullName(r).toLowerCase() === q);
+  const only = same.length === 1 ? same : hits.value;
+  if (only.length === 1 || (enter && only.length)) pick(only[0]);
 }
 const draft = computed((): PriceAlert | null =>
   picked.value && Number(amount.value) > 0
@@ -194,6 +211,9 @@ function add() {
   picked.value = null;
   amount.value = "";
 }
+/** leaving the name puts today's price in; what you type takes its place */
+const selectSoon = (e: FocusEvent) =>
+  nextTick(() => (e.target as HTMLInputElement).select());
 const again = (i: number) =>
   set(alerts.value.map((a, n) => (n === i ? { ...a, hit: null } : a)));
 const clock = (ms: number) =>

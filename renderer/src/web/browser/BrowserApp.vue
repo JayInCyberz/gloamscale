@@ -37,6 +37,10 @@
       Gloamscale isn't running. Start it again and this page comes back by
       itself.
     </p>
+    <p v-if="odd" :class="$style.gone" role="status" data-test="odd-paste">
+      That isn't an item. In the game hold the cursor on one, press Ctrl + C,
+      and paste it here.
+    </p>
     <div v-if="finding" :class="$style.find" @click.self="finding = false">
       <find-box @close="finding = false" @opened="finding = false" />
     </div>
@@ -195,7 +199,11 @@ const { paste } = useSheet();
 const typing = (e: ClipboardEvent) =>
   e.target instanceof Element &&
   e.target.closest("input, textarea, [contenteditable]") != null;
+/** something else was pasted on the Item page */
+const odd = shallowRef(false);
+let oddTimer: ReturnType<typeof setTimeout>;
 window.addEventListener("paste", (e) => {
+  odd.value = false;
   const text = e.clipboardData?.getData("text/plain") ?? "";
   if (!typing(e) && isItemText(text)) {
     e.preventDefault();
@@ -205,6 +213,10 @@ window.addEventListener("paste", (e) => {
   }
   if (paste(e) && cfg.value.tab !== "setup") {
     go({ tab: "character", view: "fix" });
+  } else if (!typing(e) && text.trim() && shown.value === "item") {
+    odd.value = true;
+    clearTimeout(oddTimer);
+    oddTimer = setTimeout(() => (odd.value = false), 8000);
   }
 });
 
