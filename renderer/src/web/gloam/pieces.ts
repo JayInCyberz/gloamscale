@@ -18,8 +18,10 @@ export interface PieceData {
   uniques: RawUnique[];
 }
 let DATA: PieceData | null = null;
+const byKind = new Map<string, Base[]>();
 export const setPieceData = (data: PieceData) => {
   DATA = data;
+  byKind.clear();
 };
 let loading: Promise<void> | null = null;
 export function loadPieceData(): Promise<void> {
@@ -140,10 +142,16 @@ export const bothHands = (kind: string) => HOLDS_BOTH.test(kind);
 /** the ones a rune made differ only in their built-in lines */
 const PLAIN = /^(?!Rune(forged|mastered|father))/;
 export function basesFor(kind: string): Base[] {
-  return Object.entries(DATA?.bases ?? {})
-    .filter(([name, b]) => b[0] === kind && PLAIN.test(name))
-    .map(([name, b]) => toBase(name, b))
-    .sort((a, b) => b.level - a.level || a.name.localeCompare(b.name));
+  // there are thousands to go through, and one page asks dozens of times
+  let list = byKind.get(kind);
+  if (!list) {
+    list = Object.entries(DATA?.bases ?? {})
+      .filter(([name, b]) => b[0] === kind && PLAIN.test(name))
+      .map(([name, b]) => toBase(name, b))
+      .sort((a, b) => b.level - a.level || a.name.localeCompare(b.name));
+    if (DATA) byKind.set(kind, list);
+  }
+  return list.slice();
 }
 
 /** only ever found as a unique */

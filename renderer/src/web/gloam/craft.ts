@@ -5,6 +5,7 @@
 // Which mods can land on which base comes from Path of Building's tables, and how
 // often from what players counted, so the chances are rough. No Vue
 // here, so the rules can be tested alone.
+import { atOnce, type Steps } from "./in-steps";
 import { ItemRarity, ParsedItem } from "@/parser";
 import { ModifierType } from "@/parser/modifiers";
 import { WEAPON } from "@/parser/meta";
@@ -513,18 +514,27 @@ const hasBone = (steps: Step[]) =>
  * Plays every way out, then the best few again with more runs, so a lucky streak
  * doesn't choose.
  */
-export function pickWay(
+export const pickWay = (
   ways: Way[],
   tryOut: (w: Way, runs: number) => Outcome,
   net: (o: Outcome) => number,
-) {
-  const ranked = (list: Way[], runs: number) =>
-    list
-      .map((way) => ({ way, net: net(tryOut(way, runs)) }))
-      .sort((a, b) => b.net - a.net);
+) => atOnce(pickSteps(ways, tryOut, net));
+function* pickSteps(
+  ways: Way[],
+  tryOut: (w: Way, runs: number) => Outcome,
+  net: (o: Outcome) => number,
+): Steps<Tried[]> {
+  function* ranked(list: Way[], runs: number) {
+    const out: Array<{ way: Way; net: number }> = [];
+    for (const way of list) {
+      out.push({ way, net: net(tryOut(way, runs)) });
+      yield;
+    }
+    return out.sort((a, b) => b.net - a.net);
+  }
   // most are far off, and a few runs are enough to see that
-  const quick = ways.length > 60 ? ranked(ways, RUNS / 4) : null;
-  const rough = ranked(
+  const quick = ways.length > 60 ? yield* ranked(ways, RUNS / 4) : null;
+  const rough = yield* ranked(
     quick
       ? [
           ...new Set([
@@ -544,14 +554,15 @@ export function pickWay(
     const best = rough.find((t) => special(t.way.steps));
     if (best && !top.includes(best)) top.push(best);
   }
-  return top
-    .map(({ way }) => {
-      const o = tryOut(way, RUNS * 10);
-      return { way, ...o, net: net(o) };
-    })
-    .sort((a, b) => b.net - a.net);
+  const out: Tried[] = [];
+  for (const { way } of top) {
+    const o = tryOut(way, RUNS * 10);
+    out.push({ way, ...o, net: net(o) });
+    yield;
+  }
+  return out.sort((a, b) => b.net - a.net);
 }
-type Tried = ReturnType<typeof pickWay>[number];
+type Tried = Outcome & { way: Way; net: number };
 
 export const planOf = ({
   way,
@@ -1117,7 +1128,9 @@ export function wornFit(cfg: GloamConfig, slot: string): number | null {
 }
 
 /** From a white base to something better than what you wear in that slot */
-export function fromScratch(
+export const fromScratch = (...about: Parameters<typeof scratchSteps>) =>
+  atOnce(scratchSteps(...about));
+export function* scratchSteps(
   base: string,
   itemClass: string,
   itemLevel: number,
@@ -1126,7 +1139,7 @@ export function fromScratch(
   priceOf: (name: string) => number | null,
   /** what a white one of these costs, in exalted */
   basePrice: number,
-): Scratch | null {
+): Steps<Scratch | null> {
   const setAt = DATA?.bases[base];
   if (setAt == null) return null;
   const kind = DATA!.sets[setAt][0];
@@ -1156,11 +1169,12 @@ export function fromScratch(
   const total = (o: Outcome) =>
     o.chance ? (o.cost + basePrice) / o.chance : Infinity;
   const ways = waysFrom(start, tools, score);
-  const tried = pickWay(
+  const picked = yield* pickSteps(
     ways,
     (w, runs) => play(w, start, score, goal, runs),
     (o) => -total(o),
-  ).filter((t) => t.chance >= 0.01);
+  );
+  const tried = picked.filter((t) => t.chance >= 0.01);
   const first = tried[0];
   return {
     like: first

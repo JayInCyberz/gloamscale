@@ -19,7 +19,7 @@ interface Plan {
 export const USUAL = { level: 75, basePrice: 1 };
 
 export const useCraftTries = createGlobalState(() => {
-  const { ready, scratchFor } = useCraft();
+  const { ready, scratchLater } = useCraft();
   const { pieces, slots, openOn } = useCraftBase();
   const cfg = computed(() => AppConfig().gloam);
 
@@ -35,8 +35,11 @@ export const useCraftTries = createGlobalState(() => {
   const plans = shallowRef<Plan[]>([]);
   const todo = shallowRef<string[]>([]);
   let timer: ReturnType<typeof setTimeout> | undefined;
+  /** goes up when everything starts over, so an old answer is dropped */
+  let round = 0;
   function stop() {
     clearTimeout(timer);
+    round += 1;
     asked.value = false;
     plans.value = [];
     todo.value = [];
@@ -55,7 +58,7 @@ export const useCraftTries = createGlobalState(() => {
     timer = setTimeout(next, 50);
   }
   /** one at a time, so the page keeps answering in between */
-  function next() {
+  async function next() {
     const [slot, ...rest] = todo.value;
     if (!slot) return;
     // undefined while its bases are tried
@@ -66,7 +69,12 @@ export const useCraftTries = createGlobalState(() => {
     }
     const { base, itemClass } = at;
     const { level, basePrice } = on.value;
-    const plan = base && scratchFor(base, itemClass, level, slot, basePrice);
+    const mine = round;
+    const old = () => mine !== round;
+    const plan = base
+      ? await scratchLater([base, itemClass, level, slot, basePrice], old)
+      : null;
+    if (old()) return;
     if (plan && plan.ways.length)
       plans.value = [
         ...plans.value,

@@ -1,3 +1,8 @@
+**1.356: No more freezing while crafts are worked out**
+
+- What to fix: the page no longer freezes for most of a second while it works out what a craft costs. It does the work in small pieces, so you can keep scrolling and pressing (the longest freeze in the test copy went from 0.9 to 0.1 seconds).
+- Craft a piece: picking another slot or base, or typing a price or an item level, no longer makes the page wait for the answer. What stood there stays until the new numbers are in.
+
 **1.355: Find your best weapon base in the stash**
 
 - Regex: when one weapon base fits your build far better than any other (a Crescent Dagger for the dagger assassin), a ready search finds every one of them in your stash or a shop, whatever its mods are. It is known once What to fix has been opened.
