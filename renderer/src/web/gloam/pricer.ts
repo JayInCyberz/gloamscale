@@ -19,6 +19,7 @@ import {
 } from "@/web/price-check/trade/pathofexile-trade";
 import { Pause, RATE_LIMIT_RULES } from "@/web/price-check/trade/common";
 import { RateLimiter } from "@/web/price-check/trade/RateLimiter";
+import { soldByMods } from "./askable";
 import { whiteAsks, WhiteBase, whiteBase, whiteBasis } from "./bases";
 import { CLOSE, isNear, scoreLine, scoreMods } from "./build";
 import { readListing } from "./shop";
@@ -157,8 +158,45 @@ const label = (f: StatFilter) => {
     .replace(/#/g, n);
 };
 
+/** Rule of thumb: the suffix of a coin is the rare half, the prefix is a number */
+const SUFFIX = 6;
+const PREFIX = 3;
+/** Every mod counts, also one without a number: it is there or it isn't */
+function modTraits(item: ParsedItem, stats: StatFilter[]): Trait[] {
+  // a plain copy doesn't say which is which, but the prefix stands first
+  const told = item.newMods.some((m) => m.info.generation === "suffix");
+  const last = item.newMods.length > 1 ? item.newMods.at(-1) : undefined;
+  const sides = new Map(
+    item.newMods.flatMap((m) =>
+      m.stats.map((s) => [
+        s.stat.ref,
+        {
+          suffix: told ? m.info.generation === "suffix" : m === last,
+          lines: m.stats.length,
+        },
+      ]),
+    ),
+  );
+  return stats
+    .flatMap((f): Trait[] => {
+      const from = sides.get(f.statRef);
+      if (!from || f.tag !== FilterTag.Explicit || !f.tradeId.length) return [];
+      return [
+        {
+          id: f.tradeId[0],
+          label: f.roll ? label(f) : f.statRef,
+          value: f.roll?.value || 1,
+          pull: (from.suffix ? SUFFIX : PREFIX) / from.lines,
+          filter: f,
+        },
+      ];
+    })
+    .sort((a, b) => b.pull - a.pull);
+}
+
 /** What a buyer of this item pays for, best first. Runes and enchants are not counted. */
 export function traitsOf(item: ParsedItem, stats: StatFilter[]): Trait[] {
+  if (soldByMods(item)) return modTraits(item, stats);
   const itemClass = /^Item Class: (.+)$/m.exec(item.rawText)?.[1].trim() ?? "";
   const unique = item.rarity === ItemRarity.Unique;
   const value = (id: string) =>
@@ -226,8 +264,9 @@ function wholeOf(item: ParsedItem, stats: StatFilter[]) {
   const has = new Map<string, number>();
   let points = 0;
   for (const f of stats) {
-    if (!f.roll || has.has(f.tradeId[0])) continue;
-    has.set(f.tradeId[0], f.roll.value);
+    if (has.has(f.tradeId[0])) continue;
+    has.set(f.tradeId[0], f.roll?.value || 1);
+    if (!f.roll) continue;
     if (
       !f.hidden &&
       f.tag !== FilterTag.Property &&
@@ -268,11 +307,17 @@ export function compareAll(
     for (const l of listings) out.set(l.id, { like, asGood: !wide, more: 0 });
     return out;
   }
+  const byMods = soldByMods(item);
   for (const l of listings) {
     try {
       const read = theirs(l, item.category);
       if (!read) continue;
       const { has, points } = read;
+      if (byMods) {
+        // what buyers want on gear says nothing about the rest of it
+        out.set(l.id, { ...likeness(traits, has), more: 0 });
+        continue;
+      }
       // damage and defences count by how far they are from yours
       const header = traits
         .filter((t) => t.filter.tag === FilterTag.Property)
@@ -342,6 +387,12 @@ export function requestFor(
   // extra sockets and quality are worth a little, not one of the few places
   delete filters.augmentSockets;
   delete filters.quality;
+  // a coin always comes corrupted, and no crafter buys any of these
+  if (soldByMods(item)) {
+    delete filters.corrupted;
+    delete filters.rarity;
+    delete filters.itemLevel;
+  }
   if (filters.searchRelaxed && filters.searchExact.baseType) {
     if (among === "base") {
       filters.searchRelaxed = { ...filters.searchRelaxed, disabled: true };
@@ -358,7 +409,11 @@ export function requestFor(
     ...t.filter,
     disabled: false,
     hidden: undefined,
-    roll: { ...t.filter.roll!, min: least(t), max: undefined },
+    // one without a number, or with less than none, only has to be there
+    roll:
+      t.filter.roll && t.value > 0
+        ? { ...t.filter.roll, min: least(t), max: undefined }
+        : undefined,
   });
   const keep = preset.stats.filter(
     (f) =>
@@ -422,16 +477,35 @@ export interface Ask {
   tiers?: boolean;
 }
 const SPEED = /^#% increased Movement Speed$/;
+/** the lines of its best mod, and those of the others */
+const halves = (traits: Trait[]) =>
+  [
+    traits.filter((t) => t.pull === traits[0]?.pull),
+    traits.filter((t) => t.pull !== traits[0]?.pull),
+  ] as const;
 
 /**
  * No single search has room for all that counts, so each asks for something
  * else, and the listings are compared on everything afterwards. This order did
  * best on made-up markets with common and with rare bases (pricer.test.ts).
  */
-export function asksFor(traits: Trait[], category?: ItemCategory): Ask[] {
+export function asksFor(
+  traits: Trait[],
+  category?: ItemCategory,
+  byMods = false,
+): Ask[] {
   const ask = (t: Trait[], share: number, among: Among): Ask[] =>
     t.length ? [{ traits: t, share, among }] : [];
   if (!traits.length) return [{ traits, share: 1, among: "kind" }];
+  // the same two mods, then the rare one alone, then the other
+  if (byMods) {
+    const [best, rest] = halves(traits);
+    return [
+      ...ask(traits, 0.85, "base"),
+      ...(rest.length ? ask(best, 0.8, "base") : []),
+      ...ask(rest, 0.8, "base"),
+    ];
+  }
   const own = traits.filter((t) => t.filter.tag === FilterTag.Property);
   const mods = traits.filter((t) => t.filter.tag !== FilterTag.Property);
   // the tier is in the name of the base
@@ -522,7 +596,17 @@ export function tightAsks(traits: Trait[]): Ask[] {
 export function wideAsks(
   traits: Trait[],
   category?: ItemCategory,
+  byMods = false,
 ): Array<Ask & { listed: string }> {
+  if (byMods) {
+    const [best] = halves(traits);
+    return [DAY, "1week"].map((listed) => ({
+      traits: best,
+      share: 0.6,
+      among: "base",
+      listed,
+    }));
+  }
   const among = category === ItemCategory.Map ? "base" : "kind";
   // damage and defences first, then the best mods
   const one = traits.length ? traits.slice(0, 2).map((t) => [t]) : [[]];
@@ -585,8 +669,9 @@ export async function compareWith(
 ): Promise<Comparison> {
   const preset = presetOf(item, league);
   const isMap = item.category === ItemCategory.Map;
+  const byMods = soldByMods(item);
   const exact =
-    (preset.id === "filters.preset_exact" && !isMap) ||
+    (preset.id === "filters.preset_exact" && !isMap && !byMods) ||
     item.rarity === ItemRarity.Normal ||
     item.isUnidentified;
   const traits = exact ? [] : traitsOf(item, preset.stats);
@@ -661,12 +746,12 @@ export async function compareWith(
         await run(requestFor(item, preset, traits, 0.93));
       }
     } else {
-      const loose = asksFor(traits, item.category ?? undefined);
-      const tight = isMap ? [] : tightAsks(traits);
+      const loose = asksFor(traits, item.category ?? undefined, byMods);
+      const tight = isMap || byMods ? [] : tightAsks(traits);
       let last = 0;
       for (let i = 0; i < most; i++) {
         // two came back empty: the wider search tells more than a third
-        if (widen && i >= EMPTY && !total) break;
+        if (widen && i >= (byMods ? EMPTY + 1 : EMPTY) && !total) break;
         const few = sellers(() => true) < FEW;
         const bin = last > CROWD && !sellers(isNear);
         if (i >= 2 && !few && !bin) break;
@@ -688,7 +773,7 @@ export async function compareWith(
     if (widen && !sellers(() => true)) {
       until = Math.max(until, Date.now() + MORE_PATIENCE);
       wide = "mods";
-      for (const ask of wideAsks(traits, item.category ?? undefined)) {
+      for (const ask of wideAsks(traits, item.category ?? undefined, byMods)) {
         if (sellers(() => true) >= (ask.listed === DAY ? SOME : 1)) break;
         const wait = waitFor(RATE_LIMIT_RULES.SEARCH);
         if (Date.now() + wait > until) {
