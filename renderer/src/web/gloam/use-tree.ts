@@ -4,7 +4,7 @@ import { computed, shallowRef } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import { AppConfig, saveConfig } from "../Config";
 import { Host } from "../background/IPC";
-import { ELEMENTS, Lane, TargetTree, TreeSpec } from "./config";
+import { ELEMENTS, GuideBuild, Lane, TargetTree, TreeSpec } from "./config";
 import { wornFrom } from "./build";
 import { buildId, edited, openNew, shelve } from "./builds";
 import { styleOf, needRes } from "./style";
@@ -140,6 +140,15 @@ export const useTree = createGlobalState(() => {
       .join(", ");
   }
 
+  const nameOf = (g: GuideBuild) => {
+    const cls = g.ascendancy || g.className;
+    // some codes point at no skill of their own, as with one an item grants
+    const skill = g.skillSets[g.skillPick]?.main[0]?.replace(/^\w+: /, "");
+    if (!cls) return "Pasted build";
+    if (skill) return `${skill} ${cls}`;
+    return g.level ? `${cls}, level ${g.level}` : cls;
+  };
+
   /** "target" needs a tree in the code, "guide" needs skills or gear; both keep all there is */
   async function read(
     text: string,
@@ -154,6 +163,11 @@ export const useTree = createGlobalState(() => {
         as,
         name ?? (link ? linkName(link) : "Pasted build"),
       );
+      // a code says nothing about itself: two of them are told apart by skill
+      if (!name && !link && build.guide) {
+        build.guide.name = nameOf(build.guide);
+        if (build.tree) build.tree.name = build.guide.name;
+      }
       openNew(cfg.value, {
         guide: build.guide,
         // a build without a tree of its own leaves the target you had
