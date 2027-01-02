@@ -93,6 +93,7 @@
         <wrong-price />
       </section>
       <backup-box />
+      <app-news all />
     </template>
   </div>
 </template>
@@ -130,6 +131,7 @@ import {
 } from "./health";
 import { useMoney } from "./useMoney";
 import BackupBox from "./BackupBox.vue";
+import AppNews from "./AppNews.vue";
 import WrongPrice from "./WrongPrice.vue";
 
 const ICON: Record<State, string> = {

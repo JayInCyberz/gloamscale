@@ -1,3 +1,8 @@
+**1.344: What's new, in the app itself**
+
+- **What's new.** After an update, Home lists every version since the one you had, by name; press one to read what it brought, and "Got it" puts the list away. All of it stays at the bottom of Health. Until now the app never told you what an update changed.
+- "In a fight" no longer names a support as the cause of a condition when it only makes it stronger or last longer, such as Deep Freeze for Frozen.
+
 **1.343: What in your build brings a condition about**
 
 - "In a fight" under Your damage also names the passives, jewels, uniques and mods you wear that bring a condition about, such as "Intimidated through Paralysed in Fear". Before, it knew only gems and your skill's own damage.

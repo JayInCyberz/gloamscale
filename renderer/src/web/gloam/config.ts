@@ -496,6 +496,8 @@ export interface GloamConfig {
   patch: { patch: string; at: number; seen: boolean } | null;
   /** the newest of GGG's notes you have looked at, by its number */
   notesSeen: number;
+  /** the version of this app whose news you have seen; "" before 1.344 */
+  appSeen: string;
   /** what you have time for tonight */
   plan: Plan | null;
   crafts: Craft[];
@@ -624,6 +626,7 @@ export const defaultGloam = (): GloamConfig => ({
   plan: null,
   patch: null,
   notesSeen: 0,
+  appSeen: "",
   crafts: [],
   deals: [],
   gold: null,
