@@ -4,6 +4,8 @@ import { init } from "@/assets/data";
 import { parseClipboard } from "@/parser";
 import { defaultGloam } from "@/web/gloam/config";
 import { paysOf, readWaystone } from "@/web/gloam/maps";
+import { build, presetsFor, wayFor } from "@/web/gloam/regex";
+import { styleOf } from "@/web/gloam/style";
 import { markMod, waystoneFor } from "@/web/gloam/my-waystone";
 
 const way = (...mods: string[]) =>
@@ -68,5 +70,30 @@ describe("a waystone on the Item page", () => {
     markMod(cfg, chests.ref, "never");
     expect(read().dangers.map((d) => d.text)).toContain(chests.text);
     expect(read().others).toEqual([]);
+  });
+  it("hides in the stash what you never run", () => {
+    const cfg = defaultGloam();
+    Object.assign(cfg.res, { fire: 20, cold: 75, lightning: 75, chaos: 75 });
+    const text = () => {
+      const safe = presetsFor(cfg, styleOf(cfg)).find(
+        (p) => p.name === "Safe for me",
+      )!;
+      return build(wayFor(cfg.mapRules), safe.picks).text;
+    };
+    expect(text()).toContain("as extra fi");
+    const item = way(
+      "Monsters deal 20% of Damage as Extra Fire",
+      "Players are periodically Cursed with Temporal Chains",
+      "20% increased amount of Magic Chests",
+    );
+    const read = waystoneFor(cfg, item);
+    for (const m of [...read.dangers, ...read.others])
+      markMod(cfg, m.ref!, /fire/i.test(m.text) ? "fine" : "never");
+    // the list has the curse, and the chests come as their own words
+    expect(text()).not.toContain("as extra fi");
+    expect(text()).toContain("temporal");
+    const chests = /!.*\|([^|"]+)"/.exec(text())![1];
+    expect("20% increased amount of magic chests").toContain(chests);
+    expect(chests.length).toBeGreaterThan(10);
   });
 });

@@ -1,3 +1,7 @@
+**1.268: Find waystones that are safe for you in your stash**
+
+- **Your stash shows only waystones that are safe for you.** Once you marked a mod with "Never run it", the Item page has a button "Find safe waystones in my stash". It opens the game's search text ready to copy: what you never run is hidden, along with the mods that hurt your resistances, and a mod you called "No bother" isn't. The same is under Loot, Regex, Waystones, "Safe for me".
+
 **1.267: A new socket costs an orb too**
 
 - **Fix:** a step such as "Add a socket to your body armour for a Greater Storm Rune" told you the price of the rune and left out the Artificer's Orb, which costs about as much. The step, the shopping list, "Most for your money" and the fixes after a death count it now.
