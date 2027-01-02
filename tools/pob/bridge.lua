@@ -650,6 +650,25 @@ local function lacking(env)
 	return out
 end
 
+--- What only a unique you wear does and nobody counts: { slot = lines }
+local function silent()
+	local out = {}
+	local function look(slot, at)
+		local item = worn(at)
+		if not item or item.rarity ~= "UNIQUE" and item.rarity ~= "RELIC" then return end
+		local lines = setmetatable({}, { __jsontype = "array" })
+		for _, l in ipairs(item.explicitModLines or {}) do
+			if l.extra and l.extra:match("%S") and not l.line:match("^<") then
+				lines[#lines + 1] = itemLib.applyRange(l.line, l.range or main.defaultItemAffixQuality or 0.5, l.valueScalar)
+			end
+		end
+		if #lines > 0 then out[slot] = lines end
+	end
+	for slot, at in pairs(SLOT) do look(slot, at) end
+	for _, slot in ipairs{ "Helmet", "Gloves", "Boots", "Amulet", "Belt" } do look(slot, slot) end
+	return setmetatable(out, { __jsontype = "object" })
+end
+
 -- ---------------------------------------------------------------- commands
 
 local base = {}
@@ -697,7 +716,7 @@ function DO.open(a)
 		if v == true then so[#so + 1] = var end
 	end
 	table.sort(so)
-	return { skills = list, unread = unread, ambush = ambush(), states = so,
+	return { skills = list, unread = unread, ambush = ambush(), states = so, silent = silent(),
 		shades = ambush() and build.calcsTab.mainEnv.player.modDB:Sum("BASE", nil, "Multiplier:Shades") or nil,
 		enemy = build.configTab.input.enemyIsBoss or "Pinnacle",
 		level = build.characterLevel, stats = body(), attributes = lacking() }
