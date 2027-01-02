@@ -1,3 +1,9 @@
+**1.310: Keep your shopping list**
+
+- "What to buy with your money" has a button "Keep this list": everything on it goes under Upgrade goals in the same order, with its slot and price, to tick off with "Bought it" as you go. Once you read your gear in and wear a unique from the list, its line says so.
+- Upgrade goals shows the slot each goal is for.
+- Fix: the results of trying a craft on every piece were thrown away whenever any setting was saved.
+
 **1.309: What to buy with your money**
 
 - New under What to fix: "What to buy with your money". Type how many exalted you can spend, and the app puts together the best list of uniques, runes, crafts, gem levels, catalysts and the amulet point for it, with everything tried on your whole build at once. It says what the list gives you in all and what each thing adds beside the rest, so you don't pay twice for the same resistance. It shows after you press the button that tries everything, above "Most for your money".

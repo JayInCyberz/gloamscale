@@ -92,6 +92,7 @@ export const AREAS: Area[] = [
             "fix",
             "What to fix",
             "gear and skills, what to change first",
+            "what to buy spend money shopping list upgrade best",
           ),
           character(
             "ask",

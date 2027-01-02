@@ -83,7 +83,13 @@ export const useGoals = createGlobalState(() => {
     const { amount, currency } = toListPrice(ex, rates());
     addTyped({ ...rest, amount, coin: currency as Coin });
   }
-  function addTyped(g: Omit<Goal, "id" | "at">) {
+  type Typed = Omit<Goal, "id" | "at">;
+  /** several at once are saved once */
+  function addTyped(...list: Typed[]) {
+    list.forEach(put);
+    saveConfig();
+  }
+  function put(g: Typed) {
     const at = Date.now();
     const same = cfg.value.goals.find(
       (x) => x.name === g.name && x.about === g.about,
@@ -94,7 +100,6 @@ export const useGoals = createGlobalState(() => {
         ...cfg.value.goals,
         { ...g, id: at.toString(36) + cfg.value.goals.length, at },
       ];
-    saveConfig();
   }
   const has = (name: string, about = "") =>
     cfg.value.goals.some((g) => g.name === name && g.about === about);
