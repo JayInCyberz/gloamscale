@@ -70,12 +70,13 @@ export class OcrWorker {
   }
 
   /** The words on one picture of the character panel */
-  readSheet(image: ImageData, game: boolean) {
+  readSheet(image: ImageData, game: boolean, part?: "quick" | "rest") {
     return this.use((api) =>
       api.readSheet(
         Comlink.transfer(image, [image.data.buffer]),
         this.files(),
         game,
+        part,
       ),
     );
   }

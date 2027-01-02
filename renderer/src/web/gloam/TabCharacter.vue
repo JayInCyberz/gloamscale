@@ -159,9 +159,9 @@
                   ? `${unseen} pieces aren't read in, so for those`
                   : "One piece isn't read in, so for that one"
               }}
-              this goes by your resistances alone. Press Start under "Read your
-              gear in" above and check
-              {{ unseen > 1 ? "each one" : "it" }} in the game.
+              this goes by your resistances alone. Hold the cursor on
+              {{ unseen > 1 ? "each one" : "it" }} in the game and press
+              {{ cfg.sheetKey ?? "the character panel's key" }}.
             </p>
             <p v-if="!plan.length" class="text-gray-400">
               Nothing stands out: no slot is far behind{{

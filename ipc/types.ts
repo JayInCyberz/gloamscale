@@ -1,3 +1,4 @@
+import type { Place } from "./doll";
 import type { PanelAction, PanelState } from "./panel";
 
 export interface HostConfig {
@@ -228,6 +229,8 @@ type IpcItemText = Event<
     item?: unknown;
     position: { x: number; y: number };
     focusOverlay: boolean;
+    /** the key for what is yours was pressed on it, and where that was */
+    mine?: Place;
   }
 >;
 

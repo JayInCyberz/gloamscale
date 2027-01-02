@@ -27,10 +27,12 @@ export function readSheet(
   img: RgbaImage,
   { page, line }: { page: ReadPage; line: ReadLine },
   game: boolean,
+  /** "quick" looks only where the panel always is, "rest" skips that */
+  part?: "quick" | "rest",
 ): SheetText {
   const tries: Array<{ part: RgbaImage; k: number }> = [];
   // a whole screen, also one pasted as a picture
-  if (game || img.width > img.height * 1.3) {
+  if (part !== "rest" && (game || img.width > img.height * 1.3)) {
     const k = Math.min(2, TALL / img.height);
     // a word missed at one size often shows at another
     for (const size of [k, k * 0.75]) {
@@ -38,6 +40,7 @@ export function readSheet(
       if (quick) return quick;
     }
   }
+  if (part === "quick") return { words: [], rows: [] };
   if (game) {
     // the panel opens on the left; the rest of the screen only costs time
     const k = Math.min(2, TALL / img.height);

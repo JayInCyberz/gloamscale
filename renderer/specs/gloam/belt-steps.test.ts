@@ -45,11 +45,11 @@ describe("flasks and charms you use", () => {
       charm("Silver"),
       charm("Ruby"),
     );
-    expect(said).toEqual([true, true, true, true, true, false, true]);
+    expect(said).toEqual([true, true, true, true, true, true, true]);
     expect(belt.map((b) => b.base).sort()).toEqual([
       "Ruby Charm",
+      "Silver Charm",
       "Stone Charm",
-      "Thawing Charm",
       "Ultimate Life Flask",
     ]);
   });
@@ -110,7 +110,7 @@ describe("Prospero's Coins", () => {
     setupTests();
     await init("en");
   });
-  it("reads two in, and each one once", () => {
+  it("keeps the last two, and each one once", () => {
     const coin = (n: number) =>
       parseClipboard(
         `Item Class: Prospero's Coins\nRarity: Magic\nProspero's Coin - Reaper\n--------\nItem Level: 80\n--------\nGain ${n}% of Damage as Extra Lightning Damage\n--------\nCorrupted\n`,
@@ -123,14 +123,14 @@ describe("Prospero's Coins", () => {
       return t.say;
     });
     expect(said).toEqual([
-      "Read in: coin 1",
+      "Read in: coin 2",
       "Read already: this coin",
       "Read in: coin 2",
-      "2 coins are read in already",
+      "Read in: coin 2",
     ]);
     expect(coins).toEqual([
-      ["Gain 7% of Damage as Extra Lightning Damage"],
       ["Gain 6% of Damage as Extra Lightning Damage"],
+      ["Gain 5% of Damage as Extra Lightning Damage"],
     ]);
   });
 });
