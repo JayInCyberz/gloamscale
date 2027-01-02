@@ -1,3 +1,7 @@
+**1.291: No gem levels that cost more than they give**
+
+- Fix: What to fix and Tonight's plan could tell you to buy a gem level that needs more attributes first and then adds under 5% damage. They leave those out now; Gems and jewels still lists them.
+
 **1.290: What your first runes do together**
 
 - What to fix and Home say what the runes of your first steps do together: "Runes for steps 2 to 7, about 10.5 ex in all: together +53% damage and +27% survival".

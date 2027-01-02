@@ -698,6 +698,13 @@ function plan(
           more: adds?.level(s.name, to.n),
         };
       })
+      // attributes first and then the gem is a lot to pay for next to nothing
+      .filter(
+        (s) =>
+          s.more === undefined ||
+          s.more >= 0.05 ||
+          gemReach(s.name, can, skilled.stats) > s.level,
+      )
       // one you move or hide with is often kept low on purpose, for its
       // requirements, when its own damage is not what kills
       .filter(
