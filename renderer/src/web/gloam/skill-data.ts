@@ -1326,4 +1326,5 @@ export const SUPPORT_ROWS: Array<[string, string]> = [
   ["Zenith II","Supports Spell Skills. Supported Skills have increased Mana cost Efficiency and deal more damage while you are above 90% of your maximum Mana. Cannot Support Skills used by Minions."],
   ["Zerphi's Infamy","Supports Attacks and Warcries you use yourself. Supported Skills gain a Glory requirement, and build Glory when you spend Life on Skills. Supported Skills deal more damage and have significantly increased area of effect."],
   ["[DNT] Surprise Attack","DNT Supports skills that Hit, granting more critical strike chance and critical damage bonus to those skills when used from stealth."],
+  ["Oisin's Oath","Supports any Skill that Hits, causing it to Leech Mana based on Elemental damage instead of Physical damage."],
 ];

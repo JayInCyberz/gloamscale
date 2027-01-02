@@ -1,3 +1,8 @@
+**1.282: What works only on Low Life**
+
+- Direstrike I and II only work while you are on Low Life, and half of Execute III does. SiahZ's build is always on it through the belt Coward's Legacy. Where the app names one of these supports to buy or to leave out, it says so now, unless you wear the belt.
+- "Why it works" explained some 45 supports only by their size, such as "Shocked Ground radius is 2.3 metres". It says what they do first now. Oisin's Oath has its text too, and can be named as one of your supports.
+
 **1.281: Spirit in the answers, and closer to your panel**
 
 - Fix: "What's wrong?" could show the same advice twice, when two tiers of one support both help.

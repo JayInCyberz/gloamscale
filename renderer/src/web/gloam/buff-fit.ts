@@ -6,6 +6,7 @@ import { addsOf, pickSkill, skillsOf, withoutBuffs } from "./full-damage";
 import type { Gain } from "./gains";
 import { SUPPORT_SPIRIT } from "./gem-data";
 import { SEEN } from "./line-gains";
+import { lowLife } from "./low-life";
 import { bareSkills, guideSupports } from "./my-supports";
 import { SPIRIT_GEMS } from "./spirit-gems";
 import { SKILL_ROWS, SUPPORT_ROWS } from "./skill-data";
@@ -94,7 +95,8 @@ export function buffFit(cfg: GloamConfig): BuffFit | null {
     const lent = bare.includes(name);
     for (const s of lent ? guideSupports(cfg, name) : own) {
       if (!SUPPORT_SPIRIT[s]) continue;
-      const on = add(s, name, SUPPORT_ROWS.find(([n]) => n === s)?.[1]);
+      const says = SUPPORT_ROWS.find(([n]) => n === s)?.[1];
+      const on = add(s, name, `${says ?? ""} ${lowLife(cfg, s)}`.trim());
       if (on && lent) guessed.add(name);
     }
   }

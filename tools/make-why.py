@@ -98,6 +98,9 @@ for key, gem in gems.items():
         nums = [l for l in lines if re.search(r"\d", l) and not l.startswith("Supports ")]
         supports[name] = [said[0] if said else "", nums[:3]]
 
+# the game's data marks it as not released, and Path of Building has it
+supports.setdefault("Oisin's Oath", ["Supports any Skill that Hits, causing it to Leech Mana based on Elemental damage instead of Physical damage.", []])
+
 words = {}
 pop = re.compile(r'\t\["(\w+)"\] = \{\n\t\t\["description"\] = "((?:[^"\\]|\\.|\\\n)*)",\n\t\t\["name"\] = "([^"]*)"')
 for k, d, n in pop.findall(popups):
