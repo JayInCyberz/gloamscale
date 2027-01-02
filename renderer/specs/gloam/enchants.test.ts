@@ -10,7 +10,7 @@ import {
   wornFrom,
 } from "@/web/gloam/build";
 import { readListing } from "@/web/gloam/shop";
-import { modRows } from "@/web/gloam/sheet";
+import { modRows, spots } from "@/web/gloam/sheet";
 import { setTiers } from "@/web/gloam/tiers";
 import { setupTests } from "../vitest.setup";
 
@@ -77,5 +77,24 @@ describe("what a Vaal Orb put on a piece", () => {
     } as never);
     expect(read!.lines[0]).toBe(CHAOS);
     expect(scoreMods(read!.item)).toHaveLength(2);
+  });
+  it("is never mixed up with a rune that gives the same", () => {
+    const item = parseClipboard(`Item Class: Rings
+Rarity: Rare
+Grim Loop
+Iron Ring
+--------
+Item Level: 75
+--------
++12% to Fire Resistance (rune)
+--------
+{ Suffix Modifier "of the Volcano" (Tier: 2) }
++37% to Fire Resistance
+--------
+Sanctified`)._unsafeUnwrap();
+    expect(scoreMods(item).map((m) => m.text)).toEqual([
+      "+37% to Fire Resistance",
+    ]);
+    expect(spots(item)!.locked).toBe(true);
   });
 });

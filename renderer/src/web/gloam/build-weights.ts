@@ -54,10 +54,14 @@ export function buildWeights(cfg: GloamConfig): BuildWeights {
   }
   // one death ends a hardcore character, so staying alive counts double
   const worth = (g: Gain) => both(g) + (hard ? (g.survival ?? 0) : 0);
-  // the second best is a 5 as well: one stat far ahead would flatten the rest
-  const top = Object.values(gains)
-    .map(worth)
-    .sort((a, b) => b - a)[1];
+  // the best of the second kind is a 5 as well: one kind far ahead would flatten
+  // the rest. On a weak weapon all four flat damages are that far ahead.
+  const best: Record<string, number> = {};
+  for (const [key, g] of Object.entries(gains)) {
+    const kind = /^flat/.test(key) ? "flat" : /Res$/.test(key) ? "res" : key;
+    best[kind] = Math.max(best[kind] ?? 0, worth(g));
+  }
+  const top = Object.values(best).sort((a, b) => b - a)[1];
   const weights = { ...cfg.weights };
   if (left || !(top > 0)) return { weights, gains, left };
   for (const [key, g] of Object.entries(gains)) {

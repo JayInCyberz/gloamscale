@@ -40,6 +40,20 @@ describe("priorities worked out on the build", () => {
     expect(weights.moveSpeed).toBe(cfg.weights.moveSpeed);
     expect(weights.physPct).toBe(cfg.weights.physPct);
   });
+  it("keeps the rest apart when a weak weapon makes all flat damage huge", () => {
+    set({
+      "Cold Damage to Attacks": { damage: 1.6, survival: 0 },
+      "Fire Damage to Attacks": { damage: 1.8, survival: 0 },
+      "Melee Skills": { damage: 0.2, survival: 0 },
+      "Attack Speed": { damage: 0.1, survival: 0 },
+    });
+    expect(buildWeights(defaultGloam()).weights).toMatchObject({
+      flatCold: 5,
+      flatFire: 5,
+      meleeLevel: 5,
+      attackSpeed: 3,
+    });
+  });
   it("never puts a resistance down, capped or not", () => {
     set({
       "Attack Speed": { damage: 0.1, survival: 0 },
