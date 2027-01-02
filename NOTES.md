@@ -1,3 +1,8 @@
+**1.277: Mana and Spirit off your panel**
+
+- Ctrl + 9 on your character panel reads your maximum mana and your Spirit too, and the character made from your gear gets them. "How you hold up" and "What's wrong?" then tell you whether your buffs fit in your own Spirit.
+- Fix: energy shield on the panel could be missed, and your character then counted with only what your gear gives. A number that reads differently is now looked at three more times.
+
 **1.276: The made character has your own attributes**
 
 - Fix: the character made from your gear had the Strength, Dexterity and Intelligence of your guide's tree instead of the ones on your panel, so it could say "Get 24 more Intelligence" to somebody who has plenty. It has yours now, and is made again by itself once

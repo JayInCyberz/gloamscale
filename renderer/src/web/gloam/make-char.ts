@@ -40,11 +40,12 @@ export function lacksFor(cfg: GloamConfig): Lack[] {
 }
 const guideClass = (g: GuideBuild) => g.className;
 
+type Pool = "life" | "shield" | "evasion" | "armour" | "mana" | "spirit";
 type Attr = "Str" | "Dex" | "Int";
 /** how each number of your panel is written as a mod */
 const TUNE: Array<
   [
-    stat: "life" | "shield" | "evasion" | "armour" | Attr | Element,
+    stat: Pool | Attr | Element,
     said: string,
     mine: (cfg: GloamConfig) => number | null | undefined,
   ]
@@ -55,6 +56,8 @@ const TUNE: Array<
   ["Int", "# to Intelligence", (c) => c.panelStats?.Int],
   ["life", "# to maximum Life", (c) => c.panelStats?.Life],
   ["shield", "# to maximum Energy Shield", (c) => c.panelStats?.EnergyShield],
+  ["mana", "# to maximum Mana", (c) => c.panelStats?.Mana],
+  ["spirit", "# to Spirit", (c) => c.panelStats?.Spirit],
   ["evasion", "# to Evasion Rating", (c) => c.panelStats?.Evasion],
   ["armour", "# to Armour", (c) => c.panelStats?.Armour],
   ["fire", "#% to Fire Resistance", (c) => c.res.fire],
@@ -63,9 +66,10 @@ const TUNE: Array<
   ["chaos", "#% to Chaos Resistance", (c) => c.res.chaos],
 ];
 type Tuned = (typeof TUNE)[number][0];
-/** the attributes only when the engine gave them */
-export type Stats = Record<Exclude<Tuned, Attr>, number> &
-  Partial<Record<Attr, number>>;
+/** some only when the engine gave them */
+type Maybe = Attr | "mana" | "spirit";
+export type Stats = Record<Exclude<Tuned, Maybe>, number> &
+  Partial<Record<Maybe, number>>;
 export const tuneStats = (o: EngineOpened): Stats => ({
   ...o.stats,
   Str: o.attributes?.Str.have,
