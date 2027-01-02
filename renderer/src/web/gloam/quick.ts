@@ -5,6 +5,7 @@ import {
   CATEGORY_TO_TRADE_ID,
   PricingResult,
 } from "@/web/price-check/trade/pathofexile-trade";
+import { canAsk, worthAsking } from "./askable";
 import { whiteBase } from "./bases";
 import { FitResult, itemKey, JUNK, wornAs } from "./build";
 export { itemKey };
@@ -26,15 +27,18 @@ export function planFor(
   hasAverage: boolean,
   /** already on sale, so its price matters whatever its mods */
   onSale = false,
+  /** the averages are in, so what has none there really has none */
+  averagesIn = true,
 ): Plan {
   if (item.isUnidentified) return "none";
   // lower tiers are cheap enough to find on the ground
   if (isWaystone(item)) {
     return (item.mapTier ?? 0) >= 15 || onSale ? "search" : "none";
   }
-  if (onSale && CATEGORY_TO_TRADE_ID.has(item.category!) && !hasAverage) {
+  if (onSale && canAsk(item) && !hasAverage && averagesIn) {
     return "search";
   }
+  if (item.category === ItemCategory.AssassinCoin) return "search";
   if (isTablet(item)) {
     return readTablet(item).tone !== "low" || item.rarity === ItemRarity.Unique
       ? "search"
@@ -48,7 +52,11 @@ export function planFor(
   }
   // an average says little about a base item, whose level and sockets decide
   if (whiteBase(item)?.wanted) return "search";
-  if (item.rarity === ItemRarity.Normal && item.category !== ItemCategory.Gem) {
+  if (
+    item.rarity === ItemRarity.Normal &&
+    item.category !== ItemCategory.Gem &&
+    !worthAsking(item)
+  ) {
     return "none";
   }
   // the average of a unique mixes good and bad rolls, and lags behind
@@ -58,7 +66,8 @@ export function planFor(
   ) {
     return "search";
   }
-  return hasAverage ? "average" : "none";
+  if (hasAverage) return "average";
+  return averagesIn && worthAsking(item) ? "search" : "none";
 }
 
 /** The very piece your character wears. It isn't for sale, so nobody is asked. */

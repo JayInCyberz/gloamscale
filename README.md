@@ -171,6 +171,7 @@ Press Ctrl + = once. A bar at the top of the screen shows that check mode is on.
 
 The = key only stops reaching the game while the bar is showing. A left click would pick the item up, so that button is left alone. Pick another mouse button, or turn check mode off, under Settings, Hotkeys. Outside check mode you can still hold Ctrl and tap = from item to item.
 
+- What has no average, such as a Prospero's Coin, a Wombgift or a trial key, is looked up on the trade site by name, and a coin by its two mods. Where most bring nothing (relics, flasks, low gems, weak gear) the tag says "Press again for a price": a second press within a minute looks it up.
 - Stacks show the poe.ninja average for the whole stack at once. Uniques show it until the live listings are in.
 - Rares and magic items get a live search, one to three seconds. Only gear you wear (press twice for its price) and a piece without any wanted mod are called without one, which saves the trade site's search limit.
 - An item you looked at in the last ten minutes comes back at once.

@@ -1274,9 +1274,9 @@ Players have 50(60-50)% less Recovery Rate of Life and Energy Shield`,
 
 describe("quick price tag", () => {
   const cfg = defaultGloam();
-  const plan = (text: string, avg = false) => {
+  const plan = (text: string, avg = false, averagesIn = true) => {
     const item = parse(text);
-    return planFor(item, evaluateFit(item, cfg), avg);
+    return planFor(item, evaluateFit(item, cfg), avg, false, averagesIn);
   };
   it("searches only for items that could be worth it", () => {
     expect(plan(RING)).toBe("search");
@@ -1293,7 +1293,9 @@ Stack Size: 3/20
 Removes a random modifier from an item
 `;
     expect(plan(orb, true)).toBe("average");
-    expect(plan(orb, false)).toBe("none");
+    // nothing to go by yet is no reason to use up a search
+    expect(plan(orb, false, false)).toBe("none");
+    expect(plan(orb, false)).toBe("search");
     expect(parse(orb).stackSize?.value).toBe(3);
   });
   it("searches wanted tablets and high waystones", () => {

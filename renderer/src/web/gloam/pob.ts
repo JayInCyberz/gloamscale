@@ -155,6 +155,9 @@ export const ITEM_CLASS: Partial<Record<ItemCategory, string>> = {
   [ItemCategory.Targe]: "Targes",
   [ItemCategory.TowerShield]: "Tower Shields",
   [ItemCategory.CrestShield]: "Crest Shields",
+  [ItemCategory.AssassinCoin]: "Prospero's Coins",
+  [ItemCategory.Relic]: "Relics",
+  [ItemCategory.Charm]: "Charms",
 };
 
 export interface PlainItem {

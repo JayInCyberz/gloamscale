@@ -5,6 +5,14 @@
 - It says when you copied the same code as last time, and it doesn't take a code that was in the clipboard before you opened the page.
 - When a code names no resistances, the page says so and keeps the ones you had.
 
+**1.357: A price for coins and everything else that had none**
+
+- **Prospero's Coins have a price.** The tag looks one up at once: first coins with both of its mods, then those with the same rare half (the suffix), then the other half. With only the lesser half to go by it gives a range, and says so. What the coin does for your own build still stands beside the price.
+- Anything without a poe.ninja or exchange price is looked up by name on the trade site at the same press: Wombgifts, trial keys, rare augments, Logbooks, and skill gems from level 19 or with 10% quality.
+- **Press again for a price.** On things that mostly bring nothing, such as relics, charms, flasks, low waystones, white bases, low gems and weak gear, the tag says so, and a second press within a minute looks the price up. That way they don't use up your searches unasked.
+- Relics, flasks and charms are compared by their own mods now.
+- A stack priced from listings shows what the whole stack brings, and what each one does.
+
 **1.356: No more freezing while crafts are worked out**
 
 - What to fix: the page no longer freezes for most of a second while it works out what a craft costs. It does the work in small pieces, so you can keep scrolling and pressing (the longest freeze in the test copy went from 0.9 to 0.1 seconds).
