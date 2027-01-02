@@ -169,10 +169,10 @@
               }}.
             </p>
             <p v-else-if="hasCharacter" class="mb-1 text-gray-400">
-              Free and cheap fixes come first, then a gem or a weapon that adds
-              a lot of damage, then the piece that helps most, then other
-              skills. Resistances count on the steps above being done; damage is
-              what each step does by itself.
+              Free fixes come first, then a weapon that at least doubles your
+              damage, then cheap fixes, a gem or a weapon that adds a lot, the
+              piece that helps most and other skills. Resistances count on the
+              steps above being done; damage is what each step does by itself.
             </p>
             <p v-if="trip?.brings" class="mb-1 text-gray-200" data-test="trip">
               {{ tripTitle }}: together {{ trip.brings }}.
@@ -779,8 +779,9 @@ function wantText(w: Want) {
     `${s.label.toLowerCase()} ${s.min}${RES.test(s.label) || /Pct|Speed|crit/.test(s.key) ? "%" : ""}+`;
   const any = w.any.map(one);
   const some = any.length ? any.join(w.anyMin > 1 ? ", " : " or ") : "";
-  if (!w.must.length) return `any ${w.anyMin} of ${some}`;
-  return w.must.map(one).join(" and ") + (some ? `, with ${some}` : "");
+  const on = w.base ? `${aOrAn(w.base)} with ` : "";
+  if (!w.must.length) return `${on}any ${w.anyMin} of ${some}`;
+  return on + w.must.map(one).join(" and ") + (some ? `, with ${some}` : "");
 }
 const res = computed(() => needRes(cfg.value));
 const short = (el: Element) =>

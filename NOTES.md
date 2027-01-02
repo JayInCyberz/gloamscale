@@ -1,3 +1,9 @@
+**1.334: The base that makes the difference**
+
+- **The base that makes the difference.** When another base with your kind of weapon does far more for your build than the plain best one, "What to fix" names it with both numbers: "A fair rare Crescent Dagger gives about +925% damage; on another base it is about +282%" on the test character, which has Rakiata's Flow. "Find one" then searches for that base only, and "Why this" says what its own line does. A base you lack the attributes for is left out.
+- A weapon that would at least double your damage now comes right after the free steps and the one best rune for the weapon, no longer behind a row of cheap resistance runes.
+- What the app says about Rakiata's Flow is up to date: it counts on Empowered hits only, and with Eclipse a Moon or Crescent Dagger makes every ambushing strike one.
+
 **1.333: Which states you bring yourself**
 
 - **Which of these you bring yourself.** "In a fight" under "Your damage" now says beside each line what of your own build can bring it about: a skill or support among your gems, by what its text in the game says, or the damage type of your main skill. For example "Critically Weak through Assassin's Mark", "Blinded through Shroud", "Frozen through your cold damage". That makes it easier to see what is fair to tick. Nothing is ticked for you, and what an item or a passive brings is not in it.

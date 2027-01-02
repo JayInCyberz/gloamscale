@@ -126,6 +126,7 @@ export function buildRequest(
   }
   return {
     query: {
+      ...(want.base ? { type: want.base } : {}),
       status: { option: listingType },
       stats: [
         ...(want.must.length || !want.also

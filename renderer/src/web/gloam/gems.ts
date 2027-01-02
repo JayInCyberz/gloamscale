@@ -192,7 +192,7 @@ export interface SupportGain {
 /** Supports the engine counts as nothing, since they wait for something it can't see */
 export const WAITS: Record<string, string> = {
   "Rakiata's Flow":
-    "Counts on empowered hits only, which are not in this. On those, fire, cold and lightning do far more than shown here",
+    "Counts on Empowered hits only. With Eclipse, a Moon Dagger or a Crescent Dagger makes every ambushing strike one, and then it does far more",
 };
 const percent = (n: number) => `${pretty(Math.abs(n) * 100)}%`;
 const pretty = (n: number) =>

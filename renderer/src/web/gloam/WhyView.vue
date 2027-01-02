@@ -496,7 +496,9 @@ const say = (n: number | undefined) =>
         : "no change in damage";
 const without = (name: string) => {
   const n = supportLoss(name);
-  return n !== undefined && WAITS[name] ? WAITS[name] : say(n);
+  return n !== undefined && Math.abs(n) < 0.005 && WAITS[name]
+    ? WAITS[name]
+    : say(n);
 };
 const pointLoss = (p: Point) => {
   if (!now.value) return undefined;

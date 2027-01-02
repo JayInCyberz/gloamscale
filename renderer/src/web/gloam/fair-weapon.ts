@@ -1,10 +1,19 @@
 // What a fair rare of the kind you hold would do for your whole build: the best
-// plain base of your level with three middling mods, and your runes in it.
+// base of your level with three middling mods, and your runes in it. A base with a
+// line of its own can do several times as much, so those are tried too.
 import { shallowRef } from "vue";
 import { roleOf, WEAPON_KINDS } from "./weapons";
 import type { GloamConfig } from "./config";
-import { triedOn } from "./full-damage";
-import { bestBase, loadPieceData, textOf } from "./pieces";
+import { attributesOf, triedOn } from "./full-damage";
+import { sayBuiltIn } from "./base-gains";
+import { attrsOff } from "./build";
+import {
+  type Base,
+  bestBase,
+  loadPieceData,
+  textOf,
+  withLines,
+} from "./pieces";
 import { classNow } from "./profiles";
 
 /** the same rolls as suggest.ts counts on */
@@ -16,8 +25,24 @@ const MODS = [
 const loaded = shallowRef(false);
 let asked = false;
 
-/** 0.1 = 10% more damage; undefined while it isn't known */
-export function fairWeapon(cfg: GloamConfig, slot: string): number | undefined {
+export interface FairWeapon {
+  /** 0.1 = 10% more damage */
+  more: number;
+  /** a base whose own line does far more for your build than the plain best one */
+  base?: string;
+  /** what the plain best one does, when `base` is set */
+  plain?: number;
+  /** what its own line does, in words */
+  says?: string;
+}
+/** from here on the base is worth asking for: fewer are on sale */
+const CLEARLY = 1.25;
+
+/** undefined while it isn't known */
+export function fairWeapon(
+  cfg: GloamConfig,
+  slot: string,
+): FairWeapon | undefined {
   if (!asked) {
     asked = true;
     loadPieceData().then(
@@ -25,19 +50,47 @@ export function fairWeapon(cfg: GloamConfig, slot: string): number | undefined {
       () => (asked = false),
     );
   }
-  const kind = cfg.worn.find((w) => w.slot === slot)?.category;
-  if (!loaded.value || !kind || roleOf(kind) !== "hit") return undefined;
+  const category = cfg.worn.find((w) => w.slot === slot)?.category;
+  if (!loaded.value || !category || roleOf(category) !== "hit")
+    return undefined;
+  const kind = WEAPON_KINDS[category]?.[0] ?? category;
   const level = Math.max(cfg.character?.level ?? 1, cfg.level);
-  const base = bestBase(WEAPON_KINDS[kind]?.[0] ?? kind, classNow(cfg), level);
-  const text =
-    base &&
-    textOf({
+  const on = (base: Base) => {
+    const text = textOf({
       rarity: "Rare",
       name: "Fair Hand",
       base: base.name,
       implicits: base.implicits,
       explicits: MODS.map((line) => ({ line })),
     });
-  if (!text) return undefined;
-  return triedOn(cfg, [{ slot, text, runes: true }]) ?? undefined;
+    return text ? triedOn(cfg, [{ slot, text, runes: true }]) : null;
+  };
+  // without the piece that goes, as the market search counts too
+  const own = attributesOf(cfg);
+  const off = attrsOff(cfg.worn, slot);
+  const have = own && [
+    own.Str.have - (off.str ?? 0),
+    own.Dex.have - (off.dex ?? 0),
+    own.Int.have - (off.int ?? 0),
+  ];
+  const carries = (b: Base) => !have || b.needs.every((n, i) => n <= have[i]);
+  const usual = bestBase(kind, classNow(cfg), level);
+  if (!usual) return undefined;
+  const more = on(usual);
+  // all of them are asked before any is waited for
+  const others = withLines(kind, classNow(cfg), level)
+    .filter((b) => b.name !== usual.name && carries(b))
+    .map((b) => ({
+      base: b.name,
+      more: on(b),
+      says: sayBuiltIn(b.implicits),
+    }));
+  if (more == null || others.some((o) => o.more === undefined))
+    return undefined;
+  const [top] = others
+    .map((o) => ({ ...o, more: o.more ?? 0 }))
+    .sort((a, b) => b.more - a.more);
+  return top && 1 + top.more >= CLEARLY * (1 + more)
+    ? { ...top, plain: more }
+    : { more };
 }
