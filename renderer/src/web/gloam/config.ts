@@ -267,6 +267,8 @@ export interface LootConfig {
   minEx?: number;
   /** drops that bring more in chaos, see coins.ts */
   lifts?: Lifts;
+  /** white bases you picked to craft on, from this item level */
+  crafts?: { bases: string[]; level: number };
   /** the game's folder, when it is not in the usual place */
   folder: string;
   /** why the app could not write it by itself; gone after a save that worked */

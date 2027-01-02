@@ -1827,18 +1827,24 @@ describe("loot filter", () => {
       {
         ...needs,
         short: [],
-        wanted: { uniques: ["Ruby Ring"], bases: ["Topaz Ring", "No Such"] },
+        wanted: {
+          uniques: ["Ruby Ring"],
+          bases: ["Topaz Ring", "No Such"],
+          crafts: { bases: ["Ruby Ring", "Not This"], level: 75 },
+        },
       },
       new Date(0),
     );
-    const [first, second] = text.split("\n\n").slice(1);
-    expect(first).toContain("missing: uniques");
+    const [first, second, third] = text.split("\n\n").slice(1);
+    expect(first).toContain("your build: uniques");
     expect(first).toContain('BaseType == "Ruby Ring"');
     expect(first).toContain("Rarity Unique");
     expect(second).toContain('BaseType == "Topaz Ring"\n');
     expect(second).toContain("ItemLevel >= 80");
     // the game refuses a filter with a name it doesn't know
-    expect(text).not.toContain("No Such");
+    expect(text).not.toMatch(/No Such|Not This/);
+    expect(third).toContain('BaseType == "Ruby Ring"\n');
+    expect(third).toContain("ItemLevel >= 75");
   });
   it("in strict mode hides what your class can't use and won't sell", () => {
     const strict = (i: number, level = 80) =>

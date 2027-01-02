@@ -54,16 +54,34 @@
         Look at the price of a finished one too: press a piece, then Find one.
         {{ left ? "" : sayLeftOut }}
       </p>
+      <button
+        v-if="!left && toLight.length"
+        class="btn-main mt-2"
+        data-test="compare-light"
+        @click="light(toLight)"
+      >
+        Light up white {{ sayList(toLight) }} in my loot filter
+      </button>
     </template>
+    <p v-if="lit" class="mt-2 text-gray-300" data-test="compare-lit">
+      Your loot filter lights up white ones of {{ sayList(lit.bases) }} from
+      item level {{ lit.level }}{{ lit.when }}.
+      <button
+        class="text-gray-400 underline hover:text-gray-100"
+        @click="light(null)"
+      >
+        Stop that
+      </button>
+    </p>
   </section>
 </template>
 
 <script setup lang="ts">
 import { computed, onUnmounted, shallowRef, watch } from "vue";
-import { AppConfig } from "../Config";
+import { AppConfig, saveConfig } from "../Config";
 import { engine, sayTrouble } from "./full-damage";
 import { rankCrafts, sayGain, sayRate } from "./gains";
-import { baseOf } from "./pieces";
+import { baseOf, TREE_ONLY } from "./pieces";
 import { typicalOf } from "./typical";
 import { useCraft } from "./use-craft";
 import { useMoney } from "./useMoney";
@@ -85,6 +103,10 @@ const cfg = computed(() => AppConfig().gloam);
 const isUnique = (slot: string) =>
   cfg.value.worn.find((w) => w.slot === slot)?.rarity === "Unique";
 const able = computed(() => props.slots.filter((s) => !isUnique(s)));
+
+const from = computed(() =>
+  Math.min(100, Math.max(1, Math.round(props.level) || 1)),
+);
 
 interface Plan {
   slot: string;
@@ -129,9 +151,8 @@ function next() {
     return;
   }
   const { base, itemClass } = at;
-  const level = Math.min(100, Math.max(1, Math.round(props.level) || 1));
   const plan =
-    base && scratchFor(base, itemClass, level, slot, props.basePrice);
+    base && scratchFor(base, itemClass, from.value, slot, props.basePrice);
   if (plan && plan.ways.length)
     plans.value = [
       ...plans.value,
@@ -165,6 +186,36 @@ const rows = computed(() =>
     ),
   ),
 );
+// ---- the bases of the best few, in the loot filter you have
+const sayList = (names: string[]) =>
+  names.join(", ").replace(/, ([^,]*)$/, " and $1");
+const lit = computed(() => {
+  const { crafts, saved } = cfg.value.loot;
+  if (!crafts) return null;
+  const when = saved?.wanted?.includes(JSON.stringify(crafts))
+    ? ""
+    : cfg.value.autoLoot
+      ? ", once it is written again in about a minute"
+      : ", once you save it again under Loot";
+  return { ...crafts, when };
+});
+const toLight = computed(() => {
+  const { loot } = cfg.value;
+  if (!loot.saved || !loot.gear) return [];
+  const bases = [...new Set(rows.value.map((r) => r.base))]
+    .filter((b) => !TREE_ONLY.has(b))
+    .slice(0, 4);
+  const same =
+    loot.crafts?.level === from.value &&
+    bases.every((b) => loot.crafts!.bases.includes(b));
+  return same ? [] : bases;
+});
+function light(bases: string[] | null) {
+  if (bases) cfg.value.loot.crafts = { bases, level: from.value };
+  else delete cfg.value.loot.crafts;
+  saveConfig();
+}
+
 const sayLeftOut = computed(() => {
   const unique = props.slots.some(isUnique);
   const worse = able.value.length - rows.value.length;

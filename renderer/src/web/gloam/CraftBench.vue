@@ -10,9 +10,9 @@
         :on="openOn"
         :level="level"
         :base-price="price"
-        @pick="slot = $event"
+        @pick="show"
       />
-      <div class="flex flex-wrap items-end gap-x-5 gap-y-2">
+      <div ref="top" class="flex flex-wrap items-end gap-x-5 gap-y-2">
         <label :class="$style.field"
           >Slot
           <select v-model="slot" data-test="bench-slot">
@@ -379,6 +379,11 @@ watch(
   () => cfg.value.charId,
   () => (picked.value = ""),
 );
+const top = shallowRef<HTMLElement>();
+function show(at: string) {
+  slot.value = at;
+  top.value?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 const pieces = shallowRef(false);
 loadPieceData()
   .then(() => (pieces.value = true))
