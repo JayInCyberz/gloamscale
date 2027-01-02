@@ -256,8 +256,9 @@
                     >
                   </span>
                 </td>
+                <!-- every one of the base has what is built in, so that is no flaw -->
                 <td v-if="rated" :class="m.sell && RATE[m.sell]">
-                  {{ m.sell }}
+                  {{ m.side === "implicit" && m.sell === "bad" ? "" : m.sell }}
                 </td>
                 <td
                   v-if="fit.usable"

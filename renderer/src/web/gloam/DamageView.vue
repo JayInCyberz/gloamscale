@@ -353,6 +353,14 @@ function goBy(main: string) {
 }
 
 const one = (n: number) => String(Math.round(n * 10) / 10);
+/** what Eclipse makes of each hit: without it the lines don't add up to the total */
+const times = computed(() => {
+  const s = skill.value!;
+  if (!opened.value?.ambush || s.once || !s.hit || !s.speed) return null;
+  const dots = Object.values(s.dots).reduce((a, n) => a + n, 0);
+  const n = (s.own - dots) / (s.hit * s.speed);
+  return n > 1.1 ? n : null;
+});
 const parts = computed(() => {
   const s = skill.value!;
   const kinds = Object.entries(s.types).sort((a, b) => b[1] - a[1]);
@@ -360,6 +368,10 @@ const parts = computed(() => {
   return [
     s.hit && ["Average hit, crits and misses in it", num(Math.round(s.hit))],
     s.hit && s.speed && !s.once && ["Hits a second", one(s.speed)],
+    times.value && [
+      "Times that, by your other dagger and the Shades",
+      `×${one(times.value)}`,
+    ],
     s.hit && ["Chance to hit", `${Math.round(s.chance)}%`],
     s.hit && s.crit && ["Crit chance", `${one(s.crit)}%`],
     s.hit && s.crit && ["A crit does this much more", `${one(s.bonus)}%`],
