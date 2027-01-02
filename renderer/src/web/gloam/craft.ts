@@ -243,7 +243,9 @@ const canSpawn = (raw: RawMod, tags: string[]) => hasTag(raw[5], tags);
 
 /** The item level a Perfect Essence or an Alloy asks for */
 export const swapFrom = (name: string, at?: number) =>
-  name.endsWith("Alloy") ? (DATA?.mods[at ?? -1]?.[2] ?? 0) : 72;
+  / Alloy$|Sanguar$|^Bloodbound/.test(name)
+    ? (DATA?.mods[at ?? -1]?.[2] ?? 0)
+    : 72;
 /** it does nothing for a build without Runic Ward */
 const NEEDS_WARD = /missing Runic Ward/;
 
@@ -1223,7 +1225,7 @@ export function orbDoes(name: string, omen?: string): string {
   if (/(Iron|Hide|Gold)$/.test(name))
     return `Marks a mod you choose. The Reforging Bench turns it into a random one of the same side, locked for good. An item can be reforged only once, so mark every bad mod first.${/Sanguine|Incurable|Auric/.test(name) ? " This kind only gives mods of level 35 or more." : /Sovereign|Undying|Eternal/.test(name) ? " This kind only gives mods of level 50 or more." : ` This kind only works up to item level ${PLAIN_TO}.`}`;
   if (
-    /^Perfect Essence|Essence of (Hysteria|Delirium|Horror|Insanity)| Alloy$/.test(
+    /^Perfect Essence|^Bloodbound|Essence of (Hysteria|Delirium|Horror|Insanity|the Sanguar)| Alloy$/.test(
       name,
     )
   )
