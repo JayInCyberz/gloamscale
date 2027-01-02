@@ -538,6 +538,30 @@ describe("the damage engine", () => {
     expect(pob.ask({ do: "inside", ...at, list: slots })).toEqual(all);
   });
 
+  it("counts the damage along with what kills you, and says the same", () => {
+    const list = [
+      [
+        {
+          slot: "Left ring",
+          text: ring("Adds 5 to 30 Cold Damage to Attacks"),
+        },
+      ],
+      [{ slot: "Left ring", text: ring("+30 to maximum Life") }],
+      [{ slot: "Gloves", text: null }],
+    ];
+    const fresh = () => {
+      const { skills } = open(xmlOf(read("pob-import.txt")));
+      const { group, active } = named(skills, "Shadow Assault");
+      return { group, active };
+    };
+    const plain = pob.ask({ do: "compare", ...fresh(), list }) as number[];
+    const at = fresh();
+    const guard = pob.ask({ do: "guard", ...at, list }) as number[];
+    const after = pob.ask({ do: "compare", ...at, list }) as number[];
+    after.forEach((n, i) => expect(n).toBeCloseTo(plain[i], 9));
+    expect(guard).not.toEqual(after);
+  });
+
   it("tries several changes on top of each other", () => {
     const { skills } = open(xmlOf(read("pob-import.txt")));
     const { group, active } = named(skills, "Shadow Assault");

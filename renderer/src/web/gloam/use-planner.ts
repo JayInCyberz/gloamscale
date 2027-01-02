@@ -87,9 +87,9 @@ export const usePlanner = createGlobalState(() => {
   const planned = shallowRef<GloamConfig | null>(null);
   let turn = 0;
   watch(
-    () => [
-      ready.value,
+    () =>
       JSON.stringify([
+        ready.value,
         guide.value && {
           ...guide.value,
           done: 0,
@@ -100,7 +100,6 @@ export const usePlanner = createGlobalState(() => {
         tree.target.value,
         cfg.value.play.enemy,
       ]),
-    ],
     async () => {
       const mine = ++turn;
       const g = guide.value;

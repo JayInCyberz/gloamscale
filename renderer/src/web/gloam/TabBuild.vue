@@ -202,7 +202,8 @@ watchEffect(() => {
     touched.value = new Set([...touched.value, ...now]);
 });
 watch(
-  () => [cfg.value.charId, style.value.main],
+  // one string: a list would be a new one with every slider
+  () => `${cfg.value.charId} ${style.value.main}`,
   () => {
     touched.value = new Set(KEYS.filter((k) => cfg.value.weights[k]));
   },

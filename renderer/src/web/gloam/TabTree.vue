@@ -693,7 +693,7 @@ const inBuildText = (r: Pick<ResSource, "path" | "inBuild">) =>
         : ", not in the build";
 
 watch(
-  () => [cfg.value.targetTree?.importedAt, cfg.value.targetTree?.pick],
+  () => `${cfg.value.targetTree?.importedAt} ${cfg.value.targetTree?.pick}`,
   () => light("", []),
 );
 </script>

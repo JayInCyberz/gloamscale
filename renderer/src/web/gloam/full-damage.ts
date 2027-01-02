@@ -176,6 +176,11 @@ function hash(text: string) {
 const AGAIN = 60_000;
 /** so that a change to the settings doesn't wait behind a long list */
 const AT_ONCE = 8;
+/** with a long list still to go: the page looks at every answer, which takes as
+ * long as the answer itself */
+const AT_MOST = 32;
+/** the run that counts what kills you counts the damage too, and keeps it */
+const GUARDS = /guard$/i;
 /** answers kept; past this the oldest go */
 const KEPT = 6000;
 const failed = new Map<string, number>();
@@ -227,7 +232,10 @@ async function work() {
       }
       // going through every support takes seconds a skill, all else far less,
       // so it goes last and a part at a time
-      const first = jobs.find((j) => j.kind !== "supports") ?? jobs[0];
+      const first =
+        jobs.find((j) => GUARDS.test(j.kind)) ??
+        jobs.find((j) => j.kind !== "supports") ??
+        jobs[0];
       const base = first?.base ?? next();
       if (!base) break;
       const same = (j: Job) =>
@@ -235,8 +243,9 @@ async function work() {
         j.skill === first.skill &&
         j.second === first.second &&
         j.kind === first.kind;
+      const many = jobs.length > 3 * AT_ONCE ? AT_MOST : AT_ONCE;
       const now = first
-        ? jobs.filter(same).slice(0, first.kind === "supports" ? 1 : AT_ONCE)
+        ? jobs.filter(same).slice(0, first.kind === "supports" ? 1 : many)
         : [];
       jobs = jobs.filter((j) => !now.includes(j));
       let said: DamageAnswer;
