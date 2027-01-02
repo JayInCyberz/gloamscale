@@ -72,6 +72,9 @@ export const GEAR: Group[] = [
   g(ATTACKS, "any", [
     ["% physical", "{n}% increased phy", 50, "%"],
     ["Flat physical", "adds .*physical d"],
+    ["Any flat elemental", "adds .*(cold|fire|lightning) d"],
+    ["Flat cold", "adds .*cold d"],
+    ["Flat fire", "adds .*fire d"],
     ["Flat lightning", "adds .*lightning d"],
     ["Attack speed", "{n}% increased attack sp", 10, "%"],
     ["Crit chance", "critical hit c"],
@@ -197,8 +200,12 @@ export const TAB: Group[] = [
     ),
   ),
 ];
+/** The weapon bases that fit your build far better than any other */
+export const bestBases = (cfg: GloamConfig) =>
+  cfg.loot.special?.char === cfg.charId ? cfg.loot.special.bases : [];
+
 /** The gear searches, with the weapons you use among the item types */
-export function gearFor(weapons: string[]): Group[] {
+export function gearFor(weapons: string[], bases: string[] = []): Group[] {
   const own = weapons.flatMap((w) =>
     w !== "Dagger" && WEAPON_KINDS[w]
       ? [
@@ -215,6 +222,7 @@ export function gearFor(weapons: string[]): Group[] {
       ? {
           ...x,
           items: [
+            ...bases.map((b) => ({ label: b, re: b.toLowerCase(), unit: "" })),
             ...own,
             ...x.items.filter(
               (i) => i.label !== "Dagger" || weapons.includes("Dagger"),
@@ -250,6 +258,15 @@ export function presetsFor(cfg: GloamConfig, s: PlayStyle): Preset[] {
   if (need.length)
     out.push({ name: "Resistances you lack", kind: "gear", picks: need });
 
+  // worth a look whatever its mods are
+  const bases = bestBases(cfg);
+  if (bases.length)
+    out.push({
+      name: `Best for your build: any ${bases.join(" or ")}`,
+      kind: "gear",
+      picks: bases.map((label) => ({ group: "Item type", label })),
+    });
+
   for (const w of weaponsNow(cfg, s).slice(0, 2)) {
     if (!WEAPON_KINDS[w]) continue;
     const role = roleOf(w);
@@ -277,7 +294,7 @@ export function presetsFor(cfg: GloamConfig, s: PlayStyle): Preset[] {
               ]
             : picks(ATTACKS, [
                 ["% physical", 50],
-                ["Flat lightning"],
+                ["Any flat elemental"],
                 ["Crit chance"],
                 [s.melee ? "+Melee skills" : "+Projectile skills"],
               ])),
