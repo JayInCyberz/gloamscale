@@ -27,3 +27,12 @@ it("names uniques that sell for clearly more remade", () => {
 it("says nothing without a price for the Crest", () => {
   expect(remakes(priceOf, () => null)).toEqual([]);
 });
+it("counts an ore that makes one from nothing", () => {
+  const rows = remakes(
+    (n) => (n === "Duality" ? 90 : null),
+    (n) => (n === "Warding Starlit Ore" ? 50 : 10),
+  );
+  expect(rows).toHaveLength(1);
+  expect(rows[0]).toMatchObject({ name: "Duality", base: "", metal: 50 });
+  expect(rows[0].gain).toBeCloseTo(0.8);
+});
