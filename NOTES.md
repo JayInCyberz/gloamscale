@@ -1,3 +1,8 @@
+**1.250: Upgrades you can put on today**
+
+- **Trade searches for upgrades leave out gear you can't wear yet, also without a build code.** They go by the level and attributes off your character panel: "Find one" on every page, the gear plan, and the bargain finder when it looks for something to wear. The piece you would take off doesn't count towards them.
+- With a build code, these searches go by your level of today, not by the level you had when you read the code in. Before, gear for your newest levels stayed out.
+
 **1.249: Your attributes, read off the panel**
 
 - **Your character panel now gives your Strength, Dexterity and Intelligence too**, with the same key or pasted picture as your resistances. They were tried on a real 4K panel, made smaller to six other sizes.

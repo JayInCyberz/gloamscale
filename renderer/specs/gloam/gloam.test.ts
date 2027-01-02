@@ -1,3 +1,4 @@
+import { wearer } from "@/web/gloam/char-sheet";
 import { takenIn } from "@/web/gloam/campaign";
 import { readFileSync } from "node:fs";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -1002,6 +1003,18 @@ describe("what to fix first", () => {
       { name: "Dexterity", need: 104, have: 64, more: 40 },
       { name: "Intelligence", need: 50, have: 33, more: 17 },
     ]);
+    // without a build code, the panel's level and attributes do as well
+    const bare = freshGloam();
+    bare.level = 84;
+    bare.panelStats = { Life: 1275 };
+    expect(wearer(bare)).toBe(null);
+    bare.panelStats = { Life: 1275, Str: 49, Dex: 223, Int: 111 };
+    expect(
+      buildRequest(want, 20, wearer(bare), "securable").query.filters
+        .req_filters,
+    ).toMatchObject({
+      filters: { lvl: { max: 84 }, str: { max: 49 }, dex: { max: 223 } },
+    });
     // attributes nobody read in are unknown, not zero
     expect(attrsShort({ dex: 104, int: 50 }, { Life: 1800 })).toEqual([]);
   });
@@ -1101,7 +1114,9 @@ describe("farms and tablets", () => {
       expect(hits.length, line.ref).toBeGreaterThan(0);
       const texts: string[] = hits
         .flatMap((s) => s.matchers.map((m: { string: string }) => m.string))
-        .filter((t: string) => !/reduced|slower|Area(?! of Effect)|Your Maps/.test(t));
+        .filter(
+          (t: string) => !/reduced|slower|Area(?! of Effect)|Your Maps/.test(t),
+        );
       const re = new RegExp(line.re, "i");
       const found = texts.filter((t) => re.test(t.replaceAll("#", "2")));
       expect(found.length, `${line.re} in ${texts}`).toBeGreaterThan(0);

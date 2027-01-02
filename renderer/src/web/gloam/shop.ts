@@ -20,7 +20,8 @@ import { attrsOff, evaluateFit, FitResult, scoreMods } from "./build";
 import { Gain, gainOf } from "./gains";
 import { meOf } from "./full-damage";
 import { toClipboard } from "./pob";
-import type { CharacterInfo, GloamConfig, WornItem } from "./config";
+import { type Wearer, wearer } from "./char-sheet";
+import type { GloamConfig, WornItem } from "./config";
 import type { Want, WantedStat } from "./suggest";
 
 type TradeRequest = ReturnType<typeof createTradeRequest>;
@@ -90,7 +91,7 @@ export function tradeIdOf(key: string, slot?: string): string {
 export function buildRequest(
   want: Want,
   budgetEx: number,
-  character: CharacterInfo | null,
+  character: Wearer | null,
   listingType: string,
   /** what you wear: the piece you take off for it doesn't count */
   worn: WornItem[] = [],
@@ -191,7 +192,7 @@ export async function shop(
   const body = buildRequest(
     want,
     cfg.budgetEx,
-    cfg.character,
+    wearer(cfg),
     listingTypeOf(),
     cfg.worn,
   );

@@ -1,4 +1,4 @@
-import { whyFailed } from "@/web/price-check/trade/common";
+import { whyFailed, getTradeEndpoint } from "@/web/price-check/trade/common";
 // The searches behind the bargain finder. They run only when you press the
 // button, one after the other, and wait whenever the site's limit is near.
 import { computed, shallowRef } from "vue";
@@ -6,7 +6,6 @@ import { createGlobalState } from "@vueuse/core";
 import { ItemRarity, type ParsedItem } from "@/parser";
 import { AppConfig } from "@/web/Config";
 import { useLeagues } from "@/web/background/Leagues";
-import { getTradeEndpoint } from "@/web/price-check/trade/common";
 import {
   requestResults,
   requestTradeResultList,
@@ -20,6 +19,7 @@ import {
   wantOf,
 } from "./bargains";
 import { evaluateFit, priceFromListings, scoreMods } from "./build";
+import { wearer } from "./char-sheet";
 import { meOf } from "./full-damage";
 import { both, Gain, gainOf } from "./gains";
 import { compareWith, DAY } from "./pricer";
@@ -108,7 +108,7 @@ export const useBargains = createGlobalState(() => {
       const body = buildRequest(
         want,
         cfg.value.budgetEx,
-        want.slot ? cfg.value.character : null,
+        want.slot ? wearer(cfg.value) : null,
         // one nobody can buy on the spot is often bait
         want.slot ? listingTypeOf() : "securable",
         cfg.value.worn,

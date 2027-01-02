@@ -8,6 +8,7 @@ import {
 } from "@/web/price-check/trade/pathofexile-trade";
 import { getTradeEndpoint } from "@/web/price-check/trade/common";
 import { type AimMod, hitsIn, leastOf, type Rung } from "./aim";
+import { wearer } from "./char-sheet";
 import type { FoundPrice, GloamConfig } from "./config";
 import { itemClassOf, textOf } from "./pieces";
 import { type Aim, readItem } from "./planner";
@@ -59,13 +60,14 @@ export function aimRequest(
   aim: Aim,
   rung: Rung,
   category: ItemCategory,
-  cfg: Pick<GloamConfig, "character"> & Partial<Pick<GloamConfig, "worn">>,
+  cfg: Pick<GloamConfig, "character" | "level" | "panelStats"> &
+    Partial<Pick<GloamConfig, "worn">>,
   listing: string,
 ) {
   const req = buildRequest(
     { slot: aim.slot, category, must: [], any: [], anyMin: 0 },
     ANY_PRICE,
-    cfg.character,
+    wearer(cfg),
     listing,
     cfg.worn,
   );
