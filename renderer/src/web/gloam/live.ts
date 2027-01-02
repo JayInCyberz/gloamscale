@@ -46,7 +46,8 @@ import {
 import { playOf, setSkills, styleOf } from "./style";
 import { selfFound } from "./self-found";
 import { useLedger } from "./use-ledger";
-import { isTablet, isWaystone, readTablet, readWaystone } from "./maps";
+import { isTablet, isWaystone, readTablet } from "./maps";
+import { waystoneFor } from "./my-waystone";
 import {
   DWELL_MS,
   forgetFound,
@@ -430,7 +431,7 @@ export const useLive = createGlobalState(() => {
         return reprice(tag.value!, price.value, others.value, rates());
       }
       if (isWaystone(i)) {
-        const w = readWaystone(i, AppConfig().gloam.res, style);
+        const w = waystoneFor(AppConfig().gloam, i);
         const worst = w.dangers.slice(0, 2).map((d) => d.text);
         const p = price.value;
         if (

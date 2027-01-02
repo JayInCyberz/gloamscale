@@ -2,7 +2,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { setupTests } from "../vitest.setup";
 import { init } from "@/assets/data";
 import { parseClipboard } from "@/parser";
+import { defaultGloam } from "@/web/gloam/config";
 import { paysOf, readWaystone } from "@/web/gloam/maps";
+import { markMod, waystoneFor } from "@/web/gloam/my-waystone";
 
 const way = (...mods: string[]) =>
   parseClipboard(
@@ -44,5 +46,27 @@ describe("a waystone on the Item page", () => {
     expect(pays).toContain("16 extra Abysses");
     expect(pays).toContain("+28% item rarity");
     expect(pays).toContain("+17% pack size");
+  });
+  it("goes by what you said about a mod", () => {
+    const cfg = defaultGloam();
+    Object.assign(cfg.res, { fire: 75, cold: 75, lightning: 75, chaos: 75 });
+    const item = way(
+      "Monsters inflict 1 Grasping Vine on Hit",
+      "20% increased amount of Magic Chests",
+    );
+    const read = () => waystoneFor(cfg, item);
+    expect(read().title).toBe("Safe to run");
+    const [vines] = read().dangers;
+    markMod(cfg, vines.ref!, "never");
+    expect(read()).toMatchObject({ title: "Skip this one", tone: "low" });
+    expect(read().why).toContain("You never run this mod.");
+    markMod(cfg, vines.ref!, "fine");
+    expect(read().dangers[0]).toMatchObject({ weight: 0, mark: "fine" });
+    markMod(cfg, vines.ref!, null);
+    // one the app says nothing about
+    const [chests] = read().others;
+    markMod(cfg, chests.ref, "never");
+    expect(read().dangers.map((d) => d.text)).toContain(chests.text);
+    expect(read().others).toEqual([]);
   });
 });

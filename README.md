@@ -1,4 +1,4 @@
-# Gloamscale 1.265
+# Gloamscale 1.266
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -573,6 +573,7 @@ Shift + Space, then **Farm**. Set your highest waystone tier and check your resi
 - **Tablets** says what each type is for. Click one for the lines worth having. "Search my stash" builds the search text for the game's search box.
 - **Profit per hour** counts maps and loot from the game's log file, once you turn on "read client log" in Settings.
 - Price check a waystone to see if it is safe for your resistances. Tier 15 and up also get a live price, compared on item rarity, pack size, rare monsters and drop chance. Tablets get one when a line is worth something.
+- On the Item page, press **Never run it** beside a waystone mod and every waystone with it says to skip it, on the tag too. **No bother** is for a mod the app warns about and your build doesn't mind.
 
 The farm list was read from 1.0 guides on 29 December 2026 and does not update itself. The app warns you once it is over three weeks old. Income figures are what other players reported.
 
