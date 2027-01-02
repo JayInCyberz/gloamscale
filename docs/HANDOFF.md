@@ -17,7 +17,7 @@ For whoever takes over, Claude or human. Kept current with every version. The Du
 1. **Pick.** Faults before features. What finds most: load a real build, open every page, paste real items, and read what the app says as a player would. Hold advice against real exchange prices before believing it.
 2. **Build.** Facts about the game come from its data ([repoe-fork/poe2](https://github.com/repoe-fork/poe2)), poe2db.tw or a dated guide, and the source is named in the app or the code. Tables are made by `tools/make-*.py`, never by hand where a tool exists.
 3. **Look.** Open it in the packaged app, not only in tests.
-4. **Number.** Fetch `main` first, since another thread may have merged, and take the next one: 1.187, 1.188. It stands in `main/package.json` and the first line of `README.md`. What changed goes on top of `NOTES.md`.
+4. **Number.** Fetch `main` first, since another thread may have merged, and take the next one: 1.187, 1.188. It stands in `main/package.json` and the first line of `README.md`. What changed goes on top of `NOTES.md`. That file is the text of every release and GitHub takes at most 125,000 characters, so a test stops it at 100,000: move the oldest versions to the top of `docs/older-notes.md` then.
 5. **Check.** In `renderer`: `npx vue-tsc --noEmit` and `npx vitest run`. In `main`: `npx tsc --noEmit`. Everything has to pass, and the result is read before the next step.
 6. **Merge.** One pull request per version, squashed. Its title is the version number and a plain phrase, such as "1.187: Every waystone mod is judged". Jay wants GitHub's list of runs to read like that (1 January 2027), not in few big versions. Then look at GitHub's own build.
 7. **Tell.** One plain line for Jay's list: what changed and where in the app.
@@ -32,8 +32,8 @@ History: 1.1 to 1.156 this project, 1.157 to 1.181 the Duet session, from 1.182 
 
 ## Where it stands
 
-- **This version:** 1.246, Fast boots are an upgrade.
-- **Last published:** 1.240 (1 January 2027). Later ones wait for Jay.
+- **This version:** 1.247, Publishing works again.
+- **Last published:** 1.240 (1 January 2027). Publishing 1.243 failed because the notes were too long, mended in 1.247. Later ones wait for Jay.
 - **Half built:** nothing.
 - **Also at work:** a second thread builds "Fix what my build lacks", a box to type a problem into. It merges on its own.
 - **Never checked:** anything on Windows or in the running game. All checks are on Linux.
