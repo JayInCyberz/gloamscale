@@ -315,7 +315,8 @@ import BuffFit from "./BuffFit.vue";
 import SpiritBuffs from "./SpiritBuffs.vue";
 import ItemArt from "@/web/ui/ItemArt.vue";
 import CoinRanks from "./CoinRanks.vue";
-import { computed, shallowRef } from "vue";
+import { computed, onMounted, shallowRef } from "vue";
+import { loadLevels } from "./gem-levels";
 import { AppConfig, saveConfig } from "../Config";
 import { isEclipse } from "./coach";
 import {
@@ -359,6 +360,7 @@ const tree = useTree();
 tree.open();
 
 const all = shallowRef(false);
+onMounted(loadLevels);
 const buys = computed(() => gemBuys(cfg.value, itemEx, gemGains(cfg.value)));
 const shown = computed(() =>
   all.value ? buys.value : buys.value.slice(0, SHORT),

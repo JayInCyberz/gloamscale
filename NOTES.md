@@ -1,3 +1,9 @@
+**1.346: What a gem level really does**
+
+- **What a gem level really does.** For a gem that leaves your damage alone, What to fix and Gems and jewels now say in the game's own words what a higher level changes, next to what it does now: "Gain a Ghost Shroud every 10.2 seconds (now 10.8)". Before, they only said that its own effect grows.
+- "Your damage" says how long Eclipse lasts on your maximum Darkness. "Raise Eclipse" is no longer a step under What to fix when it makes it last less than 0.3 seconds longer, which costs more mana as well.
+- After an update from 1.343, "What's new" on Home starts with 1.344.
+
 **1.345: What a piece does for your other strong skill**
 
 - **Two strong skills.** The Item page says what a piece does for your other strong skill too when that is clearly different: a white Crescent Dagger gives Blade of Night +508% and Shadow Assault +74% on the test character. A skill counts as strong from a quarter of your main skill's damage.

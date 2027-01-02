@@ -2,6 +2,7 @@
 // comes from the guides in coach.ts, read on 30 December 2026. Support numbers and
 // which jewel can roll what come from Path of Building's data of the same day.
 import { uncutFor } from "./spirit-gems";
+import { sayLevels } from "./gem-levels";
 import { COACH_SOURCES, has, isEclipse } from "./coach";
 import type { GloamConfig, SkillInfo, WornJewel } from "./config";
 import { PER_LEVEL } from "./damage";
@@ -282,6 +283,7 @@ export function gemBuys(
       const hits = eclipse ? share >= 0.35 : grows > 0;
       // only worth saying here when it holds you back
       const asks = gemAsks(s.name, to.n, who.stats);
+      const grown = sayLevels(cfg, s.name, s.level, to.n);
       const lacks = / first\.$/.test(asks) ? ` ${asks}` : "";
       add({
         id: `level-${s.name}`,
@@ -294,7 +296,7 @@ export function gemBuys(
             ? `${percent(known.more)} more damage from ${known.of ?? "it"}. It is level ${s.level} now.`
             : hits
               ? `About ${Math.round(damage * 100)}% more damage from it. It is level ${s.level} now.`
-              : `It is level ${s.level} now.${known ? " Your damage stays the same, only its own effect grows." : ""}`) +
+              : `It is level ${s.level} now.${known ? ` Your damage stays the same${grown ? `. ${grown}` : ", only its own effect grows."}` : ""}`) +
           lacks,
         why:
           to.n < to.can

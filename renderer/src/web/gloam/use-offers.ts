@@ -32,6 +32,7 @@ import { useLeagues } from "@/web/background/Leagues";
 import { ownName, sayLack } from "./lacks";
 import { FULL, PRISM, rankQuality } from "./gem-quality";
 import { textOf } from "./gems";
+import { loadLevels } from "./gem-levels";
 import { nextSupport } from "./support-next";
 import { PLUS } from "./goals";
 import { rankSure } from "./sure";
@@ -62,6 +63,7 @@ export const useOffers = createGlobalState(() => {
   const cfg = computed(() => AppConfig().gloam);
   // one of the steps reads the crafting tables, so it comes when they are in
   const { ready } = useCraft();
+  loadLevels();
   const steps = computed(() => {
     void ready.value;
     return suggest(

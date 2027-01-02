@@ -112,6 +112,11 @@
             Shadow Assault goes straight to its Final Strike, and the Shade it
             makes and every other one you have dash at the enemy at full damage.
           </template>
+          <span v-if="lasts" class="block" data-test="eclipse-lasts">
+            Eclipse lasts about {{ lasts.toFixed(1) }} seconds on your
+            {{ darkness }} maximum Darkness, and longer for the Darkness you
+            gain meanwhile.
+          </span>
           <label v-if="opened.shades" class="mt-1 block text-gray-300"
             >Count
             <select v-model="shades" :class="$style.field" data-test="shades">
@@ -233,7 +238,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, onMounted } from "vue";
+import { darknessOf, eclipseLasts, loadLevels } from "./gem-levels";
 import { type EngineSkill, MADE_FOR } from "@ipc/engine";
 import { AppConfig, saveConfig } from "../Config";
 import FightStates from "./FightStates.vue";
@@ -254,7 +260,7 @@ import {
 import { holdsUp } from "./explain";
 import { signed } from "./gains";
 import { go } from "./nav";
-import { freshWeights, playOf, styleOf } from "./style";
+import { freshWeights, mySkills, playOf, styleOf } from "./style";
 import { untouched } from "./kit";
 import { bareSkills } from "./my-supports";
 import { classNow } from "./profiles";
@@ -317,6 +323,13 @@ const minions = computed({
   },
 });
 
+const darkness = computed(() => darknessOf(cfg.value));
+/** seconds of Eclipse when no Darkness comes in */
+const lasts = computed(() => {
+  const gem = mySkills(cfg.value).find((s) => s.name === "Eclipse");
+  return gem?.level ? eclipseLasts(darkness.value, gem.level) : null;
+});
+onMounted(loadLevels);
 const shades = computed({
   get: () => playOf(cfg.value).shades ?? null,
   set: (n: number | null) => {
