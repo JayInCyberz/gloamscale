@@ -25,6 +25,7 @@ import { stepSurvival } from "./step-gains";
 import { costOf, inText, suggest } from "./suggest";
 import { aOrAn } from "./words";
 import { useCraft } from "./use-craft";
+import { useCraftTries } from "./use-craft-tries";
 import { useGearPlan } from "./use-gear-plan";
 import { num, useMoney } from "./useMoney";
 
@@ -171,6 +172,7 @@ export const useOffers = createGlobalState(() => {
       ? rankSure(cfg.value, texts.value, itemEx, cfg.value.budgetEx || 1)
       : { rows: [], left: 0 },
   );
+  const crafts = useCraftTries();
   const listed = shallowRef(false);
   loadPieceData()
     .then(() => (listed.value = true))
@@ -186,7 +188,8 @@ export const useOffers = createGlobalState(() => {
       swaps.value.left +
       (points.value?.left ?? 0) +
       quality.value.left +
-      sure.value.left,
+      sure.value.left +
+      (trying.value ? crafts.left.value : 0),
   );
   const small = computed((): Bid[] => {
     if (left.value) return [];
@@ -240,6 +243,17 @@ export const useOffers = createGlobalState(() => {
         about: `Unique ${r.base}, tried with middle rolls: ${r.lines.join(", ")}.${r.gain.whole ? "" : " Only its resistances, life, armour, evasion, shield, damage, speed and crit are counted."}`,
         lack: lackOf(r.slot, r.text),
       })),
+      ...(trying.value ? crafts.rows.value : []).map((r) => ({
+        id: `craft-${r.slot}`,
+        slot: r.slot,
+        name: `Craft ${aOrAn(r.base)}`,
+        price: `about ${fmtEx(r.ex)}`,
+        ex: r.ex,
+        gain: r.gain,
+        about:
+          "The average of the crafts that work; the price is what it takes until one does, so it can be less or a lot more.",
+        craft: r.base,
+      })),
       // one for each piece: a second would take the first one's place
       ...cfg.value.worn.flatMap((w): Bid[] => {
         const r = pickOne(sure.value.rows.filter((x) => x.slot === w.slot));
@@ -274,12 +288,21 @@ export const useOffers = createGlobalState(() => {
   });
   function trySmall() {
     trying.value = true;
+    crafts.start();
     loadAnoints().catch((e) => console.warn("No list of amulet points", e));
   }
 
   const offers = computed(() => market.value.length);
   const bids = computed(() =>
     rankBids([...market.value, ...small.value, ...runes.value], 12),
+  );
+
+  /** only what can be bought outright: a craft can take more than its price */
+  const buys = computed(() =>
+    rankBids(
+      [...market.value, ...small.value, ...runes.value].filter((b) => !b.craft),
+      12,
+    ),
   );
 
   function forget() {
@@ -306,6 +329,7 @@ export const useOffers = createGlobalState(() => {
     me,
     offers,
     bids,
+    buys,
     forget,
     trying,
     left,

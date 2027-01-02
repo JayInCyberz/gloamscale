@@ -4,7 +4,7 @@
       v-if="!asked"
       class="btn-main"
       data-test="compare-go"
-      @click="start"
+      @click="begin"
     >
       Which piece is most worth crafting?
     </button>
@@ -77,115 +77,28 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onUnmounted, shallowRef, watch } from "vue";
+import { computed, watch } from "vue";
 import { AppConfig, saveConfig } from "../Config";
 import { engine, sayTrouble } from "./full-damage";
-import { rankCrafts, sayGain, sayRate } from "./gains";
-import { baseOf, TREE_ONLY } from "./pieces";
-import { typicalOf } from "./typical";
-import { useCraft } from "./use-craft";
+import { sayGain, sayRate } from "./gains";
+import { TREE_ONLY } from "./pieces";
+import { useCraftTries } from "./use-craft-tries";
 import { useMoney } from "./useMoney";
 
 /** A craft tried on every piece you wear, the best for its price first */
-const props = defineProps<{
-  slots: string[];
-  /** undefined while its bases are tried */
-  on: (slot: string) => { base: string; itemClass: string } | undefined;
-  level: number;
-  basePrice: number;
-}>();
+const props = defineProps<{ level: number; basePrice: number }>();
 const emit = defineEmits<{ (e: "pick", slot: string): void }>();
 const { fmtEx, rates } = useMoney();
-const { scratchFor } = useCraft();
+const { able, uniques, asked, on, start, stop, left, rows } = useCraftTries();
 const cfg = computed(() => AppConfig().gloam);
-
-/** a unique was chosen on purpose, so nothing is crafted in its place */
-const isUnique = (slot: string) =>
-  cfg.value.worn.find((w) => w.slot === slot)?.rarity === "Unique";
-const able = computed(() => props.slots.filter((s) => !isUnique(s)));
 
 const from = computed(() =>
   Math.min(100, Math.max(1, Math.round(props.level) || 1)),
 );
+const begin = () => start({ level: from.value, basePrice: props.basePrice });
+// another level or price asks for another look
+watch([from, () => props.basePrice], () => stop());
 
-interface Plan {
-  slot: string;
-  base: string;
-  ex: number;
-  like: string[][];
-}
-const asked = shallowRef(false);
-const plans = shallowRef<Plan[]>([]);
-const todo = shallowRef<string[]>([]);
-let timer: ReturnType<typeof setTimeout> | undefined;
-function stop() {
-  clearTimeout(timer);
-  asked.value = false;
-  plans.value = [];
-  todo.value = [];
-}
-onUnmounted(stop);
-watch(
-  () => [
-    cfg.value.charId,
-    JSON.stringify(cfg.value.worn),
-    props.level,
-    props.basePrice,
-  ],
-  stop,
-);
-
-function start() {
-  asked.value = true;
-  plans.value = [];
-  todo.value = [...able.value];
-  timer = setTimeout(next, 50);
-}
-/** one at a time, so the page keeps answering in between */
-function next() {
-  const [slot, ...rest] = todo.value;
-  if (!slot) return;
-  const at = props.on(slot);
-  if (!at) {
-    timer = setTimeout(next, 300);
-    return;
-  }
-  const { base, itemClass } = at;
-  const plan =
-    base && scratchFor(base, itemClass, from.value, slot, props.basePrice);
-  if (plan && plan.ways.length)
-    plans.value = [
-      ...plans.value,
-      { slot, base, ex: plan.ways[0].total, like: plan.like ?? [] },
-    ];
-  todo.value = rest;
-  timer = setTimeout(next, 50);
-}
-
-const tried = computed(() =>
-  plans.value.map((p) => ({
-    ...p,
-    typical: typicalOf(
-      cfg.value,
-      p.slot,
-      p.base,
-      baseOf(p.base)?.implicits ?? [],
-      p.like,
-    ),
-  })),
-);
-const left = computed(
-  () =>
-    todo.value.length +
-    tried.value.filter((t) => t.typical === undefined).length,
-);
-const rows = computed(() =>
-  rankCrafts(
-    tried.value.flatMap(({ typical, ...p }) =>
-      typical ? [{ ...p, gain: typical.mean }] : [],
-    ),
-  ),
-);
 // ---- the bases of the best few, in the loot filter you have
 const sayList = (names: string[]) =>
   names.join(", ").replace(/, ([^,]*)$/, " and $1");
@@ -206,18 +119,18 @@ const toLight = computed(() => {
     .filter((b) => !TREE_ONLY.has(b))
     .slice(0, 4);
   const same =
-    loot.crafts?.level === from.value &&
+    loot.crafts?.level === on.value.level &&
     bases.every((b) => loot.crafts!.bases.includes(b));
   return same ? [] : bases;
 });
 function light(bases: string[] | null) {
-  if (bases) cfg.value.loot.crafts = { bases, level: from.value };
+  if (bases) cfg.value.loot.crafts = { bases, level: on.value.level };
   else delete cfg.value.loot.crafts;
   saveConfig();
 }
 
 const sayLeftOut = computed(() => {
-  const unique = props.slots.some(isUnique);
+  const unique = uniques.value;
   const worse = able.value.length - rows.value.length;
   return [
     worse

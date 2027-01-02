@@ -12,6 +12,11 @@ describe("a or an", () => {
     expect(aOrAn("unique item")).toBe("a unique item");
     expect(aOrAn("hour")).toBe("an hour");
   });
+  it("leaves out what comes in pairs", () => {
+    expect(aOrAn("Sekhema Sandals")).toBe("Sekhema Sandals");
+    expect(aOrAn("Iron Cuirass")).toBe("an Iron Cuirass");
+    expect(aOrAn("Crystal Focus")).toBe("a Crystal Focus");
+  });
   it("reads numbers as they are said", () => {
     expect(aOrAn("8 s")).toBe("an 8 s");
     expect(aOrAn("11 s")).toBe("an 11 s");
