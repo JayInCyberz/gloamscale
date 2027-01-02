@@ -127,6 +127,8 @@ export interface Farm {
   /** divines an hour the source reports, null when nobody tracked it */
   rate: number | null;
   rateNote: string;
+  /** what has to be behind you, as a step of the endgame pages that you tick */
+  after?: { step: string; need: string; tick: string };
   /** what it sells on the currency exchange, by name */
   goods?: RegExp;
   /** how much of its income those goods are, where the source says so; all of it if not */
@@ -337,13 +339,17 @@ export const FARMS: Farm[] = [
     danger: 3,
     dangerIsGuess: true,
     start: [0, "exalted"],
+    after: {
+      step: "ch-sevira",
+      need: "the endgame story done, up to Sevira",
+      tick: "I have beaten Sevira",
+    },
     startNote: "an army, which costs gold, and about 7,000 Supplies a castle",
     rate: 9.7,
     rateNote: "ten castles logged, with the maps for Supplies counted in",
     tablets:
-      "Waystone drop chance on all three: it raises the Supplies a map brings.",
+      "Three with waystone drop chance: it raises the Supplies a map brings.",
     steps: [
-      "Finish the endgame story up to Sevira first. That opens the castles.",
       "Win a crossed swords battle on a tier 15 waystone. Flames make the beacon likelier.",
       "Use Beckon Warlord beside the chests, then take the castle it brings back.",
       "Beckon all three, then beat only the one that pays most. Endgame paths shows which, and how to keep enemies weak.",
@@ -446,12 +452,16 @@ export function rankFarms(s: {
   toEx: (amount: number, currency: string) => number | null;
   /** today's exchange prices, when they are there */
   rows?: GoodsRow[];
+  /** the steps you ticked on the endgame pages */
+  done?: string[];
 }): FarmPick[] {
   return FARMS.map((farm) => {
     const blockers: string[] = [];
     if (farm.tier > s.tier) blockers.push(`tier ${farm.tier} waystones`);
     // no waystone at all yet: still in the campaign
     else if (!s.tier) blockers.push("the campaign done");
+    if (farm.after && !s.done?.includes(farm.after.step))
+      blockers.push(farm.after.need);
     const needs = resNeeds(s.res, farm.danger);
     for (const el of ELEMENTS) {
       if (needs[el] != null) blockers.push(`${needs[el]}% ${el} res`);
