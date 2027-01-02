@@ -1,6 +1,6 @@
 // A whole character for the damage engine from what you read in off the game:
 // your gear, jewels and skills. What the game's copy text doesn't hold, the
-// passive tree and the supports, comes from the build you follow.
+// passive tree and the supports you didn't name, comes from the build you follow.
 import {
   type CharacterInfo,
   type Element,
@@ -134,7 +134,7 @@ export async function makeCharacter(
     return {
       ...s,
       level: s.level || Math.min(like?.level ?? 20, maxGemLevel(cfg.level)),
-      supports: like?.supports ?? [],
+      supports: s.supports.length ? s.supports : (like?.supports ?? []),
       sets: like?.sets ?? [],
     };
   });
@@ -188,7 +188,10 @@ export async function makeCharacter(
   return {
     ...info,
     // the guide's supports are for the engine alone: you may not have them
-    skills: info.skills.map((s) => ({ ...s, supports: [] })),
+    skills: info.skills.map((s) => ({
+      ...s,
+      supports: cfg.readSkills?.find((r) => r.name === s.name)?.supports ?? [],
+    })),
     stats: { ...cfg.panelStats },
     belt: cfg.readBelt,
     coins: cfg.readCoins,

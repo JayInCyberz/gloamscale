@@ -14,8 +14,22 @@
         <template v-if="made != null">
           Made from your gear, jewels and skills, with
           <template v-if="made"
-            >the passive tree and supports of {{ made }}</template
-          ><template v-else>your tree and the supports of your guide</template>.
+            >the passive tree{{ unsaid ? " and supports" : "" }} of
+            {{ made }}</template
+          ><template v-else
+            >your tree{{
+              unsaid ? " and the supports of your guide" : ""
+            }}</template
+          >.
+          <template v-if="unsaid">
+            Name the supports you have under
+            <button
+              class="text-ember-400 hover:underline"
+              @click="go({ tab: 'character', view: 'gems' })"
+            >
+              Gems and jewels</button
+            >, and it takes yours.
+          </template>
           What a change adds comes out close to the truth; the damage in all can
           be a few times too high or low. Your own code is still better.
         </template>
@@ -89,6 +103,7 @@ import { computed } from "vue";
 import { AppConfig } from "../Config";
 import type { Lack } from "./make-char";
 import { go } from "./nav";
+import { bareSkills } from "./my-supports";
 import { ownTree } from "./own-tree";
 import { classNow } from "./profiles";
 import { useMake } from "./use-make";
@@ -102,6 +117,8 @@ const from = computed(() =>
     : (cfg.value.targetTree?.name ?? "the build you follow"),
 );
 /** one press away: nothing but a build to follow is missing */
+/** some of its supports are the guide's */
+const unsaid = computed(() => bareSkills(cfg.value).length > 0);
 const oneLeft = computed(
   () =>
     lacks.value.join() === "guide" &&

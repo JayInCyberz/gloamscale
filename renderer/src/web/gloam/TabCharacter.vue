@@ -467,7 +467,7 @@
                   s.supports.join(", ") ||
                   (who.made == null
                     ? "no supports"
-                    : "the game doesn't show its supports to the app")
+                    : "supports not named yet, see Gems and jewels")
                 }}</span>
               </li>
             </ul>

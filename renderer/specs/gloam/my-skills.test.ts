@@ -7,6 +7,7 @@ import { compareBuild } from "@/web/gloam/guide";
 import { defaultGloam, type SkillInfo } from "@/web/gloam/config";
 import { startGear, takeSkill } from "@/web/gloam/gear-read";
 import { gemBuys, suggestedFor } from "@/web/gloam/gems";
+import { putSupport } from "@/web/gloam/my-supports";
 import { rolesOf } from "@/web/gloam/roles";
 import { suggest } from "@/web/gloam/suggest";
 import { mainSkill, setSkills, styleOf } from "@/web/gloam/style";
@@ -43,6 +44,38 @@ describe("skills without a build code", () => {
       takeSkill(gem("Shadow Assault", 11), again.skills!, read).skills,
     ).toBeUndefined();
     expect(takeSkill(gem("Uncut Skill Gem", 9), [], read).ok).toBe(false);
+  });
+  it("puts a support you read on the skill before it", () => {
+    const read = startGear("main", [], 0);
+    const lone = takeSkill(gem("Close Combat II", 0), [], read);
+    expect(lone).toMatchObject({ ok: false });
+    const one = takeSkill(gem("Shadow Assault", 9), [], read);
+    const low = takeSkill(gem("Close Combat I", 0), one.skills!, one.read!);
+    const two = takeSkill(gem("Close Combat II", 0), low.skills!, low.read!);
+    expect(two.say).toBe("Read in: Close Combat II on Shadow Assault");
+    expect(two.skills![0].supports).toEqual(["Close Combat II"]);
+    // a new level of the gem keeps them
+    const up = takeSkill(gem("Shadow Assault", 11), two.skills!, two.read!);
+    expect(up.skills![0]).toMatchObject({
+      level: 11,
+      supports: ["Close Combat II"],
+    });
+    // another skill first, then back to this one
+    const other = takeSkill(gem("Eclipse", 5), up.skills!, up.read!);
+    const back = takeSkill(
+      gem("Shadow Assault", 11),
+      other.skills!,
+      other.read!,
+    );
+    expect(back.read?.skill).toBe("Shadow Assault");
+    // no more than five
+    const full = ["Rapid Attacks II", "Embitter", "Execute III", "Conceal"];
+    let skills = other.skills!;
+    for (const n of full) skills = putSupport(skills, "Shadow Assault", n)!;
+    expect(putSupport(skills, "Shadow Assault", "Second Wind II")).toBeNull();
+    expect(
+      takeSkill(gem("Second Wind II", 0), skills, back.read!).say,
+    ).toContain("5 supports already");
   });
   it("goes by them: how you play, your priorities, the coach", () => {
     const cfg = defaultGloam();
