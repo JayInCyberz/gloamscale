@@ -97,7 +97,8 @@ export const useOffers = createGlobalState(() => {
     steps.value.flatMap((s) => {
       // the orb for its socket is part of the price
       const ex = costOf({ ...s, count: 1 }, itemEx);
-      const damage = s.id.startsWith("rune-") ? (s.more ?? null) : null;
+      const gem = s.id.startsWith("gem-");
+      const damage = gem || s.id.startsWith("rune-") ? (s.more ?? null) : null;
       if (!ex || (!s.gains.length && !damage)) return [];
       // named for a piece of yours already, with all it does
       if (
@@ -118,7 +119,7 @@ export const useOffers = createGlobalState(() => {
       return [
         {
           id: s.id,
-          slot: `${slot} rune`,
+          slot: gem ? `${s.id.slice(4)} gem` : `${slot} rune`,
           name: s.buy!,
           price: fmtEx(ex),
           ex,

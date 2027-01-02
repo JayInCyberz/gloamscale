@@ -435,6 +435,8 @@ export const signed = (x: number) => {
     Math.abs(x) < 0.0995 ? Math.round(x * 1000) / 10 : Math.round(x * 100);
   return `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n)}%`;
 };
+/** sold by the piece, so its price follows the market: "Gloves rune" */
+export const byThePiece = (slot: string) => / (rune|gem)$/.test(slot);
 /** "+4% damage, +7% survival" */
 export function sayGain(g: Gain): string {
   const parts = [

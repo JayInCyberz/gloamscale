@@ -1,3 +1,8 @@
+**1.289: Gem levels beside the rest**
+
+- "Most for your money" and Upgrade goals list a higher gem level beside runes, pieces and uniques, with the damage it adds and what that costs per exalted.
+- The rune trip on Home says how much damage it adds too, not only your resistances.
+
 **1.288: How much survival each step gives**
 
 - What to fix says how much survival each resistance step gives ("about +5% survival"), beside the damage of the other steps, so you can weigh one against the other.

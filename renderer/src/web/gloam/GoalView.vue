@@ -252,7 +252,7 @@
       <ul v-if="ideas.length" class="mb-3">
         <li v-for="b in ideas" :key="b.id" :class="$style.row">
           <item-art
-            :named="b.slot.endsWith(' rune') ? b.name : ''"
+            :named="byThePiece(b.slot) ? b.name : ''"
             :glyph="glyphOfSlot(b.slot)"
             :size="2.25"
           />
@@ -328,7 +328,7 @@ import { glyphOfSlot } from "../ui/art";
 import { AppConfig, saveConfig } from "../Config";
 import { usePoeninja } from "../background/Prices";
 import { worth } from "./checked";
-import { Bid, sayGain, signed } from "./gains";
+import { Bid, byThePiece, sayGain, signed } from "./gains";
 import { Coin, Goal, isOld, sayHours, sayStep, Step } from "./goals";
 import { go } from "./nav";
 import { howLong } from "./sales";
@@ -400,12 +400,12 @@ const ideas = computed(() =>
   bids.value.filter((b) => !goals.has(b.name, b.slot)).slice(0, 4),
 );
 const best = computed(() =>
-  ideas.value.some((b) => !b.slot.endsWith(" rune"))
+  ideas.value.some((b) => !byThePiece(b.slot))
     ? null
     : fixes.value.find((f) => f.group === "gear"),
 );
 function take(b: Bid) {
-  const rune = b.slot.endsWith(" rune");
+  const rune = byThePiece(b.slot);
   goals.add({
     name: b.name,
     about: b.slot,

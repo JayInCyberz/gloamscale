@@ -125,6 +125,11 @@ describe("tonight's plan", () => {
       why: "2 × Storm and Artificer's Orb. Lightning 2% to 38%.",
     });
     expect(runeTrip(steps.slice(1), ex, String)).toBeNull();
+    const hot = { ...rune("Storm", 0, { more: 0.5 }), gains: [] };
+    const both = [hot, ...steps] as unknown as Suggestion[];
+    expect(runeTrip(both, ex, String)?.why).toBe(
+      "3 × Storm and Artificer's Orb. About +50% damage, lightning 2% to 38%.",
+    );
   });
   it("leaves out selling when there is nothing to sell", () => {
     expect(step(input(), "sell")).toBeUndefined();
