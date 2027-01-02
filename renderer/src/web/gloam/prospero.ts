@@ -110,6 +110,8 @@ export function coinCall(cfg: GloamConfig, lines: string[]): CoinCall {
   const rest = blank.length
     ? ` Not in that number: ${blank.join(", ")}. Judge that by what it does.`
     : "";
+  if (cfg.character.coins?.some((c) => c.join() === lines.join()))
+    return { label: "Yours", why: "You wear this one.", tone: "mid" };
   const mine = (cfg.character.coins ?? []).map((c) => linesGain(cfg, c));
   if (mine.some((g) => !g)) return mid("Trying it on your build.");
   if (!cfg.character.coins) {

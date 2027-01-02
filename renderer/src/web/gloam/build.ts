@@ -688,6 +688,10 @@ export function wornAs<T extends WornItem>(
 const clearly = (g: Gain) =>
   both(g) >= 0.08 && (g.damage ?? 0) > -0.05 && (g.survival ?? 0) > -0.05;
 
+/** What 1% of movement speed may cost in damage and survival: 30% more makes up
+ * for 6%. A rule of thumb */
+const PACE = 0.002;
+
 /** `slot`: compare with the piece in this slot instead of your weakest one */
 export function evaluateFit(
   item: ParsedItem,
@@ -796,9 +800,14 @@ export function evaluateFit(
           item.rawText,
         )
       : null;
+  // no number of the build holds how fast you run, and boots are bought for it
+  const runs = (list: ScoredMod[] = []) =>
+    list.reduce((a, m) => a + (m.key === "moveSpeed" ? m.value : 0), 0);
+  const pace = PACE * Math.max(0, runs(mods) - runs(weakest?.mods));
   // a guess has to be clearer than the whole build before it overrules a score
   const weaker =
-    fits && (all !== undefined ? all <= -0.03 : !!guess && both(guess) <= -0.1);
+    fits &&
+    (all !== undefined ? all + pace <= -0.03 : !!guess && both(guess) <= -0.1);
   const better = fits && !weaker;
   const unique = item.rarity === ItemRarity.Unique;
   const numbers =
