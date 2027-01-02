@@ -174,6 +174,9 @@
               skills. Resistances count on the steps above being done; damage is
               what each step does by itself.
             </p>
+            <p v-if="trip?.brings" class="mb-1 text-gray-200" data-test="trip">
+              {{ tripTitle }}: together {{ trip.brings }}.
+            </p>
             <ol v-if="plan.length">
               <li
                 v-for="(s, i) in all ? plan : plan.slice(0, FIRST)"
@@ -519,7 +522,9 @@ import { keepReading, keepStart } from "./progress";
 import GearBox from "./GearBox.vue";
 import MakeChar from "./MakeChar.vue";
 import SheetBox from "./SheetBox.vue";
+import { runeTrip } from "./plan";
 import {
+  SPIRIT_STEP,
   costOf,
   goalOf,
   maxGemLevel,
@@ -591,6 +596,25 @@ const affordable = computed(() =>
 // says which of your things are switched off, see attributesOf
 watchEffect(() => who.value && skillsOf(cfg.value));
 const { fmtEx, itemEx, toEx, rates } = useMoney();
+/** by the numbers on this page, where a free step can stand before them */
+const tripTitle = computed(() => {
+  const from = plan.value.findIndex((s) => s.id !== SPIRIT_STEP) + 1;
+  return trip.value?.title.replace(
+    /your first (\d+) steps/,
+    (_, n) => `steps ${from} to ${from + Number(n) - 1}`,
+  );
+});
+/** the runes among the first steps, which you buy in one go */
+const trip = computed(() =>
+  ssf.value
+    ? null
+    : runeTrip(
+        plan.value.filter((s) => s.id !== SPIRIT_STEP),
+        itemEx,
+        fmtEx,
+        lives.value,
+      ),
+);
 const exOf = (o: Offer) => toEx(o.priceAmount, o.priceCurrency);
 /** the best for the money, and the best fit whatever it costs */
 function topOffers({ offers }: ShopResult): Offer[] {

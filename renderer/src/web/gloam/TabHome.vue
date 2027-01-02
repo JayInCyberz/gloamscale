@@ -319,7 +319,7 @@ const inPlan = (id: string) =>
   id === "sales" ||
   id === "farm" ||
   (id === "upgrade" && cfg.value.plan?.aim !== "money");
-const { steps: upgrades } = useOffers();
+const { steps: upgrades, lives } = useOffers();
 /** taking a buff out is no trip to the market */
 const toBuy = computed(() =>
   upgrades.value.filter((u) => u.id !== SPIRIT_STEP),
@@ -331,7 +331,9 @@ const rows = computed(() =>
     now: now.value,
     sales: sales.value,
     upgrades: upgrades.value,
-    trip: playOf(cfg.value).ssf ? null : runeTrip(toBuy.value, itemEx, fmtEx),
+    trip: playOf(cfg.value).ssf
+      ? null
+      : runeTrip(toBuy.value, itemEx, fmtEx, lives.value),
     passive: passive.value,
     build: buildCheck.value?.todo ?? [],
     tier: tier.value,

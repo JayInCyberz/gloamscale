@@ -126,7 +126,7 @@ const { toEx, fmtEx, fmtRange, itemEx } = useMoney();
 const { listExchange, dbVersion } = usePoeninja();
 const { open: sales } = useSales();
 const { steps: goals, have, rate } = useGoals();
-const { bids, steps } = useOffers();
+const { bids, steps, lives } = useOffers();
 /** what you only take out stands on Home by itself */
 const fixes = computed(() => steps.value.filter((s) => s.id !== SPIRIT_STEP));
 const { tabs, book, now, start } = useLedger();
@@ -233,7 +233,7 @@ const tonight = computed(() => {
       piece: ssf
         ? null
         : (fixes.value.slice(1).find((f) => f.want || f.buy) ?? null),
-      trip: ssf ? null : runeTrip(fixes.value, itemEx, fmtEx),
+      trip: ssf ? null : runeTrip(fixes.value, itemEx, fmtEx, lives.value),
       goal: ssf ? null : (goals.value[0] ?? null),
       have: have.value,
       rate: rate.value,

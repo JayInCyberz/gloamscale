@@ -1,3 +1,7 @@
+**1.290: What your first runes do together**
+
+- What to fix and Home say what the runes of your first steps do together: "Runes for steps 2 to 7, about 10.5 ex in all: together +53% damage and +27% survival".
+
 **1.289: Gem levels beside the rest**
 
 - "Most for your money" and Upgrade goals list a higher gem level beside runes, pieces and uniques, with the damage it adds and what that costs per exalted.

@@ -161,7 +161,7 @@ describe("home", () => {
           "Rune two",
           "Replace your belt",
         ].map(step),
-        trip: { steps: 2, title: "Two runes", why: "Both." },
+        trip: { steps: 2, title: "Two runes", why: "Both.", brings: "" },
       },
     ).filter((r) => ["upgrade", "spirit"].includes(r.id));
     expect(spirit.to).toEqual({ tab: "character", view: "gems" });
