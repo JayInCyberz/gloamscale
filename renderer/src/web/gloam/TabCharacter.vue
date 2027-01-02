@@ -147,6 +147,12 @@
               <span class="tnum text-gray-500"
                 >up to {{ cfg.budgetEx }} exalted a piece</span
               >
+              <span
+                v-if="engine.busy && plan.length"
+                class="text-ember-400"
+                data-test="steps-busy"
+                >still trying things on your build, the order can change</span
+              >
             </div>
             <p v-if="!hasCharacter" class="mb-1 text-gray-300">
               This goes by your resistances alone. Read in your character or
@@ -574,7 +580,7 @@ import GemView from "./GemView.vue";
 import CoachView from "./CoachView.vue";
 import DeathView from "./DeathView.vue";
 import GoalView from "./GoalView.vue";
-import { skillsOf } from "./full-damage";
+import { engine, skillsOf } from "./full-damage";
 import { both, sayGain, sayRate, signed } from "./gains";
 import { Offer, shop, ShopResult } from "./shop";
 import { num, useMoney } from "./useMoney";

@@ -1,3 +1,9 @@
+**1.352: Numbers that add up, and steps that say when they settle**
+
+- "Fix these first" says "still trying things on your build, the order can change" while the app works out your whole build. Before, the steps moved about in the first seconds without a word.
+- Your damage has a line for what your other dagger and the Shades make of each hit ("×6"), so the numbers in the table add up to the total above it.
+- A line that is built into a base is no longer called "bad" to sell on the Item page: every one of that base has it.
+
 **1.351: This week's farms, and the steps come first**
 
 - Where to farm has the income figures of January 2 (Farm of Exile), and one more farm: Breach in city maps, for catalysts (53 divines an hour over 20 maps, for a fast and sturdy character).
