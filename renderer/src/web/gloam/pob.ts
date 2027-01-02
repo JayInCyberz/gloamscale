@@ -609,7 +609,11 @@ function readJewels(root: Node): WornJewel[] {
         name: it.name,
         base: it.base,
         rarity: it.rarity,
-        lines: [...it.implicits, ...it.explicits.map((m) => m.line)],
+        lines: [
+          ...it.enchants,
+          ...it.implicits,
+          ...it.explicits.map((m) => m.line),
+        ],
       },
     ];
   });

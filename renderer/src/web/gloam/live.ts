@@ -92,7 +92,7 @@ import { shortLack } from "./lacks";
 import { wearLine } from "./wear";
 import { askFor, coinsOf, sayAsk } from "./coins";
 import { emptySockets, isPlainJewel, jewelFit, sayJewel } from "./jewel-gains";
-import { linesOf } from "./line-gains";
+import { linesOf, untagged } from "./line-gains";
 import { coinCall, isCoin } from "./prospero";
 import { COIN, sayTrend, trendsOf } from "./trends";
 import { useCoins } from "./use-coins";
@@ -123,6 +123,11 @@ export const useLive = createGlobalState(() => {
   const saved = AppConfig().gloam;
   const fresh = withEnchants(saved.worn);
   if (fresh !== saved.worn) saved.worn = fresh;
+  for (const j of [
+    ...(saved.character?.jewels ?? []),
+    ...(saved.readJewels ?? []),
+  ])
+    if (j.lines.some((l) => untagged(l) !== l)) j.lines = j.lines.map(untagged);
   const leagues = useLeagues();
   const { toEx, divToEx, fmtEx, fmtRange, listTag, rates } = useMoney();
   const {

@@ -1,3 +1,8 @@
+**1.256: Corrupted jewels are read whole**
+
+- **Fix: corrupted jewels are read whole.** Where a Vaal Orb had put a line on a jewel, the app took only that line and missed the jewel's own mods when it worked out what the jewel does for you. Now all of them count, also for jewels you wear and read in.
+- Jewels in a build code keep that line too, and mods from the Well of Souls on a jewel now count for your build.
+
 **1.255: Count what a Vaal Orb put on a piece**
 
 - **Fix: the extra line a Vaal Orb put on a piece now counts.** On a corrupted piece that line stays for good, but the app left it out: not listed under "Mods and rolls", and not part of whether the piece is an upgrade for you. Now it is both. Corrupted pieces you wear are read again by themselves.
