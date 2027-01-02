@@ -67,6 +67,7 @@ export function buildOf(cfg: GloamConfig): EngineBuild | null {
         .map((slot) => ({ slot, text: null })),
     ],
     enemy: enemyOf(cfg),
+    ...(playOf(cfg).shades != null && { shades: playOf(cfg).shades }),
     // the points you marked as taken since then count too
     ...(tree?.nodes.length && {
       tree: pointsOf(tree),
@@ -309,6 +310,7 @@ const keyOf = (build: EngineBuild) =>
   [
     hash(build.code),
     build.enemy,
+    build.shades ?? "",
     ...build.worn.map((w) => `${w.slot}=${hash(w.text ?? "")}`),
     build.tree ? hash(build.tree.join(";")) : "",
   ].join("|");

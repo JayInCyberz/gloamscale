@@ -752,7 +752,23 @@ describe("the damage engine", () => {
           list: ["60% more Damage", "80% more Damage", "65% more Damage"],
         }) as number[]
       ).map((n) => 1 + n);
-      expect(on(eclipsed) / plain.own).toBeCloseTo(by60, 4);
+      const opened = (shades?: number) =>
+        pob.ask({
+          do: "open",
+          xml: eclipsed,
+          worn: [],
+          enemy: "Pinnacle",
+          tree,
+          class: 4,
+          shades,
+        });
+      const does = (shades?: number) =>
+        named(opened(shades).skills, "Shadow Assault").own / plain.own;
+      expect(does(0)).toBeCloseTo(by60, 4);
+      // each Shade by the enemy repeats it for half the damage
+      expect(does(1)).toBeCloseTo(by60 * 1.5, 4);
+      expect(does()).toBeCloseTo(by60 * 2.5, 4);
+      expect(opened(1).shades).toBe(3);
 
       const s = start(eclipsed, tree);
       const at = { group: s.group, active: s.active };

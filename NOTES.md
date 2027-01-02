@@ -1,3 +1,8 @@
+**1.328: Shades count**
+
+- **Shades count.** While Eclipse lasts your Shades don't run out, and each one beside the enemy repeats your melee attacks for half the damage. With the usual three that is 2.5 times the damage of a melee attack in all. Path of Building has nothing on it; now it is in the numbers, and "+1 to Shade Limit" on the passive tree shows what it is worth.
+- Your damage has a new choice for it: count all the Shades you can have, or fewer, for a boss that kills them or when you don't stand where they do.
+
 **1.327: More of your build's lines count**
 
 - **Lunaris Boosted strikes are Empowered.** The Moon Dagger and the Crescent Dagger have "Ambushing Strikes are Lunaris Boosted" built in, and the game counts each such strike as Empowered. Path of Building leaves that out. It counts now: passives for Empowered Attacks work with it, and so does Rakiata's Flow, which only turns enemy resistances around for Empowered skills. On the dagger guide it was tried on, Blade of Night does about four times as much with the two together.

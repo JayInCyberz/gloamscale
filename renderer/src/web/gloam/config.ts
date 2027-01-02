@@ -77,6 +77,8 @@ export interface PlayConfig {
   treeBy?: "priorities" | "damage";
   /** how many minions of a skill you have, when you said so */
   minions?: Record<string, number>;
+  /** how many Shades repeat your attacks while Eclipse lasts; missing: all you can have */
+  shades?: number;
   /** the priorities the app filled in last, to tell them from yours */
   auto?: Record<string, number>;
   /** what those were worked out for on the whole build, when they were */

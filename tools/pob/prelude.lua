@@ -66,6 +66,8 @@ local OURS = {
 	{ "^([%d%.]+)%% increased chaos damage per darkness spent in the last 8 seconds up to ([%d%.]+)%%$", function(n, most)
 		return { { "ChaosDamage", "INC", tonumber(n), "",
 			{ type = "Multiplier", var = "DarknessSpent", limit = tonumber(most), limitTotal = true } } } end },
+	{ "^%+(%d+) to shade limit$", function(n)
+		return { { "Multiplier:Shades", "BASE", tonumber(n) } } end },
 	-- it turns physical damage to cold by itself, but leaves out that the strike is Empowered
 	{ "^ambushing strikes are lunaris boosted$", function()
 		return { { "Condition:LunarisBoosted", "FLAG", true, "",
