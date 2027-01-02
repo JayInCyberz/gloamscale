@@ -7,7 +7,7 @@
         v-model.trim="name"
         maxlength="80"
         :list="id"
-        placeholder="Sapphire Ring"
+        placeholder="Such as Sapphire Ring"
         class="w-full"
         style="min-width: 12rem"
         data-test="sale-name"

@@ -268,7 +268,12 @@ export const useBargains = createGlobalState(() => {
       }
     } catch (e) {
       if (mine === run) {
-        error.value = `${whyFailed(e)} ${finds.value.length ? "What it found so far is below." : "Try again in a minute."}`;
+        const why = whyFailed(e);
+        error.value = finds.value.length
+          ? `${why} What it found so far is below.`
+          : /again/.test(why)
+            ? why
+            : `${why} Try again in a minute.`;
       }
     } finally {
       if (mine === run) {

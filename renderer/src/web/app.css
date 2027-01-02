@@ -147,6 +147,25 @@ input[type="number"]::-webkit-outer-spin-button {
   }
 }
 
+/* a hint in an empty field must not look like something typed in. The key
+ * fields of the settings show the key itself that way. */
+input:not(.font-poe)::placeholder,
+textarea::placeholder {
+  @apply text-gray-500;
+  opacity: 1;
+}
+
+/* a button that waits for something must not look like one that works */
+.btn:disabled,
+.btn-main:disabled {
+  @apply border-gray-700 text-gray-500;
+  background: none;
+  cursor: not-allowed;
+}
+.btn-main:disabled {
+  @apply bg-gray-800;
+}
+
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {

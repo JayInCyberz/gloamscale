@@ -1,6 +1,10 @@
 <template>
   <section
-    v-if="made != null || cfg.worn.some((w) => w.text)"
+    v-if="
+      made != null ||
+      // with a code of your own there is nothing to make
+      (!cfg.character?.code && cfg.worn.some((w) => w.text))
+    "
     :class="$style.box"
     data-test="make-char"
   >

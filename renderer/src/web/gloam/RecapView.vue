@@ -73,7 +73,14 @@ watch(newest, () => (picked.value = ""));
 const canvas = shallowRef<HTMLCanvasElement | null>(null);
 const told = shallowRef("");
 watch(
-  [canvas, () => now.value?.id, () => cfg.value.theme, pictures],
+  [
+    canvas,
+    () => now.value?.id,
+    () => cfg.value.theme,
+    pictures,
+    // drawn before the rates are in, a divine would stand there in exalted
+    () => fmtEx(now.value?.net ?? 0),
+  ],
   async () => {
     told.value = "";
     if (canvas.value && now.value) {

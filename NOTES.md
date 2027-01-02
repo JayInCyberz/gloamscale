@@ -1,3 +1,11 @@
+**1.260: Full audit, part two: buttons that wait look like it**
+
+- Buttons that wait for something, such as a name you still have to type, looked exactly like buttons that work, so a press seemed to do nothing. They are dimmed now, in the whole app.
+- Hints in empty fields, such as "Such as Chaos Orb", are dimmer too and no longer look like something already filled in.
+- A character you brought in with a Path of Building code is no longer offered "Your whole character" and told that a weapon and a skill are missing.
+- The session recap could show its profit in exalted while the list beside it said divine. It is drawn again once the rates are in.
+- Settings and the start window write "Ctrl + =" in place of "Ctrl + Equal".
+
 **1.259: Full audit, part one: trade buttons, the game's log, loot and alerts**
 
 - Buyers' messages over the game: with Ctrl held and a click, Invite, Trade, Kick and the others were typed as an answer to the last whisper, because the game takes Ctrl + Enter for that. They go out as commands now.
