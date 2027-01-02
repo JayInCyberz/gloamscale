@@ -30,8 +30,11 @@
               Gems and jewels</button
             >, and it takes yours.
           </template>
-          What a change adds comes out close to the truth; the damage in all can
-          be a few times too high or low. Your own code is still better.
+          <details>
+            <summary class="cursor-pointer">How sure are the numbers?</summary>
+            What a change adds comes out close to the truth; the damage in all
+            can be a few times too high or low. Your own code is still better.
+          </details>
         </template>
         <template v-else-if="lacks.includes('class')">
           The build you follow is for another class, so its tree doesn't fit.

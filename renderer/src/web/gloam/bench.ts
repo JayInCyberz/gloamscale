@@ -537,6 +537,28 @@ export function play(
   };
 }
 
+/** What the ones that reach the goal have on them, from the plainest to the best */
+export function finished(
+  way: Way,
+  start: Start,
+  worth: Worth,
+  goal: number,
+  runs: number,
+): Piece[][] {
+  const dice = random(23);
+  const out: Array<{ mods: Piece[]; value: number }> = [];
+  for (let run = 0; run < runs; run += 1) {
+    const s: State = { mods: start.mods.slice(), forged: false };
+    let value = worth(s.mods);
+    for (const m of way.moves) {
+      if (value >= goal && !m.must) break;
+      if (m.run(s, dice, worth)) value = worth(s.mods);
+    }
+    if (value >= goal) out.push({ mods: s.mods.slice(), value });
+  }
+  return out.sort((a, b) => a.value - b.value).map((x) => x.mods);
+}
+
 /** What to do after a step, when it lands and when it misses */
 export interface Branch {
   /** 0-1, how often this step gets it to the goal, when you come to it */

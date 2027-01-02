@@ -1,3 +1,9 @@
+**1.298: What a craft would give you**
+
+- Craft a piece shows what one that works looks like and what it would give your whole build, such as "+27% survival" for a helmet that takes about 9 exalted to craft; it says so when that is hardly better than yours.
+- What to fix has "Craft it" beside "Find one": it opens Craft a piece on that slot, so you can compare making it with buying it.
+- What to fix is shorter: once every slot is read in, the picture of your gear folds into one line ("Show it" brings it back), and the steps come right after.
+
 **1.297: Free campaign bonuses you may have skipped**
 
 - What to fix and Home say when your panel shows less Spirit or resistance than the campaign alone gives: then a permanent bonus is still waiting for you, with the place to fetch it. The campaign gives 100 Spirit in all.

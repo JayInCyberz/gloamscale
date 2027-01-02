@@ -466,6 +466,8 @@ export function quickPages(pins: string[], recent: string[], most = 6): Page[] {
 
 /** What a page should open with: a name to look for, a boss or a farm */
 export const wanted = reactive({
+  /** the slot to open Craft a piece on, once */
+  craft: "",
   price: "",
   boss: "",
   farm: "",
@@ -517,6 +519,7 @@ export function show(to: Place, what?: string) {
     if (to.view === "sold") wanted.sold = what;
     if (to.view === "rules") wanted.rule = what;
     if (to.view === "ask") wanted.ask = what;
+    if (to.view === "craft") wanted.craft = what;
     wanted.asked += 1;
   }
   go(to);

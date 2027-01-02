@@ -1,5 +1,17 @@
 <template>
-  <section :class="$style.box" data-test="gear-box">
+  <section v-if="folded" :class="$style.box" data-test="gear-folded">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <span class="text-gray-100">Your gear is read in</span>
+      <span class="flex-1 text-gray-400">
+        After a new piece, press <kbd>{{ cfg.sheetKey }}</kbd> on it in the
+        game.
+      </span>
+      <button class="btn" data-test="gear-open" @click="wide = true">
+        Show it
+      </button>
+    </div>
+  </section>
+  <section v-else :class="$style.box" data-test="gear-box">
     <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
       <span class="text-gray-100">Read your gear in</span>
       <span class="flex-1 text-gray-400">
@@ -151,6 +163,17 @@ const panelOld = computed(
     read.value?.char === cfg.value.charId &&
     cfg.value.sheet != null &&
     (read.value.changed ?? 0) > cfg.value.sheet.at,
+);
+
+/** all there and nothing going on: one line, so the steps below come sooner */
+const wide = shallowRef(false);
+const folded = computed(
+  () =>
+    !wide.value &&
+    !on.value &&
+    !left.value.length &&
+    !panelOld.value &&
+    Boolean(cfg.value.sheetKey),
 );
 
 const picked = shallowRef("");

@@ -309,7 +309,17 @@
                   {{ found[s.id]?.busy ? "Looking…" : "Find one" }}
                 </button>
                 <button
-                  v-else-if="s.look && openItem && canLook(s.look)"
+                  v-if="s.want"
+                  class="btn shrink-0 self-start"
+                  data-test="step-craft"
+                  @click="
+                    show({ tab: 'character', view: 'craft' }, s.want!.slot)
+                  "
+                >
+                  Craft it
+                </button>
+                <button
+                  v-if="!s.want && s.look && openItem && canLook(s.look)"
                   class="btn shrink-0 self-start"
                   data-test="step-look"
                   @click="look(s.look)"
@@ -549,7 +559,7 @@ import WhyView from "./WhyView.vue";
 import WhyBox from "./WhyBox.vue";
 import Panes from "./Panes.vue";
 import { useGearPlan } from "./use-gear-plan";
-import { go } from "./nav";
+import { go, show } from "./nav";
 import { useOffers } from "./use-offers";
 import { useSparePoints } from "./use-spare-points";
 import WhatIfView from "./WhatIfView.vue";
