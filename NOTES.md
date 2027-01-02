@@ -1,3 +1,8 @@
+**1.254: What a Vaal Orb can do to your piece**
+
+- **A Vaal Orb on it?** On the Item page, under Crafting, a piece you wear now has this line. Open it and it says what can happen to that kind of piece, and lists every enchantment it can get, with what each does for your damage and survival. It can't be undone, so the app's word is: not on a piece you need.
+- It works with a build code and without one. Enchantments that no number shows, such as movement speed, are named apart.
+
 **1.253: Check whether your gear was read in**
 
 - **Check-up has a line for reading your gear in**: what the last round took (pieces, jewels, flasks and charms, skill gems, Prospero's Coins), which kinds you haven't tried, and the last thing it refused with the reason. "Write a report" takes it along. Press Ctrl + K and type "check-up" to open the page.
