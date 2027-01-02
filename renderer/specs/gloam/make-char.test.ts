@@ -13,6 +13,8 @@ import {
   lacksFor,
   makeCharacter,
   staleSince,
+  type Stats,
+  type Try,
   tune,
 } from "@/web/gloam/make-char";
 import { ownTree, treeAt } from "@/web/gloam/own-tree";
@@ -185,10 +187,8 @@ describe("a character from what was read in", () => {
       "+22% to Lightning Resistance",
     ]);
     // the tree's increased life makes 360 of 300
-    const two = tune(cfg, bare, {
-      add: one.add,
-      gave: { ...bare, life: 1860, fire: 38, lightning: 2 },
-    });
+    const gave = { ...bare, life: 1860, fire: 38, lightning: 2 };
+    const two = tune(cfg, bare, [{ add: one.add, gave }]);
     expect(two.lines[0]).toBe("+250 to maximum Life");
     expect(two.lines.slice(1)).toEqual(one.lines.slice(1));
     // attributes too, where the engine gave them
@@ -204,6 +204,20 @@ describe("a character from what was read in", () => {
       "+15 to maximum Mana",
       "+52 to Spirit",
     ]);
+    // 20 Intelligence brought 40 mana along, which the third look leaves out
+    cfg.panelStats = { Mana: 1000, Int: 76 };
+    const start = { ...bare, mana: 800, Int: 56 };
+    const made = (add: Partial<Stats>) => ({
+      ...bare,
+      mana: 800 + 1.2 * ((add.mana ?? 0) + 2 * (add.Int ?? 0)),
+      Int: 56 + (add.Int ?? 0),
+    });
+    const tries: Try[] = [];
+    for (let n = 0; n < 3; n++) {
+      const { add } = tune(cfg, start, tries);
+      tries.push({ add, gave: made(add) });
+    }
+    expect(Math.abs(tries[2].gave.mana! - 1000)).toBeLessThan(1);
   });
   it("goes by your own tree once most of it is marked", () => {
     const cfg = defaultGloam();

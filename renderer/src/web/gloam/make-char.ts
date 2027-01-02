@@ -76,6 +76,11 @@ export const tuneStats = (o: EngineOpened): Stats => ({
   Dex: o.attributes?.Dex.have,
   Int: o.attributes?.Int.have,
 });
+/** lines that were tried, and the character's numbers with them */
+export interface Try {
+  add: Partial<Stats>;
+  gave: Stats;
+}
 /**
  * The engine's numbers for the character it was given are not your panel's: the
  * tree is a guide's, and some pieces may not be read in. Lines that close the gap,
@@ -84,7 +89,8 @@ export const tuneStats = (o: EngineOpened): Stats => ({
 export function tune(
   cfg: GloamConfig,
   bare: Stats,
-  last?: { add: Partial<Stats>; gave: Stats },
+  /** what was added before, and the numbers that came out */
+  tries: Try[] = [],
 ): { add: Partial<Stats>; lines: string[] } {
   const add: Partial<Stats> = {};
   const lines: string[] = [];
@@ -92,11 +98,15 @@ export function tune(
     const want = mine(cfg);
     const now = bare[stat];
     if (want == null || now == null) continue;
-    const gap = want - now;
-    const had = last?.add[stat];
+    const at = [
+      [0, now],
+      ...tries.map((t) => [t.add[stat] ?? 0, t.gave[stat] ?? now]),
+    ];
+    const [had, gave] = at.at(-1)!;
+    const [had0, gave0] = at.at(-2) ?? [had, gave];
     // "increased" on the tree raises what is added too
-    const each = had ? ((last!.gave[stat] ?? now) - now) / had : 1;
-    const n = Math.round(gap / (each > 0.2 ? each : 1));
+    const each = had === had0 ? 1 : (gave - gave0) / (had - had0);
+    const n = Math.round(had + (want - gave) / (each > 0.2 ? each : 1));
     if (!n) continue;
     add[stat] = n;
     lines.push(said.replace("#", n > 0 ? `+${n}` : String(n)));
@@ -108,7 +118,7 @@ const CARRY =
   "Equipment and Skill Gems have 100% reduced Attribute Requirements";
 
 /** goes up when a version makes it better: yours is made again then */
-const RECIPE = 2;
+const RECIPE = 3;
 /** All that goes into it but the build you follow: looking at another build
  * must not change who you are */
 export function inputsOf(cfg: GloamConfig): string {

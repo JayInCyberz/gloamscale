@@ -14,6 +14,8 @@ import { holdsUp } from "./explain";
 import { nameOf, totalOf } from "./full-damage";
 import { WAITS } from "./gems";
 import { gemTier } from "./guide";
+import { spiritUnread } from "./buff-fit";
+import { SUPPORT_SPIRIT } from "./gem-data";
 import { spareSpirit } from "./spirit-buffs";
 import { SPIRIT_GEMS } from "./spirit-gems";
 import { SKILL_ROWS, SUPPORT_ROWS } from "./skill-data";
@@ -472,7 +474,7 @@ export function answerFor(i: Input): Answer {
       if (found && found.helps)
         add(
           {
-            id: `on-${family}`,
+            id: `on-${name}`,
             where: "Skills and gems",
             title: `Put ${name} on ${skill.gem ?? nameOf(skill)}`,
             why: old
@@ -519,6 +521,11 @@ export function answerFor(i: Input): Answer {
         buy: name,
       });
   // ---- on a buff that is always on
+  const left = i.opened?.stats.spiritLeft;
+  /** Spirit you have free; null while that is a guess */
+  const free =
+    a.spirit ??
+    (left != null && left < 1 && !spiritUnread(cfg) ? Math.floor(left) : null);
   if (trouble.onBuff?.length && m) {
     const buff = i.opened?.skills.find(
       (s) =>
@@ -531,18 +538,24 @@ export function answerFor(i: Input): Answer {
       if (!buff) break;
       const old = buff.supports.find((n) => gemTier(n).family === family);
       if (old && gemTier(old).tier >= tier) continue;
+      // what it takes may be more than you have free
+      const takes =
+        (SUPPORT_SPIRIT[name] ?? 0) - ((old && SUPPORT_SPIRIT[old]) || 0);
+      if (takes > 0 && free != null && takes > free) continue;
       const found = tried({
         gem: { group: buff.group, on: name, ...(old && { off: old }) },
       });
       if (found && found.helps)
         add(
           {
-            id: `buff-${family}`,
+            id: `buff-${name}`,
             where: "Skills and gems",
             title: `Put ${name} on ${buff.gem}`,
-            why: old
-              ? `In place of your ${old}.`
-              : "It works as long as the buff is on, and your main skill keeps its sockets.",
+            why: `${
+              old
+                ? `In place of your ${old}.`
+                : "It works as long as the buff is on, and your main skill keeps its sockets."
+            }${takes > 0 ? ` It takes ${takes} Spirit.` : ""}`,
             art: name,
             buy: name,
           },
@@ -557,7 +570,7 @@ export function answerFor(i: Input): Answer {
       id: `spirit-${name}`,
       where: "Skills and gems",
       title: `${name}, a buff that takes Spirit`,
-      why: `${SKILL_ROWS[name]?.[3] ?? ""}${a.spirit == null ? "" : a.spirit >= 30 ? ` You have ${a.spirit} Spirit free.` : " You have no Spirit free for it now."}`.trim(),
+      why: `${SKILL_ROWS[name]?.[3] ?? ""}${free == null ? "" : free >= 30 ? ` You have ${free} Spirit free.` : " You have no Spirit free for it now."}`.trim(),
       art: name,
     });
   }
