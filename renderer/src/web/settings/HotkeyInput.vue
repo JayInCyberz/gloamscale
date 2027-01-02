@@ -2,7 +2,7 @@
   <input
     @keyup="handleKeyup"
     @keydown.prevent
-    :placeholder="modelValue || t('settings.no_key')"
+    :placeholder="modelValue ? keyName(modelValue) : t('settings.no_key')"
     :class="{ 'placeholder-red-400': required && !modelValue }"
     class="font-poe rounded bg-gray-900 px-1 text-center"
   />
@@ -11,6 +11,7 @@
 <script lang="ts">
 import { defineComponent, PropType } from "vue";
 import { useI18n } from "vue-i18n";
+import { keyName } from "../gloam/health";
 import { KeyToCode, hotkeyToString } from "@ipc/KeyToCode";
 
 export default defineComponent({
@@ -34,6 +35,7 @@ export default defineComponent({
 
     return {
       t,
+      keyName,
       handleKeyup(e: KeyboardEvent) {
         e.preventDefault();
         e.stopPropagation();

@@ -87,7 +87,7 @@ describe("check-up", () => {
     );
     expect(row(same)).toMatchObject({
       state: "ok",
-      text: "1 min ago: took in 1 piece and 1 skill gem. Not tried in that round: jewels, flasks and charms and Prospero's Coins.",
+      text: "1 min ago: took in 1 piece and 1 skill gem. Not read in then: jewels, flasks and charms and Prospero's Coins.",
     });
     const no = { ok: false, say: "No room." };
     const bad = seen(same, "jewels", "Odd Eye", no, read, NOW);

@@ -310,7 +310,7 @@ export function checkUp(h: Health, p: PageFacts, now: number): Row[] {
           `${ago(at, now)}: took in ${words(some.map(([k, one, many]) => s(took[k]!, one, many)))}.`,
         refused && `The last one was refused. ${refused}`,
         none.length &&
-          `Not tried in that round: ${words(none.map(([, , many]) => many))}.`,
+          `Not read in then: ${words(none.map(([, , many]) => many))}.`,
       ]
         .filter(Boolean)
         .join(" "),

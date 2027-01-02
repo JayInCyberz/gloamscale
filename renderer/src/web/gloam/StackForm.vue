@@ -18,7 +18,7 @@
       v-model.trim="name"
       :list="id"
       maxlength="80"
-      placeholder="Chaos Orb"
+      placeholder="Such as Chaos Orb"
       class="min-w-0 flex-1"
       :class="$style.input"
       aria-label="What it is"

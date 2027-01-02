@@ -32,7 +32,7 @@
         <input
           v-model="name"
           class="w-60"
-          placeholder="Sapphire Ring"
+          placeholder="Such as Sapphire Ring"
           data-test="craft-name"
       /></label>
       <label :class="$style.field"
