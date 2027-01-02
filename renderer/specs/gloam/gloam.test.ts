@@ -1002,6 +1002,8 @@ describe("what to fix first", () => {
       { name: "Dexterity", need: 104, have: 64, more: 40 },
       { name: "Intelligence", need: 50, have: 33, more: 17 },
     ]);
+    // attributes nobody read in are unknown, not zero
+    expect(attrsShort({ dex: 104, int: 50 }, { Life: 1800 })).toEqual([]);
   });
 });
 

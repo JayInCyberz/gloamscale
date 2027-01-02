@@ -893,6 +893,8 @@ export function attrsShort(
   stats: Record<string, number>,
   off: ScoredMod[] = [],
 ): Array<{ name: string; need: number; have: number; more: number }> {
+  // not known: read before they were kept, or made from your gear and skills
+  if (!("Dex" in stats)) return [];
   return ATTRS.flatMap(([key, stat, name]) => {
     const need = req[key] ?? 0;
     const have = (stats[stat] ?? 0) - givesOf(off, key);

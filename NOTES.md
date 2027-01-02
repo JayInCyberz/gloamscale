@@ -1,3 +1,9 @@
+**1.248: What you have of each attribute, known or left out**
+
+- **Fix:** with a character made from what you read in, the app took your Strength, Dexterity and Intelligence for 0, since it can't read them. Gear then said you can't wear it ("you have 0, so 121 more Dexterity first"). What isn't known is left out now.
+- **Fix:** the Build planner added resistances up from gear alone against the build you follow, such as "41% to 100%" for cold. It now shows what that build really has, 72%, as soon as its numbers are worked out.
+- The planner no longer sets the damage of a character made from your gear next to that of the build, and Why it works says that such a number can be a few times off.
+
 **1.247: Publishing works again**
 
 - **Fix:** pressing "Run workflow" to publish failed for 1.243, because the notes of all versions together had become longer than GitHub allows. The notes of a release now go back to 1.200; older ones are in `docs/older-notes.md`. A test stops them from growing too long again.
