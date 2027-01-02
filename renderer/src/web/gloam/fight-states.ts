@@ -4,6 +4,8 @@
 import type { GloamConfig } from "./config";
 import { pickSkill, skillsOf, stateAdds } from "./full-damage";
 import type { Gain } from "./gains";
+import type { EngineSkill } from "@ipc/engine";
+import type { WhyData } from "./why-data";
 
 export interface FightState {
   /** Path of Building's name for it */
@@ -94,4 +96,56 @@ export function statesFor(
     }))
     .filter((x) => x.on || size(x) >= TELLS)
     .sort((a, b) => size(b) - size(a));
+}
+
+/** the word why.json has for it, and the damage that does it by itself */
+const BY: Record<string, [word: string, type?: string]> = {
+  conditionEnemyShocked: ["Shock", "Lightning"],
+  conditionShockedEnemyRecently: ["Shock", "Lightning"],
+  conditionEnemyChilled: ["Chill", "Cold"],
+  conditionEnemyFrozen: ["Freeze", "Cold"],
+  conditionFrozenEnemyRecently: ["Freeze", "Cold"],
+  conditionEnemyElectrocuted: ["Electrocute"],
+  conditionEnemyIgnited: ["Ignite", "Fire"],
+  conditionEnemyBleeding: ["Bleeding"],
+  conditionEnemyPoisoned: ["Poison"],
+  conditionEnemyBlinded: ["Blind"],
+  conditionEnemyCursed: ["Curse"],
+  conditionEnemyIntimidated: ["Intimidate"],
+  conditionEnemyCriticalWeakness: ["Critical Weakness"],
+  conditionEnemyArmourBroken: ["Broken Armour"],
+  conditionEnemyMaimed: ["Maim"],
+  conditionEnemyHindered: ["Hinder"],
+  conditionEnemyPinned: ["Pin"],
+  conditionEnemyHeavyStunned: ["Heavy Stun"],
+  usePowerCharges: ["Power Charge"],
+  useFrenzyCharges: ["Frenzy Charge"],
+  useEnduranceCharges: ["Endurance Charge"],
+  buffOnslaught: ["Onslaught"],
+};
+/** of a skill's damage, before its type is called "yours" */
+const SHARE = 0.1;
+/** What of your own build can bring it about: gems by name, or the damage of the
+ * skill the app goes by. Empty when nothing known does. */
+export function broughtBy(
+  id: string,
+  cfg: GloamConfig,
+  data: WhyData,
+  skill: EngineSkill | null,
+): string[] {
+  const [word, type] = BY[id] ?? [];
+  if (!word) return [];
+  const gems = (cfg.character?.skills ?? []).flatMap((x) => [
+    x.name,
+    ...x.supports,
+  ]);
+  const from = [...new Set(gems)].filter(
+    (n) =>
+      data.links[n]?.[0].includes(word) || data.brings?.[n]?.includes(word),
+  );
+  const types = skill?.types ?? {};
+  const all = Object.values(types).reduce((a, b) => a + b, 0);
+  if (type && all > 0 && (types[type] ?? 0) / all >= SHARE)
+    from.unshift(`your ${type.toLowerCase()} damage`);
+  return from;
 }

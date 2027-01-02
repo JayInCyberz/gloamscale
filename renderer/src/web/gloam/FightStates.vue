@@ -4,7 +4,7 @@
     <p class="max-w-xl text-gray-400">
       Tick what is usually so when you fight. Until you do, none of it counts,
       and passives or mods that need it look worth nothing. It counts everywhere
-      in the app.
+      in the app. Where your own gems or damage can bring it about, it says so.
     </p>
     <p v-if="!parts" class="mt-1 text-gray-300">
       Trying what each would do for you.
@@ -25,7 +25,15 @@
           :data-test="`state-${r.id}`"
           @change="tick(r.id)"
         />
-        <span class="flex-1 text-gray-100">{{ r.says }}</span>
+        <span class="flex-1 text-gray-100"
+          >{{ r.says }}
+          <span
+            v-if="by.get(r.id)?.length"
+            class="text-gray-400"
+            data-test="state-by"
+            >through {{ listed(by.get(r.id)!) }}</span
+          ></span
+        >
         <span :class="r.on ? 'text-green-400' : 'text-gray-400'">{{
           sayGain(r.gain)
         }}</span>
@@ -35,8 +43,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, shallowRef, watchEffect } from "vue";
-import { ENEMY_IS, type StateRow, statesFor, YOU_HAVE } from "./fight-states";
+import { computed, onMounted, shallowRef, watchEffect } from "vue";
+import {
+  broughtBy,
+  ENEMY_IS,
+  type StateRow,
+  statesFor,
+  YOU_HAVE,
+} from "./fight-states";
+import { pickSkill, skillsOf } from "./full-damage";
+import { loadWhyData, whyData } from "./why-data";
 import { sayGain } from "./gains";
 import { playOf } from "./style";
 import { AppConfig, saveConfig } from "../Config";
@@ -58,6 +74,24 @@ const parts = shallowRef<Array<{ name: string; rows: StateRow[] }>>();
 watchEffect(() => {
   if (now.value) parts.value = now.value;
 });
+
+onMounted(loadWhyData);
+/** by state, what of yours brings it about */
+const by = computed(() => {
+  const data = whyData.value;
+  if (!data) return new Map<string, string[]>();
+  const skill = pickSkill(skillsOf(cfg.value)?.skills ?? [], cfg.value);
+  return new Map(
+    [...ENEMY_IS, ...YOU_HAVE].map((s) => [
+      s.id,
+      broughtBy(s.id, cfg.value, data, skill),
+    ]),
+  );
+});
+const listed = (names: string[]) =>
+  names.length > 3
+    ? `${names.slice(0, 2).join(", ")} and ${names.length - 2} more`
+    : names.join(" or ");
 
 function tick(id: string) {
   const play = playOf(cfg.value);

@@ -75,9 +75,23 @@ LINKS = [
     ("Parried", r"\b(?:inflict|appl)\w* (?:\w+ )?Parried|causing them to be Parried", r"Parried (?:enem|target)"),
 ]
 LINKS = [(n, re.compile(a), re.compile(b)) for n, a, b in LINKS]
+# what else a skill leaves on an enemy or on you, for "In a fight"
+BRINGS = [
+    ("Chill", r"Magnitude of Chill|\bChills\b|\bto Chill\b|create\w* Chilled Ground|leave Chilled Ground"),
+    ("Electrocute", r"Electrocut(?:e|ion) [Bb]uildup|[Cc]ontributes? to Electrocution|build up Electrocution|becomes Electrocuted"),
+    ("Blind", r"\bBlinds\b|\bBlind enemies|\bBlinding\b|enemies Blind\b|are Blinded|to be Blinded"),
+    ("Critical Weakness", r"(?:[Ii]nflict|[Aa]ppl)\w* (?:\w+ ){0,3}Critical Weakness"),
+    ("Maim", r"\bMaims\b|\bMaim (?:on|targets|enemies|them)|\bMaiming\b|are Maimed"),
+    ("Hinder", r"\bHinders\b|\bHinder (?:[Ee]nemies|targets|them)|\bHindering\b|are Hindered"),
+    ("Intimidate", r"\bIntimidates\b|\bIntimidating\b|are Intimidated|Intimidate (?:enemies|them)"),
+    ("Curse", r"^Curse (?:all )?(?:targets|enemies)|Curse targets|Curses (?:all )?(?:targets|enemies)"),
+    ("Onslaught", r"(?:[Gg]ain|[Gg]rant)\w*[^.]*\bOnslaught"),
+]
+BRINGS = [(n, re.compile(a)) for n, a in BRINGS]
+NOT = re.compile(r"\b(?:cannot|[Cc]annot|[Nn]o longer|on you|less|against|already|full life|Full Life|Supports Curse|Consume Maim)\b")
 
 name_of = lambda v: (v.get("base_item") or {}).get("display_name")
-links, supports = {}, {}
+links, supports, brings = {}, {}, {}
 for key, gem in gems.items():
     name = name_of(gem)
     short = key.rsplit("/", 1)[1]
@@ -94,6 +108,10 @@ for key, gem in gems.items():
                 makes.append(n)
     if (makes or uses) and name not in links:
         links[name] = [sorted(set(makes) - set(uses)), sorted(set(uses))]
+    left = {n for t in said + lines for x in re.split(r"(?<=[.!]) ", t)
+            for n, make in BRINGS if make.search(x) and not NOT.search(x)}
+    if left and name not in brings:
+        brings[name] = sorted(left)
     if gem.get("gem_type") == "support" and name not in supports:
         nums = [l for l in lines if re.search(r"\d", l) and not l.startswith("Supports ")]
         supports[name] = [said[0] if said else "", nums[:3]]
@@ -116,7 +134,7 @@ if lost:
 cut = sorted({g["base_item"]["display_name"] for g in gems.values() if g.get("gem_type") == "active"
               and g.get("crafting_level") and g["base_item"].get("release_state") == "released"})
 out.write_text(json.dumps({
-    "patch": sys.argv[4], "links": dict(sorted(links.items())), "supports": dict(sorted(supports.items())),
+    "patch": sys.argv[4], "links": dict(sorted(links.items())), "brings": dict(sorted(brings.items())), "supports": dict(sorted(supports.items())),
     "words": {k: words[k] for k in sorted(wanted)}, "gems": cut,
 }, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 print(len(links), "with links,", len(supports), "supports,", len(wanted), "words,", out.stat().st_size // 1024, "kB")
