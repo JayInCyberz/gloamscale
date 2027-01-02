@@ -6,7 +6,14 @@ import { setupTests } from "@specs/vitest.setup";
 import { init } from "@/assets/data";
 import type { EngineSkill, EngineVitals } from "../../../ipc/engine";
 import { defaultGloam } from "@/web/gloam/config";
-import { aboutOf, answerFor, firstOf, judge, rollOf } from "@/web/gloam/answer";
+import {
+  aboutOf,
+  answerFor,
+  firstOf,
+  judge,
+  rollOf,
+  skillFor,
+} from "@/web/gloam/answer";
 import type { RawMod } from "@/web/gloam/craft";
 import { SKILL_ROWS, SUPPORT_ROWS } from "@/web/gloam/skill-data";
 import { buildRequest } from "@/web/gloam/shop";
@@ -241,4 +248,35 @@ describe("short of Spirit", () => {
       a.rows.some((r) => r.effect === "58 Spirit short → 3 Spirit short"),
     ).toBe(true);
   });
+});
+
+describe("what you wait for", () => {
+  it("is the skill with the longest cooldown, not the strongest", () => {
+    const wait = { "Gale Force": 0.3, "Shroud": 8, "Shadow Assault": 0 };
+    const skills = Object.keys(wait).map((name) => ({
+      name,
+      gem: name,
+      supports: [],
+      parts: [],
+    })) as unknown as EngineSkill[];
+    const ask = (text: string) =>
+      skillFor(
+        text,
+        skills,
+        defaultGloam(),
+        null,
+        (s) => wait[s.name as keyof typeof wait],
+        true,
+      )?.name;
+    expect(ask("my cooldowns are too long")).toBe("Shroud");
+    expect(ask("gale force cooldown")).toBe("Gale Force");
+  });
+});
+
+it("hears what is wrong with a skill of the guide", () => {
+  const first = (text: string) => hear(text)[0]?.trouble.id;
+  expect(first("Shroud costs too much mana")).toBe("mana");
+  expect(first("Shroud cooldown is too long")).toBe("cooldown");
+  expect(first("bloodstalker does no damage")).toBe("damage");
+  expect(first("my Eclipse ends too fast")).toBe("stealth");
 });

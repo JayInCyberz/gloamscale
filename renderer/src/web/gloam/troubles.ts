@@ -1063,11 +1063,15 @@ export const TROUBLES: Trouble[] = [
     }),
     supports: ["Cooldown Recovery I", "Cooldown Recovery II"],
     tree: () => /Cooldown Recovery/i,
-    tips: () => [
-      gems(
-        "Second Wind gives another use of the same cooldown",
-        "It doesn't work on instant skills.",
-      ),
+    tips: (a) => [
+      ...([...a.gems].some((g) => /^Second Wind/.test(g))
+        ? []
+        : [
+            gems(
+              "Second Wind gives another use of the same cooldown",
+              "It doesn't work on instant skills.",
+            ),
+          ]),
       gear(
         "Attack or cast speed does nothing here",
         "Only cooldown recovery makes it come back sooner.",
@@ -1107,6 +1111,8 @@ export const TROUBLES: Trouble[] = [
         9,
       ],
     ],
+    // one of these skills by name, with something else wrong
+    unless: /\b(cooldowns?|cd|mana|miss(es)?|crits?|damage|dps)\b/,
     tree: () => /^(?!.*Traps? Triggered).*(Darkness|Stealth|Shade|Detection)/i,
     buffs: () => ["Grim Bargain"],
     tips: () => [

@@ -1,3 +1,10 @@
+**1.296: What's wrong? answers about the right skill**
+
+- Fix: "What's wrong?" took "Shroud costs too much mana" or "Shroud cooldown is too long" for a question about Stealth; it answers about mana and cooldowns now.
+- "My cooldowns are too long" looks at the skill you wait for longest (Shroud's 15 seconds), not at a small effect of 0.3 seconds, and no longer counts that skill's own damage as yours.
+- Low damage: it says when your buffs ask for more Spirit than you have, since the number counts them all.
+- Attacks that miss: when your accuracy is fine it says so, and what else to look at.
+
 **1.295: Every way out when you are short of Spirit**
 
 - "What's wrong?" on Spirit says what each way out brings you, the free one first: which buff or support to leave out, which Prospero's Coin keeps them all on, and how far a good Spirit roll on your armour gets you, such as "58 Spirit short → 3 Spirit short".
