@@ -89,6 +89,7 @@ import UiRadio from "@/web/ui/UiRadio.vue";
 import { MainProcess } from "@/web/background/IPC";
 import { AppConfig } from "../Config";
 import {
+  asked,
   build,
   gearFor,
   kind,
@@ -97,7 +98,7 @@ import {
   type Preset,
   presetsFor,
   TAB,
-  WAY,
+  wayFor,
 } from "./regex";
 import { styleOf } from "./style";
 import { weaponsNow } from "./weapons";
@@ -160,9 +161,20 @@ const picks = computed({
   },
 });
 const groups = computed(
-  () => ({ gear: gear.value, way: WAY, tab: TAB })[kind.value],
+  () =>
+    ({ gear: gear.value, way: wayFor(cfg.value.mapRules), tab: TAB })[
+      kind.value
+    ],
 );
 const built = computed(() => build(groups.value, picks.value, join.value));
+
+// "Find safe waystones in my stash" on the Item page opens it filled in
+if (asked.value) {
+  asked.value = false;
+  kind.value = "way";
+  picks.value =
+    presets.value.find((p) => p.name === "Safe for me")?.picks ?? [];
+}
 
 const find = (group: string, label: string) =>
   picks.value.find((p) => p.group === group && p.label === label);

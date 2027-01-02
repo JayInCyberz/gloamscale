@@ -40,6 +40,14 @@
         </span>
       </li>
     </ul>
+    <button
+      v-if="way.dangers.some((d) => d.mark === 'never')"
+      class="btn mt-1"
+      data-test="hide-stash"
+      @click="hide"
+    >
+      Find safe waystones in my stash
+    </button>
     <details v-if="way.others.length" class="mt-1">
       <summary class="cursor-pointer text-gray-400">
         Is one of its other mods bad for you?
@@ -65,6 +73,8 @@ import type { ParsedItem } from "@/parser";
 import { AppConfig, saveConfig } from "../Config";
 import type { MapRule } from "./config";
 import { paysOf } from "./maps";
+import { go } from "./nav";
+import { asked } from "./regex";
 import { markMod, waystoneFor } from "./my-waystone";
 import { useMoney } from "./useMoney";
 import { tierLevel, xpShare } from "./xp";
@@ -73,6 +83,10 @@ const props = defineProps<{ item: ParsedItem; ex?: number | null }>();
 const { fmtEx } = useMoney();
 const cfg = computed(() => AppConfig().gloam);
 const way = computed(() => waystoneFor(cfg.value, props.item));
+function hide() {
+  asked.value = true;
+  go({ tab: "regex" });
+}
 function say(ref: string, mark: MapRule | null) {
   markMod(cfg.value, ref, mark);
   saveConfig();

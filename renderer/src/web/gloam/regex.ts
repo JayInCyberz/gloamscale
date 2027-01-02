@@ -11,6 +11,9 @@ import { roleOf, sayKindOf, WEAPON_KINDS, weaponsNow } from "./weapons";
 /** which searches the Regex tab shows */
 export const kind = shallowRef<"gear" | "way" | "tab">("gear");
 
+/** the Item page asks for the waystones that are safe for you */
+export const asked = shallowRef(false);
+
 export interface Group {
   name: string;
   mode: "any" | "all" | "not" | "tier";
@@ -136,6 +139,38 @@ export const WAY: Group[] = [
     ["More stuns", "stun build"],
   ]),
 ];
+const hides = WAY.find((x) => x.mode === "not")!;
+/** the search for a mod you marked, when the list above has it */
+const hideOf = (ref: string) =>
+  hides.items.find((i) => ref.toLowerCase().includes(i.re));
+const NEVER = "You never run";
+/** the longest run of words in it, which the game's box finds in the text */
+const wordsOf = (ref: string) =>
+  ref
+    .toLowerCase()
+    .split(/[^a-z' ]+/)
+    .map((t) => t.trim())
+    .reduce((a, b) => (b.length > a.length ? b : a))
+    .slice(-24)
+    .trim();
+
+/** The waystone searches, with the mods you marked that the list lacks */
+export function wayFor(rules: GloamConfig["mapRules"]): Group[] {
+  const own = Object.keys(rules).filter(
+    (ref) => rules[ref] === "never" && !hideOf(ref),
+  );
+  return own.length
+    ? [
+        ...WAY,
+        g(
+          NEVER,
+          "not",
+          own.map((ref) => [ref.replace(/[+-]?#%? ?/g, ""), wordsOf(ref)]),
+        ),
+      ]
+    : WAY;
+}
+
 // one entry per line in maps.ts, so the search and the price check agree
 export const TAB: Group[] = [
   g(
@@ -264,10 +299,25 @@ export function presetsFor(cfg: GloamConfig, s: PlayStyle): Preset[] {
   if (s.hard) {
     hide.push("More monster crits", "Less recovery", "Penetrates resistance");
   }
+  // what you said about a mod goes first
+  const fine = new Set<string>();
+  const mine: Pick[] = [];
+  for (const [ref, mark] of Object.entries(cfg.mapRules)) {
+    const known = hideOf(ref)?.label;
+    if (mark === "fine") {
+      if (known) fine.add(known);
+    } else if (known) hide.push(known);
+    else mine.push({ group: NEVER, label: ref.replace(/[+-]?#%? ?/g, "") });
+  }
   out.push({
     name: "Safe for me",
     kind: "way",
-    picks: hide.map((label) => ({ group: "Hide", label })),
+    picks: [
+      ...[...new Set(hide)]
+        .filter((label) => !fine.has(label))
+        .map((label) => ({ group: "Hide", label })),
+      ...mine,
+    ],
   });
   return out;
 }
