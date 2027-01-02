@@ -18,6 +18,7 @@ import { HttpProxy } from "./proxy";
 import { PanelWindow } from "./windowing/PanelWindow";
 import { addHistoryRoutes } from "./host-files/PriceHistory";
 import { addLootFilterRoutes } from "./host-files/LootFilter";
+import { addCopiedRoute } from "./copied-route";
 import { addSheetRoute } from "./sheet-route";
 import { addDamageRoute, DamageEngine } from "./pob/engine-main";
 import { OcrWorker } from "./vision/link-main";
@@ -109,6 +110,7 @@ let tray: AppTray;
     );
     addHistoryRoutes(server, eventPipe);
     addLootFilterRoutes(server);
+    addCopiedRoute(server);
     const phone = new PhoneServer({
       pages: __dirname,
       file: path.join(app.getPath("userData"), "phone.json"),

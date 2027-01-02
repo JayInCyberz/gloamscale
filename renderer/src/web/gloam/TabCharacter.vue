@@ -27,8 +27,10 @@
             Bring in your character
           </h3>
           <p class="mb-1 text-gray-400">
-            Paste a link to your character on poe.ninja, and later one press
-            refreshes it. It shows up there once you sign in at
+            Paste the link of your character's page on poe.ninja. The page
+            opens, you copy the Path of Building code there, and come back: your
+            gear, gems, passives and resistances are read in. Your character
+            shows up there once you sign in at
             <button
               class="text-ember-400 hover:underline"
               @click="open('https://poe.ninja/account')"
@@ -55,13 +57,25 @@
               data-test="pob-read"
               @click="load(code)"
             >
-              {{ busy ? "Reading…" : "Read my character" }}
+              {{
+                busy
+                  ? "Reading…"
+                  : ninjaCharacter(code)
+                    ? "Open my page"
+                    : "Read my character"
+              }}
             </button>
             <button v-if="hasCharacter" class="btn" @click="importing = false">
               Cancel
             </button>
           </div>
           <p v-if="error" class="mt-1 text-red-400">{{ error }}</p>
+          <copied-wait
+            v-if="waiting"
+            :says="says"
+            @look="lookCopied"
+            @stop="stop"
+          />
           <p v-if="!hasCharacter" class="mt-2 text-gray-500">
             No Path of Building? Read your gear in from the game, just above.
           </p>
@@ -79,18 +93,18 @@
                 v-if="cfg.myLink && !importing"
                 class="btn"
                 :disabled="busy"
-                title="Refresh it on poe.ninja/account first: this reads what is there"
+                title="Opens your page. Copy the Path of Building code there and come back"
                 data-test="my-refresh"
                 @click="load(cfg.myLink)"
               >
-                {{ busy ? "Reading…" : "Refresh from poe.ninja" }}
+                {{ busy ? "Reading…" : "Update from poe.ninja" }}
               </button>
               <button
                 v-if="hasCharacter && !importing"
                 class="btn"
                 @click="importing = true"
               >
-                Update
+                Paste a code
               </button>
             </div>
             <div class="grid grid-cols-4 gap-3">
@@ -114,6 +128,16 @@
             <progress-line />
             <p v-if="error && !importing" class="mt-2 text-red-400">
               {{ error }}
+            </p>
+            <copied-wait
+              v-if="waiting && !importing"
+              :says="says"
+              @look="lookCopied"
+              @stop="stop"
+            />
+            <p v-if="who?.noRes" class="mt-2 text-gray-400" data-test="no-res">
+              The code names no resistances, so these are the ones from before.
+              Read your character panel in with {{ sheetKey }}.
             </p>
             <p
               v-if="who?.bonuses"
@@ -537,6 +561,8 @@ import { baseClass, untouched } from "./kit";
 import DamageView from "./DamageView.vue";
 import OldPatch from "./OldPatch.vue";
 import { codeFrom, ninjaCharacter, PobError, readCharacter } from "./pob";
+import { useCopied } from "./use-copied";
+import CopiedWait from "./CopiedWait.vue";
 import { countPoints } from "./tree";
 import { useTree } from "./use-tree";
 import { classNow, titleOf } from "./profiles";
@@ -701,10 +727,30 @@ watch(
     resetPlan();
     importing.value = false;
     error.value = "";
+    stop();
   },
 );
+const {
+  waiting,
+  says,
+  start,
+  stop,
+  look: lookCopied,
+} = useCopied(() => who.value?.code, load);
 
+/** your page on poe.ninja, which you copy the code from */
+function openMine(link: string, name: string) {
+  const c = cfg.value;
+  c.myLink = link;
+  if (!me.value.name) edit(c.charId, { name });
+  saveConfig();
+  error.value = "";
+  start(link);
+}
 async function load(text: string) {
+  const page = ninjaCharacter(text);
+  if (page) return openMine(text.trim(), page.name);
+  stop();
   busy.value = true;
   error.value = "";
   try {
@@ -720,12 +766,7 @@ async function load(text: string) {
       );
     }
     keepStart(c);
-    const page = ninjaCharacter(text);
-    if (page) c.myLink = text.trim();
-    edit(c.charId, {
-      className: cls,
-      ...(page && !me.value.name ? { name: page.name } : {}),
-    });
+    edit(c.charId, { className: cls });
     c.character = {
       ...found.info,
       code: read.trim(),
@@ -737,6 +778,8 @@ async function load(text: string) {
       delete worn.text;
       return worn;
     });
+    // pieces read in off the game before this can't be put back over it
+    c.gearRead = null;
     for (const el of ELEMENTS) {
       if (found.res[el] != null) c.res[el] = Math.round(found.res[el]!);
     }

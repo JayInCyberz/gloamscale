@@ -780,6 +780,7 @@ export async function readCharacter(input: string): Promise<PobCharacter> {
       skills,
       main: groups.find((g) => g.at === mainAt)?.skills.map((s) => s.name),
       unread,
+      ...(!Object.keys(res).length && { noRes: true as const }),
       jewels: readJewels(root),
       belt: readBelt(root, sets[active]),
       coins: readCoins(root, sets[active]),

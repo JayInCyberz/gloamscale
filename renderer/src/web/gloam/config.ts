@@ -143,6 +143,8 @@ export interface CharacterInfo {
   skills: SkillInfo[];
   /** the skills of the group its damage is worked out for; missing before 1.55 */
   main?: string[];
+  /** the code names no resistances, so yours stayed as they were */
+  noRes?: true;
   /** items the code holds that could not be read */
   unread: string[];
   /** what sits in the tree's jewel sockets; missing when read before 1.39 */

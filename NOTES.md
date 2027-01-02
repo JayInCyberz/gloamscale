@@ -1,3 +1,10 @@
+**1.358: Your character from your poe.ninja page**
+
+- Character, What to fix: paste the link of your character's page on poe.ninja once and press "Open my page". Copy the Path of Building code there and come back: Gloamscale takes it from the clipboard and reads in your gear, gems, passives and resistances. "Update from poe.ninja" does the same again later.
+- The app no longer fetches your own character by itself. poe.ninja's rules don't allow apps to, and its bot check can turn them away, which the app reported as "poe.ninja has no build".
+- It says when you copied the same code as last time, and it doesn't take a code that was in the clipboard before you opened the page.
+- When a code names no resistances, the page says so and keeps the ones you had.
+
 **1.356: No more freezing while crafts are worked out**
 
 - What to fix: the page no longer freezes for most of a second while it works out what a craft costs. It does the work in small pieces, so you can keep scrolling and pressing (the longest freeze in the test copy went from 0.9 to 0.1 seconds).
