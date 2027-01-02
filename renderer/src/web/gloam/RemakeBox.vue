@@ -1,9 +1,9 @@
 <template>
   <section v-if="rows.length" class="mt-4" data-test="remake">
-    <h3 class="font-poe-sc text-lg text-gray-100">Remake a unique and sell</h3>
+    <h3 class="font-poe-sc text-lg text-gray-100">Uniques from the Verisium Anvil</h3>
     <p class="text-gray-400">
       Buy it plain, take it to the Verisium Anvil with its Crest, sell it with
-      the new base. A remake can't be undone.
+      the new base. Starlit Ore makes one from nothing. Neither can be undone.
     </p>
     <ul class="tnum">
       <li
@@ -16,8 +16,15 @@
         <div class="min-w-0 flex-1">
           <p class="text-gray-100">{{ r.name }} on a {{ r.to }}</p>
           <p class="text-gray-300">
-            {{ fmtEx(r.buy) }} plain and {{ fmtEx(r.metal) }} for {{ r.needs }}.
-            The remade one is listed at about {{ fmtEx(r.brings) }}.
+            <template v-if="r.base"
+              >{{ fmtEx(r.buy) }} plain and {{ fmtEx(r.metal) }} for
+              {{ r.needs }}. The remade one is listed at about</template
+            >
+            <template v-else
+              >A {{ r.needs }} makes it, for {{ fmtEx(r.metal) }}. It is listed
+              at about</template
+            >
+            {{ fmtEx(r.brings) }}.
             {{
               purse.free && r.buy + r.metal > purse.free
                 ? "More than you have free."
@@ -56,8 +63,8 @@
       <p>
         Less than a flip on the exchange. These are averages of what sellers
         ask, not of what was paid, and a few dear offers pull a rare piece's
-        average up. Open "Remade offers" first: if the cheapest ones are near
-        what it costs you, leave it.
+        average up. Open the offers of what you would sell first: if the
+        cheapest ones are near what it costs you, leave it.
       </p>
       <p>
         Rolls stay as they are, so buy one with good rolls. A unique can lie in
@@ -88,19 +95,26 @@ const rows = computed(() => {
   // only a price said of that very base: one of another base would make it up
   const at = new Map(
     listPriced().flatMap((r) =>
-      r.ns === "UNIQUE" && r.variant
-        ? [[`${r.name}/${r.variant}`, divToEx(r.value) ?? 0] as const]
+      r.ns === "UNIQUE"
+        ? [[`${r.name}/${r.variant ?? ""}`, divToEx(r.value) ?? 0] as const]
         : [],
     ),
   );
   return at.size
-    ? remakes((name, base) => at.get(`${name}/${base}`) ?? null, itemEx)
+    ? remakes(
+        (name, base) =>
+          at.get(`${name}/${base}`) ??
+          // without a base it means the plain one
+          (/^Rune(forged|mastered) /.test(base) ? null : at.get(`${name}/`)) ??
+          null,
+        itemEx,
+      )
     : [];
 });
 const links = (r: Remake) =>
   [
-    { say: "Plain offers", base: r.base },
-    { say: "Remade offers", base: r.to },
+    ...(r.base ? [{ say: "Plain offers", base: r.base }] : []),
+    { say: r.base ? "Remade offers" : "Its offers", base: r.to },
   ].flatMap(({ say, base }) => {
     const to = uniqueLink(r.name, leagues.selectedId.value, base);
     return to ? [{ say, to }] : [];

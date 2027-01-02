@@ -372,6 +372,7 @@
         <jewel-lines v-if="isPlainJewel(item)" :item="item" />
         <augment-fit :name="item.info.refName" />
         <masterwork-fit :name="item.info.refName" />
+        <ore-fit :name="item.info.refName" />
         <jewel-sure :name="item.info.refName" />
         <corrupt-next :name="item.info.refName" />
         <material-fit :name="item.info.refName" />
@@ -839,6 +840,7 @@ import MasterworkFit from "../gloam/MasterworkFit.vue";
 import MaterialFit from "../gloam/MaterialFit.vue";
 import GemOrbFit from "../gloam/GemOrbFit.vue";
 import OrbFit from "../gloam/OrbFit.vue";
+import OreFit from "../gloam/OreFit.vue";
 import FluxFit from "../gloam/FluxFit.vue";
 import SupportFit from "../gloam/SupportFit.vue";
 import CoinBox from "../gloam/CoinBox.vue";

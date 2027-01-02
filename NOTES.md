@@ -1,3 +1,8 @@
+**1.388: What a Starlit Ore makes**
+
+- **Starlit Ore.** Each of the five kinds makes one certain unique at the Verisium Anvil. Copy an ore and the Item page names it, with its mods, what it sells for and whether to make it or sell the ore.
+- **Uniques from the Verisium Anvil** under Market, Flips (it was "Remake a unique and sell") lists an ore too when its unique is listed for clearly more.
+
 **1.387: Perfect Runes for a quarter of their price**
 
 - **Perfect Runes for about a quarter of their price.** A Masterwork Rune lifts a rune that is in a piece already by one size, so a Greater rune and a Masterwork Rune make a Perfect one. Ready made that costs about four times as much. Runes and soul cores, Most for your money and the best list now take the cheaper way and say what to buy.
