@@ -29,7 +29,9 @@
           Still to read: {{ inText(left) }}.
         </p>
         <p v-else class="text-gray-300" data-test="gear-next">
-          Every slot is read in.
+          Every slot is read in{{
+            set2 ? "" : ", but nothing for your second weapon set yet"
+          }}.
         </p>
         <p v-if="panelOld" class="text-ember-400" data-test="gear-panel">
           You changed a piece since your resistances were read. Press
@@ -137,6 +139,9 @@ const canUndo = computed(
   () => on.value && Boolean(read.value!.took.length || read.value!.jewels),
 );
 const left = computed(() => stillToRead(cfg.value.worn));
+const set2 = computed(() =>
+  cfg.value.worn.some((w) => w.slot.startsWith("Set II ")),
+);
 const belt = computed(() => beltOf(cfg.value));
 const coded = computed(
   () => cfg.value.character != null && cfg.value.character.made == null,

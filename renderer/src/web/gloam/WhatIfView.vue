@@ -21,7 +21,7 @@
           rows="2"
           spellcheck="false"
           :class="$style.paste"
-          placeholder="Hover an item in the game, press Ctrl + C, and paste it here"
+          placeholder="Hover an item in the game, press Ctrl + C, and paste it anywhere on this page"
           data-test="whatif-text"
         />
         <button
@@ -71,7 +71,7 @@
                     }}
                   </option>
                   <option v-for="c in s.list" :key="c.id" :value="c.id">
-                    {{ c.name }}, {{ c.base
+                    {{ c.name === c.base ? c.name : `${c.name}, ${c.base}`
                     }}{{ c.price ? `, ${c.price}` : "" }}
                   </option>
                   <option v-if="s.worn" :value="NOTHING">Nothing</option>
@@ -92,8 +92,8 @@
           <p class="mt-2 text-gray-500">
             {{
               offered.length
-                ? "The lists hold what you pasted and what your searches found."
-                : "The lists fill up with what you paste here and what you find under What to fix or Bargains."
+                ? "The lists hold what you pasted, what your searches found and every piece you checked with your price key since the app started."
+                : "The lists fill up with what you paste here, what you check in the game with your price key, and what you find under What to fix or Bargains."
             }}
           </p>
         </div>
@@ -199,13 +199,21 @@
 </template>
 
 <script setup lang="ts">
-import { computed, shallowRef } from "vue";
+import {
+  computed,
+  onActivated,
+  onDeactivated,
+  onMounted,
+  onUnmounted,
+  shallowRef,
+} from "vue";
 import ItemArt from "../ui/ItemArt.vue";
 import UiCheckbox from "../ui/UiCheckbox.vue";
 import { AppConfig } from "../Config";
 import { RES_CAP } from "./config";
 import { signed } from "./gains";
 import { go } from "./nav";
+import { isItemText } from "./pob";
 import { num, useMoney } from "./useMoney";
 import { NOTHING, SLOTS, useWhatIf } from "./use-whatif";
 import WhyBox from "./WhyBox.vue";
@@ -248,6 +256,23 @@ function add() {
   error.value = tryOn(text.value);
   if (!error.value) text.value = "";
 }
+
+/** a piece pasted anywhere on this page is tried on, not taken to the Item page */
+function onPaste(e: ClipboardEvent) {
+  const copied = e.clipboardData?.getData("text/plain") ?? "";
+  if (!cfg.value.worn.length || !isItemText(copied)) return;
+  e.preventDefault();
+  e.stopPropagation();
+  text.value = copied;
+  add();
+}
+// the page is kept while another one is open, and must not take pastes then
+const listen = () => window.addEventListener("paste", onPaste, true);
+const deaf = () => window.removeEventListener("paste", onPaste, true);
+onMounted(listen);
+onActivated(listen);
+onDeactivated(deaf);
+onUnmounted(deaf);
 
 const capped = (n: number) => Math.round(Math.min(RES_CAP, n));
 const share = (n: number | null) =>

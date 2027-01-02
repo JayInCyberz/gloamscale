@@ -65,7 +65,10 @@
           >
           <span v-for="el in counted" :key="el" class="tnum">
             <span class="capitalize text-gray-400">{{ el }}</span>
-            {{ cfg.res[el] }}% to
+            <template v-if="shown.after[el] !== cfg.res[el]"
+              >{{ cfg.res[el] }}% to</template
+            >
+            <template v-else>stays at</template>
             <b
               :class="
                 shown.after[el] > cfg.res[el]!
