@@ -1,3 +1,9 @@
+**1.270: A piece pasted in Gear what-if is tried on**
+
+- Fix: under Gear what-if, an item pasted beside the text box opened the Item page instead of being tried on. Now you can paste it anywhere on that page and see at once what it changes. The page also says that every piece you check with your price key is in its lists
+- "Read your gear in" says so when nothing was read for your second weapon set, instead of "Every slot is read in"
+- The gear plan says "stays at 16%" for a resistance it doesn't change, instead of "16% to 16%"
+
 **1.269: Skills you haven't read in aren't called missing**
 
 - **Fix:** with a character made from your gear, How to play, the Build checklist and Home said "You don't have it yet" or "Get Blade of Night" about skills you only hadn't read in. They say "Not read in yet" now, and the checklist lists them for you to tick. What to fix no longer says a skill has no supports when the app can't see them.
