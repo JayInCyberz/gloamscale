@@ -46,12 +46,14 @@ local function eclipse(config)
 end
 --- Is Eclipse on? Sees to what hangs on it when that has changed.
 local function ambush()
-	local gems, on = {}, false
+	local gems, on, hides = {}, false, false
 	for _, g in ipairs(build.skillsTab.socketGroupList) do
 		for _, gem in ipairs(g.gemList or {}) do
 			if gem.gemData then
 				gems[#gems + 1] = gem
 				on = on or g.enabled and gem.enabled and gem.gemData.name == "Eclipse"
+				hides = hides or g.enabled and gem.enabled and gem.gemData.grantedEffect.skillTypes ~= nil
+					and gem.gemData.grantedEffect.skillTypes[SkillType.GrantsStealth] or false
 			end
 		end
 	end
@@ -68,15 +70,17 @@ local function ambush()
 	end
 	local config = build.configTab
 	if not config.ambush then
-		config.ambush = { on = false }
+		config.ambush = { on = false, hides = false }
 		local was = config.BuildModList
 		config.BuildModList = function(self)
 			was(self)
 			if self.ambush.on then eclipse(self) end
+			-- going into stealth puts all around you on High Alert for 8 seconds
+			if self.ambush.hides then self.modList:NewMod("Condition:HighAlert", "FLAG", true, "Stealth") end
 		end
 	end
-	if config.ambush.on ~= on then
-		config.ambush.on = on
+	if config.ambush.on ~= on or config.ambush.hides ~= hides then
+		config.ambush.on, config.ambush.hides = on, hides
 		config:BuildModList()
 	end
 	return on

@@ -55,26 +55,48 @@ function io.open(name, mode)
 	return f
 end
 function io.lines(name) return assert(io.open(name)):lines() end
--- Path of Building has nothing on Darkness yet. These are the lines that add to what
--- an attack spends; bridge.lua says what that does, and when.
-local DARK = {
+-- Lines Path of Building can't read yet, or reads in part. What an attack does with
+-- the Darkness it spends, and when enemies are on High Alert, is in bridge.lua.
+local function tag(var, neg) return { type = "Condition", var = var, neg = neg } end
+local OURS = {
 	{ "^%+([%d%.]+) to maximum darkness$", function(n)
-		return { "Multiplier:Darkness", "BASE", n } end },
+		return { { "Multiplier:Darkness", "BASE", tonumber(n) } } end },
 	{ "^skills that consume darkness count as consuming ([%d%.]+)%% increased amount of darkness$", function(n)
-		return { "Multiplier:DarknessCounts", "BASE", n } end },
+		return { { "Multiplier:DarknessCounts", "BASE", tonumber(n) } } end },
 	{ "^([%d%.]+)%% increased chaos damage per darkness spent in the last 8 seconds up to ([%d%.]+)%%$", function(n, most)
-		return { "ChaosDamage", "INC", n, "", { type = "Multiplier", var = "DarknessSpent", limit = most, limitTotal = true } } end },
+		return { { "ChaosDamage", "INC", tonumber(n), "",
+			{ type = "Multiplier", var = "DarknessSpent", limit = tonumber(most), limitTotal = true } } } end },
+	-- it turns physical damage to cold by itself, but leaves out that the strike is Empowered
+	{ "^ambushing strikes are lunaris boosted$", function()
+		return { { "Condition:LunarisBoosted", "FLAG", true, "",
+			{ type = "SkillType", skillType = SkillType.Strike }, tag("InStealth") } } end },
+	-- other boosts come every few strikes, so this is for those that each strike has
+	{ "^empowered attacks gain ([%d%.]+)%% of (%a*) ?damage as extra (%a+) damage$", function(n, from, to)
+		local function big(w) return w:sub(1, 1):upper() .. w:sub(2) end
+		return { { big(from) .. "DamageGainAs" .. big(to), "BASE", tonumber(n), "", ModFlag.Attack, 0, tag("LunarisBoosted") } } end },
+	-- life lost to other damage is doubled until that much is gone: the other dagger
+	-- sees to that, unless its hits leave Corrupted Blood too
+	{ "^ambushing hits with this weapon inflict corrupted blood on hit equal to ([%d%.]+)%% of damage dealt$", function(n)
+		return { { "Damage", "MORE", tonumber(n), "", ModFlag.Hit, 0, tag("{Hand}Attack"), tag("InStealth"), tag("DualWielding"),
+				{ type = "MultiplierThreshold", var = "BloodDaggers", threshold = 1, upper = true } },
+			{ "Multiplier:BloodDaggers", "BASE", 1 } } end },
 }
-local function withDarkness(parse, cache)
+local function withOurs(parse, cache)
 	return function(line, ...)
 		local low = line:lower()
-		if low:find("darkness", 1, true) then
-			for _, d in ipairs(DARK) do
-				local n, most = low:match(d[1])
-				if n then
-					return { modLib.createMod(unpack(d[2](tonumber(n), tonumber(most)))) }
-				end
+		for _, o in ipairs(OURS) do
+			local got = { low:match(o[1]) }
+			if got[1] then
+				local mods = o[2](unpack(got))
+				for i, m in ipairs(mods) do mods[i] = modLib.createMod(unpack(m)) end
+				return mods
 			end
+		end
+		local said = low:match("^(.+) against high alert enemies$")
+		if said then
+			local mods, rest = parse(line:sub(1, #said), ...)
+			for _, m in ipairs(mods or {}) do m[#m + 1] = tag("HighAlert") end
+			return mods, rest
 		end
 		return parse(line, ...)
 	end, cache
@@ -84,7 +106,7 @@ function loadfile(name)
 	if not text then return nil, "cannot open " .. name end
 	local chunk, wrong = load(text, "@" .. name)
 	if chunk and clean(name) == "Modules/ModParser.lua" then
-		return function(...) return withDarkness(chunk(...)) end
+		return function(...) return withOurs(chunk(...)) end
 	end
 	return chunk, wrong
 end

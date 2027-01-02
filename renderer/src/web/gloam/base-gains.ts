@@ -35,7 +35,7 @@ export function rankBases(
 const SAYS: Array<[RegExp, string]> = [
   [
     /Lunaris Boosted/,
-    "all physical damage of your ambushing strikes turns to cold. Good for a build that freezes, but Impale stores physical damage only",
+    "all physical damage of your ambushing strikes turns to cold, and each of them counts as Empowered, which a support such as Rakiata's Flow asks for. Impale stores physical damage only",
   ],
   [
     /Break .*Armour/,
@@ -50,7 +50,7 @@ const SAYS: Array<[RegExp, string]> = [
   [/additional Impale/, "more stored damage comes out with each hit"],
 ];
 /** the engine counts these for attacks that ambush, so with Eclipse */
-const FOR_AMBUSH = /Lunaris Boosted|Lucky/;
+const FOR_AMBUSH = /Lunaris Boosted|Lucky|Corrupted Blood/;
 export const isCounted = (lines: string[], ambush?: boolean) =>
   Boolean(ambush) && lines.some((l) => FOR_AMBUSH.test(l));
 export const sayBuiltIn = (lines: string[]) =>

@@ -774,6 +774,59 @@ describe("the damage engine", () => {
       expect(start(eclipsed, tree).own).toBeCloseTo(s.own, 6);
     });
 
+    it("reads the lines of daggers and passives that it can't by itself", () => {
+      const dagger = (slot: string, base: string, built: string) => ({
+        slot: `Set I ${slot} hand`,
+        text: `Item Class: Daggers\r\nRarity: Rare\r\nGale Thorn\r\n${base}\r\n--------\r\nPhysical Damage: 26-39\r\nCritical Hit Chance: 15.00%\r\nAttacks per Second: 1.80\r\n--------\r\nItem Level: 80\r\n--------\r\n${built}${built ? " (implicit)\r\n--------\r\n" : ""}+20 to Dexterity\r\n`,
+      });
+      const LUNARIS = "Ambushing Strikes are Lunaris Boosted";
+      const BLOOD =
+        "Ambushing Hits with this Weapon inflict Corrupted Blood on\r\nHit equal to 30% of Damage dealt";
+      const hiding = eclipsed
+        .replace(/SkillGemWhirlingBlades/g, "SkillGemShroud")
+        .replace(/WhirlingBlades/g, "Shroud")
+        .replace(/Whirling Blades/g, "Shroud");
+      const wear = (
+        main: string,
+        off: string,
+        list: string[] = [],
+        xml = eclipsed,
+      ) => {
+        const s = named(
+          pob.ask({
+            do: "open",
+            xml,
+            worn: [
+              dagger("main", "Honed Dagger", main),
+              dagger("off", "Honed Dagger", off),
+            ],
+            enemy: "Pinnacle",
+          }).skills,
+          "Shadow Assault",
+        );
+        const at = { group: s.group, active: s.active };
+        return { own: s.own, adds: pob.ask({ do: "lines", ...at, list }) };
+      };
+      const lines = [
+        "Empowered Attacks deal 16% increased Damage",
+        "Empowered Attacks Gain 16% of Damage as Extra Cold Damage",
+        "30% increased Damage against High Alert Enemies",
+      ];
+      const plain = wear("", "", lines);
+      const moon = wear(LUNARIS, "", lines);
+      // none of these skills goes into stealth, so nobody is on High Alert
+      expect(plain.adds).toEqual([0, 0, 0]);
+      expect(moon.adds[2]).toBe(0);
+      const all = wear(LUNARIS, "", lines, hiding).adds;
+      for (const n of [...moon.adds.slice(0, 2), ...all])
+        expect(n).toBeGreaterThan(0.01);
+      // one dagger's Corrupted Blood is used up by the other's hits
+      const blood = wear("", BLOOD).own / plain.own;
+      expect(blood).toBeGreaterThan(1.1);
+      expect(blood).toBeLessThan(1.3);
+      expect(wear(BLOOD, BLOOD).own).toBeCloseTo(plain.own, 6);
+    });
+
     it("counts a boost that comes every few seconds for its share", () => {
       // a boosted strike turns the enemy's resistance around with this one
       const gems = fs.readFileSync(path.join(__dirname, "pob-import.txt"));
