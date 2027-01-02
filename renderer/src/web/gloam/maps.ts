@@ -291,6 +291,8 @@ export interface WaystoneRead {
   dangers: Danger[];
   /** the mods nothing was said about */
   others: Array<{ text: string; ref: string }>;
+  /** what its damage mods make of a hit when they come together, 0.8 = 80% more */
+  together?: number;
   title: string;
   tone: "good" | "mid" | "low";
   why: string;
@@ -334,6 +336,39 @@ export function paysOf(item: ParsedItem): string[] {
       ? ["better rewards from Abyss Pits"]
       : []),
   ];
+}
+
+/**
+ * How much harder a physical hit lands with every damage mod on it, and how much of
+ * that is there only because they multiply each other. null with fewer than two such
+ * mods, or when a resistance isn't known.
+ */
+export function hitsTogether(
+  stats: Array<{ ref: string; value: number }>,
+  res: GloamConfig["res"],
+  ci = false,
+): { more: number; over: number } | null {
+  const sum = (ref: string) =>
+    stats.reduce((n, s) => n + (s.ref === ref ? s.value : 0), 0);
+  const all = sum("#% increased Monster Damage") / 100;
+  const pen = sum("Monster Damage Penetrates #% Elemental Resistances");
+  const cap = RES_CAP - sum("#% maximum Player Resistances");
+  const extras = stats.flatMap(({ ref, value }) => {
+    const el = /^Monsters deal #% of Damage as Extra (\w+)$/
+      .exec(ref)?.[1]
+      .toLowerCase() as (typeof ELEMENTS)[number] | undefined;
+    return !el || (ci && el === "chaos") ? [] : [{ el, value: value / 100 }];
+  });
+  if (!extras.length || extras.some((x) => res[x.el] == null)) return null;
+  const through = (el: (typeof ELEMENTS)[number], top: number, p: number) =>
+    1 - (Math.min(top, res[el]!) - (el === "chaos" ? 0 : p)) / 100;
+  const added = (top: number, p: number) =>
+    extras.reduce((n, x) => n + x.value * through(x.el, top, p), 0);
+  const parts =
+    extras.length + Number(all > 0) + Number(pen > 0) + Number(cap < RES_CAP);
+  if (parts < 2) return null;
+  const more = (1 + all) * (1 + added(cap, pen)) - 1;
+  return { more, over: more - all - added(RES_CAP, 0) };
 }
 
 export function readWaystone(
@@ -603,7 +638,13 @@ export function readWaystone(
     if (!s?.hard) add("No revives", "One death ends the map.", 1.5);
   }
   dangers.sort((a, b) => b.weight - a.weight);
-  const total = dangers.reduce((a, d) => a + d.weight, 0);
+  const hits = hitsTogether(
+    statsOf(item).filter((x) => rules[x.ref] !== "fine"),
+    res,
+    s?.ci,
+  );
+  const total =
+    dangers.reduce((a, d) => a + d.weight, 0) + (hits ? hits.over * 10 : 0);
   const base = {
     tier: item.mapTier ?? null,
     slots,
@@ -611,10 +652,12 @@ export function readWaystone(
     revives,
     dangers,
     others,
+    ...(hits && { together: hits.more }),
   };
   if (item.isUnidentified) {
     return {
       ...base,
+      together: undefined,
       dangers: [],
       others: [],
       tone: "mid",

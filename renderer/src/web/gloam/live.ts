@@ -464,7 +464,13 @@ export const useLive = createGlobalState(() => {
       }
       if (isWaystone(i)) {
         const w = waystoneFor(AppConfig().gloam, i);
-        const worst = w.dangers.slice(0, 2).map((d) => d.text);
+        // one number for all its damage says more than two of the mods
+        const worst = [
+          ...(w.together && w.together >= 0.4
+            ? [`hits ${Math.round(w.together * 100)}% harder`]
+            : []),
+          ...w.dangers.map((d) => d.text),
+        ].slice(0, 2);
         const p = price.value;
         if (
           !style.ssf &&

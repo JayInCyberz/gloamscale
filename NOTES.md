@@ -1,3 +1,8 @@
+**1.366: What a waystone's damage mods do together**
+
+- A waystone with several damage mods now says what they make of a hit together at your resistances ("hits 63% harder"), on the tag and on the Item page. Before, each mod was judged alone, though they multiply each other; the verdict counts that now.
+- A waystone that is too risky for you also says how much Power of troops a commander needs to run it for you. Item page.
+
 **1.365: Beckoned Warlords as a farm**
 
 - New under Where to farm: "Beckoned Warlords, for signets". It needs no currency to start, only an army bought with gold. Ten logged castles made 9.7 divines an hour with the maps for Supplies counted in; the figure follows the prices of signets and Bloodvials.
