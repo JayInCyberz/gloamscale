@@ -1,3 +1,8 @@
+**1.319: Quality for your skill gems**
+
+- **Quality for your skills.** Gems and jewels lists what 20% quality adds to each of your skill gems, in the game's own words ("Gains 20% of damage as Chaos damage"), what it does for your damage, and the price of the Gemcutter's Prisms it takes. Gems the build you follow puts quality on are marked.
+- When quality on a gem raises your main damage, it also takes part in "Most for your money" and "What to buy with your money".
+
 **1.318: Try any unique by its name**
 
 - Gear what-if: type the name of any unique and try it on with middle rolls, next to other pieces, without having one. It shows its price and a button to the trade site, and says when you need a higher level for it. Uniques whose stats differ from one to the next still need to be pasted.

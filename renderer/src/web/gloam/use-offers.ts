@@ -29,6 +29,7 @@ import { bundleFor, fewOf } from "./together";
 import { uniqueLink } from "./trade-link";
 import { useLeagues } from "@/web/background/Leagues";
 import { ownName, sayLack } from "./lacks";
+import { FULL, PRISM, rankQuality } from "./gem-quality";
 import { rankSure } from "./sure";
 import { loadPieceData } from "./pieces";
 import { rankUniques, uniqueIn } from "./unique-fit";
@@ -178,6 +179,11 @@ export const useOffers = createGlobalState(() => {
       ? rankCatalysts(cfg.value, itemEx, cfg.value.budgetEx || 1)
       : { slots: [], left: 0 },
   );
+  const prisms = computed(() =>
+    trying.value || !cfg.value.character?.code
+      ? rankQuality(cfg.value, itemEx)
+      : { rows: [], left: 0 },
+  );
   /** what each piece says, for trying it without one of its mods */
   const texts = shallowRef<Record<string, string>>({});
   watch(
@@ -216,6 +222,7 @@ export const useOffers = createGlobalState(() => {
       swaps.value.left +
       (points.value?.left ?? 0) +
       quality.value.left +
+      prisms.value.left +
       sure.value.left +
       (trying.value ? crafts.left.value : 0),
   );
@@ -266,6 +273,22 @@ export const useOffers = createGlobalState(() => {
             ]
           : [];
       }),
+      ...prisms.value.rows.flatMap((r): Bid[] =>
+        r.ex != null && r.main && r.ex <= (cfg.value.budgetEx || 1)
+          ? [
+              {
+                id: `prism-${r.name}`,
+                slot: `Quality on ${r.name}`,
+                name: PRISM,
+                price: fmtEx(r.ex),
+                ex: r.ex,
+                gain: { damage: r.main, survival: null, whole: true },
+                put: ["socket", { ...r.at, on: r.name, quality: FULL }],
+                about: `About ${r.prisms} of them take it to 20%: ${r.adds.join(", ")}.${r.has == null ? " The app hasn't read this gem, so look at what it has first." : ""}`,
+              },
+            ]
+          : [],
+      ),
       ...uniques.value.rows.map((r) => ({
         id: `unique-${r.name}`,
         slot: r.slot,
