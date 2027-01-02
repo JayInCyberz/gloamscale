@@ -1,3 +1,7 @@
+**1.336: The loot filter knows your best weapon base**
+
+- **The loot filter knows the weapon base that fits you best.** When one weapon base does far more for your build than any other, such as a Crescent Dagger with Rakiata's Flow, the filter lights it up in every rarity: a magic or rare one may do right away, and a white one is there to craft on. The app works it out when "What to fix" opens and keeps it until your build changes. The Loot page lists it, and a filter you saved before writes itself again; reload it in the game.
+
 **1.335: Lineage supports as a next buy**
 
 - **Lineage supports as a next buy.** The supports that drop only once in a while, such as Uruk's Smelting or Rakiata's Flow, were never offered under "Most for your money", because the app took all of them for too expensive. On the currency exchange some cost no more than a good rune. Now one is offered when it has a price, fits your money, fits your main skill and isn't on another skill of yours yet, since you can have each of them only once. The shopping list and the Item page of a Jeweller's Orb count them too.

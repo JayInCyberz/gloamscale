@@ -35,6 +35,30 @@ export interface FairWeapon {
   /** what its own line does, in words */
   says?: string;
 }
+/** less than this over what you hold is no reason to look for another */
+const BETTER = 0.1;
+/** Weapon bases worth picking up in any rarity, because their own line does far more
+ * for your build; undefined while they aren't all worked out */
+export function specialBases(
+  cfg: GloamConfig,
+  slots: string[],
+): string[] | undefined {
+  const held = slots.filter((slot) =>
+    cfg.worn.some(
+      (w) =>
+        w.slot === slot &&
+        w.rarity !== "Unique" &&
+        roleOf(w.category ?? "") === "hit",
+    ),
+  );
+  const fair = held.map((slot) => fairWeapon(cfg, slot));
+  if (fair.includes(undefined)) return undefined;
+  return [
+    ...new Set(
+      fair.flatMap((f) => (f?.base && f.more >= BETTER ? f.base : [])),
+    ),
+  ].sort();
+}
 /** from here on the base is worth asking for: fewer are on sale */
 const CLEARLY = 1.25;
 

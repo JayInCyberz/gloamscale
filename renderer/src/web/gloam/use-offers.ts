@@ -2,7 +2,7 @@
 import { whole } from "./words";
 import { computed, shallowReactive, shallowRef, watch } from "vue";
 import { createGlobalState } from "@vueuse/core";
-import { AppConfig } from "../Config";
+import { AppConfig, saveConfig } from "../Config";
 import { anoints, loadAnoints, pickAnoints, rankAnoints } from "./anoint";
 import { Bid, gainOf, sayGain, pickOne, rankBids, survivalOf } from "./gains";
 import { PER_PIECE, rankCatalysts } from "./catalysts";
@@ -15,6 +15,7 @@ import {
   rankRunes,
 } from "./rune-swaps";
 import { helpOf } from "./buff-fit";
+import { specialBases } from "./fair-weapon";
 import {
   attributesOf,
   lacksOf,
@@ -39,7 +40,7 @@ import { rankUniques, uniqueIn } from "./unique-fit";
 import { wornText } from "./open-item";
 import type { ShopResult } from "./shop";
 import { stepSurvival } from "./step-gains";
-import { costOf, inText, suggest } from "./suggest";
+import { costOf, HANDS, inText, suggest } from "./suggest";
 import { aOrAn } from "./words";
 import { useCraft } from "./use-craft";
 import { useCraftTries } from "./use-craft-tries";
@@ -70,6 +71,18 @@ export const useOffers = createGlobalState(() => {
       helpOf(cfg.value),
     );
   });
+  // the loot filter lights these up too; kept, so it stays the same after a start
+  watch(
+    () => specialBases(cfg.value, HANDS)?.join("|"),
+    (now) => {
+      const { loot, charId } = cfg.value;
+      const was = loot.special?.char === charId ? loot.special.bases : [];
+      if (now === undefined || now === was.join("|")) return;
+      loot.special = now ? { char: charId, bases: now.split("|") } : undefined;
+      saveConfig();
+    },
+    { immediate: true },
+  );
   const me = computed(() => meOf(cfg.value));
   const lives = computed(() => stepSurvival(steps.value, me.value));
 

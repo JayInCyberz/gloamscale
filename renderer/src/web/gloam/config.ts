@@ -273,6 +273,8 @@ export interface LootConfig {
   lifts?: Lifts;
   /** white bases you picked to craft on, from this item level */
   crafts?: { bases: string[]; level: number };
+  /** weapon bases that do far more for your build, as last worked out */
+  special?: { char: GloamConfig["charId"]; bases: string[] };
   /** the game's folder, when it is not in the usual place */
   folder: string;
   /** why the app could not write it by itself; gone after a save that worked */
