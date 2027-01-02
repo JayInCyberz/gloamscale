@@ -18,6 +18,8 @@ export const builtInto = (item: ParsedItem) =>
 
 export interface Typical {
   lines: string[];
+  /** as the game would copy it */
+  text: string;
   gain: Gain;
   /** what all of them do on average */
   mean: Gain;
@@ -62,7 +64,7 @@ export function typicalOf(
     if (!text) return [];
     const gain = putOn(cfg, slot, text);
     waits ||= gain === undefined;
-    return gain ? [{ lines, gain }] : [];
+    return gain ? [{ lines, text, gain }] : [];
   });
   if (waits) return undefined;
   if (known.length < like.length) return null;

@@ -11,6 +11,7 @@ import {
   xmlOf,
 } from "../../../main/src/pob/engine";
 import {
+  type EngineChange,
   type EngineLack,
   type EngineSkill,
   type EngineVitals,
@@ -535,6 +536,36 @@ describe("the damage engine", () => {
     expect(life).toBeGreaterThan(gone as number);
     expect(past).toBe(false);
     expect(pob.ask({ do: "inside", ...at, list: slots })).toEqual(all);
+  });
+
+  it("tries several changes on top of each other", () => {
+    const { skills } = open(xmlOf(read("pob-import.txt")));
+    const { group, active } = named(skills, "Shadow Assault");
+    const at = { group, active };
+    const cold: EngineChange = [
+      "wear",
+      { slot: "Left ring", text: ring("Adds 20 to 30 Cold Damage to Attacks") },
+    ];
+    const rune: EngineChange = [
+      "rune",
+      { slot: "Helmet", rune: "Perfect Body Rune", more: true },
+    ];
+    const point: EngineChange = ["instil", "Defiance"];
+    const none: EngineChange = ["instil", "No such point"];
+    const [nothing, a, b, c, all, broken] = pob.ask({
+      do: "togetherGuard",
+      ...at,
+      list: [[], [cold], [rune], [point], [rune, cold, point], [rune, none]],
+    }) as number[];
+    expect(nothing).toBe(0);
+    expect(b).toBeGreaterThan(0);
+    expect(c).toBeGreaterThan(0);
+    expect(all).toBeGreaterThan(a + b);
+    expect(broken).toBe(false);
+    const [wear] = pob.ask({ do: "compare", ...at, list: [[cold[1]]] });
+    const [same, as] = pob.ask({ do: "together", ...at, list: [[cold], []] });
+    expect(same).toBeCloseTo(wear as number, 9);
+    expect(as).toBe(0);
   });
 
   it("instils another passive point in the amulet", () => {

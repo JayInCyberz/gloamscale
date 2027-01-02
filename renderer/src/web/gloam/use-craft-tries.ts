@@ -95,7 +95,7 @@ export const useCraftTries = createGlobalState(() => {
   const rows = computed(() =>
     rankCrafts(
       tried.value.flatMap(({ typical, ...p }) =>
-        typical ? [{ ...p, gain: typical.mean }] : [],
+        typical ? [{ ...p, gain: typical.mean, text: typical.text }] : [],
       ),
     ),
   );

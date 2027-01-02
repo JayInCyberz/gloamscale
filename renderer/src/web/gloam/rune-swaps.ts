@@ -31,6 +31,8 @@ export interface RuneSlot {
   slot: string;
   /** what comes out; null when the socket is empty */
   out: { rune: string; does: string } | null;
+  /** the socket it is in, from 1 */
+  at?: number;
   /** the best first; none when yours is the best */
   tries: RuneTry[];
   /** runes of yours in this piece that no number can show */
@@ -329,6 +331,7 @@ export function rankRunes(
       {
         slot,
         out: none ? null : { rune: from.rune, does: from.does },
+        at: from.at,
         tries: worthBuying(tries),
         blind: blind.map(({ rune, does }) => ({ rune, does })),
       },

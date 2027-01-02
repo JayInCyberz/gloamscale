@@ -366,12 +366,13 @@ local function inside(slot)
 	return out
 end
 --- A rune in an empty socket of what you wear: { slot, rune }, or in the place of
---- the one in socket `at`; "None" takes that one out
+--- the one in socket `at`; "None" takes that one out. `more`: a socket is added first
 local function rune(p)
 	local tab = build.itemsTab
 	local old, slot = worn(p.slot)
 	if not old or p.rune ~= "None" and not data.itemMods.Runes[p.rune] then return nil end
 	local item = new("Item"):Item(old:BuildRaw())
+	if p.more then item.itemSocketCount = (item.itemSocketCount or 0) + 1 end
 	local free = p.at
 	for i = p.at and 0 or item.itemSocketCount or 0, 1, -1 do
 		if not item.runes[i] or item.runes[i] == "None" then free = i end
@@ -465,6 +466,22 @@ local function grow(list, class)
 			spec.allocNodes[id] = nil
 		end
 	end
+end
+
+--- Several changes on top of each other: { { "wear", piece }, { "rune", swap }, ... }
+local CHANGE = { wear = function(p) return wear({ p }) end, rune = rune, catalyse = catalyse,
+	instil = instil, socket = socket }
+local function together(list, group)
+	local undo = {}
+	local function back()
+		for i = #undo, 1, -1 do undo[i]() end
+	end
+	for _, c in ipairs(list) do
+		local off = CHANGE[c[1]](c[2], group)
+		if not off then back() return nil end
+		undo[#undo + 1] = off
+	end
+	return back
 end
 
 -- ----------------------------------------------------------- staying alive
@@ -622,6 +639,8 @@ function DO.rebase(a) return each(a, rebase) end
 function DO.rebaseGuard(a) return each(a, rebase, true) end
 function DO.catalyse(a) return each(a, catalyse) end
 function DO.catalyseGuard(a) return each(a, catalyse, true) end
+function DO.together(a) return each(a, together) end
+function DO.togetherGuard(a) return each(a, together, true) end
 function DO.inside(a)
 	local out = {}
 	for i, slot in ipairs(a.list) do out[i] = inside(slot) end

@@ -29,6 +29,7 @@
       you wear there. “Read your gear in” at the top of this page takes them
       from the game.
     </p>
+    <buy-together v-if="canTry && trying && !left" />
     <p v-if="!bids.length" class="text-gray-400">
       {{
         offers
@@ -161,6 +162,7 @@ import { glyphOfSlot } from "@/web/ui/art";
 import { computed } from "vue";
 import { Bid, byThePiece, sayGain, sayRate } from "./gains";
 import { AppConfig } from "../Config";
+import BuyTogether from "./BuyTogether.vue";
 import SwitchedOff from "./SwitchedOff.vue";
 import { attributesOf, engine, sayTrouble } from "./full-damage";
 import { slotWords } from "./build";

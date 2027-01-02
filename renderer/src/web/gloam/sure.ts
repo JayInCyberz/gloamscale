@@ -82,6 +82,8 @@ export interface SureTry {
   /** how many mods it picks from, and the one that would hurt most */
   of: number;
   worst: { mod: string; gain: Gain };
+  /** the piece with it on, and the mod gone that hurts neither most nor least */
+  text: string;
 }
 
 /** Numbers of the whole weapon stay as they are when a mod goes: without them it
@@ -160,7 +162,7 @@ export function rankSure(
       return damage == null || survival == null ? null : { damage, survival };
     };
     const now = on(text);
-    const lost = outs.map((o) => ({ mod: o.mod, then: on(o.text) }));
+    const lost = outs.map((o) => ({ ...o, then: on(o.text) }));
     if (!now || lost.some((l) => !l.then)) return [];
     const since = (then: { damage: number; survival: number }) => ({
       damage: (1 + then.damage) / (1 + now.damage) - 1,
@@ -172,13 +174,16 @@ export function rankSure(
       const gain = then && since(then);
       return gain && both(gain) > SEEN ? [{ ...p, gain }] : [];
     });
-    const costs = lost.map(({ mod, then }) => ({
+    const costs = lost.map(({ mod, text, then }) => ({
       mod,
+      text,
       ...since(then!),
     }));
     const mean = (k: "damage" | "survival") =>
       costs.reduce((a, c) => a + c[k], 0) / costs.length;
-    const bad = [...costs].sort((a, b) => both(a) - both(b))[0];
+    const byCost = [...costs].sort((a, b) => both(a) - both(b));
+    const bad = byCost[0];
+    const mid = byCost[Math.floor(byCost.length / 2)];
     return picks.map((p) => ({
       slot: w.slot,
       name: p.name,
@@ -190,6 +195,7 @@ export function rankSure(
         whole: code,
       },
       of: costs.length,
+      text: withMod(mid.text, p.lines),
       worst: {
         mod: bad.mod,
         gain: {
