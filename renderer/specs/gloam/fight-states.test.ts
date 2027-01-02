@@ -67,6 +67,20 @@ it("says which gems or damage of yours bring it about", () => {
     "Frost Wall",
   ]);
   expect(by("conditionEnemyMaimed")).toEqual(["Maim"]);
+  // one that only makes a freeze last longer
+  const longer = {
+    links: { "Deep Freeze": [["Freeze"], []] },
+    supports: {
+      "Deep Freeze": [
+        "Supports any Skill that Hits, causing Freeze it inflicts to last longer.",
+        [],
+      ],
+    },
+  } as never;
+  const deep = {
+    character: { skills: [{ name: "Frostbolt", supports: ["Deep Freeze"] }] },
+  } as never;
+  expect(broughtBy("conditionEnemyFrozen", deep, longer, null)).toEqual([]);
   // four in a hundred is no fire build
   expect(by("conditionEnemyIgnited")).toEqual([]);
   expect(by("conditionLowLife")).toEqual([]);

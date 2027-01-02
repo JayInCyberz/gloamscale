@@ -135,6 +135,9 @@ const BY: Record<string, [word: string, type?: string]> = {
 };
 /** of a skill's damage, before its type is called "yours" */
 const SHARE = 0.1;
+/** a support that only does more with it once something else brought it about */
+const AFTER =
+  /it inflicts to (?:be|last)|making its \w+ more effective|inflict more potent|inflicted Ignites to deal more|targets affected by|making you harder|^(?!.*to (?:powerfully )?Break Armour).*fully break/i;
 /** What of your own build can bring it about: gems, passives and uniques by name, or
  * the damage of the skill the app goes by. Empty when nothing known does. */
 export function broughtBy(
@@ -152,7 +155,8 @@ export function broughtBy(
   ]);
   const from = [...new Set(gems)].filter(
     (n) =>
-      data.links[n]?.[0].includes(word) || data.brings?.[n]?.includes(word),
+      (data.links[n]?.[0].includes(word) || data.brings?.[n]?.includes(word)) &&
+      !AFTER.test(data.supports?.[n]?.[0] ?? ""),
   );
   const types = skill?.types ?? {};
   const all = Object.values(types).reduce((a, b) => a + b, 0);

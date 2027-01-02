@@ -95,6 +95,7 @@
     </div>
 
     <div class="flex flex-col gap-5">
+      <app-news />
       <section data-test="quick">
         <h3 class="font-poe-sc mb-1 text-lg text-gray-100">Your pages</h3>
         <div :class="$style.quick">
@@ -183,6 +184,7 @@ import { go, keyOf, PAGE_ART, show } from "./nav";
 import AskBox from "./AskBox.vue";
 import { isOn, runeTrip } from "./plan";
 import NowBox from "./NowBox.vue";
+import AppNews from "./AppNews.vue";
 import TonightPlan from "./TonightPlan.vue";
 import { goalOf, isFree, suggest } from "./suggest";
 import { inOrder } from "./tree";
