@@ -1,3 +1,7 @@
+**1.377: Thirteen uniques the app did not know**
+
+- Thirteen unique pieces of gear were missing from the app's list of what a unique can roll, because their base had changed in a patch: Beetlebite, Irongrasp, Killjoy, Midnight Braid, Oaksworn, Hand of Wisdom and Action, Pillar of the Caged God, Pragmatism, Seeing Stars, The Surrender, Umbilicus Immortalis, Voll's Protector and Zerphi's Serape. They can now be told apart before you identify them, tried on your character and suggested like the others.
+
 **1.376: Seventeen coin mods that were missing**
 
 - Seventeen mods of Prospero's Coins were missing from the app, among them "+1 to Level of all Skills with a Dexterity requirement" and the two that pin enemies and keep them from acting. They are ranked now and read right when you copy a coin.
