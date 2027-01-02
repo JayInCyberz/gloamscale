@@ -20,7 +20,7 @@ import { spareSpirit } from "./spirit-buffs";
 import { SPIRIT_GEMS } from "./spirit-gems";
 import { SKILL_ROWS, SUPPORT_ROWS } from "./skill-data";
 import { needRes, styleOf } from "./style";
-import { CATEGORY, type Want } from "./suggest";
+import { CATEGORY, type Suggestion, type Want } from "./suggest";
 import {
   type About,
   type Heard,
@@ -70,6 +70,8 @@ export interface Input {
   mods: RawMod[];
   /** every support that adds damage, best first; undefined while it is worked out */
   supports?: string[];
+  /** what What to fix has for it, where the engine has put a number on it */
+  steps?: Suggestion[];
 }
 export interface Answer {
   /** what your own numbers say about it */
@@ -572,6 +574,24 @@ export function answerFor(i: Input): Answer {
       title: `${name}, a buff that takes Spirit`,
       why: `${SKILL_ROWS[name]?.[3] ?? ""}${free == null ? "" : free >= 30 ? ` You have ${free} Spirit free.` : " You have no Spirit free for it now."}`.trim(),
       art: name,
+    });
+  }
+
+  // ---- a better weapon, a rune in it, a higher gem
+  for (const s of trouble.damageMods ? (i.steps ?? []) : []) {
+    // added damage on a ring is a row of its own below
+    if (!s.more || s.more < 0.005 || (s.want && !/^Set /.test(s.want.slot)))
+      continue;
+    rows.push({
+      id: s.id,
+      where: s.id.startsWith("gem-") ? "Skills and gems" : "Gear",
+      title: s.title,
+      why: s.why,
+      effect: `${signed(s.more)} damage`,
+      worth: Math.min(s.more, 2) + s.more * 0.3,
+      buy: s.buy,
+      art: s.buy,
+      find: s.want,
     });
   }
 

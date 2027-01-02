@@ -2,6 +2,7 @@
 // The words of the tips are by hand, from the game's own texts (skill-data.ts) and
 // the rules in mechanics.ts; how much each thing does for you is worked out on your
 // own build in answer.ts. No Vue here, so it can be tested alone.
+import { aOrAn } from "./words";
 import type { EngineVitals } from "@ipc/engine";
 import type { Element } from "./config";
 import type { Place } from "./nav";
@@ -426,7 +427,12 @@ export const TROUBLES: Trouble[] = [
         ),
       ...layersTip(a),
       ...(a.hurt && a.hurt !== "physical"
-        ? [flask(`Wear a ${SPARK[a.hurt][0]}`, `It gives ${SPARK[a.hurt][1]}.`)]
+        ? [
+            flask(
+              `Wear ${aOrAn(SPARK[a.hurt][0])}`,
+              `It gives ${SPARK[a.hurt][1]}.`,
+            ),
+          ]
         : []),
       flask(
         "Keep a life flask of your level, and press it before you are low",
@@ -852,7 +858,7 @@ export const TROUBLES: Trouble[] = [
       )[a.ailment ?? "freeze"];
       const now = el && a.res[el];
       return [
-        flask(`Wear a ${it.charm}`, it.does),
+        flask(`Wear ${aOrAn(it.charm)}`, it.does),
         ...(el && el !== "chaos" && now != null && now < 75
           ? [
               gear(
