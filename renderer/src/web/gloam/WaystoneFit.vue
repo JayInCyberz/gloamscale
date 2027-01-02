@@ -10,6 +10,11 @@
         }"
         >{{ way.title }}</b><span class="text-gray-300">. {{ way.why }}</span>
     </p>
+    <p v-if="way.together" class="tnum" data-test="together">
+      All of it together: a hit lands about
+      {{ Math.round(way.together * 100) }}% harder on you than in a map without
+      these mods.
+    </p>
     <ul v-if="way.dangers.length" class="mt-1">
       <li v-for="d in way.dangers" :key="d.text" class="py-0.5">
         <span :class="d.weight >= 1.5 ? 'text-red-400' : 'text-gray-100'"
@@ -63,6 +68,11 @@
       It pays with {{ pays.join(", ") }}.
     </p>
     <p class="tnum mt-1 text-gray-400">{{ fits }}</p>
+    <p v-if="sent" class="tnum mt-1 text-gray-400" data-test="commander">
+      A commander can run it for you with about
+      {{ sent.toLocaleString("en-US") }} Power of troops.
+      <button :class="$style.link" @click="toWar">How that works</button>
+    </p>
   </section>
 </template>
 
@@ -73,10 +83,11 @@ import type { ParsedItem } from "@/parser";
 import { AppConfig, saveConfig } from "../Config";
 import type { MapRule } from "./config";
 import { paysOf } from "./maps";
-import { go } from "./nav";
+import { go, show } from "./nav";
 import { asked } from "./regex";
 import { markMod, waystoneFor } from "./my-waystone";
 import { useMoney } from "./useMoney";
+import { mapPower } from "./war";
 import { tierLevel, xpShare } from "./xp";
 
 const props = defineProps<{ item: ParsedItem; ex?: number | null }>();
@@ -91,6 +102,14 @@ function say(ref: string, mark: MapRule | null) {
   markMod(cfg.value, ref, mark);
   saveConfig();
 }
+/** what is too risky for you is fine for an army */
+const sent = computed(() => {
+  const { tier, tone } = way.value;
+  return tier && tone !== "good"
+    ? mapPower(tier, props.item.mapDropChance ?? 0, 0)
+    : 0;
+});
+const toWar = () => show({ tab: "farm", view: "paths" }, "war");
 const pays = computed(() => paysOf(props.item));
 const fits = computed(() => {
   const { slots, tier, revives } = way.value;
@@ -112,6 +131,9 @@ const fits = computed(() => {
 </script>
 
 <style lang="postcss" module>
+.link {
+  @apply text-gray-300 underline hover:text-gray-100;
+}
 .mark {
   @apply text-gray-500 hover:text-gray-100 hover:underline;
 }

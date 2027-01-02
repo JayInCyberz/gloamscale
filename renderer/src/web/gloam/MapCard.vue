@@ -33,6 +33,9 @@
     </template>
 
     <template v-if="way">
+      <p v-if="way.together" class="tnum mt-2 leading-tight text-gray-200">
+        Together: hits about {{ Math.round(way.together * 100) }}% harder.
+      </p>
       <ul v-if="way.dangers.length" class="mt-2 flex flex-col gap-1">
         <li v-for="d in way.dangers" :key="d.text" class="leading-tight">
           <b

@@ -24,6 +24,23 @@ describe("a waystone on the Item page", () => {
   const res = { fire: 75, cold: 75, lightning: 75, chaos: 40 };
   const against = (...mods: string[]) =>
     readWaystone(way(...mods), res).dangers.map((d) => d.text);
+  it("says what the damage mods make of a hit together", () => {
+    const low = { fire: 38, cold: 41, lightning: 2, chaos: 16 };
+    const fire = "Monsters deal 30% of Damage as Extra Fire";
+    const light = "Monsters deal 30% of Damage as Extra Lightning";
+    const all = "25% increased Monster Damage";
+    const more = (r: typeof res | typeof low, ...m: string[]) =>
+      readWaystone(way(...m), r).together;
+    // 1.25 x (1 + 0.3 x 0.62 + 0.3 x 0.98)
+    expect(more(low, fire, light, all)).toBeCloseTo(0.85, 2);
+    expect(more(res, fire, light, all)).toBeCloseTo(0.4375, 3);
+    expect(
+      more(res, fire, "Monster Damage Penetrates 15% Elemental Resistances"),
+    ).toBeCloseTo(0.12, 3);
+    // a single mod already says it all
+    expect(more(low, fire)).toBeUndefined();
+    expect(more(low, all)).toBeUndefined();
+  });
   it("judges the mods that come off a bone", () => {
     expect(against("Monsters inflict 1 Grasping Vine on Hit")).toEqual([
       "Grasping vines",
