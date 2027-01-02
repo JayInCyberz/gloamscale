@@ -32,6 +32,12 @@ export const changeText = (c: SheetChange) =>
   c.from == null
     ? `${c.what} ${c.to}${unit(c)}`
     : `${c.what} ${c.from}${unit(c)} to ${c.to}${unit(c)}`;
+const ATTRS = ["Strength", "Dexterity", "Intelligence"];
+/** the attributes only when they change: three more numbers are a lot at once */
+export function titleText(changes: SheetChange[]): string {
+  const news = changes.filter((c) => c.from != null || !ATTRS.includes(c.what));
+  return (news.length ? news : changes).map(changeText).join(", ");
+}
 const cap = (s: string) => s && s[0].toUpperCase() + s.slice(1);
 
 export const useSheet = createGlobalState(() => {
@@ -75,9 +81,7 @@ export const useSheet = createGlobalState(() => {
       (el) => res[el] != null && res[el]! < goalOf(el),
     ).map((el) => `${el} ${goalOf(el) - res[el]!}%`);
     return {
-      title: changes.length
-        ? cap(changes.map(changeText).join(", "))
-        : "Same as before",
+      title: changes.length ? cap(titleText(changes)) : "Same as before",
       text:
         (missing.length ? `Could not read ${missing.join(" or ")}. ` : "") +
         (need.length

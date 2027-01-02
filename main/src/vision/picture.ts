@@ -68,12 +68,13 @@ export function resize(img: RgbaImage, w: number, h: number): RgbaImage {
 
 /** Tesseract reads black text on a white page best, so `ocrPrep` turns a crop
  *  into that. How to pick text out of the background: `channel` 'max' takes
- *  the brightest channel (light text on a dark background); 'minGB' takes
+ *  the brightest channel (light text on a dark background); 'min' the
+ *  darkest, so only white counts on a coloured bar; 'minGB' takes
  *  min(G, B), which keeps pale teal and grey text and drops red, brown and
  *  gold; 'dark' is 255 - max (dark text on a light background). Values from
  *  `lo` to `hi` are stretched to full contrast. */
 export interface Ink {
-  channel: "max" | "minGB" | "dark";
+  channel: "max" | "min" | "minGB" | "dark";
   lo: number;
   hi: number;
   /** Raise `lo` to this crop's own background and lower `hi` to its strongest
@@ -100,7 +101,9 @@ export function ocrPrep(img: RgbaImage, ink: Ink = PLATE_INK): RgbaImage {
         ? Math.min(img.data[o + 1], img.data[o + 2])
         : ink.channel === "dark"
           ? 255 - max
-          : max;
+          : ink.channel === "min"
+            ? Math.min(img.data[o], img.data[o + 1], img.data[o + 2])
+            : max;
   }
   let { lo, hi } = ink;
   if (ink.adaptive) {

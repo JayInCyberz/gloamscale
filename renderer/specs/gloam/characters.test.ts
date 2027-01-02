@@ -18,6 +18,7 @@ import {
   readSheet,
   statsNow,
 } from "@/web/gloam/char-sheet";
+import { titleText } from "@/web/gloam/use-sheet";
 import {
   DEFAULT_WEIGHTS,
   defaultGloam as freshGloam,
@@ -233,7 +234,7 @@ describe("the character panel", () => {
     const got = readSheet(readWords(picture("panel-top.png"), tess, true));
     expect(got).toMatchObject({
       res: { fire: 38, cold: 41, lightning: 2, chaos: 16 },
-      stats: { Life: 1275, EnergyShield: 820 },
+      stats: { Life: 1275, EnergyShield: 820, Str: 49, Dex: 223, Int: 111 },
       unclear: [],
       level: 84,
       className: "Assassin",
@@ -282,6 +283,30 @@ describe("numbers of the panel", () => {
     });
     expect(got.res).toEqual({ chaos: 16 });
     expect(got.unclear).toEqual(["fire"]);
+  });
+  it("takes the attributes only when all three are clear", () => {
+    const read = (int: string) =>
+      readSheet({
+        words: [],
+        rows: [
+          "Strength 49",
+          "Strength 49",
+          "Dexterity 223",
+          "Dexterity 223",
+        ].concat(["Intelligence 111", `Intelligence ${int}`]),
+      });
+    expect(read("111").stats).toEqual({ Str: 49, Dex: 223, Int: 111 });
+    expect(read("11").stats).toEqual({});
+    expect(read("").stats).toEqual({});
+    const cfg = defaultGloam();
+    const { changes } = applySheet(cfg, read("111"));
+    expect(changes.map((c) => c.to)).toEqual([49, 223, 111]);
+    // three more numbers don't go on the tag the first time
+    const life = { what: "life", from: 1, to: 2 };
+    expect(titleText([life, ...changes])).toBe("life 1 to 2");
+    expect(titleText([{ what: "Dexterity", from: 220, to: 223 }])).toBe(
+      "Dexterity 220 to 223",
+    );
   });
   const row = (text: string, y: number) =>
     text.split(" ").map((t, i) => ({

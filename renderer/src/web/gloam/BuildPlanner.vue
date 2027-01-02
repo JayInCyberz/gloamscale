@@ -410,6 +410,7 @@ import ItemArt from "@/web/ui/ItemArt.vue";
 import { AppConfig, saveConfig } from "../Config";
 import { hitsIn } from "./aim";
 import { attrsShort } from "./build";
+import { statsNow } from "./char-sheet";
 import type { SavedPlan } from "./config";
 import { meOf } from "./full-damage";
 import { both, gainOf, sayGain, signed } from "./gains";
@@ -685,15 +686,14 @@ const road = computed(() => {
     const asks = baseOf(
       unique ? (uniqueNamed(goal.name)?.base ?? "") : card.base,
     )?.needs;
-    const stats = cfg.value.character?.stats;
-    const lacks =
-      asks && stats
-        ? attrsShort(
-            { str: asks[0], dex: asks[1], int: asks[2] },
-            stats,
-            cfg.value.worn.find((x) => x.slot === slot)?.mods,
-          )
-        : [];
+    const stats = statsNow(cfg.value);
+    const lacks = asks
+      ? attrsShort(
+          { str: asks[0], dex: asks[1], int: asks[2] },
+          stats,
+          cfg.value.worn.find((x) => x.slot === slot)?.mods,
+        )
+      : [];
     return [
       {
         slot,

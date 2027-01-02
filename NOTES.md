@@ -1,3 +1,10 @@
+**1.249: Your attributes, read off the panel**
+
+- **Your character panel now gives your Strength, Dexterity and Intelligence too**, with the same key or pasted picture as your resistances. They were tried on a real 4K panel, made smaller to six other sizes.
+- With them, gear you check says whether you can wear it ("It needs 121 Dexterity, and you have 97"), also without a build code. Uncut gems say which of your skills can go higher. After new gear, press the key on the panel again.
+- The three only count when all of them are read twice the same. Otherwise the app says nothing about them.
+- **Fix:** a character made from your gear kept using an older life and energy shield after the panel was read again.
+
 **1.248: What you have of each attribute, known or left out**
 
 - **Fix:** with a character made from what you read in, the app took your Strength, Dexterity and Intelligence for 0, since it can't read them. Gear then said you can't wear it ("you have 0, so 121 more Dexterity first"). What isn't known is left out now.
