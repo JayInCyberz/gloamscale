@@ -55,6 +55,7 @@ import { oneMore } from "./one-more";
 import { FLUX_NAMES, fluxOf, fluxOn } from "./flux";
 import { roughly } from "./craft";
 import { aOrAn } from "./words";
+import { skippedIn, spiritOf } from "./skipped";
 
 export { CHAOS_GOAL };
 export const goalOf = (el: Element) => (el === "chaos" ? CHAOS_GOAL : RES_CAP);
@@ -100,7 +101,7 @@ export interface Suggestion {
   /** one more thing it takes, such as the orb for a new socket */
   also?: string;
   /** the page that says which one, or where */
-  on?: "tree" | "gems";
+  on?: "tree" | "gems" | "xp";
   /** the piece you wear in this slot has the answer on its Item page */
   look?: string;
   /** 0.1 = 10% more damage, when the engine worked it out */
@@ -111,6 +112,10 @@ export interface Suggestion {
 
 /** the step that only takes something out, so there is nothing to buy */
 export const SPIRIT_STEP = "spirit-fit";
+export const SKIPPED_STEP = "campaign-skipped";
+/** steps without a trip to the market */
+export const isFree = (s: { id: string }) =>
+  s.id === SPIRIT_STEP || s.id === SKIPPED_STEP;
 export const CATEGORY: Record<string, ItemCategory> = {
   "Helmet": ItemCategory.Helmet,
   "Body armour": ItemCategory.BodyArmour,
@@ -266,6 +271,31 @@ const mod = (key: string, value: number, quality: number): ScoredMod => ({
   demand: 0,
 });
 
+/** campaign bonuses that are still there to fetch */
+function skippedStep(cfg: GloamConfig): Suggestion[] {
+  const found = skippedIn(cfg);
+  if (!found.length) return [];
+  const spots = found.flatMap((s) => s.of);
+  return [
+    {
+      id: SKIPPED_STEP,
+      group: "cheap",
+      gains: [],
+      on: "xp",
+      title: `Look for the ${listed(
+        found.map(({ of: [c] }) =>
+          spiritOf(c) ? "Spirit" : c.gives.replace(/^\+\d+% /, ""),
+        ),
+      )} you may have skipped in the campaign`,
+      why: `${found.map((s) => s.why).join(" ")} Look at ${listed(
+        spots.map((c) => `${c.where} (act ${c.act}, ${c.gives})`),
+      )}.`,
+      because:
+        "It is free and stays for good, and monsters there are no danger to you. Under XP and campaign you can tick off what you have. If you changed gear since you read your panel, or read it in a map, read it again in your hideout first.",
+    },
+  ];
+}
+
 /** resistance you lose with a piece, its runes too */
 const given = (item: WornItem | undefined, el: Element) =>
   item ? resOf(item.mods, el) + (item.runes?.[el] ?? 0) : 0;
@@ -338,6 +368,8 @@ function plan(
   out.push(
     ...attributeSteps(cfg, { level, budget: cfg.budgetEx || 1, priceOf }, now),
   );
+
+  out.push(...skippedStep(cfg));
 
   // buffs that can't all be on, which costs nothing to put right
   const tip = adds?.spirit;

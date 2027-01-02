@@ -1,3 +1,8 @@
+**1.297: Free campaign bonuses you may have skipped**
+
+- What to fix and Home say when your panel shows less Spirit or resistance than the campaign alone gives: then a permanent bonus is still waiting for you, with the place to fetch it. The campaign gives 100 Spirit in all.
+- "What's wrong?" understands more ways of saying it, such as "boss one taps me", "poor single target", "my freeze doesn't work" and "can't afford upgrades".
+
 **1.296: What's wrong? answers about the right skill**
 
 - Fix: "What's wrong?" took "Shroud costs too much mana" or "Shroud cooldown is too long" for a question about Stealth; it answers about mana and cooldowns now.
