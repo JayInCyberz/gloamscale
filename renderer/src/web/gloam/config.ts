@@ -163,6 +163,8 @@ export interface CharacterInfo {
   /** made from what you read in off the game: whose tree and supports it goes
    * by, "" when the tree is your own */
   made?: string;
+  /** what it was made from, see inputsOf; missing before 1.263 */
+  madeOf?: string;
   /** not you but the build on the planner; never saved */
   planned?: true;
 }

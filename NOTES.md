@@ -1,3 +1,7 @@
+**1.263: The character made from your gear keeps up with your level**
+
+- **The character made from your gear keeps up with you.** After a level up, new numbers read off your character panel, or a skill, jewel or coin you read in, it is made again by itself a few seconds later, whatever page is open. Before, only new gear did that, and only while What to fix was open; the level stayed the one it was made at until you pressed "Bring it up to date". Level ups come from the game's log, so that has to be switched on. While you look at another build, yours stays as it is.
+
 **1.262: Pasted builds have a name, and mods read like words**
 
 - **Fix:** a build pasted as a Path of Building code is now named after its skill and class, such as "Shadow Assault Assassin", so two of them can be told apart. Each was called "Pasted build" with a number before; builds you already have keep their name.

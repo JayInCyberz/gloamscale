@@ -87,6 +87,36 @@ export function tune(
 const CARRY =
   "Equipment and Skill Gems have 100% reduced Attribute Requirements";
 
+/** All that goes into it but the build you follow: looking at another build
+ * must not change who you are */
+export function inputsOf(cfg: GloamConfig): string {
+  return JSON.stringify([
+    cfg.level,
+    cfg.res,
+    cfg.panelStats ?? null,
+    cfg.worn.map((w) => [w.slot, w.text]),
+    cfg.readSkills ?? [],
+    cfg.readJewels ?? [],
+    cfg.readCoins ?? [],
+    cfg.readBelt ?? [],
+    cfg.play.main,
+  ]);
+}
+/** Changes when the character has to be made again, "" while it is up to date */
+export function staleSince(cfg: GloamConfig): string {
+  const who = cfg.character;
+  if (who?.made == null) return "";
+  const read = cfg.gearRead;
+  if (read && !read.inMade && read.char === cfg.charId) return `${read.at}`;
+  if (!who.madeOf) return "";
+  const now = inputsOf(cfg);
+  // another build is open now: its tree would take the place of yours
+  return now !== who.madeOf && who.made === madeBy(cfg) ? now : "";
+}
+/** whose tree and supports it goes by, "" when the tree is your own */
+const madeBy = (cfg: GloamConfig) =>
+  ownTree(cfg) ? "" : (cfg.targetTree?.name ?? cfg.guide?.name ?? "");
+
 export async function makeCharacter(
   cfg: GloamConfig,
   data: TreeData,
@@ -163,7 +193,7 @@ export async function makeCharacter(
     belt: cfg.readBelt,
     coins: cfg.readCoins,
     code,
-    made: ownTree(cfg) ? "" : (target?.name ?? guide?.name ?? ""),
+    made: madeBy(cfg),
     ...(main && { main: [main] }),
   };
 }

@@ -8,7 +8,13 @@ import {
   type GloamConfig,
   type TreeSpec,
 } from "@/web/gloam/config";
-import { lacksFor, makeCharacter, tune } from "@/web/gloam/make-char";
+import {
+  inputsOf,
+  lacksFor,
+  makeCharacter,
+  staleSince,
+  tune,
+} from "@/web/gloam/make-char";
 import { ownTree, treeAt } from "@/web/gloam/own-tree";
 import { readBuild, readCharacter } from "@/web/gloam/pob";
 import { needRes, styleOf } from "@/web/gloam/style";
@@ -123,6 +129,24 @@ describe("a character from what was read in", () => {
     expect(back.info.skills.some((s) => s.supports.length)).toBe(true);
     // but the pages don't take them for yours
     expect(info.skills.some((s) => s.supports.length)).toBe(false);
+  });
+  it("is made again after a level up or new numbers, not for another build", async () => {
+    const { cfg } = await state();
+    const made = await makeCharacter(cfg, data, needs(cfg));
+    cfg.character = { ...made, madeOf: inputsOf(cfg) };
+    expect(staleSince(cfg)).toBe("");
+    cfg.level = 93;
+    expect(staleSince(cfg)).not.toBe("");
+    cfg.level = 92;
+    cfg.res.cold = 71;
+    expect(staleSince(cfg)).not.toBe("");
+    // someone else's build is open to look at
+    cfg.targetTree!.name = "Another guide";
+    expect(staleSince(cfg)).toBe("");
+    // a code of your own is never replaced
+    cfg.targetTree!.name = "A guide";
+    delete cfg.character.made;
+    expect(staleSince(cfg)).toBe("");
   });
   it("takes no more points than your level gives", async () => {
     const { cfg } = await state();
