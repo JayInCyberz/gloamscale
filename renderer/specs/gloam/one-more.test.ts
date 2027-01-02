@@ -255,4 +255,15 @@ Adds 6 to 9 Cold damage to Attacks
     expect(names("Topaz Ring", 50)).not.toContain("Essence of Hysteria");
     expect(names("Suede Bracers", 75)).not.toContain("Adaptive Alloy");
   });
+  it("knows the two essences of 1.0.1", () => {
+    const on = (name: string) => essenceMods(name)!.on.map((k) => k.kind);
+    expect(on("Bloodbound Essence")).toContain("Dagger");
+    expect(on("Essence of the Sanguar")).toEqual(["Staff", "Wand"]);
+    expect(whatDoes("Bloodbound Essence")).toContain("every time");
+    // the mod is of level 63
+    const names = (base: string, level: number) =>
+      sureMods(base, level).map((m) => m.name);
+    expect(names("Cinquedea", 62)).not.toContain("Bloodbound Essence");
+    expect(names("Cinquedea", 63)).toContain("Bloodbound Essence");
+  });
 });

@@ -1,3 +1,7 @@
+**1.265: The two essences of patch 1.0.1**
+
+- **The two essences of patch 1.0.1 are in the crafting help.** Bloodbound Essence puts "Critical Hits with this weapon inflicts Corrupted Blood" on daggers and every other martial weapon, and Essence of the Sanguar its spell version on wands and staves. Check one and the Item page says what it does to the weapon you wear and whether you can spare a mod for it; the list of mods that always land on a base has them too, from item level 63.
+
 **1.264: Endgame advice checked against the newest hotfixes**
 
 - **Checked against GGG's notes up to 1.0.1 hotfix 9 (December 31).** The atlas tree says that the second line of Secrets of the Ancients, the extra Restricted Room, is switched off for now, so the point gives less than it reads. "The war for the castles" under Endgame paths names the corruption zone where Weylin Acropolis stood, with 100% monster effectiveness. Sevira's sheet says that some of her skills leave Corrupted Blood on you, and that you can come back as often as you die.

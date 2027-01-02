@@ -33,6 +33,21 @@ first = next((i for i, m in enumerate(data["mods"]) if m[3] == "Alloy"), len(dat
 data["mods"] = data["mods"][:first]
 data["swap"] = [s for s in data["swap"] if not s[0].endswith("Alloy")]
 
+# the two essences of 1.0.1 aren't in Essence.lua; their mods are in the file.
+# Which kind gets which: poe2db.tw/us/Bloodbound_Essence, read on 2 January 2027
+CASTER = ["Staff", "Wand"]
+MARTIAL = ["One Hand Sword", "One Hand Axe", "One Hand Mace", "Two Hand Sword",
+           "Two Hand Axe", "Two Hand Mace", "Spear", "Bow", "Quarterstaff",
+           "Dagger", "Crossbow", "Flail", "Talisman"]
+for name, group, on in (
+    ("Essence of the Sanguar", "CorruptedBloodOnEmpoweredSpellHit", CASTER),
+    ("Bloodbound Essence", "LocalCorruptedBloodOnCrit", MARTIAL),
+):
+    i = next(i for i, m in enumerate(data["mods"]) if m[1] == group)
+    # one sentence that the game breaks in two
+    data["mods"][i][4] = [" ".join(data["mods"][i][4])]
+    data["swap"] = [s for s in data["swap"] if s[0] != name] + [[name, {k: i for k in on}]]
+
 at = {}
 for f in sorted(glob.glob(pages + "/*.html")):
     page = open(f, encoding="utf8").read()
