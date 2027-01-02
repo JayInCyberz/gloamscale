@@ -1,3 +1,8 @@
+**1.315: Tonight's plan shops from your list**
+
+- Tonight's plan for "An upgrade" goes by your shopping list once you keep one: everything on it you can pay for now, or its first thing and what comes after, with the price of it all. It says when the evening should pay for the whole list, and no longer proposes another piece for a slot that is on it.
+- Home's goal line says how many more things are on your list.
+
 **1.314: Your list in the loot filter**
 
 - The loot filter lights up what you save up for under Upgrade goals, shopping lists you kept included: runes and currency by name, uniques by their base. It writes itself again about a minute after the list changes (reload it in the game), and drops what you wear by now. The Loot page names them.

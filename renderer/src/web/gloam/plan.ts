@@ -3,7 +3,7 @@
 import type { FarmPick } from "./farms";
 import type { Bid } from "./gains";
 import { both, sayGain, signed } from "./gains";
-import type { Pace, Rate, Step } from "./goals";
+import type { Errand, Pace, Rate, Step } from "./goals";
 import { sayHours } from "./goals";
 import type { Place } from "./nav";
 import { needsOf } from "./shop-list";
@@ -80,6 +80,8 @@ export interface PlanInput {
   /** the runes of the first steps, when one trip gets several */
   trip?: Trip | null;
   goal: Step | null;
+  /** everything you save up for, when it is more than one thing */
+  errand?: Errand | null;
   /** money you have, in exalted; 0 is also "you never said" */
   have: number;
   rate: Rate;
@@ -268,6 +270,10 @@ export function planTonight(s: PlanInput): Tonight {
   const ready = goal?.ex != null && goal.left <= 0;
   const buy = (():
     (Omit<PlanStep, "id" | "verb" | "mins"> & { verb?: "Fix" }) | null => {
+    if (s.aim === "upgrade" && s.errand) {
+      const { title, why } = s.errand;
+      return { title, why, to: { tab: "character", view: "goal" } };
+    }
     // tonight is for the upgrade, or it is already paid for
     if (s.aim === "upgrade" && ready) {
       return {
@@ -425,6 +431,8 @@ function expectOf(
     : `Expect somewhere from ${s.fmtRange(money.low, money.high)}. That is a guess from what strong players report, so time this one.`;
   const { goal } = s;
   if (!goal || goal.ex == null || goal.left <= 0) return said;
+  if (s.errand && s.errand.left <= money.low)
+    return `${said} That pays for everything on your list.`;
   const after = goal.left - money.low;
   if (after <= 0) return `${said} That pays for ${goal.goal.name}.`;
   const most = goal.left - money.high;

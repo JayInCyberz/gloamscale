@@ -344,6 +344,7 @@ const rows = computed(() =>
     xp: xp.value.text,
     fmtEx,
     goal: goals.value[0],
+    goalsLeft: goals.value.length - 1,
     changed: game.kept.value ? game.forYou.value.length : null,
     notes: notes.unread.value,
   }).filter((r) => !isOn(cfg.value.plan, now.value) || !inPlan(r.id)),

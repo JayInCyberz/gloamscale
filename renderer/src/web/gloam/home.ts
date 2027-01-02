@@ -59,6 +59,8 @@ export interface HomeInput {
   notes?: { title: string; yours: Set<string> } | null;
   /** what you save for, with where you stand */
   goal?: Step | null;
+  /** how many more there are after it */
+  goalsLeft?: number;
 }
 
 const DAY = 864e5;
@@ -111,7 +113,8 @@ export function homeRows(s: HomeInput): Row[] {
         : `${s.goal.goal.name}, ${Math.floor(s.goal.share * 100)}% there`,
       why: ready
         ? "Check that it is still for sale at that price first."
-        : sayStep(s.goal, s.fmtEx),
+        : sayStep(s.goal, s.fmtEx) +
+          (s.goalsLeft ? ` ${more(s.goalsLeft, "thing")} on your list.` : ""),
       to: { tab: "character", view: "goal" },
       now: ready,
     });
