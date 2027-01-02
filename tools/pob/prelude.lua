@@ -16,6 +16,10 @@ do
 end
 jit = { opt = { start = function() end }, off = function() end, on = function() end, version = "" }
 package.preload.jit = function() return jit end
+-- no C library to inflate with: what it would read isn't in the app
+package.preload.ffi = function()
+	return { cdef = function() end, load = function() error("no C libraries") end }
+end
 package.preload["lua-utf8"] = function() return setmetatable({}, { __index = string }) end
 local function clean(n)
 	n = n:gsub("^%./", "")

@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { canRebase, rankBases, sayBuiltIn } from "@/web/gloam/base-gains";
+import {
+  canRebase,
+  isCounted,
+  rankBases,
+  sayBuiltIn,
+} from "@/web/gloam/base-gains";
 import { defaultGloam } from "@/web/gloam/config";
 import { enemyOf } from "@/web/gloam/full-damage";
 
@@ -40,6 +45,12 @@ describe("another base under your mods", () => {
       /turns to cold/,
     );
     expect(sayBuiltIn(["+(5-7) to Maximum Darkness"])).toBe("");
+    const lucky = ["Damage of Ambushing Hits with this weapon is Lucky"];
+    expect(isCounted(lucky, true)).toBe(true);
+    expect(isCounted(lucky, false)).toBe(false);
+    expect(
+      isCounted(["Ambushing Hits with this weapon Break (4-5) Armour"], true),
+    ).toBe(false);
   });
 });
 

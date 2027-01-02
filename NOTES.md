@@ -1,3 +1,10 @@
+**1.325: Attacks ambush while Eclipse is on**
+
+- **With Eclipse your attacks ambush, and the numbers know it now.** While Eclipse lasts every attack you use counts as used from stealth. The app left that out, so passives, jewels, supports and dagger bases that only help ambushing attacks looked worthless. Blade of Night also hits with both daggers then. All of it counts now when Eclipse is among your gems, and gives the same as Path of Building with "Are you in Stealth?" ticked.
+- **Path of Building's newest rules.** The damage engine has the rules of January 1 instead of December 30. New in it are numbers for three things a dagger base can have built in: lucky damage, bleeding, and Lunaris Boosted for ambushing attacks.
+- Craft a piece says whether the numbers count what is built into a base, and Your damage says when it is worked out with Eclipse on.
+- Fix: right after the app started, Craft a piece could open on the wrong slot, because it didn't wait for the damage engine.
+
 **1.324: What an orb is worth to your gems**
 
 - **What an orb is worth to your gems.** The Item page of a Gemcutter's Prism lists which of your skill gems gain the most from quality, and that of a Jeweller's Orb says which of your skills it opens the next socket on, with the best support for your main skill there and its damage.

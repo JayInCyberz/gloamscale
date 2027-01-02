@@ -3,6 +3,7 @@
 //   git clone --depth 1 https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2
 //   node tools/pob/make-pob.mjs PathOfBuilding-PoE2
 //
+// For a folder that isn't a clone, give its commit and day too: "fcd1c18 2027-01-01".
 // Without the folder only our own Lua (bridge.lua, prelude.lua) is put in anew,
 // into the engine that is there. Writes main/pob/engine.br. Run it again after each patch, then run
 // renderer/specs/gloam/engine.test.ts, which compares it with known numbers.
@@ -97,13 +98,11 @@ add(path.join(pob, "runtime/lua"), "lua/");
 files.push(...ours());
 files.sort((a, b) => (a[0] < b[0] ? -1 : 1));
 
-const commit = execFileSync(
-  "git",
-  ["-C", pob, "log", "-1", "--format=%h %cs"],
-  {
+const commit =
+  process.argv[3] ??
+  execFileSync("git", ["-C", pob, "log", "-1", "--format=%h %cs"], {
     encoding: "utf8",
-  },
-).trim();
+  }).trim();
 pack(commit, tree, files);
 fs.copyFileSync(
   path.join(pob, "LICENSE.md"),
