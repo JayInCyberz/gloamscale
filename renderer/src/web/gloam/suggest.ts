@@ -552,11 +552,15 @@ function plan(
   const left = new Set(
     [...Object.keys(CATEGORY), ...HANDS].filter((slot) => !asked.has(slot)),
   );
-  for (let n = 0; n < 4; n++) {
+  // on a weak weapon, damage added to each hit beats all else a piece can bring
+  const flat = replaced ? addedDamage(cfg, left, runed, style, adds) : null;
+  for (let n = 0; n < (flat ? 5 : 4); n++) {
+    /** the first one goes to added damage, when there is such a step */
+    const added = n ? null : flat;
     let best:
       | { slot: string; delta: number; mods: ScoredMod[]; els: Element[] }
       | undefined;
-    for (const slot of left) {
+    for (const slot of added ? [added.slot] : left) {
       const item = worn.get(slot);
       // an empty slot means nothing until some gear is known, and uniques are chosen on purpose
       if (!cfg.worn.length || item?.rarity === "Unique") continue;
@@ -575,11 +579,12 @@ function plan(
       const delta =
         fitOf(mods, cfg.weights, base, true) -
         (item ? fitOf(forYou(item.mods, style), cfg.weights, base, true) : 0);
-      if (delta >= 1.5 && delta > (best?.delta ?? 0)) {
+      if (added || (delta >= 1.5 && delta > (best?.delta ?? 0))) {
         best = { slot, delta, mods, els };
       }
     }
-    if (!best) break;
+    if (!best && !added) break;
+    if (!best) continue;
     const { slot, mods, els } = best;
     left.delete(slot);
     const item = worn.get(slot);
@@ -594,24 +599,35 @@ function plan(
     const want = wantFor(slot, kind, els, rolls, style);
     const keep = keptAttrs(item, spare);
     want.must.push(...keep);
+    if (added) {
+      want.any = added.any;
+      want.anyMin = 1;
+    }
     out.push({
       id: `gear-${slot}`,
       group: "gear",
-      title: item
-        ? `Replace your ${inText(slot)}`
-        : `Fill your empty ${inText(slot)} slot`,
-      why: whyWeak(item, slot),
-      because:
-        whyThisSlot(
-          gains,
-          n,
-          forDamage(slot, kind)
-            ? roleOf(kind) === "hit"
-              ? "Your weapon's own numbers are the base every attack starts from."
-              : "It holds more damage mods than any other slot."
-            : "",
-          els,
-        ) + sayKept(keep, item),
+      title: added
+        ? isPair(slot)
+          ? `Get ${inText(slot)} with added damage`
+          : `Get a ring with added damage in place of your ${inText(slot)}`
+        : item
+          ? `Replace your ${inText(slot)}`
+          : `Fill your empty ${inText(slot)} slot`,
+      why: added
+        ? `One good roll of ${added.says} gives ${signed(added.more)} damage, with your whole build counted.`
+        : whyWeak(item, slot),
+      because: added
+        ? `It is added to every hit, and everything else you have multiplies it.${sayKept(keep, item)}`
+        : whyThisSlot(
+            gains,
+            n,
+            forDamage(slot, kind)
+              ? roleOf(kind) === "hit"
+                ? "Your weapon's own numbers are the base every attack starts from."
+                : "It holds more damage mods than any other slot."
+              : "",
+            els,
+          ) + sayKept(keep, item),
       gains,
       want,
     });
@@ -889,6 +905,8 @@ export interface Adds {
   rune: RuneAdds;
   /** 0.1 = your main skill does 10% more with that gem at that level */
   level: (gem: string, level: number) => number | undefined;
+  /** the same for one more mod on your gear */
+  line?: (text: string) => number | undefined;
   /** how to get under your Spirit; undefined when all fits or it isn't known */
   spirit?: SpiritTip;
 }
@@ -1347,6 +1365,48 @@ export function takeLess(el: Element, from: number, to: number): string {
   return less >= 0.01
     ? `From ${from}% to ${cap(to)}%, ${el} hits do about ${Math.round(less * 100)}% less to you.`
     : "";
+}
+
+/** What added damage is worth a step of its own, in the order it is looked for:
+ * the line to try, and what a fair roll is on the trade site */
+const ADDED: Array<[key: string, line: string, min: number]> = [
+  ["flatLight", "Adds 1 to 40 Lightning Damage to Attacks", 12],
+  ["flatFire", "Adds 14 to 22 Fire Damage to Attacks", 11],
+  ["flatCold", "Adds 12 to 20 Cold Damage to Attacks", 10],
+  ["flatPhys", "Adds 8 to 14 Physical Damage to Attacks", 7],
+];
+/** from here on it goes before the resistances of a new piece */
+const MUCH = 0.25;
+/** The ring or gloves that have the least of it, when it helps you that much */
+function addedDamage(
+  cfg: GloamConfig,
+  left: Set<string>,
+  runed: Set<string>,
+  style: PlayStyle,
+  adds?: Adds,
+) {
+  if (style.way !== "attack" || !adds?.line) return null;
+  const tried = ADDED.map(([key, line, min]) => ({
+    stat: { key, label: STAT_LABELS[key], min },
+    more: adds.line!(line) ?? 0,
+  })).sort((a, b) => b.more - a.more);
+  const [best] = tried;
+  if (best.more < MUCH) return null;
+  const has = (w: WornItem) =>
+    w.mods.filter((m) => ADDED.some(([key]) => key === m.key)).length;
+  const [spot] = ["Right ring", "Left ring", "Gloves"]
+    .filter((slot) => left.has(slot) && !runed.has(slot))
+    .flatMap((slot) => cfg.worn.find((w) => w.slot === slot) ?? [])
+    .filter((w) => w.rarity !== "Unique" && has(w) < 2)
+    .sort((a, b) => has(a) - has(b));
+  if (!spot) return null;
+  return {
+    slot: spot.slot,
+    more: best.more,
+    says: best.stat.label.toLowerCase(),
+    // the ones that do at least half as much
+    any: tried.filter((t) => t.more >= best.more / 2).map((t) => t.stat),
+  };
 }
 
 const needFirst = (el: Element, from: number) =>

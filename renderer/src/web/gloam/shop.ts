@@ -46,6 +46,14 @@ export const EXPLICIT: Record<string, string> = {
   meleeLevel: "# to Level of all Melee Skills",
   rarity: "#% increased Rarity of Items found",
 };
+/** damage added to attacks, as rings and gloves have it; a search takes the
+ * middle of its two numbers */
+const ADDED: Record<string, string> = {
+  flatPhys: "Adds # to # Physical Damage to Attacks",
+  flatCold: "Adds # to # Cold damage to Attacks",
+  flatFire: "Adds # to # Fire damage to Attacks",
+  flatLight: "Adds # to # Lightning damage to Attacks",
+};
 
 /** only asked for by name, in the wish lists of weapons.ts */
 const BY_NAME: Record<string, string> = {
@@ -75,7 +83,7 @@ const BY_NAME: Record<string, string> = {
 /** The trade site has one filter for these on a weapon, another on the rest */
 const TWO = new Set(["attackSpeed", "critChance", "accuracy", "spirit"]);
 export function tradeIdOf(key: string, slot?: string): string {
-  const name = EXPLICIT[key] ?? BY_NAME[key];
+  const name = EXPLICIT[key] ?? BY_NAME[key] ?? ADDED[key];
   const both =
     TWO.has(key) && slot && !slot.endsWith("hand")
       ? STAT_BY_REF_V2(name)
