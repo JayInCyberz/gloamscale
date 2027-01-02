@@ -1,3 +1,9 @@
+**1.286: No orbs on gear that you will replace**
+
+- Fix: What to fix could tell you to put Exalted Orbs or quality on a ring or weapon that it told you to replace a few steps later. Nothing more is spent on a piece that goes, except a cheap rune that adds a lot of damage until you find the better weapon.
+- A better weapon for your main hand is looked at too, also when it has an empty socket.
+- A weapon that does more for you than a gem level comes before that gem, and a handful of Exalted Orbs on a chance waits for the steps that are sure to help.
+
 **1.285: What a fair weapon would do for you**
 
 - What to fix tries a fair rare weapon of your level in each hand, on your whole build, and says what it would do: "gives about +224% damage". A weapon that gives 25% or more goes before boots, helmet and the like. Before, the order went by how well your mods rolled.

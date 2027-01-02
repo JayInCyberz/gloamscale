@@ -103,6 +103,8 @@ export interface Suggestion {
   on?: "tree" | "gems";
   /** the piece you wear in this slot has the answer on its Item page */
   look?: string;
+  /** 0.1 = 10% more damage, when the engine worked it out */
+  more?: number;
 }
 
 /** the step that only takes something out, so there is nothing to buy */
@@ -475,12 +477,22 @@ function plan(
   if (replaced) out.push(...blindRunes(blind));
   for (const slot of replaced ? ["Set I main hand", "Set I off hand"] : []) {
     const empty = worn.get(slot)?.sockets?.empty;
-    if (!empty || replaced!.has(slot)) continue;
+    if (!empty) continue;
     const item = worn.get(slot)!;
     const role = roleOf(item.category ?? "Dagger");
     if (role !== "hit" && role !== "cast") continue;
-    runed.add(slot);
     const real = adds && bestRune(slot, role, empty, shop, adds.rune);
+    if (replaced!.has(slot)) {
+      // a better weapon can take days to find, and this one is nearly free
+      const ex = real && priceOf?.(real.buy!);
+      if (ex != null && real!.more! >= MUCH && ex * empty <= shop.budget / 8)
+        out.push({
+          ...real!,
+          because: `It is worth its price even until you find a better weapon, which is a step further down. ${real!.because}`,
+        });
+      continue;
+    }
+    runed.add(slot);
     if (real) {
       out.push(real);
       continue;
@@ -553,7 +565,7 @@ function plan(
     [...Object.keys(CATEGORY), ...HANDS].filter((slot) => !asked.has(slot)),
   );
   // on a weak weapon, damage beats all else a piece can bring
-  const sure = replaced ? sureDamage(cfg, left, runed, style, adds) : [];
+  const sure = sureDamage(cfg, left, runed, style, adds);
   for (let n = 0; n < (sure.length ? 5 : 4); n++) {
     /** the first ones go to what the engine found much damage in */
     const added = sure.at(n);
@@ -630,13 +642,16 @@ function plan(
           ) + sayKept(keep, item),
       gains,
       want,
+      more: added?.more,
     });
   }
+  /** these go, now or a few steps on: nothing more is spent on them */
+  const goes = new Set([...(replaced ?? []), ...gearSlots(out)]);
 
   if (replaced) out.push(...blindGear(blind));
 
   /** gems that bring more than most pieces would, so they go before gear */
-  const big = new Set<string>();
+  const big = new Map<string, number>();
   // 4. skills; of those you named only what was read in has a level
   const skilled = {
     skills: mySkills(cfg).filter((s) => s.level > 0),
@@ -701,7 +716,8 @@ function plan(
         !character && s.name === style.main && !dear(s)
           ? (1 + grows) ** (s.to - s.level) - 1
           : 0;
-      if (!dear(s) && (s.more ?? guess) >= BIG_GEM) big.add(`gem-${s.name}`);
+      if (!dear(s) && (s.more ?? guess) >= BIG_GEM)
+        big.set(`gem-${s.name}`, s.more ?? guess);
       out.push({
         id: `gem-${s.name}`,
         group: "skill",
@@ -784,7 +800,7 @@ function plan(
   // rares you keep that aren't full yet
   const more = replaced
     ? cfg.worn
-        .filter((w) => !replaced.has(w.slot))
+        .filter((w) => !goes.has(w.slot))
         .flatMap((w) => oneMore(w, cfg, priceOf ?? NONE) ?? [])
         .filter((m) => m.chance >= 0.15)
         .sort((a, b) => b.adds - a.adds)
@@ -818,7 +834,7 @@ function plan(
         const to = fluxOf(name)!;
         if (ex == null || ex > cfg.budgetEx) return [];
         return cfg.worn
-          .filter((w) => !replaced.has(w.slot))
+          .filter((w) => !goes.has(w.slot))
           .flatMap((w) => fluxOn(w, cfg, to, res) ?? [])
           .filter(
             (f) =>
@@ -865,7 +881,7 @@ function plan(
       w?.quality != null &&
       w.quality < 20 &&
       !w.corrupted &&
-      !replaced?.has(s) &&
+      !goes.has(s) &&
       // on what you cast with it does nothing for your own spells
       !(isHand(s) && w.category && roleOf(w.category) === "cast")
     );
@@ -892,7 +908,17 @@ function plan(
     });
   }
   const order = { cheap: 0, gear: 2, skill: 3 };
-  const rank = (s: Suggestion) => (big.has(s.id) ? 1 : order[s.group]);
+  const gem = Math.max(0, ...big.values());
+  const rank = (s: Suggestion) =>
+    // a handful of orbs on a chance waits for what is sure to help
+    s.id === "one-more" &&
+    (priceOf?.(s.buy!) ?? 0) * (s.count ?? 1) > (cfg.budgetEx || 1) / 4
+      ? 2.5
+      : big.has(s.id)
+        ? 1
+        : gem && s.want && (s.more ?? 0) > gem
+          ? 0.5
+          : order[s.group];
   /** a gem you can't pay yet goes last */
   const later = (s: Suggestion) =>
     s.group === "skill" && s.buy
@@ -956,6 +982,7 @@ function bestRune(
       : "An empty socket on a weapon is damage you already paid for.",
     gains: [],
     buy: best.name,
+    more: best.more,
   };
 }
 

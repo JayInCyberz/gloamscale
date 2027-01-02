@@ -367,6 +367,34 @@ describe("added damage", () => {
     });
     expect(steps(0.1)[0].why).not.toContain("fair");
   });
+  it("spends nothing more on a weapon that goes, but for a cheap good rune", () => {
+    const cfg = you();
+    cfg.budgetEx = 20;
+    cfg.worn = [
+      {
+        slot: "Set I main hand",
+        name: "Old Knife",
+        category: "Dagger",
+        rarity: "Rare",
+        quality: 0,
+        sockets: { empty: 1, current: 1, max: 2 },
+        mods: [],
+      },
+    ];
+    const ids = (rune: number, ex: number) =>
+      suggest(cfg, () => ex, undefined, {
+        rune: () => rune,
+        level: () => undefined,
+        weapon: () => 2,
+      }).map((s) => s.id);
+    expect(ids(0.5, 1)).toEqual(
+      expect.arrayContaining(["rune-Set I main hand", "gear-Set I main hand"]),
+    );
+    for (const list of [ids(0.5, 1), ids(0.5, 10), ids(0.1, 1)])
+      expect(list).not.toContain("quality");
+    expect(ids(0.5, 10)).not.toContain("rune-Set I main hand");
+    expect(ids(0.1, 1)).not.toContain("rune-Set I main hand");
+  });
   it("is no step of its own on a good weapon", () => {
     expect(first(0.1).title).not.toContain("added damage");
   });
