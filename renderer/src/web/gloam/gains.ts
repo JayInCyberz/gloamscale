@@ -457,6 +457,8 @@ export const rankCrafts = <T extends { gain: Gain; ex: number }>(list: T[]) =>
     );
 
 export const signed = (x: number) => {
+  // "+22538%" says nothing to anyone: eleven times as much and up is said as "×226"
+  if (x >= 9.995) return `×${Math.round(1 + x).toLocaleString("en-US")}`;
   const n =
     Math.abs(x) < 0.0995 ? Math.round(x * 1000) / 10 : Math.round(x * 100);
   return `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n)}%`;

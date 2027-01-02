@@ -373,8 +373,15 @@ function plan(
   const unseen = new Set(unseenSlots(cfg));
 
   // 1. requirements that switch gear or gems off
+  /** the attribute the piece for an empty slot is to bring */
+  const asks = new Map<string, WantedStat>();
   out.push(
-    ...attributeSteps(cfg, { level, budget: cfg.budgetEx || 1, priceOf }, now),
+    ...attributeSteps(
+      cfg,
+      { level, budget: cfg.budgetEx || 1, priceOf },
+      asks,
+      now,
+    ),
   );
 
   out.push(...skippedStep(cfg));
@@ -654,6 +661,8 @@ function plan(
     const want = wantFor(slot, kind, els, rolls, style);
     const keep = keptAttrs(item, spare);
     want.must.push(...keep);
+    const ask = item ? undefined : asks.get(slot);
+    if (ask) want.must.push(ask);
     if (added?.any) {
       want.any = added.any;
       want.anyMin = 1;
@@ -685,6 +694,9 @@ function plan(
             els,
           ) +
           (added?.does ? ` On a ${added.base} ${added.does}.` : "") +
+          (ask
+            ? ` The search asks for ${ask.min} ${ATTR_NAME[ask.key]} on it, which you are short of.`
+            : "") +
           sayKept(keep, item),
       gains,
       want,
@@ -1268,6 +1280,15 @@ const ATTR_NAME: Record<string, string> = {
 
 /** more of one attribute than this is rare on a cheap ring */
 const CHEAP_ATTR = 27;
+/** the piece that can roll the attribute on any base */
+const ALWAYS_ROLLS = { str: "Belt", dex: "Gloves", int: "Helmet" } as const;
+/** an empty slot for a piece that brings the attribute, which costs you nothing you wear */
+const emptyFor = (cfg: GloamConfig, key: "str" | "dex" | "int") =>
+  [ALWAYS_ROLLS[key], "Left ring", "Right ring", "Amulet"].find(
+    (slot) =>
+      !cfg.worn.some((w) => w.slot === slot) &&
+      !cfg.character?.unread.some((u) => u.startsWith(slot)),
+  );
 const givesOf = (item: WornItem | undefined, key: Attr) =>
   attrsIn(item?.mods ?? [], key);
 /**
@@ -1319,6 +1340,7 @@ function attrPiece(
 function attributeSteps(
   cfg: GloamConfig,
   shop: RuneShop,
+  asks: Map<string, WantedStat>,
   now?: Attributes,
 ): Suggestion[] {
   const stats = cfg.character?.stats;
@@ -1356,17 +1378,23 @@ function attributeSteps(
     const off = plainNames(at.off);
     const many = off.length > 1 || off[0] === "your support gems";
     const have = `${Math.round(at.need)} and you have ${Math.round(at.have)}`;
-    const want = attrPiece(
-      cfg,
-      shop.level,
-      stat.toLowerCase() as "str" | "dex" | "int",
-      short,
-      (k) => {
-        const o = of(sentence(k) as typeof stat);
-        return o ? o.have - o.need : 0;
-      },
-      taken,
-    );
+    const key = stat.toLowerCase() as "str" | "dex" | "int";
+    const slot = short <= CHEAP_ATTR ? emptyFor(cfg, key) : undefined;
+    const bare = slot && !asks.has(slot) ? slot : undefined;
+    if (bare) asks.set(bare, { key, label: STAT_LABELS[key], min: short });
+    const want = bare
+      ? null
+      : attrPiece(
+          cfg,
+          shop.level,
+          key,
+          short,
+          (k) => {
+            const o = of(sentence(k) as typeof stat);
+            return o ? o.have - o.need : 0;
+          },
+          taken,
+        );
     if (want) taken.add(want.slot);
     const why = [
       off.length
@@ -1381,6 +1409,9 @@ function attributeSteps(
         ? runes === 1
           ? `Or a ${rune.name} in an empty socket: it adds ${rune.adds}.`
           : `Or ${runes} ${rune.name}s in empty sockets: ${rune.adds} each.`
+        : "",
+      bare
+        ? `Or fill your empty ${inText(bare)} slot with a piece that has it.`
         : "",
       want
         ? `Or another ${want.slot === "Amulet" ? "amulet" : "ring"} in place of your ${inText(want.slot)}.`

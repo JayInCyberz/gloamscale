@@ -1,3 +1,4 @@
+import { signed } from "@/web/gloam/gains";
 import { beforeAll, describe, expect, it } from "vitest";
 import { defaultGloam } from "@/web/gloam/config";
 import { mainSkill } from "@/web/gloam/style";
@@ -193,7 +194,7 @@ describe("missing attributes", () => {
   it("goes by the import until the engine has answered", () => {
     expect(step()).toMatchObject({
       title: "Get 26 more Dexterity",
-      why: "Something you use needs 98 and you have 72, so it is switched off. 6 attribute points on the passive tree fix it.",
+      why: "Something you use needs 98 and you have 72, so it is switched off. 6 attribute points on the passive tree fix it. Or fill your empty gloves slot with a piece that has it.",
     });
   });
   it("names what is off, and points you can move over", () => {
@@ -203,7 +204,7 @@ describe("missing attributes", () => {
       Dex: at(72, 98, 0, ["Dread Bite, Ornate Knife", "Shadow Assault"]),
     };
     expect(step(now)!.why).toBe(
-      "Dread Bite and Shadow Assault need up to 98 and you have 72, so they are switched off. Change 4 attribute points on the passive tree from Strength to Dexterity: you have 56 Strength and need 5. 2 more points to go after that.",
+      "Dread Bite and Shadow Assault need up to 98 and you have 72, so they are switched off. Change 4 attribute points on the passive tree from Strength to Dexterity: you have 56 Strength and need 5. 2 more points to go after that. Or fill your empty gloves slot with a piece that has it.",
     );
   });
   it("is gone once you have enough, whatever the import said", () => {
@@ -238,6 +239,33 @@ describe("a slot the app can't read", () => {
     expect(empty()).toBe(true);
     cfg.character!.unread = ["Gloves (Plague Hold)"];
     expect(empty()).toBe(false);
+  });
+});
+
+describe("how a gain is said", () => {
+  it("turns to times from eleven times on", () => {
+    expect(signed(0.061)).toBe("+6.1%");
+    expect(signed(9.2)).toBe("+920%");
+    expect(signed(10)).toBe("×11");
+    expect(signed(1225.4)).toBe("×1,226");
+  });
+});
+
+describe("a missing attribute and an empty slot", () => {
+  it("asks the piece for the empty slot for it", () => {
+    const cfg = you();
+    cfg.res = { cold: 0, fire: 0, lightning: 0, chaos: 0 };
+    const steps = suggest(cfg);
+    const dex = steps.find((s) => s.id === "req-Dex")!;
+    expect(dex.want).toBeUndefined();
+    expect(dex.why).toContain(
+      "Or fill your empty gloves slot with a piece that has it.",
+    );
+    const gloves = steps.find((s) => s.id === "gear-Gloves")!;
+    expect(gloves.want!.must).toContainEqual(
+      expect.objectContaining({ key: "dex", min: 26 }),
+    );
+    expect(gloves.because).toContain("asks for 26 Dexterity on it");
   });
 });
 
@@ -539,7 +567,12 @@ describe("a ring for a missing attribute", () => {
   });
   const withRings = (left: Array<[string, number]>) => {
     const cfg = you();
-    cfg.worn.push(ring("Left ring", left), ring("Right ring", [["dex", 8]]));
+    cfg.worn.push(
+      ring("Gloves", []),
+      { ...ring("Amulet", []), rarity: "Unique" },
+      ring("Left ring", left),
+      ring("Right ring", [["dex", 8]]),
+    );
     return suggest(cfg);
   };
   it("offers a ring that brings it, for the worst one you wear", () => {
