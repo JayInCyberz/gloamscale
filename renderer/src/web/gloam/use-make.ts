@@ -10,6 +10,7 @@ import {
   makeCharacter,
   staleSince,
   tune,
+  tuneStats,
 } from "./make-char";
 import { PobError } from "./pob";
 import { needRes, styleOf } from "./style";
@@ -42,7 +43,7 @@ export const useMake = createGlobalState(() => {
       // then twice more, to bring it to the numbers on your panel
       const bare = await tryOn(c, info);
       if (bare) {
-        const first = tune(c, bare.stats);
+        const first = tune(c, tuneStats(bare));
         info = await makeCharacter(c, data, needs, first.lines);
         const now = first.lines.length ? await tryOn(c, info) : null;
         if (now)
@@ -50,7 +51,10 @@ export const useMake = createGlobalState(() => {
             c,
             data,
             needs,
-            tune(c, bare.stats, { add: first.add, gave: now.stats }).lines,
+            tune(c, tuneStats(bare), {
+              add: first.add,
+              gave: tuneStats(now),
+            }).lines,
           );
       }
       // you may have turned to another character meanwhile

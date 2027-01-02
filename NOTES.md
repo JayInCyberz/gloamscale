@@ -1,3 +1,8 @@
+**1.276: The made character has your own attributes**
+
+- Fix: the character made from your gear had the Strength, Dexterity and Intelligence of your guide's tree instead of the ones on your panel, so it could say "Get 24 more Intelligence" to somebody who has plenty. It has yours now, and is made again by itself once
+- A skill whose level isn't read in is counted at the highest level your attributes carry, never above it
+
 **1.275: Home names all your first runes**
 
 - Home's upgrade card names all the runes of your first steps too, with what they cost in all and what comes after them

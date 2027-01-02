@@ -8,12 +8,13 @@ import {
   type GuideBuild,
   type SkillInfo,
 } from "./config";
+import type { EngineOpened } from "@ipc/engine";
 import { pieceOf } from "./guide";
 import { ownTree, treeAt } from "./own-tree";
 import { encodePob, planXml } from "./pob-write";
 import { readCharacter } from "./pob";
 import { classNow } from "./profiles";
-import { maxGemLevel } from "./suggest";
+import { gemReach, maxGemLevel } from "./suggest";
 import { deals, factsOf } from "./style";
 import { classOf, type Needs, type TreeData } from "./tree";
 
@@ -39,14 +40,19 @@ export function lacksFor(cfg: GloamConfig): Lack[] {
 }
 const guideClass = (g: GuideBuild) => g.className;
 
+type Attr = "Str" | "Dex" | "Int";
 /** how each number of your panel is written as a mod */
 const TUNE: Array<
   [
-    stat: "life" | "shield" | "evasion" | "armour" | Element,
+    stat: "life" | "shield" | "evasion" | "armour" | Attr | Element,
     said: string,
     mine: (cfg: GloamConfig) => number | null | undefined,
   ]
 > = [
+  // first: they move life and evasion
+  ["Str", "# to Strength", (c) => c.panelStats?.Str],
+  ["Dex", "# to Dexterity", (c) => c.panelStats?.Dex],
+  ["Int", "# to Intelligence", (c) => c.panelStats?.Int],
   ["life", "# to maximum Life", (c) => c.panelStats?.Life],
   ["shield", "# to maximum Energy Shield", (c) => c.panelStats?.EnergyShield],
   ["evasion", "# to Evasion Rating", (c) => c.panelStats?.Evasion],
@@ -56,7 +62,16 @@ const TUNE: Array<
   ["lightning", "#% to Lightning Resistance", (c) => c.res.lightning],
   ["chaos", "#% to Chaos Resistance", (c) => c.res.chaos],
 ];
-export type Stats = Record<(typeof TUNE)[number][0], number>;
+type Tuned = (typeof TUNE)[number][0];
+/** the attributes only when the engine gave them */
+export type Stats = Record<Exclude<Tuned, Attr>, number> &
+  Partial<Record<Attr, number>>;
+export const tuneStats = (o: EngineOpened): Stats => ({
+  ...o.stats,
+  Str: o.attributes?.Str.have,
+  Dex: o.attributes?.Dex.have,
+  Int: o.attributes?.Int.have,
+});
 /**
  * The engine's numbers for the character it was given are not your panel's: the
  * tree is a guide's, and some pieces may not be read in. Lines that close the gap,
@@ -71,11 +86,12 @@ export function tune(
   const lines: string[] = [];
   for (const [stat, said, mine] of TUNE) {
     const want = mine(cfg);
-    if (want == null) continue;
-    const gap = want - bare[stat];
+    const now = bare[stat];
+    if (want == null || now == null) continue;
+    const gap = want - now;
     const had = last?.add[stat];
     // "increased" on the tree raises what is added too
-    const each = had ? (last!.gave[stat] - bare[stat]) / had : 1;
+    const each = had ? ((last!.gave[stat] ?? now) - now) / had : 1;
     const n = Math.round(gap / (each > 0.2 ? each : 1));
     if (!n) continue;
     add[stat] = n;
@@ -87,10 +103,13 @@ export function tune(
 const CARRY =
   "Equipment and Skill Gems have 100% reduced Attribute Requirements";
 
+/** goes up when a version makes it better: yours is made again then */
+const RECIPE = 2;
 /** All that goes into it but the build you follow: looking at another build
  * must not change who you are */
 export function inputsOf(cfg: GloamConfig): string {
   return JSON.stringify([
+    RECIPE,
     cfg.level,
     cfg.res,
     cfg.panelStats ?? null,
@@ -133,7 +152,17 @@ export async function makeCharacter(
     const like = theirs(s.name);
     return {
       ...s,
-      level: s.level || Math.min(like?.level ?? 20, maxGemLevel(cfg.level)),
+      level:
+        s.level ||
+        // no higher than your attributes carry, for you do use it
+        Math.max(
+          1,
+          gemReach(
+            s.name,
+            Math.min(like?.level ?? 20, maxGemLevel(cfg.level)),
+            cfg.panelStats ?? {},
+          ),
+        ),
       supports: s.supports.length ? s.supports : (like?.supports ?? []),
       sets: like?.sets ?? [],
     };
