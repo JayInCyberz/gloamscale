@@ -929,7 +929,7 @@ export const TROUBLES: Trouble[] = [
         ? [
             gear(
               "Winter's Bite in weapon set II with Whirling Blades",
-              "One of the written guides for your build freezes the boss with it before Eclipse. See How to play.",
+              "One of the written guides for your build freezes the boss with it before Eclipse. Since patch 1.0.1 its sure freeze works once on each enemy, so open with it only when Eclipse is ready. See How to play.",
             ),
           ]
         : []),

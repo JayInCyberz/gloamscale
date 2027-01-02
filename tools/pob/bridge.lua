@@ -824,7 +824,7 @@ function DO.linesGuard(a) return each(a, mod, true) end
 
 --- What runs out, comes back and moves you, with one change at a time:
 --- { line } one more mod, { gem } as in socket, { points } as in points, or none of them
-local VITALS = { life = "LifeUnreserved", shield = "EnergyShield", mana = "ManaUnreserved",
+local VITALS = { life = "LifeUnreserved", shield = "EnergyShield", mana = "ManaUnreserved", spiritLeft = "SpiritUnreserved",
 	cost = "ManaCost", spend = "ManaPerSecondCost", lifeSpend = "LifePerSecondCost",
 	manaRegen = "ManaRegenRecovery", manaLeech = "ManaLeechGainRate", manaHit = "ManaOnHitRate",
 	lifeRegen = "LifeRegenRecovery", lifeLeech = "LifeLeechGainRate", lifeHit = "LifeOnHitRate",

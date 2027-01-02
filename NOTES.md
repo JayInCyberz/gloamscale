@@ -1,3 +1,9 @@
+**1.294: Coins that keep your buffs on**
+
+- When your buffs don't fit in your Spirit, Gems and jewels says which Prospero's Coins would keep them all on, for an Assassin with Prospero's Blade.
+- A coin you check says "Keep it" when all your buffs fit with it, and else how much Spirit your buffs stay short.
+- How to play and "What's wrong?" know that since patch 1.0.1 Winter's Bite surely freezes each enemy only once: keep it until Eclipse is ready.
+
 **1.293: GGG's hotfix notes in the app**
 
 - "After a patch" shows GGG's own patch and hotfix notes, newest first, with the lines that name a skill, piece, farm or item of yours marked. No more copying them over by hand.

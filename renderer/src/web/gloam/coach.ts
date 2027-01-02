@@ -231,6 +231,7 @@ export function coachFor(cfg: GloamConfig): Coach | null {
         lines: [
           "Set I: your two daggers, for everything in maps.",
           "Set II: Winter's Bite with Whirling Blades, to freeze a boss before Eclipse.",
+          "Since patch 1.0.1 its sure freeze works once on each enemy. Keep it until your Glory is full and Eclipse is ready.",
         ],
       }
     : knives

@@ -3,7 +3,14 @@
 // ways that free enough are compared.
 import type { GloamConfig } from "./config";
 import { fairWeapon } from "./fair-weapon";
-import { addsOf, pickSkill, skillsOf, withoutBuffs } from "./full-damage";
+import { BLADE } from "./coin-slots";
+import {
+  addsOf,
+  pickSkill,
+  skillsOf,
+  vitalsOf,
+  withoutBuffs,
+} from "./full-damage";
 import type { Gain } from "./gains";
 import { SUPPORT_SPIRIT } from "./gem-data";
 import { SEEN } from "./line-gains";
@@ -118,6 +125,43 @@ export function buffFit(cfg: GloamConfig): BuffFit | null {
     left,
     guessed: [...guessed],
   };
+}
+
+const SAVES = "increased Reservation Efficiency of Skills";
+const MORE = "increased Spirit";
+/** how far these roll on a Prospero's Coin, since patch 1.0.1 */
+const COIN = { saves: [30, 40], more: [12, 15] } as const;
+/** What a Prospero's Coin or two would do about it, in a sentence; "" when that
+ * isn't enough, can't be worn or isn't worked out yet */
+export function coinWay(cfg: GloamConfig, fit: BuffFit): string {
+  const nodes = [
+    cfg.myTree?.spec.nodes,
+    cfg.targetTree?.specs[cfg.targetTree.pick]?.nodes,
+  ];
+  if (
+    cfg.character?.ascendancy !== "Assassin" ||
+    !nodes.some((n) => n?.includes(BLADE))
+  )
+    return "";
+  const skill = pickSkill(skillsOf(cfg)?.skills ?? [], cfg);
+  const fits = (...lines: string[]) =>
+    skill &&
+    (vitalsOf(cfg, skill, { line: lines.join("\n") })?.spiritLeft ?? -1) >= 0;
+  const [low, high] = COIN.saves;
+  const need = Math.max(
+    low,
+    Math.ceil((100 * (fit.spirit + fit.over)) / fit.spirit - 100),
+  );
+  const one = [need, need + 1].find((n) => n <= high && fits(`${n}% ${SAVES}`));
+  const two =
+    one !== low && fits(`${low}% ${SAVES}`, `${COIN.more[0]}% ${MORE}`);
+  const pair = `one with ${SAVES} and one with ${MORE}, at any roll`;
+  if (!one && !two) return "";
+  return `${
+    one
+      ? `Or keep them all on with a Prospero's Coin that has ${one > low ? `${one}% or more ` : ""}${SAVES}. It rolls ${low}% to ${high}%.${two ? ` Two coins do it too: ${pair}.` : ""}`
+      : `Or keep them all on with two Prospero's Coins: ${pair}.`
+  } Prospero's Blade in your ascendancy opens the slots.`;
 }
 
 /** A character made from your gear takes its Spirit off the panel; until that is

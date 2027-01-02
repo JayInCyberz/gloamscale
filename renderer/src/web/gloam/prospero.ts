@@ -6,6 +6,7 @@ import type { ParsedItem } from "@/parser";
 import type { GloamConfig, SkillInfo } from "./config";
 import { both, type Gain, sayGain } from "./gains";
 import { BLADE, COIN_SLOTS } from "./coin-slots";
+import { pickSkill, skillsOf, vitalsOf } from "./full-damage";
 import { linesGain, SEEN } from "./line-gains";
 
 const COIN = "Prospero's Coin";
@@ -84,6 +85,19 @@ export const feeding = (skills: SkillInfo[]) =>
     return why ? [{ ...m, why }] : [];
   });
 
+const SPIRITED = /\bSpirit\b|Reservation/;
+/** Spirit your buffs lack, now and with this on; null when it doesn't matter
+ * here, undefined while it is worked out */
+function shortBy(cfg: GloamConfig, lines: string[]) {
+  if (!lines.some((l) => SPIRITED.test(l))) return null;
+  const opened = skillsOf(cfg);
+  const skill = pickSkill(opened?.skills ?? [], cfg);
+  const now = Math.ceil(-(opened?.stats.spiritLeft ?? 0));
+  if (!skill || now < 1) return null;
+  const v = vitalsOf(cfg, skill, { line: lines.join("\n") });
+  return v && { now, then: Math.ceil(-v.spiritLeft) };
+}
+
 export interface CoinCall {
   label: string;
   why: string;
@@ -103,13 +117,25 @@ export function coinCall(cfg: GloamConfig, lines: string[]): CoinCall {
   const gain = linesGain(cfg, lines);
   if (!gain) return mid("Trying it on your build.");
   const does = `About ${sayGain(gain)}`;
+  const short = shortBy(cfg, lines);
+  if (short === undefined) return mid("Trying it on your build.");
+  if (short && short.then < 1)
+    return {
+      label: "Keep it",
+      why: `With it all your buffs fit in your Spirit, which is ${short.now} short for them now. ${does}.`,
+      tone: "good",
+    };
   const blank = lines.filter((l) => {
+    if (short && SPIRITED.test(l)) return false;
     const g = linesGain(cfg, [l]);
     return g && Math.abs(both(g)) <= SEEN;
   });
-  const rest = blank.length
+  const unseen = blank.length
     ? ` Not in that number: ${blank.join(", ")}. Judge that by what it does.`
     : "";
+  const rest = short
+    ? ` It leaves your buffs ${short.then} Spirit short instead of ${short.now}.${unseen}`
+    : unseen;
   if (cfg.character.coins?.some((c) => c.join() === lines.join()))
     return { label: "Yours", why: "You wear this one.", tone: "mid" };
   const mine = (cfg.character.coins ?? []).map((c) => linesGain(cfg, c));
