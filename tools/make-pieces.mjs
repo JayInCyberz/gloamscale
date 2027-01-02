@@ -67,14 +67,10 @@ const uniques = [];
 let skipped = 0;
 for (const text of read("Uniques")) {
   for (const [, raw] of text.matchAll(/\[\[\n?([\s\S]*?)\]\]/g)) {
-    const [name, base, ...rest] = raw
+    const [name, ...rest] = raw
       .split(/\r?\n/)
       .map((l) => l.trim())
       .filter(Boolean);
-    if (!bases[base]) {
-      skipped += 1;
-      continue;
-    }
     const count = (k) => rest.filter((l) => l.startsWith(`${k}: `)).length;
     // the newest state of it; of several kinds the last one listed
     const last = { version: count("Version"), variant: count("Variant") };
@@ -83,6 +79,15 @@ for (const text of read("Uniques")) {
         const only = new RegExp(`\\{${k}:([\\d,]+)\\}`).exec(l)?.[1];
         return !only || !last[k] || only.split(",").includes(String(last[k]));
       });
+    // a base that a patch changed stands there once for each version, and not
+    // always on the second line
+    const plain = (l) => l.replace(/\{[^}]*\}/g, "").trim();
+    const isBase = (l) => plain(l) in bases;
+    const base = rest.filter(isBase).filter(lists).map(plain).at(-1);
+    if (!base) {
+      skipped += 1;
+      continue;
+    }
     let implicits = 0;
     let level = bases[base][1];
     const own = [];
@@ -91,12 +96,12 @@ for (const text of read("Uniques")) {
       if (about?.[1] === "Implicits") implicits = Number(about[2]) || 0;
       const asks = /^(?:Requires Level|LevelReq:?) (\d+)/.exec(l)?.[1];
       if (asks) level = Number(asks);
-      if (!about) own.push(l);
+      if (!about && !isBase(l)) own.push(l);
     }
     const clean = (list) =>
       list
         .filter(lists)
-        .map((l) => l.replace(/\{[^}]*\}/g, "").trim())
+        .map(plain)
         .filter(Boolean);
     uniques.push([
       name,
