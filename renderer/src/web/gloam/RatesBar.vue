@@ -226,6 +226,11 @@ function addAlert() {
   &:hover {
     @apply bg-gray-800;
   }
+  /* on a phone one line, and the rest a swipe away */
+  @media (max-width: 40rem) {
+    @apply flex-nowrap gap-x-5 overflow-x-auto;
+    scrollbar-width: none;
+  }
 }
 .more {
   @apply flex flex-wrap gap-x-10 gap-y-4 border-t border-gray-700 px-4 py-3;

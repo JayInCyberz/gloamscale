@@ -241,6 +241,12 @@ const sayLeftOut = computed(() => {
   td {
     @apply border-t border-gray-700 py-1 pr-4 align-top;
   }
+  @media (max-width: 40rem) {
+    th,
+    td {
+      @apply pr-2;
+    }
+  }
   th:last-child,
   td:last-child {
     @apply pr-0;
