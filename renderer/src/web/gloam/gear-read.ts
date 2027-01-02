@@ -22,6 +22,8 @@ export interface GearRead {
   char: string;
   /** when it started or last took a piece in */
   at: number;
+  /** when it started */
+  from?: number;
   /** the slots read in so far */
   took: string[];
   /** what was worn before, to put it back */
@@ -33,6 +35,37 @@ export interface GearRead {
   belt?: true;
   /** how many Prospero's Coins were read in */
   coins?: number;
+}
+
+export type SeenKind = "pieces" | "jewels" | "belt" | "gems" | "coins";
+/** What the last round took in, for the check-up: it stays after Done */
+export interface GearSeen {
+  at: number;
+  /** when that round started */
+  round: number;
+  took: Partial<Record<SeenKind, number>>;
+  /** the last one it refused, and why */
+  refused?: string;
+}
+export function seen(
+  had: GearSeen | undefined,
+  kind: SeenKind,
+  name: string,
+  { ok, say }: { ok: boolean; say: string },
+  { from, took: slots, jewels, coins }: GearRead,
+  now = Date.now(),
+): GearSeen {
+  const round = from ?? 0;
+  const took = had?.round === round ? had.took : {};
+  // the same piece twice is one piece
+  const known = { pieces: slots.length, jewels, coins, belt: 0, gems: 0 }[kind];
+  return ok
+    ? {
+        at: now,
+        round,
+        took: { ...took, [kind]: known || (took[kind] ?? 0) + 1 },
+      }
+    : { at: now, round, took, refused: `${name}: ${say}` };
 }
 
 /** nobody thinks of it any more: a find from the ground is no gear */
@@ -107,6 +140,7 @@ export const startGear = (
 ): GearRead => ({
   char,
   at: now,
+  from: now,
   took: [],
   before: worn,
   jewels: 0,

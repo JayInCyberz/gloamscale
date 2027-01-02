@@ -1,3 +1,8 @@
+**1.253: Check whether your gear was read in**
+
+- **Check-up has a line for reading your gear in**: what the last round took (pieces, jewels, flasks and charms, skill gems, Prospero's Coins), which kinds you haven't tried, and the last thing it refused with the reason. "Write a report" takes it along. Press Ctrl + K and type "check-up" to open the page.
+- Its line for the character panel says whether your Strength, Dexterity and Intelligence were read, and shows them.
+
 **1.252: Your class first, then the advice**
 
 - **The app no longer takes everyone for a Shadow.** As long as it didn't know your class, the loot filter hid wands, bows and other gear a Shadow can't use. Now it asks which class you play, and until then it hides and lights up nothing by class. Loot.

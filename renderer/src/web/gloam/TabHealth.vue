@@ -115,6 +115,7 @@ import { usePoeninja } from "../background/Prices";
 import { PriceCheckWidget } from "../overlay/widgets";
 import { clashing } from "../settings/clashing";
 import { CRAFT_OMENS } from "./bench";
+import { statsNow } from "./char-sheet";
 import { ELEMENTS } from "./config";
 import { loadFlips } from "./flips";
 import {
@@ -204,6 +205,10 @@ const counted = computed(() => {
   };
 });
 
+const attributes = computed(() => {
+  const { Str, Dex, Int } = statsNow(cfg.value);
+  return !cfg.value.sheet?.attrs || Dex == null ? undefined : [Str, Dex, Int];
+});
 const rows = computed<Row[]>(() => {
   if (!health.value) return [];
   const pc = AppConfig<PriceCheckWidget>("price-check")!;
@@ -229,8 +234,11 @@ const rows = computed<Row[]>(() => {
             unclear: sheet.unclear,
           }
         : null,
+    gear: cfg.value.gearSeen,
+    attributes: attributes.value,
     keys: {
       check: keyName(check),
+      quick: cfg.value.quickKey && keyName(cfg.value.quickKey),
       screen: screenKey && keyName(screenKey),
       sheet: sheetKey && keyName(sheetKey),
     },

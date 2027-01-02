@@ -73,6 +73,7 @@ export const useSheet = createGlobalState(() => {
       changes,
       before,
       unclear: missing,
+      attrs: read.stats.Dex != null,
     };
     keepReading(cfg);
     saveConfig();

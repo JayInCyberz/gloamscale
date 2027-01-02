@@ -15,6 +15,8 @@ import { AppConfig, saveConfig } from "@/web/Config";
 import {
   gearOn,
   keptUp,
+  seen,
+  type SeenKind,
   stillToRead,
   takeBelt,
   takeCoin,
@@ -118,7 +120,7 @@ const AGAIN_MS = 60_000;
 
 export const useLive = createGlobalState(() => {
   const leagues = useLeagues();
-  const { toEx, divToEx, fmtEx, fmtRange, listTag, rates, itemEx } = useMoney();
+  const { toEx, divToEx, fmtEx, fmtRange, listTag, rates } = useMoney();
   const {
     listExchange,
     findPriceByQuery,
@@ -823,11 +825,11 @@ export const useLive = createGlobalState(() => {
   const gear = shallowRef<{ say: string; left: number; ok: boolean } | null>(
     null,
   );
-  function readGear() {
+  function takeOne(): SeenKind | null {
     const cfg = AppConfig().gloam;
     gear.value = null;
     if (!item.value || !gearOn(cfg.gearRead ?? undefined, cfg.charId))
-      return false;
+      return null;
     if (item.value.category === ItemCategory.Jewel) {
       const took = takeJewel(item.value, cfg.readJewels ?? [], cfg.gearRead!);
       if (took.jewels && took.read) {
@@ -837,7 +839,7 @@ export const useLive = createGlobalState(() => {
       }
       const left = stillToRead(cfg.gearRead!).length;
       gear.value = { say: took.say, left, ok: took.ok };
-      return true;
+      return "jewels";
     }
     if (isCoin(item.value)) {
       const took = takeCoin(item.value, cfg.readCoins ?? [], cfg.gearRead!);
@@ -848,7 +850,7 @@ export const useLive = createGlobalState(() => {
       }
       const left = stillToRead(cfg.gearRead!).length;
       gear.value = { say: took.say, left, ok: took.ok };
-      return true;
+      return "coins";
     }
     if (isBelt(item.value)) {
       const took = takeBelt(item.value, cfg.readBelt ?? [], cfg.gearRead!);
@@ -861,7 +863,7 @@ export const useLive = createGlobalState(() => {
       }
       const left = stillToRead(cfg.gearRead!).length;
       gear.value = { say: took.say, left, ok: took.ok };
-      return true;
+      return "belt";
     }
     // a build code knows your skills better
     if (isGem(item.value) && (!cfg.character || cfg.character.made != null)) {
@@ -873,7 +875,7 @@ export const useLive = createGlobalState(() => {
       }
       const left = stillToRead(cfg.gearRead!).length;
       gear.value = { say: took.say, left, ok: took.ok };
-      return true;
+      return "gems";
     }
     const {
       slot,
@@ -888,6 +890,21 @@ export const useLive = createGlobalState(() => {
     }
     const left = stillToRead(cfg.gearRead!).length;
     gear.value = { say, left, ok: slot != null };
+    return "pieces";
+  }
+
+  function readGear() {
+    const kind = takeOne();
+    if (!kind) return false;
+    const cfg = AppConfig().gloam;
+    cfg.gearSeen = seen(
+      cfg.gearSeen,
+      kind,
+      item.value!.info.refName,
+      gear.value!,
+      cfg.gearRead!,
+    );
+    saveConfig();
     return true;
   }
 

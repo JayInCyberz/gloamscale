@@ -1,6 +1,6 @@
 // Settings of the Gloamscale panels. Imports nothing that needs the config, so
 // it can load early.
-import type { GearRead } from "./gear-read";
+import type { GearRead, GearSeen } from "./gear-read";
 import type { Rest } from "./damage";
 import type { Reading } from "./progress";
 import { emptyPurse, type Goal, type Pace, type Purse } from "./goals";
@@ -424,6 +424,8 @@ export interface GloamConfig {
   worn: WornItem[];
   /** reading your gear in from the game, piece by piece */
   gearRead?: GearRead | null;
+  /** what the last round took in, for the check-up */
+  gearSeen?: GearSeen;
   /** jewels read in that way; a build code has its own */
   readJewels?: WornJewel[];
   /** flasks and charms read in that way */
@@ -542,6 +544,8 @@ export interface GloamConfig {
       stats?: Record<string, number>;
     };
     unclear: Element[];
+    /** Strength, Dexterity and Intelligence were read as well */
+    attrs?: boolean;
   } | null;
   /** write the loot filter again for another character or build, or some levels later */
   autoLoot: boolean;
