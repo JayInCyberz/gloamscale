@@ -1,3 +1,4 @@
+import { type GearSeen, seen, startGear } from "@/web/gloam/gear-read";
 import { describe, expect, it } from "vitest";
 import type { Health } from "../../../ipc/health";
 import { scrub } from "../../../ipc/scrub";
@@ -43,6 +44,8 @@ const page = (more: Partial<PageFacts> = {}): PageFacts => ({
   filter: { found: true, exists: true, ours: true },
   sheet: { at: NOW - 8900, read: 4, unclear: [] },
   keys: { check: "Ctrl + =", screen: "Ctrl + 0", sheet: "Ctrl + 9" },
+  gear: { at: NOW - 60_000, round: 1, took: { pieces: 11 } },
+  attributes: [49, 223, 111],
   popup: true,
   clashes: [],
   update: { state: "none" },
@@ -52,11 +55,57 @@ const page = (more: Partial<PageFacts> = {}): PageFacts => ({
 const state = (h: Health, p: PageFacts, id: string) =>
   checkUp(h, p, NOW).find((r) => r.id === id)!.state;
 
+const yes = { ok: true, say: "" };
+
 describe("check-up", () => {
   it("is all green when every part worked", () => {
     const rows = checkUp(health(), page(), NOW);
     expect(rows.filter((r) => r.state !== "ok")).toEqual([]);
     expect(verdict(rows).text).toBe("Everything works");
+  });
+  it("says what reading the gear in took, and what it refused", () => {
+    const row = (gear?: GearSeen) =>
+      checkUp(health(), page({ gear }), NOW).find((r) => r.id === "gear")!;
+    expect(row().state).toBe("wait");
+    const read = startGear("main", [], 5);
+    const one = seen(undefined, "gems", "Spark", yes, read, NOW - 6e4);
+    const two = seen(
+      one,
+      "pieces",
+      "Dire Step",
+      yes,
+      { ...read, took: ["Boots"] },
+      NOW - 6e4,
+    );
+    const same = seen(
+      two,
+      "pieces",
+      "Dire Step",
+      yes,
+      { ...read, took: ["Boots"] },
+      NOW - 6e4,
+    );
+    expect(row(same)).toMatchObject({
+      state: "ok",
+      text: "1 min ago: took in 1 piece and 1 skill gem. Not tried in that round: jewels, flasks and charms and Prospero's Coins.",
+    });
+    const no = { ok: false, say: "No room." };
+    const bad = seen(same, "jewels", "Odd Eye", no, read, NOW);
+    expect(row(bad).state).toBe("bad");
+    expect(row(bad).text).toContain("refused. Odd Eye: No room.");
+    // the next round starts from nothing
+    const next = startGear("main", [], 9);
+    expect(seen(bad, "gems", "Spark", yes, next, NOW).took).toEqual({
+      gems: 1,
+    });
+  });
+  it("says whether the panel gave the attributes", () => {
+    const text = (attributes?: number[]) =>
+      checkUp(health(), page({ attributes }), NOW).find(
+        (r) => r.id === "sheet",
+      )!.text;
+    expect(text([49, 223, 111])).toContain("your attributes: 49, 223, 111.");
+    expect(text()).toContain("not clear");
   });
   it("waits for what was not tried", () => {
     const h = health({

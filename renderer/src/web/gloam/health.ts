@@ -3,6 +3,7 @@
 import type { Health, Look } from "@ipc/health";
 import { scrub } from "@ipc/scrub";
 import type { UpdateInfo } from "@ipc/types";
+import type { GearSeen, SeenKind } from "./gear-read";
 import { DOWN } from "./rates";
 
 export type State = "ok" | "bad" | "wait" | "off";
@@ -42,13 +43,29 @@ export interface PageFacts {
   filter: { found: boolean; exists: boolean; ours: boolean } | null;
   /** when the character panel was last taken over, and what was not clear */
   sheet: { at: number; read: number; unclear: string[] } | null;
-  keys: { check: string; screen: string | null; sheet: string | null };
+  /** what reading your gear in took the last time */
+  gear?: GearSeen;
+  /** Strength, Dexterity and Intelligence, when the panel gave them */
+  attributes?: number[];
+  keys: {
+    check: string;
+    quick?: string | null;
+    screen: string | null;
+    sheet: string | null;
+  };
   popup: boolean;
   clashes: string[];
   update: UpdateInfo;
   answers: Record<string, boolean>;
 }
 
+const KINDS: Array<[SeenKind, string, string]> = [
+  ["pieces", "piece", "pieces"],
+  ["jewels", "jewel", "jewels"],
+  ["belt", "flask or charm", "flasks and charms"],
+  ["gems", "skill gem", "skill gems"],
+  ["coins", "Prospero's Coin", "Prospero's Coins"],
+];
 const ago = (at: number, now: number) => {
   const min = Math.max(0, Math.round((now - at) / 6e4));
   if (min < 1) return "just now";
@@ -257,11 +274,49 @@ export function checkUp(h: Health, p: PageFacts, now: number): Row[] {
         got.unclear.length ? "bad" : "ok",
         got.unclear.length
           ? `Could not read ${got.unclear.join(" or ")}.`
-          : "All four resistances were read.",
+          : `All four resistances were read${
+              p.attributes
+                ? `, and your attributes: ${p.attributes.join(", ")}.`
+                : ". Your attributes were not clear; they only matter for what you can wear."
+            }`,
       ];
     },
     "Do the numbers under Character match the game?",
   );
+  // the one that looks without a search, as the page itself says
+  const key = p.keys.quick ?? p.keys.check;
+  const title = `Reading your gear in, ${key}`;
+  if (!p.gear) {
+    add(
+      "press",
+      "gear",
+      "wait",
+      title,
+      `Under Character, What to fix, press Start. Then press ${key} on a piece you wear, a jewel, a skill gem, a flask and a Prospero's Coin.`,
+    );
+  } else {
+    const { took, refused, at } = p.gear;
+    const some = KINDS.filter(([k]) => took[k]);
+    const none = KINDS.filter(([k]) => !took[k]);
+    const words = (list: string[]) =>
+      list.join(", ").replace(/, ([^,]*)$/, " and $1");
+    add(
+      "press",
+      "gear",
+      refused ? "bad" : "ok",
+      title,
+      [
+        some.length &&
+          `${ago(at, now)}: took in ${words(some.map(([k, one, many]) => s(took[k]!, one, many)))}.`,
+        refused && `The last one was refused. ${refused}`,
+        none.length &&
+          `Not tried in that round: ${words(none.map(([, , many]) => many))}.`,
+      ]
+        .filter(Boolean)
+        .join(" "),
+      some.length ? { ask: "Did each go to its own place?" } : {},
+    );
+  }
   if (!p.popup) {
     add(
       "press",
