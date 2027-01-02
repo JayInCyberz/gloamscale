@@ -38,7 +38,7 @@
     </ul>
     <p class="mt-1 text-gray-400">
       {{
-        treeOf
+        tree
           ? ""
           : "Your passive tree isn't read in, so its points are not counted. "
       }}The seconds are worked out from the game's own numbers, and a fight
@@ -49,51 +49,14 @@
 
 <script setup lang="ts">
 // The sources of Glory of an Eclipse build, those you have and those you lack
-import { computed, shallowRef, watch } from "vue";
-import { AppConfig } from "../Config";
-import {
-  type Fuel,
-  fuelsOf,
-  fuelSteps,
-  type Piece,
-  refill,
-} from "./eclipse-fuel";
-import { wornText } from "./open-item";
+import { computed } from "vue";
+import { type Fuel, fuelSteps, refill } from "./eclipse-fuel";
 import { playOf } from "./style";
-import { useTree } from "./use-tree";
+import { useEclipse } from "./use-eclipse";
 import { useMoney } from "./useMoney";
 
 const { itemEx, uniqueEx, fmtEx } = useMoney();
-const cfg = computed(() => AppConfig().gloam);
-const { data, mine, open } = useTree();
-void open();
-
-const worn = shallowRef<Piece[]>([]);
-watch(
-  () => JSON.stringify(cfg.value.worn.map((w) => [w.slot, w.name, w.text])),
-  async (_, __, stop) => {
-    let old = false;
-    stop(() => (old = true));
-    const all = await Promise.all(
-      cfg.value.worn.map(async (w) => ({
-        slot: w.slot,
-        name: w.name,
-        text: (await wornText(cfg.value, w.slot)) ?? "",
-      })),
-    );
-    if (!old) worn.value = all;
-  },
-  { immediate: true },
-);
-const treeOf = computed(() => {
-  const nodes = data.value?.nodes;
-  return nodes && mine.value
-    ? mine.value.nodes.flatMap((id) => nodes.get(id)?.stats ?? [])
-    : null;
-});
-const fuels = computed(() =>
-  fuelsOf(cfg.value, treeOf.value ?? [], worn.value),
-);
+const { cfg, tree, fuels } = useEclipse();
 const have = computed(() => fuels.value!.filter((f) => f.have));
 const now = computed(() => refill(fuels.value!));
 const steps = computed(() => fuelSteps(fuels.value!));

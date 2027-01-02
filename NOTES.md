@@ -1,3 +1,8 @@
+**1.375: How soon Eclipse is back with a new piece**
+
+- The Item page says how much sooner or later Eclipse is back with a piece you copied, for instance "in about 6 seconds instead of 27". Losing a rune or belt that fills Glory counts too.
+- What to fix asks for Conceal on Shroud or Bloodstalker when Eclipse is in your build and the support is missing. Gems and jewels suggests it on Bloodstalker as well.
+
 **1.374: What brings Eclipse back**
 
 - Your damage has a new part for Eclipse builds, "What brings Eclipse back": every source of Glory, which ones you have, about how many seconds it takes to fill again, and how many each one you lack would save, with today's prices. It knows Dark Fortune, Grim Bargain, Conceal, Glorious Carnage, Rune of Renown, Meginord's Girdle, Quipolatl's Thesis and The Runefather's Alloy.

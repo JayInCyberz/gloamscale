@@ -143,6 +143,16 @@ const SUPPORTS: Record<string, Support[]> = {
       worth: 20,
       what: "You gain 10 Darkness whenever you enter Stealth.",
       why: "Darkness fills Glory, so Eclipse is up more often.",
+      needs: "Eclipse",
+    },
+  ],
+  "Bloodstalker": [
+    {
+      name: "Conceal",
+      worth: 20,
+      what: "You gain 10 Darkness whenever you enter Stealth.",
+      why: "Darkness fills Glory, so Eclipse is up more often.",
+      needs: "Eclipse",
     },
   ],
 };

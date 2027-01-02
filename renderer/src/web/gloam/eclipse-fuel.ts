@@ -214,3 +214,13 @@ export function fuelSteps(fuels: Fuel[]) {
     })
     .sort((a, b) => (a.then.pressed ?? 99) - (b.then.pressed ?? 99));
 }
+
+/** "Eclipse is back in about 6 seconds instead of 27." "" when it stays the same */
+export function sayRefill(now: Fuel[], then: Fuel[]): string {
+  const [a, b] = [refill(now).pressed, refill(then).pressed];
+  if (b == null)
+    return a == null ? "" : "Nothing would fill Eclipse by itself.";
+  if (a == null) return `Eclipse would fill in about ${Math.round(b)} seconds.`;
+  if (Math.abs(a - b) < 0.5) return "";
+  return `Eclipse is back in about ${Math.round(b)} seconds instead of ${Math.round(a)}. No damage number counts that.`;
+}

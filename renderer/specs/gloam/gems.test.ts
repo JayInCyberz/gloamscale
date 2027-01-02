@@ -85,6 +85,20 @@ describe("which gem level to buy", () => {
     ]);
     expect(step[0].why).toMatch(/Start with Volcano, because it hits/);
   });
+  it("asks for Conceal on a stealth skill only when Eclipse runs on it", () => {
+    const step = (...others: string[]) =>
+      suggest(
+        who(
+          [
+            skill("Shroud", 9, ["a", "b"]),
+            ...others.map((n) => skill(n, 13, ["a", "b"])),
+          ],
+          60,
+        ),
+      ).find((s) => s.id === "conceal")?.title;
+    expect(step("Eclipse")).toBe("Put Conceal on Shroud");
+    expect(step("Ice Nova")).toBeUndefined();
+  });
   it("puts what helps most for its price first among the steps", () => {
     const cfg = who(
       [
