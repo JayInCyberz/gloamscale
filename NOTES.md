@@ -1,3 +1,7 @@
+**1.283: What the build's pieces would do on you**
+
+- The Build checklist says what each piece of the build you follow would do in place of yours, such as "+233% damage, +21% survival on you", worked out for your whole build. The pieces stand in that order now, the one that helps you most first, also on Home. It went by a rule of thumb before.
+
 **1.282: What works only on Low Life**
 
 - Direstrike I and II only work while you are on Low Life, and half of Execute III does. SiahZ's build is always on it through the belt Coward's Legacy. Where the app names one of these supports to buy or to leave out, it says so now, unless you wear the belt.

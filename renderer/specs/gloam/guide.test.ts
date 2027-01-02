@@ -12,7 +12,7 @@ import {
   SkillInfo,
   WornItem,
 } from "@/web/gloam/config";
-import { compareBuild, gemTier, pieceOf } from "@/web/gloam/guide";
+import { byGain, compareBuild, gemTier, pieceOf } from "@/web/gloam/guide";
 import { setPieceData } from "@/web/gloam/pieces";
 import { PobError, readBuild, readCharacter } from "@/web/gloam/pob";
 
@@ -379,4 +379,28 @@ describe("build checklist, nothing known of yours", () => {
     expect(read.unseen).toEqual([]);
     expect(read.todo.map((x) => x.todo)).toContain("Fill your gloves");
   });
+});
+
+it("puts the build's pieces in the order of what they do for you", () => {
+  const check = (id: string, kind: "gear" | "skill" = "gear") => ({
+    id,
+    kind,
+    name: id,
+    todo: id,
+    why: "",
+    weight: 1,
+  });
+  const todo = [check("ring"), check("Eclipse", "skill"), check("dagger")];
+  const gain = (damage: number) => ({ damage, survival: 0 });
+  const at = new Map([
+    ["ring", gain(0.1)],
+    ["dagger", gain(2)],
+  ]);
+  const ids = (x: typeof todo) => x.map((c) => c.id);
+  expect(ids(byGain(todo, at) as typeof todo)).toEqual([
+    "dagger",
+    "Eclipse",
+    "ring",
+  ]);
+  expect(ids(byGain(todo, new Map()) as typeof todo)).toEqual(ids(todo));
 });
