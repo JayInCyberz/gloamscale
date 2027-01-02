@@ -1,3 +1,7 @@
+**1.274: Tonight's plan buys all your runes in one trip**
+
+- **Tonight's plan buys all your first runes in one trip.** For XP or an upgrade it named only the first of several cheap steps. Now it says "Runes for your first 6 steps, about 10.5 ex in all", with the whole list and what your resistances come to
+
 **1.273: All of your guide's skills in one press**
 
 - "Add the 10 my guide also has" takes over every skill of the build you follow in one press, with its supports. Leave out the ones you don't use. Character, Gems and jewels

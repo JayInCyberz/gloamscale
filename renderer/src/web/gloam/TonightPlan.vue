@@ -99,7 +99,15 @@ import { usePoeninja } from "../background/Prices";
 import { worth } from "./checked";
 import { bestTier, comfort, type FarmPick } from "./farms";
 import { go } from "./nav";
-import { AIMS, isOn, Plan, planTonight, sayMins, TIMES } from "./plan";
+import {
+  AIMS,
+  isOn,
+  Plan,
+  planTonight,
+  runeTrip,
+  sayMins,
+  TIMES,
+} from "./plan";
 import { playOf, needRes } from "./style";
 import { COIN, trendsOf } from "./trends";
 import { useDeals } from "./use-deals";
@@ -113,7 +121,7 @@ import type { XpAdvice } from "./xp";
 
 const props = defineProps<{ farms: FarmPick[]; xp: XpAdvice }>();
 const cfg = computed(() => AppConfig().gloam);
-const { toEx, fmtEx, fmtRange } = useMoney();
+const { toEx, fmtEx, fmtRange, itemEx } = useMoney();
 const { listExchange, dbVersion } = usePoeninja();
 const { open: sales } = useSales();
 const { steps: goals, have, rate } = useGoals();
@@ -222,6 +230,7 @@ const tonight = computed(() => {
       piece: ssf
         ? null
         : (fixes.value.slice(1).find((f) => f.want || f.buy) ?? null),
+      trip: ssf ? null : runeTrip(fixes.value, itemEx, fmtEx),
       goal: ssf ? null : (goals.value[0] ?? null),
       have: have.value,
       rate: rate.value,
