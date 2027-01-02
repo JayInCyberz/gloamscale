@@ -346,6 +346,27 @@ describe("added damage", () => {
       "Get gloves with added damage",
     );
   });
+  it("lets a better weapon go first when that does more", () => {
+    const cfg = you();
+    cfg.worn = ["Set I main hand", "Set I off hand"].map((slot) => ({
+      slot,
+      name: slot,
+      category: "Dagger",
+      rarity: "Rare",
+      mods: [],
+    }));
+    const steps = (more: number) =>
+      suggest(cfg, undefined, undefined, {
+        rune: () => undefined,
+        level: () => undefined,
+        weapon: (slot) => (slot.endsWith("off hand") ? more : 0.1),
+      }).filter((s) => s.group === "gear");
+    expect(steps(2)[0]).toMatchObject({
+      title: "Replace your off hand (set I)",
+      why: expect.stringMatching(/^A fair rare one .* about \+200% damage/),
+    });
+    expect(steps(0.1)[0].why).not.toContain("fair");
+  });
   it("is no step of its own on a good weapon", () => {
     expect(first(0.1).title).not.toContain("added damage");
   });
