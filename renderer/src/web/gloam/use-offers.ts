@@ -30,6 +30,9 @@ import { uniqueLink } from "./trade-link";
 import { useLeagues } from "@/web/background/Leagues";
 import { ownName, sayLack } from "./lacks";
 import { FULL, PRISM, rankQuality } from "./gem-quality";
+import { textOf } from "./gems";
+import { nextSupport } from "./support-next";
+import { PLUS } from "./goals";
 import { rankSure } from "./sure";
 import { loadPieceData } from "./pieces";
 import { rankUniques, uniqueIn } from "./unique-fit";
@@ -184,6 +187,11 @@ export const useOffers = createGlobalState(() => {
       ? rankQuality(cfg.value, itemEx)
       : { rows: [], left: 0 },
   );
+  const support = computed(() =>
+    trying.value
+      ? nextSupport(cfg.value, itemEx, cfg.value.budgetEx || 1)
+      : { left: 0 },
+  );
   /** what each piece says, for trying it without one of its mods */
   const texts = shallowRef<Record<string, string>>({});
   watch(
@@ -223,6 +231,7 @@ export const useOffers = createGlobalState(() => {
       (points.value?.left ?? 0) +
       quality.value.left +
       prisms.value.left +
+      support.value.left +
       sure.value.left +
       (trying.value ? crafts.left.value : 0),
   );
@@ -260,7 +269,8 @@ export const useOffers = createGlobalState(() => {
               {
                 id: `quality-${s.slot}`,
                 slot: `Quality on your ${s.slot.toLowerCase()}`,
-                name: r.name,
+                name: `${PER_PIECE} × ${r.name}`,
+                item: r.name,
                 price: fmtEx(r.ex),
                 ex: r.ex,
                 gain: r.gain,
@@ -268,23 +278,50 @@ export const useOffers = createGlobalState(() => {
                   "catalyse",
                   { slot: s.slot, name: r.name.replace(/ Catalyst$/, "") },
                 ],
-                about: `About ${PER_PIECE} of them make its ${r.kind} mods 20% stronger.`,
+                about: `They make its ${r.kind} mods 20% stronger.`,
               },
             ]
           : [];
       }),
+      ...[support.value.best].flatMap((r): Bid[] =>
+        r
+          ? [
+              {
+                id: `support-${r.name}`,
+                slot: `${r.name} on ${r.skill}`,
+                item: r.buy,
+                name: [r.buy, ...(r.orb ? [r.orb] : [])].join(PLUS),
+                price: fmtEx(r.ex),
+                ex: r.ex,
+                gain: r.gain,
+                put: ["socket", { group: r.group, on: r.name, off: r.off }],
+                about: [
+                  `A support${r.off ? ` in place of ${r.off}` : ""}.${r.orb ? " The orb opens a socket for it; you don't need it when one is free." : ""}`,
+                  r.guide ? "The build you follow has it there." : "",
+                  textOf(r.name),
+                  r.other
+                    ? `Keep ${r.off} if you have it for more than damage.`
+                    : "",
+                ]
+                  .filter(Boolean)
+                  .join(" "),
+              },
+            ]
+          : [],
+      ),
       ...prisms.value.rows.flatMap((r): Bid[] =>
         r.ex != null && r.main && r.ex <= (cfg.value.budgetEx || 1)
           ? [
               {
                 id: `prism-${r.name}`,
                 slot: `Quality on ${r.name}`,
-                name: PRISM,
+                item: PRISM,
+                name: r.prisms > 1 ? `${r.prisms} × ${PRISM}` : PRISM,
                 price: fmtEx(r.ex),
                 ex: r.ex,
                 gain: { damage: r.main, survival: null, whole: true },
                 put: ["socket", { ...r.at, on: r.name, quality: FULL }],
-                about: `About ${r.prisms} of them take it to 20%: ${r.adds.join(", ")}.${r.has == null ? " The app hasn't read this gem, so look at what it has first." : ""}`,
+                about: `${r.prisms > 1 ? "They take" : "It takes"} it to 20%, at 5% each: ${r.adds.join(", ")}.${r.has == null ? " The app hasn't read this gem, so look at what it has first." : ""}`,
               },
             ]
           : [],

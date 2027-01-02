@@ -51,7 +51,7 @@
           <td class="text-gray-100">
             <item-art
               class="mr-2 inline-block align-middle"
-              :named="r.pick.bid.craft ?? r.pick.bid.name"
+              :named="r.pick.bid.craft ?? r.pick.bid.item ?? r.pick.bid.name"
               :glyph="glyphOfSlot(r.pick.bid.slot)"
               :size="1.75"
             />{{ r.pick.bid.name }}
@@ -147,7 +147,7 @@ const goalsOf = (rows: Rows) => {
     amount: Math.round(ex * 10) / 10,
     coin: "exalted" as const,
     link: bid.link,
-    art: bid.craft ?? bid.name,
+    art: bid.craft ?? bid.item ?? bid.name,
     // the market price is that of one, and of the rune without an orb
     ...(n === 1 && byThePiece(bid.slot) && !bid.about && { live: bid.name }),
   }));

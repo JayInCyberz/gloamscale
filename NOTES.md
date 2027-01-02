@@ -1,3 +1,9 @@
+**1.321: The next support for your money**
+
+- **The next support in "Most for your money".** The support that adds the most to your main skill for its price is in the list now, next to runes, uniques and crafts, and can be on the shopping list. The price counts the Jeweller's Orb that opens the socket for it. With five supports on, it tries the best ones in place of the one that does the least; while you follow a build, the last sockets are kept for that build's supports.
+- Something on your list that takes two items, such as an uncut gem and an orb, lights up both in the loot filter and says "On your list" on both.
+- Catalysts and Gemcutter's Prisms say how many you need: "4 × Flesh Catalyst".
+
 **1.320: Quality that frees Spirit**
 
 - **Quality that frees Spirit.** Gems and jewels says how much Spirit 20% quality on a buff gives back (12 from Ghost Dance on the test character, for about 16 exalted), there and where your buffs don't all fit.

@@ -3,7 +3,7 @@
 import { computed, reactive, shallowRef, watch } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import { ITEM_BY_REF, UNIQUE_NS_NAMES } from "@/assets/data";
-import { itemOf } from "./goals";
+import { itemsOf } from "./goals";
 import { AppConfig, saveConfig } from "../Config";
 import { Host } from "../background/IPC";
 import { usePoeninja } from "../background/Prices";
@@ -103,7 +103,7 @@ export const useLoot = createGlobalState(() => {
       ITEM_BY_REF("UNIQUE", name)?.[0]?.unique?.base ?? [];
     // what you save up for can drop as well
     const goals = cfg.value.goals
-      .map(itemOf)
+      .flatMap(itemsOf)
       .filter((n) => !cfg.value.worn.some((w) => w.name === n));
     const uniques = [
       ...left.filter((g) => g.rarity === "Unique").map((g) => g.name),

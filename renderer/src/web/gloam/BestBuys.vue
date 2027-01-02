@@ -15,12 +15,14 @@
         sayTrouble()
       }}</span>
       <span v-else-if="left" class="tnum text-gray-400"
-        >Trying runes, soul cores, sure mods, uniques, crafts and amulet points
-        on your build, {{ left }} to go. This can take a minute.</span
+        >Trying runes, soul cores, sure mods, uniques, crafts, supports and
+        amulet points on your build, {{ left }} to go. This can take a
+        minute.</span
       >
       <span v-else class="text-gray-400"
-        >Runes, catalysts, essences, Alloys, uniques, crafts and the amulet
-        point are in the list. More of them under Build, Gems and jewels.</span
+        >Runes, catalysts, essences, Alloys, uniques, crafts, gem levels, gem
+        quality, the next support and the amulet point are in the list. More of
+        them under Build, Gems and jewels.</span
       >
     </p>
     <switched-off v-if="trying && !left" />
@@ -50,7 +52,7 @@
         <td class="text-gray-100">
           <item-art
             class="float-left mr-2"
-            :named="b.craft ?? b.name"
+            :named="b.craft ?? b.item ?? b.name"
             :glyph="glyphOfSlot(b.slot)"
             :size="2.25"
           />
@@ -207,6 +209,7 @@ function save(b: Bid) {
     about: b.slot,
     ex: b.ex,
     link: b.link,
+    ...(b.item && { art: b.item }),
     ...(byThePiece(b.slot) && { live: b.name, art: b.name }),
   });
 }
