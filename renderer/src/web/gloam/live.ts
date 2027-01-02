@@ -47,6 +47,7 @@ import { selfFound } from "./self-found";
 import { useLedger } from "./use-ledger";
 import { isTablet, isWaystone, readTablet } from "./maps";
 import { waystoneFor } from "./my-waystone";
+import { sawWaystone } from "./use-where";
 import {
   DWELL_MS,
   forgetFound,
@@ -969,6 +970,7 @@ export const useLive = createGlobalState(() => {
       return;
     }
     keepUp();
+    if (item.value && isWaystone(item.value)) sawWaystone(item.value);
     if (!item.value || found.value) return;
     // the full price check has its own search, unless only the window is in use
     // someone reads the listings on the other screen, so fetch them there too

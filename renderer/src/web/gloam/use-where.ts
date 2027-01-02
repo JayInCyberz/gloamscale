@@ -2,9 +2,11 @@
 import { computed, shallowRef, watch } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import type { ClientLogEvent } from "@ipc/types";
+import type { ParsedItem } from "@/parser";
 import { AppConfig, saveConfig } from "../Config";
 import { readLines } from "../client-log/client-log-parser";
 import { LAUNCH } from "./bosses";
+import { placesIn, ranWith, type Seen, seenOf } from "./mod-tolls";
 import { active } from "./profiles";
 import {
   bonusesAt,
@@ -13,6 +15,7 @@ import {
   type MapRun,
   NOWHERE,
   runsIn,
+  runsOf,
   sheetFor,
   spotAt,
   stepWhere,
@@ -31,10 +34,24 @@ const isMe = (name: string) => {
   return !me || me === name;
 };
 
+/** the waystone checked last in the game, until a map opens */
+let seen: Seen | null = null;
+export const sawWaystone = (item: ParsedItem) => {
+  seen = seenOf(item, Date.now());
+};
+/** the mods of the maps opened since the start, by when you went in */
+const opened = new Map<number, string[]>();
+
 const where = shallowRef(NOWHERE);
 /** called for every line of the log that means something */
 export const logWhere = (e: ClientLogEvent) => {
+  const was = where.value.run?.at;
   where.value = stepWhere(where.value, e, isMe);
+  const { run } = where.value;
+  if (!run || run.at === was) return;
+  const mods = ranWith(seen, run);
+  if (mods) opened.set(run.at, mods);
+  seen = null;
 };
 
 const zones = shallowRef<Zones>({});
@@ -79,16 +96,21 @@ export const useWhere = createGlobalState(() => {
     return { ...r, ms, on: since != null };
   });
   /** the runs of the character in use */
-  const runs = computed(() =>
-    cfg.value.mapRuns.filter((r) => !r.char || r.char === cfg.value.charId),
-  );
+  const runs = computed(() => runsOf(cfg.value));
   return { where, zones, spot, sheet, bonuses, run, runs, now };
 });
 
 function keep(runs: MapRun[]) {
   const c = AppConfig().gloam;
   let list = c.mapRuns;
-  for (const r of runs) list = keepRun(list, { ...r, char: c.charId });
+  for (const r of runs) {
+    const now = opened.get(r.at);
+    // the app may have started again in the middle of a map
+    const mods = now
+      ? placesIn(c.mapMods, now)
+      : c.mapRuns.find((k) => k.id === r.id && k.at === r.at)?.mods;
+    list = keepRun(list, { ...r, char: c.charId, ...(mods && { mods }) });
+  }
   if (list === c.mapRuns) return;
   c.mapRuns = list;
   saveConfig();
