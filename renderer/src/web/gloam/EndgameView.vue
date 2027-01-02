@@ -88,7 +88,11 @@
           >
         </template>
         <template v-else>
-          Picked for your resistances and tier {{ standing.tier }} maps.
+          {{
+            standing.tier
+              ? `Picked for your resistances and tier ${standing.tier} maps.`
+              : "Picked for a character at the start of the atlas. Set your highest waystone tier under Where to farm once you run maps."
+          }}
         </template>
         <template v-if="later.length">
           After that:

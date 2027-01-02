@@ -229,7 +229,10 @@ export async function loadHours(league: string) {
       break; // older hours only confirm, so go on with what we have
     }
   }
-  if (!got.length) throw new Error("No finished hour is available yet.");
+  if (!got.length)
+    throw new Error(
+      "GGG hasn't put out the last hours of trades yet. Press Refresh in a few minutes.",
+    );
   if (!got[0].m.size)
     throw new Error(`No exchange trades found for ${league}.`);
   return {

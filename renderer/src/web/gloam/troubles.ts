@@ -1132,6 +1132,10 @@ export const TROUBLES: Trouble[] = [
         "The first 3 seconds cost no Darkness, and after that it drains faster and faster.",
       ),
       play(
+        "See what fills it again under Your damage",
+        "It lists every source of Glory, which ones you have, and how many seconds each of the others saves.",
+      ),
+      play(
         "Have Shades out before you press it",
         "Each one repeats your hits, so a few uses of Shadow Assault first make the free seconds count.",
       ),
@@ -1148,7 +1152,7 @@ export const TROUBLES: Trouble[] = [
         "It gives up your nearest Shade when you are about to be seen, and you stay hidden a little longer.",
       ),
     ],
-    links: [PLAY, GEMS],
+    links: [DMG, PLAY, GEMS],
   },
   {
     id: "minions",

@@ -1,3 +1,9 @@
+**1.374: What brings Eclipse back**
+
+- Your damage has a new part for Eclipse builds, "What brings Eclipse back": every source of Glory, which ones you have, about how many seconds it takes to fill again, and how many each one you lack would save, with today's prices. It knows Dark Fortune, Grim Bargain, Conceal, Glorious Carnage, Rune of Renown, Meginord's Girdle, Quipolatl's Thesis and The Runefather's Alloy.
+- "My Eclipse ends too fast" under What's wrong? leads there.
+- Endgame paths says so plainly when you have no maps yet, and Flips says what to do while the newest trades are not out.
+
 **1.373: Uniques have their price on every page**
 
 - A unique could stand on one page with a price and read "No price for this one" on the price tag, when the price list has it without its base type. Now every page finds it. A unique that comes in several kinds still gets no price unless the kind is known.

@@ -115,17 +115,7 @@
           <span v-if="lasts" class="block" data-test="eclipse-lasts">
             Eclipse lasts about {{ lasts.toFixed(1) }} seconds on your
             {{ darkness }} maximum Darkness, and longer for the Darkness you
-            gain meanwhile.<template v-if="!hasRenown">
-              A Rune of Renown in your gloves{{ renownEx }} fills Glory 50%
-              faster, so it is back sooner. No number here counts
-              that.</template
-            >
-            <span v-if="!hasGirdle" class="block" data-test="girdle">
-              Meginord's Girdle{{ girdleEx }} fills Glory by itself, 10 of the
-              100 each second for four seconds after a life flask. You give up
-              what your belt does now, so copy one in the game and look at the
-              Item page first.
-            </span>
+            gain meanwhile.
           </span>
           <label v-if="opened.shades" class="mt-1 block text-gray-300"
             >Count
@@ -140,6 +130,7 @@
             of them</label
           >
         </p>
+        <eclipse-fuel />
         <p
           v-if="silent.length"
           class="mt-2 max-w-xl text-gray-400"
@@ -248,6 +239,8 @@
 </template>
 
 <script setup lang="ts">
+import { num } from "./useMoney";
+import EclipseFuel from "./EclipseFuel.vue";
 import { computed, onMounted } from "vue";
 import { darknessOf, eclipseLasts, loadLevels } from "./gem-levels";
 import { type EngineSkill, MADE_FOR } from "@ipc/engine";
@@ -274,11 +267,9 @@ import { freshWeights, mySkills, playOf, styleOf } from "./style";
 import { untouched } from "./kit";
 import { bareSkills } from "./my-supports";
 import { classNow } from "./profiles";
-import { num, useMoney } from "./useMoney";
 import { linesFor } from "./what-adds";
 import WhyBox from "./WhyBox.vue";
 
-const { itemEx, uniqueEx, fmtEx } = useMoney();
 const cfg = computed(() => AppConfig().gloam);
 const opened = computed(() => skillsOf(cfg.value));
 /** what a made character has from a guide */
@@ -364,26 +355,6 @@ function goBy(main: string) {
 }
 
 const one = (n: number) => String(Math.round(n * 10) / 10);
-/** the rune that brings Eclipse back sooner */
-const hasRenown = computed(() =>
-  /Glory generation/.test(
-    cfg.value.worn.find((w) => w.slot === "Gloves")?.text ?? "",
-  ),
-);
-/** the belt that fills it without any Darkness */
-const hasGirdle = computed(() =>
-  cfg.value.worn.some((w) => w.text?.includes("Meginord's Girdle")),
-);
-const girdleEx = computed(() => {
-  const ex = playOf(cfg.value).ssf
-    ? null
-    : uniqueEx("Meginord's Girdle", "Rawhide Belt");
-  return ex ? ` (${fmtEx(ex)})` : "";
-});
-const renownEx = computed(() => {
-  const ex = playOf(cfg.value).ssf ? null : itemEx("Rune of Renown");
-  return ex ? ` (${fmtEx(ex)})` : "";
-});
 /** what Eclipse makes of each hit: without it the lines don't add up to the total */
 const times = computed(() => {
   const s = skill.value!;
