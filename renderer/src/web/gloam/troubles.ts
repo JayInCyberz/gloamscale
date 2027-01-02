@@ -147,6 +147,14 @@ const simple = (
   key: keyof EngineVitals,
   say: (n: number) => string,
 ): Measure => ({ of: (v) => v[key], say: (v) => say(v[key]) });
+const SPIRIT: Measure = {
+  of: (v) => v.spiritLeft,
+  say: (v) =>
+    v.spiritLeft < 0
+      ? `${whole(Math.ceil(-v.spiritLeft))} Spirit short`
+      : `${whole(Math.floor(v.spiritLeft))} Spirit free`,
+  scale: (v) => Math.max(Math.abs(v.spiritLeft), 30),
+};
 const DAMAGE = simple("damage", (n) => `${whole(n)} damage`);
 
 // -------------------------------------------------------------- shorthand
@@ -945,6 +953,7 @@ export const TROUBLES: Trouble[] = [
     name: "You are short of Spirit",
     ask: "I need more Spirit",
     words: [[/\b(spirit|auras?|heralds?|persistent|reserv\w*)\b/, 8]],
+    measure: () => SPIRIT,
     mods: () => [
       ["BaseSpirit", "It pays for buffs, and does nothing by itself."],
     ],

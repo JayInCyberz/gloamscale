@@ -33,7 +33,7 @@
         supports take Spirit too, and are counted in their buff's number.
       </p>
       <p v-if="coin" class="tnum text-gray-300" data-test="buff-coin">
-        {{ coin }}
+        Or keep them all on. {{ coin.title }}. {{ coin.why }}
       </p>
       <p v-if="fit.guessed.length" class="mt-2 text-ember-400">
         The supports on {{ listed(fit.guessed) }} aren't named, so your guide's
@@ -89,7 +89,7 @@ import { listed } from "./suggest";
 const FEW = 3;
 const cfg = computed(() => AppConfig().gloam);
 const fit = computed(() => buffFit(cfg.value));
-const coin = computed(() => (fit.value ? coinWay(cfg.value, fit.value) : ""));
+const coin = computed(() => (fit.value ? coinWay(cfg.value, fit.value) : null));
 const unread = computed(() => spiritUnread(cfg.value));
 const counts = (b: Held) =>
   Math.abs(b.gain.damage ?? 0) > SEEN || Math.abs(b.gain.survival ?? 0) > SEEN;

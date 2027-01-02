@@ -216,3 +216,29 @@ it("searches with the filter for the piece", async () => {
   expect(id("Left ring", "accuracy")).toBe("explicit.stat_803737631");
   expect(id("Amulet", "spirit")).toBe("explicit.stat_3981240776");
 });
+
+describe("short of Spirit", () => {
+  it("says how far a roll gets you, and puts the free way first", () => {
+    const a = answerFor({
+      cfg: defaultGloam(),
+      heard: hear("not enough spirit")[0],
+      skill,
+      vitals: (t) => ({ ...base, spiritLeft: t.line ? -3 : -58 }),
+      near: [],
+      mods,
+      opened: {
+        stats: { spirit: 152, spiritLeft: -58 },
+        skills: [skill],
+      } as unknown as Parameters<typeof answerFor>[0]["opened"],
+      steps: [
+        { id: "spirit-fit", title: "Leave out Direstrike II", because: "x" },
+      ] as Suggestion[],
+    });
+    expect(firstOf(a.rows).map((r) => r.title)[0]).toBe(
+      "Leave out Direstrike II",
+    );
+    expect(
+      a.rows.some((r) => r.effect === "58 Spirit short → 3 Spirit short"),
+    ).toBe(true);
+  });
+});

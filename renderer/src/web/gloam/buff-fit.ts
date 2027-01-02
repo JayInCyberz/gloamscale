@@ -131,9 +131,13 @@ const SAVES = "increased Reservation Efficiency of Skills";
 const MORE = "increased Spirit";
 /** how far these roll on a Prospero's Coin, since patch 1.0.1 */
 const COIN = { saves: [30, 40], more: [12, 15] } as const;
-/** What a Prospero's Coin or two would do about it, in a sentence; "" when that
- * isn't enough, can't be worn or isn't worked out yet */
-export function coinWay(cfg: GloamConfig, fit: BuffFit): string {
+const OPENS = "Prospero's Blade in your ascendancy opens the slots.";
+/** The Prospero's Coins that would keep them all on; null when that isn't enough,
+ * can't be worn or isn't worked out yet */
+export function coinWay(
+  cfg: GloamConfig,
+  fit: BuffFit,
+): { title: string; why: string } | null {
   const nodes = [
     cfg.myTree?.spec.nodes,
     cfg.targetTree?.specs[cfg.targetTree.pick]?.nodes,
@@ -142,7 +146,7 @@ export function coinWay(cfg: GloamConfig, fit: BuffFit): string {
     cfg.character?.ascendancy !== "Assassin" ||
     !nodes.some((n) => n?.includes(BLADE))
   )
-    return "";
+    return null;
   const skill = pickSkill(skillsOf(cfg)?.skills ?? [], cfg);
   const fits = (...lines: string[]) =>
     skill &&
@@ -156,12 +160,12 @@ export function coinWay(cfg: GloamConfig, fit: BuffFit): string {
   const two =
     one !== low && fits(`${low}% ${SAVES}`, `${COIN.more[0]}% ${MORE}`);
   const pair = `one with ${SAVES} and one with ${MORE}, at any roll`;
-  if (!one && !two) return "";
-  return `${
-    one
-      ? `Or keep them all on with a Prospero's Coin that has ${one > low ? `${one}% or more ` : ""}${SAVES}. It rolls ${low}% to ${high}%.${two ? ` Two coins do it too: ${pair}.` : ""}`
-      : `Or keep them all on with two Prospero's Coins: ${pair}.`
-  } Prospero's Blade in your ascendancy opens the slots.`;
+  if (one)
+    return {
+      title: `A Prospero's Coin that has ${one > low ? `${one}% or more ` : ""}${SAVES}`,
+      why: `It rolls ${low}% to ${high}%.${two ? ` Two coins do it too: ${pair}.` : ""} ${OPENS}`,
+    };
+  return two ? { title: `Two Prospero's Coins: ${pair}`, why: OPENS } : null;
 }
 
 /** A character made from your gear takes its Spirit off the panel; until that is
