@@ -1,5 +1,5 @@
 // The passive tree tab and the price window share this: your tree, the target, the plan.
-import { treeAt } from "./own-tree";
+import { ownTree, treeAt } from "./own-tree";
 import { computed, shallowRef } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import { AppConfig, saveConfig } from "../Config";
@@ -125,6 +125,14 @@ export const useTree = createGlobalState(() => {
   });
   const targetCount = computed(() => count(target.value));
 
+  /** the points your character counts with: yours, or the build's at your level */
+  const counted = computed(
+    () =>
+      ownTree(cfg.value) ??
+      (data.value && target.value
+        ? treeAt(data.value, target.value, cfg.value.level, needs.value)
+        : mine.value),
+  );
   const about = (id: number) =>
     describe(
       data.value!.nodes.get(id)!,
@@ -417,6 +425,7 @@ export const useTree = createGlobalState(() => {
     shared,
     targetCount,
     about,
+    counted,
     pointsOf,
     whyOf,
     read,

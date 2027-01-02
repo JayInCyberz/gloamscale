@@ -1,3 +1,7 @@
+**1.323: What a passive point would do for you**
+
+- **What a passive point would do for you.** Search the passive tree for a name or a stat and the list beside the map shows the nearest points that have it, how many points away each is, what it says, and what the whole way there adds to your damage and survival. A click shows the way. Points you have say what you lose without them. The Ctrl + K search opens the tree like this too.
+
 **1.322: Search finds gems, passives and uniques**
 
 - **The search knows gems, passives and uniques.** Ctrl + K finds every skill gem and support (what it does, what 20% quality adds, what it is cut from and for how much, where you have it) and every notable, keystone and ascendancy point, which opens the tree right there.

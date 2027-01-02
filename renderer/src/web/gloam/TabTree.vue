@@ -132,6 +132,17 @@
         </div>
 
         <aside :class="$style.list">
+          <tree-found
+            v-if="query.trim().length > 2 && counted"
+            class="mb-4"
+            :data="data"
+            :hits="hits"
+            :tree="counted"
+            :lent="ownTree(cfg) ? undefined : cfg.level"
+            :lit="lit"
+            :bring="real ? bring : undefined"
+            @show="light"
+          />
           <template v-if="plan">
             <p v-if="!mine" class="mb-1 text-gray-400">
               No tree of yours yet, so this starts at level 1. Import your
@@ -165,7 +176,9 @@
             </p>
             <template v-for="list in lists" :key="list.name">
               <div class="mt-3 flex items-baseline gap-2 first:mt-0">
-                <h3 class="font-poe-sc flex-1 text-lg text-gray-100">
+                <h3
+                  class="font-poe-sc flex-1 whitespace-nowrap text-lg text-gray-100"
+                >
                   {{ list.name }}
                 </h3>
                 <select
@@ -427,6 +440,7 @@ import { playOf } from "./style";
 import { GUIDE, useTree } from "./use-tree";
 import { wanted } from "./nav";
 import TreeMap from "./TreeMap.vue";
+import TreeFound from "./TreeFound.vue";
 import TreeMoves from "./TreeMoves.vue";
 
 const {
@@ -442,6 +456,7 @@ const {
   shared,
   targetCount,
   about,
+  counted,
   pointsOf,
   whyOf,
   read,
@@ -730,7 +745,7 @@ watch(
 }
 .pick {
   max-width: 14rem;
-  @apply rounded border border-gray-700 bg-gray-900 px-1 py-0.5 text-gray-200;
+  @apply min-w-0 rounded border border-gray-700 bg-gray-900 px-1 py-0.5 text-gray-200;
 }
 .find {
   @apply min-w-0 flex-1 rounded border border-gray-700 bg-gray-900 px-2 py-0.5 text-gray-200;
