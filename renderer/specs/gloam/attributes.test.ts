@@ -7,10 +7,12 @@ import {
   shortLines,
   shortOf,
   suggest,
+  type Suggestion,
 } from "@/web/gloam/suggest";
 import { tradeIdOf } from "@/web/gloam/shop";
 import { init } from "@/assets/data";
 import { setupTests } from "@specs/vitest.setup";
+import { stepSurvival } from "@/web/gloam/step-gains";
 import { takesRunes } from "@/web/gloam/gains";
 
 const you = (empty = 0) => {
@@ -390,6 +392,20 @@ describe("added damage", () => {
     expect(ids(0.5, 1)).toEqual(
       expect.arrayContaining(["rune-Set I main hand", "gear-Set I main hand"]),
     );
+    const gloves = {
+      ...cfg.worn[0],
+      slot: "Gloves",
+      category: "Gloves",
+      rarity: "Unique",
+      quality: 20,
+    };
+    cfg.worn.push(gloves);
+    cfg.res = { fire: 0, cold: 0, lightning: 0, chaos: 0 };
+    const runes = (rune: number) =>
+      ids(rune, 1).filter((id) => id.startsWith("rune-"));
+    expect(runes(0.5)[0]).toBe("rune-Set I main hand");
+    expect(runes(0.5)[1]).toBe("rune-Gloves-0");
+    cfg.worn.pop();
     for (const list of [ids(0.5, 1), ids(0.5, 10), ids(0.1, 1)])
       expect(list).not.toContain("quality");
     expect(ids(0.5, 10)).not.toContain("rune-Set I main hand");
@@ -397,6 +413,32 @@ describe("added damage", () => {
   });
   it("is no step of its own on a good weapon", () => {
     expect(first(0.1).title).not.toContain("added damage");
+  });
+});
+
+describe("what a step does for how long you live", () => {
+  it("counts on the steps above it", () => {
+    const step = (id: string, from: number, to: number, life = 0) =>
+      ({
+        id,
+        gains: [{ el: "fire", from, to }],
+        brings: { life, es: 0 },
+      }) as unknown as Suggestion;
+    const me = {
+      res: { fire: 0, cold: 0, lightning: 0, chaos: 0 },
+      worn: [],
+      stats: { Life: 1000 },
+    };
+    const found = stepSurvival(
+      [step("a", 0, 30), step("b", 30, 60), step("c", 60, 60, 100)],
+      me,
+    );
+    expect(found.a).toBeCloseTo(5 / 4.7 - 1);
+    expect(found.b).toBeCloseTo(4.7 / 4.4 - 1);
+    expect(found.c).toBeCloseTo(0.1);
+    expect(
+      stepSurvival([step("a", 0, 30)], { ...me, res: { fire: 0 } }),
+    ).toEqual({});
   });
 });
 

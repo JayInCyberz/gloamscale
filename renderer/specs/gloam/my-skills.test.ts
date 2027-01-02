@@ -7,7 +7,7 @@ import { compareBuild } from "@/web/gloam/guide";
 import { defaultGloam, type SkillInfo } from "@/web/gloam/config";
 import { startGear, takeSkill } from "@/web/gloam/gear-read";
 import { gemBuys, suggestedFor } from "@/web/gloam/gems";
-import { guideSkills, putSupport } from "@/web/gloam/my-supports";
+import { bareSkills, guideSkills, putSupport } from "@/web/gloam/my-supports";
 import { rolesOf } from "@/web/gloam/roles";
 import { suggest } from "@/web/gloam/suggest";
 import { mainSkill, setSkills, styleOf } from "@/web/gloam/style";
@@ -22,6 +22,20 @@ const named = (name: string, level = 0): SkillInfo => ({
   quality: 0,
   supports: [],
   sets: [],
+});
+
+describe("skills whose supports nobody said", () => {
+  it("leaves out what the guide has no supports on either", () => {
+    const cfg = defaultGloam();
+    cfg.readSkills = [named("Grim Bargain"), named("Eclipse")];
+    expect(bareSkills(cfg)).toEqual(["Grim Bargain", "Eclipse"]);
+    const skills = [
+      named("Grim Bargain"),
+      { ...named("Eclipse"), supports: ["Efficiency II"] },
+    ];
+    cfg.guide = { skillPick: 0, skillSets: [{ title: "", skills }] } as never;
+    expect(bareSkills(cfg)).toEqual(["Eclipse"]);
+  });
 });
 
 describe("skills without a build code", () => {

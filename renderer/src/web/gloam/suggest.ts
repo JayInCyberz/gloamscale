@@ -37,7 +37,7 @@ import {
   resRune,
   type RuneShop,
 } from "./runes";
-import { signed } from "./gains";
+import { esIn, lifeIn, signed } from "./gains";
 import { emptyCoins } from "./coin-slots";
 import {
   attrsShort,
@@ -105,6 +105,8 @@ export interface Suggestion {
   look?: string;
   /** 0.1 = 10% more damage, when the engine worked it out */
   more?: number;
+  /** life and energy shield a new piece brings over the old one */
+  brings?: { life: number; es: number };
 }
 
 /** the step that only takes something out, so there is nothing to buy */
@@ -424,6 +426,7 @@ function plan(
     });
   }
 
+  const basics = new Set(out.map((s) => s.id));
   // 2. rune sockets on pieces that stay, most needed resistance first
   const runed = new Set<string>();
   const shop: RuneShop = { level, budget: cfg.budgetEx || 1, priceOf };
@@ -643,6 +646,10 @@ function plan(
       gains,
       want,
       more: added?.more,
+      brings: {
+        life: lifeIn(mods) - lifeIn(item?.mods ?? []),
+        es: esIn(mods) - esIn(item?.mods ?? []),
+      },
     });
   }
   /** these go, now or a few steps on: nothing more is spent on them */
@@ -907,18 +914,23 @@ function plan(
       gains: [],
     });
   }
-  const order = { cheap: 0, gear: 2, skill: 3 };
+  const order = { cheap: 0.2, gear: 2, skill: 3 };
   const gem = Math.max(0, ...big.values());
   const rank = (s: Suggestion) =>
-    // a handful of orbs on a chance waits for what is sure to help
-    s.id === "one-more" &&
-    (priceOf?.(s.buy!) ?? 0) * (s.count ?? 1) > (cfg.budgetEx || 1) / 4
-      ? 2.5
-      : big.has(s.id)
-        ? 1
-        : gem && s.want && (s.more ?? 0) > gem
-          ? 0.5
-          : order[s.group];
+    basics.has(s.id)
+      ? 0
+      : // a rune for a few exalted that does more than all of the others
+        s.id.startsWith("rune-") && (s.more ?? 0) >= MUCH
+        ? 0.1
+        : // a handful of orbs on a chance waits for what is sure to help
+          s.id === "one-more" &&
+            (priceOf?.(s.buy!) ?? 0) * (s.count ?? 1) > (cfg.budgetEx || 1) / 4
+          ? 2.5
+          : big.has(s.id)
+            ? 1
+            : gem && s.want && (s.more ?? 0) > gem
+              ? 0.5
+              : order[s.group];
   /** a gem you can't pay yet goes last */
   const later = (s: Suggestion) =>
     s.group === "skill" && s.buy

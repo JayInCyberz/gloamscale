@@ -206,7 +206,10 @@
                   >
                     Or a unique: {{ uniqueSay(s.want.slot) }}.
                   </p>
-                  <p v-if="s.gains.length" class="tnum flex flex-wrap gap-x-3">
+                  <p
+                    v-if="s.gains.length || Math.abs(lives[s.id] ?? 0) >= 0.005"
+                    class="tnum flex flex-wrap gap-x-3"
+                  >
                     <span v-for="g in s.gains" :key="g.el">
                       <span class="capitalize text-gray-400">{{ g.el }}</span>
                       {{ g.from }}% to
@@ -222,6 +225,11 @@
                         ({{ RES_CAP }}% counts)</span
                       >
                     </span>
+                    <span
+                      v-if="Math.abs(lives[s.id] ?? 0) >= 0.005"
+                      class="text-gray-300"
+                      >about {{ signed(lives[s.id]) }} survival</span
+                    >
                   </p>
                   <template v-if="s.want && found[s.id]">
                     <p v-if="found[s.id].error" class="text-red-400">
@@ -543,7 +551,7 @@ import CoachView from "./CoachView.vue";
 import DeathView from "./DeathView.vue";
 import GoalView from "./GoalView.vue";
 import { skillsOf } from "./full-damage";
-import { both, sayGain, sayRate } from "./gains";
+import { both, sayGain, sayRate, signed } from "./gains";
 import { Offer, shop, ShopResult } from "./shop";
 import { num, useMoney } from "./useMoney";
 import { aOrAn } from "./words";
@@ -572,7 +580,7 @@ const heading = computed(() =>
       ? "Your character"
       : `Level ${cfg.value.level}`,
 );
-const { found: results, steps: plan, forget, uniqueSay } = useOffers();
+const { found: results, steps: plan, lives, forget, uniqueSay } = useOffers();
 const spareBest = useSparePoints(
   computed(() => plan.value.find((s) => s.id === "points")?.count ?? 0),
 );

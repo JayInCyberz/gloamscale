@@ -63,4 +63,10 @@ export const bareSkills = (cfg: GloamConfig): string[] =>
     ? []
     : (cfg.character?.skills ?? cfg.readSkills ?? [])
         .filter((s) => !s.supports.length)
-        .map((s) => s.name);
+        .map((s) => s.name)
+        // the guide goes without as well, so there is nothing to ask about
+        .filter(
+          (name) => !inGuide(cfg, name) || guideSupports(cfg, name).length,
+        );
+const inGuide = (cfg: GloamConfig, name: string) =>
+  cfg.guide?.skillSets.some((set) => set.skills.some((s) => s.name === name));
