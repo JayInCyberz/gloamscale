@@ -845,6 +845,14 @@ export function evaluateFit(
     weakest!.rarity !== "Unique" &&
     score >= weakest!.fit * (unique ? 0.5 : 0.85) &&
     !(unique && hasCatch(mods.map((m) => m.text)));
+  // the whole build says it is a lot better, with no clear loss on one side:
+  // then the score of its mods, which knows less, has no veto
+  const plain =
+    all !== undefined &&
+    weakest!.rarity !== "Unique" &&
+    clearly({ damage: whole!, survival: guard! }) &&
+    all - PACE * Math.max(0, runs(weakest!.mods) - runs(mods)) >= 0.15 &&
+    score >= weakest!.fit * 0.5;
   // mods can look better on a weapon that hits softer, so its damage has a say
   const upgrade =
     usable &&
@@ -853,7 +861,9 @@ export function evaluateFit(
       ? better || numbers
       : softer
         ? false
-        : better || ((all ?? damage) >= 0.08 && score >= weakest!.fit * 0.85));
+        : better ||
+          ((all ?? damage) >= 0.08 && score >= weakest!.fit * 0.85) ||
+          plain);
   const ranked = [...mods].sort(
     (a, b) => b.demand * b.quality - a.demand * a.quality,
   );

@@ -159,3 +159,61 @@ describe("boots that run faster, with the whole build counted", () => {
     vi.useRealTimers();
   });
 });
+
+it("is an upgrade when the whole build is a lot better for it", async () => {
+  vi.useFakeTimers();
+  let survive = 0.3;
+  const own = {
+    ...({} as EngineSkill),
+    name: "Spark",
+    group: 1,
+    active: 1,
+    set: 1,
+    own: 100,
+    minion: 0,
+    supports: [],
+  };
+  setSend((a) =>
+    Promise.resolve<DamageAnswer>({
+      ok: true,
+      opened: {
+        skills: [own],
+        unread: [],
+        level: 84,
+        stats: {} as EngineStats,
+      },
+      said: a.ask?.list.map(() => (a.ask!.do === "guard" ? survive : 0)),
+    }),
+  );
+  const verdict = async (code: string) => {
+    const cfg = me(
+      "Boots",
+      item("Boots", "Rawhide Boots", [
+        "+60 to maximum Life",
+        "+30% to Cold Resistance",
+      ]),
+    );
+    cfg.character = {
+      code,
+      stats: {},
+      skills: [],
+    } as never as typeof cfg.character;
+    const other = item("Boots", "Rawhide Boots", [
+      "+50 to maximum Life",
+      "+18% to Chaos Resistance",
+    ]);
+    for (let i = 0; i < 4; i++) {
+      evaluateFit(other, cfg);
+      await vi.advanceTimersByTimeAsync(200);
+    }
+    return evaluateFit(other, cfg);
+  };
+  const fit = await verdict("better");
+  // the score of its mods alone would say no
+  expect(fit.score).toBeLessThan(fit.wornScore! * 0.85);
+  expect(fit.score).toBeGreaterThan(fit.wornScore! * 0.5);
+  expect(fit.upgrade).toBe(true);
+  survive = 0.05;
+  expect((await verdict("same")).upgrade).toBe(false);
+  vi.useRealTimers();
+});

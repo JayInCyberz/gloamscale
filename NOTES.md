@@ -1,3 +1,15 @@
+**1.259: Full audit, part one: trade buttons, the game's log, loot and alerts**
+
+- Buyers' messages over the game: with Ctrl held and a click, Invite, Trade, Kick and the others were typed as an answer to the last whisper, because the game takes Ctrl + Enter for that. They go out as commands now.
+- The game's log is found wherever the game is installed: every Steam library and the usual folders on drives C to H, and the one played last when there are two. It is also followed on after you delete or empty it.
+- An item is an upgrade when your whole build is clearly better with it, also when its mods alone score lower than what you wear.
+- An item copied without its mod headings is read in full in the game too, not only on the browser page.
+- Profit per hour: what you check shows on the browser page at once, and looking at your own listing no longer counts as loot.
+- Alerts: a name typed out in full works without picking it from the list. Before, Add stayed grey and didn't say why.
+- Refresh under Market says when there is nothing newer, or when nobody answers. Try again beside the rates really tries again.
+- Pasting something that isn't an item on the Item page says so. A white base no longer says "too little on it" under Crafting.
+- Messages name the keys you really have, and "Ctrl + =" in place of "Ctrl + Equal".
+
 **1.258: Ctrl + 9 on what you wear reads it in**
 
 - **Fix: reading your gear in told you to press a key that did nothing.** The page said "Ctrl + Minus", and that key is switched off in the layout with the small tag, which is the normal one. So nothing was ever read in.

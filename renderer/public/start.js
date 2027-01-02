@@ -13,7 +13,7 @@ async function tick() {
     $("headline").textContent = "Gloamscale has stopped. Start it again.";
     return;
   }
-  const key = s.copyKey || "the price check key";
+  const key = (s.copyKey || "the price check key").replace("Equal", "=").replace("Minus", "-");
   if (s.game === "no-access") {
     row("game", "bad", "The game runs as administrator", "Quit, then right-click Gloamscale and choose Run as administrator.");
   } else if (s.game === "attached") {

@@ -85,7 +85,8 @@ export const useLedger = createGlobalState(() => {
       if (isTablet(item)) row.juice = String(readTablet(item).uses || 10);
       l.session.loot = countIn(l.session.loot, row);
     } else addFavour({ ...row, tribute: null });
-    saveConfig();
+    // the tag is still open, and the browser page shows what was counted
+    saveConfig({ now: true });
   }
 
   function addFavour(f: Omit<Favour, "key"> & { key?: string }) {

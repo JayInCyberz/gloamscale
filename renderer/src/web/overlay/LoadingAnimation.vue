@@ -23,10 +23,13 @@ import Wordmark from "@/web/ui/Wordmark.vue";
 import type { PriceCheckWidget } from "./widgets";
 import { Host } from "@/web/background/IPC";
 import { AppConfig } from "@/web/Config";
+import { keyName } from "@/web/gloam/health";
 
 const copyKey = computed(() => {
   const w = AppConfig<PriceCheckWidget>("price-check")!;
-  return w.hotkey ? `${w.hotkeyHold} + ${w.hotkey}` : w.hotkeyLocked;
+  return keyName(
+    w.hotkey ? `${w.hotkeyHold} + ${w.hotkey}` : (w.hotkeyLocked ?? ""),
+  );
 });
 
 const show = shallowRef(false);

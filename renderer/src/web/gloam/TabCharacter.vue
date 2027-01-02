@@ -123,7 +123,7 @@
               The code says you took none of the campaign's bonuses, which can't
               be at level {{ who.level }}. The app counts them: +10% to fire,
               cold and lightning resistance and 100 Spirit. To be exact, read
-              your character panel in with Ctrl + 9.
+              your character panel in with {{ sheetKey }}.
             </p>
             <p
               v-if="who?.penalty != null"
@@ -133,7 +133,7 @@
               The code names no resistance penalty, so Path of Building counted
               the endgame's 60%. At level {{ who.level }} the game takes
               {{ -who.penalty }}%, so the app counts that. To be exact, read
-              your character panel in with Ctrl + 9.
+              your character panel in with {{ sheetKey }}.
             </p>
             <old-patch class="mt-2" :version="cfg.myTree?.spec.version" />
             <p v-if="who?.unread.length" class="mt-2 text-red-400">
@@ -469,6 +469,7 @@
 </template>
 
 <script setup lang="ts">
+import { keyName } from "./health";
 import { whyFailed } from "@/web/price-check/trade/common";
 import { computed, inject, shallowRef, watch, watchEffect } from "vue";
 import { OPEN_ITEM, wornText } from "./open-item";
@@ -528,6 +529,9 @@ import { aOrAn } from "./words";
 /** as many steps as fit in your head; the rest unfolds */
 const FIRST = 5;
 const all = shallowRef(false);
+const sheetKey = computed(() =>
+  cfg.value.sheetKey ? keyName(cfg.value.sheetKey) : "a screenshot",
+);
 const cfg = computed(() => AppConfig().gloam);
 const who = computed(() => cfg.value.character);
 const hasCharacter = computed(
