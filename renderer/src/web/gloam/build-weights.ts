@@ -24,6 +24,7 @@ const ROLL: Record<string, string> = {
   attackSpeed: "12% increased Attack Speed",
   critDamage: "35% increased Critical Damage Bonus",
   critChance: "35% increased Critical Hit Chance",
+  darkness: "+8 to Maximum Darkness",
   life: "+100 to maximum Life",
   es: "+50 to maximum Energy Shield",
   evasion: "+200 to Evasion Rating",

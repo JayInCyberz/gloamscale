@@ -1,3 +1,8 @@
+**1.331: Priorities by the new rules**
+
+- **Priorities by the new rules.** The app works out your priorities anew once, now that Darkness, Shades and ambushing attacks are in the numbers, and again when you change what you tick under "In a fight" or how many Shades count. Priorities you set yourself stay as they are.
+- Maximum Darkness has its place in those priorities by what it does for your whole build. The fit score of a piece counts +10 of it as a full roll, which is the most a dagger can have; before, that was taken for a third of one.
+
 **1.330: In a fight**
 
 - **In a fight.** New under Your damage: a list of what can be so in a fight, such as an enemy that is Shocked or Frozen, full charges, Onslaught, or having frozen something a moment ago, each with what it does for your damage and for staying alive. Tick what is usually so for you. Until now none of it counted unless the build you read in said so, and passives or mods that need it looked worth nothing. What you tick counts everywhere in the app, in the Build planner too.
