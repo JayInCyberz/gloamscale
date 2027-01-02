@@ -36,7 +36,9 @@ import {
   weightsFromBuild,
 } from "@/web/gloam/kit";
 import {
+  byCopy,
   canChange,
+  CopyFirst,
   findCode,
   linkName,
   linksIn,
@@ -394,18 +396,23 @@ describe("links", () => {
   const profile =
     "https://poe.ninja/poe2/profile/Name-1234/conquerorsofwraeclast/character/My%20Char";
   it("reads a character on poe.ninja, from either page", () => {
-    const raw =
-      "poe.ninja/poe2/pob/raw/profile/code/Name-1234/conquerorsofwraeclast/My%20Char";
-    expect(rawCodeUrl(profile)).toBe(raw);
+    const me = {
+      account: "Name-1234",
+      league: "conquerorsofwraeclast",
+      name: "My Char",
+    };
+    expect(ninjaCharacter(profile)).toEqual(me);
     expect(
-      rawCodeUrl(
+      ninjaCharacter(
         "https://poe.ninja/poe2/builds/conquerorsofwraeclast/character/Name-1234/My%20Char?i=1#x",
       ),
-    ).toBe(raw);
+    ).toEqual(me);
     expect(linkName(profile)).toBe("My Char");
-    expect(rawCodeUrl("https://poe.ninja/poe2/pob/abc1")).toBe(
-      "poe.ninja/poe2/pob/raw/abc1",
-    );
+    // never fetched: its rules close them to apps
+    for (const closed of [profile, "https://poe.ninja/poe2/pob/abc1"]) {
+      expect(byCopy(closed)).toBe(true);
+      expect(rawCodeUrl(closed)).toBe(null);
+    }
     for (const bad of [
       "https://poe.ninja.evil/poe2/profile/a/b/character/c",
       "https://poe.ninja/poe2/profile/a/%2e%2e/character/c",
@@ -415,6 +422,7 @@ describe("links", () => {
     ]) {
       expect(ninjaCharacter(bad), bad).toBe(null);
       expect(rawCodeUrl(bad), bad).toBe(null);
+      expect(byCopy(bad), bad).toBe(false);
     }
   });
   it("knows which links can change", () => {
@@ -447,13 +455,24 @@ describe("links", () => {
     ]);
     expect(got.code).toBe(code);
     expect(got.others).toHaveLength(2);
-    asked.length = 0;
-    await findCode(profile, get);
-    expect(asked[0]).toMatch(/My%20Char\?v=\d+$/);
+  });
+  it("asks you to copy a build on poe.ninja, and fetches nothing there", async () => {
+    const asked: string[] = [];
+    const get = async (url: string) => {
+      asked.push(url);
+      return new Response(`<a href="${profile}">`);
+    };
+    await expect(findCode(profile, get)).rejects.toMatchObject({
+      link: profile,
+    });
+    expect(asked).toEqual([]);
+    // also when a guide page leads there
+    const page = findCode("https://poebuilds.cc/poe2/build/X", get);
+    await expect(page).rejects.toBeInstanceOf(CopyFirst);
+    expect(asked).toEqual(["www.poebuilds.cc/poe2/build/X"]);
   });
   it("says what to do when it can't", async () => {
     const none = async () => new Response("", { status: 404 });
-    await expect(findCode(profile, none)).rejects.toThrow(/sign in/);
     await expect(findCode("https://poebuilds.cc/poe2/x", none)).rejects.toThrow(
       PobError,
     );

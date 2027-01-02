@@ -300,6 +300,8 @@ export interface LootConfig {
 export interface Follow {
   link: string;
   name: string;
+  /** you copied the code, as the app may not fetch it: only you can look again */
+  copied?: true;
   /** the last look that worked */
   checkedAt: number;
   /** tells one state of the build from the next */

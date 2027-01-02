@@ -1,4 +1,4 @@
-# Gloamscale 1.358
+# Gloamscale 1.360
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -226,7 +226,8 @@ Bases and uniques come from Path of Building for PoE2 (MIT). How to refresh them
 
 **Follow a link.** Paste the link of the build you follow at the top: pobb.in, a poe.ninja character, a poebuilds.cc or Mobalytics page, or another page that holds a Path of Building link.
 
-- Gloamscale looks at it once a day and on **Check now**. When it changed, it lists what: gear, skills, supports and passives. You choose **Follow the new version** or keep yours.
+- A build on poe.ninja opens in your browser: copy the Path of Building code there and come back, and Gloamscale reads it from the clipboard. Its rules let no app fetch it, so **Check now** does the same again.
+- Every other page Gloamscale looks at once a day and on **Check now**. When it changed, it lists what: gear, skills, supports and passives. You choose **Follow the new version** or keep yours.
 - A page that hides its Path of Building link can't be followed. The app says so. Paste the code itself instead.
 
 ## Most for your money
@@ -654,7 +655,7 @@ The app says why: a message appears in the game, and the start window (click the
 - Stat weights are a starting guess: for the dual-dagger Eclipse Shadow Assassin, and from the skills you use for other characters. Change them under Character, Priorities.
 - Flips are hourly averages from GGG's public exchange feed, up to two hours old. Look at the open orders before you place yours.
 - It sends two things to the game, each on a press of yours: the copy of an item, and one line of chat, to a buyer or to reload the loot filter. The original's stash scrolling and automatic search typing are removed.
-- Pages you follow, poe.ninja characters and build codes are fetched only from those sites, and nothing about you is sent but the link itself.
+- Pages you follow and build codes are fetched only from those sites, and nothing about you is sent but the link itself.
 - Currency prices come from poe.ninja through the relay run by the author of Exiled Exchange 2.
 - Settings are in `%APPDATA%\gloamscale-v1`.
 

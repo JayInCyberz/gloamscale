@@ -53,6 +53,7 @@
         </button>
         <span v-if="busy" class="text-gray-400">Reading…</span>
       </div>
+      <copied-wait :copying="copying" />
       <p v-if="error" class="mt-1 text-red-400">{{ error }}</p>
     </section>
 
@@ -437,6 +438,9 @@ import type { PointSwap } from "@ipc/engine";
 import { both, type Gain, sayGain } from "./gains";
 import { classNow } from "./profiles";
 import { playOf } from "./style";
+import { CopyFirst } from "./pob";
+import { useCopied } from "./use-copied";
+import CopiedWait from "./CopiedWait.vue";
 import { GUIDE, useTree } from "./use-tree";
 import { wanted } from "./nav";
 import TreeMap from "./TreeMap.vue";
@@ -477,16 +481,26 @@ const code = shallowRef("");
 const editing = shallowRef(false);
 const busy = shallowRef(false);
 const error = shallowRef("");
-async function load(text: string, as: "target" | "mine", name?: string) {
+const copying = useCopied();
+async function load(
+  text: string,
+  as: "target" | "mine",
+  name?: string,
+  from?: string,
+): Promise<void> {
+  copying.stop();
   busy.value = true;
   error.value = "";
   try {
-    await read(text, as, name);
+    await read(text, as, name, from);
     code.value = "";
     editing.value = false;
     light("", []);
     setTimeout(() => map.value?.fit());
   } catch (e) {
+    if (e instanceof CopyFirst) {
+      return copying.start(e.link, (code) => load(code, as, name, text));
+    }
     if (!(e instanceof PobError)) console.error(e);
     error.value =
       e instanceof PobError ? e.message : "This tree could not be read.";

@@ -19,7 +19,8 @@
       <p class="mb-1 text-gray-400">
         Paste a link and this keeps track of it: a character on poe.ninja, a
         guide page on poebuilds.cc or maxroll, a Path of Building share link, or
-        the code itself.
+        the code itself. For poe.ninja the page opens, and you copy the code
+        there.
       </p>
       <textarea
         v-model="code"
@@ -52,6 +53,7 @@
           you had was changed.
         </p>
       </div>
+      <copied-wait :copying="copying" />
       <p class="mt-2 text-gray-500">
         This also sets the build your passive tree follows.
       </p>
@@ -81,6 +83,7 @@
           {{ looking ? "Looking…" : "Check now" }}
         </button>
       </div>
+      <copied-wait :copying="copying" />
       <p v-if="lookError" class="text-red-400">{{ lookError }}</p>
       <div v-if="follow.news" class="mt-2" data-test="follow-news">
         <p class="text-gray-100">The build changed:</p>
@@ -303,7 +306,9 @@ import { AppConfig, saveConfig } from "../Config";
 import type { Check } from "./guide";
 import { sayGain } from "./gains";
 import { useBuildCheck } from "./use-build-check";
-import { canChange, linkName } from "./pob";
+import { byCopy, canChange, CopyFirst, linkName } from "./pob";
+import { useCopied } from "./use-copied";
+import CopiedWait from "./CopiedWait.vue";
 import { classNow } from "./profiles";
 import { useMoney } from "./useMoney";
 import { GUIDE, useTree } from "./use-tree";
@@ -371,13 +376,22 @@ const followState = computed(() => {
     hour: "2-digit",
     minute: "2-digit",
   });
-  return f.news ? "" : `No change as of ${at}. Looks once a day.`;
+  const next =
+    f.copied || byCopy(f.link)
+      ? "Check now opens the page, and you copy the code there."
+      : "Looks once a day.";
+  return f.news ? "" : `No change as of ${at}. ${next}`;
 });
+const copying = useCopied();
 async function check() {
+  await lookAgain();
+}
+async function lookAgain(copied?: string) {
   lookError.value = "";
   try {
-    await look();
+    await look(copied);
   } catch (e) {
+    if (e instanceof CopyFirst) return copying.start(e.link, lookAgain);
     lookError.value =
       e instanceof PobError ? e.message : "This build could not be read.";
   }
@@ -387,15 +401,25 @@ const changing = shallowRef(false);
 const busy = shallowRef(false);
 const error = shallowRef("");
 const link = shallowRef("");
-async function load(text: string, name?: string) {
+async function load(
+  text: string,
+  name?: string,
+  from?: { link: string; others: string[] },
+): Promise<void> {
+  copying.stop();
   busy.value = true;
   error.value = "";
   link.value = "";
   try {
-    others.value = await read(text, "guide", name);
+    const also = await read(text, "guide", name, from?.link);
+    others.value = from?.others ?? also;
     code.value = "";
     changing.value = false;
   } catch (e) {
+    if (e instanceof CopyFirst) {
+      const next = { link: text.trim(), others: e.others };
+      return copying.start(e.link, (copied) => load(copied, name, next));
+    }
     if (!(e instanceof PobError)) console.error(e);
     error.value =
       e instanceof PobError ? e.message : "This build could not be read.";

@@ -70,12 +70,7 @@
             </button>
           </div>
           <p v-if="error" class="mt-1 text-red-400">{{ error }}</p>
-          <copied-wait
-            v-if="waiting"
-            :says="says"
-            @look="lookCopied"
-            @stop="stop"
-          />
+          <copied-wait :copying="copying" />
           <p v-if="!hasCharacter" class="mt-2 text-gray-500">
             No Path of Building? Read your gear in from the game, just above.
           </p>
@@ -129,12 +124,7 @@
             <p v-if="error && !importing" class="mt-2 text-red-400">
               {{ error }}
             </p>
-            <copied-wait
-              v-if="waiting && !importing"
-              :says="says"
-              @look="lookCopied"
-              @stop="stop"
-            />
+            <copied-wait v-if="!importing" :copying="copying" />
             <p v-if="who?.noRes" class="mt-2 text-gray-400" data-test="no-res">
               The code names no resistances, so these are the ones from before.
               Read your character panel in with {{ sheetKey }}.
@@ -560,7 +550,13 @@ import { wornFrom } from "./build";
 import { baseClass, untouched } from "./kit";
 import DamageView from "./DamageView.vue";
 import OldPatch from "./OldPatch.vue";
-import { codeFrom, ninjaCharacter, PobError, readCharacter } from "./pob";
+import {
+  codeFrom,
+  CopyFirst,
+  ninjaCharacter,
+  PobError,
+  readCharacter,
+} from "./pob";
 import { useCopied } from "./use-copied";
 import CopiedWait from "./CopiedWait.vue";
 import { countPoints } from "./tree";
@@ -727,16 +723,9 @@ watch(
     resetPlan();
     importing.value = false;
     error.value = "";
-    stop();
   },
 );
-const {
-  waiting,
-  says,
-  start,
-  stop,
-  look: lookCopied,
-} = useCopied(() => who.value?.code, load);
+const copying = useCopied();
 
 /** your page on poe.ninja, which you copy the code from */
 function openMine(link: string, name: string) {
@@ -745,12 +734,12 @@ function openMine(link: string, name: string) {
   if (!me.value.name) edit(c.charId, { name });
   saveConfig();
   error.value = "";
-  start(link);
+  copying.start(link, load, who.value?.code);
 }
-async function load(text: string) {
+async function load(text: string): Promise<void> {
   const page = ninjaCharacter(text);
   if (page) return openMine(text.trim(), page.name);
-  stop();
+  copying.stop();
   busy.value = true;
   error.value = "";
   try {
@@ -798,6 +787,9 @@ async function load(text: string) {
     code.value = "";
     importing.value = false;
   } catch (e) {
+    if (e instanceof CopyFirst) {
+      return copying.start(e.link, load, who.value?.code);
+    }
     if (!(e instanceof PobError)) console.error(e);
     error.value =
       e instanceof PobError

@@ -1,3 +1,9 @@
+**1.360: Other players' poe.ninja builds are copied too**
+
+- Passive tree, Build checklist and Build planner: paste the link of somebody's character on poe.ninja and its page opens. Copy the Path of Building code there and come back, and it is read in. poe.ninja's rules let no app fetch builds, so Gloamscale doesn't any more.
+- A build you follow on poe.ninja is no longer looked at once a day by itself. "Check now" opens its page, and the code you copy tells what changed. Builds on other sites are still looked at daily.
+- "I copied it" also takes a code that was in the clipboard before you opened the page.
+
 **1.358: Your character from your poe.ninja page**
 
 - Character, What to fix: paste the link of your character's page on poe.ninja once and press "Open my page". Copy the Path of Building code there and come back: Gloamscale takes it from the clipboard and reads in your gear, gems, passives and resistances. "Update from poe.ninja" does the same again later.
