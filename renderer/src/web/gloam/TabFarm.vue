@@ -170,7 +170,11 @@
                   exchange has
                   {{ p.moved! < 0 ? "lost" : "gained" }}
                   {{ Math.round(Math.abs(p.moved!) * 100) }}% in divines since,
-                  and the {{ p.rate }} above counts that in.
+                  and the {{ p.rate }} above counts that in{{
+                    p.farm.share
+                      ? `. They are about ${Math.round(p.farm.share * 100)}% of its income`
+                      : ""
+                  }}.
                 </template>
                 <template v-if="p.farm.dangerIsGuess"
                   >The danger rating is this app's guess.</template

@@ -51,6 +51,8 @@ export function eclipseLasts(darkness: number, level: number): number | null {
 /** maximum Darkness without anything that adds to it */
 const BASE = 30;
 export const darknessOf = (cfg: GloamConfig) => skillsOf(cfg)?.darkness ?? BASE;
+/** seconds of Eclipse that are worth a gem */
+export const LONGER = 0.3;
 /** seconds more from a higher level of the gem; null when that isn't known */
 export function eclipseGains(cfg: GloamConfig, from: number, to: number) {
   const [was, then] = [from, to].map((n) => eclipseLasts(darknessOf(cfg), n));

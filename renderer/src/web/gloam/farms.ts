@@ -1,4 +1,5 @@
-// Where to farm, from Conquerors of Wraeclast (1.0) guides read on 29 December 2026.
+// Where to farm, from Conquerors of Wraeclast (1.0) guides read on 29 December 2026,
+// with the figures of Farm of Exile read again on 2 January 2027.
 // Money figures belong to the people who published them. The order and the
 // resistance limits are this app's own rule of thumb.
 import type { ExchangeRow } from "@/web/background/Prices";
@@ -15,27 +16,37 @@ export const SOURCES = {
   foeEssence: {
     name: "Farm of Exile, essences",
     url: "https://farmofexile.com/poe2/article/essence-farming-while-progressing-the-atlas",
-    date: "2026-12-29",
+    date: "2027-01-02",
   },
   foeAbyss: {
     name: "Farm of Exile, Amanamu Abyss",
     url: "https://farmofexile.com/poe2/article/amanamu-abyss-farming-for-omens-and-invitations",
-    date: "2026-12-29",
+    date: "2027-01-02",
   },
   foeBreach: {
     name: "Farm of Exile, Breach hives",
     url: "https://farmofexile.com/poe2/article/breach-hive-farm",
-    date: "2026-12-29",
+    date: "2027-01-02",
   },
   foeExpedition: {
     name: "Farm of Exile, Grand Expedition",
     url: "https://farmofexile.com/poe2/article/juiced-grand-expedition-farm",
-    date: "2026-12-29",
+    date: "2027-01-02",
   },
   foeList: {
     name: "Farm of Exile, all farms",
     url: "https://farmofexile.com/poe2",
-    date: "2026-12-29",
+    date: "2027-01-02",
+  },
+  foeCatalysts: {
+    name: "Farm of Exile, Breach in cities",
+    url: "https://farmofexile.com/poe2/article/breach-catalyst-city-farm",
+    date: "2027-01-02",
+  },
+  foeCities: {
+    name: "Farm of Exile, Ritual in cities",
+    url: "https://farmofexile.com/poe2/article/ritual-farming-in-cities",
+    date: "2027-01-02",
   },
   kami: {
     name: "Kami Labs, farm tier list",
@@ -108,6 +119,8 @@ export interface Farm {
   rateNote: string;
   /** what it sells on the currency exchange, by name */
   goods?: RegExp;
+  /** how much of its income those goods are, where the source says so; all of it if not */
+  share?: number;
   tablets: string;
   steps: string[];
   /** where the sources disagree or are thin */
@@ -125,7 +138,8 @@ export const FARMS: Farm[] = [
     danger: 2,
     start: [1, "chaos"],
     startNote: "two Vaal Orbs a map",
-    rate: 9.2,
+    share: 0.3,
+    rate: 8.6,
     rateNote: "35 maps logged, run time estimated",
     tablets:
       "Any tablet with an additional Essence, plus an Overseer Tablet if you can kill the boss.",
@@ -136,7 +150,7 @@ export const FARMS: Farm[] = [
       "Atlas: Overlord's Domain adds an essence when the map has a powerful boss.",
     ],
     doubt:
-      "Profit has more than halved since it was first logged. Expect less each week.",
+      "Two thirds of it is raw Divine Orbs, so it comes in lumps. Profit has more than halved since it was first logged.",
     sources: ["foeEssence", "kami"],
   },
   {
@@ -196,7 +210,7 @@ export const FARMS: Farm[] = [
     danger: 3,
     start: [21, "chaos"],
     startNote: "three blank Abyss Tablets, good for ten maps",
-    rate: 25.4,
+    rate: 28.8,
     rateNote: "20 maps logged, about ten an hour",
     tablets:
       "Three Abyss Tablets, the cheapest you find. Their mods don't affect the Depths.",
@@ -205,7 +219,8 @@ export const FARMS: Farm[] = [
       "Close every Pit. Go down whenever a way into the Depths opens.",
       "Sell the Kulemak invitations and Omens.",
     ],
-    doubt: "The author calls 20 maps an early result, so it may be luck.",
+    doubt:
+      "The author calls 20 maps an early result, and one Omen of Light was a third of it, so it may be luck.",
     sources: ["foeAbyss", "ccStart", "vtomes"],
   },
   {
@@ -218,7 +233,7 @@ export const FARMS: Farm[] = [
     danger: 4,
     start: [1, "divine"],
     startNote: "three tablets and rolled waystones",
-    rate: 18.1,
+    rate: 17.7,
     rateNote: "logged in city maps",
     tablets:
       "Two Abyss Tablets with Pits twice as likely to have Rewards, one with an extra Abyss.",
@@ -233,15 +248,17 @@ export const FARMS: Farm[] = [
   },
   {
     id: "breach",
-    goods: /\bCatalyst$/,
+    goods: /\bCatalyst$|^Breachlord Sac$/,
+    share: 0.5,
     art: "Breach Tablet",
     name: "Breach on cheap tablets",
     tier: 15,
     danger: 4,
     start: [12, "chaos"],
     startNote: "three tablets at a few Chaos each",
-    rate: 28.8,
-    rateNote: "hive version; cheap tablets made about 2 divine a map",
+    rate: 27.8,
+    rateNote:
+      "50 maps of the hive version logged; cheap tablets made about 2 divine a map",
     tablets:
       "Three Breach Tablets: one with 50% or more Hiveblood, two with Wombgifts.",
     steps: [
@@ -251,7 +268,31 @@ export const FARMS: Farm[] = [
       "Spend Hiveblood on the Genesis Tree and sell the catalysts.",
     ],
     doubt: "It rewards clear speed. A slow build earns much less an hour.",
-    sources: ["ccBreach", "foeBreach"],
+    sources: ["foeBreach", "ccBreach"],
+  },
+  {
+    id: "breach-cities",
+    goods: /\bCatalyst$/,
+    share: 0.7,
+    art: "Refined Necrotic Catalyst",
+    name: "Breach in city maps, for catalysts",
+    tier: 15,
+    danger: 4,
+    start: [9.5, "divine"],
+    startNote: "tablets and waystones for the first batch",
+    rate: 53.4,
+    rateNote: "20 city maps logged, 4 divine a map",
+    tablets:
+      "City maps fit one tablet more. One with 50% or more Hiveblood, three with two additional rare monsters when a Breach stabilises, all with 40% or more Wombgifts.",
+    steps: [
+      "Put 15 points in the currency part of the Genesis Tree first.",
+      "Roll tier 15 waystones to six mods, then use a Vaal Orb on them, many at once.",
+      "Take the chance for Lavish Wombgifts on the Breach tree, and Jado as your atlas master.",
+      "Turn the Hiveblood into Wombgifts, and those into catalysts on the Genesis Tree.",
+    ],
+    doubt:
+      "Only 20 maps, by a fast build with both atlas trees done. Catalyst prices move a lot.",
+    sources: ["foeCatalysts"],
   },
   {
     id: "ritual",
@@ -274,8 +315,8 @@ export const FARMS: Farm[] = [
       "Judge it after 12 maps or more. The income comes in lumps.",
     ],
     doubt:
-      "Its guide asks for capped resistances plus chaos resistance. Kami Labs ranks it B.",
-    sources: ["ccRitual", "kami", "foeList"],
+      "Its guide asks for capped resistances plus chaos resistance. Farm of Exile logged 46 an hour in city maps, but over 6 maps only. Kami Labs ranks it B.",
+    sources: ["ccRitual", "kami", "foeCities"],
   },
   {
     id: "expedition-full",
@@ -285,21 +326,21 @@ export const FARMS: Farm[] = [
     danger: 4,
     start: [15, "divine"],
     startNote: "three good Irradiated Tablets",
-    rate: 50.6,
-    rateNote: "logged with 127% item rarity on gear",
+    rate: 43.6,
+    rateNote: "67 maps logged with 127% item rarity on gear",
     tablets: "Three Irradiated Tablets with an additional random Modifier.",
     steps: [
       "Tier 15 waystones with eight mods, for monster effectiveness and rarity.",
-      "Costs about 1.2 divine a map, so a few deaths hurt.",
+      "Costs about 1.9 divine a map, so a few deaths hurt.",
       "Read every Remnant before you chain it.",
     ],
-    doubt: "The best number on every list, and the worst place to be fragile.",
+    doubt: "High on every list, and the worst place to be fragile.",
     sources: ["foeExpedition", "kami"],
   },
 ];
 
 export const LOSING =
-  "Losing money or close to it right now: Arbiter of Divinity and the Raven Trickster. Delirium fog is for finished characters.";
+  "Losing money right now: Arbiter of Divinity. The Raven Trickster went from a loss of 52 divines an hour to a gain of 29 within ten days, so look at its prices first. Delirium fog is for finished characters.";
 
 /** Highest danger your resistances can take. Unknown ones are left out. */
 export function comfort(res: GloamConfig["res"]): {
@@ -386,7 +427,8 @@ export function rankFarms(s: {
     }
     const moved = goodsMoved(farm, s.rows ?? []);
     const rate =
-      farm.rate && Math.round(farm.rate * (1 + (moved ?? 0)) * 10) / 10;
+      farm.rate &&
+      Math.round(farm.rate * (1 + (moved ?? 0) * (farm.share ?? 1)) * 10) / 10;
     return { farm, blockers, startEx, rate, moved };
   }).sort(
     (a, b) =>

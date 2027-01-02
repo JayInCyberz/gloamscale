@@ -1090,7 +1090,7 @@ describe("farms and tablets", () => {
     );
     const picks = rankFarms({ tier: 16, res, budgetEx: 1e5, toEx });
     expect(picks.every((p) => !p.blockers.length)).toBe(true);
-    expect(picks[0].farm.id).toBe("expedition-full");
+    expect(picks[0].farm.id).toBe("breach-cities");
   });
   it("still ranks when prices have not loaded", () => {
     const picks = rankFarms({
