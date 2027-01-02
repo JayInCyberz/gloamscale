@@ -402,7 +402,9 @@
               !fit.upgrade
                 ? fit.blind
                   ? "Little for your build"
-                  : "No upgrade"
+                  : fit.unknown
+                    ? "Up to you"
+                    : "No upgrade"
                 : fit.blind
                   ? "Suits your build"
                   : "Upgrade for you"
@@ -426,6 +428,14 @@
             <span v-if="fit.byNumbers" class="block text-gray-200">
               The score goes by its mods alone. What it does for your damage or
               survival comes out clearly ahead, and that decides.
+            </span>
+            <span
+              v-if="fit.unknown"
+              class="block text-gray-200"
+              data-test="unknown-line"
+            >
+              By the numbers it is better. But they don't know this line of your
+              {{ fit.wornName }}: “{{ fit.unknown }}”. Weigh that yourself.
             </span>
             <span v-if="fit.overUnique" class="block text-gray-200">
               You wear a unique there. What only it does isn't counted here, so

@@ -6,7 +6,7 @@ import { ItemCategory, ItemRarity, parseClipboard, ParsedItem } from "@/parser";
 import { ModifierType } from "@/parser/modifiers";
 import { WEAPON } from "@/parser/meta";
 import { compareWeapons, critNow, damageOf } from "./damage";
-import { fullOf, meOf, secondShare } from "./full-damage";
+import { fullOf, meOf, secondShare, skillsOf } from "./full-damage";
 import {
   besides,
   both,
@@ -501,6 +501,8 @@ export interface FitResult {
   byNumbers?: boolean;
   /** you wear a unique there, and what only it does is in no number here */
   overUnique?: boolean;
+  /** better by the numbers, but they don't know this line of the unique you wear */
+  unknown?: string;
   /** it is the very piece you wear in `slot` */
   own?: boolean;
   /** what you would deal next to now, 0.1 = 10% more; null when it isn't known */
@@ -867,6 +869,13 @@ export function evaluateFit(
         : better ||
           ((all ?? damage) >= 0.08 && score >= weakest!.fit * 0.85) ||
           plain);
+  /** what only the unique does may be why you wear it; twice as good is clear anyway */
+  const unknown =
+    upgrade &&
+    all !== undefined &&
+    all < 1 &&
+    weakest!.rarity === "Unique" &&
+    skillsOf(cfg)?.silent?.[weakest!.slot]?.[0];
   const ranked = [...mods].sort(
     (a, b) => b.demand * b.quality - a.demand * a.quality,
   );
@@ -878,10 +887,11 @@ export function evaluateFit(
     wornScore: weakest?.fit ?? null,
     wornName: weakest?.name ?? null,
     blind: usable && !weakest && !bare(free ?? empty),
-    upgrade,
+    upgrade: upgrade && !unknown,
     weaker,
     byNumbers: upgrade && !better,
     overUnique: upgrade && whole === undefined && weakest?.rarity === "Unique",
+    ...(unknown && { unknown }),
     own,
     damage,
     whole: whole !== undefined,
@@ -1396,6 +1406,12 @@ export function verdict(
 ): ReturnType<typeof judged> {
   const v = wearing(judged(...args), args[1]);
   const [, fit, , ask] = args;
+  if (fit.unknown && ask == null)
+    return {
+      ...v,
+      kind: v.kind === "SKIP" ? "CHECK" : v.kind,
+      why: `${v.why} By the numbers it beats your ${slotWords(fit.slot!)} (${fit.wornName}), but they don't know its line “${fit.unknown}”, so weigh that yourself.`,
+    };
   const mends = ask == null ? mendsYou(fit) : "";
   if (!mends || !["SELL", "SKIP", "CHECK"].includes(v.kind)) return v;
   const slot = slotWords((fit.slot ?? fit.slots[0])!);

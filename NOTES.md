@@ -1,3 +1,9 @@
+**1.341: Uniques that do what no number knows**
+
+- **Uniques that do what no number knows.** Some uniques are worn for a line Path of Building can't count, such as Headhunter's "When you kill a Rare monster, you gain its Modifiers for 60 seconds". A plain rare belt could then say "Keep, better than your belt". Now the price tag and the Item page say that the numbers don't know that line, quote it, and leave it to you, unless the find is at least twice as good.
+- "Most for your money" no longer offers a cheap unique in place of such a one when yours costs more than you want to spend.
+- "Your damage" lists the lines of your uniques that are in no number.
+
 **1.340: What a loaded build has ticked**
 
 - **"In a fight" knows what a loaded build has ticked.** A build code can come with some of these set already, such as an enemy whose armour is fully broken. The list showed those as open and their worth the wrong way round ("−27% damage"). Now they have their tick, show what they add, and you can take the tick off when it isn't so for you.

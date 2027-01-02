@@ -121,6 +121,17 @@
             of them</label
           >
         </p>
+        <p
+          v-if="silent.length"
+          class="mt-2 max-w-xl text-gray-400"
+          data-test="silent"
+        >
+          Not in any number, because Path of Building doesn't know it:
+          <template v-for="(x, i) in silent" :key="x.name"
+            >{{ i ? " " : "" }}{{ x.name }}, “{{ x.lines.join("” and “") }}”.
+          </template>
+          The price tag reminds you when a find would take its place.
+        </p>
         <p v-if="opened?.unread.length" class="mt-2 text-ember-400">
           Left out, because it could not be read:
           {{ opened.unread.map(slotWords).join(", ") }}.
@@ -274,6 +285,13 @@ const stronger = computed(
       others.value.filter((s) => mine.value.has(gemOf(s))),
       cfg.value,
     ),
+);
+/** what only your uniques do and nobody counts */
+const silent = computed(() =>
+  Object.entries(opened.value?.silent ?? {}).map(([slot, lines]) => ({
+    name: cfg.value.worn.find((w) => w.slot === slot)?.name || slotWords(slot),
+    lines,
+  })),
 );
 const enemy = computed({
   get: () => enemyOf(cfg.value),

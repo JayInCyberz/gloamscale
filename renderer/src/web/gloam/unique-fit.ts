@@ -6,7 +6,7 @@ import { scoreMods, slotsFor } from "./build";
 import type { GloamConfig } from "./config";
 import { classNow } from "./profiles";
 import { compareWeapons, critNow, damageOf } from "./damage";
-import { meOf, triedOn } from "./full-damage";
+import { meOf, skillsOf, triedOn } from "./full-damage";
 import { withTop } from "./bulk";
 import { both, type Gain, gainOf, hasCatch, pickOne } from "./gains";
 import { settleRolls } from "./pob";
@@ -126,6 +126,12 @@ export function rankUniques(
         unseen.push(slot);
         return [];
       }
+    }
+    // yours does something no number knows, and is worth more than these
+    const yours = cfg.worn.find((w) => w.slot === slot);
+    if (yours?.rarity === "Unique" && skillsOf(cfg)?.silent?.[slot]) {
+      const ex = priceOf(yours.name, yours.base ?? "");
+      if (ex == null || ex > budget) return [];
     }
     const all = uniquesFor(slot, classNow(cfg) ?? "", cfg.level).flatMap(
       (u) => {

@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { setupTests } from "../vitest.setup";
 import { init } from "@/assets/data";
 import { parseClipboard } from "@/parser";
-import { evaluateFit, wornFrom } from "@/web/gloam/build";
+import { evaluateFit, verdict, wornFrom } from "@/web/gloam/build";
 import { defaultGloam } from "@/web/gloam/config";
 import { setSend } from "@/web/gloam/full-damage";
 import { survivalOf } from "@/web/gloam/gains";
@@ -221,5 +221,60 @@ it("is an upgrade when the whole build is a lot better for it", async () => {
   expect((await verdict("much", poor)).upgrade).toBe(true);
   survive = 0.05;
   expect((await verdict("same")).upgrade).toBe(false);
+  vi.useRealTimers();
+});
+
+it("leaves it to you when the unique you wear does what no number knows", async () => {
+  vi.useFakeTimers();
+  const line = "When you kill a Rare monster, you gain its Modifiers";
+  const own = {
+    ...({} as EngineSkill),
+    name: "Spark",
+    group: 1,
+    active: 1,
+    set: 1,
+    own: 100,
+    minion: 0,
+    supports: [],
+  };
+  let silent = {};
+  setSend((a) =>
+    Promise.resolve<DamageAnswer>({
+      ok: true,
+      opened: {
+        skills: [own],
+        unread: [],
+        level: 84,
+        stats: {} as EngineStats,
+        silent,
+      },
+      said: a.ask?.list.map(() => (a.ask!.do === "guard" ? 0.3 : 0)),
+    }),
+  );
+  const rare = item("Helmets", "Felt Cap", [
+    "+100 to maximum Life",
+    "+40% to Lightning Resistance",
+  ]);
+  const fitNow = async (code: string) => {
+    const cfg = me(
+      "Helmet",
+      item("Helmets", "Felt Cap", ["+10 to maximum Life"], "Unique"),
+    );
+    cfg.character = {
+      code,
+      stats: {},
+      skills: [],
+    } as never as typeof cfg.character;
+    for (let i = 0; i < 4; i++) {
+      evaluateFit(rare, cfg);
+      await vi.advanceTimersByTimeAsync(200);
+    }
+    return evaluateFit(rare, cfg);
+  };
+  expect((await fitNow("known")).upgrade).toBe(true);
+  silent = { Helmet: [line] };
+  const fit = await fitNow("silent");
+  expect(fit).toMatchObject({ upgrade: false, unknown: line });
+  expect(verdict(rare, fit, null, null, 5).why).toContain(line);
   vi.useRealTimers();
 });
