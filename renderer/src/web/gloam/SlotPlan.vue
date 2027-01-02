@@ -275,6 +275,7 @@
                   name: aim.base,
                   start: price,
                   planned: craft.ways[0].total,
+                  orbs: orbsIn(craft.ways[0].steps),
                 })
               "
             >
@@ -425,6 +426,7 @@ import {
 import { type Offer, shop } from "./shop";
 import { type Want, wantIn } from "./suggest";
 import { useCraft } from "./use-craft";
+import { orbsIn } from "./craft-log";
 import { startCraft } from "./use-craft-log";
 import { useGoals } from "./use-goals";
 import { num, useMoney } from "./useMoney";

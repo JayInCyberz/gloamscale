@@ -1,3 +1,7 @@
+**1.306: The crafting log knows your plan**
+
+- Crafting log: a craft started from Craft a piece or the build planner shows the orbs, essences, bones and omens of its own plan as buttons, in order, and "New base" for starting over. Until now it showed the same six plain orbs for every craft. Character, Craft.
+
 **1.305: What a craft costs, beside Find one**
 
 - What to fix says what a craft costs until one works, under "Craft it" beside "Find one", so you can weigh it against the offers. The same number opens on Craft a piece. Character, What to fix.
