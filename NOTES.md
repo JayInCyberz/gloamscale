@@ -1,3 +1,10 @@
+**1.327: More of your build's lines count**
+
+- **Lunaris Boosted strikes are Empowered.** The Moon Dagger and the Crescent Dagger have "Ambushing Strikes are Lunaris Boosted" built in, and the game counts each such strike as Empowered. Path of Building leaves that out. It counts now: passives for Empowered Attacks work with it, and so does Rakiata's Flow, which only turns enemy resistances around for Empowered skills. On the dagger guide it was tried on, Blade of Night does about four times as much with the two together.
+- **High Alert.** Going into stealth puts the enemies around you on High Alert for 8 seconds, so "increased Damage against High Alert Enemies" and the critical damage one count when a skill of yours, such as Shroud, puts you into stealth.
+- **Corrupted Blood from a dagger.** The Bloodletting Dagger and the Ritual Dagger leave Corrupted Blood with ambushing hits, and the hits of your other dagger use it up. That counts now when only one of your two daggers has it, because hits that leave it can't use it up.
+- "Empowered Attacks Gain 16% of Damage as Extra Cold Damage" and lines like it can be read.
+
 **1.326: Darkness counts**
 
 - **Darkness counts.** While Eclipse lasts every attack deals damage as if it spent all the Darkness you can have, 2% more a point. Neither Path of Building nor the app had that in its numbers. Now "+10 to Maximum Darkness" on a dagger is worth about 13 to 15% damage on the two dagger builds it was tried on, and a passive point with Darkness shows its gain too.
