@@ -10,12 +10,16 @@
 // - a bone adds one hidden mod, and you pick one of three at the Well of Souls;
 //   Gnawed ones stop at item level 64, Ancient ones give level 40 or higher
 // - a Forgemark turns a mod you choose into a random locked one of the same side;
-//   once per item, and never on an item that has a locked mod
+//   once per item, and never on an item that has a locked mod. The plain ones stop
+//   at item level 64 like Gnawed bones (poe2db.tw, 1 Jan 2027)
 // - a Perfect Essence swaps a random mod for the one it names; an item holds one
 //   crafted mod
 // How often each mod comes up is not published, so every tier counts as equally
 // likely. The special mods only a bone can bring are not in the tables, so a bone
 // does a little better than it says here.
+
+/** Gnawed bones and plain Forgemarks don't work on an item above this level */
+export const PLAIN_TO = 64;
 
 export type Side = "p" | "s";
 
@@ -308,7 +312,9 @@ export function waysFrom(start: Start, tools: Tools, worth: Worth): Way[] {
   const bones = (sidesOpen: Side[]): Part[] => {
     if (!tools.bone || start.mods.some((m) => m.bone)) return [];
     const kinds: Array<[string, number]> = [
-      ...(start.itemLevel <= 64 ? [["Gnawed", 0] as [string, number]] : []),
+      ...(start.itemLevel <= PLAIN_TO
+        ? [["Gnawed", 0] as [string, number]]
+        : []),
       ["Preserved", 0],
       ["Ancient", 40],
     ];
@@ -376,6 +382,7 @@ export function waysFrom(start: Start, tools: Tools, worth: Worth): Way[] {
     }
     if (tools.marks && start.mods.length >= 4) {
       GRADES.forEach((g, i) => {
+        if (i === 0 && start.itemLevel > PLAIN_TO) return;
         for (const n of [1, 2]) {
           way([
             {

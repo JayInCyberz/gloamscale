@@ -39,7 +39,7 @@ const MORE: Term[] = [
   {
     name: "Reforging and Forgemarks",
     also: "reforge reforging bench forgemark",
-    says: "A Forgemark marks a mod you pick. The Reforging Bench swaps it for a random one of the same side and locks it. An item can be reforged once.",
+    says: "A Forgemark marks a mod you pick. The Reforging Bench swaps it for a random one of the same side and locks it. An item can be reforged once. The plain Forgemarks (Crimson Iron, Scarlet Hide, Vermilion Gold) only work up to item level 64.",
   },
   {
     name: "Essence",

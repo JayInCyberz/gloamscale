@@ -106,6 +106,22 @@ describe("the crafting bench", () => {
         expect(s.use).not.toMatch(/bone|Gold/);
       }
   });
+  it("uses plain Forgemarks and Gnawed bones up to item level 64 only", () => {
+    const used = (itemLevel: number, mods: Piece[]) =>
+      new Set(
+        waysFrom({ ...rare(mods), itemLevel }, tools(), worth).flatMap((w) =>
+          w.steps.map((s) => s.use),
+        ),
+      );
+    const full = six.slice(1);
+    expect(used(64, full)).toContain("Vermilion Gold");
+    expect(used(64, full)).toContain("Gnawed Collarbone");
+    for (const level of [65, 76]) {
+      expect(used(level, full)).toContain("Auric Gold");
+      expect(used(level, full)).not.toContain("Vermilion Gold");
+      expect(used(level, full)).not.toContain("Gnawed Collarbone");
+    }
+  });
   it("says what every step does", () => {
     for (const w of waysFrom(rare(six.slice(0, 4)), tools(), worth))
       for (const s of w.steps) expect(stepDoes(s)).not.toBe("");

@@ -1,3 +1,8 @@
+**1.245: Forgemarks only where they work**
+
+- **Scarlet Hide, Crimson Iron and Vermilion Gold are no longer suggested above item level 64**, where the game doesn't let you use them. Crafting steps and "On what you wear" now go by the greater and perfect kinds there, or by something else that works.
+- The explanations of plain Forgemarks and Gnawed bones name that limit.
+
 **1.244: Mark your passive points in one press**
 
 - **Mark your passive points in one press.** If you follow a build and have no tree of your own in the app, the Passive tree page can mark the points that build would have at your level. What to take next then starts where you are; click a point on the map to change it, or take them all off again.

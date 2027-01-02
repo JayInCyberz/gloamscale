@@ -52,6 +52,10 @@
         At the Well of Souls you pick the best of three. An item takes a bone
         only once.</template
       >
+      <template v-if="plainMark">
+        This kind only works on a piece of item level {{ PLAIN_TO }} or
+        lower.</template
+      >
       Rough odds: the game doesn't publish the real ones.
     </p>
   </section>
@@ -62,8 +66,16 @@
 import { computed, inject } from "vue";
 import { AppConfig } from "../Config";
 import type { WornItem } from "./config";
+import { PLAIN_TO } from "./bench";
 import { roughly } from "./craft";
-import { adderOf, isForgemark, omenAdder, oneMore, reforge } from "./one-more";
+import {
+  adderOf,
+  isForgemark,
+  isPlainMark,
+  omenAdder,
+  oneMore,
+  reforge,
+} from "./one-more";
 import { tooDear } from "./omens";
 import { OPEN_ITEM, wornText } from "./open-item";
 import { useCraft } from "./use-craft";
@@ -80,6 +92,7 @@ const omen = computed(() =>
   tooDear(cfg.value, itemEx(props.name)) ? null : omenAdder(props.name),
 );
 const isMark = computed(() => isForgemark(props.name));
+const plainMark = computed(() => isPlainMark(props.name));
 const { steps } = useOffers();
 const going = computed(
   () => new Set(steps.value.flatMap((s) => (s.want ? [s.want.slot] : []))),

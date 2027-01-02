@@ -19,6 +19,7 @@ import {
   setAtOf,
   swapMod,
 } from "./craft";
+import { PLAIN_TO } from "./bench";
 import { itemClassOf } from "./pieces";
 import type { PriceOf } from "./runes";
 import { styleOf } from "./style";
@@ -68,7 +69,7 @@ export function adderOf(name: string): Adder | null {
         floor: m[1] === "Ancient" ? 40 : 0,
         picks: 3,
         bone: m[2],
-        upTo: m[1] === "Gnawed" ? 64 : undefined,
+        upTo: m[1] === "Gnawed" ? PLAIN_TO : undefined,
       }
     : null;
 }
@@ -192,6 +193,10 @@ const MARK_FLOOR = [0, 35, 50];
 export const isForgemark = (name: string) =>
   ["Dagger", "Gloves", "Ring"].some((kind) => marksOf(kind)?.includes(name));
 
+/** Crimson Iron, Scarlet Hide and Vermilion Gold stop at item level 64 */
+export const isPlainMark = (name: string) =>
+  ["Dagger", "Gloves", "Ring"].some((kind) => marksOf(kind)?.[0] === name);
+
 /** The mod of a worn rare that a Forgemark would best be put on */
 export function reforge(
   w: WornItem,
@@ -204,7 +209,7 @@ export function reforge(
   const setAt = setAtOf(w.base);
   if (!kind || setAt == null || kind === "Jewel") return null;
   const at = marksOf(kind)?.indexOf(mark) ?? -1;
-  if (at < 0) return null;
+  if (at < 0 || (at === 0 && w.itemLevel > PLAIN_TO)) return null;
 
   const { style, base, all, own, taken } = readPiece(w, cfg, kind, setAt);
   const pool = poolFor(all, w.itemLevel, MARK_FLOOR[at]);
