@@ -6,6 +6,7 @@ import {
   bestFor,
   choicesFor,
   craftToward,
+  fromBones,
   halfDone,
   hitsIn,
   leastOf,
@@ -105,6 +106,21 @@ describe("the mods you are after", () => {
     ]);
     expect(mods[0].level).toBeGreaterThan(mods[1].level);
     expect(rest).toEqual(["Something no orb brings"]);
+  });
+  it("says which lines only an Abyss bone brings", () => {
+    const got = fromBones("Moon Dagger", [
+      "70% increased damage with Shades",
+      "Grants nothing anyone knows",
+    ]);
+    expect(got.bones).toEqual([
+      {
+        line: "70% increased damage with Shades",
+        mod: "(60-79)% increased damage with Shades",
+        lord: "Kurgal",
+        omen: "Omen of the Blackblooded",
+      },
+    ]);
+    expect(got.none).toEqual(["Grants nothing anyone knows"]);
   });
   it("tells a mod with two lines from two mods", () => {
     const two = choicesFor("Assassin Garb", "Body Armours").find((c) =>

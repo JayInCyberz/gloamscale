@@ -68,13 +68,27 @@
         </div>
       </section>
     </div>
-    <p v-else class="text-gray-400">
+    <label v-if="boneChoices.length" :class="$style.fields"
+      ><span class="text-gray-400">One that only an Abyss bone brings</span>
+      <select v-model="bone" data-test="aim-bone-pick">
+        <option value="">None</option>
+        <option v-for="b in boneChoices" :key="b.id" :value="b.id">
+          {{ b.lines.join(", ") }} ({{ b.side === "p" ? "prefix" : "suffix" }},
+          {{ b.lord }})
+        </option>
+      </select></label
+    >
+    <p v-else-if="bonesHere" class="text-gray-400" data-test="aim-bone-full">
+      Leave a prefix or a suffix on Anything to also aim for a mod that only an
+      Abyss bone brings.
+    </p>
+    <p v-if="!choices.length" class="text-gray-400">
       The app has no list of the mods for this kind of item. Paste one below.
     </p>
     <div class="flex flex-wrap gap-2">
       <button
         class="btn-main"
-        :disabled="!mods.length"
+        :disabled="!mods.length && !bone"
         data-test="aim-save"
         @click="save"
       >
@@ -114,8 +128,9 @@
 
 <script setup lang="ts">
 import { computed, reactive, shallowRef, watch } from "vue";
-import { type AimMod, bestFor, choicesFor } from "./aim";
+import { type AimMod, bestFor, choicesFor, fromBones } from "./aim";
 import type { GuidePiece } from "./config";
+import { boneMods } from "./craft";
 import {
   baseOf,
   basesFor,
@@ -203,6 +218,29 @@ watch(choices, (all) => {
     );
 });
 const mods = computed(() => [...picks.p, ...picks.s].filter((m) => m != null));
+/** a bone adds one mod, and it takes one of the three places on its side */
+const boneChoices = computed(() =>
+  choices.value.length
+    ? boneMods(base.value, 100)
+        .map((m) => ({ ...m, id: m.lines.join("\n") }))
+        .filter((m) => picks[m.side].filter((x) => x).length < 3)
+    : [],
+);
+const bonesHere = computed(() => boneMods(base.value, 100).length > 0);
+const old = start ? fromBones(start.base, start.rest) : null;
+const bone = shallowRef(old?.bones[0]?.mod ?? "");
+/** the lines no orb brings: the bone's, and what was there before on the same base */
+const extra = () => [
+  ...(bone.value
+    ? bone.value === old?.bones[0]?.mod
+      ? old.bones.filter((b) => b.mod === bone.value).map((b) => b.line)
+      : bone.value.split("\n")
+    : []),
+  ...(start?.base === base.value ? old!.none : []),
+];
+watch(boneChoices, (all) => {
+  if (!all.some((b) => b.id === bone.value)) bone.value = "";
+});
 const options = (side: SideId, at: number) =>
   choices.value.filter(
     (c) =>
@@ -237,7 +275,7 @@ function give(p: GuidePiece | null) {
   } else error.value = "The app doesn't know this item.";
 }
 const save = () =>
-  give(rarePiece(props.slotName, base.value, mods.value, start?.rest));
+  give(rarePiece(props.slotName, base.value, mods.value, extra()));
 
 const uniques = computed(() =>
   uniquesFor(props.slotName, build.value.className, build.value.level).sort(

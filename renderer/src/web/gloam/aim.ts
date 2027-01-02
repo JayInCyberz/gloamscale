@@ -2,6 +2,7 @@
 // them on a base, and what to do with each way it can end. No Vue here.
 import { play, type Piece, type Side, type Start, waysFrom } from "./bench";
 import {
+  boneMods,
   type CraftPlan,
   fitWorth,
   idOf,
@@ -156,6 +157,41 @@ export function aimMods(
     }
   }
   return { mods: out, rest: left.map((x) => x.line) };
+}
+
+/** Those of the lines that only an Abyss bone brings, with the omen that asks for
+ * them, and the ones nothing brings */
+export function fromBones(
+  base: string,
+  lines: string[],
+): {
+  bones: Array<{
+    line: string;
+    /** the mod's lines with their ranges */ mod: string;
+    lord: string;
+    omen: string | null;
+  }>;
+  none: string[];
+} {
+  const all = boneMods(base, 100).map((m) => ({
+    m,
+    refs: m.lines.map((l) => rangesOf(l).ref),
+  }));
+  const bones: ReturnType<typeof fromBones>["bones"] = [];
+  const none: string[] = [];
+  for (const line of lines) {
+    const { ref } = rangesOf(line);
+    const hit = all.find((a) => a.refs.includes(ref));
+    if (hit)
+      bones.push({
+        line,
+        mod: hit.m.lines.join("\n"),
+        lord: hit.m.lord,
+        omen: hit.m.omen,
+      });
+    else none.push(line);
+  }
+  return { bones, none };
 }
 
 /** Every mod the base can have, one entry a kind with its tiers, best tier first */

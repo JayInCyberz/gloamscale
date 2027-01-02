@@ -1,3 +1,9 @@
+**1.348: Aim for what an Abyss bone brings**
+
+- "Choose what to aim for" in the Build planner also lets you pick one mod that only an Abyss bone brings, such as damage with Shades on a dagger. It counts in the planned damage and survival, and the plan for the slot says which lord it is from and, where one works, which omen makes sure that one of the three it offers is from that lord. The crafting cost leaves it out and says so.
+- Fix: changing the base of a planned piece could carry over special mods of the old base. They now stay only on the same base.
+- The Build planner's "With all of it on, against now" says when its damage is only a first rough guess. On the test character it said +1,769% for a few seconds and then +22,538%, with nothing to tell the two apart.
+
 **1.347: Which of your gems an uncut gem is for**
 
 - The Item page of an uncut skill or spirit gem says how much damage it would add on each of your gems that it can raise, the best one first: "Shadow Assault (now 14, +36% damage) and Eclipse (now 13, no more damage)". Before, the gem with the lowest level came first.

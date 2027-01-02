@@ -267,6 +267,10 @@
                   <td class="text-right" :class="t.tone">{{ t.value }}</td>
                 </tr>
               </table>
+              <p v-if="rough" class="text-gray-400" data-test="totals-rough">
+                The damage is a rough guess for a few seconds, until the app has
+                worked it out on your whole build.
+              </p>
             </section>
             <p
               v-else-if="stage !== 'now' && !comparable"
@@ -411,7 +415,7 @@ import { hitsIn } from "./aim";
 import { attrsShort } from "./build";
 import { statsNow } from "./char-sheet";
 import type { GuideBuild, SavedPlan } from "./config";
-import { meOf } from "./full-damage";
+import { engine, meOf } from "./full-damage";
 import { both, gainOf, sayGain, signed } from "./gains";
 import { CLASSES, KITS } from "./kit";
 import { go } from "./nav";
@@ -631,8 +635,13 @@ const marks = computed(() => {
   return out;
 });
 
+const allOn = computed(() => wearing(stage.value));
+/** the engine is still at it, and what shows is the guess from the lines alone */
+const rough = computed(
+  () => engine.busy && allOn.value?.damage != null && !allOn.value.whole,
+);
 const totals = computed(() => {
-  const w = wearing(stage.value);
+  const w = allOn.value;
   if (!w) return null;
   const share = (name: string, n: number | null) =>
     n == null

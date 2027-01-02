@@ -163,8 +163,22 @@
             </td>
           </tr>
         </table>
-        <p v-if="aim.rest.length" class="text-gray-400">
-          Not counted, because no orb brings it: {{ aim.rest.join(", ") }}.
+        <p
+          v-for="b in unmade.bones"
+          :key="b.line"
+          class="text-gray-400"
+          data-test="aim-bone"
+        >
+          Not counted: {{ b.line }}. Only an Abyss bone brings it, a mod of
+          {{ b.lord
+          }}{{
+            b.omen
+              ? `, and ${b.omen} makes sure that one of the three it offers is from that lord`
+              : ""
+          }}.
+        </p>
+        <p v-if="unmade.none.length" class="text-gray-400">
+          Not counted, because no orb brings it: {{ unmade.none.join(", ") }}.
         </p>
 
         <div v-if="verdict.kind !== 'have'" :class="$style.pair" class="mt-3">
@@ -401,7 +415,7 @@ import ItemArt from "@/web/ui/ItemArt.vue";
 import { whyFailed } from "@/web/price-check/trade/common";
 import { AppConfig, saveConfig } from "../Config";
 import { useLeagues } from "../background/Leagues";
-import { hitsIn, leastOf } from "./aim";
+import { fromBones, hitsIn, leastOf } from "./aim";
 import { aimKey, findAim } from "./aim-shop";
 import AimEditor from "./AimEditor.vue";
 import { roughly } from "./craft";
@@ -456,6 +470,12 @@ const editing = shallowRef(false);
 const goal = computed(() => pieceIn(props.slotName));
 const worn = computed(() => wornIn(props.slotName));
 const aim = computed(() => aims.value.get(props.slotName));
+/** mods of it that no orb brings */
+const unmade = computed(() =>
+  aim.value
+    ? fromBones(aim.value.base, aim.value.rest)
+    : { bones: [], none: [] },
+);
 const isUnique = computed(() => goal.value?.rarity === "Unique");
 const wearsIt = computed(() => worn.value?.name === goal.value?.name);
 const uniquePrice = computed(() => goal.value && uniqueEx(goal.value.name));
