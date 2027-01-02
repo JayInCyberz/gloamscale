@@ -1,17 +1,20 @@
 <template>
   <div class="flex flex-col gap-4" data-test="stash">
-    <div class="flex flex-wrap items-baseline gap-x-8 gap-y-2">
+    <div
+      v-if="tabs.length || selling"
+      class="flex flex-wrap items-baseline gap-x-8 gap-y-2"
+    >
       <p>
         <span class="text-gray-400">Stash</span>
         <b class="tnum ml-2 text-2xl text-gray-100" data-test="stash-total">{{
           fmtEx(stashEx)
         }}</b>
       </p>
-      <p>
+      <p v-if="selling">
         <span class="text-gray-400">On sale</span>
         <b class="tnum ml-2 text-lg text-gray-200">{{ fmtEx(selling) }}</b>
       </p>
-      <p>
+      <p v-if="selling">
         <span class="text-gray-400">Together</span>
         <b class="tnum ml-2 text-lg text-gray-200">{{
           fmtEx(stashEx + selling)

@@ -364,6 +364,20 @@ describe("the rest of the advice", () => {
       }
     }
   });
+  it("searches for the weapon base that fits the build best", () => {
+    const cfg = assassin();
+    const s = styleOf(cfg);
+    const best = () =>
+      presetsFor(cfg, s).find((p) => p.name.startsWith("Best for your build"));
+    expect(best()).toBeUndefined();
+    const bases = ["Crescent Dagger"];
+    cfg.loot.special = { char: cfg.charId, bases };
+    const out = build(gearFor(weaponsNow(cfg, s), bases), best()!.picks);
+    expect(out.text).toContain("crescent dagger");
+    // another character's base says nothing about this one
+    cfg.loot.special = { char: "other", bases };
+    expect(best()).toBeUndefined();
+  });
   it("values the tree for a caster", () => {
     const cfg = spark();
     freshWeights(cfg);

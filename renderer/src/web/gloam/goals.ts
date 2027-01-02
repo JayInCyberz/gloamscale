@@ -141,7 +141,9 @@ export const isOld = (g: Goal, now: number) => !g.live && now - g.at > 2 * DAY;
 export function sayStep(s: Step, fmtEx: (ex: number) => string): string {
   if (s.ex == null) return "No rate for its price yet.";
   if (s.left <= 0) return "You can pay for it now.";
-  return `${fmtEx(s.left)} to go of ${fmtEx(s.ex)}${
+  // nothing saved yet: the same price twice says nothing
+  const of = s.left < s.ex ? ` of ${fmtEx(s.ex)}` : "";
+  return `${fmtEx(s.left)} to go${of}${
     s.hours ? `, ${sayHours(s.hours)} of farming` : ""
   }.`;
 }

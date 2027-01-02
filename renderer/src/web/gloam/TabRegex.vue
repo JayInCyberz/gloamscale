@@ -90,6 +90,7 @@ import { MainProcess } from "@/web/background/IPC";
 import { AppConfig } from "../Config";
 import {
   asked,
+  bestBases,
   build,
   gearFor,
   kind,
@@ -146,7 +147,9 @@ const presets = computed(() => [
   ...presetsFor(cfg.value, style.value),
   ...TABLETS,
 ]);
-const gear = computed(() => gearFor(weaponsNow(cfg.value, style.value)));
+const gear = computed(() =>
+  gearFor(weaponsNow(cfg.value, style.value), bestBases(cfg.value)),
+);
 
 const join = ref<"any" | "all">("any");
 const all = ref<Record<string, Pick[]>>({

@@ -1,3 +1,9 @@
+**1.355: Find your best weapon base in the stash**
+
+- Regex: when one weapon base fits your build far better than any other (a Crescent Dagger for the dagger assassin), a ready search finds every one of them in your stash or a shop, whatever its mods are. It is known once What to fix has been opened.
+- Regex: gear searches know flat cold, flat fire and any flat elemental damage. "Good daggers" and the searches for other attack weapons now find all three elements instead of lightning alone.
+- Upgrade goals: when nothing is saved yet, the price is said once ("1 ex to go") instead of twice. Stash leaves out the lines that are 0.
+
 **1.354: A weapon step speaks for both your skills**
 
 - A weapon step under What to fix also says what the new weapon does for your other strong skill. On the test character a fair Crescent Dagger gives Blade of Night about ten times its damage and Shadow Assault far less, and the step only told you the first.
