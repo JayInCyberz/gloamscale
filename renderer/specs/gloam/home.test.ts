@@ -67,6 +67,16 @@ const guide = {
 };
 
 describe("home", () => {
+  it("names a hotfix about something of yours", () => {
+    const notes = {
+      title: "1.0.1 Hotfix 11",
+      yours: new Set(["Eclipse does.", "And that."]),
+    };
+    expect(rows({}, { notes }).find((r) => r.id === "notes")).toMatchObject({
+      title: "1.0.1 Hotfix 11 names something you use",
+      why: "Eclipse does. 1 more line.",
+    });
+  });
   it("starts a new user with the import, a build and the campaign", () => {
     expect(rows().map((r) => r.id)).toEqual([
       "import",

@@ -486,6 +486,8 @@ export interface GloamConfig {
   ownPrices: OwnPrice[];
   /** the last game update the app saw, and whether you looked at it */
   patch: { patch: string; at: number; seen: boolean } | null;
+  /** the newest of GGG's notes you have looked at, by its number */
+  notesSeen: number;
   /** what you have time for tonight */
   plan: Plan | null;
   crafts: Craft[];
@@ -613,6 +615,7 @@ export const defaultGloam = (): GloamConfig => ({
   ownPrices: [],
   plan: null,
   patch: null,
+  notesSeen: 0,
   crafts: [],
   deals: [],
   gold: null,

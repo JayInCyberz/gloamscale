@@ -169,7 +169,7 @@
 <script setup lang="ts">
 import { needRes, playOf } from "./style";
 import ItemArt from "@/web/ui/ItemArt.vue";
-import { computed, shallowRef, watch, watchEffect } from "vue";
+import { computed, onMounted, shallowRef, watch, watchEffect } from "vue";
 import { AppConfig, saveConfig } from "../Config";
 import { useClientLog } from "../client-log/client-log";
 import { pickFor, planFor, TREES } from "./atlas";
@@ -186,6 +186,7 @@ import NowBox from "./NowBox.vue";
 import TonightPlan from "./TonightPlan.vue";
 import { goalOf, SPIRIT_STEP, suggest } from "./suggest";
 import { inOrder } from "./tree";
+import { useNotes } from "./use-notes";
 import { usePatch } from "./use-patch";
 import { useBuildCheck } from "./use-build-check";
 import { useProfiles } from "./use-profiles";
@@ -211,6 +212,8 @@ const { fmtEx, itemEx } = useMoney();
 const { asked } = useProfiles();
 const { found: buildCheck } = useBuildCheck();
 const game = usePatch();
+const notes = useNotes();
+onMounted(notes.load);
 const { steps: goals } = useGoals();
 const { open: sales, now } = useSales();
 const { areas, badges, quick, isPinned, pin } = useNav();
@@ -344,6 +347,7 @@ const rows = computed(() =>
     fmtEx,
     goal: goals.value[0],
     changed: game.kept.value ? game.forYou.value.length : null,
+    notes: notes.unread.value,
   }).filter((r) => !isOn(cfg.value.plan, now.value) || !inPlan(r.id)),
 );
 /** the first few, and everything that can't wait */
