@@ -746,6 +746,7 @@ function plan(
         }Use the uncut gem on it. ${gemAsks(s.name, s.to, skilled.stats) || "Check its attribute requirement first."}${s.held ? ` Any higher your attributes don't carry it yet. ${gemAsks(s.name, s.held, skilled.stats)}` : ""}`,
         because: sayGrowth(s.name),
         gains: [],
+        more: s.more,
         buy: uncutFor(s.name, s.to),
       });
     }

@@ -150,7 +150,7 @@
 import ItemArt from "@/web/ui/ItemArt.vue";
 import { glyphOfSlot } from "@/web/ui/art";
 import { computed } from "vue";
-import { Bid, sayGain, sayRate } from "./gains";
+import { Bid, byThePiece, sayGain, sayRate } from "./gains";
 import { AppConfig } from "../Config";
 import SwitchedOff from "./SwitchedOff.vue";
 import { attributesOf, engine, sayTrouble } from "./full-damage";
@@ -195,7 +195,7 @@ function save(b: Bid) {
     about: b.slot,
     ex: b.ex,
     link: b.link,
-    ...(b.slot.endsWith(" rune") && { live: b.name, art: b.name }),
+    ...(byThePiece(b.slot) && { live: b.name, art: b.name }),
   });
 }
 const open = (link: string) => window.open(link);

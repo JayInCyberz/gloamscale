@@ -2,7 +2,7 @@
 // No Vue here, so it can be tested alone. The minutes are a rule of thumb.
 import type { FarmPick } from "./farms";
 import type { Bid } from "./gains";
-import { both, sayGain } from "./gains";
+import { both, sayGain, signed } from "./gains";
 import type { Pace, Rate, Step } from "./goals";
 import { sayHours } from "./goals";
 import type { Place } from "./nav";
@@ -116,6 +116,11 @@ export function runeTrip(
     ? `, about ${fmtEx(costs.reduce<number>((a, c) => a + c!, 0))} in all`
     : "";
   const said = [...gains].map(([el, g]) => `${el} ${g.from}% to ${g.to}%`);
+  const damage = runes.reduce(
+    (a, s) => a * (1 + (s.more ?? 0)) ** (s.count ?? 1),
+    1,
+  );
+  if (damage > 1.005) said.unshift(`about ${signed(damage - 1)} damage`);
   const names = needsOf(runes).map((n) =>
     n.count > 1 ? `${n.count} × ${n.name}` : n.name,
   );
