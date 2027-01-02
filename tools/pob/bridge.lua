@@ -761,6 +761,7 @@ function DO.open(a)
 	table.sort(so)
 	return { skills = list, unread = unread, ambush = ambush(), states = so, silent = silent(),
 		shades = ambush() and build.calcsTab.mainEnv.player.modDB:Sum("BASE", nil, "Multiplier:Shades") or nil,
+		darkness = ambush() and build.calcsTab.mainEnv.player.modDB:Sum("BASE", nil, "Multiplier:Darkness") or nil,
 		enemy = build.configTab.input.enemyIsBoss or "Pinnacle",
 		level = build.characterLevel, stats = body(), attributes = lacking() }
 end

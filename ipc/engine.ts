@@ -68,6 +68,8 @@ export interface EngineOpened {
   states?: string[];
   /** the most Shades you can have then */
   shades?: number;
+  /** and your maximum Darkness */
+  darkness?: number;
   level: number;
   attributes?: Record<"Str" | "Dex" | "Int", EngineAttribute>;
   /** what keeps the character alive */

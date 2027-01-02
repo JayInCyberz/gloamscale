@@ -34,7 +34,7 @@ export const short = (version: string) =>
   version.split(".").slice(0, 2).join(".");
 
 /** The last version that went out before the app kept what you have seen */
-const BEFORE = "1.297";
+const BEFORE = "1.343";
 
 /** Those newer than what you have seen; "" when you come from one that didn't keep it */
 export const newSince = (all: AppVersion[], seen: string, now: string) =>

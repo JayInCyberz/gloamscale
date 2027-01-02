@@ -745,7 +745,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, shallowRef, watch } from "vue";
+import { computed, onMounted, reactive, shallowRef, watch } from "vue";
+import { loadLevels } from "../gloam/gem-levels";
 import type { PanelAction, PanelState } from "@ipc/panel";
 import { ItemCategory, ItemRarity, parseClipboard } from "@/parser";
 import { AppConfig, saveConfig } from "../Config";
@@ -923,6 +924,7 @@ const jewel = computed(() =>
     : undefined,
 );
 /** what it does for you next to what you wear there */
+onMounted(loadLevels);
 /** a base can do a lot for one of your skills and little for the other */
 const TELLS = 0.05;
 const other = computed(() => {

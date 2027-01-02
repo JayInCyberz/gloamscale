@@ -56,6 +56,7 @@ import { oneMore } from "./one-more";
 import { FLUX_NAMES, fluxOf, fluxOn } from "./flux";
 import { roughly } from "./craft";
 import { aOrAn } from "./words";
+import { eclipseGains, sayLevels } from "./gem-levels";
 import { skippedIn, spiritOf } from "./skipped";
 
 export { CHAOS_GOAL };
@@ -325,6 +326,8 @@ const putIn = (name: string, n: number, slot: string) => {
   return `Put ${what} in your ${inText(slot)}`;
 };
 const isHit = (skill: string) => factsOf(skill)?.kinds.has("Hit") ?? false;
+/** seconds of Eclipse that are worth a gem */
+const LONGER = 0.3;
 /** `priceOf` in exalted, so that runes fit the budget */
 export function suggest(
   cfg: GloamConfig,
@@ -754,6 +757,14 @@ function plan(
           s.more > 0.003 ||
           !factsOf(s.name)?.kinds.has("Hit"),
       )
+      // a level of Eclipse only makes it last a little longer, for more mana
+      .filter(
+        (s) =>
+          s.name !== "Eclipse" ||
+          s.more === undefined ||
+          s.more > 0.003 ||
+          (eclipseGains(cfg, s.level, s.to) ?? LONGER) >= LONGER,
+      )
       .sort(
         (a, b) =>
           dear(a) - dear(b) ||
@@ -764,6 +775,8 @@ function plan(
             : Number(b.name === style.main) - Number(a.name === style.main)) ||
           a.level - b.level,
       );
+    const grown = (s: { name: string; level: number; to: number }) =>
+      sayLevels(cfg, s.name, s.level, s.to);
     for (const s of behind.slice(0, 3)) {
       const grows = factsOf(s.name)?.grows ?? 0;
       // for skills you named: by what the game gives each level
@@ -784,7 +797,7 @@ function plan(
               : ""
             : s.more > 0.003
               ? `That gives your main skill ${signed(s.more)} damage. `
-              : "Your damage stays the same, only its own effect grows. "
+              : `Your damage stays the same${grown(s) ? `. ${grown(s)}` : ", only its own effect grows."} `
         }${
           dear(s)
             ? "It costs more than your budget, so it can wait. "
