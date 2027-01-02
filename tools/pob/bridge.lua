@@ -400,24 +400,26 @@ local function gemCalled(name)
 		if gem.name == name and not gem.grantedEffect.legacy then return id, gem end
 	end
 end
---- One gem in, one out, or one at another level: { group, off, on, level }
+--- One gem in, one out, or one at another level or quality: { group, off, on, level, quality }
 local function socket(p, group)
 	local g = build.skillsTab.socketGroupList[p.group or group]
 	if not g then return nil end
-	local was, list, found = g.gemList, {}, not (p.off or p.level)
+	local goes = p.level or p.quality
+	local was, list, found = g.gemList, {}, not (p.off or goes)
 	for _, gem in ipairs(was) do
 		if p.off and not found and gem.nameSpec == p.off then
 			found = true
-		elseif p.level and not found and gem.nameSpec == p.on then
+		elseif goes and not found and gem.nameSpec == p.on then
 			local copy = copyTable(gem, true)
-			copy.level, copy.displayEffect, found = p.level, nil, true
+			copy.level, copy.quality = p.level or gem.level, p.quality or gem.quality
+			copy.displayEffect, found = nil, true
 			list[#list + 1] = copy
 		else
 			list[#list + 1] = gem
 		end
 	end
 	if not found then return nil end
-	if p.on and not p.level then
+	if p.on and not goes then
 		local id, gem = gemCalled(p.on)
 		if not gem then return nil end
 		list[#list + 1] = { level = 1, quality = 0, count = 1, enabled = true, enableGlobal1 = true,

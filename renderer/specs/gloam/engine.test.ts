@@ -663,6 +663,17 @@ describe("the damage engine", () => {
           { off: "Not in there" },
         ],
       });
+      // 20% quality on the gem lasts its shades longer, and no more than that
+      expect(
+        pob.ask({
+          do: "gems",
+          ...at,
+          list: [
+            { on: "Shadow Assault", quality: 20 },
+            { on: "Not in there", quality: 20 },
+          ],
+        }),
+      ).toEqual([0, false]);
       // damage of the same build with the change made in it
       expect(gems.slice(0, 3)).toEqual(
         [250.4198647219, 215.639327955, 256.4167695312].map((n) =>

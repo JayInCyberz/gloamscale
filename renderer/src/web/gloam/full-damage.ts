@@ -565,6 +565,19 @@ export const gemAdds = (cfg: GloamConfig, skill: EngineSkill, swap: GemSwap) =>
     ),
   );
 
+/** What a gem you have does for a skill at another quality; null when that can't be said */
+export const qualityAdds = (
+  cfg: GloamConfig,
+  skill: EngineSkill,
+  swap: { group: number; on: string; quality: number },
+) =>
+  about(
+    cfg,
+    skill,
+    { kind: "gems", what: swap },
+    `${swap.group} ${swap.on} ${swap.quality}%`,
+  ) as number | null | undefined;
+
 /** The supports on a skill and what each adds, the most first; none until all are known */
 export function supportsOf(cfg: GloamConfig, skill: EngineSkill) {
   const all = skill.supports.map((name) => ({

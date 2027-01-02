@@ -114,6 +114,7 @@
       <coin-ranks />
       <rune-swaps />
       <amulet-point />
+      <gem-quality />
       <catalyst-ranks />
 
       <section data-test="jewels">
@@ -332,6 +333,7 @@ import { wornGains } from "./jewel-gains";
 import JewelRanks from "./JewelRanks.vue";
 import AmuletPoint from "./AmuletPoint.vue";
 import CatalystRanks from "./CatalystRanks.vue";
+import GemQuality from "./GemQuality.vue";
 import RuneSwaps from "./RuneSwaps.vue";
 import { linesGain, SEEN } from "./line-gains";
 import { go } from "./nav";

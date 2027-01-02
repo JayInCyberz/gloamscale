@@ -123,6 +123,8 @@ export interface GemSwap {
   on?: string;
   /** `on` is there already and goes to this level */
   level?: number;
+  /** or to this much quality */
+  quality?: number;
 }
 /** Passive points taken and given back */
 export interface PointSwap {
