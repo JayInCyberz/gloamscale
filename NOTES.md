@@ -1,3 +1,9 @@
+**1.362: Pieces you already wear count in full in the planner**
+
+- The Build planner counts every mod of a piece that came with your build's code. Before, a ring or amulet you already wear could read "You have 4 of 5", with itself as the next thing to get.
+- Resistances that stay as they are read "72%, the same" in the planner.
+- Gems to buy next puts a gem whose level leaves your damage as it is behind the ones that raise it, and no longer says "about 0.0 seconds longer" for Eclipse.
+
 **1.361: Your poe.ninja profile link, and no old panel in new numbers**
 
 - What to fix, poe.ninja: the link of your profile or of poe.ninja/account works too. The page opens, you pick your character there, copy its Path of Building code and come back. A link without https:// is understood.

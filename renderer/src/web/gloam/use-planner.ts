@@ -36,6 +36,7 @@ import {
   untilUnique,
   wayPiece,
 } from "./planner";
+import { readCharacter } from "./pob";
 import { encodePob, planXml } from "./pob-write";
 import { dropPoint, newTree, takePoint } from "./tree-edit";
 import { useMoney } from "./useMoney";
@@ -194,7 +195,27 @@ export const usePlanner = createGlobalState(() => {
     level: level.value,
   }));
   const pieceIn = (slot: string) => gear.value.find((g) => g.slot === slot);
-  const wornIn = (slot: string) => cfg.value.worn.find((w) => w.slot === slot);
+  /** the text of what came with your own build code, which isn't kept with the
+   * piece: without it only the mods that were weighed are left */
+  const coded = shallowRef<Record<string, string>>({});
+  watch(
+    () => cfg.value.character?.code,
+    async (code) => {
+      coded.value = {};
+      if (!code) return;
+      const read = await readCharacter(code).catch(() => null);
+      if (!read || code !== cfg.value.character?.code) return;
+      coded.value = Object.fromEntries(
+        read.gear.map((g) => [g.slot, g.item.rawText]),
+      );
+    },
+    { immediate: true },
+  );
+  const wornIn = (slot: string) => {
+    const w = cfg.value.worn.find((x) => x.slot === slot);
+    const text = w && !w.text && coded.value[slot];
+    return text ? { ...w, text } : w;
+  };
   const usesHands = (set: Hands) =>
     [...gear.value, ...cfg.value.worn].some((g) =>
       g.slot.startsWith(`Set ${set} `),

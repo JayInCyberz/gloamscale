@@ -224,6 +224,10 @@ export const textOf = (name: string) =>
 export const buyOf = (name: string) =>
   SUPPORT_TIER[name] ? `Uncut Support Gem (Level ${SUPPORT_TIER[name]})` : name;
 
+/** what a level counts that changes none of your damage, only what the gem does
+ * besides */
+const SIDE = 0.05;
+
 export function gemBuys(
   cfg: GloamConfig,
   priceOf: Price,
@@ -312,7 +316,8 @@ export function gemBuys(
           : s.name === "Eclipse" &&
               (eclipseGains(cfg, s.level, to.n) ?? LONGER) < LONGER
             ? 1
-            : damage * 100 * share,
+            : // the whole build was worked out and gains nothing
+              damage * 100 * share * (known ? SIDE : 1),
       });
     }
 
