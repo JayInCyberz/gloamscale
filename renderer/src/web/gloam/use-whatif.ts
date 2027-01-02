@@ -9,7 +9,11 @@ import { nameOf, resOf, slotsFor, wornFrom } from "./build";
 import { checked } from "./checked";
 import { ELEMENTS, WornItem } from "./config";
 import type { Piece } from "./gear-plan";
+import { uniqueNamed, uniqueNames } from "./pieces";
 import { withHeadings } from "./pob";
+import { uniqueLink } from "./trade-link";
+import { textsFor } from "./unique-fit";
+import { useLeagues } from "@/web/background/Leagues";
 import { useBargains } from "./use-bargains";
 import { useGearPlan } from "./use-gear-plan";
 import { useOffers } from "./use-offers";
@@ -73,7 +77,8 @@ export const useWhatIf = createGlobalState(() => {
   const { found, steps, me } = useOffers();
   const { pieces } = useGearPlan();
   const { finds } = useBargains();
-  const { toEx } = useMoney();
+  const { toEx, uniqueEx, fmtEx } = useMoney();
+  const leagues = useLeagues();
   const cfg = computed(() => AppConfig().gloam);
 
   /** what you pasted or sent here from the item sheet */
@@ -235,7 +240,12 @@ export const useWhatIf = createGlobalState(() => {
     picked.value = next;
   }
   /** Puts an item where your weakest piece of its kind is; says what went wrong */
-  function tryOn(text: string, ex: number | null = null, price = ""): string {
+  function tryOn(
+    text: string,
+    ex: number | null = null,
+    price = "",
+    link?: string,
+  ): string {
     const parsed = text.trim() ? parseClipboard(withHeadings(text)) : null;
     if (!parsed?.isOk()) {
       return "That is no item text. Hover the item in the game, press Ctrl + C, and paste it here.";
@@ -246,7 +256,13 @@ export const useWhatIf = createGlobalState(() => {
     if (!item.newMods.length && item.rarity !== ItemRarity.Normal) {
       return "Its stats could not be read. Copy it again with Ctrl + Alt + C.";
     }
-    const c = ofItem(item, { id: `m${++count}`, from: "yours", ex, price });
+    const c = ofItem(item, {
+      id: `m${++count}`,
+      from: "yours",
+      ex,
+      price,
+      link,
+    });
     if (!c.slots.length) {
       return item.rarity === ItemRarity.Unique && !item.category
         ? "This kind of item can't be tried on."
@@ -264,6 +280,24 @@ export const useWhatIf = createGlobalState(() => {
     pick(best, c.id);
     return "";
   }
+  /** the same for a unique you only know by name, with middle rolls */
+  function tryUnique(name: string): string {
+    const typed = name.trim().toLowerCase();
+    const u = uniqueNamed(
+      uniqueNames().find((n) => n.toLowerCase() === typed) ?? "",
+    );
+    if (!u) return "No unique has that name. Pick one from the list.";
+    if (u.varies)
+      return "Its stats differ from one to the next. Find one and paste it here.";
+    const text = textsFor(u);
+    if (!text) return "Its stats aren't known.";
+    const ex = uniqueEx(u.name, u.base);
+    const link = uniqueLink(u.name, leagues.selectedId.value, u.base);
+    const wrong = tryOn(text, ex, ex ? `about ${fmtEx(ex)}` : "", link);
+    return !wrong && u.level > cfg.value.level
+      ? `It is tried on, but you need level ${u.level} to wear it.`
+      : wrong;
+  }
   const clear = () => {
     picked.value = {};
   };
@@ -277,6 +311,7 @@ export const useWhatIf = createGlobalState(() => {
     cost,
     pick,
     tryOn,
+    tryUnique,
     clear,
     offered: all,
   };

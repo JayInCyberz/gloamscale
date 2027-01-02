@@ -1,3 +1,7 @@
+**1.318: Try any unique by its name**
+
+- Gear what-if: type the name of any unique and try it on with middle rolls, next to other pieces, without having one. It shows its price and a button to the trade site, and says when you need a higher level for it. Uniques whose stats differ from one to the next still need to be pasted.
+
 **1.317: Off your list once you wear it**
 
 - Reading a unique you wear with Ctrl + 9 takes it off Upgrade goals and your shopping list, and the tag says so. What you typed in as your money stays as it is.

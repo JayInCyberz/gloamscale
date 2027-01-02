@@ -33,6 +33,22 @@
           Try it on
         </button>
       </div>
+      <form class="flex items-center gap-2" @submit.prevent="addUnique">
+        <input
+          v-model="unique"
+          list="whatif-uniques"
+          class="w-72 rounded border border-gray-700 bg-gray-900 px-2 py-1"
+          placeholder="Or a unique by its name"
+          aria-label="A unique by its name"
+          data-test="whatif-unique"
+        />
+        <datalist id="whatif-uniques">
+          <option v-for="n in names" :key="n" :value="n" />
+        </datalist>
+        <button class="btn" :disabled="!unique.trim()">
+          Try it with middle rolls
+        </button>
+      </form>
       <p v-if="error" class="text-red-400">{{ error }}</p>
 
       <div :class="$style.cols">
@@ -213,6 +229,7 @@ import { AppConfig } from "../Config";
 import { RES_CAP } from "./config";
 import { signed } from "./gains";
 import { go } from "./nav";
+import { loadPieceData, uniqueNames } from "./pieces";
 import { isItemText } from "./pob";
 import { num, useMoney } from "./useMoney";
 import { NOTHING, SLOTS, useWhatIf } from "./use-whatif";
@@ -229,6 +246,7 @@ const {
   cost,
   pick,
   tryOn,
+  tryUnique,
   clear,
   offered,
 } = useWhatIf();
@@ -255,6 +273,16 @@ const error = shallowRef("");
 function add() {
   error.value = tryOn(text.value);
   if (!error.value) text.value = "";
+}
+
+const names = shallowRef<string[]>([]);
+loadPieceData()
+  .then(() => (names.value = uniqueNames()))
+  .catch((e) => console.warn("No list of uniques", e));
+const unique = shallowRef("");
+function addUnique() {
+  error.value = tryUnique(unique.value);
+  if (!error.value) unique.value = "";
 }
 
 /** a piece pasted anywhere on this page is tried on, not taken to the Item page */

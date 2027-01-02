@@ -294,6 +294,8 @@ const toUnique = (u: RawUnique, base: Base): Unique => ({
   explicits: u[4],
   varies: u[5] === 1,
 });
+export const uniqueNames = () =>
+  [...new Set((DATA?.uniques ?? []).map((u) => u[0]))].sort();
 export function uniqueNamed(name: string): Unique | null {
   const u = DATA?.uniques.find((x) => x[0] === name);
   const base = u && baseOf(u[1]);
