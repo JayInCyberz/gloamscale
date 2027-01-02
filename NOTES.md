@@ -1,3 +1,7 @@
+**1.353: What Ancestral Crescendo does that no number shows**
+
+- Supports by damage says what Ancestral Crescendo and Ancestral Call do that no number counts: two ancestral spirits repeat your strike for half its damage, and the strike counts as Empowered. Before, Ancestral Crescendo stood there as "does the least, no damage", and every other support was tried in its place.
+
 **1.352: Numbers that add up, and steps that say when they settle**
 
 - "Fix these first" says "still trying things on your build, the order can change" while the app works out your whole build. Before, the steps moved about in the first seconds without a word.
