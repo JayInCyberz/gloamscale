@@ -1,3 +1,10 @@
+**1.342: Shadow Assault with its Shades**
+
+- Shadow Assault counts as the game plays it with Eclipse on: every use is the Final Strike with both daggers, and the Shade it makes and every other one you have dash at the enemy for full damage. Before, only its weak first strikes counted, so it looked far weaker than it is. The number of Shades you picked under Your damage counts here too.
+- "Your damage" says so when Shadow Assault is the skill shown.
+- Craft a piece: "Buy it finished" searches for the one base that makes the difference for your build, when there is one.
+- Gear what-if: the text at the bottom no longer says that armour is left out while nothing is picked.
+
 **1.341: Uniques that do what no number knows**
 
 - **Uniques that do what no number knows.** Some uniques are worn for a line Path of Building can't count, such as Headhunter's "When you kill a Rare monster, you gain its Modifiers for 60 seconds". A plain rare belt could then say "Keep, better than your belt". Now the price tag and the Item page say that the numbers don't know that line, quote it, and leave it to you, unless the find is at least twice as good.

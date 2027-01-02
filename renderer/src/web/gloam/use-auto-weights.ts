@@ -9,7 +9,7 @@ import { sameWeights } from "./kit";
 import { playOf, styleOf } from "./style";
 
 /** raise it when the engine counts something new, so they are worked out anew */
-const RULES = 2;
+const RULES = 3;
 /** what the numbers were worked out for; another gives them anew */
 export const workedFor = (cfg: GloamConfig) => {
   const { main, hard, enemy, shades, states } = playOf(cfg);

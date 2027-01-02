@@ -719,6 +719,7 @@ describe("the damage engine", () => {
       xml: string,
       points?: Array<[number, number]>,
       cls = 4,
+      name = "Shadow Assault",
     ): EngineSkill =>
       named(
         pob.ask({
@@ -729,7 +730,7 @@ describe("the damage engine", () => {
           tree: points,
           class: cls,
         }).skills,
-        "Shadow Assault",
+        name,
       );
     const BASE = 241.7247305302;
 
@@ -776,25 +777,7 @@ describe("the damage engine", () => {
       expect(none).toBe(0);
     });
 
-    it("says with Eclipse what Path of Building says from stealth", () => {
-      const on = (xml: string) => start(xml, tree).own;
-      const ticked = bare.replace(
-        /<ConfigSet [^>]*[^/]>/,
-        '$&<Input name="conditionInStealth" boolean="true"/>',
-      );
-      expect(ticked).not.toBe(bare);
-      expect(bare).not.toBe(eclipsed);
-      expect(on(ticked)).toBeGreaterThan(BASE * 1.3);
-      // and 2% more a point of Darkness, which it leaves out: 30 to begin with
-      const plain = start(ticked, tree);
-      const [by60, by80, by65] = (
-        pob.ask({
-          do: "lines",
-          group: plain.group,
-          active: plain.active,
-          list: ["60% more Damage", "80% more Damage", "65% more Damage"],
-        }) as number[]
-      ).map((n) => 1 + n);
+    it("counts the dash of every Shade for an ambushing Shadow Assault", () => {
       const opened = (shades?: number) =>
         pob.ask({
           do: "open",
@@ -806,15 +789,76 @@ describe("the damage engine", () => {
           shades,
         });
       const does = (shades?: number) =>
-        named(opened(shades).skills, "Shadow Assault").own / plain.own;
-      expect(does(0)).toBeCloseTo(by60, 4);
-      // each Shade by the enemy repeats it for half the damage
-      expect(does(1)).toBeCloseTo(by60 * 1.5, 4);
-      expect(does()).toBeCloseTo(by60 * 2.5, 4);
+        named(opened(shades).skills, "Shadow Assault").own;
+      const all = opened().skills;
+      const strike = named(all, "Shadow Assault");
+      const dash = named(all, "Shade Dash");
+      // the Shade it makes dashes even when you count none beside the enemy
+      const one = does(1);
+      expect(does(0)).toBeCloseTo(one, 6);
+      // with both daggers, and as often as a Shade is done with its last dash
+      const each = dash.hit * 2 * Math.min(dash.speed, strike.speed);
+      expect(does(2) - one).toBeCloseTo(each, 4);
+      expect(does() - one).toBeCloseTo(each * 2, 4);
+      expect(one).toBeGreaterThan(each * 1.2);
+      // what only Shades have counts for the dashes alone
+      const [ticked, every] = pob.ask({
+        do: "lines",
+        group: strike.group,
+        active: strike.active,
+        list: ["50% increased damage with Shades", "50% increased Damage"],
+      }) as number[];
+      expect(ticked).toBeGreaterThan(0.1);
+      expect(ticked).toBeLessThan(every);
+    });
+
+    it("says with Eclipse what Path of Building says from stealth", () => {
+      // Whirling Blades is no melee attack, so no Shade repeats it
+      const stab = (xml: string) => start(xml, tree, 4, "Whirling Blades");
+      const base = stab(bare).own;
+      const on = (xml: string) => stab(xml).own;
+      const ticked = bare.replace(
+        /<ConfigSet [^>]*[^/]>/,
+        '$&<Input name="conditionInStealth" boolean="true"/>',
+      );
+      expect(ticked).not.toBe(bare);
+      expect(bare).not.toBe(eclipsed);
+      expect(on(ticked)).toBeGreaterThan(base * 1.1);
+      // and 2% more a point of Darkness, which it leaves out: 30 to begin with
+      const plain = stab(ticked);
+      const [by60, by80, by65] = (
+        pob.ask({
+          do: "lines",
+          group: plain.group,
+          active: plain.active,
+          list: ["60% more Damage", "80% more Damage", "65% more Damage"],
+        }) as number[]
+      ).map((n) => 1 + n);
+      expect(on(eclipsed) / plain.own).toBeCloseTo(by60, 4);
+
+      const blade = eclipsed
+        .replace(/SkillGemShadowAssault/g, "SkillGemBladeOfNight")
+        .replace(/ShadowAssault/g, "BladeOfNight")
+        .replace(/Shadow Assault/g, "Blade of Night");
+      const opened = (shades?: number) =>
+        pob.ask({
+          do: "open",
+          xml: blade,
+          worn: [],
+          enemy: "Pinnacle",
+          tree,
+          class: 4,
+          shades,
+        });
+      const does = (shades?: number) =>
+        named(opened(shades).skills, "Blade of Night").own;
+      // each Shade by the enemy repeats a melee attack for half the damage
+      expect(does(1) / does(0)).toBeCloseTo(1.5, 4);
+      expect(does() / does(0)).toBeCloseTo(2.5, 4);
       expect(opened(1).shades).toBe(3);
       // what only they have counts for their part of it: 1.5 of 2.5, or none
       const half = (shades?: number) => {
-        const s = named(opened(shades).skills, "Shadow Assault");
+        const s = named(opened(shades).skills, "Blade of Night");
         const [ticked, all] = pob.ask({
           do: "lines",
           group: s.group,
@@ -826,7 +870,7 @@ describe("the damage engine", () => {
       expect(half(0)).toBe(0);
       expect(half()).toBeCloseTo(1.5 / 2.5, 3);
 
-      const s = start(eclipsed, tree);
+      const s = stab(eclipsed);
       const at = { group: s.group, active: s.active };
       const [dark, counts, chaos] = pob.ask({
         do: "lines",
@@ -842,8 +886,8 @@ describe("the damage engine", () => {
       expect(chaos).not.toBe(false);
       // leaving Eclipse out takes all of it along, and it is back after
       const [off] = pob.ask({ do: "without", ...at, list: [["Eclipse"]] });
-      expect(off && off.more).toBeCloseTo(BASE / on(eclipsed) - 1, 3);
-      expect(start(eclipsed, tree).own).toBeCloseTo(s.own, 6);
+      expect(off && off.more).toBeCloseTo(base / on(eclipsed) - 1, 3);
+      expect(stab(eclipsed).own).toBeCloseTo(s.own, 6);
     });
 
     it("reads the lines of daggers and passives that it can't by itself", () => {

@@ -276,7 +276,8 @@
         <blood-mark :key="base" :base="base" />
         <p class="text-gray-500">
           Rough odds, by what players counted, and still luck. Orb prices are
-          poe.ninja's and shift fast. What the base has built in isn't counted.
+          poe.ninja's and shift fast. The fit goes by the mods alone, without
+          what the base has built in.
         </p>
       </template>
       <p v-else-if="!shown" class="text-gray-400">
@@ -487,7 +488,14 @@ const typical = computed(() => {
 });
 
 // ---- the finished one
-const want = computed(() => wantIn(slot.value, cfg.value));
+const want = computed(() => {
+  const any = wantIn(slot.value, cfg.value);
+  const { loot, charId } = cfg.value;
+  // another base would do far less, so a finished one has to be on it too
+  const only =
+    loot.special?.char === charId && loot.special.bases.includes(base.value);
+  return any && only ? { ...any, base: base.value } : any;
+});
 const busy = shallowRef(false);
 const said = shallowRef("");
 const link = shallowRef("");
