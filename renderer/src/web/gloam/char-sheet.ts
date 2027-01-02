@@ -278,6 +278,14 @@ export type SheetBefore = Pick<GloamConfig, "res" | "level"> & {
 export const statsNow = (
   cfg: Pick<GloamConfig, "character" | "panelStats">,
 ): Record<string, number> => cfg.character?.stats ?? cfg.panelStats ?? {};
+/** What your panel showed is about the character you have now: after a build code
+ * was read in, an older look at it speaks of other gear */
+export const panelCounts = (
+  cfg: Pick<GloamConfig, "character" | "sheet" | "charId">,
+): boolean =>
+  cfg.character == null ||
+  cfg.character.made != null ||
+  (cfg.sheet?.char === cfg.charId && cfg.sheet.at > cfg.character.importedAt);
 /** Your level and attributes, for a search that leaves out what you can't wear;
  * null while nothing told them */
 export function wearer(

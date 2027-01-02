@@ -27,10 +27,10 @@
             Bring in your character
           </h3>
           <p class="mb-1 text-gray-400">
-            Paste the link of your character's page on poe.ninja. The page
-            opens, you copy the Path of Building code there, and come back: your
-            gear, gems, passives and resistances are read in. Your character
-            shows up there once you sign in at
+            Paste the link of your character's page on poe.ninja, or of your
+            profile there. The page opens, you copy the Path of Building code
+            there, and come back: your gear, gems, passives and resistances are
+            read in. Your character shows up there once you sign in at
             <button
               class="text-ember-400 hover:underline"
               @click="open('https://poe.ninja/account')"
@@ -47,7 +47,7 @@
             rows="3"
             spellcheck="false"
             :class="$style.code"
-            placeholder="poe.ninja character link, Path of Building code or share link"
+            placeholder="poe.ninja link, Path of Building code or share link"
             data-test="pob"
           />
           <div class="mt-1 flex items-center gap-2">
@@ -60,7 +60,7 @@
               {{
                 busy
                   ? "Reading…"
-                  : ninjaCharacter(code)
+                  : ninjaPage(code)
                     ? "Open my page"
                     : "Read my character"
               }}
@@ -554,6 +554,7 @@ import {
   codeFrom,
   CopyFirst,
   ninjaCharacter,
+  ninjaPage,
   PobError,
   readCharacter,
 } from "./pob";
@@ -728,17 +729,17 @@ watch(
 const copying = useCopied();
 
 /** your page on poe.ninja, which you copy the code from */
-function openMine(link: string, name: string) {
+function openMine(link: string, name?: string) {
   const c = cfg.value;
   c.myLink = link;
-  if (!me.value.name) edit(c.charId, { name });
+  if (name && !me.value.name) edit(c.charId, { name });
   saveConfig();
   error.value = "";
   copying.start(link, load, who.value?.code);
 }
 async function load(text: string): Promise<void> {
-  const page = ninjaCharacter(text);
-  if (page) return openMine(text.trim(), page.name);
+  const page = ninjaPage(text);
+  if (page) return openMine(page, ninjaCharacter(page)?.name);
   copying.stop();
   busy.value = true;
   error.value = "";

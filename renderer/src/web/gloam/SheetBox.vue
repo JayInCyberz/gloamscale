@@ -49,6 +49,7 @@ import { computed } from "vue";
 import { useEventListener } from "@vueuse/core";
 import { AppConfig } from "../Config";
 import { Host } from "../background/IPC";
+import { panelCounts } from "./char-sheet";
 import { changeText, useSheet } from "./use-sheet";
 
 const cfg = computed(() => AppConfig().gloam);
@@ -57,7 +58,7 @@ const { busy, error, readPicture, paste, undo } = useSheet();
 if (!Host.isBrowserTab) useEventListener(window, "paste", paste);
 const last = computed(() => {
   const s = cfg.value.sheet;
-  return s && s.char === cfg.value.charId ? s : null;
+  return s && s.char === cfg.value.charId && panelCounts(cfg.value) ? s : null;
 });
 const when = computed(() =>
   new Date(last.value!.at).toLocaleString([], {

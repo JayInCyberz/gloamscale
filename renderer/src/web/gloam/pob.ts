@@ -905,6 +905,19 @@ export function ninjaCharacter(text: string) {
   return null;
 }
 
+/** Any page of yours on poe.ninja, as a whole link: your profile and your account
+ * lead to the character as well. null for a shared build, which is not a page of
+ * yours, and for everything else */
+export function ninjaPage(text: string): string | null {
+  const at = /^(?:https?:\/\/)?(?:www\.)?poe\.ninja(\/\S*)?$/i.exec(
+    text.trim(),
+  );
+  const path = at?.[1] ?? "/account";
+  return at && !/^\/(?:poe2\/)?pob\//.test(path)
+    ? `https://poe.ninja${path}`
+    : null;
+}
+
 /** Builds on poe.ninja: its API is closed to other apps but for prices, see
  * poe.ninja/docs/api, so the code comes by your clipboard */
 export const byCopy = (link: string) =>

@@ -2,6 +2,7 @@
 // without your gear is less than the campaign alone gives.
 import { CAMPAIGN, type CampaignBonus } from "./campaign";
 import { resOf } from "./build";
+import { panelCounts } from "./char-sheet";
 import { ELEMENTS, type GloamConfig } from "./config";
 
 /** the level by which everybody is through it */
@@ -23,6 +24,7 @@ export const spiritOf = (c: CampaignBonus) =>
  * to what the campaign gives, so a number under it means a bonus is missing.
  */
 export function skippedIn(cfg: GloamConfig): Skipped[] {
+  if (!panelCounts(cfg)) return [];
   const level = Math.max(cfg.level, cfg.character?.level ?? 0);
   if (level < THROUGH) return [];
   const on = cfg.worn.filter((w) => !w.slot.startsWith("Set II "));
@@ -30,7 +32,8 @@ export function skippedIn(cfg: GloamConfig): Skipped[] {
   const open = (is: (c: CampaignBonus) => boolean) =>
     CAMPAIGN.filter((c) => is(c) && !cfg.campaignDone.includes(c.id));
 
-  const spirit = cfg.panelStats?.Spirit;
+  const coded = cfg.character != null && cfg.character.made == null;
+  const spirit = (coded ? cfg.character!.stats : cfg.panelStats)?.Spirit;
   const lines = on.flatMap((w) => w.mods.map((m) => m.text));
   const all = CAMPAIGN.reduce((sum, c) => sum + spiritOf(c), 0);
   if (spirit && !lines.some((l) => /(reduced|less|no) Spirit/.test(l))) {
