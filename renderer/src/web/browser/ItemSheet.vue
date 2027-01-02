@@ -608,6 +608,7 @@
             :worth="deal?.list ?? null"
             roomy
           />
+          <vaal-orb :item="item" :fit="fit" />
           <craft-sale
             v-if="!ssf"
             :item="item"
@@ -741,6 +742,7 @@ import { startCraft } from "../gloam/use-craft-log";
 import { useGoals } from "../gloam/use-goals";
 import CraftCard from "../gloam/CraftCard.vue";
 import CraftSale from "../gloam/CraftSale.vue";
+import VaalOrb from "../gloam/VaalOrb.vue";
 import DamageLines from "../gloam/DamageLines.vue";
 import {
   growsWith,

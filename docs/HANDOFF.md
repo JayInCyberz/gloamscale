@@ -32,9 +32,9 @@ History: 1.1 to 1.156 this project, 1.157 to 1.181 the Duet session, from 1.182 
 
 ## Where it stands
 
-- **This version:** 1.253, Check whether your gear was read in.
+- **This version:** 1.254, What a Vaal Orb can do to your piece.
 - **Last published:** 1.247 (1 January 2027). Later ones wait for Jay.
 - **Half built:** nothing.
 - **Also at work:** a second thread builds "Fix what my build lacks", a box to type a problem into. It merges on its own.
 - **Never checked:** anything on Windows or in the running game. All checks are on Linux.
-- **Next ideas:** value passive points per weapon set; go through the next balance patch on the day it lands.
+- **Next ideas:** go through the next balance patch on the day it lands, the enchantment lists in `vaal.ts` too.
