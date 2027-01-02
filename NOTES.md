@@ -1,3 +1,8 @@
+**1.349: A missing attribute goes to your empty slot**
+
+- When something you use is short of an attribute and a slot is empty that can bring it (gloves for Dexterity, a helmet for Intelligence, a belt for Strength, or a ring or amulet), What to fix asks the piece for that slot for it. Before, it offered to replace a ring you wear and the search for the empty slot left the attribute out.
+- A gain of eleven times and up is said as "×226 damage" instead of "+22538% damage".
+
 **1.348: Aim for what an Abyss bone brings**
 
 - "Choose what to aim for" in the Build planner also lets you pick one mod that only an Abyss bone brings, such as damage with Shades on a dagger. It counts in the planned damage and survival, and the plan for the slot says which lord it is from and, where one works, which omen makes sure that one of the three it offers is from that lord. The crafting cost leaves it out and says so.
