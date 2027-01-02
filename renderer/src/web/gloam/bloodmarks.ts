@@ -5,7 +5,7 @@
 import { ItemRarity, type ParsedItem } from "@/parser";
 import { BLOODMARKS } from "./bloodmarks-data";
 import type { Element, GloamConfig, ScoredMod } from "./build";
-import { fitOf, forYou, REPLACEABLE, scoreMods } from "./build";
+import { fitOf, forYou, isIts, scoreMods } from "./build";
 import { hasTag } from "./craft";
 import { styleOf } from "./style";
 
@@ -67,7 +67,7 @@ export function weakestSuffix(
   let at = 0;
   let best: { text: string; costs: number } | null = null;
   for (const mod of item.newMods) {
-    if (REPLACEABLE.has(mod.info.type)) continue;
+    if (!isIts(item, mod)) continue;
     const lines = all.slice(at, (at += mod.stats.length));
     if (mod.info.generation !== "suffix") continue;
     const costs = whole - fit(all.filter((m) => !lines.includes(m)));

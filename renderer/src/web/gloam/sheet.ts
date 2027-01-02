@@ -12,7 +12,7 @@ import {
   forYou,
   FitResult,
   GloamConfig,
-  REPLACEABLE,
+  isIts,
   resOf,
   ScoredMod,
   scoreMods,
@@ -96,7 +96,7 @@ export function modRows(
   let at = 0;
   // scoreMods goes through the same mods in the same order
   return item.newMods
-    .filter((m) => !REPLACEABLE.has(m.info.type))
+    .filter((m) => isIts(item, m))
     .flatMap((mod) => {
       const lines = all.slice(at, (at += mod.stats.length));
       const affix =

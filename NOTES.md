@@ -1,3 +1,8 @@
+**1.255: Count what a Vaal Orb put on a piece**
+
+- **Fix: the extra line a Vaal Orb put on a piece now counts.** On a corrupted piece that line stays for good, but the app left it out: not listed under "Mods and rolls", and not part of whether the piece is an upgrade for you. Now it is both. Corrupted pieces you wear are read again by themselves.
+- Pieces from "Find one", the gear plan and the bargain finder show that line too, and it counts in what they would do for you.
+
 **1.254: What a Vaal Orb can do to your piece**
 
 - **A Vaal Orb on it?** On the Item page, under Crafting, a piece you wear now has this line. Open it and it says what can happen to that kind of piece, and lists every enchantment it can get, with what each does for your damage and survival. It can't be undone, so the app's word is: not on a piece you need.

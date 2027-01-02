@@ -43,6 +43,7 @@ import {
   PriceInfo,
   scoreMods,
   verdict,
+  withEnchants,
 } from "./build";
 import { playOf, setSkills, styleOf } from "./style";
 import { selfFound } from "./self-found";
@@ -119,6 +120,9 @@ const WORTH_SAYING = 3;
 const AGAIN_MS = 60_000;
 
 export const useLive = createGlobalState(() => {
+  const saved = AppConfig().gloam;
+  const fresh = withEnchants(saved.worn);
+  if (fresh !== saved.worn) saved.worn = fresh;
   const leagues = useLeagues();
   const { toEx, divToEx, fmtEx, fmtRange, listTag, rates } = useMoney();
   const {

@@ -3,7 +3,7 @@
 import { ItemCategory, ParsedItem } from "@/parser";
 import { WEAPON } from "@/parser/meta";
 import type { PricingResult } from "@/web/price-check/trade/pathofexile-trade";
-import { FRESH, REPLACEABLE, scoreLine } from "./build";
+import { FRESH, isIts, scoreLine } from "./build";
 import {
   inHeader,
   Likeness,
@@ -64,7 +64,7 @@ function linesOf(item: ParsedItem, header: boolean): Map<string, Line> {
   const itemClass = /^Item Class: (.+)$/m.exec(item.rawText)?.[1].trim() ?? "";
   const out = new Map<string, Line>();
   for (const mod of item.newMods) {
-    if (REPLACEABLE.has(mod.info.type)) continue;
+    if (!isIts(item, mod)) continue;
     mod.stats.forEach(({ stat, roll }, i) => {
       // counted in the damage or defence already
       if (header && inHeader(stat.ref, item)) return;

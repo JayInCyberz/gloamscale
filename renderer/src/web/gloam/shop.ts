@@ -224,7 +224,10 @@ export function readListing(r: PricingResult, withRunes = false) {
     ...lines(d.explicitMods),
     ...lines((d as { craftedMods?: Array<{ text: string }> }).craftedMods),
     ...lines(d.desecratedMods),
+    ...lines(d.mutatedMods),
   ];
+  // a Vaal Orb put it there, or it is an amulet's passive
+  const enchants = lines(d.enchantMods);
   const text = toClipboard({
     rarity: d.rarity ?? "Rare",
     name,
@@ -237,7 +240,7 @@ export function readListing(r: PricingResult, withRunes = false) {
     defences: [],
     implicits: lines(d.implicitMods),
     runes: withRunes ? lines(d.runeMods) : [],
-    enchants: [],
+    enchants,
     explicits: explicits.map((line) => ({ line })),
     corrupted: Boolean(r.corrupted),
   });
@@ -247,7 +250,7 @@ export function readListing(r: PricingResult, withRunes = false) {
     name,
     base: parsed.value.info.name,
     item: parsed.value,
-    lines: [...lines(d.implicitMods), ...explicits],
+    lines: [...enchants, ...lines(d.implicitMods), ...explicits],
   };
 }
 
