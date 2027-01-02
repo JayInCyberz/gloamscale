@@ -1,6 +1,7 @@
 // What brings Eclipse back. It asks for 100 Glory and gets a point for each point of
 // Darkness you gain, both by the game's own data; no Glory comes in while it runs.
 import type { GloamConfig } from "./config";
+import { cannotWear } from "./prospero";
 import { factsOf, mySkills } from "./style";
 
 const FULL = 100;
@@ -41,6 +42,8 @@ const found = (lines: string[], re: RegExp) =>
   });
 const RANGE = String.raw`(?:\([^)]*\))?`;
 const num = (rest: string) => new RegExp(`^([\\d.]+)${RANGE}${rest}`);
+const num2 = (before: string, rest: string) =>
+  new RegExp(`${before}([\\d.]+)${RANGE}${rest}`);
 const GENERATION = num("% increased Glory generation(?! for)");
 const KEEPS = num("% chance for Skills to retain 40% of Glory on use");
 
@@ -62,7 +65,13 @@ export function fuelsOf(
   const has = (name: string) => skills.some((s) => s.name === name);
   const linesOf = (of: Piece[]) =>
     of.flatMap((w) => w.text.split("\n").map((l) => l.trim()));
-  const gear = linesOf(worn);
+  // coins and jewels are kept with the character
+  const coins = cfg.character?.coins?.flat() ?? [];
+  const gear = [
+    ...linesOf(worn),
+    ...coins,
+    ...(cfg.character?.jewels ?? []).flatMap((j) => j.lines),
+  ];
   const gloves = linesOf(worn.filter((w) => w.slot === "Gloves"));
   const out: Fuel[] = [];
 
@@ -83,9 +92,12 @@ export function fuelsOf(
     have: bargain,
     rate: 3,
   });
-  const every2 = sum(
-    found(tree, /^Skills which require Glory generate (\d+) Glory every 2 s/),
+  const EVERY2 = num2(
+    "^Skills which require Glory generate ",
+    " Glory every 2 s",
   );
+  const every2 = sum(found(tree, EVERY2));
+  const byGear = sum(found(gear, EVERY2));
   if (every2)
     out.push({
       id: "tree",
@@ -93,6 +105,16 @@ export function fuelsOf(
       gives: `${every2 / 2} a second, always.`,
       have: true,
       rate: every2 / 2,
+    });
+  if (byGear || (cfg.character && !cannotWear(cfg)))
+    out.push({
+      id: "coin",
+      name: byGear
+        ? "Glory lines on your gear"
+        : "A Prospero's Coin with Glory",
+      gives: `${(byGear || 3) / 2} a second, always.${byGear ? "" : " The line is “Skills which require Glory generate 3 Glory every 2 seconds”."}`,
+      have: byGear > 0,
+      rate: (byGear || 3) / 2,
     });
   out.push({
     id: "girdle",

@@ -14,7 +14,7 @@ QUOTED = r'"((?:[^"\\]|\\.)*)"'
 rows = {}
 for line in pathlib.Path(sys.argv[1]).read_text(encoding="utf-8").splitlines():
     m = re.match(
-        r'\s*\["AssassinCoin\w+"\] = \{ type = "(Prefix|Suffix)", affix = "[^"]*", '
+        r'\s*\["Assassin\w+"\] = \{ type = "(Prefix|Suffix)", affix = "[^"]*", '
         r"((?:" + QUOTED + r", )+)statOrder.*?weightVal = \{ (\d+)",
         line,
     )

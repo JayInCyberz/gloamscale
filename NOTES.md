@@ -1,3 +1,9 @@
+**1.376: Seventeen coin mods that were missing**
+
+- Seventeen mods of Prospero's Coins were missing from the app, among them "+1 to Level of all Skills with a Dexterity requirement" and the two that pin enemies and keep them from acting. They are ranked now and read right when you copy a coin.
+- "What brings Eclipse back" counts your coins and jewels, and names the coin line that fills Glory.
+- Glory for Banners is no longer taken for Eclipse's.
+
 **1.375: How soon Eclipse is back with a new piece**
 
 - The Item page says how much sooner or later Eclipse is back with a piece you copied, for instance "in about 6 seconds instead of 27". Losing a rune or belt that fills Glory counts too.
