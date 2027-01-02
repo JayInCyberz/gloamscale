@@ -32,6 +32,18 @@
         Or get {{ fit.over }} more Spirit, on your amulet or body armour. Some
         supports take Spirit too, and are counted in their buff's number.
       </p>
+      <p
+        v-for="r in saving"
+        :key="r.name"
+        class="tnum text-gray-300"
+        data-test="buff-quality"
+      >
+        20% quality on {{ r.name }} frees {{ r.spirit }} Spirit{{
+          r.spirit! >= fit.over ? ", so they all fit" : ""
+        }}: {{ r.prisms }} {{ PRISM }}s{{
+          r.ex == null ? "" : `, about ${fmtEx(r.ex)}`
+        }}.
+      </p>
       <p v-if="coin" class="tnum text-gray-300" data-test="buff-coin">
         Or keep them all on. {{ coin.title }}. {{ coin.why }}
       </p>
@@ -82,14 +94,22 @@ import {
 } from "./buff-fit";
 import { engine, sayTrouble } from "./full-damage";
 import { sayGain } from "./gains";
+import { PRISM, rankQuality } from "./gem-quality";
 import { SEEN } from "./line-gains";
 import { listed } from "./suggest";
+import { useMoney } from "./useMoney";
 
 /** ways shown */
 const FEW = 3;
 const cfg = computed(() => AppConfig().gloam);
 const fit = computed(() => buffFit(cfg.value));
 const coin = computed(() => (fit.value ? coinWay(cfg.value, fit.value) : null));
+const { itemEx, fmtEx } = useMoney();
+const saving = computed(() =>
+  fit.value
+    ? rankQuality(cfg.value, itemEx).rows.filter((r) => (r.spirit ?? 0) >= 1)
+    : [],
+);
 const unread = computed(() => spiritUnread(cfg.value));
 const counts = (b: Held) =>
   Math.abs(b.gain.damage ?? 0) > SEEN || Math.abs(b.gain.survival ?? 0) > SEEN;

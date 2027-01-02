@@ -556,14 +556,15 @@ export const catalystAdds = (
 
 /** What another gem, or another level of one, does for a skill */
 export const gemAdds = (cfg: GloamConfig, skill: EngineSkill, swap: GemSwap) =>
-  num(
-    about(
-      cfg,
-      skill,
-      { kind: "gems", what: swap },
-      `${swap.group ?? ""}-${swap.off ?? ""}+${swap.on ?? ""}@${swap.level ?? ""}`,
-    ),
-  );
+  gemTried(cfg, skill, swap) ?? undefined;
+/** The same, and null for a gem Path of Building doesn't know or can't put in */
+export const gemTried = (cfg: GloamConfig, skill: EngineSkill, swap: GemSwap) =>
+  about(
+    cfg,
+    skill,
+    { kind: "gems", what: swap },
+    `${swap.group ?? ""}-${swap.off ?? ""}+${swap.on ?? ""}@${swap.level ?? ""}`,
+  ) as number | null | undefined;
 
 /** What a gem you have does for a skill at another quality; null when that can't be said */
 export const qualityAdds = (

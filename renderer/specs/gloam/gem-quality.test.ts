@@ -4,10 +4,15 @@ import { PRISM, rankQuality } from "@/web/gloam/gem-quality";
 import { AT_20 } from "@/web/gloam/quality-data";
 
 vi.mock("@/web/gloam/full-damage", () => ({
-  skillsOf: () => ({ skills: [{ group: 1 }] }),
+  skillsOf: () => ({ skills: [{ group: 1 }], stats: { spiritLeft: -58 } }),
   pickSkill: () => ({ group: 1, main: true }),
   skillOf: (_: unknown, name: string) =>
-    ({ "Spark": { group: 1 }, "Blade of Night": { group: 2 } })[name] ?? null,
+    ({
+      "Spark": { group: 1 },
+      "Blade of Night": { group: 2 },
+      "Ghost Dance": { group: 3 },
+    })[name] ?? null,
+  vitalsOf: () => ({ spiritLeft: -47.5 }),
   qualityAdds: (
     _: unknown,
     skill: { group: number; main?: boolean },
@@ -42,11 +47,13 @@ describe("quality on skill gems", () => {
     const { rows, left } = rankQuality(you(), (n) => (n === PRISM ? 4 : null));
     expect(rows.map((r) => [r.name, r.has, r.prisms, r.ex])).toEqual([
       ["Spark", 12, 2, 8],
+      // it gives Spirit back
+      ["Ghost Dance", 0, 4, 16],
       // never read in, so it counts as having none
       ["Blade of Night", null, 4, 16],
-      ["Ghost Dance", 0, 4, 16],
     ]);
-    expect(rows.map((r) => r.guide)).toEqual([false, false, true]);
+    expect(rows.map((r) => r.guide)).toEqual([false, true, false]);
+    expect(rows.map((r) => r.spirit)).toEqual([null, 10, null]);
     expect(left).toBe(1);
   });
   it("says it in the game's words, whole numbers and seconds alike", () => {
