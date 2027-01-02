@@ -1,3 +1,8 @@
+**1.382: Uniques at the Verisium Anvil**
+
+- **Uniques at the Verisium Anvil.** About 270 uniques can be remade there with a Crest: they keep their own mods and get a new base. Copy one and the Item page lists every form it can take, what changes on its base, what the Crest and the Verisium cost today, and what each form does for your build. On the test build Winter's Bite goes from 4 to 7 physical damage it can't use to 30 to 56 cold damage, for about twice the damage.
+- **Most for your money** under What to fix tries it on the uniques you wear as well.
+
 **1.381: Runeforging at the Verisium Anvil**
 
 - **Runeforging at the Verisium Anvil.** Copy a rare helmet, body armour, gloves, boots, shield or focus that isn't corrupted, and the Item page says how much Runic Ward the anvil gives it, what its base gives up for that, what the Verisium costs today, and what the change does to your build's survival. On 230 lower bases nothing is given up at all.

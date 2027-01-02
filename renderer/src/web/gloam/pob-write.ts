@@ -307,7 +307,7 @@ function toPob(lines: string[]) {
     if (tag) {
       built.push(`${tag === "implicit" ? "" : `{${tag}}`}${said}`);
       if (tag !== "implicit") continue;
-    } else if (/^Item Level: /.test(line)) {
+    } else if (/^(Item Level|Base Type Id): /.test(line)) {
       about.push(line);
       mods = true;
     } else if (/^Quality: \+?(\d+)/.test(line))

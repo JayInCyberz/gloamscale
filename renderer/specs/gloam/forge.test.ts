@@ -1,5 +1,16 @@
 import { expect, it } from "vitest";
-import { forgedText, forgeOf, sayTrade } from "@/web/gloam/forge";
+import {
+  baseIn,
+  costOf,
+  forgedText,
+  forgedUnique,
+  forgeOf,
+  sayCosts,
+  sayForm,
+  sayTrade,
+  uniqueForges,
+} from "@/web/gloam/forge";
+import { pobItem } from "@/web/gloam/pob-write";
 
 it("knows what the Verisium Anvil gives and takes", () => {
   const low = forgeOf("Spiral Wraps")!;
@@ -21,4 +32,36 @@ it("puts the piece on its new base and drops the old sums", () => {
   expect(forgedText(text, "Spiral Wraps")).toBe(
     "Rarity: Rare\nDusk Grip\nRuneforged Spiral Wraps\n--------\n--------\n+10 to maximum Life",
   );
+});
+it("remakes a unique with its Crest, one way or several", () => {
+  const [bite, ...more] = uniqueForges("Winter's Bite", "Glass Shank");
+  expect(more).toEqual([]);
+  expect(sayForm(bite)).toBe(
+    "physical damage 4-7 to none, cold damage none to 30-56",
+  );
+  expect(sayCosts(bite)).toBe("Olroth's Crest of the Sun, 3000 Verisium");
+  const price = (n: string) => (n === "Verisium" ? 0.01 : 20);
+  expect(costOf(bite, price)).toBe(50);
+  expect(costOf(bite, () => null)).toBeNull();
+  expect(uniqueForges("Agnar", "Vampiric Longsword")).toHaveLength(4);
+  // forged once, and again
+  expect(
+    uniqueForges("Brynhand's Mark", "Runeforged Wooden Club")[0].base,
+  ).toBe("Runemastered Wooden Club");
+  expect(uniqueForges("Headhunter", "Heavy Belt")).toEqual([]);
+});
+it("writes the remade unique for the engine", () => {
+  const text =
+    "Item Class: Shields\nRarity: Unique\nSvalinn\nCrucible Tower Shield\n--------\nArmour: 145\n--------\nItem Level: 80\n--------\n+30% to Fire Resistance";
+  expect(baseIn(text)).toBe("Crucible Tower Shield");
+  const form = uniqueForges("Svalinn", baseIn(text)).find((f) =>
+    f.adds.some((l) => l.includes("taken from Mana")),
+  )!;
+  const made = forgedUnique(text, baseIn(text), form);
+  expect(made).toContain("\nRunemastered Crucible Tower Shield\n");
+  expect(made).toContain(
+    "20% of Damage is taken from Mana before Life (implicit)",
+  );
+  expect(made).not.toContain("Armour: 145");
+  expect(pobItem(made)).toContain("Base Type Id: Metadata/Items/Armours/");
 });

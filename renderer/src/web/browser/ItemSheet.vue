@@ -655,6 +655,7 @@
       </div>
 
       <div>
+        <forge-unique :item="item" :fit="fit" />
         <section v-if="canCraft">
           <h2>Crafting</h2>
           <p v-if="tooWeak" class="mb-1 text-gray-100" data-test="craft-weak">
@@ -851,6 +852,7 @@ import JewelNext from "../gloam/JewelNext.vue";
 import JewelSure from "../gloam/JewelSure.vue";
 import CorruptNext from "../gloam/CorruptNext.vue";
 import ForgeNext from "../gloam/ForgeNext.vue";
+import ForgeUnique from "../gloam/ForgeUnique.vue";
 import KeyBox from "../gloam/KeyBox.vue";
 import { sayCombine } from "../gloam/combine";
 import { useNeeds } from "../gloam/use-needs";
