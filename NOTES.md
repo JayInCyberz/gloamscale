@@ -1,3 +1,7 @@
+**1.338: The cheap way to the right base**
+
+- **The cheap way to that base.** Where "What to fix" names a weapon base that does far more for your build, it also says what a plain white one does without any mods: "Even a white one without mods gives about +508%" on the test character. A second button, "Find the cheapest", looks up the cheapest ones on that base you can wear, whatever mods they have. As always, a search runs only when you press.
+
 **1.337: A plain base can be your upgrade**
 
 - **A plain base can be your upgrade.** The price tag and the Item page say "Keep" for a piece that does a great deal for your whole build, even when it has poor mods or none at all. A white Crescent Dagger said "List it" before, while on the test character it gives about 508% more damage than the rare dagger in the off hand. It has to add at least 50% in damage and survival together to overrule poor mods.

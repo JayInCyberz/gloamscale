@@ -34,6 +34,8 @@ export interface FairWeapon {
   plain?: number;
   /** what its own line does, in words */
   says?: string;
+  /** what it does with no mods at all, once that is known */
+  bare?: number;
 }
 /** less than this over what you hold is no reason to look for another */
 const BETTER = 0.1;
@@ -79,13 +81,13 @@ export function fairWeapon(
     return undefined;
   const kind = WEAPON_KINDS[category]?.[0] ?? category;
   const level = Math.max(cfg.character?.level ?? 1, cfg.level);
-  const on = (base: Base) => {
+  const on = (base: Base, mods = MODS) => {
     const text = textOf({
       rarity: "Rare",
       name: "Fair Hand",
       base: base.name,
       implicits: base.implicits,
-      explicits: MODS.map((line) => ({ line })),
+      explicits: mods.map((line) => ({ line })),
     });
     return text ? triedOn(cfg, [{ slot, text, runes: true }]) : null;
   };
@@ -106,6 +108,7 @@ export function fairWeapon(
     .filter((b) => b.name !== usual.name && carries(b))
     .map((b) => ({
       base: b.name,
+      bare: () => on(b, []) ?? undefined,
       more: on(b),
       says: sayBuiltIn(b.implicits),
     }));
@@ -115,6 +118,6 @@ export function fairWeapon(
     .map((o) => ({ ...o, more: o.more ?? 0 }))
     .sort((a, b) => b.more - a.more);
   return top && 1 + top.more >= CLEARLY * (1 + more)
-    ? { ...top, plain: more }
+    ? { ...top, bare: top.bare(), plain: more }
     : { more };
 }

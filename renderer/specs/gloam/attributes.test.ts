@@ -379,6 +379,12 @@ describe("added damage", () => {
     );
     expect(moon.because).toContain("Empowered");
     expect(moon.want?.base).toBe("Crescent Dagger");
+    expect(moon.plain).toBeUndefined();
+    const [white] = steps(7, { base: "Crescent Dagger", plain: 2, bare: 5 });
+    expect(white.why).toContain(
+      "Even a white one without mods gives about +500%",
+    );
+    expect(white.plain).toBe(true);
   });
   it("spends nothing more on a weapon that goes, but for a cheap good rune", () => {
     const cfg = you();

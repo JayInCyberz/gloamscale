@@ -109,6 +109,8 @@ export interface Suggestion {
   look?: string;
   /** 0.1 = 10% more damage, when the engine worked it out */
   more?: number;
+  /** the base alone is an upgrade, so one without mods will do for now */
+  plain?: boolean;
   /** life and energy shield a new piece brings over the old one */
   brings?: { life: number; es: number };
 }
@@ -665,7 +667,7 @@ function plan(
           ? `Replace your ${inText(slot)}`
           : `Fill your empty ${inText(slot)} slot`,
       why: added
-        ? `${added.says} ${signed(added.more)} damage, with your whole build counted${sayPlain(added)}.${added.any ? "" : ` ${whyWeak(item, slot)}`}`
+        ? `${added.says} ${signed(added.more)} damage, with your whole build counted${sayPlain(added)}.${plainDoes(added) ? ` Even a white one without mods gives about ${signed(added.bare!)}, so a cheap one helps at once.` : ""}${added.any ? "" : ` ${whyWeak(item, slot)}`}`
         : whyWeak(item, slot),
       because: added?.any
         ? `It is added to every hit, and everything else you have multiplies it.${sayKept(keep, item)}`
@@ -684,6 +686,7 @@ function plan(
       gains,
       want,
       more: added?.more,
+      ...(plainDoes(added) && { plain: true }),
       brings: {
         life: lifeIn(mods) - lifeIn(item?.mods ?? []),
         es: esIn(mods) - esIn(item?.mods ?? []),
@@ -1479,6 +1482,7 @@ interface Sure {
   plain?: number;
   /** what that base does */
   does?: string;
+  bare?: number;
 }
 const isTwice = (s: Suggestion) =>
   isHand(s.want?.slot ?? "") && (s.more ?? 0) >= 1 && !s.gains.length;
@@ -1486,6 +1490,9 @@ const sayPlain = (s: Sure) =>
   s.base && s.plain != null
     ? `; on another base it is about ${signed(s.plain)}`
     : "";
+/** a base without mods costs little, so from here on it is a buy of its own */
+const PLAIN_ONE = 0.5;
+const plainDoes = (s?: Sure) => s?.bare != null && s.bare >= PLAIN_ONE;
 /** Weapons, and added damage on a ring or gloves, when they help you that much */
 function sureDamage(
   cfg: GloamConfig,
