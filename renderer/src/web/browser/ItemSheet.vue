@@ -259,12 +259,29 @@
                 <td v-if="rated" :class="m.sell && RATE[m.sell]">
                   {{ m.sell }}
                 </td>
-                <td v-if="fit.usable" :class="m.you && RATE[m.you]">
-                  {{ m.dead ? "no use" : m.you }}
+                <td
+                  v-if="fit.usable"
+                  class="tnum"
+                  :class="RATE[says[i]?.rating ?? m.you ?? 'average']"
+                >
+                  {{
+                    says[i]
+                      ? says[i]!.first
+                        ? says[i]!.words
+                        : ""
+                      : m.dead
+                        ? "no use"
+                        : m.you
+                  }}
                 </td>
               </tr>
             </tbody>
           </table>
+          <p v-if="says.some(Boolean)" class="mt-2 text-gray-400">
+            The numbers under "For you" are what that mod adds on this piece,
+            worn as your {{ slotWords(fit.slot!) }}, with your whole build
+            counted.
+          </p>
           <p
             v-if="strange.length"
             class="mt-2 text-gray-300"
@@ -740,6 +757,7 @@ import { emptySockets, isPlainJewel, jewelFit } from "../gloam/jewel-gains";
 import ItemArt from "../ui/ItemArt.vue";
 import { toneOf } from "../ui/art";
 import { go } from "../gloam/nav";
+import { modWorth, sayWorth } from "../gloam/mod-worth";
 import { withNote } from "../gloam/pob";
 import { sayHours } from "../gloam/goals";
 import { tagFromNote } from "../gloam/reprice";
@@ -970,6 +988,16 @@ const cost = computed(() =>
 );
 const rows = computed(() =>
   item.value && fit.value ? modRows(item.value, cfg.value, fit.value) : [],
+);
+/** what each mod does on this very piece, for your whole build */
+const worth = computed(() => {
+  const f = fit.value;
+  return item.value && f?.usable && f.slot && !isPlainJewel(item.value)
+    ? modWorth(cfg.value, { slot: f.slot, text: item.value.rawText })
+    : null;
+});
+const says = computed(() =>
+  rows.value.map((m) => worth.value && sayWorth(worth.value, m.text)),
 );
 /** a waystone shows these once more, added up, at its top */
 const IN_SUMMARY =

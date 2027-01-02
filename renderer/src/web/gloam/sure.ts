@@ -19,10 +19,13 @@ import type { PriceOf } from "./runes";
 const HEAD = /^\{ (?:Crafted )?(?:Prefix|Suffix) Modifier/;
 const HEAD_ANY = new RegExp(HEAD.source, "m");
 /** The text of a piece once for each of its mods, without that one */
-export function without(text: string): Array<{ mod: string; text: string }> {
+export function without(
+  text: string,
+  head = HEAD,
+): Array<{ mod: string; text: string }> {
   const lines = text.split(/\r?\n/);
   return lines.flatMap((l, i) => {
-    if (!HEAD.test(l)) return [];
+    if (!head.test(l)) return [];
     let end = i + 1;
     while (end < lines.length && lines[end] && !/^(\{|-{4})/.test(lines[end]))
       end++;

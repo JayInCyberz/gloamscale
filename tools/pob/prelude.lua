@@ -68,6 +68,10 @@ local OURS = {
 			{ type = "Multiplier", var = "DarknessSpent", limit = tonumber(most), limitTotal = true } } } end },
 	{ "^%+(%d+) to shade limit$", function(n)
 		return { { "Multiplier:Shades", "BASE", tonumber(n) } } end },
+	{ "^([%d%.]+)%% increased damage with shades$", function(n)
+		return { { "ShadeDamage", "INC", tonumber(n) } } end },
+	{ "^boosted skills deal ([%d%.]+)%% increased damage$", function(n)
+		return { { "Damage", "INC", tonumber(n), "", tag("LunarisBoosted") } } end },
 	-- it turns physical damage to cold by itself, but leaves out that the strike is Empowered
 	{ "^ambushing strikes are lunaris boosted$", function()
 		return { { "Condition:LunarisBoosted", "FLAG", true, "",
