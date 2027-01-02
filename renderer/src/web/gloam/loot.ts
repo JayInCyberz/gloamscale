@@ -155,6 +155,8 @@ const notIn = (n: FilterNeeds): Defence[] => n.not ?? ["armour"];
 export interface Wanted {
   uniques: string[];
   bases: string[];
+  /** what you picked under Craft a piece, and from which item level */
+  crafts?: { bases: string[]; level: number };
 }
 /** the best tiers need a base from about here */
 const CRAFT_LEVEL = 80;
@@ -164,7 +166,7 @@ function wantedBlocks(wanted: Wanted, known: Set<string>): string[] {
     return list.length
       ? [
           [
-            `Show # Your build is missing: ${what}`,
+            `Show # For your build: ${what}`,
             `BaseType == ${quote(list)}`,
             ...rules,
           ].join("\n\t"),
@@ -179,6 +181,14 @@ function wantedBlocks(wanted: Wanted, known: Set<string>): string[] {
       ...colors(YOURS),
       "MinimapIcon 2 Green Diamond",
     ]),
+    ...(wanted.crafts
+      ? block("white bases you want to craft on", wanted.crafts.bases, [
+          "Rarity Normal",
+          `ItemLevel >= ${wanted.crafts.level}`,
+          ...colors(YOURS),
+          "MinimapIcon 2 Green Diamond",
+        ])
+      : []),
   ];
 }
 

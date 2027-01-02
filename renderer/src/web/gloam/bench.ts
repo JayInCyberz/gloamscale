@@ -290,16 +290,16 @@ export function waysFrom(start: Start, tools: Tools, worth: Worth): Way[] {
     });
   };
   const now = worth(start.mods);
+  // the pool holds a common mod many times over
+  const kinds = [...new Set(tools.pool(0))];
   /** a side is only worth an omen when something good can still land there */
   const sideHas = (side: Side, mods: Piece[]) =>
-    tools
-      .pool(0)
-      .some(
-        (m) =>
-          m.side === side &&
-          !mods.some((o) => o.side === side && o.group === m.group) &&
-          worth([...mods, m]) - now >= 1,
-      );
+    kinds.some(
+      (m) =>
+        m.side === side &&
+        !mods.some((o) => o.side === side && o.group === m.group) &&
+        worth([...mods, m]) - now >= 1,
+    );
   const sides = (mods: Piece[]) =>
     (["p", "s"] as const).filter((x) => sideHas(x, mods));
 

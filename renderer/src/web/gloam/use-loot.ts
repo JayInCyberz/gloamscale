@@ -111,6 +111,7 @@ export const useLoot = createGlobalState(() => {
     return {
       uniques: [...new Set(uniques)].sort(),
       bases: [...new Set(bases)].sort(),
+      ...(loot.value.crafts && { crafts: loot.value.crafts }),
     };
   });
   const short = computed(() => resNeeds(cfg.value));
@@ -520,9 +521,13 @@ export function keepFilter() {
       };
     }
     // you may still be picking pieces
-    if (cfg.value.loot.gear && build && saved.wanted !== wantedKey.value) {
+    if (
+      cfg.value.loot.gear &&
+      (build || cfg.value.loot.crafts) &&
+      saved.wanted !== wantedKey.value
+    ) {
       return {
-        title: `Loot filter written again for ${build}`,
+        title: `Loot filter written again${build ? ` for ${build}` : ""}`,
         text: `What it lights up for your build changed. ${reloadHow()}`,
         wait: 6e4,
       };

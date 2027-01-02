@@ -1,3 +1,8 @@
+**1.301: Craft bases in your loot filter**
+
+- After "Which piece is most worth crafting?", one press lights up the white bases of the best crafts in your loot filter, from the item level you set. The filter is written again by itself; the game still needs its reload. "Stop that" takes them out. Character, Craft a piece; Loot.
+- A press on a piece in that list scrolls to how to craft it. Working out a craft is a little quicker.
+
 **1.300: Which piece is worth crafting**
 
 - New button "Which piece is most worth crafting?": it tries a craft on every piece you wear (uniques aside) and lists what each gives your whole build, what it costs until one works, and the best for your money first. Character, Craft a piece.
