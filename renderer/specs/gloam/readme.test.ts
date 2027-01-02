@@ -20,4 +20,11 @@ describe("the README and the notes", () => {
     const first = root("NOTES.md").split("\n")[0];
     expect(first.startsWith(`**${version}:`)).toBe(true);
   });
+
+  // The notes are the text of every release, and GitHub refuses one of more
+  // than 125,000 characters: publishing 1.243 failed on that.
+  // Too long? Move the oldest versions to the top of docs/older-notes.md.
+  it("are short enough to publish", () => {
+    expect(root("NOTES.md").length).toBeLessThan(100_000);
+  });
 });
