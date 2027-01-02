@@ -93,6 +93,16 @@ export const SOURCES = {
     url: "https://raiddex.com/en/path-of-exile-2/guides/waystones-tablets",
     date: "2026-12-26",
   },
+  castles: {
+    name: "PoE2Fun, castle farming",
+    url: "https://poe2fun.com/guides/poe2-conquerors-castle-farming-guide",
+    date: "2026-12-29",
+  },
+  ccCastles: {
+    name: "ConquestCapped, castles",
+    url: "https://conquestcapped.com/guides/path-of-exile-2/conquerors-farming/",
+    date: "2026-12-29",
+  },
 } satisfies Record<string, Source>;
 export type SourceId = keyof typeof SOURCES;
 
@@ -317,6 +327,31 @@ export const FARMS: Farm[] = [
     doubt:
       "Its guide asks for capped resistances plus chaos resistance. Farm of Exile logged 46 an hour in city maps, but over 6 maps only. Kami Labs ranks it B.",
     sources: ["ccRitual", "kami", "foeCities"],
+  },
+  {
+    id: "warlords",
+    goods: /^Sevira's \w+ Signet$|^Bloodvial of (Komaki|Eldra|Rithva)$/,
+    art: "Sevira's Third Signet",
+    name: "Beckoned Warlords, for signets",
+    tier: 15,
+    danger: 3,
+    dangerIsGuess: true,
+    start: [0, "exalted"],
+    startNote: "an army, which costs gold, and about 7,000 Supplies a castle",
+    rate: 9.7,
+    rateNote: "ten castles logged, with the maps for Supplies counted in",
+    tablets:
+      "Waystone drop chance on all three: it raises the Supplies a map brings.",
+    steps: [
+      "Finish the endgame story up to Sevira first. That opens the castles.",
+      "Win a crossed swords battle on a tier 15 waystone. Flames make the beacon likelier.",
+      "Use Beckon Warlord beside the chests, then take the castle it brings back.",
+      "Beckon all three, then beat only the one that pays most. Endgame paths shows which, and how to keep enemies weak.",
+      "Don't die inside the castle: that can cost you the signet.",
+    ],
+    doubt:
+      "Claims go from 10 to 34 divines an hour. Since 1.0.1 many players find no beacon after a battle, or one they can't press, and GGG has said nothing about it.",
+    sources: ["castles", "ccCastles"],
   },
   {
     id: "expedition-full",

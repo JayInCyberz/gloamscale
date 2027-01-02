@@ -1,3 +1,9 @@
+**1.365: Beckoned Warlords as a farm**
+
+- New under Where to farm: "Beckoned Warlords, for signets". It needs no currency to start, only an army bought with gold. Ten logged castles made 9.7 divines an hour with the maps for Supplies counted in; the figure follows the prices of signets and Bloodvials.
+- It also says what goes wrong: since 1.0.1 many players find no beacon after a battle, or one they can't press.
+- Bosses: Sevira's page says that 185 logged kills brought less than the three signets cost, so selling the signets is the safer money.
+
 **1.364: The castle war in numbers**
 
 - Farm, Endgame paths, "The war for the castles" now plans the war in numbers. Type the Power of your last armies and it says how strong the next enemy will be, the least you need to start, and how much keeps nearly everyone alive.

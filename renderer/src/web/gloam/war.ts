@@ -183,7 +183,7 @@ export const FACTIONS: Faction[] = [
 ];
 export const WAR_TIPS: string[] = [
   "Open a battle you are unsure of with a tier 1 waystone: 750 Supplies instead of 3,529, and weaker enemies. Warlords can only be beckoned from tier 15 up.",
-  "Battles in flames always drop the beacon that brings a Warlord back; the others only sometimes do.",
+  "The beacon that brings a Warlord back comes after about half of the plain battles and more often after one in flames. Since 1.0.1 many players miss it or can't press it.",
   "Every stack in your eight slots counts as part of your army, placed or not. Take out what you don't need before a battle meant to make enemies weaker.",
   "Veterans and Elites cost the same gold as the others at an outpost, so take those first. An outpost never refills; your stronghold does, up to a cap, at less than half the gold.",
   "Melee troops in front, ranged ones behind. The siege weapon goes on the third square from the left in the back row.",

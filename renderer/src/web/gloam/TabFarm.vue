@@ -351,8 +351,10 @@ const sells = computed(() => {
 const cost = (p: FarmPick) =>
   p.startEx == null
     ? `${p.farm.start[0]} ${p.farm.start[1]}`
-    : // you can wait for the drop instead of buying it
-      `${p.farm.selfFound ? "0 or " : ""}${fmtEx(p.startEx)}`;
+    : !p.startEx
+      ? "only gold"
+      : // you can wait for the drop instead of buying it
+        `${p.farm.selfFound ? "0 or " : ""}${fmtEx(p.startEx)}`;
 const list = (words: string[]) =>
   words.length < 2
     ? words.join("")

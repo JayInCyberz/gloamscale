@@ -608,7 +608,7 @@ export const BOSSES: Boss[] = [
     ],
     group: "Pinnacle",
     types: ["physical"],
-    note: "Resistances do nothing here. Armour, evasion and a big life or energy shield pool help. Since 1.0.1 some of her skills also leave Corrupted Blood on you, and you can come back as often as you die.",
+    note: "Resistances do nothing here. Armour, evasion and a big life or energy shield pool help. Since 1.0.1 some of her skills also leave Corrupted Blood on you, and you can come back as often as you die. In 185 logged kills her drops brought less than the three signets cost (prices of 28 December), so selling the signets is the safer money.",
     attacks: [
       {
         name: "Bite",
