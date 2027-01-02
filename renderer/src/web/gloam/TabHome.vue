@@ -176,8 +176,6 @@ import { pickFor, planFor, TREES } from "./atlas";
 import { Element, ELEMENTS } from "./config";
 import { bestTier, xpLimit } from "./farms";
 import { useFarms } from "./use-farms";
-import { helpOf } from "./buff-fit";
-import { attributesOf } from "./full-damage";
 import { homeRows } from "./home";
 import { skillsOf } from "./full-damage";
 import { fallsShort } from "./suggest";
@@ -197,6 +195,7 @@ import { useGoals } from "./use-goals";
 import { useAtlas } from "./use-atlas";
 import { useEndgame } from "./use-endgame";
 import { useNav } from "./use-nav";
+import { useOffers } from "./use-offers";
 import { useTree } from "./use-tree";
 import { advise } from "./xp";
 
@@ -320,9 +319,7 @@ const inPlan = (id: string) =>
   id === "sales" ||
   id === "farm" ||
   (id === "upgrade" && cfg.value.plan?.aim !== "money");
-const upgrades = computed(() =>
-  suggest(cfg.value, itemEx, attributesOf(cfg.value), helpOf(cfg.value)),
-);
+const { steps: upgrades } = useOffers();
 /** taking a buff out is no trip to the market */
 const toBuy = computed(() =>
   upgrades.value.filter((u) => u.id !== SPIRIT_STEP),

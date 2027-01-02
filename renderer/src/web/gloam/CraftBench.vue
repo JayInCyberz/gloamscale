@@ -239,7 +239,7 @@
 
 <script setup lang="ts">
 import { whyFailed } from "@/web/price-check/trade/common";
-import { computed, onMounted, shallowRef, watch } from "vue";
+import { computed, onMounted, onUnmounted, shallowRef, watch } from "vue";
 import { AppConfig } from "../Config";
 import { useLeagues } from "../background/Leagues";
 import type { PriceCheckWidget } from "../overlay/interfaces";
@@ -251,7 +251,7 @@ import SureMods from "./SureMods.vue";
 import CraftSteps from "./CraftSteps.vue";
 import CraftWays from "./CraftWays.vue";
 import { Offer, shop } from "./shop";
-import { categoryOf, HANDS, ringFor, suggest, wantIn } from "./suggest";
+import { categoryOf, HANDS, ringFor, wantIn } from "./suggest";
 import { WEAPON_KINDS } from "./weapons";
 import { attributesOf, engine, sayTrouble } from "./full-damage";
 import { canRebase, rankBases, sayBuiltIn } from "./base-gains";
@@ -266,6 +266,7 @@ import {
 } from "./pieces";
 import { styleOf } from "./style";
 import { useCraft } from "./use-craft";
+import { useOffers } from "./use-offers";
 import { num, useMoney } from "./useMoney";
 
 /** From a white base to something you would wear, next to the price of buying it */
@@ -290,6 +291,7 @@ const usual = (kind?: string) =>
 
 const { fmtEx, toEx } = useMoney();
 const bench = useCraft();
+const { steps } = useOffers();
 const leagues = useLeagues();
 const cfg = computed(() => AppConfig().gloam);
 const startKey = computed(() => {
@@ -319,7 +321,7 @@ const slots = computed(() =>
 /** the piece that would help most, as on What to fix; else your weakest armour
  * or jewellery, a unique aside, because that was chosen on purpose */
 const weakest = () =>
-  suggest(cfg.value).find(
+  steps.value.find(
     (s) => s.group === "gear" && slots.value.includes(s.want?.slot ?? ""),
   )?.want?.slot ??
   slots.value
@@ -328,7 +330,22 @@ const weakest = () =>
     .sort((a, b) => a.fit - b.fit)[0]?.s ??
   "Left ring";
 
-const slot = shallowRef(weakest());
+const picked = shallowRef("");
+const slot = computed({
+  get: () => picked.value || first.value,
+  set: (s) => (picked.value = s),
+});
+/** it waits a moment for the engine, then stays while you work on it */
+const first = shallowRef(weakest());
+const settled = setTimeout(() => {
+  picked.value ||= first.value;
+}, 4000);
+onUnmounted(() => clearTimeout(settled));
+watch(steps, () => (first.value = weakest()));
+watch(
+  () => cfg.value.charId,
+  () => (picked.value = ""),
+);
 const pieces = shallowRef(false);
 loadPieceData()
   .then(() => (pieces.value = true))

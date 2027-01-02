@@ -1,3 +1,8 @@
+**1.287: Every page names the same next piece**
+
+- "Most for your money" and Upgrade goals leave out no weapon rune any more: an empty socket in your weapon is listed with the damage it adds to your whole build.
+- Craft a piece opens on the piece that What to fix names first; it went by a simpler guess and could open on another one. Upgrade goals says how much damage your next piece gives.
+
 **1.286: No orbs on gear that you will replace**
 
 - Fix: What to fix could tell you to put Exalted Orbs or quality on a ring or weapon that it told you to replace a few steps later. Nothing more is spent on a piece that goes, except a cheap rune that adds a lot of damage until you find the better weapon.

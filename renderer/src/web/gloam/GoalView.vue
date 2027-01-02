@@ -267,7 +267,9 @@
         </li>
       </ul>
       <p v-if="best" class="mb-2 text-gray-300">
-        Your next piece by the look of your gear: {{ lower(best.title) }}.
+        Your next piece{{ best.more ? "" : " by the look of your gear" }}:
+        {{ lower(best.title)
+        }}{{ best.more ? `, about ${signed(best.more)} damage` : "" }}.
         <button class="btn ml-1" @click="go({ tab: 'character', view: 'fix' })">
           Find offers for it
         </button>
@@ -326,7 +328,7 @@ import { glyphOfSlot } from "../ui/art";
 import { AppConfig, saveConfig } from "../Config";
 import { usePoeninja } from "../background/Prices";
 import { worth } from "./checked";
-import { Bid, sayGain } from "./gains";
+import { Bid, sayGain, signed } from "./gains";
 import { Coin, Goal, isOld, sayHours, sayStep, Step } from "./goals";
 import { go } from "./nav";
 import { howLong } from "./sales";
