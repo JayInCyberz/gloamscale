@@ -1053,7 +1053,7 @@ export const PATHS: Path[] = [
     steps: [
       {
         id: "temple-beacons",
-        text: "Light Vaal Beacons on maps. Six crystals build six rooms' choice at the console",
+        text: "Light Vaal Beacons on maps. Six crystals pay for one run, with six room cards to place",
         danger: 2,
       },
       {

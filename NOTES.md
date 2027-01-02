@@ -1,3 +1,8 @@
+**1.372: A planner for the Vaal Temple**
+
+- The Vaal Temple under Endgame paths has a planner: press the rooms on your cards and the ones that stand already, and it says what goes beside what, which card to keep a place for and where a Generator helps.
+- Below that stand three ways to use the temple with what each brings, today's prices of what it drops, what each Medallion does, and how not to lose the rooms you want. Search finds it by room names too.
+
 **1.371: The belt that fills Eclipse by itself**
 
 - Your damage names a unique belt for Eclipse builds: Meginord's Girdle fills Glory by itself for four seconds after each life flask, 10 of the 100 a second. Today's price stands beside it, and so does its catch: you give up your belt.
