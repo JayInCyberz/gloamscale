@@ -1,3 +1,7 @@
+**1.335: Lineage supports as a next buy**
+
+- **Lineage supports as a next buy.** The supports that drop only once in a while, such as Uruk's Smelting or Rakiata's Flow, were never offered under "Most for your money", because the app took all of them for too expensive. On the currency exchange some cost no more than a good rune. Now one is offered when it has a price, fits your money, fits your main skill and isn't on another skill of yours yet, since you can have each of them only once. The shopping list and the Item page of a Jeweller's Orb count them too.
+
 **1.334: The base that makes the difference**
 
 - **The base that makes the difference.** When another base with your kind of weapon does far more for your build than the plain best one, "What to fix" names it with both numbers: "A fair rare Crescent Dagger gives about +925% damage; on another base it is about +282%" on the test character, which has Rakiata's Flow. "Find one" then searches for that base only, and "Why this" says what its own line does. A base you lack the attributes for is left out.

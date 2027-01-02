@@ -210,7 +210,8 @@ export function worthHaving(list: SupportGain[]): SupportGain[] {
     return true;
   });
 }
-/** the ones of a kind cost more than the rest of a build, so they are no advice */
+/** many lineage supports cost more than the rest of a build, and where this is used
+ * no price is known */
 export const cuttable = (list: SupportGain[]) =>
   worthHaving(list).filter((s) => !s.lineage);
 /** The character level a skill gem of this level asks for; 0 for a skill that
