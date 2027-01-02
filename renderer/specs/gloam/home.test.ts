@@ -143,6 +143,25 @@ describe("home", () => {
       "passive",
     ]);
     expect(list[1].why).toBe("Cold 2% to 14%. After that: replace your belt.");
+    const step = (title: string) => ({
+      id: title,
+      group: "cheap" as const,
+      title,
+      why: "",
+      because: "",
+      gains: [],
+    });
+    const [trip] = rows(
+      { character, level: 83 },
+      {
+        upgrades: ["Rune one", "Rune two", "Replace your belt"].map(step),
+        trip: { steps: 2, title: "Two runes", why: "Both." },
+      },
+    ).filter((r) => r.id === "upgrade");
+    expect(trip).toMatchObject({
+      title: "Two runes",
+      why: "Both. After that: replace your belt.",
+    });
     expect(list[2]).toMatchObject({
       title: "Nightblade, 3 points",
       why: "Crit.",

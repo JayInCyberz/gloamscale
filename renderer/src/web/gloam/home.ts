@@ -7,6 +7,7 @@ import { sayStep, type Step } from "./goals";
 import type { FarmPick } from "./farms";
 import type { Check } from "./guide";
 import type { Place } from "./nav";
+import type { Trip } from "./plan";
 import { playOf, needRes } from "./style";
 import type { Seen } from "./profiles";
 import type { Sale } from "./sales";
@@ -29,6 +30,8 @@ export interface HomeInput {
   /** what is on sale, with its nudge, the most pressing first */
   sales: Array<Sale & { nudge: { text: string; act: boolean } }>;
   upgrades: Suggestion[];
+  /** the runes of the first of them, when one trip gets several */
+  trip?: Trip | null;
   /** the next points of the build you follow; "done" when you have them all */
   passive: { name: string; points: string; why: string } | "done" | null;
   /** what differs from the build, most important first */
@@ -185,16 +188,20 @@ export function homeRows(s: HomeInput): Row[] {
       });
     }
   }
-  const [up, then] = s.upgrades;
+  const trip = s.trip;
+  const [up, then] = trip ? s.upgrades.slice(trip.steps - 1) : s.upgrades;
+  const after = then ? ` After that: ${lower(then.title)}.` : "";
   if (up) {
     out.push({
       id: "upgrade",
       about: "Upgrade",
-      title: up.title,
+      title: trip?.title ?? up.title,
       why:
-        (up.gains.length
-          ? `${cap(up.gains.map((g) => `${g.el} ${g.from}% to ${g.to}%`).join(", "))}.`
-          : up.why) + (then ? ` After that: ${lower(then.title)}.` : ""),
+        (trip
+          ? trip.why
+          : up.gains.length
+            ? `${cap(up.gains.map((g) => `${g.el} ${g.from}% to ${g.to}%`).join(", "))}.`
+            : up.why) + after,
       to: { tab: "character", view: "fix" },
     });
   }

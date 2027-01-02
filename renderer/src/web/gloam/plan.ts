@@ -94,6 +94,8 @@ export interface Tonight {
 }
 
 export interface Trip {
+  /** how many of the steps it covers */
+  steps: number;
   title: string;
   why: string;
 }
@@ -121,6 +123,7 @@ export function runeTrip(
     .filter(Boolean)
     .join(" and ");
   return {
+    steps: runes.length,
     title: `Runes for your first ${runes.length} steps${all}`,
     why: `${list}.${said.length ? ` ${cap(said.join(", "))}.` : ""}`,
   };
@@ -275,7 +278,12 @@ export function planTonight(s: PlanInput): Tonight {
           to: { tab: "character", view: "fix" },
         };
       }
-      if (s.trip) return { ...s.trip, to: { tab: "character", view: "fix" } };
+      if (s.trip)
+        return {
+          title: s.trip.title,
+          why: s.trip.why,
+          to: { tab: "character", view: "fix" },
+        };
       if (s.next) return fromFix(s.next);
     }
     if (s.aim !== "xp" && farm && (farm.startEx ?? 0) > 0) {

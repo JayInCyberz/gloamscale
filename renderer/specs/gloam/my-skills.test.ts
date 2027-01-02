@@ -161,6 +161,14 @@ describe("skills without a build code", () => {
     };
     cfg.guide = build;
     cfg.character = { ...who, made: "A guide" };
+    // its level isn't known either, so there is nothing to raise
+    cfg.level = 84;
+    const raise = () =>
+      suggest(cfg, () => 1).filter((x) => x.title.startsWith("Raise "));
+    expect(raise()).toEqual([]);
+    cfg.character.skills = [named("Shadow Assault", 14)];
+    expect(raise()).toHaveLength(1);
+    cfg.character.skills = who.skills;
     expect(shroud()).toMatchObject({ unread: true });
     expect(compareBuild(cfg)!.todo.map((c) => c.todo)).toEqual([]);
     expect(compareBuild(cfg)!.unseen.map((c) => c.name)).toEqual([
