@@ -454,6 +454,19 @@ local function instil(name)
 		end
 	end
 end
+--- How a fight usually goes, as Path of Building's own ticks have it: one more of
+--- them, or one less if it is ticked
+local function state(var)
+	local config = build.configTab
+	local was = config.input[var]
+	config.input[var] = not was or nil
+	config:BuildModList()
+	return function()
+		config.input[var] = was
+		config:BuildModList()
+	end
+end
+
 --- The runes in its sockets, "None" where there is none; for an amulet the
 --- passive points instilled in it
 local function inside(slot)
@@ -651,6 +664,7 @@ function DO.open(a)
 	ambush()
 	if a.enemy then
 		build.configTab.input.enemyIsBoss = a.enemy
+		for _, var in ipairs(a.states or {}) do build.configTab.input[var] = true end
 		build.configTab:BuildModList()
 	end
 	local unread = {}
@@ -755,6 +769,8 @@ function DO.runes(a) return each(a, rune) end
 function DO.runesGuard(a) return each(a, rune, true) end
 function DO.instil(a) return each(a, instil) end
 function DO.instilGuard(a) return each(a, instil, true) end
+function DO.states(a) return each(a, state) end
+function DO.statesGuard(a) return each(a, state, true) end
 function DO.rebase(a) return each(a, rebase) end
 function DO.rebaseGuard(a) return each(a, rebase, true) end
 function DO.catalyse(a) return each(a, catalyse) end

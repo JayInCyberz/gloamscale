@@ -1,3 +1,8 @@
+**1.330: In a fight**
+
+- **In a fight.** New under Your damage: a list of what can be so in a fight, such as an enemy that is Shocked or Frozen, full charges, Onslaught, or having frozen something a moment ago, each with what it does for your damage and for staying alive. Tick what is usually so for you. Until now none of it counted unless the build you read in said so, and passives or mods that need it looked worth nothing. What you tick counts everywhere in the app, in the Build planner too.
+- The list shows only what changes something for your main skill.
+
 **1.329: What each mod is worth to you**
 
 - **The Item page says what each mod is worth to you.** Under "For you" stands what that mod adds on this very piece with your whole build counted, such as "+41% damage" or "+3% survival", instead of only good, average or bad. Also for what is built into the base, and for mods that only change the piece itself. A mod that changes neither keeps its word.
