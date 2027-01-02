@@ -1,3 +1,8 @@
+**1.381: Runeforging at the Verisium Anvil**
+
+- **Runeforging at the Verisium Anvil.** Copy a rare helmet, body armour, gloves, boots, shield or focus that isn't corrupted, and the Item page says how much Runic Ward the anvil gives it, what its base gives up for that, what the Verisium costs today, and what the change does to your build's survival. On 230 lower bases nothing is given up at all.
+- **Most for your money** under What to fix tries it on what you wear, and lists it when it pays better than the other buys.
+
 **1.380: What still works on corrupted gear**
 
 - A corrupted rare is not the end of it: an Orb of Sacrifice raises the enchantment a Vaal Orb put there, and takes out one mod at random. Gloves go from 10 to 15% cold penetration to 25 to 40%. The Item page says what that would do for your build on average, how often it comes out better and what the worst mod to lose is, with the orb's price. What to fix offers it for the corrupted pieces you wear when it pays.

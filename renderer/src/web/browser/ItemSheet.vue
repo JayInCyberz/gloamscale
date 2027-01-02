@@ -669,6 +669,7 @@
           />
           <vaal-orb :item="item" :fit="fit" />
           <corrupt-next :item="item" :fit="fit" />
+          <forge-next :item="item" :fit="fit" />
           <craft-sale
             v-if="!ssf"
             :item="item"
@@ -849,6 +850,7 @@ import JewelLines from "../gloam/JewelLines.vue";
 import JewelNext from "../gloam/JewelNext.vue";
 import JewelSure from "../gloam/JewelSure.vue";
 import CorruptNext from "../gloam/CorruptNext.vue";
+import ForgeNext from "../gloam/ForgeNext.vue";
 import KeyBox from "../gloam/KeyBox.vue";
 import { sayCombine } from "../gloam/combine";
 import { useNeeds } from "../gloam/use-needs";

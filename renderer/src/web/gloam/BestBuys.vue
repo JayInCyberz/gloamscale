@@ -20,9 +20,9 @@
         minute.</span
       >
       <span v-else class="text-gray-400"
-        >Runes, catalysts, essences, Alloys, uniques, crafts, gem levels, gem
-        quality, the next support and the amulet point are in the list. More of
-        them under Build, Gems and jewels.</span
+        >Runes, catalysts, essences, Alloys, the Verisium Anvil, uniques,
+        crafts, gem levels, gem quality, the next support and the amulet point
+        are in the list. More of them under Build, Gems and jewels.</span
       >
     </p>
     <switched-off v-if="trying && !left" />
