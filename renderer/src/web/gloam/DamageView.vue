@@ -120,6 +120,12 @@
               faster, so it is back sooner. No number here counts
               that.</template
             >
+            <span v-if="!hasGirdle" class="block" data-test="girdle">
+              Meginord's Girdle{{ girdleEx }} fills Glory by itself, 10 of the
+              100 each second for four seconds after a life flask. You give up
+              what your belt does now, so copy one in the game and look at the
+              Item page first.
+            </span>
           </span>
           <label v-if="opened.shades" class="mt-1 block text-gray-300"
             >Count
@@ -272,7 +278,7 @@ import { num, useMoney } from "./useMoney";
 import { linesFor } from "./what-adds";
 import WhyBox from "./WhyBox.vue";
 
-const { itemEx, fmtEx } = useMoney();
+const { itemEx, uniqueEx, fmtEx } = useMoney();
 const cfg = computed(() => AppConfig().gloam);
 const opened = computed(() => skillsOf(cfg.value));
 /** what a made character has from a guide */
@@ -364,6 +370,16 @@ const hasRenown = computed(() =>
     cfg.value.worn.find((w) => w.slot === "Gloves")?.text ?? "",
   ),
 );
+/** the belt that fills it without any Darkness */
+const hasGirdle = computed(() =>
+  cfg.value.worn.some((w) => w.text?.includes("Meginord's Girdle")),
+);
+const girdleEx = computed(() => {
+  const ex = playOf(cfg.value).ssf
+    ? null
+    : uniqueEx("Meginord's Girdle", "Rawhide Belt");
+  return ex ? ` (${fmtEx(ex)})` : "";
+});
 const renownEx = computed(() => {
   const ex = playOf(cfg.value).ssf ? null : itemEx("Rune of Renown");
   return ex ? ` (${fmtEx(ex)})` : "";

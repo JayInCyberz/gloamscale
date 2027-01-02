@@ -126,11 +126,11 @@ export function modRows(
               }
             : null,
           sell: rate(mod.stats[i].stat.ref, mod.info.type, pull),
-          // what only a unique does has no score, which doesn't make it bad
+          // what only a unique or a base does has no score, which doesn't make it bad
           you:
             !fit.usable ||
-            (item.rarity === ItemRarity.Unique &&
-              mod.info.type !== ModifierType.Implicit &&
+            ((item.rarity === ItemRarity.Unique ||
+              mod.info.type === ModifierType.Implicit) &&
               Math.abs(adds) < 0.01)
               ? null
               : adds >= 1.5
