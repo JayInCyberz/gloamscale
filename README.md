@@ -1,4 +1,4 @@
-# Gloamscale 1.357
+# Gloamscale 1.358
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -460,7 +460,7 @@ The app aims at a price that sells within about a day. What you sell shows how c
 
 ## Your character
 
-**With poe.ninja:** sign in once at [poe.ninja/account](https://poe.ninja/account) so it knows your characters, then paste the link of your character's page into the Character tab. After that **Refresh from poe.ninja** reads your gear, skills and passives again. poe.ninja can be an hour or two behind the game.
+**With poe.ninja:** sign in once at [poe.ninja/account](https://poe.ninja/account) so it knows your characters, then paste the link of your character's page into the Character tab and press **Open my page**. Copy the Path of Building code there and come back to Gloamscale: it takes the code from the clipboard and reads in your gear, gems, passives and resistances. After that **Update from poe.ninja** opens the page again. The app doesn't fetch your character by itself, because poe.ninja's [rules](https://poe.ninja/docs/api) don't allow apps to. What you copy is as old as poe.ninja's copy, so after new gear refresh your character there first, or press **Ctrl + 9** on the new piece in the game.
 
 **With Path of Building:** Shift + Space, then **Character**. This uses [Path of Building for PoE2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2), which signs in to your account on GGG's own site:
 

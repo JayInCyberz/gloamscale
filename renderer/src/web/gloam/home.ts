@@ -193,7 +193,7 @@ export function homeRows(s: HomeInput): Row[] {
       id: "import",
       about: "Character",
       title: "Read in your character",
-      why: "Paste your poe.ninja link or a Path of Building code once, and gear, skills and passive advice fit you. Without one, check each piece you wear in the game once.",
+      why: "Copy it from your poe.ninja page or Path of Building once, and gear, skills and passive advice fit you. Without one, check each piece you wear in the game once.",
       to: { tab: "character", view: "fix" },
     });
   } else {

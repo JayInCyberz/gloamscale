@@ -32,10 +32,11 @@ History: 1.1 to 1.156 this project, 1.157 to 1.181 the Duet session, from 1.182 
 
 ## Where it stands
 
-- **This version:** 1.357, A price for coins and everything else that had none.
+- **This version:** 1.358, Your character from your poe.ninja page.
 - **Last published:** 1.258 (2 January 2027). Later ones wait for Jay.
 - **Half built:** nothing.
 - **Also at work:** a second thread builds "Fix what my build lacks", a box to type a problem into. It merges on its own.
 - **Audited on 2 January 2027:** every feature in the README was used in the packaged app, with real key presses over a stand-in game window.
+- **poe.ninja:** its API page (poe.ninja/docs/api) closes everything but prices to other apps. Your own character therefore comes by a copied code (use-copied.ts). The build you follow (use-follow.ts) and pasted links to other players still fetch it.
 - **Never checked:** anything on Windows or in the running game, and live trade searches. All checks are on Linux.
 - **Next ideas:** go through the next balance patch on the day it lands, the enchantment lists in `vaal.ts` too.

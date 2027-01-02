@@ -1,3 +1,10 @@
+**1.358: Your character from your poe.ninja page**
+
+- Character, What to fix: paste the link of your character's page on poe.ninja once and press "Open my page". Copy the Path of Building code there and come back: Gloamscale takes it from the clipboard and reads in your gear, gems, passives and resistances. "Update from poe.ninja" does the same again later.
+- The app no longer fetches your own character by itself. poe.ninja's rules don't allow apps to, and its bot check can turn them away, which the app reported as "poe.ninja has no build".
+- It says when you copied the same code as last time, and it doesn't take a code that was in the clipboard before you opened the page.
+- When a code names no resistances, the page says so and keeps the ones you had.
+
 **1.357: A price for coins and everything else that had none**
 
 - **Prospero's Coins have a price.** The tag looks one up at once: first coins with both of its mods, then those with the same rare half (the suffix), then the other half. With only the lesser half to go by it gives a range, and says so. What the coin does for your own build still stands beside the price.
