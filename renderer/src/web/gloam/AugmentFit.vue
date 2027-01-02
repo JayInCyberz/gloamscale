@@ -69,7 +69,7 @@
     </p>
   </section>
   <section v-else-if="tried && catalyst" data-test="catalyst-fit">
-    <h2>On your rings and amulet</h2>
+    <h2>{{ refined ? "On your jewels" : "On your rings and amulet" }}</h2>
     <p v-if="engine.error && quality.left" class="text-gray-400">
       {{ sayTrouble() }}
     </p>
@@ -77,11 +77,17 @@
       Trying it on what you wear.
     </p>
     <p v-else-if="!quality.slots.length" class="text-gray-300">
-      You wear no ring or amulet.
+      {{
+        refined
+          ? "No rare or magic jewel in your tree is known. Put your build's code in under Character."
+          : "You wear no ring or amulet."
+      }}
     </p>
     <table v-else class="tnum w-full">
       <tr v-for="s in quality.slots" :key="s.slot">
-        <td class="py-1 pr-3 text-gray-100">{{ s.slot }}</td>
+        <td class="py-1 pr-3 text-gray-100">
+          {{ refined ? s.worn : s.slot }}
+        </td>
         <td
           class="py-1 text-right"
           :class="s.rows.length ? tone(s.rows[0].gain) : 'text-gray-400'"
@@ -91,7 +97,9 @@
               ? say(s.rows[0].gain)
               : s.corrupted
                 ? "corrupted, takes none"
-                : "can't be worked out"
+                : refined
+                  ? "does nothing for you"
+                  : "can't be worked out"
           }}
         </td>
       </tr>
@@ -144,7 +152,7 @@ import { computed, shallowRef, watch } from "vue";
 import { ITEM_BY_REF } from "@/assets/data";
 import { AppConfig } from "../Config";
 import { anoints, loadAnoints, pickAnoints, rankAnoints } from "./anoint";
-import { CATALYSTS, rankCatalysts } from "./catalysts";
+import { CATALYSTS, isRefined, rankCatalysts, rankRefined } from "./catalysts";
 import { engine, sayTrouble } from "./full-damage";
 import { both, type Gain, sayGain } from "./gains";
 import { SEEN } from "./line-gains";
@@ -173,12 +181,19 @@ const fillsGlory = computed(
 const gives = computed(() => (rune.value ? runeGives(props.name) : []));
 const catalyst = computed(
   () =>
-    props.name.endsWith(" Catalyst") &&
-    props.name.slice(0, -" Catalyst".length) in CATALYSTS,
+    isRefined(props.name) ||
+    (props.name.endsWith(" Catalyst") &&
+      props.name.slice(0, -" Catalyst".length) in CATALYSTS),
 );
+const refined = computed(() => isRefined(props.name));
 const quality = computed(() =>
   catalyst.value
-    ? rankCatalysts(cfg.value, itemEx, null, props.name)
+    ? (isRefined(props.name) ? rankRefined : rankCatalysts)(
+        cfg.value,
+        itemEx,
+        null,
+        props.name,
+      )
     : { slots: [], left: 0 },
 );
 const liquid = computed(() => / Liquid |^Liquid /.test(props.name));

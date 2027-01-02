@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { rankCatalysts } from "@/web/gloam/catalysts";
+import { isRefined, rankCatalysts, rankRefined } from "@/web/gloam/catalysts";
 import { defaultGloam } from "@/web/gloam/config";
 
 const said = vi.hoisted(() => ({
@@ -62,5 +62,44 @@ describe("quality for rings and amulets", () => {
     const { slots } = rankCatalysts(you(), priceOf, null, "Neural Catalyst");
     expect(slots[1].rows).toHaveLength(1);
     expect(slots[1].rows[0].gain.damage).toBe(-0.1);
+  });
+});
+
+describe("quality for jewels", () => {
+  const withJewels = () => {
+    const cfg = you();
+    const jewel = (node: number, name: string, base: string, line: string) => ({
+      ...{ node, name, base, rarity: "RARE", lines: [line] },
+    });
+    cfg.character!.jewels = [
+      jewel(1, "Dull", "Ruby", "10% increased Fire Damage"),
+      jewel(2, "Keen", "Emerald", "12% increased Cold Damage"),
+      jewel(3, "Old", "Time-Lost Emerald", "12% increased Cold Damage"),
+    ];
+    return cfg;
+  };
+  const price = (n: string) => (n === "Refined Tul's Catalyst" ? 30 : 200);
+  beforeEach(() => {
+    said.adds = { "Jewel 2 Tul's": [0.02, 0], "Jewel 1 Xoph's": [0.5, 0] };
+  });
+  it("tries a Refined kind where the jewel has such a mod, the best jewel first", () => {
+    const { slots } = rankRefined(withJewels(), price, 150);
+    expect(slots.map((s) => s.worn)).toEqual(["Keen", "Dull"]);
+    expect(slots[0].rows.map((r) => [r.name, r.ex])).toEqual([
+      ["Refined Tul's Catalyst", 120],
+    ]);
+    // too dear
+    expect(slots[1].rows).toEqual([]);
+    const fire = rankRefined(
+      withJewels(),
+      price,
+      null,
+      "Refined Xoph's Catalyst",
+    );
+    expect(fire.slots[0].worn).toBe("Dull");
+  });
+  it("knows which catalysts those are", () => {
+    expect(isRefined("Refined Uul-Netol's Catalyst")).toBe(true);
+    expect(isRefined("Uul-Netol's Catalyst")).toBe(false);
   });
 });

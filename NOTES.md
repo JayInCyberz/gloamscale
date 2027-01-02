@@ -1,3 +1,9 @@
+**1.385: Quality for your jewels**
+
+- **Quality for your jewels.** The Refined catalysts do for jewels what the plain ones do for rings and amulets, and the app never said so. Gems and jewels now tries each kind on every rare jewel in your tree and lists what helps, best jewel first, with the price of four.
+- **A Refined catalyst you hold** says what it does on each of your jewels.
+- **Most for your money** under What to fix counts them too. All of this needs your build's code.
+
 **1.384: Remake a unique and sell**
 
 - **Remake a unique and sell.** Market, Flips names uniques whose remade form is listed for clearly more than the plain one, its Crest and the Verisium together cost, with what goes in, what it brings, and links to the offers of both. It needs at least 25% and 3 exalted over, and only counts when the price list has a price for both forms. These are averages of what sellers ask, so the page tells you to look at the cheapest remade offers first.

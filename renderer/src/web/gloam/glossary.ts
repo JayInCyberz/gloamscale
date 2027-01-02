@@ -56,7 +56,7 @@ const MORE: Term[] = [
   },
   {
     name: "Catalyst",
-    says: "Gives a ring or amulet quality that makes one kind of mod stronger, such as resistances or life.",
+    says: "Gives a ring or amulet quality that makes one kind of mod stronger, such as resistances or life. The Refined ones do that for jewels.",
   },
   {
     name: "Spirit",
