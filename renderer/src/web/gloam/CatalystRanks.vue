@@ -1,12 +1,19 @@
 <template>
-  <section v-if="cfg.character?.code && has" data-test="catalysts">
+  <section
+    v-if="cfg.character?.code && has"
+    :data-test="jewels ? 'refined' : 'catalysts'"
+  >
     <h3 class="font-poe-sc text-lg text-gray-100">
-      Quality for your rings and amulet
+      Quality for your {{ jewels ? "jewels" : "rings and amulet" }}
     </h3>
     <p class="text-gray-300">
-      A catalyst makes the mods of one kind stronger, built-in ones too. A piece
-      holds one kind at a time, up to 20% on most, and another kind takes the
-      place of the first.
+      {{
+        jewels
+          ? "A Refined catalyst makes the mods of one kind on a jewel stronger."
+          : "A catalyst makes the mods of one kind stronger, built-in ones too."
+      }}
+      A piece holds one kind at a time, up to 20% on most, and another kind
+      takes the place of the first.
     </p>
     <button
       v-if="!trying"
@@ -29,8 +36,10 @@
           <td
             class="whitespace-nowrap border-t border-gray-700 py-1 pr-3 align-top"
           >
-            <span class="text-gray-100">{{ s.slot }}</span>
-            <span class="block text-gray-400">{{ s.worn }}</span>
+            <span class="text-gray-100">{{ jewels ? s.worn : s.slot }}</span>
+            <span class="block text-gray-400">{{
+              "base" in s ? s.base : s.worn
+            }}</span>
           </td>
           <td class="w-full border-t border-gray-700 py-1 align-top">
             <span v-if="s.corrupted" class="text-gray-400"
@@ -60,6 +69,11 @@
       <p class="mt-2 text-gray-400">
         Prices are for four, which is 20% if each adds 5%. The game shows what
         one adds before you use it. Put quality on last: some omens use it up.
+        {{
+          jewels
+            ? "Unique and Time-Lost jewels are left out: whether they take it isn't known here."
+            : ""
+        }}
       </p>
     </template>
   </section>
@@ -69,22 +83,26 @@
 import { computed, shallowRef } from "vue";
 import { AppConfig } from "../Config";
 import SwitchedOff from "./SwitchedOff.vue";
-import { rankCatalysts } from "./catalysts";
+import { rankCatalysts, rankRefined } from "./catalysts";
 import { engine, sayTrouble } from "./full-damage";
 import { sayGain } from "./gains";
+import { plainJewel } from "./gems";
 import { playOf } from "./style";
 import { useMoney } from "./useMoney";
 
+const props = defineProps<{ jewels?: boolean }>();
 const { fmtEx, itemEx } = useMoney();
 const cfg = computed(() => AppConfig().gloam);
 const ssf = computed(() => playOf(cfg.value).ssf);
 const has = computed(() =>
-  cfg.value.worn.some((w) => /ring$|^Amulet$/.test(w.slot)),
+  props.jewels
+    ? cfg.value.character?.jewels?.some(plainJewel)
+    : cfg.value.worn.some((w) => /ring$|^Amulet$/.test(w.slot)),
 );
 const trying = shallowRef(false);
 const found = computed(() =>
   trying.value
-    ? rankCatalysts(
+    ? (props.jewels ? rankRefined : rankCatalysts)(
         cfg.value,
         itemEx,
         ssf.value ? null : cfg.value.budgetEx || 1,

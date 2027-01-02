@@ -1,8 +1,10 @@
-// Quality for your rings and amulet: a catalyst makes the mods of one kind stronger.
+// Quality for your rings and amulet, and for jewels with the Refined kinds: a
+// catalyst makes the mods of one kind stronger.
 // Each kind is tried on your whole build, or on your panel without its code.
 import type { GloamConfig, ScoredMod, WornItem } from "./config";
 import { catalystAdds, meOf, pickSkill, skillsOf } from "./full-damage";
 import { both, type Gain, gainOf } from "./gains";
+import { plainJewel } from "./gems";
 import type { PriceOf } from "./runes";
 
 /** what each makes stronger */
@@ -123,4 +125,55 @@ export function rankCatalysts(
     return [{ ...row, rows: rows.sort((a, b) => both(b.gain) - both(a.gain)) }];
   });
   return { slots, left };
+}
+
+const REFINED = "Refined ";
+export const isRefined = (name: string) =>
+  name.startsWith(REFINED) &&
+  name.slice(REFINED.length).replace(/ Catalyst$/, "") in CATALYSTS;
+export interface JewelQuality extends CatalystSlot {
+  /** of the jewel's socket */
+  node: number;
+  base: string;
+}
+/** The same for the jewels in your tree, which only the whole build can tell.
+ * Uniques and Time-Lost ones are left out: no source says whether they take it. */
+export function rankRefined(
+  cfg: GloamConfig,
+  priceOf: PriceOf,
+  most: number | null,
+  only?: string,
+): { slots: JewelQuality[]; left: number } {
+  const jewels = (cfg.character?.jewels ?? []).filter(plainJewel);
+  if (!cfg.character?.code || !jewels.length) return { slots: [], left: 0 };
+  const skill = pickSkill(skillsOf(cfg)?.skills ?? [], cfg);
+  if (!skill) return { slots: [], left: 1 };
+  let left = 0;
+  const slots = jewels.map((j): JewelQuality => {
+    const rows = Object.entries(CATALYSTS).flatMap(([id, kind]) => {
+      const name = `${REFINED}${id} Catalyst`;
+      if (only && only !== name) return [];
+      if (!j.lines.some((l) => WORKS_ON[id].test(l))) return [];
+      const one = priceOf(name);
+      const ex = one == null ? null : one * PER_PIECE;
+      if (!only && most != null && (ex == null || ex > most)) return [];
+      const swap = { slot: `Jewel ${j.node}`, name: id };
+      const damage = catalystAdds(cfg, skill, swap);
+      const survival = catalystAdds(cfg, skill, swap, "catalyseGuard");
+      if (damage === undefined || survival === undefined) left++;
+      if (damage == null || survival == null) return [];
+      const gain: Gain = { damage, survival, whole: true };
+      return both(gain) > LEAST ? [{ name, kind, ex, gain }] : [];
+    });
+    return {
+      slot: `Jewel ${j.node}`,
+      node: j.node,
+      base: j.base,
+      worn: j.name,
+      corrupted: false,
+      rows: rows.sort((a, b) => both(b.gain) - both(a.gain)),
+    };
+  });
+  const top = (s: JewelQuality) => (s.rows[0] ? both(s.rows[0].gain) : 0);
+  return { slots: slots.sort((a, b) => top(b) - top(a)), left };
 }

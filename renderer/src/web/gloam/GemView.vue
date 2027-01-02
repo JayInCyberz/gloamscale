@@ -178,6 +178,7 @@
         </ul>
 
         <jewel-ranks />
+        <catalyst-ranks jewels />
         <jewel-sure />
 
         <p v-if="thorns" class="mt-2 text-gray-400" data-test="thorns-jewels">

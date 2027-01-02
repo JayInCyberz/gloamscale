@@ -5,7 +5,7 @@ import { createGlobalState } from "@vueuse/core";
 import { AppConfig, saveConfig } from "../Config";
 import { anoints, loadAnoints, pickAnoints, rankAnoints } from "./anoint";
 import { Bid, gainOf, sayGain, pickOne, rankBids, survivalOf } from "./gains";
-import { PER_PIECE, rankCatalysts } from "./catalysts";
+import { PER_PIECE, rankCatalysts, rankRefined } from "./catalysts";
 import {
   isBound,
   outIsBlind,
@@ -198,6 +198,11 @@ export const useOffers = createGlobalState(() => {
       ? rankCatalysts(cfg.value, itemEx, cfg.value.budgetEx || 1)
       : { slots: [], left: 0 },
   );
+  const refined = computed(() =>
+    trying.value
+      ? rankRefined(cfg.value, itemEx, cfg.value.budgetEx || 1)
+      : { slots: [], left: 0 },
+  );
   const prisms = computed(() =>
     trying.value || !cfg.value.character?.code
       ? rankQuality(cfg.value, itemEx)
@@ -251,6 +256,7 @@ export const useOffers = createGlobalState(() => {
       swaps.value.left +
       (points.value?.left ?? 0) +
       quality.value.left +
+      refined.value.left +
       prisms.value.left +
       support.value.left +
       sure.value.left +
@@ -301,6 +307,32 @@ export const useOffers = createGlobalState(() => {
                   { slot: s.slot, name: r.name.replace(/ Catalyst$/, "") },
                 ],
                 about: `They make its ${r.kind} mods 20% stronger.`,
+              },
+            ]
+          : [];
+      }),
+      ...refined.value.slots.flatMap((s): Bid[] => {
+        const r = pickOne(
+          s.rows.flatMap((r) => (r.ex == null ? [] : [{ ...r, ex: r.ex }])),
+        );
+        return r
+          ? [
+              {
+                id: `quality-${s.node}`,
+                slot: `Quality on ${s.worn}`,
+                name: `${PER_PIECE} × ${r.name}`,
+                item: r.name,
+                price: fmtEx(r.ex),
+                ex: r.ex,
+                gain: r.gain,
+                put: [
+                  "catalyse",
+                  {
+                    slot: s.slot,
+                    name: r.name.replace(/^Refined | Catalyst$/g, ""),
+                  },
+                ],
+                about: `They make the ${r.kind} mods of this jewel (${s.base}) 20% stronger.`,
               },
             ]
           : [];
