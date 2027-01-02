@@ -20,7 +20,8 @@ import { loadPieceData } from "./pieces";
 import { rankUniques, uniqueIn } from "./unique-fit";
 import { wornText } from "./open-item";
 import type { ShopResult } from "./shop";
-import { inText, suggest } from "./suggest";
+import { costOf, inText, suggest } from "./suggest";
+import { aOrAn } from "./words";
 import { useCraft } from "./use-craft";
 import { useGearPlan } from "./use-gear-plan";
 import { num, useMoney } from "./useMoney";
@@ -91,7 +92,8 @@ export const useOffers = createGlobalState(() => {
   ]);
   const runes = computed((): Bid[] =>
     steps.value.flatMap((s) => {
-      const ex = s.buy && itemEx(s.buy);
+      // the orb for its socket is part of the price
+      const ex = costOf({ ...s, count: 1 }, itemEx);
       if (!ex || !s.gains.length) return [];
       // named for a piece of yours already, with all it does
       if (
@@ -115,7 +117,7 @@ export const useOffers = createGlobalState(() => {
           price: fmtEx(ex),
           ex,
           gain: { damage: null, survival },
-          about: "",
+          about: s.also ? `with ${aOrAn(s.also)} for the socket` : "",
         },
       ];
     }),

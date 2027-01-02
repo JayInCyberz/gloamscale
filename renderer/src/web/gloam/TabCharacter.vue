@@ -278,9 +278,14 @@
                   </template>
                 </div>
                 <span
-                  v-if="s.buy && itemEx(s.buy)"
+                  v-if="costOf(s, itemEx)"
                   class="tnum shrink-0 text-gray-400"
-                  >about {{ fmtEx(itemEx(s.buy)! * (s.count ?? 1)) }}</span
+                  >about
+                  {{
+                    (s.count ?? 1) > 1
+                      ? `${fmtEx(itemEx(s.buy!)!)} each, ${fmtEx(costOf(s, itemEx)!)} for ${s.count}`
+                      : fmtEx(costOf(s, itemEx)!)
+                  }}</span
                 >
                 <button
                   v-if="s.want && !ssf"
@@ -431,7 +436,9 @@
             <summary>
               <span class="font-poe-sc text-lg text-gray-100">Your skills</span>
               <span class="ml-3 text-gray-500"
-                >{{ who.skills.length }} skills</span
+                >{{ who.skills.length }} skill{{
+                  who.skills.length === 1 ? "" : "s"
+                }}</span
               >
             </summary>
             <ul>
@@ -496,7 +503,14 @@ import { keepReading, keepStart } from "./progress";
 import GearBox from "./GearBox.vue";
 import MakeChar from "./MakeChar.vue";
 import SheetBox from "./SheetBox.vue";
-import { goalOf, maxGemLevel, Suggestion, unseenSlots, Want } from "./suggest";
+import {
+  costOf,
+  goalOf,
+  maxGemLevel,
+  Suggestion,
+  unseenSlots,
+  Want,
+} from "./suggest";
 import AskView from "./AskView.vue";
 import BestBuys from "./BestBuys.vue";
 import BuildCheck from "./BuildCheck.vue";

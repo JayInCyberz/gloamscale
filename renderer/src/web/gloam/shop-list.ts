@@ -10,11 +10,15 @@ export interface Need {
 }
 /** The same rune for two pieces is one line */
 export function needsOf(
-  steps: Array<Pick<Suggestion, "buy" | "count">>,
+  steps: Array<Pick<Suggestion, "buy" | "count" | "also">>,
 ): Need[] {
   const by = new Map<string, number>();
-  for (const s of steps)
-    if (s.buy) by.set(s.buy, (by.get(s.buy) ?? 0) + (s.count ?? 1));
+  const add = (name: string, n: number) =>
+    by.set(name, (by.get(name) ?? 0) + n);
+  for (const s of steps) {
+    if (s.buy) add(s.buy, s.count ?? 1);
+    if (s.also) add(s.also, 1);
+  }
   return [...by].map(([name, count]) => ({ name, count }));
 }
 

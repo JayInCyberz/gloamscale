@@ -33,6 +33,7 @@ import {
   IRON_SPELL,
   pickRune,
   type PriceOf,
+  SOCKET_ORB,
   resRune,
   type RuneShop,
 } from "./runes";
@@ -73,6 +74,16 @@ export interface Want {
   /** a second list to match, for the gear plan */
   also?: { min: number; any: WantedStat[] };
 }
+/** What a step costs in all, null while the price isn't known */
+export function costOf(
+  s: Pick<Suggestion, "buy" | "count" | "also">,
+  priceOf: (name: string) => number | null | undefined,
+): number | null {
+  const each = s.buy ? priceOf(s.buy) : null;
+  return each
+    ? each * (s.count ?? 1) + ((s.also && priceOf(s.also)) || 0)
+    : null;
+}
 export interface Suggestion {
   id: string;
   group: "cheap" | "gear" | "skill";
@@ -86,6 +97,8 @@ export interface Suggestion {
   buy?: string;
   /** how many of it; missing means one */
   count?: number;
+  /** one more thing it takes, such as the orb for a new socket */
+  also?: string;
   /** the page that says which one, or where */
   on?: "tree" | "gems";
   /** the piece you wear in this slot has the answer on its Item page */
@@ -435,6 +448,7 @@ function plan(
         because: `${needFirst(el, from)} ${takeLess(el, from, from + gain)} ${ex != null && ex > shop.budget / 2 ? "It" : "A rune costs far less than a new piece, and it"} stays as long as the piece does.`,
         gains: [{ el, from, to: from + gain }],
         buy: name,
+        ...(!isEmpty && { also: SOCKET_ORB }),
       });
     }
   }

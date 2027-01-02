@@ -5,7 +5,7 @@
 // doesn't add up is left for you to fill in.
 import type { SheetText, SheetWord } from "@ipc/types";
 import { Element, ELEMENTS, GloamConfig, RES_CAP } from "./config";
-import type { Suggestion } from "./suggest";
+import { costOf, type Suggestion } from "./suggest";
 
 export const KINDS = [
   "physical",
@@ -270,8 +270,7 @@ export function cheapestFix(
   const list: Fix[] = [
     ...steps.flatMap((s): Fix[] => {
       const g = s.gains.find((x) => x.el === kind);
-      const each = s.buy ? priceOf(s.buy) : null;
-      const ex = each && each * (s.count ?? 1);
+      const ex = costOf(s, priceOf);
       if (!g || !s.buy || ex == null) return [];
       const to = now + g.to - g.from;
       return less(now, to) < FELT
