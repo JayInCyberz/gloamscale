@@ -225,7 +225,7 @@ const affixes = (item: ParsedItem) =>
 
 const untouchable = (item: ParsedItem) =>
   item.isCorrupted
-    ? "It is corrupted, so orbs no longer work on it."
+    ? "It is corrupted, so ordinary orbs no longer work on it."
     : item.isMirrored
       ? "A mirrored item can't be changed."
       : item.isSanctified || item.isUnmodifiable

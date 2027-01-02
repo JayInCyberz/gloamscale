@@ -1,3 +1,10 @@
+**1.380: What still works on corrupted gear**
+
+- A corrupted rare is not the end of it: an Orb of Sacrifice raises the enchantment a Vaal Orb put there, and takes out one mod at random. Gloves go from 10 to 15% cold penetration to 25 to 40%. The Item page says what that would do for your build on average, how often it comes out better and what the worst mod to lose is, with the orb's price. What to fix offers it for the corrupted pieces you wear when it pays.
+- "A Vaal Orb on it?" also says what each enchantment could be raised to afterwards, and what that would bring you.
+- The Item page says what an Architect's Orb and a Vaal Siphoner do to a corrupted piece. Copy an Orb of Sacrifice and it says which of your pieces it would work on.
+- The list of what a Vaal Orb can put on gloves was missing "Break increased Armour".
+
 **1.379: Liquid Emotions and bones on your jewels**
 
 - Liquid Emotions on jewels: each takes one mod of a rare jewel out at random and puts a sure one on. Gems and jewels lists which of them does most for your build, with today's prices, and what the best one would do to the jewels you wear.

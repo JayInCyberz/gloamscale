@@ -34,6 +34,7 @@ const MODS: Record<string, string[]> = {
     "Damage Penetrates (10-15)% Fire Resistance",
     "Damage Penetrates (10-15)% Cold Resistance",
     "Damage Penetrates (10-15)% Lightning Resistance",
+    "Break (10-15)% increased Armour",
     "(5-10)% increased Quantity of Gold Dropped by Slain Enemies",
     "+1 to Maximum Frenzy Charges",
     "+1 to Level of all Melee Skills",
@@ -308,7 +309,7 @@ export function vaalMods(category: ItemCategory | undefined, text: string) {
 export function vaalCan(category: ItemCategory, unique: boolean): string[] {
   const kind = KIND[category]!;
   return [
-    "Nothing, only that it can't be changed any more.",
+    "Nothing, only that ordinary orbs don't work on it any more.",
     unique
       ? "The numbers of its mods move, to between 0.78 and 1.22 times what they are."
       : "One to three of its mods turn into others at random. That mostly spoils a good piece.",

@@ -2,7 +2,7 @@
 // sure mod on and takes one of the others at random. What comes is tried as a mod
 // of its own, what goes by taking each of yours off in turn, on your whole build.
 // Without a build code the same is done with the weapons and the panel you read in.
-import { parseClipboard } from "@/parser";
+import { type ItemCategory, parseClipboard } from "@/parser";
 import { scoreMods } from "./build";
 import type { GloamConfig, WornItem } from "./config";
 import { compareWeapons, critNow, damageOf } from "./damage";
@@ -15,6 +15,7 @@ import { swapOn } from "./one-more";
 import { settleRolls } from "./pob";
 import { retop } from "./bulk";
 import type { PriceOf } from "./runes";
+import { sacrificeFor, trySacrifice } from "./sacrifice";
 
 const HEAD = /^\{ (?:Crafted )?(?:Prefix|Suffix) Modifier/;
 const HEAD_ANY = new RegExp(HEAD.source, "m");
@@ -144,6 +145,21 @@ export function rankSure(
     const text = texts[w.slot];
     if (!text || !w.base || !w.itemLevel || w.slot.startsWith("Set II "))
       return [];
+    if (w.corrupted) {
+      // orbs leave it alone by now, but for one that raises its enchantment
+      const name = sacrificeFor(w.category as ItemCategory);
+      const ex = priceOf(name);
+      if (w.rarity !== "Rare" || !ex || ex > budget) return [];
+      const tried = trySacrifice(cfg, w, text);
+      left += tried.left;
+      return tried.rows.map((r) => ({
+        ...r,
+        slot: w.slot,
+        name,
+        ex,
+        lines: [`${r.line} becomes ${r.to}`],
+      }));
+    }
     const found = sureMods(w.base, w.itemLevel).flatMap<Found>((m) => {
       const ex = priceOf(m.name);
       if (!ex || ex > budget) return [];
