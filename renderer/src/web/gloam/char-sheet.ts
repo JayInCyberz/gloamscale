@@ -16,7 +16,15 @@ export interface SheetRead {
   className: string;
   stats: Partial<
     Record<
-      "Life" | "Evasion" | "EnergyShield" | "Armour" | "Str" | "Dex" | "Int",
+      | "Life"
+      | "Evasion"
+      | "EnergyShield"
+      | "Armour"
+      | "Mana"
+      | "Spirit"
+      | "Str"
+      | "Dex"
+      | "Int",
       number
     >
   >;
@@ -162,6 +170,8 @@ export function readSheet({ words, rows }: SheetText): SheetRead {
   for (const [name, key] of [
     ["Life", "Life"],
     ["Energy Shield", "EnergyShield"],
+    ["Mana", "Mana"],
+    ["Spirit", "Spirit"],
   ] as const) {
     const said = rows
       .filter((r) => r.startsWith(`${name} `))
@@ -314,6 +324,8 @@ export function applySheet(
   for (const [key, what] of [
     ["Life", "life"],
     ["EnergyShield", "energy shield"],
+    ["Mana", "mana"],
+    ["Spirit", "Spirit"],
     ["Str", "Strength"],
     ["Dex", "Dexterity"],
     ["Int", "Intelligence"],

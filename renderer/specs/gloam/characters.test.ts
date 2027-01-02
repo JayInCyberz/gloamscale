@@ -2,7 +2,10 @@ import path from "node:path";
 import { readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { openTess } from "../../../main/src/vision/tess";
-import { readSheet as readWords } from "../../../main/src/vision/read-sheet";
+import {
+  agreed,
+  readSheet as readWords,
+} from "../../../main/src/vision/read-sheet";
 import type { SheetWord } from "../../../ipc/types";
 import { setupTests } from "../vitest.setup";
 import { init } from "@/assets/data";
@@ -351,6 +354,16 @@ describe("numbers of the panel", () => {
     expect(otherClass(read, "Shadow")).toBe(false);
     expect(otherClass(read, "Ranger")).toBe(true);
     expect(otherClass(read, "")).toBe(false);
+  });
+  it("takes mana and Spirit where both readings say the same", () => {
+    const rows = ["Mana 815", "Mana 815", "Spirit 152", "Spirit 157"];
+    const top = ["LEVEL 84 ASSASSIN", "FIRE 38% (38%)", "FIRE 38% (38%)"];
+    const got = readSheet({ words: [], rows: [...top, ...rows] });
+    expect(got.stats).toEqual({ Mana: 815 });
+    // looked at again, most of five decide
+    expect(agreed(["Ny", "820", "820", "82", "820"])).toBe("820");
+    expect(agreed(["Ny", "820", "820", "82", ""])).toBeUndefined();
+    expect(agreed(["Ny", "", "Ny", "Ny", ""])).toBeUndefined();
   });
   it("keeps life and energy shield when no character was read in", () => {
     const cfg = defaultGloam();

@@ -198,6 +198,12 @@ describe("a character from what was read in", () => {
       "-10 to Strength",
       "+24 to Intelligence",
     ]);
+    cfg.panelStats = { Mana: 815, Spirit: 152 };
+    const pools = tune(cfg, { ...bare, mana: 800, spirit: 100 });
+    expect(pools.lines.slice(0, 2)).toEqual([
+      "+15 to maximum Mana",
+      "+52 to Spirit",
+    ]);
   });
   it("goes by your own tree once most of it is marked", () => {
     const cfg = defaultGloam();

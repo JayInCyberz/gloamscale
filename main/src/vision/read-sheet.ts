@@ -151,6 +151,8 @@ const CELLS = [
 const POOLS = [
   { says: "Life", name: /\blife\b/i, x: -2.74 },
   { says: "Energy Shield", name: /shield/i, x: -0.91 },
+  { says: "Mana", name: /\bmana\b/i, x: 0.91 },
+  { says: "Spirit", name: /spirit/i, x: 2.72 },
 ];
 /** Beside the level and class, a number right of its name */
 const ATTRS = [
@@ -158,6 +160,13 @@ const ATTRS = [
   { says: "Dexterity", name: /exterit/i, y: -3.39 },
   { says: "Intelligence", name: /tellig/i, y: -3.1 },
 ];
+/** The number that at least three of five readings say, if any */
+export function agreed(reads: string[]): string | undefined {
+  const plain = reads.map((t) => t.replace(/[^\d\p{L}]/gu, ""));
+  return plain.find(
+    (t) => /^\d+$/.test(t) && plain.filter((x) => x === t).length >= 3,
+  );
+}
 function topBox(
   img: RgbaImage,
   words: SheetWord[],
@@ -168,7 +177,9 @@ function topBox(
     const wide = (w.x1 - w.x0) / k;
     const mid = [(w.x0 + w.x1) / 2 / k, (w.y0 + w.y1) / 2 / k];
     // letters about 34 high: at that size it reads best
-    const sizes = [34, 44].map((tall) => tall / (wide * 0.135));
+    const sizesFor = (talls: number[]) =>
+      talls.map((tall) => tall / (wide * 0.135));
+    const sizes = sizesFor([34, 44]);
     const cellAt = (
       x: number,
       y: number,
@@ -176,6 +187,7 @@ function topBox(
       ink: Ink = INK,
       read = line,
       high = 0.28,
+      at = sizes,
     ) => {
       const x0 = Math.max(0, Math.round(mid[0] + x * wide));
       const y0 = Math.max(0, Math.round(mid[1] + (y - high / 2) * wide));
@@ -183,7 +195,7 @@ function topBox(
       const y1 = Math.min(img.height, Math.round(y0 + high * wide));
       if (x1 - x0 < w * wide * 0.7 || y1 - y0 < 5) return [];
       const cut = crop(img, x0, y0, x1 - x0, y1 - y0);
-      return sizes.map((s) => read(ocrPrep(grow(cut, s), ink)));
+      return at.map((s) => read(ocrPrep(grow(cut, s), ink)));
     };
     const rows: string[] = [];
     let named = 0;
@@ -197,7 +209,24 @@ function topBox(
     if (named < 3) continue;
     for (const { says, name, x } of POOLS) {
       if (!cellAt(x - 0.75, -2.05, 1.5).some((t) => name.test(t))) continue;
-      rows.push(...cellAt(x - 0.6, -1.76, 1.2).map((t) => `${says} ${t}`));
+      const two = cellAt(x - 0.6, -1.76, 1.2);
+      // one of them missed it: three more looks, and most of them decide
+      const sure =
+        new Set(two).size > 1
+          ? agreed([
+              ...two,
+              ...cellAt(
+                x - 0.6,
+                -1.76,
+                1.2,
+                INK,
+                line,
+                0.28,
+                sizesFor([29, 39, 50]),
+              ),
+            ])
+          : undefined;
+      rows.push(...(sure ? [sure, sure] : two).map((t) => `${says} ${t}`));
     }
     for (const { says, name, y } of ATTRS) {
       const isIt = (ink: Ink) =>
