@@ -2,7 +2,7 @@
 // The weights are a hand-made rule of thumb, not market data. Prices only ever
 // come from live listings or poe.ninja.
 import { whiteBase, whitePitch } from "./bases";
-import { ItemCategory, ItemRarity, ParsedItem } from "@/parser";
+import { ItemCategory, ItemRarity, parseClipboard, ParsedItem } from "@/parser";
 import { ModifierType } from "@/parser/modifiers";
 import { WEAPON } from "@/parser/meta";
 import { compareWeapons, critNow, damageOf } from "./damage";
@@ -256,13 +256,21 @@ export const REPLACEABLE = new Set([
   ModifierType.Skill,
 ]);
 
+/** Its own mods: on a corrupted piece the enchantment too, since it stays for
+ * good. An amulet's passive ("Allocates") is there for its skill, not a number. */
+export const isIts = (item: ParsedItem, mod: ParsedItem["newMods"][number]) =>
+  !REPLACEABLE.has(mod.info.type) ||
+  (mod.info.type === ModifierType.Enchant &&
+    !!item.isCorrupted &&
+    !mod.stats.some((s) => s.stat.ref.startsWith("Allocates")));
+
 export function scoreMods(item: ParsedItem): ScoredMod[] {
   const isWeapon = item.category != null && WEAPON.has(item.category);
   const itemClass = /^Item Class: (.+)$/m.exec(item.rawText)?.[1].trim() ?? "";
   const out: ScoredMod[] = [];
   const written = writtenLines(item.rawText);
   for (const mod of item.newMods) {
-    if (REPLACEABLE.has(mod.info.type)) continue;
+    if (!isIts(item, mod)) continue;
     mod.stats.forEach((stat, idx) => {
       const ref = stat.stat.ref;
       const value = stat.roll?.value ?? 0;
@@ -275,7 +283,8 @@ export function scoreMods(item: ParsedItem): ScoredMod[] {
         second: idx > 0,
       });
       out.push(
-        mod.info.type === ModifierType.Implicit
+        mod.info.type === ModifierType.Implicit ||
+          mod.info.type === ModifierType.Enchant
           ? { ...line, implicit: true }
           : line,
       );
@@ -541,6 +550,21 @@ export function wornFrom(
     ...(item.isFractured && { locked: true as const }),
     text: item.rawText,
   };
+}
+
+/** Pieces saved before 1.255 lack the enchantment of a corrupted one */
+export function withEnchants(worn: WornItem[]): WornItem[] {
+  let changed = false;
+  const out = worn.map((w) => {
+    if (!w.corrupted || !/ \(enchant\)\s*$/m.test(w.text ?? "")) return w;
+    const read = parseClipboard(w.text!);
+    if (read.isErr()) return w;
+    const mods = scoreMods(read.value);
+    if (mods.length <= w.mods.length) return w;
+    changed = true;
+    return { ...w, mods };
+  });
+  return changed ? out : worn;
 }
 
 /** What the runes in it add to your resistances */
