@@ -761,6 +761,44 @@ function DO.buffs(a)
 	return out
 end
 
+--- The build without the buffs of each list of names, and the Spirit that frees.
+--- false when none of them is there or the skill goes with them.
+function DO.without(a)
+	local dealt, name = now(a)
+	local held = now(a, true)
+	local first = work(a.group, a.active, a.set)
+	local had = first and finite(first.player.output.SpiritUnreserved) or 0
+	local main, out = build.mainSocketGroup, {}
+	for i, names in ipairs(a.list) do
+		out[i] = false
+		local off, groups = {}, {}
+		for _, g in ipairs(build.skillsTab.socketGroupList) do
+			for _, gem in ipairs(g.gemList) do
+				local e = gem.gemData and gem.gemData.grantedEffect
+				if e and not e.support and gem.enabled and isValueInArray(names, gem.gemData.name) then
+					gem.enabled = false
+					off[#off + 1], groups[g] = gem, true
+				end
+			end
+		end
+		if #off > 0 and dealt > 0 then
+			pcall(function()
+				for g in pairs(groups) do build.skillsTab:ProcessSocketGroup(g) end
+				local env = work(a.group, a.active, a.set, nil, true)
+				local o = env and env.player.output
+				if not o or env.player.mainSkill.activeEffect.grantedEffect.name ~= name then return end
+				out[i] = { spirit = finite(o.SpiritUnreserved) - had, more = both(env, a.minions) / dealt - 1,
+					tougher = held > 0 and tough(env) / held - 1 or 0 }
+			end)
+		end
+		for _, gem in ipairs(off) do gem.enabled = true end
+		for g in pairs(groups) do build.skillsTab:ProcessSocketGroup(g) end
+		build.mainSocketGroup = main
+	end
+	work(a.group, a.active, a.set)
+	return out
+end
+
 --- The same for a mod, as if one more like it were on your gear. One with several
 --- lines counts with those that can be read.
 local function mod(text)

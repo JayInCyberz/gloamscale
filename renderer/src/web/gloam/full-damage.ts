@@ -13,6 +13,7 @@ import type {
   EngineBuild,
   EngineOpened,
   EngineBuff,
+  EngineWithout,
   EngineLack,
   EngineOther,
   EnginePiece,
@@ -142,6 +143,7 @@ type Known =
   | EngineSupport[]
   | EngineOther
   | EngineBuff
+  | EngineWithout
   | EngineLack[]
   | EngineVitals;
 
@@ -613,6 +615,15 @@ export const buffAdds = (
     { kind: "buffs", what: { on, spirit } },
     `${on}/${spirit}`,
   ) as EngineBuff | null | undefined;
+
+/** The build with these buffs switched off; null when none of them is in it */
+export const withoutBuffs = (
+  cfg: GloamConfig,
+  skill: EngineSkill,
+  names: string[],
+) =>
+  about(cfg, skill, { kind: "without", what: names }, names.join("/")) as
+    EngineWithout | null | undefined;
 
 /** What runs out, comes back and moves you while you use a skill, with one thing
  * changed; null when that can't be worked out */

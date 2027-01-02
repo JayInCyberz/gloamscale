@@ -1,3 +1,7 @@
+**1.278: Which buffs fit in your Spirit**
+
+- When your buffs ask for more Spirit than you have, the app says which to leave out: what each one takes with its supports, what it does, and the ways that free enough, the cheapest one first. It tries your build without each of them. Your damage has a button to it.
+
 **1.277: Mana and Spirit off your panel**
 
 - Ctrl + 9 on your character panel reads your maximum mana and your Spirit too, and the character made from your gear gets them. "How you hold up" and "What's wrong?" then tell you whether your buffs fit in your own Spirit.
