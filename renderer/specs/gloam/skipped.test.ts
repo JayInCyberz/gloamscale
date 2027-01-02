@@ -42,6 +42,24 @@ describe("campaign bonuses you walked past", () => {
     expect(step.why).toContain("so 40 is missing");
     expect(step.why).toContain("at least -10%");
   });
+  it("aren't told from a panel that is older than the build code", () => {
+    const character = {
+      ...{ name: "", level: 85, className: "", ascendancy: "", skills: [] },
+      importedAt: 1000,
+      stats: { Spirit: 112 },
+    } as never;
+    const sheet = (at: number) => ({ at, char: "main" }) as never;
+    const cfg = (at: number) =>
+      you(
+        { panelStats: { Spirit: 90 }, res, character, sheet: sheet(at) },
+        gear,
+      );
+    expect(cfg(0).charId).toBe("main");
+    expect(ids(cfg(500))).toEqual([]);
+    expect(ids(cfg(2000))).toContain("+30 Spirit");
+    // the numbers of the new panel stand with the character
+    expect(skippedIn(cfg(2000))[0].why).toContain("shows 112 Spirit");
+  });
   it("aren't named when your numbers can be had with them", () => {
     expect(
       ids(

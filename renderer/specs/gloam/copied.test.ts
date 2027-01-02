@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, it } from "vitest";
 import { looksLikeCode } from "../../../ipc/build-code";
+import { ninjaPage } from "@/web/gloam/pob";
 import { copiedSays, judge } from "@/web/gloam/use-copied";
 
 it("passes on a build code and nothing else from the clipboard", () => {
@@ -27,4 +28,20 @@ it("takes only a code copied since you went to the page", () => {
   expect(judge("G", "G", "A")).toBe("before");
   expect(copiedSays("new")).toBe("");
   expect(copiedSays("none")).toContain("Copy the Path of Building code");
+});
+it("takes a page of yours on poe.ninja, with or without its character", () => {
+  const at = "poe.ninja/poe2/profile/a-1/b/character/c";
+  expect(ninjaPage(at)).toBe(`https://${at}`);
+  expect(ninjaPage(` https://www.${at} `)).toBe(`https://${at}`);
+  expect(ninjaPage("https://poe.ninja/poe2/profile/a-1")).toBe(
+    "https://poe.ninja/poe2/profile/a-1",
+  );
+  expect(ninjaPage("poe.ninja")).toBe("https://poe.ninja/account");
+  for (const no of [
+    "https://poe.ninja/poe2/pob/abc1",
+    "https://poe.ninja.example.com/account",
+    "https://example.com/poe.ninja/account",
+    "eNrtVl poe.ninja/x",
+  ])
+    expect(ninjaPage(no)).toBeNull();
 });

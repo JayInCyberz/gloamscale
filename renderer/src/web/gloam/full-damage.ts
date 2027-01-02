@@ -243,6 +243,8 @@ export function setSend(s: Send) {
 function soon() {
   timer ??= setTimeout(work, 30);
 }
+/** an answer is on its way, or is about to be asked for */
+export const working = () => engine.busy || timer != null;
 async function work() {
   engine.busy = true;
   try {

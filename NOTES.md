@@ -1,3 +1,9 @@
+**1.361: Your poe.ninja profile link, and no old panel in new numbers**
+
+- What to fix, poe.ninja: the link of your profile or of poe.ninja/account works too. The page opens, you pick your character there, copy its Path of Building code and come back. A link without https:// is understood.
+- After a build code is read in, a look at your character panel from before it is no longer mixed with the new gear. It could tell you to look for Spirit you had not skipped, and its "Undo" would have put old resistances over the new ones.
+- The price tag waits a moment for the real gain instead of first flashing a rough one that could be far off ("+184% damage", then "+830%").
+
 **1.360: Other players' poe.ninja builds are copied too**
 
 - Passive tree, Build checklist and Build planner: paste the link of somebody's character on poe.ninja and its page opens. Copy the Path of Building code there and come back, and it is read in. poe.ninja's rules let no app fetch builds, so Gloamscale doesn't any more.
