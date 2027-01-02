@@ -10,6 +10,9 @@ import {
   sayBooks,
   use,
   Used,
+  NEW_BASE,
+  orbsIn,
+  orbsOf,
 } from "@/web/gloam/craft-log";
 
 const craft = (
@@ -82,4 +85,20 @@ describe("the books", () => {
       "under",
     );
   });
+});
+
+it("offers the orbs of the plan, in order, and a new base", () => {
+  const orbs = orbsIn([
+    { use: "Regal Orb" },
+    { use: "Exalted Orb", omen: "Omen of Dextral Exaltation" },
+    { use: "Exalted Orb" },
+  ]);
+  const c = craft("Ruby Ring", 1, 0, null, { orbs });
+  expect(orbsOf(c)).toEqual([
+    "Regal Orb",
+    "Exalted Orb",
+    "Omen of Dextral Exaltation",
+    NEW_BASE,
+  ]);
+  expect(orbsOf(craft("Ruby Ring", 1, 0, null))).toContain("Chaos Orb");
 });

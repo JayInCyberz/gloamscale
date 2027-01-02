@@ -211,7 +211,12 @@
               class="btn"
               data-test="craft-start"
               @click="
-                startCraft({ name: base, start: price, planned: best.total })
+                startCraft({
+                  name: base,
+                  start: price,
+                  planned: best.total,
+                  orbs: orbsIn(best.steps),
+                })
               "
             >
               I'm crafting this, count what it costs
@@ -287,6 +292,7 @@ import { useLeagues } from "../background/Leagues";
 import type { PriceCheckWidget } from "../overlay/interfaces";
 import { isPair, slotWords } from "./build";
 import { roughly, wornFit } from "./craft";
+import { orbsIn } from "./craft-log";
 import { startCraft } from "./use-craft-log";
 import BloodMark from "./BloodMark.vue";
 import BoneMods from "./BoneMods.vue";

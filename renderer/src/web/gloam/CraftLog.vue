@@ -71,6 +71,11 @@
       </div>
       <p class="mt-1 text-gray-400">
         Press an orb each time you use one. Its price now is what counts.
+        {{
+          c.orbs?.length
+            ? "These are the ones of your plan, in order; New base is for starting over."
+            : ""
+        }}
       </p>
       <p
         class="tnum mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-gray-400"
@@ -105,10 +110,11 @@
           v-for="o in orbsOf(c)"
           :key="o"
           class="btn flex items-center gap-1"
-          :title="priceTitle(o)"
+          :title="priceTitle(c, o)"
           @click="press(c, o, many)"
         >
-          <item-art :named="o" :size="1.25" />{{ short(o)
+          <item-art :named="o === NEW_BASE ? c.name : o" :size="1.25" />{{
+            short(o)
           }}<b v-if="countOf(c, o)" class="tnum text-ember-400"
             >×{{ countOf(c, o) }}</b
           >
@@ -271,9 +277,10 @@ import { usePoeninja } from "../background/Prices";
 import {
   booksOf,
   byName,
-  COMMON,
   cost,
   Craft,
+  NEW_BASE,
+  orbsOf,
   overPlan,
   profit,
   Result,
@@ -335,13 +342,10 @@ const short = (n: string) =>
   n.replace(/ Orb$|^Orb of /, "").replace(" Orb of", "");
 const countOf = (c: Craft, o: string) =>
   c.used.find((u) => u.name === o)?.count ?? 0;
-const orbsOf = (c: Craft) => [
-  ...COMMON,
-  ...c.used.map((u) => u.name).filter((n) => !COMMON.includes(n)),
-];
-const priceOf = (o: string) => (o === "Exalted Orb" ? 1 : itemEx(o));
-const priceTitle = (o: string) => {
-  const ex = priceOf(o);
+const priceOf = (c: Craft, o: string) =>
+  o === "Exalted Orb" ? 1 : o === NEW_BASE ? c.start : itemEx(o);
+const priceTitle = (c: Craft, o: string) => {
+  const ex = priceOf(c, o);
   return ex == null ? `${o}, no price` : `${o}, ${fmtEx(ex)}`;
 };
 function change(c: Craft, to: Partial<Craft>) {
@@ -358,7 +362,7 @@ const many = computed(() =>
 function press(c: Craft, o: string, by: number) {
   let { used } = c;
   for (let i = 0; i < Math.abs(by); i++)
-    used = use(used, o, by > 0 ? 1 : -1, priceOf(o));
+    used = use(used, o, by > 0 ? 1 : -1, priceOf(c, o));
   change(c, { used });
 }
 function setStart(c: Craft, e: Event) {

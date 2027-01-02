@@ -3,7 +3,7 @@ import { Craft, KEEP } from "./craft-log";
 import { views } from "./nav";
 
 export function startCraft(
-  c: Pick<Craft, "name" | "start"> & { planned?: number },
+  c: Pick<Craft, "name" | "start" | "planned" | "orbs">,
 ) {
   const cfg = AppConfig().gloam;
   const at = Date.now();

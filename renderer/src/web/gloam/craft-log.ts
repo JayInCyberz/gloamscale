@@ -21,6 +21,8 @@ export interface Craft {
   used: Used[];
   /** what the crafting page said it would take, when it was started there */
   planned?: number;
+  /** the orbs and omens of its steps, in order */
+  orbs?: string[];
   end: {
     how: Result;
     /** what came back, in exalted; for a kept piece what it is worth to you */
@@ -40,6 +42,19 @@ export const COMMON = [
   "Exalted Orb",
   "Chaos Orb",
   "Orb of Annulment",
+];
+
+/** a try that failed, and the next one starts on another */
+export const NEW_BASE = "New base";
+export const orbsIn = (steps: Array<{ use: string; omen?: string }>) => [
+  ...new Set(steps.flatMap((s) => [s.use, ...(s.omen ? [s.omen] : [])])),
+];
+/** the buttons: those of the plan, or the usual ones, and what you used besides */
+export const orbsOf = (c: Craft) => [
+  ...new Set([
+    ...(c.orbs?.length ? [...c.orbs, NEW_BASE] : COMMON),
+    ...c.used.map((u) => u.name),
+  ]),
 ];
 
 export const orbCost = (c: Craft) => c.used.reduce((a, u) => a + u.ex, 0);
