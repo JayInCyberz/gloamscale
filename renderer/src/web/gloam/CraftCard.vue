@@ -81,6 +81,12 @@
       :base="item.info.refName"
       :level="item.itemLevel ?? 0"
     />
+    <bone-mods
+      v-if="roomy && changeable"
+      class="mt-2"
+      :base="item.info.refName"
+      :level="item.itemLevel ?? 0"
+    />
     <blood-mark
       v-if="roomy"
       class="mt-2"
@@ -98,6 +104,7 @@ import { AppConfig } from "../Config";
 import type { FitResult } from "./build";
 import { roughly } from "./craft";
 import BloodMark from "./BloodMark.vue";
+import BoneMods from "./BoneMods.vue";
 import SureMods from "./SureMods.vue";
 import CraftSteps from "./CraftSteps.vue";
 import CraftWays from "./CraftWays.vue";

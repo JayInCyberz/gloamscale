@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { Piece, play, Start, Tools, Way, waysFrom } from "@/web/gloam/bench";
 import {
   basesOf,
+  boneMods,
   fitWorth,
   fromScratch,
   landing,
@@ -75,6 +76,19 @@ describe("how often each mod comes up", () => {
   });
 });
 
+describe("what only a bone brings", () => {
+  it("knows the lords' mods of a base, and the omen for rings and weapons", () => {
+    const ring = boneMods("Ruby Ring", 75);
+    expect(
+      ring.find((m) => /Lightning and Chaos/.test(m.lines[0])),
+    ).toMatchObject({ lord: "Ulaman", omen: "Omen of the Sovereign" });
+    const cap = boneMods("Corsair Cap", 75);
+    expect(cap.length).toBeGreaterThan(5);
+    expect(cap.every((m) => m.omen === null)).toBe(true);
+    expect(boneMods("Ruby Ring", 60)).toEqual([]);
+  });
+});
+
 describe("the crafting bench", () => {
   const six = [
     piece("p", "a", 5, { locked: true }),
@@ -111,6 +125,32 @@ describe("the crafting bench", () => {
     for (const way of ways)
       for (const mods of ends(way, start))
         expect(mods.filter((m) => m.side === "s")).toHaveLength(1);
+  });
+  it("gets a lord's mod to pick with the omen that asks for it", () => {
+    const start = rare([piece("p", "a", 5), piece("s", "d", 5)]);
+    const lord = piece("s", "FireAndChaos", 9, { lord: "Amanamu" });
+    const ways = waysFrom(
+      start,
+      {
+        ...tools(),
+        lords: [
+          { omen: "Omen of the Liege", pool: [lord] },
+          // nothing of this one helps
+          { omen: "Omen of the Sovereign", pool: [piece("s", "x", 0)] },
+        ],
+      },
+      worth,
+    ).filter((w) => w.steps.some((x) => /of the/.test(x.omen ?? "")));
+    expect(ways.length).toBeGreaterThan(0);
+    for (const way of ways) {
+      expect(way.steps.map((x) => x.omen)).not.toContain(
+        "Omen of the Sovereign",
+      );
+      expect(way.steps[0].use).toBe("Preserved Collarbone");
+    }
+    const alone = ways.find((w) => w.steps.length === 1)!;
+    // it is the best there is, so it is picked every time
+    expect(play(alone, start, worth, 19, 200).chance).toBe(1);
   });
   it("leaves out what has no price", () => {
     const some = tools((n) => (/Omen|bone|Gold/.test(n) ? null : 1));

@@ -1,7 +1,7 @@
 // Words of crafting and combat, for the search. What each orb does comes from
 // craft.ts, so the two never say different things.
 import { saysOf } from "./says";
-import { CRAFT_OMENS } from "./bench";
+import { CRAFT_OMENS, LORD_OMENS } from "./bench";
 import { orbDoes } from "./craft";
 import { WORDS } from "./why";
 
@@ -129,6 +129,9 @@ export function whatDoes(name: string): string {
       return `The next Perfect Essence takes a ${side}, so your ${rest} are safe.`;
     return "";
   }
+  const lord = Object.entries(LORD_OMENS).find(([, omen]) => omen === name);
+  if (lord)
+    return `The next bone on a weapon, ring or amulet offers a mod of ${lord[0]} among the three you pick from. Only bones bring those.`;
   if (/^Omen/.test(name)) return saysOf(name);
   if (/Essence| Alloy$|(^| )(Rib|Jawbone|Collarbone)$/.test(name))
     return orbDoes(name);

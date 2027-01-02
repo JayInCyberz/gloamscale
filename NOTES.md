@@ -1,3 +1,8 @@
+**1.302: What only an Abyss bone brings**
+
+- "What only an Abyss bone brings?": the mods of Ulaman, Amanamu and Kurgal for your kind of piece, with what each does for your build, such as lightning and chaos resistance in one. On weapons, rings and amulets it names the omen that makes sure one of the three you pick from is of that lord, with its price. Character, Craft a piece; Item page, How to craft it.
+- The ways to craft a weapon, ring or amulet count those omens too. How often a bone offers such a mod without an omen isn't known, so that isn't in the odds.
+
 **1.301: Craft bases in your loot filter**
 
 - After "Which piece is most worth crafting?", one press lights up the white bases of the best crafts in your loot filter, from the item level you set. The filter is written again by itself; the game still needs its reload. "Stop that" takes them out. Character, Craft a piece; Loot.

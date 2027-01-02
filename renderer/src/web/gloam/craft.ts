@@ -13,6 +13,7 @@ import {
   finished,
   Outcome,
   Piece,
+  LORD_OMENS,
   PLAIN_TO,
   play,
   Side,
@@ -61,7 +62,10 @@ export interface CraftData {
   essences: Array<[string, Record<string, number>]>;
   /** Perfect and special essences, and the Alloys: on a rare item they swap out a random mod */
   swap: Array<[string, Record<string, number>]>;
+  /** mods only an Abyss bone brings, with their places in `sets` instead of tags */
+  lords?: LordMod[];
 }
+type LordMod = [Side, string, number, string, string[], number[]];
 
 let DATA: CraftData | null = null;
 export function setCraftData(data: CraftData) {
@@ -305,6 +309,32 @@ export function sureMods(base: string, ilvl: number) {
   });
 }
 
+/** "Ulaman's" and "of Ulaman" */
+const lordIn = (name: string) =>
+  /Ulaman|Amanamu|Kurgal/.exec(name)![0] as keyof typeof LORD_OMENS;
+const lordsOn = (setAt: number) =>
+  (DATA!.lords ?? []).filter((m) => m[5].includes(setAt));
+/** the lords' omens work on weapons, rings and amulets */
+const omenedKind = (kind: string, weapon: boolean) =>
+  JEWELLERY.test(kind) || (weapon && kind !== "Quiver");
+
+/** What only an Abyss bone can bring on this base, and the omen that asks for it */
+export function boneMods(base: string, ilvl: number) {
+  const setAt = setAtOf(base);
+  if (setAt == null) return [];
+  const kind = DATA!.sets[setAt][0];
+  const omened = omenedKind(kind, !NOT_WEAPON.test(kind));
+  return lordsOn(setAt)
+    .filter((m) => m[2] <= ilvl)
+    .map(([side, , , name, lines]) => ({
+      side,
+      kind,
+      lines,
+      lord: lordIn(name),
+      omen: omened ? LORD_OMENS[lordIn(name)] : null,
+    }));
+}
+
 /** every kind of base with its tags: ["Boots", ["armour", "boots", "dex_armour"]] */
 export const allSets = () => DATA?.sets ?? [];
 
@@ -457,6 +487,19 @@ export function toolsFor(
       ),
     ),
     ...gearOf(kind, weapon),
+    lords: omenedKind(kind, weapon)
+      ? Object.entries(LORD_OMENS).map(([lord, omen]) => ({
+          omen,
+          pool: lordsOn(setAt)
+            .filter((m) => m[2] <= ilvl && lordIn(m[3]) === lord)
+            .map(([side, group, level, name, lines]) => ({
+              ...piece(
+                toMod([side, group, level, name, lines, []], itemClass, weapon),
+              ),
+              lord,
+            })),
+        }))
+      : [],
     priceOf: (name) => (name === "Exalted Orb" ? 1 : (priceOf(name) ?? null)),
   };
 }
@@ -1038,8 +1081,10 @@ const sample = (ends: Piece[][], lines: (p: Piece) => string[]) =>
 /** The lines of a mod that landed, as the tables write them */
 function linesOf(p: Piece, setAt: number): string[] {
   const [kind, tags] = DATA!.sets[setAt];
-  const is = (m: RawMod) =>
+  const is = (m: RawMod | LordMod) =>
     m[0] === p.side && m[1] === p.group && m[2] === p.level;
+  if (p.lord)
+    return lordsOn(setAt).find((m) => is(m) && lordIn(m[3]) === p.lord)![4];
   const sure = p.crafted
     ? [...DATA!.essences, ...DATA!.swap].flatMap(([, on]) =>
         on[kind] === undefined ? [] : [DATA!.mods[on[kind]]],
@@ -1248,6 +1293,9 @@ export function stepDoes(s: Step): string {
 }
 
 export function omenDoes(name: string): string {
+  const lord = Object.entries(LORD_OMENS).find(([, n]) => n === name)?.[0];
+  if (lord)
+    return `The omen makes one of the three a mod of ${lord}, which only bones can bring.`;
   if (/Whittling/.test(name))
     return "The omen makes it take the mod with the lowest level, so your good high ones are safe.";
   const side = /Sinistral/.test(name)
@@ -1280,7 +1328,7 @@ export function orbDoes(name: string, omen?: string): string {
   if (/Chaos/.test(name))
     return `Takes one ${omen ? "" : "random "}mod away and adds a random one.${omen ? "" : " It can take the best one, so this only pays when most of the mods are bad."}${floor}`;
   if (/Rib|Jawbone|Collarbone/.test(name))
-    return `Adds one hidden mod. You reveal it at the Well of Souls and pick the best of three, which beats a blind orb. It can also bring special mods that only bones have, and those are not in the odds here. An item can only get this once.${/Ancient/.test(name) ? " The ancient kind leaves out mods under level 40." : /Gnawed/.test(name) ? ` The gnawed kind only works up to item level ${PLAIN_TO}.` : ""}`;
+    return `Adds one hidden mod. You reveal it at the Well of Souls and pick the best of three, which beats a blind orb. ${omen && Object.values(LORD_OMENS).includes(omen) ? "" : "It can also offer special mods that only bones have, and those are not in the odds here. "} An item can only get this once.${/Ancient/.test(name) ? " The ancient kind leaves out mods under level 40." : /Gnawed/.test(name) ? ` The gnawed kind only works up to item level ${PLAIN_TO}.` : ""}`;
   if (/(Iron|Hide|Gold)$/.test(name))
     return `Marks a mod you choose. The Reforging Bench turns it into a random one of the same side, locked for good. An item can be reforged only once, so mark every bad mod first.${/Sanguine|Incurable|Auric/.test(name) ? " This kind only gives mods of level 35 or more." : /Sovereign|Undying|Eternal/.test(name) ? " This kind only gives mods of level 50 or more." : ` This kind only works up to item level ${PLAIN_TO}.`}`;
   if (

@@ -253,6 +253,7 @@
           </table>
         </section>
         <sure-mods :key="`sure-${base}`" :base="base" :level="level" eager />
+        <bone-mods :key="`bone-${base}`" :base="base" :level="level" eager />
         <blood-mark :key="base" :base="base" />
         <p class="text-gray-500">
           Rough odds, by what players counted, and still luck. Orb prices are
@@ -276,6 +277,7 @@ import { isPair, slotWords } from "./build";
 import { roughly, wornFit } from "./craft";
 import { startCraft } from "./use-craft-log";
 import BloodMark from "./BloodMark.vue";
+import BoneMods from "./BoneMods.vue";
 import SureMods from "./SureMods.vue";
 import CraftSteps from "./CraftSteps.vue";
 import CraftWays from "./CraftWays.vue";
