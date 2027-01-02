@@ -234,9 +234,11 @@ const ringText = computed(() =>
     : "",
 );
 const wantedText = computed(() => {
-  const { uniques, bases, crafts, listed } = wanted.value;
+  const { uniques, bases, crafts, special, listed } = wanted.value;
   return [
     uniques.length && `uniques on ${uniques.join(", ")}`,
+    special &&
+      `in any rarity the weapon that does most for your build: ${special.join(", ")}`,
     bases.length && `white bases of item level 80 or more: ${bases.join(", ")}`,
     crafts &&
       `white bases you picked to craft on, of item level ${crafts.level} or more: ${crafts.bases.join(", ")}`,

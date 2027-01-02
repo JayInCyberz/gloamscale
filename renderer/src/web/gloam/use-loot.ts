@@ -90,6 +90,12 @@ export const useLoot = createGlobalState(() => {
     );
     return yours.filter((d) => build.includes(d));
   });
+  /** worked out for the character you play now */
+  const special = computed(() =>
+    loot.value.special?.char === cfg.value.charId
+      ? loot.value.special.bases
+      : [],
+  );
   /** what the build has and you don't wear yet */
   const wanted = computed((): Wanted => {
     const left = theirs.value.filter(
@@ -119,6 +125,7 @@ export const useLoot = createGlobalState(() => {
       uniques: [...new Set(uniques)].sort(),
       bases: [...new Set(bases)].sort(),
       ...(loot.value.crafts && { crafts: loot.value.crafts }),
+      ...(special.value.length && { special: special.value }),
       ...(listed.length && { listed: [...new Set(listed)].sort() }),
     };
   });
@@ -533,6 +540,7 @@ export function keepFilter() {
       cfg.value.loot.gear &&
       (build ||
         cfg.value.loot.crafts ||
+        loot.wanted.value.special ||
         cfg.value.goals.length ||
         saved.wanted) &&
       saved.wanted !== wantedKey.value

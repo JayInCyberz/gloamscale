@@ -1831,12 +1831,15 @@ describe("loot filter", () => {
           uniques: ["Ruby Ring"],
           bases: ["Topaz Ring", "No Such"],
           crafts: { bases: ["Ruby Ring", "Not This"], level: 75 },
+          special: ["Crescent Dagger"],
           listed: ["Divine Orb", "Not This Either"],
         },
       },
       new Date(0),
     );
-    const [first, second, third, fourth] = text.split("\n\n").slice(1);
+    const [first, dagger, second, third, fourth] = text.split("\n\n").slice(1);
+    expect(dagger).toContain('BaseType == "Crescent Dagger"\n');
+    expect(dagger).toContain("Rarity Normal Magic Rare");
     expect(first).toContain("your build: uniques");
     expect(first).toContain('BaseType == "Ruby Ring"');
     expect(first).toContain("Rarity Unique");

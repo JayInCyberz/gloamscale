@@ -157,6 +157,8 @@ export interface Wanted {
   bases: string[];
   /** what you picked under Craft a piece, and from which item level */
   crafts?: { bases: string[]; level: number };
+  /** weapon bases whose own line does far more for your build, in any rarity */
+  special?: string[];
   /** runes, gems and currency you save up for; such uniques are in `uniques` */
   listed?: string[];
 }
@@ -177,6 +179,10 @@ function wantedBlocks(wanted: Wanted, known: Set<string>): string[] {
   };
   return [
     ...block("uniques", wanted.uniques, ["Rarity Unique", ...GEAR_LOOK]),
+    ...block("weapon bases that fit it best", wanted.special ?? [], [
+      "Rarity Normal Magic Rare",
+      ...GEAR_LOOK,
+    ]),
     ...block("white bases to craft on", wanted.bases, [
       "Rarity Normal",
       `ItemLevel >= ${CRAFT_LEVEL}`,
