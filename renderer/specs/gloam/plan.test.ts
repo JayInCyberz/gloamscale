@@ -7,8 +7,10 @@ import {
   mapPace,
   PlanInput,
   planTonight,
+  runeTrip,
   TIMES,
 } from "@/web/gloam/plan";
+import type { Suggestion } from "@/web/gloam/suggest";
 import { advise } from "@/web/gloam/xp";
 
 const now = Date.parse("2026-12-30T20:00:00Z");
@@ -100,6 +102,28 @@ describe("tonight's plan", () => {
     const { steps } = planTonight(input({ ...busy, aim: "upgrade" }));
     expect(steps.map((s) => s.id)).toEqual(["sell", "buy", "run", "after"]);
     expect(steps[0].why).toContain("Doom Ring: unsold 3 days");
+  });
+  it("buys the runes of the first steps in one trip", () => {
+    const rune = (buy: string, from: number, more: object = {}) => ({
+      id: `rune-Gloves-${from}`,
+      title: "",
+      buy,
+      gains: [{ el: "lightning", from, to: from + 18 }],
+      ...more,
+    });
+    const steps = [
+      rune("Storm", 2, { also: "Artificer's Orb" }),
+      rune("Storm", 20),
+      { id: "gem", gains: [] },
+      rune("Ice", 1),
+    ] as unknown as Suggestion[];
+    const ex = (n: string) => (n === "Storm" ? 2 : 1);
+    const trip = runeTrip(steps, ex, (n) => `${n} ex`);
+    expect(trip).toEqual({
+      title: "Runes for your first 2 steps, about 5 ex in all",
+      why: "2 × Storm and Artificer's Orb. Lightning 2% to 38%.",
+    });
+    expect(runeTrip(steps.slice(1), ex, String)).toBeNull();
   });
   it("leaves out selling when there is nothing to sell", () => {
     expect(step(input(), "sell")).toBeUndefined();

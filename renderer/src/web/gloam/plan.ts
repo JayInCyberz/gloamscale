@@ -6,7 +6,8 @@ import { both, sayGain } from "./gains";
 import type { Pace, Rate, Step } from "./goals";
 import { sayHours } from "./goals";
 import type { Place } from "./nav";
-import type { Suggestion } from "./suggest";
+import { needsOf } from "./shop-list";
+import { costOf, type Suggestion } from "./suggest";
 import type { XpAdvice } from "./xp";
 
 export const AIMS = [
@@ -74,6 +75,8 @@ export interface PlanInput {
   next: Suggestion | null;
   /** the first of them that you can buy, when `next` costs nothing */
   piece?: Suggestion | null;
+  /** the runes of the first steps, when one trip gets several */
+  trip?: Trip | null;
   goal: Step | null;
   /** money you have, in exalted; 0 is also "you never said" */
   have: number;
@@ -88,6 +91,39 @@ export interface Tonight {
   steps: PlanStep[];
   /** what to expect from it, one or two sentences */
   expect: string;
+}
+
+export interface Trip {
+  title: string;
+  why: string;
+}
+/** The first steps of What to fix while they are runes: you buy those together */
+export function runeTrip(
+  steps: Suggestion[],
+  priceOf: (name: string) => number | null | undefined,
+  fmtEx: (ex: number) => string,
+): Trip | null {
+  const end = steps.findIndex((s) => !s.id.startsWith("rune-") || !s.buy);
+  const runes = end < 0 ? steps : steps.slice(0, end);
+  if (runes.length < 2) return null;
+  const gains = new Map<string, { from: number; to: number }>();
+  for (const g of runes.flatMap((s) => s.gains))
+    gains.set(g.el, { from: gains.get(g.el)?.from ?? g.from, to: g.to });
+  const costs = runes.map((s) => costOf(s, priceOf));
+  const all = costs.every((c) => c != null)
+    ? `, about ${fmtEx(costs.reduce<number>((a, c) => a + c!, 0))} in all`
+    : "";
+  const said = [...gains].map(([el, g]) => `${el} ${g.from}% to ${g.to}%`);
+  const names = needsOf(runes).map((n) =>
+    n.count > 1 ? `${n.count} × ${n.name}` : n.name,
+  );
+  const list = [names.slice(0, -1).join(", "), names.at(-1)]
+    .filter(Boolean)
+    .join(" and ");
+  return {
+    title: `Runes for your first ${runes.length} steps${all}`,
+    why: `${list}.${said.length ? ` ${cap(said.join(", "))}.` : ""}`,
+  };
 }
 
 const GUESS = 6;
@@ -239,6 +275,7 @@ export function planTonight(s: PlanInput): Tonight {
           to: { tab: "character", view: "fix" },
         };
       }
+      if (s.trip) return { ...s.trip, to: { tab: "character", view: "fix" } };
       if (s.next) return fromFix(s.next);
     }
     if (s.aim !== "xp" && farm && (farm.startEx ?? 0) > 0) {
