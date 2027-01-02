@@ -1,6 +1,559 @@
-# What versions 1.27 to 1.199 changed
+# What versions 1.27 to 1.299 changed
 
 Newer ones are in [NOTES.md](../NOTES.md). They were split because GitHub takes at most 125,000 characters as the text of a release.
+
+**1.299: Real crafting odds**
+
+- Crafting odds go by how often each mod really comes up, as players counted it (shown on poe2db). Until now every tier counted as equally likely, which made the best rolls look far too easy. The numbers are still rough: mods nobody counted are a guess. Character, Craft a piece, What to fix, Upgrade goals; Item page.
+- The Item page says what crafting on a piece would give your whole build, next to what it gives as it is.
+
+**1.298: What a craft would give you**
+
+- Craft a piece shows what one that works looks like and what it would give your whole build, such as "+27% survival" for a helmet that takes about 9 exalted to craft; it says so when that is hardly better than yours.
+- What to fix has "Craft it" beside "Find one": it opens Craft a piece on that slot, so you can compare making it with buying it.
+- What to fix is shorter: once every slot is read in, the picture of your gear folds into one line ("Show it" brings it back), and the steps come right after.
+
+**1.297: Free campaign bonuses you may have skipped**
+
+- What to fix and Home say when your panel shows less Spirit or resistance than the campaign alone gives: then a permanent bonus is still waiting for you, with the place to fetch it. The campaign gives 100 Spirit in all.
+- "What's wrong?" understands more ways of saying it, such as "boss one taps me", "poor single target", "my freeze doesn't work" and "can't afford upgrades".
+
+**1.296: What's wrong? answers about the right skill**
+
+- Fix: "What's wrong?" took "Shroud costs too much mana" or "Shroud cooldown is too long" for a question about Stealth; it answers about mana and cooldowns now.
+- "My cooldowns are too long" looks at the skill you wait for longest (Shroud's 15 seconds), not at a small effect of 0.3 seconds, and no longer counts that skill's own damage as yours.
+- Low damage: it says when your buffs ask for more Spirit than you have, since the number counts them all.
+- Attacks that miss: when your accuracy is fine it says so, and what else to look at.
+
+**1.295: Every way out when you are short of Spirit**
+
+- "What's wrong?" on Spirit says what each way out brings you, the free one first: which buff or support to leave out, which Prospero's Coin keeps them all on, and how far a good Spirit roll on your armour gets you, such as "58 Spirit short → 3 Spirit short".
+
+**1.294: Coins that keep your buffs on**
+
+- When your buffs don't fit in your Spirit, Gems and jewels says which Prospero's Coins would keep them all on, for an Assassin with Prospero's Blade.
+- A coin you check says "Keep it" when all your buffs fit with it, and else how much Spirit your buffs stay short.
+- How to play and "What's wrong?" know that since patch 1.0.1 Winter's Bite surely freezes each enemy only once: keep it until Eclipse is ready.
+
+**1.293: GGG's hotfix notes in the app**
+
+- "After a patch" shows GGG's own patch and hotfix notes, newest first, with the lines that name a skill, piece, farm or item of yours marked. No more copying them over by hand.
+- Home tells you when a new hotfix names something you use.
+- The castle war knows 1.0.1 hotfix 10 of January 2: enemy veterans and elites are far weaker than the game shows.
+- Fix: the build planner said "A amulet doesn't go in this slot".
+
+**1.292: Better answers on low damage**
+
+- "What's wrong?": on too little damage it names a better weapon, a rune for it and a higher gem level with the damage each adds, best first. They stood at the end without a number.
+- The other answers say how much survival each step of your list gives.
+- Fix: "Wear a Amethyst Charm" reads "an" now.
+
+**1.291: No gem levels that cost more than they give**
+
+- Fix: What to fix and Tonight's plan could tell you to buy a gem level that needs more attributes first and then adds under 5% damage. They leave those out now; Gems and jewels still lists them.
+
+**1.290: What your first runes do together**
+
+- What to fix and Home say what the runes of your first steps do together: "Runes for steps 2 to 7, about 10.5 ex in all: together +53% damage and +27% survival".
+
+**1.289: Gem levels beside the rest**
+
+- "Most for your money" and Upgrade goals list a higher gem level beside runes, pieces and uniques, with the damage it adds and what that costs per exalted.
+- The rune trip on Home says how much damage it adds too, not only your resistances.
+
+**1.288: How much survival each step gives**
+
+- What to fix says how much survival each resistance step gives ("about +5% survival"), beside the damage of the other steps, so you can weigh one against the other.
+- A cheap weapon rune that adds 25% damage or more now comes before the resistance runes. Attribute and Spirit fixes still come first.
+- Fix: Gems and jewels said it didn't know the supports of a skill that your guide leaves without any, also after you took over the guide's supports.
+
+**1.287: Every page names the same next piece**
+
+- "Most for your money" and Upgrade goals leave out no weapon rune any more: an empty socket in your weapon is listed with the damage it adds to your whole build.
+- Craft a piece opens on the piece that What to fix names first; it went by a simpler guess and could open on another one. Upgrade goals says how much damage your next piece gives.
+
+**1.286: No orbs on gear that you will replace**
+
+- Fix: What to fix could tell you to put Exalted Orbs or quality on a ring or weapon that it told you to replace a few steps later. Nothing more is spent on a piece that goes, except a cheap rune that adds a lot of damage until you find the better weapon.
+- A better weapon for your main hand is looked at too, also when it has an empty socket.
+- A weapon that does more for you than a gem level comes before that gem, and a handful of Exalted Orbs on a chance waits for the steps that are sure to help.
+
+**1.285: What a fair weapon would do for you**
+
+- What to fix tries a fair rare weapon of your level in each hand, on your whole build, and says what it would do: "gives about +224% damage". A weapon that gives 25% or more goes before boots, helmet and the like. Before, the order went by how well your mods rolled.
+
+**1.284: Rings and gloves with added damage**
+
+- What to fix has a new kind of step: "Get a ring with added damage" (or gloves). It comes first among the pieces when one good roll of added damage would give you 25% more damage or more, worked out for your whole build. It names the kinds of damage that do most for you, and "Find one" searches for them together with the resistance you need. It went only by resistances, life and weapons before.
+
+**1.283: What the build's pieces would do on you**
+
+- The Build checklist says what each piece of the build you follow would do in place of yours, such as "+233% damage, +21% survival on you", worked out for your whole build. The pieces stand in that order now, the one that helps you most first, also on Home. It went by a rule of thumb before.
+
+**1.282: What works only on Low Life**
+
+- Direstrike I and II only work while you are on Low Life, and half of Execute III does. SiahZ's build is always on it through the belt Coward's Legacy. Where the app names one of these supports to buy or to leave out, it says so now, unless you wear the belt.
+- "Why it works" explained some 45 supports only by their size, such as "Shocked Ground radius is 2.3 metres". It says what they do first now. Oisin's Oath has its text too, and can be named as one of your supports.
+
+**1.281: Spirit in the answers, and closer to your panel**
+
+- Fix: "What's wrong?" could show the same advice twice, when two tiers of one support both help.
+- Fix: "What's wrong?" offered a support for one of your buffs, such as Clarity II, without saying that it takes Spirit. It says how much now, and leaves it out when you don't have that Spirit.
+- Fix: the character made from your gear had a little more mana than your panel shows, because Intelligence added to it came on top. It is brought closer to all your panel's numbers now, and is made again once by itself.
+- "Lasts 935 s" under "My mana runs out too fast" reads "lasts over 5 minutes".
+
+**1.280: The free Spirit fix on Home**
+
+- When your buffs don't fit in your Spirit, "Leave out …" is a free step near the top of What to fix, and Home has it as "Free fix". It waits until your Spirit is read off your panel and your supports are named, so it never goes by a guess.
+
+**1.279: Supports that take your Spirit**
+
+- "Your buffs don't all fit in your Spirit" counts the supports that take Spirit too, one by one. Leaving a support out can be enough to keep every buff on: with SiahZ's setup, Direstrike II on Ghost Dance takes 40 Spirit and only helps while you are on Low Life. Where your supports aren't named, it says that it counts your guide's.
+- "Gems to buy next" says when a support takes Spirit, and how much.
+
+**1.278: Which buffs fit in your Spirit**
+
+- When your buffs ask for more Spirit than you have, the app says which to leave out: what each one takes with its supports, what it does, and the ways that free enough, the cheapest one first. It tries your build without each of them. Your damage has a button to it.
+
+**1.277: Mana and Spirit off your panel**
+
+- Ctrl + 9 on your character panel reads your maximum mana and your Spirit too, and the character made from your gear gets them. "How you hold up" and "What's wrong?" then tell you whether your buffs fit in your own Spirit.
+- Fix: energy shield on the panel could be missed, and your character then counted with only what your gear gives. A number that reads differently is now looked at three more times.
+
+**1.276: The made character has your own attributes**
+
+- Fix: the character made from your gear had the Strength, Dexterity and Intelligence of your guide's tree instead of the ones on your panel, so it could say "Get 24 more Intelligence" to somebody who has plenty. It has yours now, and is made again by itself once
+- A skill whose level isn't read in is counted at the highest level your attributes carry, never above it
+
+**1.275: Home names all your first runes**
+
+- Home's upgrade card names all the runes of your first steps too, with what they cost in all and what comes after them
+- Fix: What to fix offered to raise a skill "from level 0" when its level just wasn't read in
+
+**1.274: Tonight's plan buys all your runes in one trip**
+
+- **Tonight's plan buys all your first runes in one trip.** For XP or an upgrade it named only the first of several cheap steps. Now it says "Runes for your first 6 steps, about 10.5 ex in all", with the whole list and what your resistances come to
+
+**1.273: All of your guide's skills in one press**
+
+- "Add the 10 my guide also has" takes over every skill of the build you follow in one press, with its supports. Leave out the ones you don't use. Character, Gems and jewels
+- Fix: the level of a skill you only named was taken from your guide and shown as yours. It says "level not read in" now, and no advice hangs on it
+- Two sockets for the same piece read as two steps: "Add a socket" and "Add another socket"
+
+**1.272: Tell it which supports your skills have**
+
+- Tell the app which supports your skills have: under Gems and jewels, "Your skills and their supports". "Same as my guide" takes over the whole set of the build you follow in one press, and you can take off or add single ones
+- "Gems to buy next", the damage and the Build checklist go by them then, instead of listing supports you have already
+- Ctrl + 9 on a support gem right after its skill puts it on that skill, if the game lets you copy it
+
+**1.271: What an uncut support gem cuts for your build**
+
+- An uncut support gem you check says which support on your list it cuts: "Keep it for yourself: it cuts Close Combat II on Shadow Assault"
+- Fix: with a character made from your gear, an uncut spirit gem said "all your spirit gems are at level 16 or higher" and a jewel said "You wear no jewel yet", only because you hadn't read yours in
+- Fix: what you should keep for yourself no longer says "Sell first" too
+- Fix: the range beside a mod with "reduced" reads like the mod, "10 to 15" and not "-15 to -10"
+
+**1.270: A piece pasted in Gear what-if is tried on**
+
+- Fix: under Gear what-if, an item pasted beside the text box opened the Item page instead of being tried on. Now you can paste it anywhere on that page and see at once what it changes. The page also says that every piece you check with your price key is in its lists
+- "Read your gear in" says so when nothing was read for your second weapon set, instead of "Every slot is read in"
+- The gear plan says "stays at 16%" for a resistance it doesn't change, instead of "16% to 16%"
+
+**1.269: Skills you haven't read in aren't called missing**
+
+- **Fix:** with a character made from your gear, How to play, the Build checklist and Home said "You don't have it yet" or "Get Blade of Night" about skills you only hadn't read in. They say "Not read in yet" now, and the checklist lists them for you to tick. What to fix no longer says a skill has no supports when the app can't see them.
+- GitHub checks each version once, after it is merged, instead of twice.
+
+**1.268: Find waystones that are safe for you in your stash**
+
+- **Your stash shows only waystones that are safe for you.** Once you marked a mod with "Never run it", the Item page has a button "Find safe waystones in my stash". It opens the game's search text ready to copy: what you never run is hidden, along with the mods that hurt your resistances, and a mod you called "No bother" isn't. The same is under Loot, Regex, Waystones, "Safe for me".
+
+**1.267: A new socket costs an orb too**
+
+- **Fix:** a step such as "Add a socket to your body armour for a Greater Storm Rune" told you the price of the rune and left out the Artificer's Orb, which costs about as much. The step, the shopping list, "Most for your money" and the fixes after a death count it now.
+- **Fix:** a step that needs several of something says what one costs and what all of them cost, such as "4.6 ex each, 9.1 ex for 2".
+
+**1.266: Say which waystone mods you never run**
+
+- **Say which waystone mods you never run.** Check a waystone, and on the Item page press "Never run it" beside a mod: from then on every waystone with it says "Skip this one", on the tag too. "No bother" does the opposite, for a mod the app warns about and your build doesn't mind. Each character has its own marks, and Undo takes one off.
+- **Fix:** with a charm against freeze on, the Item page and the tag could judge the same waystone differently. They use one judgement now.
+
+**1.265: The two essences of patch 1.0.1**
+
+- **The two essences of patch 1.0.1 are in the crafting help.** Bloodbound Essence puts "Critical Hits with this weapon inflicts Corrupted Blood" on daggers and every other martial weapon, and Essence of the Sanguar its spell version on wands and staves. Check one and the Item page says what it does to the weapon you wear and whether you can spare a mod for it; the list of mods that always land on a base has them too, from item level 63.
+
+**1.264: Endgame advice checked against the newest hotfixes**
+
+- **Checked against GGG's notes up to 1.0.1 hotfix 9 (December 31).** The atlas tree says that the second line of Secrets of the Ancients, the extra Restricted Room, is switched off for now, so the point gives less than it reads. "The war for the castles" under Endgame paths names the corruption zone where Weylin Acropolis stood, with 100% monster effectiveness. Sevira's sheet says that some of her skills leave Corrupted Blood on you, and that you can come back as often as you die.
+
+**1.263: The character made from your gear keeps up with your level**
+
+- **The character made from your gear keeps up with you.** After a level up, new numbers read off your character panel, or a skill, jewel or coin you read in, it is made again by itself a few seconds later, whatever page is open. Before, only new gear did that, and only while What to fix was open; the level stayed the one it was made at until you pressed "Bring it up to date". Level ups come from the game's log, so that has to be switched on. While you look at another build, yours stays as it is.
+
+**1.262: Pasted builds have a name, and mods read like words**
+
+- **Fix:** a build pasted as a Path of Building code is now named after its skill and class, such as "Shadow Assault Assassin", so two of them can be told apart. Each was called "Pasted build" with a number before; builds you already have keep their name.
+- **Fix:** some mods were listed with the "#" the app uses for a number, such as "Leeches #% of Physical Damage as Life". They read "Life leech", "Extra Lightning Damage" or "Allies: increased Attack Speed" now, in the Build planner and wherever mods to aim for are listed.
+
+**1.261: Ctrl + 9 reads gems and jewels beside the open character panel**
+
+- **Fix:** with the character panel open beside your inventory, Ctrl + 9 on a skill gem, a jewel or something in your bag read the panel every time and never the item. Now the first press reads the panel, and once its numbers are in, the next press reads what is under the cursor. Pieces you wear always went to their slot and still do.
+
+**1.260: Full audit, part two: buttons that wait look like it**
+
+- Buttons that wait for something, such as a name you still have to type, looked exactly like buttons that work, so a press seemed to do nothing. They are dimmed now, in the whole app.
+- Hints in empty fields, such as "Such as Chaos Orb", are dimmer too and no longer look like something already filled in.
+- A character you brought in with a Path of Building code is no longer offered "Your whole character" and told that a weapon and a skill are missing.
+- The session recap could show its profit in exalted while the list beside it said divine. It is drawn again once the rates are in.
+- Settings and the start window write "Ctrl + =" in place of "Ctrl + Equal".
+
+**1.259: Full audit, part one: trade buttons, the game's log, loot and alerts**
+
+- Buyers' messages over the game: with Ctrl held and a click, Invite, Trade, Kick and the others were typed as an answer to the last whisper, because the game takes Ctrl + Enter for that. They go out as commands now.
+- The game's log is found wherever the game is installed: every Steam library and the usual folders on drives C to H, and the one played last when there are two. It is also followed on after you delete or empty it.
+- An item is an upgrade when your whole build is clearly better with it, also when its mods alone score lower than what you wear.
+- An item copied without its mod headings is read in full in the game too, not only on the browser page.
+- Profit per hour: what you check shows on the browser page at once, and looking at your own listing no longer counts as loot.
+- Alerts: a name typed out in full works without picking it from the list. Before, Add stayed grey and didn't say why.
+- Refresh under Market says when there is nothing newer, or when nobody answers. Try again beside the rates really tries again.
+- Pasting something that isn't an item on the Item page says so. A white base no longer says "too little on it" under Crafting.
+- Messages name the keys you really have, and "Ctrl + =" in place of "Ctrl + Equal".
+
+**1.258: Ctrl + 9 on what you wear reads it in**
+
+- **Fix: reading your gear in told you to press a key that did nothing.** The page said "Ctrl + Minus", and that key is switched off in the layout with the small tag, which is the normal one. So nothing was ever read in.
+- **New way: Ctrl + 9 on a piece you wear.** The same key as for your resistances. Open your inventory, hold the cursor on a piece and press it: the piece goes to the slot it is in, left or right ring and weapon set I or II included. No Start, no Done. The tag says which slot, which piece made way, and what is still missing.
+- It takes flasks, charms, jewels, skill gems and Prospero's Coins too. On something in your bag or stash it asks for a second press first.
+- **Your gear is laid out like in the game** under Character, What to fix. Press a slot to open the piece, move it to another slot or take it off.
+- When you change a piece after your resistances were read, the tag and the page remind you to press Ctrl + 9 on the character panel too.
+- The price key never takes a piece in any more, so you can check prices in between.
+
+**1.257: Priorities that don't flatten on a weak weapon**
+
+- **Fix: what counts for your build was flat on a weak weapon.** With a weapon far behind your level, every kind of added damage looks huge, and that pushed melee levels, attack speed, crit and life down to 0, so items with those mods looked bad for you. They keep their place now. Press "Work them out on my build" under Priorities once, or read your character in again.
+- Fix: a mod next to a rune that gives the same was shown with the rune's number.
+- Fix: a sanctified item no longer gets the tip to use a Divine Orb, and items that can't be changed no longer offer "Log a craft on this".
+
+**1.256: Corrupted jewels are read whole**
+
+- **Fix: corrupted jewels are read whole.** Where a Vaal Orb had put a line on a jewel, the app took only that line and missed the jewel's own mods when it worked out what the jewel does for you. Now all of them count, also for jewels you wear and read in.
+- Jewels in a build code keep that line too, and mods from the Well of Souls on a jewel now count for your build.
+
+**1.255: Count what a Vaal Orb put on a piece**
+
+- **Fix: the extra line a Vaal Orb put on a piece now counts.** On a corrupted piece that line stays for good, but the app left it out: not listed under "Mods and rolls", and not part of whether the piece is an upgrade for you. Now it is both. Corrupted pieces you wear are read again by themselves.
+- Pieces from "Find one", the gear plan and the bargain finder show that line too, and it counts in what they would do for you.
+
+**1.254: What a Vaal Orb can do to your piece**
+
+- **A Vaal Orb on it?** On the Item page, under Crafting, a piece you wear now has this line. Open it and it says what can happen to that kind of piece, and lists every enchantment it can get, with what each does for your damage and survival. It can't be undone, so the app's word is: not on a piece you need.
+- It works with a build code and without one. Enchantments that no number shows, such as movement speed, are named apart.
+
+**1.253: Check whether your gear was read in**
+
+- **Check-up has a line for reading your gear in**: what the last round took (pieces, jewels, flasks and charms, skill gems, Prospero's Coins), which kinds you haven't tried, and the last thing it refused with the reason. "Write a report" takes it along. Press Ctrl + K and type "check-up" to open the page.
+- Its line for the character panel says whether your Strength, Dexterity and Intelligence were read, and shows them.
+
+**1.252: Your class first, then the advice**
+
+- **The app no longer takes everyone for a Shadow.** As long as it didn't know your class, the loot filter hid wands, bows and other gear a Shadow can't use. Now it asks which class you play, and until then it hides and lights up nothing by class. Loot.
+- The Item page asks for your class too, instead of saying "Little for your build" by a Shadow's measure.
+- Nothing changes once your class is known: from a build code, the character panel, or picked by you.
+
+**1.251: The panel key answers sooner**
+
+- **The key on your character panel answers about five times sooner**: 0.9 to 1.1 seconds in place of 5 on the slow machine it was timed on. The app first looks where the resistances always are, and searches the whole panel only when they aren't there, as after scrolling.
+- A whole screenshot pasted on the page goes the same quick way.
+
+**1.250: Upgrades you can put on today**
+
+- **Trade searches for upgrades leave out gear you can't wear yet, also without a build code.** They go by the level and attributes off your character panel: "Find one" on every page, the gear plan, and the bargain finder when it looks for something to wear. The piece you would take off doesn't count towards them.
+- With a build code, these searches go by your level of today, not by the level you had when you read the code in. Before, gear for your newest levels stayed out.
+
+**1.249: Your attributes, read off the panel**
+
+- **Your character panel now gives your Strength, Dexterity and Intelligence too**, with the same key or pasted picture as your resistances. They were tried on a real 4K panel, made smaller to six other sizes.
+- With them, gear you check says whether you can wear it ("It needs 121 Dexterity, and you have 97"), also without a build code. Uncut gems say which of your skills can go higher. After new gear, press the key on the panel again.
+- The three only count when all of them are read twice the same. Otherwise the app says nothing about them.
+- **Fix:** a character made from your gear kept using an older life and energy shield after the panel was read again.
+
+**1.248: What you have of each attribute, known or left out**
+
+- **Fix:** with a character made from what you read in, the app took your Strength, Dexterity and Intelligence for 0, since it can't read them. Gear then said you can't wear it ("you have 0, so 121 more Dexterity first"). What isn't known is left out now.
+- **Fix:** the Build planner added resistances up from gear alone against the build you follow, such as "41% to 100%" for cold. It now shows what that build really has, 72%, as soon as its numbers are worked out.
+- The planner no longer sets the damage of a character made from your gear next to that of the build, and Why it works says that such a number can be a few times off.
+
+**1.247: Publishing works again**
+
+- **Fix:** pressing "Run workflow" to publish failed for 1.243, because the notes of all versions together had become longer than GitHub allows. The notes of a release now go back to 1.200; older ones are in `docs/older-notes.md`. A test stops them from growing too long again.
+- Nothing in the app itself changed.
+
+**1.246: Fast boots are an upgrade**
+
+- **Fix:** boots that make you much faster were "No upgrade" as soon as they cost 3% of damage and survival together, once the app knew your whole build. Now each 10% of movement speed you gain makes up for 2%, a rule of thumb: 35% speed in place of none may cost 6%. Item page, tag.
+- A Prospero's Coin you wear is told as yours when you check it, not as one to put in.
+- When you have gained two levels since your character was made from what you read in, Home says how to bring it up to date.
+
+**1.245: Forgemarks only where they work**
+
+- **Scarlet Hide, Crimson Iron and Vermilion Gold are no longer suggested above item level 64**, where the game doesn't let you use them. Crafting steps and "On what you wear" now go by the greater and perfect kinds there, or by something else that works.
+- The explanations of plain Forgemarks and Gnawed bones name that limit.
+
+**1.244: Mark your passive points in one press**
+
+- **Mark your passive points in one press.** If you follow a build and have no tree of your own in the app, the Passive tree page can mark the points that build would have at your level. What to take next then starts where you are; click a point on the map to change it, or take them all off again.
+- **Fix:** with a character made from what you read in, every step on the Passive tree page said "No change in damage or survival". Each now says what you would lose without it.
+- **Fix:** marking a few points as taken no longer replaces the whole tree of a made character.
+- **Fix:** one Prospero's Coin read in no longer means that your second slot is empty.
+
+**1.243: One press to your whole character**
+
+- **One press to your whole character.** When only a build to follow is missing, "Make it with SiahZ's" fetches that Eclipse build for the passive tree and supports and makes your character at once. Character, What to fix.
+- **Prospero's Coins can be read in** like your gear. Their mods count in the made character, and a coin you check is compared with them.
+- Held against real characters on 99 item swaps, the made character came closer than the estimate the app used without a code on all three builds, and on two of them it missed by half as much or less.
+- Your damage and Builds to try tell you of this way too.
+
+**1.242: The made character, kept honest**
+
+- **The character made from what you read in keeps itself up to date**: press Done after reading in new pieces and it is made again with them.
+- **Fix:** Gems and jewels took the guide's supports for yours once the character was made, and left them out of what to buy. It lists them again.
+- **Fix:** slots you never read in showed as "Empty" under Gear what-if; they say "Not read in".
+- You can still name skills under Build and Play with such a character.
+
+**1.241: Your whole character without Path of Building**
+
+- **Your whole character without Path of Building.** Read in your gear, name or read in your skills, follow a build, and press "Make it" under "Read your gear in". The damage engine then works from your own pieces, jewels and gems: Your damage, Supports by damage, other skills on your gear and the full numbers on the Item page. Character, What to fix.
+- The game's copy text holds neither the passive tree nor the supports, so those come from the build you follow, with no more points than your level gives. Life, armour, evasion, energy shield and resistances are brought to the numbers on your own panel.
+- Held against real builds: what a change adds comes out within a few points of the real character's, while the damage in all can be a few times too high or low. The pages say so. Undo takes it out again.
+
+**1.240: Charms for every boss**
+
+- **Every boss names up to three charms for the fight**, by the damage it does and the resistance you lack most, and marks those you wear. Farm, Bosses.
+- **How to play and the waystone page go by your charms**: with a Thawing Charm read in, they no longer warn that you have nothing against freeze.
+- **Fix:** with a build code loaded, reading in a single charm made What to fix think it was the only one you wear.
+
+**1.239: Flasks and charms count now**
+
+- **Flasks and charms count now.** Press the quick price key on them while "Read your gear in" is on, or read a build code in again. What to fix then says when a flask is too small for your level ("Yours is a Giant one: 340 life in 4 seconds. At level 84 you can use this one: 920 in 3.") and when a charm should make room, such as a Ruby Charm with your fire resistance at its cap. Character, What to fix.
+- If you have no Thawing Charm it says so: being frozen is the one thing you can do nothing about, and 13 of the 15 endgame builds the app was checked with wear one.
+
+**1.238: Long mods read as one sentence**
+
+- **Long mods read as one sentence again.** The game breaks long lines in two, and some pages put a full stop or a comma in the middle: "Tablets also provide 10% increased Rarity of Items Dropped by. Monsters from their mechanic." Atlas tree, passive tree, Prospero's Coins, anointments and Why it works are fixed.
+
+**1.237: The Craft page opens faster**
+
+- **The Craft page opens in about a third of the time.** It plays out some 2,000 ways to craft a piece and froze for nearly a second while it did. It now drops the hopeless ones after a few tries. The best way and its odds came out the same on all 25 real cases it was checked on. Character, Craft.
+- What to fix opens a little faster too.
+- If you never told the app your class but named Eclipse, Shadow Assault, Blade of Night or Ethereal Knives as a skill, it takes you for an Eclipse Assassin and shows that play guide. Character, Play.
+
+**1.236: Gems that bring a lot come before gear**
+
+- **What to fix tells you which gem to raise**, from the gems you read in, without a build code: to what level, what the uncut gem costs and which attributes it needs. Character, What to fix.
+- A gem that brings 15% more damage or more, for a price within your budget, now comes before new gear, with a build code too. Before, every gem came last, whatever it did: on a sample character that was eight levels on the main skill, about 48% more damage for some 14 exalted, below a new pair of boots.
+
+**1.235: Which of your skills a support is for**
+
+- **Check a support gem and it says which of your skills it is for**, without a build code: "The game suggests it for your Shadow Assault." It goes by the skills you named or read in. Item page.
+- Check a skill gem you use and it says whether this one is a higher level than yours. Item page.
+
+**1.234: Supports for the skills you named**
+
+- **Supports for the skills you named, no build code needed.** Gems and jewels stayed empty until you pasted a build. Now it lists which supports to buy for the skills you named, with their price and the orb for the socket, which of the gems you read in can go up a level, and which jewel rolls suit your main skill. The app can't see which supports are on a skill already, and says so. Character, Build, Gems and jewels.
+
+**1.233: Name your skills, no build code needed**
+
+- **Name your skills, no build code needed.** Pick the skills you use under Build or How to play, or read the gems in with the quick price key while "Read your gear in" is on. How to play then sorts them by the part they play, you can say which one your damage comes from, and your priorities and the damage numbers follow it: a caster's gear is judged for spells, a minion build's for minions. Before, all of this went by your class until you pasted a build. Character, Build and Play.
+- An uncut gem you check names which of your gems it would lift, once their levels are read in. Item page.
+- A build code still knows more: it brings the supports and the whole damage calculation.
+
+**1.232: Rings that grow with your gear**
+
+- **Rings that grow with your gear count now.** Eshtera's Path, Safrin's Resolve and Zaida's Longevity give two resistances for every piece you wear with a mod for the third. Without a build code that counted for nothing; now the Item page says which of your pieces it counts and what comes out, and "Most for your money" and Try swaps reckon with it. Taking a matching piece off costs you that share too. Runes don't count, as in Path of Building.
+- A piece that takes a resistance away ("You have no Lightning Resistance" on The Leviathan) shows that in your resistances after the swap.
+
+**1.231: Your jewels are read in too**
+
+- **"Read your gear in" takes your jewels too.** Press the quick price key on each jewel in your tree and it joins the list; the first one clears the jewels read in before, and "Leave out" takes one off again. Character, What to fix.
+- From then on a jewel you check is held against the weakest you wear, without a build code: "About +7.7% damage. Your Dim Eye gives +2.2% damage." A jewel of yours with a mod that has no number is never called the weakest; the Item page says to look at it yourself. Item page, tag.
+
+**1.230: Increased damage counts by your level**
+
+- **More mods get a number without a build code:** increased attack, melee and global physical damage, damage with the weapon you hold, and on jewels evasion, armour and energy shield. "Damage with Bows" counts for nothing with a dagger in hand. Item page for jewels, gloves, rings and amulets; Try swaps.
+- "Increased" damage is worth what it really adds at your level. Tree and gems give a lot of it already, more with every level, and a further 12% was worth 6.6% on a real build of level 74 but only about 2% on nine of level 89 to 98. The app took the same for all.
+
+**1.229: What holds now and then isn't always on**
+
+- **Fix: mods that hold only now and then no longer count as always on.** 40 lines, all on unique items, were taken for plain numbers, such as "150% increased Global Evasion Rating when on Low Life" (Starkonja's Head), "Gain 20% of Damage as Extra Cold Damage against Frozen targets" (Riptide), or "Critical Hits Break 625 Armour", which even stood in the table as armour for you. All 499 uniques and the game's own list of mods were run through the app again.
+
+**1.228: Good items are priced by their own tiers**
+
+- **A good item is no longer priced by the cheapest junk.** The trade site shows the cheapest first, so of 5,376 amulets with spirit and resistance the app only saw the bargain bin, and a better amulet came out at 2 exalted. It now asks for items at your own tiers first, and looks at weaker ones only when there are none. Goes for rings, amulets, belts, armour and weapons, and for the bargain finder too.
+- The cheapest few out of thousands count little now, and they no longer say what a better mod adds.
+- **A range where nothing as good is up.** The tag and the Item page say "6 to 29 ex" instead of one exact wrong price, and your own listing gets "No fair match" instead of "Lower to 2 exalted".
+- The Item page says how many put up in the past day have your best mods as good or nearly.
+- Measured on made-up markets of 48,000 items: good items came out at about a third to four fifths of their worth before, and at seven tenths to all of it now. Rings, amulets and boots take about as many searches as before, weapons half a search more. Not yet held against the real trade site.
+
+**1.227: Catalysts without a build code**
+
+- **Catalysts without a build code.** Check one and the Item page says what it does for each ring and the amulet you read in, and "Most for your money" names those worth their price. Before, that needed a Path of Building code. Held against the full engine on 12 real builds, the guess is off by about 1 point. A piece that has quality already is left out, since the app can't tell how much of its mods that is.
+
+**1.226: Every rune tried on the gear you read in**
+
+- **Every rune is tried on the pieces you read in, without a build code.** "Most for your money" knew only the resistance runes there. Now each rune, soul core and idol your budget buys is tried on each piece with a socket, for damage and survival, with what the old rune gave taken off.
+- A full socket is left alone when the rune in it does something the app has no number for, such as cooldown.
+- Fix: a rune or unique with "-10% to all Maximum Elemental Resistances" (Rune of the Prism) counted as if that cost nothing. Without a build code such a line gives it no number now.
+
+**1.225: A unique beside the step to replace a piece**
+
+- **A step such as "Replace your helmet" names a unique that does it**, when one in your budget is clearly better than what you wear: "Or a unique: Goldrim, about 0.6 ex: +29% survival". Before, you had to find it further down the page. With a build code it shows once you press Try under "Most for your money".
+
+**1.224: Alloys are tried on the weapon itself**
+
+- **Alloys on the weapon itself.** "Most for your money" skipped mods that change the piece they land on, such as the Transcendent Alloy's physical damage on a dagger. They are tried on your very weapon now.
+- Without a build code, a mod that leaves your piece also costs the armour, evasion or energy shield it gave, and runes that raise those count. Before, losing "100% increased Evasion Rating" looked free.
+- Unique items in that list count with their own armour, evasion and energy shield, worked out from their base and their mods.
+- No unique is suggested any more for a slot you haven't read in: what you wear there is in your numbers already, so an amulet looked like "+102% damage" on top of the one you have. The list names those slots instead.
+
+**1.223: A piece's own armour and evasion count**
+
+- **Armour, evasion and energy shield of a piece count without a build code.** Until now only its mods did, so boots with 400 evasion were worth as much as boots with 90. How much a point on your gear comes to is told by your character panel next to your pieces; the chances are the ones Path of Building 2 works with. Held against the full engine on 319 real swaps, the guess misses by 4.5 points of survival instead of 7.3, and by 13 instead of 29 on body armours.
+- "30% increased Evasion Rating" and the like on amulets and belts count too.
+- The Item page's table shows the real armour, evasion and energy shield next to your piece, where it showed the percent of a mod ("Evasion 0 to 65"). Try swaps shows what your armour and evasion would become.
+
+**1.222: An upgrade goes by what it does for you**
+
+- **Fix: "Upgrade for you" without a build code.** The app went by the score of the mods alone, so a piece could be called an upgrade while it cost a good part of your damage or survival. What you would lose now counts against it, and the page says so. Tried on all unique items and on the gear of 17 real builds.
+- The other way round too: a piece whose mods score no better but that does clearly more for your damage or survival is an upgrade now, and the page says why.
+- When the piece you wear there is a unique, the page says that what only it does isn't counted.
+- Fix: with Chaos Inoculation (1 life), a piece with life on it looked as if it cut your survival in half. Life on gear does nothing for such a build now.
+
+**1.221: Unique items that help your build**
+
+- **"Most for your money" looks for unique items too.** Every unique that your class and level can wear and your budget buys is tried on your build with middle rolls, and the ones that leave you better off than the piece you wear join the list, with what they bring for their price. With a build code the whole build decides, drawbacks and all; the likeliest ones and the dearest ones of each slot are tried. Without a code it goes by your panel and the weapons you read in, and uniques with a drawback stay out, because that sum can't weigh it.
+- Fix: "Adds 1 to 94 Lightning Damage to Unarmed Melee Hits", "against Shocked Enemies" and "per 20 Intelligence" counted as plain flat damage for your weapons. They don't any more, and flat chaos damage to attacks, which was left out, counts.
+
+**1.220: Every unique item can be read**
+
+- **Nine unique items can be read now.** Molten Tenet, Eshtera's Path, Safrin's Resolve, Zaida's Longevity, Pledge of Absolution, Horns of Brynden, Reverie, The Biting Gale and Vow of Naoma stood in the app's item list without a name, so a check of one ended in "unknown item".
+- Byrnabas, Splinter of Lorrata and The Road Warrior were looked up under an older name; they go by the one the game shows now.
+- 29 placeholders called "INCOMPLETE" are out of the item list.
+- A few lines the app passed over are read: "+1 to Armour per Strength", Siegebreaker's Minion Revival line and some long lines that break in two. All 499 unique items of the game were run through the app to find these.
+
+**1.219: What running a waystone means for you**
+
+- **Check a waystone and the Item page says what running it means for you.** Every mod that works against you with the reason, by your own resistances and the way you play; what it pays; how many tablets it takes, how often you can come back and how much experience it still gives at your level; and what you could sell it for instead. The page showed only the price and the list of mods before.
+- Waystone mods that come off a bone are judged too, on the overlay as well: grasping vines, getting slower with every skill, rares that eat souls, mana siphoning ground, and waystones overrun by Abysses.
+
+**1.218: What a tablet is for**
+
+- **Check a tablet and the Item page says what it is for.** What it adds to the map, which of its mods sell and which only help you, which farm takes it and what you still need for that farm, what buyers look for on others of its kind, and what a map with it costs you when you use it instead of selling it.
+- The app now knows every mod a tablet can roll: 34 more, from cheaper Ritual rerolls to Vaal Beacon chests. No guide rates those, and the app says so. They can be picked in the stash search for tablets too.
+
+**1.217: Every damage mod on your gear counts**
+
+- **Every damage mod on your gear counts, also without a build code.** "% increased Elemental Damage with Attacks", "Hits with this Weapon Penetrate" a resistance, damage gained "as Extra", "% increased" damage of one element and "increased Skill Speed" added nothing to the damage the app gives for a piece when it only knows your gear. They now count by how much of your hit they work on. The size of it was set by what the full engine says on real builds: it is an estimate against map bosses, and with a build code the engine still decides.
+- "Your damage with it" on the Item page names them as "other mods", next to hit, speed, crits and levels. Try swaps counts the same way.
+- "Increased Skill Speed" now counts in the fit score, for attacks and for spells.
+
+**1.216: A piece you wear keeps up with your crafting**
+
+- **A piece you wear keeps up with your crafting.** Craft on something you wear and press the quick price key on it: the app takes the new one over in its slot by itself and the tag says what it brought, such as "Yours, changed: +8.9% survival". Until now it went on reckoning with the piece as it was, and called your own helmet an upgrade over itself.
+- Resistances you read off your panel move along with it, so a mod you just added counts at once.
+- On the Item page "You wear this" says the same. A copy you pasted there is only taken over when you press the button.
+
+**1.215: What a flask or charm gives you**
+
+- Check a flask or a charm and the Item page says what one use gives you (as a share of your life, when the app knows it), how many uses it holds, and how soon the next one is there. A flask that fills by itself gives a use every so many seconds, also in a boss fight with nothing to kill.
+- Fixed: the page said a magic flask "can hold more as a rare"; flasks and charms can't be rare.
+- Fixed: a smaller flask that heals at once was called worse than a plain big one.
+
+**1.214: What each mod of a jewel does for you**
+
+- Check a jewel and the Item page says what each of its mods does for you, so you see which one carries it.
+- Without a Path of Building code a jewel is judged too, off your panel and the weapons you read in, where the page said nothing before. Mods such as increased damage get no number that way, and the page says so.
+- On a jewel that helps, the small tag says by about how much.
+
+**1.213: Mods that were taken for something else**
+
+- Fixed: some mods were taken for others by a word in them. On a body armour "Hits have reduced Critical Hit Chance against you" counted as your own crit chance, and Craft could aim for it; the same with thorns crit, with breaking enemies' armour, and with energy shield from a focus you don't hold.
+- Mods that give two attributes, such as Dexterity and Intelligence, count for both: in what a piece is worth to you, and in whether you can still use your gear after a swap.
+- Armour and Energy Shield mods count as energy shield for builds that live off it.
+
+**1.212: Mods off abyssal bones judged by their own best roll**
+
+- Mods that only come off an abyssal bone (Ulaman's, Amanamu's, Kurgal's) are now judged by their own best roll. The app knew none for about 400 of them and took a good one for a weak one.
+- Fixed: three kinds of line, such as "Grenade Skills have +1 Cooldown Use", couldn't be read.
+- Checked against the game's own list: nearly all of the 6,604 lines that gear, jewels, flasks, charms, tablets and waystones can have are read (two on Fists of Stone are not), and the crafting table matches it.
+
+**1.211: Full sockets are no longer taken for empty ones**
+
+- Fixed: Mind Runes and Lesser Body Runes in a piece were taken for empty sockets, so the app could tell you to fill a socket that was full. Every rune, soul core and idol is now told by what it gives.
+- Fixed: some with two lines, such as the Rune of Foundations, counted as two runes.
+- A rune the app doesn't know, such as right after a patch, still counts as filling a socket.
+
+**1.210: Runes you put into an item count right**
+
+- Fixed: putting a rune into an item you price check searched for wrong numbers. A Greater Rebirth Rune asked for 27% life a second instead of 0.45%, so nothing was found; 20 runes, soul cores and idols were off like this.
+- Fixed: Ward Runes and the Rune of Liberation weren't counted when you picked them there, and runes with several lines showed an error text.
+- Fixed: an item with a Rebirth Rune in it now names the rune.
+- The prices on your screen no longer praise a rune for thorns, for a focus you don't hold or for a fixed critical hit chance. Runes with several lines count as a whole, and one that also takes something away isn't praised.
+
+**1.209: What a rune does, on every piece it fits**
+
+- Check a rune, soul core or idol and the Item page says what it gives on every kind of piece it goes into.
+- It is also tried on the pieces you read in, without a Path of Building code: what it does for you there, and what it would destroy.
+- Fixed: runes with two effects showed the first one's number on both. The Rune of the Prism said +20% to all Maximum Elemental Resistances; it takes 10% off.
+- Fixed: life a second from a rune read 60 times too high, and some times a thousand times too long.
+
+**1.208: What every currency and key does, and which ones to sell**
+
+- **Check any currency, key or fragment and the Item page says what it does.** About 100 of the 204 that are traded showed only a price: Orbs of Sacrifice, Vaal infusers, Sagas, Starlit Ores, Reliquary Keys, Calamity Fragments, Jeweller's Orbs and more. The words are the game's own. The search (Ctrl + K) has them too.
+- What costs more than your budget for a whole upgrade says so: "one to sell, not to use". Before, only some omens did. With an Ancient Jawbone at 7 divine the page showed what it could add to your dagger, and nothing about its price.
+- Two splinters that no longer do anything since an update say that as well.
+
+**1.207: Sure mods in Most for your money, without a build code**
+
+- "Most for your money" names sure mods without a build code too: Perfect and special essences and Alloys are tried on the very pieces you read in, off your weapons and your panel. What the mod adds, less what you lose on average for the one it takes out, and which of yours would hurt most to lose. Character, What to fix. It needs no press there, since nothing has to be worked out by the engine.
+- For a weapon the app works out what each of your mods is worth on it, so a Perfect Essence isn't named for a dagger that lives off one big damage mod.
+
+**1.206: Levels of all attack skills count, and bases you can really find**
+
+- Fix: "+ to Level of all Attack Skills" and "+ to Level of all Skills" counted for almost nothing on a melee or projectile build, because the app took them for spell levels. They count like your own skill levels now, in the fit, the gain, crafting and the build planner. And attack levels no longer count for spells.
+- Fix: Craft could tell you to start from a Kinetic, Biostatic, Vitalic or other ring, amulet or belt that only the Genesis Tree makes, out of a Wombgift. Those 14 bases are no longer recommended; pick one and the page says where it comes from.
+- Without a build code, "A mod that always lands?", the bases and the materials on the Item page now count damage too, off the weapons you read in: a Perfect Essence of Ice on a dagger about 18% more damage, a Swift Alloy on a ring about 8%. Of those that do the same, the cheapest comes first.
+
+**1.205: Built-in lines and sure mods count without a build code**
+
+- Fix: with only your panel and your gear read in, Craft started every ring from the base you wear, so it could begin with an Iron Ring while lightning stood at 2%. What is built into rings, amulets and belts now counts by your resistances, life and energy shield, and Craft starts from the best one.
+- Fix: in the same state "A mod that always lands?" said "Trying each of them on your build" forever. It now names those that help your resistances or life, with what they add, and says at once which ones have no number. Bloodmarks and the materials on the Item page do the same.
+- The Two-Stone Ring comes with fire and cold, fire and lightning, or cold and lightning. The app knew only the first; it now counts the pair that does most for you and says which one that is.
+
+**1.204: Read your gear in straight from the game**
+
+- **Your gear can be read in straight from the game, without a Path of Building code.** Under Character, What to fix, press Start at "Read your gear in", then press the quick price key on each piece you wear. Each goes to its slot by itself, the tag at the cursor says which slot and how many are left, and nothing is searched. Until now every piece took a check, a look at the page and a press on "I wear this".
+- Weapons go in the order you check them: main hand, off hand, then your second set. A piece that landed in the wrong hand or ring slot is moved with the list beside it, and "Put the old ones back" undoes it all.
+- While you read your gear in, the page stays where it is instead of jumping to the Item page for each piece. It stops by itself after 10 minutes without a piece.
+
+**1.203: Runes that stay for good, and nine things it couldn't read**
+
+- **Runes that stay for good.** The Legacy runes and some others can never be taken out or replaced. The app treated them like any other, and could tell you to put a new rune in place of one. It leaves them alone now, and says so before you put one in.
+- **Fix:** nine things the exchange trades couldn't be read at all: Starlit Ore, Mark of Silas, Lesser Charging Rune, Thaumaturgic Flux of level 5 to 7 and three of Zarokh's Reliquary Keys.
+- An item the app doesn't know is named now, with what to do about it, instead of "Can't read this item". That matters most right after a patch.
+
+**1.202: Sure mods tried on your own pieces**
+
+- **Most for your money** under What to fix now tries Perfect and special essences and Alloys on the very pieces you wear, with your whole build: what the sure mod adds, less what you lose on average, since one of the piece's own mods goes at random. It names the mod that would hurt most to lose. Only those that come out ahead and fit your budget are listed.
+
+**1.201: The mods you can be sure of, best first**
+
+- **A mod that always lands.** The Craft page lists, for the slot you pick, every Perfect or special essence and every Alloy that works on it: the mod it brings, what that does for your build, the price, the best first. On a level 74 Assassin a Perfect Essence of Electricity on the main dagger is worth about 19% damage for some 8 exalted. The Item page has the same list for a rare item you check.
+
+**1.200: Alloys, for a mod that always lands**
+
+- **Alloys.** Each of the 13 puts one sure mod on a rare item, some of them nothing else can bring: 7 to 9% attack speed on a ring (Swift), penetration on gloves (Prismatic), Spirit on boots (Mystic). The app knew only their prices. Check one and the Item page shows what it puts on each piece you wear, what that does for your build, which mods it could take in return and how often you come out better.
+- The crafting steps weigh Alloys now too, next to orbs, essences, bones and Forgemarks.
+- The same odds are there for Perfect and special essences, with the item level they ask for.
 
 **1.199: Wasted resistance becomes one you need**
 

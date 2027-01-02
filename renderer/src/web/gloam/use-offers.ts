@@ -36,7 +36,7 @@ import { loadLevels } from "./gem-levels";
 import { nextSupport } from "./support-next";
 import { PLUS } from "./goals";
 import { rankSure } from "./sure";
-import { rankForge } from "./forge";
+import { rankForge, sayCosts, sayForm } from "./forge";
 import { loadPieceData } from "./pieces";
 import { rankUniques, uniqueIn } from "./unique-fit";
 import { wornText } from "./open-item";
@@ -242,7 +242,7 @@ export const useOffers = createGlobalState(() => {
     .catch((e) => console.warn("No list of uniques", e));
   const uniques = computed(() =>
     (trying.value || !cfg.value.character?.code) && listed.value && ready.value
-      ? rankUniques(cfg.value, uniqueEx, cfg.value.budgetEx || 1)
+      ? rankUniques(cfg.value, uniqueEx, cfg.value.budgetEx || 1, itemEx)
       : { rows: [], left: 0, unseen: [] },
   );
   const left = computed(
@@ -351,11 +351,12 @@ export const useOffers = createGlobalState(() => {
       ...uniques.value.rows.map((r) => ({
         id: `unique-${r.name}`,
         slot: r.slot,
-        name: r.name,
+        name: r.forge ? `${r.name}, remade with ${sayCosts(r.forge)}` : r.name,
+        item: r.name,
         price: `about ${fmtEx(r.ex)}`,
         ex: r.ex,
         gain: r.gain,
-        about: `Unique ${r.base}, tried with middle rolls: ${r.lines.join(", ")}.${r.gain.whole ? "" : " Only its resistances, life, armour, evasion, shield, damage, speed and crit are counted."}`,
+        about: `${r.forge ? `Buy it, then remake it at the Verisium Anvil: ${sayForm(r.forge)}. The price counts the Crest and the Verisium. ` : ""}Unique ${r.base}, tried with middle rolls: ${r.lines.join(", ")}.${r.gain.whole ? "" : " Only its resistances, life, armour, evasion, shield, damage, speed and crit are counted."}`,
         lack: lackOf(r.slot, r.text),
         put: wear(r.slot, r.text),
         link: uniqueLink(r.name, leagues.selectedId.value, r.base),
@@ -502,7 +503,7 @@ export const useOffers = createGlobalState(() => {
   /** "Goldrim, about 0.6 ex: +29% survival", beside a step to replace a piece */
   const uniqueSay = (slot: string) => {
     const r = uniqueIn(
-      uniques.value.rows.filter((x) => !lackOf(x.slot, x.text)),
+      uniques.value.rows.filter((x) => !x.forge && !lackOf(x.slot, x.text)),
       slot,
     );
     return (

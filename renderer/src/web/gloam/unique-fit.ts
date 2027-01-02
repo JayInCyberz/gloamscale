@@ -8,9 +8,11 @@ import { classNow } from "./profiles";
 import { compareWeapons, critNow, damageOf } from "./damage";
 import { meOf, skillsOf, triedOn } from "./full-damage";
 import { withTop } from "./bulk";
+import { costOf, forgedUnique, type UniqueForge, uniqueForges } from "./forge";
 import { both, type Gain, gainOf, hasCatch, pickOne } from "./gains";
 import { settleRolls } from "./pob";
 import { textOf, type Unique, uniquesFor } from "./pieces";
+import type { PriceOf } from "./runes";
 import { whole } from "./words";
 
 export interface UniqueTry {
@@ -21,6 +23,8 @@ export interface UniqueTry {
   gain: Gain;
   lines: string[];
   text: string;
+  /** remade at the Verisium Anvil, which is in the price */
+  forge?: UniqueForge;
 }
 const SLOTS = [
   "Helmet",
@@ -36,6 +40,8 @@ const SLOTS = [
 ];
 /** how many a slot has tried on with the whole build, from either end */
 const EACH = 7;
+/** and of those remade at the Verisium Anvil */
+const MADE = 3;
 
 /** as the game would copy it, with the whole range of each roll */
 export function textsFor(u: Unique) {
@@ -48,13 +54,15 @@ export function textsFor(u: Unique) {
   });
 }
 
+const NONE = undefined as UniqueForge | undefined;
 /** they stay the same, and this runs again with every change of yours */
 const READ = new Map<string, { text: string; item: ParsedItem } | null>();
-function readOf(u: Unique) {
-  const key = `${u.name}/${u.base}`;
+function readOf(u: Unique, f?: UniqueForge) {
+  const key = `${u.name}/${f?.id ?? u.base}`;
   const had = READ.get(key);
   if (had !== undefined) return had;
-  const text = textsFor(u);
+  const plain = textsFor(u);
+  const text = plain && f ? forgedUnique(plain, u.base, f) : plain;
   const item = text ? parseClipboard(text) : null;
   const out = text && item?.isOk() ? { text, item: item.value } : null;
   READ.set(key, out);
@@ -101,6 +109,8 @@ export function rankUniques(
   cfg: GloamConfig,
   priceOf: (name: string, base: string) => number | null,
   budget: number,
+  /** of a Crest and the Verisium; without it nothing is remade */
+  partOf: PriceOf = () => null,
 ): {
   rows: UniqueTry[];
   left: number;
@@ -109,8 +119,8 @@ export function rankUniques(
 } {
   let left = 0;
   const known = guesses(cfg);
-  const guess = (slot: string, u: Unique, item: ParsedItem): Gain | null => {
-    const key = `${slot}/${u.name}/${u.base}`;
+  const guess = (slot: string, at: string, item: ParsedItem): Gain | null => {
+    const key = `${slot}/${at}`;
     if (!known.has(key)) known.set(key, guessOf(cfg, slot, item));
     return known.get(key) ?? null;
   };
@@ -140,19 +150,36 @@ export function rankUniques(
         if (!code && hasCatch(u.explicits)) return [];
         const read = readOf(u);
         if (!read || !slotsFor(read.item, cfg).includes(slot)) return [];
-        return [{ u, ex, text: read.text, guess: guess(slot, u, read.item) }];
+        const g = guess(slot, `${u.name}/${u.base}`, read.item);
+        return [{ u, ex, text: read.text, guess: g, forge: NONE }];
       },
     );
+    // only the whole build tells what another base is worth
+    const made = !code
+      ? []
+      : all.flatMap(({ u, ex }) =>
+          uniqueForges(u.name, u.base).flatMap((forge) => {
+            const more = costOf(forge, partOf);
+            const read = more && ex + more <= budget && readOf(u, forge);
+            if (!read) return [];
+            const g = guess(slot, `${u.name}/${forge.id}`, read.item);
+            const { text } = read;
+            return [{ u, ex: ex + more, text, guess: g, forge }];
+          }),
+        );
     // trying them all on would take minutes: the likeliest by their plain mods,
     // and the dearest, which are wanted for what a plain sum can't see
-    const byGuess = [...all].sort(
-      (a, b) => worth(b.guess) - worth(a.guess) || b.ex - a.ex,
-    );
-    const byPrice = [...all].sort((a, b) => b.ex - a.ex);
+    const likely = (rows: Array<(typeof all)[number]>, n: number) => {
+      const byGuess = [...rows].sort(
+        (a, b) => worth(b.guess) - worth(a.guess) || b.ex - a.ex,
+      );
+      const byPrice = [...rows].sort((a, b) => b.ex - a.ex);
+      return [...byGuess.slice(0, n), ...byPrice.slice(0, n)];
+    };
     const picked = code
-      ? [...new Set([...byGuess.slice(0, EACH), ...byPrice.slice(0, EACH)])]
+      ? [...new Set([...likely(all, EACH), ...likely(made, MADE)])]
       : all;
-    return picked.flatMap(({ u, ex, text, guess }): UniqueTry[] => {
+    return picked.flatMap(({ u, ex, text, guess, forge }): UniqueTry[] => {
       let gain = guess;
       if (code) {
         // it gets the runes of the piece it replaces
@@ -167,7 +194,9 @@ export function rankUniques(
       }
       if (!gain || both(gain) <= 0.01) return [];
       const lines = whole(u.explicits).map(settleRolls);
-      return [{ slot, name: u.name, base: u.base, ex, gain, lines, text }];
+      return [
+        { slot, name: u.name, base: u.base, ex, gain, lines, text, forge },
+      ];
     });
   });
   return left
