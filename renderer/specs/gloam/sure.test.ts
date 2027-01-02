@@ -4,7 +4,7 @@ import { init } from "@/assets/data";
 import { parseClipboard } from "@/parser";
 import { defaultGloam, wornFrom } from "@/web/gloam/build";
 import { setCraftData } from "@/web/gloam/craft";
-import { rankSure, without } from "@/web/gloam/sure";
+import { modOn, rankSure, withMod, without } from "@/web/gloam/sure";
 import { setTiers } from "@/web/gloam/tiers";
 import { setupTests } from "../vitest.setup";
 
@@ -50,6 +50,19 @@ describe("sure mods on your own pieces", () => {
       expect(o.text).toContain("Lightning Resistance");
       expect(o.text).toContain("Note: ~price 5 exalted");
     }
+  });
+  it("puts one mod more on a piece, and says nothing of one without mods", () => {
+    const text =
+      'Iron Ring\n--------\n{ Suffix Modifier "x" }\n+10 to Strength';
+    const more = withMod(text, ["+(10-20)% to Fire Resistance"]);
+    expect(more.split("\n").slice(2, 5)).toEqual([
+      '{ Prefix Modifier "" }',
+      "+15% to Fire Resistance",
+      '{ Suffix Modifier "x" }',
+    ]);
+    expect(
+      modOn(defaultGloam(), { slot: "Left ring", text: "Iron Ring" }, ["x"]),
+    ).toBeNull();
   });
   it("weighs them on a dagger read in, without a build code", () => {
     const DAGGER = `Item Class: Daggers

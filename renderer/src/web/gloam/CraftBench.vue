@@ -252,8 +252,20 @@
             </tr>
           </table>
         </section>
-        <sure-mods :key="`sure-${base}`" :base="base" :level="level" eager />
-        <bone-mods :key="`bone-${base}`" :base="base" :level="level" eager />
+        <sure-mods
+          :key="`sure-${base}`"
+          :base="base"
+          :level="level"
+          :on="held"
+          eager
+        />
+        <bone-mods
+          :key="`bone-${base}`"
+          :base="base"
+          :level="level"
+          :on="held"
+          eager
+        />
         <blood-mark :key="base" :base="base" />
         <p class="text-gray-500">
           Rough odds, by what players counted, and still luck. Orb prices are
@@ -296,6 +308,7 @@ import {
   TREE_ONLY,
 } from "./pieces";
 import { wanted } from "./nav";
+import { wornText } from "./open-item";
 import { styleOf } from "./style";
 import { typicalOf } from "./typical";
 import { useCraft } from "./use-craft";
@@ -518,6 +531,18 @@ function take(name: string) {
 }
 const level = shallowRef(75);
 const basePrice = shallowRef(1);
+/** the piece you wear there, as the game copies it */
+const held = shallowRef<{ slot: string; text: string } | null>(null);
+watch(
+  [slot, () => worn(slot.value)],
+  async () => {
+    held.value = null;
+    const at = slot.value;
+    const text = await wornText(cfg.value, at).catch(() => null);
+    if (at === slot.value && text) held.value = { slot: at, text };
+  },
+  { immediate: true },
+);
 const price = computed(() => Math.max(0, Number(basePrice.value) || 0));
 
 // trying every way out takes a moment, so the page shows itself first

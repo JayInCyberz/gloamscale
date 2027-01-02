@@ -75,6 +75,7 @@ import { boneMods, boneOf } from "./craft";
 import { both, sayGain } from "./gains";
 import { linesWorth, SEEN } from "./line-gains";
 import { ofThePiece } from "./material";
+import { modOn } from "./sure";
 import { useCraft } from "./use-craft";
 import { useMoney } from "./useMoney";
 import { aOrAn } from "./words";
@@ -84,6 +85,8 @@ const props = defineProps<{
   level: number;
   /** try them right away, for the line next to the heading */
   eager?: boolean;
+  /** the piece itself: what changes its own numbers is tried on it */
+  on?: { slot: string; text: string } | null;
 }>();
 const FEW = 6;
 const open = shallowRef(false);
@@ -104,7 +107,11 @@ const bonePrice = computed(() => {
 const tried = computed(() =>
   (open.value || props.eager ? all.value : []).map((m) => {
     const local = ofThePiece(m.kind, m.lines);
-    const gain = local ? null : linesWorth(cfg.value, m.lines);
+    const gain = !local
+      ? linesWorth(cfg.value, m.lines)
+      : props.on && cfg.value.character?.code
+        ? modOn(cfg.value, props.on, m.lines)
+        : null;
     return {
       ...m,
       gain: gain ?? null,
