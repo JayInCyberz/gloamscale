@@ -302,6 +302,7 @@
             <p class="text-gray-100">{{ c.pick }}</p>
           </div>
           <p v-if="p.doubt" class="text-gray-400">{{ p.doubt }}</p>
+          <war-plan v-if="p.id === 'war'" />
           <p class="flex flex-wrap gap-2">
             <button
               v-if="p.tree && p.tree !== 'main' && cfg.atlas.path !== p.id"
@@ -360,6 +361,7 @@
 import { whole } from "./words";
 import ItemArt from "@/web/ui/ItemArt.vue";
 import LeagueChallenges from "./LeagueChallenges.vue";
+import WarPlan from "./WarPlan.vue";
 import { computed, nextTick, shallowRef, toRef, watch } from "vue";
 import { AppConfig } from "../Config";
 import { type AtlasStep, pickFor, planFor, TREES } from "./atlas";

@@ -1,3 +1,11 @@
+**1.364: The castle war in numbers**
+
+- Farm, Endgame paths, "The war for the castles" now plans the war in numbers. Type the Power of your last armies and it says how strong the next enemy will be, the least you need to start, and how much keeps nearly everyone alive.
+- "Maps for a commander" works out the Power and the gold for the waystones you want to send, by their tier and drop chance, and about how long they take.
+- What each beckoned Warlord brings at today's prices (signet and Bloodvial), the dearest first.
+- Which buildings to put up first for your faction, and what a battle costs in Supplies by the tier of its waystone.
+- All of it was counted by players on 1.0.1; the sources stand below it.
+
 **1.363: The eight league challenges, and what you have of each**
 
 - New under Farm, Endgame paths: "League challenges", all eight of Conquerors of Wraeclast with their parts and what each number of them brings (looks only, and only in this league).
