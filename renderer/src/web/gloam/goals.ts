@@ -146,10 +146,13 @@ export function sayStep(s: Step, fmtEx: (ex: number) => string): string {
   }.`;
 }
 
+/** "2 × Greater Storm Rune" is two of one item */
+export const itemOf = (g: Goal) => g.name.replace(/^\d+ × /, "");
+
 /** What you wrote down for something you save up for: "Helmet, planned at 1.5 ex";
  * null when it isn't on the list */
 export function listedFor(goals: Goal[], names: string[]): string | null {
-  const g = goals.find((x) => names.includes(x.name.replace(/^\d+ × /, "")));
+  const g = goals.find((x) => names.includes(itemOf(x)));
   if (!g) return null;
   const coin = { exalted: "ex", chaos: "chaos", divine: "div" }[g.coin];
   const plan = g.amount ? `planned at ${g.amount} ${coin}` : "";

@@ -3,6 +3,7 @@
 import { computed, reactive, shallowRef, watch } from "vue";
 import { createGlobalState } from "@vueuse/core";
 import { ITEM_BY_REF, UNIQUE_NS_NAMES } from "@/assets/data";
+import { itemOf } from "./goals";
 import { AppConfig, saveConfig } from "../Config";
 import { Host } from "../background/IPC";
 import { usePoeninja } from "../background/Prices";
@@ -98,11 +99,17 @@ export const useLoot = createGlobalState(() => {
             w.name === g.name && (g.rarity === "Unique" || w.base === g.base),
         ),
     );
-    const uniques = left.flatMap((g) =>
-      g.rarity === "Unique"
-        ? (ITEM_BY_REF("UNIQUE", g.name)?.[0]?.unique?.base ?? [])
-        : [],
-    );
+    const baseOfUnique = (name: string) =>
+      ITEM_BY_REF("UNIQUE", name)?.[0]?.unique?.base ?? [];
+    // what you save up for can drop as well
+    const goals = cfg.value.goals
+      .map(itemOf)
+      .filter((n) => !cfg.value.worn.some((w) => w.name === n));
+    const uniques = [
+      ...left.filter((g) => g.rarity === "Unique").map((g) => g.name),
+      ...goals,
+    ].flatMap(baseOfUnique);
+    const listed = goals.filter((n) => ITEM_BY_REF("ITEM", n)?.length);
     // white belts for Orbs of Chance have a price of their own
     const chance = chanceBases();
     const bases = left.flatMap((g) =>
@@ -112,6 +119,7 @@ export const useLoot = createGlobalState(() => {
       uniques: [...new Set(uniques)].sort(),
       bases: [...new Set(bases)].sort(),
       ...(loot.value.crafts && { crafts: loot.value.crafts }),
+      ...(listed.length && { listed: [...new Set(listed)].sort() }),
     };
   });
   const short = computed(() => resNeeds(cfg.value));
@@ -523,7 +531,10 @@ export function keepFilter() {
     // you may still be picking pieces
     if (
       cfg.value.loot.gear &&
-      (build || cfg.value.loot.crafts) &&
+      (build ||
+        cfg.value.loot.crafts ||
+        cfg.value.goals.length ||
+        saved.wanted) &&
       saved.wanted !== wantedKey.value
     ) {
       return {

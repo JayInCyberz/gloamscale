@@ -234,12 +234,13 @@ const ringText = computed(() =>
     : "",
 );
 const wantedText = computed(() => {
-  const { uniques, bases, crafts } = wanted.value;
+  const { uniques, bases, crafts, listed } = wanted.value;
   return [
     uniques.length && `uniques on ${uniques.join(", ")}`,
     bases.length && `white bases of item level 80 or more: ${bases.join(", ")}`,
     crafts &&
       `white bases you picked to craft on, of item level ${crafts.level} or more: ${crafts.bases.join(", ")}`,
+    listed && `what you save up for: ${listed.join(", ")}`,
   ]
     .filter(Boolean)
     .map((t, i) => (i ? `Also ${t}.` : `For your build too: ${t}.`))
