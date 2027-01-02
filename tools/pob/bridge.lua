@@ -535,10 +535,12 @@ end
 -- ---------------------------------------------------------------- commands
 
 local base = {}
+--- damage counted along with what it takes to kill you, which is asked for next
+local aside = {}
 local DO = {}
 
 function DO.open(a)
-	base = {}
+	base, aside = {}, {}
 	loadBuildFromXML(a.xml, "Gloamscale")
 	if a.enemy then
 		build.configTab.input.enemyIsBoss = a.enemy
@@ -587,15 +589,24 @@ end
 local function each(a, change, hurt)
 	local was, name = now(a, hurt)
 	local out = {}
+	local what = table.concat({ tostring(change), a.group, a.active, a.set or 0, a.minions or 1 }, "/")
 	for i, x in ipairs(a.list) do
 		out[i] = false
+		local key = what .. dkjson.encode(x)
 		local back, with
-		if was > 0 then back, with = change(x, a.group) end
+		if not hurt and aside[key] then
+			out[i] = aside[key]
+		elseif was > 0 then back, with = change(x, a.group) end
 		if back then
 			local env = work(a.group, a.active, a.set, with, hurt)
 			back()
 			-- a gem can bring a skill of its own; only the same one can be compared
-			if env and hurt then out[i] = tough(env) / was - 1
+			if env and hurt then
+				out[i] = tough(env) / was - 1
+				local hits, skill = now(a, false)
+				if hits > 0 and env.player.mainSkill.activeEffect.grantedEffect.name == skill then
+					aside[key] = both(env, a.minions) / hits - 1
+				end
 			elseif env and env.player.mainSkill.activeEffect.grantedEffect.name == name then out[i] = both(env, a.minions) / was - 1 end
 		end
 	end

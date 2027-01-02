@@ -88,6 +88,14 @@ function guessOf(
   );
 }
 
+/** the guesses stand until you change: this runs again with every answer */
+let guessed = { you: "", all: new Map<string, Gain | null>() };
+function guesses(cfg: GloamConfig) {
+  const you = JSON.stringify(meOf(cfg));
+  if (guessed.you !== you) guessed = { you, all: new Map() };
+  return guessed.all;
+}
+
 export function rankUniques(
   cfg: GloamConfig,
   priceOf: (name: string, base: string) => number | null,
@@ -99,6 +107,12 @@ export function rankUniques(
   unseen: string[];
 } {
   let left = 0;
+  const known = guesses(cfg);
+  const guess = (slot: string, u: Unique, item: ParsedItem): Gain | null => {
+    const key = `${slot}/${u.name}/${u.base}`;
+    if (!known.has(key)) known.set(key, guessOf(cfg, slot, item));
+    return known.get(key) ?? null;
+  };
   const unseen: string[] = [];
   const code = Boolean(cfg.character?.code);
   const names = new Set(cfg.worn.map((w) => w.name));
@@ -119,9 +133,7 @@ export function rankUniques(
         if (!code && hasCatch(u.explicits)) return [];
         const read = readOf(u);
         if (!read || !slotsFor(read.item, cfg).includes(slot)) return [];
-        return [
-          { u, ex, text: read.text, guess: guessOf(cfg, slot, read.item) },
-        ];
+        return [{ u, ex, text: read.text, guess: guess(slot, u, read.item) }];
       },
     );
     // trying them all on would take minutes: the likeliest by their plain mods,

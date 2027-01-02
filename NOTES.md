@@ -1,3 +1,8 @@
+**1.311: Faster answers**
+
+- The button under What to fix that tries runes, catalysts, sure mods, uniques, crafts and the amulet point is done in less than half the time, with the same answers (57 seconds became 23 in our test copy). "Find the best list" is faster too.
+- Saving a setting no longer resets three things that have nothing to do with it: the sliders listed under Priorities, points marked on the passive tree, and the worked-out build in the planner.
+
 **1.310: Keep your shopping list**
 
 - "What to buy with your money" has a button "Keep this list": everything on it goes under Upgrade goals in the same order, with its slot and price, to tick off with "Bought it" as you go. Once you read your gear in and wear a unique from the list, its line says so.
