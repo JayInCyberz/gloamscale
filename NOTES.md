@@ -1,3 +1,7 @@
+**1.370: The castle farm waits for the endgame story**
+
+- "Beckoned Warlords, for signets" under Where to farm now waits until the endgame story is done up to Sevira. Press "I have beaten Sevira" there, or tick her under League challenges, and it counts. Until then Home and the evening plan don't send you to it.
+
 **1.369: Mods your skills run on are no longer called bad**
 
 - The Item page no longer calls a mod "bad" for you when one of your skills runs on it: Glory generation, stronger Remnants, maximum Darkness and the Shade limit for Eclipse, cooldown recovery for Shroud. It says what the mod does for that skill.

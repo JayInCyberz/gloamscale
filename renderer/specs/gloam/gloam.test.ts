@@ -1088,7 +1088,11 @@ describe("farms and tablets", () => {
     expect(near.every((p) => !p.blockers.includes("a bigger budget"))).toBe(
       true,
     );
-    const picks = rankFarms({ tier: 16, res, budgetEx: 1e5, toEx });
+    const all = { tier: 16, res, budgetEx: 1e5, toEx };
+    // the castles open after the story
+    const shut = rankFarms(all).filter((p) => p.blockers.length);
+    expect(shut.map((p) => p.farm.id)).toEqual(["warlords"]);
+    const picks = rankFarms({ ...all, done: ["ch-sevira"] });
     expect(picks.every((p) => !p.blockers.length)).toBe(true);
     expect(picks[0].farm.id).toBe("breach-cities");
   });

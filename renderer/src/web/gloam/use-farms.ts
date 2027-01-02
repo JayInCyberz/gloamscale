@@ -18,6 +18,7 @@ export const useFarms = createGlobalState(() => {
       res: needRes(cfg),
       budgetEx: cfg.budgetEx || 0,
       toEx,
+      done: cfg.atlas.done,
       rows: dbVersion.value ? listExchange() : [],
     });
   });

@@ -131,6 +131,14 @@
               />
             </button>
             <div v-if="open === p.farm.id" :class="$style.more">
+              <button
+                v-if="p.farm.after && !isBehind(p.farm.after.step)"
+                class="btn self-start"
+                data-test="behind"
+                @click="putBehind(p.farm.after.step)"
+              >
+                {{ p.farm.after.tick }}
+              </button>
               <p>
                 <b v-if="!p.farm.tablets.startsWith('No ')">Tablets. </b
                 >{{ p.farm.tablets }}
@@ -296,7 +304,7 @@ import ZoneNote from "./ZoneNote.vue";
 import { needRes } from "./style";
 import ItemArt from "@/web/ui/ItemArt.vue";
 import { computed, ref, toRef } from "vue";
-import { AppConfig } from "../Config";
+import { AppConfig, saveConfig } from "../Config";
 import { usePoeninja } from "../background/Prices";
 import AtlasView from "./AtlasView.vue";
 import EndgameView from "./EndgameView.vue";
@@ -348,6 +356,14 @@ const sells = computed(() => {
     ? sellsNow(farm, listExchange(), divine)
     : { best: [], scraps: 0 };
 });
+/** the same ticks as on the endgame paths and the league challenges */
+const isBehind = (step: string) =>
+  (AppConfig().gloam.atlas.done ?? []).includes(step);
+function putBehind(step: string) {
+  const { atlas } = AppConfig().gloam;
+  atlas.done = [...(atlas.done ?? []), step];
+  saveConfig();
+}
 const cost = (p: FarmPick) =>
   p.startEx == null
     ? `${p.farm.start[0]} ${p.farm.start[1]}`
