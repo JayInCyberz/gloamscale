@@ -178,6 +178,7 @@
         </ul>
 
         <jewel-ranks />
+        <jewel-sure />
 
         <p v-if="thorns" class="mt-2 text-gray-400" data-test="thorns-jewels">
           Most of your damage comes from Thorns, which most rolls do nothing
@@ -332,6 +333,7 @@ import { THORNS } from "./what-adds";
 import { both, sayGain } from "./gains";
 import { wornGains } from "./jewel-gains";
 import JewelRanks from "./JewelRanks.vue";
+import JewelSure from "./JewelSure.vue";
 import AmuletPoint from "./AmuletPoint.vue";
 import CatalystRanks from "./CatalystRanks.vue";
 import GemQuality from "./GemQuality.vue";

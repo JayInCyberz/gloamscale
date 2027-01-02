@@ -371,6 +371,7 @@
         />
         <jewel-lines v-if="isPlainJewel(item)" :item="item" />
         <augment-fit :name="item.info.refName" />
+        <jewel-sure :name="item.info.refName" />
         <material-fit :name="item.info.refName" />
         <orb-fit :name="item.info.refName" />
         <gem-orb-fit :name="item.info.refName" />
@@ -682,6 +683,7 @@
           >
             Log a craft on this
           </button>
+          <jewel-sure v-if="nextJewel" :item="item" />
         </section>
       </div>
     </div>
@@ -843,6 +845,7 @@ import { bossBehind } from "../gloam/bosses";
 import { sayUnidentified } from "../gloam/unidentified";
 import JewelLines from "../gloam/JewelLines.vue";
 import JewelNext from "../gloam/JewelNext.vue";
+import JewelSure from "../gloam/JewelSure.vue";
 import KeyBox from "../gloam/KeyBox.vue";
 import { sayCombine } from "../gloam/combine";
 import { useNeeds } from "../gloam/use-needs";

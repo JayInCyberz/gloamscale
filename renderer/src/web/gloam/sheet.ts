@@ -155,12 +155,15 @@ export function spots(item: ParsedItem) {
     room === 3 && /^Item Class: Jewels$/m.test(item.rawText) ? 2 : Number(room);
   const of = (side: string) =>
     item.newMods.filter((m) => m.info.generation === side).length;
+  // Potent Liquid Contempt makes a place on one side
+  const more = (side: string) =>
+    item.rawText.includes(`+1 ${side} Modifier allowed`) ? 1 : 0;
   const p = of("prefix");
   const s = of("suffix");
   if (!(p + s)) return null;
   return {
-    prefixes: Math.max(0, max - p),
-    suffixes: Math.max(0, max - s),
+    prefixes: Math.max(0, max + more("Prefix") - p),
+    suffixes: Math.max(0, max + more("Suffix") - s),
     max,
     locked: Boolean(item.isCorrupted || item.isMirrored || item.isSanctified),
   };
