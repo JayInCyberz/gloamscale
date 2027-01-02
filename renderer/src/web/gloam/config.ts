@@ -389,6 +389,8 @@ export interface AtlasConfig {
   done?: string[];
   /** the league path you chose to work on, null = the app's pick */
   path?: string | null;
+  /** your faction and the Power of your last armies, the newest last */
+  war?: { side: string; armies: number[] };
 }
 
 export interface PriceAlert {

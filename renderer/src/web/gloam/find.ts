@@ -227,7 +227,7 @@ export function collect(s: FindInput): Hit[] {
       name: p.name,
       value: "",
       lines: [p.why, p.wait, ...p.choices.map((c) => `${c.ask} ${c.pick}`)],
-      also: `path endgame atlas ${p.where} ${p.choices.flatMap((c) => c.options.map((o) => o.n)).join(" ")}`,
+      also: `path endgame atlas ${p.id === "war" ? "commanders supplies army power warlords signets beacon stronghold " : ""}${p.where} ${p.choices.flatMap((c) => c.options.map((o) => o.n)).join(" ")}`,
       weight: 0.3,
       to: { tab: "farm", view: "paths" },
       show: p.id,
