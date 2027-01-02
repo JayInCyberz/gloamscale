@@ -1,4 +1,4 @@
-# Gloamscale 1.349
+# Gloamscale 1.350
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).
@@ -274,7 +274,7 @@ No flip is certain. An order can sit unfilled, and prices can turn while you wai
 **Character > Build > Gems and jewels** lists gem levels and supports worth buying, with the price and the reason. What helps most for its price comes first, what is over your budget last.
 
 - Supports come from the build you follow, or for the Eclipse Assassin from guides linked on the page. For other builds they are the ones that add the most damage, or the ones the game itself suggests while that isn't known.
-- **Supports by damage** tries every support that fits a skill in your own build: what it adds in a free socket, and in place of the support that does the least. It counts damage only, so read what a support does before you buy it. Lineage supports are marked "one of a kind".
+- **Supports by damage** tries every support that fits a skill in your own build: what it adds in a free socket, and in place of the support that does the least. Those that make the skill wait for something, stop it from freezing or take its area away stand in a list of their own, with what they change. Lineage supports are marked "one of a kind".
 - When a skill may have no free socket, it adds the price of the Jeweller's Orb.
 - It counts your jewel sockets, finds the empty ones, and names the jewel to replace first. **Find one** searches the trade site once, for a jewel with rolls you can use.
 - **Which rolls are best for me?** tries every roll of a new Emerald, Sapphire and Ruby on your build, for damage and for survival. To roll one yourself, each jewel says how many tries it takes on average to beat your weakest one, what that costs, and when to go on or take the next one. If a finished one costs less, buy that.

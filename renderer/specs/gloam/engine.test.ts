@@ -734,6 +734,27 @@ describe("the damage engine", () => {
       );
     const BASE = 241.7247305302;
 
+    it("counts Execute for the last 35% of an enemy's life", () => {
+      const swap = (states: string[]) => {
+        const { skills } = pob.ask({
+          ...{ do: "open", xml: full, worn: [], enemy: "Pinnacle", states },
+        });
+        const s = named(skills, "Shadow Assault");
+        const at = { group: s.group, active: s.active };
+        const [more] = pob.ask({
+          ...{ do: "gems", ...at, list: [{ on: "Execute III" }] },
+        });
+        return { own: s.own, more: more as number };
+      };
+      const low = swap(["conditionEnemyLowLife"]);
+      const all = swap([]);
+      // here the enemy is on low life all the time
+      expect(low.more).toBeGreaterThan(0.29);
+      const before = 0.65 / all.own + 0.35 / low.own;
+      const after = 0.65 / all.own + 0.35 / (low.own * (1 + low.more));
+      expect(all.more).toBeCloseTo(before / after - 1, 6);
+      expect(all.more).toBeGreaterThan(0.08);
+    });
     it("changes them as the real Path of Building does", () => {
       const s = start(full);
       expect(s.own).toBeCloseTo(BASE, 6);

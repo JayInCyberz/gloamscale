@@ -17,6 +17,9 @@
       {{ withWeapons(fact) }}
     </p>
     <p v-if="WAITS[name]" class="text-gray-300">{{ WAITS[name] }}.</p>
+    <p v-for="c in catches" :key="c" class="text-ember-400" data-test="catch">
+      {{ c }}
+    </p>
     <p v-if="alone" class="text-gray-300">
       The app didn't try it on your skills, because it only works where no other
       support is.
@@ -89,7 +92,8 @@ import {
   toSwap,
 } from "./full-damage";
 import { signed } from "./gains";
-import { buyOf, suggestedFor, textOf, WAITS } from "./gems";
+import { buyOf, suggestedFor, textOf } from "./gems";
+import { catchOf, WAITS } from "./support-catch";
 import { AT_20 } from "./quality-data";
 import { uncutFor } from "./spirit-gems";
 import { factsOf, mySkills, withWeapons } from "./style";
@@ -109,6 +113,9 @@ const cut = computed(() =>
 );
 const cutEx = computed(() => itemEx(cut.value));
 const alone = computed(() => /no other Support Gems/.test(does.value));
+const catches = computed(() =>
+  fact.value ? [] : catchOf(cfg.value, props.name),
+);
 const wants = computed(() => suggestedFor(props.name, cfg.value));
 /** a skill gem next to the one you have */
 const mineNow = computed(() => {
@@ -151,7 +158,7 @@ const rows = computed(() => {
   if (tried.includes(undefined)) return undefined;
   return mine.flatMap((s, i) => {
     if ((tried[i] ?? 0) <= SOME) return [];
-    const off = toSwap(supportsOf(cfg.value, s))?.name;
+    const off = toSwap(cfg.value, s, supportsOf(cfg.value, s))?.name;
     return [
       {
         key: `${s.group}.${s.active}`,

@@ -244,8 +244,9 @@ describe("the support to give up for another", () => {
       { name: "Culling Strike II", more: 0 },
       { name: "Meat Shield II", more: -0.4 },
     ];
-    expect(toSwap(own)?.name).toBe("Culling Strike II");
-    expect(toSwap(own.slice(2))).toBeUndefined();
+    const skill = { gem: "Raise Zombie" } as never;
+    expect(toSwap(cfg, skill, own)?.name).toBe("Culling Strike II");
+    expect(toSwap(cfg, skill, own.slice(2))).toBeUndefined();
   });
 });
 

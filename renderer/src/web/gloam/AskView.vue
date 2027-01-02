@@ -243,6 +243,7 @@ import {
   pickSkill,
   sayTrouble,
   skillsOf,
+  safeOnes,
   supportsFor,
   vitalsOf,
 } from "./full-damage";
@@ -329,7 +330,7 @@ const supports = computed(() => {
   const all = supportsFor(cfg.value, skill.value);
   return all === undefined
     ? undefined
-    : worthHaving(all ?? [])
+    : worthHaving(safeOnes(cfg.value, skill.value, all ?? []))
         .filter((s) => !s.lineage)
         .slice(0, 5)
         .map((s) => s.name);

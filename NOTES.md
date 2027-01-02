@@ -1,3 +1,12 @@
+**1.350: Supports that would break your build**
+
+- **Supports by damage** has two lists now. First those that only add damage; then those that change how the skill works, each with its catch in plain words: "You can't use the skill until other melee hits built up 12 Combo" (Garukhan's Resolve), "The skill costs 50 Glory a use" (Zerphi's Infamy), "You can only use the skill after moving 10 metres" (Hit and Run), "Its hits can't freeze, shock or ignite any more, which your Herald of Ice counts on" (Elemental Focus). Before, they stood at the top with nothing but their damage.
+- What to fix, Gems and jewels, the Build planner and "What's wrong?" no longer suggest supports with such a catch, unless the build you follow, or a guide for the Eclipse Assassin, has it on that skill. The Item page of a support says the catch too.
+- **Execute** counts for the last 35% of an enemy's life. It used to say "no damage", so it was always the first one to give up.
+- A support that the rest of your build hangs on is never the one to give up, such as Embitter when Herald of Ice needs frozen enemies.
+- Inexorable Critical is no longer recommended by its damage: that number counts ten seconds without a critical hit.
+- A support that makes the skill cost more mana says how much.
+
 **1.349: A missing attribute goes to your empty slot**
 
 - When something you use is short of an attribute and a slot is empty that can bring it (gloves for Dexterity, a helmet for Intelligence, a belt for Strength, or a ring or amulet), What to fix asks the piece for that slot for it. Before, it offered to replace a ring you wear and the search for the empty slot left the attribute out.

@@ -780,10 +780,24 @@ local function now(a, hurt)
 	end
 	return base[key][1], base[key][2]
 end
+--- The last part of every fight is against an enemy on low life, which the supports
+--- named Execute wait for: this share of its life
+local LAST = 0.35
+--- is one of those put in or taken out, and isn't it counted as so all the time?
+local function dying(x)
+	return not build.configTab.input.conditionEnemyLowLife and dkjson.encode(x):find('"Execute I') ~= nil
+end
+--- The same once the enemy is on low life
+local function atLast(a, with)
+	local back = state("conditionEnemyLowLife")
+	local env = work(a.group, a.active, a.set, with)
+	back()
+	return env and both(env, a.minions) or 0
+end
 --- `change` puts something on and gives back what undoes it
 local function each(a, change, hurt)
 	local was, name = now(a, hurt)
-	local out = {}
+	local out, wasLast, ends = {}, nil, nil
 	local what = table.concat({ tostring(change), a.group, a.active, a.set or 0, a.minions or 1 }, "/")
 	for i, x in ipairs(a.list) do
 		out[i] = false
@@ -791,18 +805,31 @@ local function each(a, change, hurt)
 		local back, with
 		if not hurt and aside[key] then
 			out[i] = aside[key]
-		elseif was > 0 then back, with = change(x, a.group) end
+		elseif was > 0 then
+			local last = (change == socket or change == together) and dying(x)
+			wasLast = last and not hurt and (wasLast or atLast(a)) or wasLast
+			back, with = change(x, a.group)
+			ends = last
+		end
 		if back then
 			local env = work(a.group, a.active, a.set, with, hurt)
+			local nowLast = ends and not hurt and atLast(a, with)
 			back()
 			-- a gem can bring a skill of its own; only the same one can be compared
 			if env and hurt then
 				out[i] = tough(env) / was - 1
 				local hits, skill = now(a, false)
-				if hits > 0 and env.player.mainSkill.activeEffect.grantedEffect.name == skill then
+				if hits > 0 and not ends and env.player.mainSkill.activeEffect.grantedEffect.name == skill then
 					aside[key] = both(env, a.minions) / hits - 1
 				end
-			elseif env and env.player.mainSkill.activeEffect.grantedEffect.name == name then out[i] = both(env, a.minions) / was - 1 end
+			elseif env and env.player.mainSkill.activeEffect.grantedEffect.name == name then
+				local is = both(env, a.minions)
+				out[i] = is / was - 1
+				-- by the time the whole enemy takes, not by the damage alone
+				if nowLast and nowLast > 0 and is > 0 and wasLast > 0 then
+					out[i] = ((1 - LAST) / was + LAST / wasLast) / ((1 - LAST) / is + LAST / nowLast) - 1
+				end
+			end
 		end
 	end
 	return out
