@@ -32,9 +32,10 @@ History: 1.1 to 1.156 this project, 1.157 to 1.181 the Duet session, from 1.182 
 
 ## Where it stands
 
-- **This version:** 1.260, Full audit, part two: buttons that wait look like it.
-- **Last published:** 1.247 (1 January 2027). Later ones wait for Jay.
+- **This version:** 1.261, Ctrl + 9 reads gems and jewels beside the open character panel.
+- **Last published:** 1.258 (2 January 2027). Later ones wait for Jay.
 - **Half built:** nothing.
 - **Also at work:** a second thread builds "Fix what my build lacks", a box to type a problem into. It merges on its own.
-- **Never checked:** anything on Windows or in the running game. All checks are on Linux.
+- **Audited on 2 January 2027:** every feature in the README was used in the packaged app, with real key presses over a stand-in game window.
+- **Never checked:** anything on Windows or in the running game, and live trade searches. All checks are on Linux.
 - **Next ideas:** go through the next balance patch on the day it lands, the enchantment lists in `vaal.ts` too.
