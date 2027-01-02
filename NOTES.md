@@ -1,3 +1,10 @@
+**1.379: Liquid Emotions and bones on your jewels**
+
+- Liquid Emotions on jewels: each takes one mod of a rare jewel out at random and puts a sure one on. Gems and jewels lists which of them does most for your build, with today's prices, and what the best one would do to the jewels you wear.
+- Copy a rare jewel and the Item page says what each Liquid Emotion would do to it on average, and how often it comes out better. Copy a Liquid Emotion and it says what it puts on each jewel.
+- The mods that only a Preserved Cranium can bring to a jewel are in the list too, those that help your build first, so you know which one to take at the Well of Souls.
+- A jewel with "+1 Suffix Modifier allowed" counts as having that place free.
+
 **1.378: Mods that keep each other off an item**
 
 - An item holds one mod of each family, and the game's families are wider than the app thought: "+# to Level of all Melee Skills" on a dagger keeps off a Perfect Essence of Battle, and reduced chill duration on boots keeps off reduced shock and freeze duration. Craft a piece, the steps on the Item page, the Exalted Orb tips and the Build planner all go by the game's own families now.
