@@ -95,7 +95,8 @@ export const useOffers = createGlobalState(() => {
     steps.value.flatMap((s) => {
       // the orb for its socket is part of the price
       const ex = costOf({ ...s, count: 1 }, itemEx);
-      if (!ex || !s.gains.length) return [];
+      const damage = s.id.startsWith("rune-") ? (s.more ?? null) : null;
+      if (!ex || (!s.gains.length && !damage)) return [];
       // named for a piece of yours already, with all it does
       if (
         !cfg.value.character?.code &&
@@ -103,11 +104,13 @@ export const useOffers = createGlobalState(() => {
       )
         return [];
       const n = s.count ?? 1;
-      const survival = survivalOf(me.value, {
-        res: Object.fromEntries(
-          s.gains.map((g) => [g.el, (g.to - g.from) / n]),
-        ),
-      });
+      const survival = s.gains.length
+        ? survivalOf(me.value, {
+            res: Object.fromEntries(
+              s.gains.map((g) => [g.el, (g.to - g.from) / n]),
+            ),
+          })
+        : null;
       // "rune-Boots-0"
       const slot = s.id.split("-")[1] ?? "";
       return [
@@ -117,7 +120,7 @@ export const useOffers = createGlobalState(() => {
           name: s.buy!,
           price: fmtEx(ex),
           ex,
-          gain: { damage: null, survival },
+          gain: { damage, survival, whole: damage != null },
           about: s.also ? `with ${aOrAn(s.also)} for the socket` : "",
         },
       ];
