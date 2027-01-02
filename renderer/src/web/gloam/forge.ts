@@ -191,7 +191,9 @@ export function forgedUnique(text: string, base: string, f: UniqueForge) {
   return lines.join("\n");
 }
 export const sayCosts = (f: UniqueForge) =>
-  f.costs.map((c) => (c.n > 1 ? `${c.n} ${c.name}` : c.name)).join(", ");
+  f.costs
+    .map((c) => (c.n > 1 ? `${c.n.toLocaleString("en-US")} ${c.name}` : c.name))
+    .join(", ");
 /** "cold damage none to 30-56; without: …; with: …" */
 export const sayForm = (f: UniqueForge) =>
   [

@@ -1,3 +1,7 @@
+**1.384: Remake a unique and sell**
+
+- **Remake a unique and sell.** Market, Flips names uniques whose remade form is listed for clearly more than the plain one, its Crest and the Verisium together cost, with what goes in, what it brings, and links to the offers of both. It needs at least 25% and 3 exalted over, and only counts when the price list has a price for both forms. These are averages of what sellers ask, so the page tells you to look at the cheapest remade offers first.
+
 **1.383: Uniques to buy and remake**
 
 - **Uniques to buy and remake.** Most for your money and "Find the best list" under What to fix also try each unique as it comes off the Verisium Anvil, with the Crest and the Verisium in the price. So a cheap unique that only gets good there is found, such as a Goldrim with Runic Ward. This needs your build's code.
