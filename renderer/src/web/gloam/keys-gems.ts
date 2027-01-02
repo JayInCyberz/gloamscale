@@ -2,6 +2,7 @@
 // character. Both used to come with nothing but a price.
 import { ItemCategory, ParsedItem } from "@/parser";
 import { LOGBOOK } from "./bosses";
+import type { Buy } from "./gems";
 import { attrsShort, type GloamConfig } from "./build";
 import { statsNow } from "./char-sheet";
 import { SPIRIT_GEMS } from "./spirit-gems";
@@ -12,10 +13,18 @@ import { aOrAn } from "./words";
 
 type PriceEx = (name: string) => string;
 
-function sayGem(name: string, cfg: GloamConfig, level: number): string {
+function sayGem(
+  name: string,
+  cfg: GloamConfig,
+  level: number,
+  buys: Pick<Buy, "buy" | "title" | "what">[],
+): string {
   const m = /^Uncut (Skill|Spirit|Support) Gem \(Level (\d+)\)$/.exec(name);
   if (!m) return "";
   const [, kind, n] = m;
+  const mine = buys.filter((b) => b.buy === name);
+  if (kind === "Support" && mine.length)
+    return `Keep it for yourself: it cuts ${listed(mine.slice(0, 2).map((b) => b.title))}. ${mine[0].what}`.trim();
   if (kind === "Support")
     return `It cuts a support gem of level ${n} or lower.`;
   const to = Number(n);
@@ -23,13 +32,11 @@ function sayGem(name: string, cfg: GloamConfig, level: number): string {
   if (from > level)
     return `A level ${to} gem needs character level ${from}, and you are ${level}. Until then it does nothing for you.`;
   const main = mainSkill(cfg);
-  const lifts = mySkills(cfg)
-    .filter(
-      (s) =>
-        s.level > 0 &&
-        s.level < to &&
-        SPIRIT_GEMS.has(s.name) === (kind === "Spirit"),
-    )
+  const known = mySkills(cfg).filter(
+    (s) => s.level > 0 && SPIRIT_GEMS.has(s.name) === (kind === "Spirit"),
+  );
+  const lifts = known
+    .filter((s) => s.level < to)
     .sort(
       (a, b) =>
         Number(b.name === main) - Number(a.name === main) || a.level - b.level,
@@ -40,10 +47,14 @@ function sayGem(name: string, cfg: GloamConfig, level: number): string {
         "Dex" in stats ? attrsShort(gemAttrs(s.name, to), stats) : [];
       return `${s.name} (now ${s.level}${lack.length ? `, needs ${listed(lack.map((l) => `${l.more} more ${l.name}`))} first` : ""})`;
     });
-  if (cfg.character?.skills.length || lifts.length)
-    return lifts.length
-      ? `It would lift one of yours to level ${to}: ${listed(lifts)}.`
-      : `All your ${kind.toLowerCase()} gems are at level ${to} or higher, so it is one to sell.`;
+  if (lifts.length)
+    return `It would lift one of yours to level ${to}: ${listed(lifts)}.`;
+  const gems = `${kind.toLowerCase()} gem${known.length === 1 ? "" : "s"}`;
+  // a character made from your gear holds only the gems you read in
+  if (cfg.character && cfg.character.made == null && known.length)
+    return `All your ${kind.toLowerCase()} gems are at level ${to} or higher, so it is one to sell.`;
+  if (known.length)
+    return `The ${gems} you read in ${known.length === 1 ? "is" : "are"} at level ${to} or higher. Keep it if another of yours is lower, else sell it.`;
   return `It cuts a new skill, or lifts one you have to level ${to}. At level ${level} you can use it.`;
 }
 
@@ -74,6 +85,8 @@ export function sayKeyOrGem(
   cfg: GloamConfig,
   level: number,
   priceOf: PriceEx,
+  /** the gems your build wants next, from gems.ts */
+  buys: Pick<Buy, "buy" | "title" | "what">[] = [],
 ) {
   const name = item.info.refName;
   if (item.category === ItemCategory.Relic) return sayRelic(item);
@@ -81,5 +94,5 @@ export function sayKeyOrGem(
     return "On the atlas, at a Logbook Expedition, it uncovers a stretch of ocean with Grand Expeditions in it. Their chests need no strong character.";
   return name === "Djinn Barya" || name === "Inscribed Ultimatum"
     ? sayTrial(item, priceOf)
-    : sayGem(name, cfg, level);
+    : sayGem(name, cfg, level, buys);
 }

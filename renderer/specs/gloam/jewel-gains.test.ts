@@ -92,6 +92,12 @@ describe("a jewel on your whole build", () => {
     });
     const alone = jewelFit(cfg([]), jewel("Emerald"))!;
     expect(sayJewel(alone)).toContain("You wear no jewel yet");
+    // made from the gear: the jewels just haven't been read in
+    const made = cfg([]);
+    made.character!.made = "A guide";
+    const guess = jewelFit(made, jewel("Emerald"), 2)!;
+    expect(guess).toMatchObject({ first: true, empty: 0, unread: true });
+    expect(sayJewel(guess)).toContain("Compare it with the weakest jewel");
   });
   it("keeps one for an empty socket, even below your weakest", () => {
     const c = cfg([worn("Strong", 4), worn("Weak", 3)]);
