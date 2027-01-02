@@ -1,4 +1,4 @@
-# Gloamscale 1.316
+# Gloamscale 1.317
 
 Price check, market, XP and build fit overlay for Path of Exile 2. Built on
 [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2).

@@ -93,7 +93,7 @@ import { askFor, coinsOf, sayAsk } from "./coins";
 import { emptySockets, isPlainJewel, jewelFit, sayJewel } from "./jewel-gains";
 import { linesOf, untagged } from "./line-gains";
 import { coinCall, isCoin } from "./prospero";
-import { listedFor } from "./goals";
+import { itemOf, listedFor } from "./goals";
 import { COIN, sayTrend, trendsOf } from "./trends";
 import { useCoins } from "./use-coins";
 import { useCombos } from "./use-combos";
@@ -896,16 +896,22 @@ export const useLive = createGlobalState(() => {
       took,
       cfg.gearRead ?? startGear(cfg.charId, cfg.worn),
     );
+    // you wear what you saved up for; the purse stays as you typed it
+    const done = cfg.goals.filter(
+      (g) => took.ok && one?.rarity === ItemRarity.Unique && itemOf(g) === name,
+    );
+    if (done.length) cfg.goals = cfg.goals.filter((g) => !done.includes(g));
     const left = stillToRead(cfg.worn);
+    const next = left.length
+      ? `Still to read: ${inText(left, 3)}`
+      : (cfg.gearRead?.changed ?? 0) > (cfg.sheet?.at ?? Infinity)
+        ? `Now ${cfg.sheetKey} on your character panel, for the new resistances.`
+        : "Every slot is read in";
     gear.value = {
       say: took.say,
       tone: took.ok ? "good" : "low",
       was: "was" in took ? took.was : undefined,
-      note: left.length
-        ? `Still to read: ${inText(left, 3)}`
-        : (cfg.gearRead?.changed ?? 0) > (cfg.sheet?.at ?? Infinity)
-          ? `Now ${cfg.sheetKey} on your character panel, for the new resistances.`
-          : "Every slot is read in",
+      note: done.length ? `It is off your list now. ${next}` : next,
     };
     // the tag is on the screen, and the page shows it now
     saveConfig({ now: true });
