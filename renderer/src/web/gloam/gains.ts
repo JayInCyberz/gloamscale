@@ -399,6 +399,8 @@ export interface Bid {
   link?: string;
   /** the mods, or what to do with it */
   about: string;
+  /** the item, where `name` says more than that: "4 × Flesh Catalyst" */
+  item?: string;
   /** made, not bought: the base to start on */
   craft?: string;
   /** how the damage engine puts it on */

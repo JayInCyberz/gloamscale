@@ -186,11 +186,14 @@ export function errandOf(
 
 /** "2 × Greater Storm Rune" is two of one item */
 export const itemOf = (g: Goal) => g.name.replace(/^\d+ × /, "");
+/** "Uncut Support Gem (Level 3) + Greater Jeweller's Orb" is two things to get */
+export const PLUS = " + ";
+export const itemsOf = (g: Goal) => itemOf(g).split(PLUS);
 
 /** What you wrote down for something you save up for: "Helmet, planned at 1.5 ex";
  * null when it isn't on the list */
 export function listedFor(goals: Goal[], names: string[]): string | null {
-  const g = goals.find((x) => names.includes(itemOf(x)));
+  const g = goals.find((x) => itemsOf(x).some((n) => names.includes(n)));
   if (!g) return null;
   const coin = { exalted: "ex", chaos: "chaos", divine: "div" }[g.coin];
   const plan = g.amount ? `planned at ${g.amount} ${coin}` : "";

@@ -66,6 +66,10 @@ describe("the tag on something you save up for", () => {
     );
     expect(listedFor(list, ["Mageblood"])).toBe("Planned at 300 div");
     expect(listedFor(list, ["Felt Cap"])).toBeNull();
+    const two = [
+      goal("Uncut Support Gem (Level 3) + Greater Jeweller's Orb", 6),
+    ];
+    expect(listedFor(two, ["Greater Jeweller's Orb"])).toBe("Planned at 6 ex");
   });
 });
 

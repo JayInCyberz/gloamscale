@@ -146,11 +146,14 @@ const SUPPORTS: Record<string, Support[]> = {
 };
 
 /** the orb that adds the next support socket; every skill starts with two */
-const ORB: Record<number, string> = {
+export const ORB: Record<number, string> = {
   2: "Lesser Jeweller's Orb",
   3: "Greater Jeweller's Orb",
   4: "Perfect Jeweller's Orb",
 };
+
+/** five supports is the most a skill can hold */
+export const MOST = 5;
 
 type Price = (name: string) => number | null;
 
@@ -208,7 +211,7 @@ export function worthHaving(list: SupportGain[]): SupportGain[] {
   });
 }
 /** the ones of a kind cost more than the rest of a build, so they are no advice */
-const cuttable = (list: SupportGain[]) =>
+export const cuttable = (list: SupportGain[]) =>
   worthHaving(list).filter((s) => !s.lineage);
 /** The character level a skill gem of this level asks for; 0 for a skill that
  * comes from an item or the ascendancy rather than a gem */
