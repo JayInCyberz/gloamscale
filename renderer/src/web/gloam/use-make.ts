@@ -11,6 +11,7 @@ import {
   staleSince,
   tune,
   tuneStats,
+  type Try,
 } from "./make-char";
 import { PobError } from "./pob";
 import { needRes, styleOf } from "./style";
@@ -40,22 +41,19 @@ export const useMake = createGlobalState(() => {
         style: styleOf(c),
       };
       let info = await makeCharacter(c, data, needs);
-      // then twice more, to bring it to the numbers on your panel
+      // then a few times more, to bring it to the numbers on your panel: one
+      // thing added often raises another, such as Intelligence your mana
       const bare = await tryOn(c, info);
-      if (bare) {
-        const first = tune(c, tuneStats(bare));
-        info = await makeCharacter(c, data, needs, first.lines);
-        const now = first.lines.length ? await tryOn(c, info) : null;
-        if (now)
-          info = await makeCharacter(
-            c,
-            data,
-            needs,
-            tune(c, tuneStats(bare), {
-              add: first.add,
-              gave: tuneStats(now),
-            }).lines,
-          );
+      const tries: Try[] = [];
+      let said = "";
+      for (let n = 0; bare && n < 4; n++) {
+        const { add, lines } = tune(c, tuneStats(bare), tries);
+        if (lines.join() === said) break;
+        said = lines.join();
+        info = await makeCharacter(c, data, needs, lines);
+        const now = n < 3 ? await tryOn(c, info) : null;
+        if (!now) break;
+        tries.push({ add, gave: tuneStats(now) });
       }
       // you may have turned to another character meanwhile
       if (cfg.value.charId !== who) return;

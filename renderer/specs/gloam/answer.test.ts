@@ -89,6 +89,31 @@ describe("the answer", () => {
     expect(second.title).toMatch(/Mana Regeneration Rate on your/);
   });
 
+  it("offers a support on a buff only while your Spirit covers it, and once", () => {
+    const buff = { name: "Ghost Dance", gem: "Ghost Dance", group: 2 };
+    const clarity = (spiritLeft: number) =>
+      answerFor({
+        cfg,
+        heard: hear("my mana runs out")[0],
+        skill,
+        opened: {
+          skills: [{ ...buff, supports: [] }],
+          stats: { spiritLeft },
+        } as unknown as Parameters<typeof answerFor>[0]["opened"],
+        vitals: (what) =>
+          what.gem && "on" in what.gem && what.gem.on?.startsWith("Clarity")
+            ? { ...base, manaRegen: 35 }
+            : base,
+        near: [],
+        mods,
+      }).rows.filter((r) => r.title.startsWith("Put Clarity"));
+    const rows = clarity(60);
+    expect(rows.length).toBeGreaterThan(0);
+    expect(new Set(rows.map((r) => r.id)).size).toBe(rows.length);
+    expect(rows[0].why).toMatch(/It takes \d0 Spirit\./);
+    expect(clarity(-58)).toEqual([]);
+  });
+
   it("waits for what isn't worked out yet", () => {
     const a = ask("my mana runs out", (what) =>
       Object.keys(what).length ? undefined : base,

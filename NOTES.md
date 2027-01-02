@@ -1,3 +1,10 @@
+**1.281: Spirit in the answers, and closer to your panel**
+
+- Fix: "What's wrong?" could show the same advice twice, when two tiers of one support both help.
+- Fix: "What's wrong?" offered a support for one of your buffs, such as Clarity II, without saying that it takes Spirit. It says how much now, and leaves it out when you don't have that Spirit.
+- Fix: the character made from your gear had a little more mana than your panel shows, because Intelligence added to it came on top. It is brought closer to all your panel's numbers now, and is made again once by itself.
+- "Lasts 935 s" under "My mana runs out too fast" reads "lasts over 5 minutes".
+
 **1.280: The free Spirit fix on Home**
 
 - When your buffs don't fit in your Spirit, "Leave out …" is a free step near the top of What to fix, and Home has it as "Free fix". It waits until your Spirit is read off your panel and your supports are named, so it never goes by a guess.

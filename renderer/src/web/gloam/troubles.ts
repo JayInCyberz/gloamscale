@@ -117,7 +117,8 @@ const MANA: Measure = {
   },
   say: (v) => {
     const t = manaFor(v);
-    return t < 1000 ? `lasts ${one(t)} s` : "never runs out";
+    if (t >= 1000) return "never runs out";
+    return t < 300 ? `lasts ${one(t)} s` : "lasts over 5 minutes";
   },
 };
 const POOL: Measure = {
