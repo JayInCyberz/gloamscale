@@ -475,6 +475,13 @@ describe("gem levels", () => {
       "Eclipse",
     ]);
     expect(raise(() => undefined)).toEqual(["Eclipse", "Shadow Assault"]);
+    // not one that needs attributes first and then does next to nothing
+    Object.assign(cfg.character!.stats, { Dex: 78, Int: 72 });
+    cfg.character!.skills[1].level = 18;
+    expect(raise((g) => (g === "Shadow Assault" ? 0.2 : 0))).toEqual([
+      "Shadow Assault",
+    ]);
+    expect(raise(() => 0.02)).toEqual([]);
   });
 });
 
