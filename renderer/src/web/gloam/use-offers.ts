@@ -36,6 +36,7 @@ import { loadLevels } from "./gem-levels";
 import { nextSupport } from "./support-next";
 import { PLUS } from "./goals";
 import { rankSure } from "./sure";
+import { rankForge, sayTrade } from "./forge";
 import { loadPieceData } from "./pieces";
 import { rankUniques, uniqueIn } from "./unique-fit";
 import { wornText } from "./open-item";
@@ -229,6 +230,11 @@ export const useOffers = createGlobalState(() => {
       ? rankSure(cfg.value, texts.value, itemEx, cfg.value.budgetEx || 1)
       : { rows: [], left: 0 },
   );
+  const forges = computed(() =>
+    trying.value && cfg.value.character?.code
+      ? rankForge(cfg.value, texts.value, itemEx, cfg.value.budgetEx || 1)
+      : { rows: [], left: 0 },
+  );
   const crafts = useCraftTries();
   const listed = shallowRef(false);
   loadPieceData()
@@ -248,6 +254,7 @@ export const useOffers = createGlobalState(() => {
       prisms.value.left +
       support.value.left +
       sure.value.left +
+      forges.value.left +
       (trying.value ? crafts.left.value : 0),
   );
   const small = computed((): Bid[] => {
@@ -386,6 +393,17 @@ export const useOffers = createGlobalState(() => {
             ]
           : [];
       }),
+      ...forges.value.rows.map((r): Bid => ({
+        id: `forge-${r.slot}`,
+        slot: `Runeforge your ${inText(r.slot)}`,
+        name: `${r.forge.amount} ${r.forge.metal}`,
+        price: `about ${fmtEx(r.ex)}`,
+        ex: r.ex,
+        gain: r.gain,
+        on: r.slot,
+        put: wear(r.slot, r.text),
+        about: `At the Verisium Anvil it keeps its mods and gets ${r.forge.then[3]} Runic Ward${r.forge.free ? "" : ` for ${sayTrade(r.forge)} on its base`}. It can't be undone, and not done after a Vaal Orb.`,
+      })),
       ...(best
         ? [
             <Bid>{

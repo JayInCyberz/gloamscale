@@ -88,7 +88,7 @@ export interface Sacrifice extends Raise {
 
 /** What another text on that piece does next to the one it has: undefined while it
  * is worked out, null where no number shows it */
-function weigher(cfg: GloamConfig, w: WornItem, text: string) {
+export function weigher(cfg: GloamConfig, w: WornItem, text: string) {
   const code = Boolean(cfg.character?.code);
   const guess = code ? null : guessOn(cfg, w, text);
   const on = (t: string) => {
