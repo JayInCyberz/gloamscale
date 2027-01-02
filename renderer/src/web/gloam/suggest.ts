@@ -552,11 +552,11 @@ function plan(
   const left = new Set(
     [...Object.keys(CATEGORY), ...HANDS].filter((slot) => !asked.has(slot)),
   );
-  // on a weak weapon, damage added to each hit beats all else a piece can bring
-  const flat = replaced ? addedDamage(cfg, left, runed, style, adds) : null;
-  for (let n = 0; n < (flat ? 5 : 4); n++) {
-    /** the first one goes to added damage, when there is such a step */
-    const added = n ? null : flat;
+  // on a weak weapon, damage beats all else a piece can bring
+  const sure = replaced ? sureDamage(cfg, left, runed, style, adds) : [];
+  for (let n = 0; n < (sure.length ? 5 : 4); n++) {
+    /** the first ones go to what the engine found much damage in */
+    const added = sure.at(n);
     let best:
       | { slot: string; delta: number; mods: ScoredMod[]; els: Element[] }
       | undefined;
@@ -599,14 +599,14 @@ function plan(
     const want = wantFor(slot, kind, els, rolls, style);
     const keep = keptAttrs(item, spare);
     want.must.push(...keep);
-    if (added) {
+    if (added?.any) {
       want.any = added.any;
       want.anyMin = 1;
     }
     out.push({
       id: `gear-${slot}`,
       group: "gear",
-      title: added
+      title: added?.any
         ? isPair(slot)
           ? `Get ${inText(slot)} with added damage`
           : `Get a ring with added damage in place of your ${inText(slot)}`
@@ -614,9 +614,9 @@ function plan(
           ? `Replace your ${inText(slot)}`
           : `Fill your empty ${inText(slot)} slot`,
       why: added
-        ? `One good roll of ${added.says} gives ${signed(added.more)} damage, with your whole build counted.`
+        ? `${added.says} ${signed(added.more)} damage, with your whole build counted.${added.any ? "" : ` ${whyWeak(item, slot)}`}`
         : whyWeak(item, slot),
-      because: added
+      because: added?.any
         ? `It is added to every hit, and everything else you have multiplies it.${sayKept(keep, item)}`
         : whyThisSlot(
             gains,
@@ -907,6 +907,8 @@ export interface Adds {
   level: (gem: string, level: number) => number | undefined;
   /** the same for one more mod on your gear */
   line?: (text: string) => number | undefined;
+  /** the same for a fair rare weapon of your level in that hand */
+  weapon?: (slot: string) => number | undefined;
   /** how to get under your Spirit; undefined when all fits or it isn't known */
   spirit?: SpiritTip;
 }
@@ -1377,14 +1379,42 @@ const ADDED: Array<[key: string, line: string, min: number]> = [
 ];
 /** from here on it goes before the resistances of a new piece */
 const MUCH = 0.25;
-/** The ring or gloves that have the least of it, when it helps you that much */
+interface Sure {
+  slot: string;
+  more: number;
+  says: string;
+  /** what to look for, when it isn't the usual for that slot */
+  any?: WantedStat[];
+}
+/** Weapons, and added damage on a ring or gloves, when they help you that much */
+function sureDamage(
+  cfg: GloamConfig,
+  left: Set<string>,
+  runed: Set<string>,
+  style: PlayStyle,
+  adds?: Adds,
+): Sure[] {
+  const hands = HANDS.filter((slot) => left.has(slot) && !runed.has(slot))
+    .filter((slot) =>
+      cfg.worn.some((w) => w.slot === slot && w.rarity !== "Unique"),
+    )
+    .map((slot) => ({
+      slot,
+      more: adds?.weapon?.(slot) ?? 0,
+      says: "A fair rare one for your level gives about",
+    }))
+    .filter((h) => h.more >= MUCH);
+  const flat = addedDamage(cfg, left, runed, style, adds);
+  return [...hands, ...(flat ? [flat] : [])].sort((a, b) => b.more - a.more);
+}
+/** The ring or gloves that have the least of it */
 function addedDamage(
   cfg: GloamConfig,
   left: Set<string>,
   runed: Set<string>,
   style: PlayStyle,
   adds?: Adds,
-) {
+): Sure | null {
   if (style.way !== "attack" || !adds?.line) return null;
   const tried = ADDED.map(([key, line, min]) => ({
     stat: { key, label: STAT_LABELS[key], min },
@@ -1403,7 +1433,7 @@ function addedDamage(
   return {
     slot: spot.slot,
     more: best.more,
-    says: best.stat.label.toLowerCase(),
+    says: `One good roll of ${best.stat.label.toLowerCase()} gives`,
     // the ones that do at least half as much
     any: tried.filter((t) => t.more >= best.more / 2).map((t) => t.stat),
   };

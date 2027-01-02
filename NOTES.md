@@ -1,3 +1,7 @@
+**1.285: What a fair weapon would do for you**
+
+- What to fix tries a fair rare weapon of your level in each hand, on your whole build, and says what it would do: "gives about +224% damage". A weapon that gives 25% or more goes before boots, helmet and the like. Before, the order went by how well your mods rolled.
+
 **1.284: Rings and gloves with added damage**
 
 - What to fix has a new kind of step: "Get a ring with added damage" (or gloves). It comes first among the pieces when one good roll of added damage would give you 25% more damage or more, worked out for your whole build. It names the kinds of damage that do most for you, and "Find one" searches for them together with the resistance you need. It went only by resistances, life and weapons before.

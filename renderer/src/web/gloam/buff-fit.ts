@@ -2,6 +2,7 @@
 // each, and each support that takes Spirit, is switched off on your build, and the
 // ways that free enough are compared.
 import type { GloamConfig } from "./config";
+import { fairWeapon } from "./fair-weapon";
 import { addsOf, pickSkill, skillsOf, withoutBuffs } from "./full-damage";
 import type { Gain } from "./gains";
 import { SUPPORT_SPIRIT } from "./gem-data";
@@ -143,5 +144,6 @@ function spiritTip(cfg: GloamConfig): SpiritTip | undefined {
 /** What the engine adds to the steps of What to fix */
 export const helpOf = (cfg: GloamConfig): Adds => ({
   ...addsOf(cfg),
+  weapon: (slot) => fairWeapon(cfg, slot),
   spirit: spiritTip(cfg),
 });
