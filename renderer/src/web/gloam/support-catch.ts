@@ -7,10 +7,18 @@ import { SUPPORT_CATCH, SUPPORT_WHEN, type SupportCatch } from "./gem-data";
 import { SUPPORT_ROWS } from "./skill-data";
 import { factsOf, mySkills } from "./style";
 
+const CALLS =
+  "Every few seconds two ancestral spirits repeat your strike for half its damage, in spots around you. No number counts them, because nobody has shown how often they hit the same enemy. That strike is Empowered too, which Rakiata's Flow counts on";
 /** Supports the engine counts as nothing, since they wait for something it can't see */
 export const WAITS: Record<string, string> = {
   "Rakiata's Flow":
-    "Counts on Empowered hits only. With Eclipse, a Moon Dagger or a Crescent Dagger makes every ambushing strike one, and then it does far more",
+    "Counts on Empowered hits only. With Eclipse, a Moon Dagger or a Crescent Dagger makes every ambushing strike one, as Ancestral Crescendo does on Shadow Assault, and then it does far more",
+  // the game: "summon two ancestral spirits that Echo the Strike", and since 1.0.1
+  // they appear "in additional locations", as with Echoing Strikes
+  "Ancestral Crescendo":
+    "Two ancestral spirits repeat each Final Strike for half its damage, in spots around you. No number counts them, because nobody has shown how often they hit the same enemy. It also makes that strike Empowered, which Rakiata's Flow counts on",
+  "Ancestral Call I": CALLS,
+  "Ancestral Call II": CALLS,
 };
 const WHEN: Record<string, string> = {
   "enemy Frozen": "the enemy is frozen",
