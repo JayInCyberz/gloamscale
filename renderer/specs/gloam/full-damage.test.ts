@@ -8,6 +8,7 @@ import {
   lineAdds,
   minionsOf,
   pickSkill,
+  strongerThan,
   setSend,
   skillsOf,
   supportsFor,
@@ -142,6 +143,21 @@ describe("the damage of your whole build", () => {
       once: true,
     });
     expect(pickSkill([end, one], cfg)).toBe(one);
+  });
+
+  it("says when another skill does far more, unless you chose", () => {
+    const one = skill("Shadow Assault", { own: 100 });
+    const more = skill("Blade of Night", { own: 210 });
+    const near = skill("Whirling Blades", { own: 130 });
+    const once = skill("Shade Dash", { own: 900, once: true });
+    cfg.play = undefined as never;
+    expect(strongerThan(one, [near, once, more], cfg)).toEqual({
+      skill: more,
+      times: 2.1,
+    });
+    expect(strongerThan(one, [near, once], cfg)).toBeNull();
+    cfg.play = { main: "Shadow Assault" } as never;
+    expect(strongerThan(one, [more], cfg)).toBeNull();
   });
 
   it("counts as many minions as you said", () => {

@@ -63,6 +63,18 @@
             {{ num(Math.round(totalOf(skill, cfg))) }}
             <span class="text-base text-gray-400">{{ per(skill) }}</span>
           </p>
+          <p v-if="stronger" class="mt-1 max-w-xl text-gray-300">
+            {{ nameOf(stronger.skill) }} does {{ one(stronger.times) }} times as
+            much by these numbers. All advice in the app goes by one skill, so
+            pick that one if it is what you fight with.
+            <button
+              class="btn ml-1"
+              data-test="go-by-stronger"
+              @click="goBy(gemOf(stronger!.skill))"
+            >
+              Go by {{ nameOf(stronger.skill) }}
+            </button>
+          </p>
           <p v-if="skill.minion" class="mt-1 flex items-center gap-2">
             <label class="text-gray-400"
               >You have
@@ -220,6 +232,7 @@ import {
   nameOf,
   pickSkill,
   skillsOf,
+  strongerThan,
   totalOf,
   sayTrouble,
 } from "./full-damage";
@@ -252,6 +265,15 @@ const others = computed(() =>
   (opened.value?.skills ?? [])
     .filter((s) => s !== skill.value && totalOf(s, cfg.value) > 0)
     .sort((a, b) => totalOf(b, cfg.value) - totalOf(a, cfg.value)),
+);
+const stronger = computed(
+  () =>
+    skill.value &&
+    strongerThan(
+      skill.value,
+      others.value.filter((s) => mine.value.has(gemOf(s))),
+      cfg.value,
+    ),
 );
 const enemy = computed({
   get: () => enemyOf(cfg.value),
