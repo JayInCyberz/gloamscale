@@ -338,6 +338,8 @@
       </article>
     </section>
 
+    <league-challenges />
+
     <section data-test="for-good">
       <h3 class="font-poe-sc mb-1 text-lg text-gray-100">
         What you can't take back
@@ -357,6 +359,7 @@
 // Which endgame path to take, when, where and why
 import { whole } from "./words";
 import ItemArt from "@/web/ui/ItemArt.vue";
+import LeagueChallenges from "./LeagueChallenges.vue";
 import { computed, nextTick, shallowRef, toRef, watch } from "vue";
 import { AppConfig } from "../Config";
 import { type AtlasStep, pickFor, planFor, TREES } from "./atlas";
