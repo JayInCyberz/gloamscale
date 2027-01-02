@@ -8,10 +8,20 @@ import { engine, nameOf, pickSkill, skillsOf } from "./full-damage";
 import { sameWeights } from "./kit";
 import { playOf, styleOf } from "./style";
 
+/** raise it when the engine counts something new, so they are worked out anew */
+const RULES = 2;
 /** what the numbers were worked out for; another gives them anew */
 export const workedFor = (cfg: GloamConfig) => {
-  const { main, hard, enemy } = playOf(cfg);
-  return [cfg.character?.importedAt, main ?? "", hard, enemy ?? ""].join("|");
+  const { main, hard, enemy, shades, states } = playOf(cfg);
+  return [
+    cfg.character?.importedAt,
+    main ?? "",
+    hard,
+    enemy ?? "",
+    RULES,
+    shades ?? "",
+    (states ?? []).join(),
+  ].join("|");
 };
 /** the skills an Eclipse Assassin does damage with; the rest only sets them up */
 const HITTERS = ["Blade of Night", "Shadow Assault"];

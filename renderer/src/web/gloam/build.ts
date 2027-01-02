@@ -90,7 +90,7 @@ const RULES: Array<[string, string, RegExp, number, Demand]> = [
     "darkness",
     "Darkness / Shades",
     /\b(Darkness|Eclipse|Shade Limit)\b/,
-    30,
+    10,
     4,
   ],
   ["moveSpeed", "Movement speed", /^#% increased Movement Speed$/, 35, 9],
