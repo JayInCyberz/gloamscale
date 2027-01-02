@@ -36,6 +36,13 @@ export interface SkillFacts {
   supports: number[];
 }
 const facts = new Map<string, SkillFacts | null>();
+/** a skill for nearly every weapon needs no list of them */
+const ANY = 10;
+/** "You can use it with: dagger, claw." */
+export const withWeapons = (f: SkillFacts) =>
+  f.weapons.length && f.weapons.length < ANY
+    ? `You can use it with: ${f.weapons.join(", ").toLowerCase()}.`
+    : "";
 export function factsOf(name: string): SkillFacts | null {
   let f = facts.get(name);
   if (f === undefined) {

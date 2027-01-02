@@ -11,7 +11,7 @@
       <input
         ref="input"
         v-model="query"
-        placeholder="Price, boss, page, or what goes wrong"
+        placeholder="Price, gem, passive, boss, page, or what goes wrong"
         spellcheck="false"
         autocomplete="off"
         role="combobox"
@@ -67,6 +67,14 @@
             Open the page
           </button>
           <button
+            v-if="now.wear && wears"
+            class="btn"
+            data-test="find-wear"
+            @click="wear(now)"
+          >
+            Try it on
+          </button>
+          <button
             v-if="now.ex"
             class="btn"
             data-test="find-save"
@@ -118,6 +126,7 @@ import {
   watch,
 } from "vue";
 import ItemArt from "../ui/ItemArt.vue";
+import { AppConfig } from "../Config";
 import type { Hit, Kind } from "./find";
 import { go, show } from "./nav";
 import { useGoals } from "./use-goals";
@@ -136,6 +145,7 @@ const TRY = [
   "arbiter",
   "desecrate",
   "cold resistance",
+  "blade of night",
   "my mana runs out",
 ];
 const ICON: Record<Kind, string> = {
@@ -150,6 +160,8 @@ const ICON: Record<Kind, string> = {
   Campaign: "fa-flag",
   Page: "fa-file",
   Help: "fa-question-circle",
+  Gem: "fa-gem",
+  Passive: "fa-project-diagram",
 };
 
 const { query, hits, looking } = useFind();
@@ -177,6 +189,11 @@ const { add, has } = useGoals();
 function save(h: Hit) {
   add({ name: h.name, about: "", ex: h.ex!, live: h.live, art: h.art });
   show({ tab: "character", view: "goal" });
+  emit("opened");
+}
+const wears = computed(() => AppConfig().gloam.worn.length > 0);
+function wear(h: Hit) {
+  show({ tab: "character", view: "whatif" }, h.wear);
   emit("opened");
 }
 function open(h: Hit) {

@@ -1,3 +1,8 @@
+**1.322: Search finds gems, passives and uniques**
+
+- **The search knows gems, passives and uniques.** Ctrl + K finds every skill gem and support (what it does, what 20% quality adds, what it is cut from and for how much, where you have it) and every notable, keystone and ascendancy point, which opens the tree right there.
+- A unique shows its stats and the level it needs before its price, and "Try it on" puts it on your character under Gear what-if.
+
 **1.321: The next support for your money**
 
 - **The next support in "Most for your money".** The support that adds the most to your main skill for its price is in the list now, next to runes, uniques and crafts, and can be on the shopping list. The price counts the Jeweller's Orb that opens the socket for it. With five supports on, it tries the best ones in place of the one that does the least; while you follow a build, the last sockets are kept for that build's supports.

@@ -51,7 +51,7 @@
       </form>
       <p v-if="error" class="text-red-400">{{ error }}</p>
 
-      <div :class="$style.cols">
+      <div ref="outcome" :class="$style.cols">
         <div>
           <table class="w-full" :class="$style.table">
             <tr v-for="s in rows" :key="s.slot" data-test="whatif-slot">
@@ -222,13 +222,14 @@ import {
   onMounted,
   onUnmounted,
   shallowRef,
+  watch,
 } from "vue";
 import ItemArt from "../ui/ItemArt.vue";
 import UiCheckbox from "../ui/UiCheckbox.vue";
 import { AppConfig } from "../Config";
 import { RES_CAP } from "./config";
 import { signed } from "./gains";
-import { go } from "./nav";
+import { go, wanted } from "./nav";
 import { loadPieceData, uniqueNames } from "./pieces";
 import { isItemText } from "./pob";
 import { num, useMoney } from "./useMoney";
@@ -278,12 +279,24 @@ function add() {
 const names = shallowRef<string[]>([]);
 loadPieceData()
   .then(() => (names.value = uniqueNames()))
+  .then(wear)
   .catch((e) => console.warn("No list of uniques", e));
 const unique = shallowRef("");
 function addUnique() {
   error.value = tryUnique(unique.value);
   if (!error.value) unique.value = "";
 }
+
+const outcome = shallowRef<HTMLElement | null>(null);
+/** picked in the search */
+function wear() {
+  if (!wanted.tryOn || !names.value.length) return;
+  error.value = tryUnique(wanted.tryOn);
+  wanted.tryOn = "";
+  // the gear box above it is long
+  setTimeout(() => outcome.value?.scrollIntoView({ block: "center" }), 100);
+}
+watch(() => wanted.asked, wear);
 
 /** a piece pasted anywhere on this page is tried on, not taken to the Item page */
 function onPaste(e: ClipboardEvent) {
