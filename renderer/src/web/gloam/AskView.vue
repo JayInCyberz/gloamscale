@@ -321,6 +321,7 @@ const skill = computed(() => {
     cfg.value,
     main.value,
     (s) => (key ? (vitalsOf(cfg.value, s)?.[key] ?? undefined) : 1),
+    key === "cooldown",
   );
 });
 const supports = computed(() => {
@@ -360,6 +361,7 @@ const answer = computed(() =>
         mods: mods.value,
         supports: supports.value,
         steps: steps.value,
+        aside: !!spending.value && skill.value?.name !== main.value?.name,
       })
     : { now: [], rows: [], waiting: 0 },
 );

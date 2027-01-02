@@ -72,6 +72,8 @@ export interface Input {
   supports?: string[];
   /** what What to fix has for it, where the engine has put a number on it */
   steps?: Suggestion[];
+  /** the skill is not the one your damage comes from, so its own says nothing */
+  aside?: boolean;
 }
 export interface Answer {
   /** what your own numbers say about it */
@@ -106,6 +108,8 @@ export function skillFor(
   cfg: GloamConfig,
   main: EngineSkill | null,
   spends: (s: EngineSkill) => number | undefined,
+  /** the one with the most of it, not the strongest: what you wait for */
+  most = false,
 ): EngineSkill | null {
   const said = ` ${tidy(text)} `;
   const strong = [...skills].sort((a, b) => totalOf(b, cfg) - totalOf(a, cfg));
@@ -117,6 +121,12 @@ export function skillFor(
     .sort((a, b) => Number(nameOf(b) === b.gem) - Number(nameOf(a) === a.gem));
   if (named[0]) return named[0];
   const pays = (s: EngineSkill) => (spends(s) ?? 0) > 0;
+  if (most) {
+    const longest = [...strong].sort(
+      (a, b) => (spends(b) ?? 0) - (spends(a) ?? 0),
+    )[0];
+    if (longest && pays(longest)) return longest;
+  }
   if (main && pays(main)) return main;
   return strong.find(pays) ?? main ?? strong[0] ?? null;
 }
@@ -388,8 +398,19 @@ function sayNow(
       ];
     if (trouble.id === "clear" && !was.reach) return [];
     if (trouble.id === "damage" && s)
-      return [`${about} does ${m.say(was)} ${s.once ? "a use" : "a second"}.`];
+      return [
+        `${about} does ${m.say(was)} ${s.once ? "a use" : "a second"}.`,
+        ...(stats && stats.spiritLeft < 0 && !spiritUnread(cfg)
+          ? [
+              `That counts all your buffs, but they ask for ${num(Math.ceil(-stats.spiritLeft))} more Spirit than you have, so some are off. What to fix says which to leave out.`,
+            ]
+          : []),
+      ];
     out.push(`${about}: ${m.say(was)}.`);
+    if (trouble.id === "miss" && m.of(was) >= 95)
+      out.push(
+        "That is from up close, so accuracy isn't what is missing. Look at how far away you hit from, and whether you are blinded, which takes 20% of your accuracy.",
+      );
   }
   return out;
 }
@@ -413,6 +434,8 @@ export function answerFor(i: Input): Answer {
       (trouble.id === "shield" && !was.shield);
     if (none) m = undefined;
   }
+  const weigh = (v: EngineVitals) =>
+    judge(m!, was!, i.aside ? { ...v, damage: was!.damage } : v);
   /** tried on your build; false when it does nothing for the problem */
   const tried = (what: VitalTry) => {
     if (!m || !was) return null;
@@ -421,7 +444,7 @@ export function answerFor(i: Input): Answer {
       waiting += 1;
       return null;
     }
-    return v ? judge(m, was, v) : false;
+    return v ? weigh(v) : false;
   };
   const add = (
     row: Omit<Row, "worth" | "effect" | "costs">,
@@ -449,7 +472,7 @@ export function answerFor(i: Input): Answer {
       .sort((x, y) => y.v.damage - x.v.damage)[0];
     if (trouble.lighter)
       for (const { name, v } of known) {
-        const found = judge(m, was, v);
+        const found = weigh(v);
         if (found.helps)
           add(
             {
@@ -470,8 +493,9 @@ export function answerFor(i: Input): Answer {
       const { family, tier } = gemTier(name);
       const old = own.find((n) => gemTier(n).family === family);
       if (old && gemTier(old).tier >= tier) continue;
-      const off = old ?? (own.length >= 2 ? spare?.name : undefined);
-      if (!old && own.length >= 2 && !off) continue;
+      const full = own.length >= 2 && !i.aside;
+      const off = old ?? (full ? spare?.name : undefined);
+      if (!old && full && !off) continue;
       const found = tried({ gem: { on: name, ...(off && { off }) } });
       if (found && found.helps)
         add(
@@ -485,7 +509,9 @@ export function answerFor(i: Input): Answer {
                 ? spare!.v.damage > was.damage * 1.005
                   ? `In place of ${off}: taking that out alone is ${signed(spare!.v.damage / was.damage - 1)} damage by these numbers.`
                   : `In place of ${off}, the one you would miss least. In a free socket it costs you nothing.`
-                : "In a free socket.",
+                : i.aside && own.length >= 2
+                  ? "In a free socket, or in place of a support you can do without."
+                  : "In a free socket.",
             art: name,
             buy: name,
           },
