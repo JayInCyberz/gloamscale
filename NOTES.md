@@ -1,3 +1,8 @@
+**1.368: Runes that help without showing in a number**
+
+- Gems and jewels, "Runes and soul cores" has a second list: runes that help your build although no damage or survival number shows it, with what they do for you and today's price. For an Eclipse build that is Rune of Renown and Quipolatl's Thesis (Glory), Rune of Reach (Darkness from Remnants) and the cooldown soul core; for anybody dodge distance, movement speed, one more charm slot, gold and experience.
+- One you already have in is left out.
+
 **1.367: What brings Eclipse back sooner**
 
 - Your damage says what brings Eclipse back sooner: a Rune of Renown in the gloves fills Glory 50% faster, with its price today. The Item page of that rune says the same; before it only read "nothing the numbers show".
