@@ -16,8 +16,41 @@
           >{{ d.text }}.</span
         >
         <span class="text-gray-400">{{ ` ${d.why}` }}</span>
+        <span v-if="d.ref" class="ml-2 whitespace-nowrap">
+          <button v-if="d.mark" :class="$style.mark" @click="say(d.ref, null)">
+            Undo
+          </button>
+          <template v-else>
+            <button
+              :class="$style.mark"
+              data-test="mod-never"
+              @click="say(d.ref, 'never')"
+            >
+              Never run it
+            </button>
+            <button
+              :class="$style.mark"
+              class="ml-2"
+              data-test="mod-fine"
+              @click="say(d.ref, 'fine')"
+            >
+              No bother
+            </button>
+          </template>
+        </span>
       </li>
     </ul>
+    <details v-if="way.others.length" class="mt-1">
+      <summary class="cursor-pointer text-gray-400">
+        Is one of its other mods bad for you?
+      </summary>
+      <p v-for="o in way.others" :key="o.ref" class="py-0.5 text-gray-300">
+        {{ o.text }}
+        <button :class="$style.mark" class="ml-2" @click="say(o.ref, 'never')">
+          Never run it
+        </button>
+      </p>
+    </details>
     <p v-if="pays.length" class="tnum mt-2 text-gray-300" data-test="pays">
       It pays with {{ pays.join(", ") }}.
     </p>
@@ -27,26 +60,23 @@
 
 <script setup lang="ts">
 // What a waystone has against you, what it pays, and what running it costs you
-import { needsThawing } from "./charms";
 import { computed } from "vue";
 import type { ParsedItem } from "@/parser";
-import { AppConfig } from "../Config";
-import { paysOf, readWaystone } from "./maps";
-import { styleOf } from "./style";
+import { AppConfig, saveConfig } from "../Config";
+import type { MapRule } from "./config";
+import { paysOf } from "./maps";
+import { markMod, waystoneFor } from "./my-waystone";
 import { useMoney } from "./useMoney";
 import { tierLevel, xpShare } from "./xp";
 
 const props = defineProps<{ item: ParsedItem; ex?: number | null }>();
 const { fmtEx } = useMoney();
 const cfg = computed(() => AppConfig().gloam);
-const way = computed(() =>
-  readWaystone(
-    props.item,
-    cfg.value.res,
-    styleOf(cfg.value),
-    needsThawing(cfg.value) === false,
-  ),
-);
+const way = computed(() => waystoneFor(cfg.value, props.item));
+function say(ref: string, mark: MapRule | null) {
+  markMod(cfg.value, ref, mark);
+  saveConfig();
+}
 const pays = computed(() => paysOf(props.item));
 const fits = computed(() => {
   const { slots, tier, revives } = way.value;
@@ -66,3 +96,9 @@ const fits = computed(() => {
     .join(" ");
 });
 </script>
+
+<style lang="postcss" module>
+.mark {
+  @apply text-gray-500 hover:text-gray-100 hover:underline;
+}
+</style>

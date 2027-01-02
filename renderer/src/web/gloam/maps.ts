@@ -1,6 +1,6 @@
 // Reads waystones and tablets the price check already parsed.
 import { ItemCategory, ParsedItem } from "@/parser";
-import { ELEMENTS, GloamConfig, RES_CAP } from "./config";
+import { ELEMENTS, GloamConfig, MapRule, RES_CAP } from "./config";
 import type { PlayStyle } from "./style";
 
 export type TabletType =
@@ -279,6 +279,9 @@ export interface Danger {
   why: string;
   /** 0 = no problem, 3 = a reason to skip on its own */
   weight: number;
+  /** the stat it comes from, to mark it as yours; none when no mod brings it */
+  ref?: string;
+  mark?: MapRule;
 }
 export interface WaystoneRead {
   tier: number | null;
@@ -286,10 +289,15 @@ export interface WaystoneRead {
   mods: number;
   revives: number | null;
   dangers: Danger[];
+  /** the mods nothing was said about */
+  others: Array<{ text: string; ref: string }>;
   title: string;
   tone: "good" | "mid" | "low";
   why: string;
 }
+
+/** over every limit on its own */
+const NEVER = 9;
 
 const words = (hits: string[]) =>
   hits.map((h) => h.toLowerCase()).join(" and ");
@@ -333,15 +341,37 @@ export function readWaystone(
   style?: PlayStyle,
   /** you wear a charm against freeze */
   thaws = false,
+  /** what you said about a mod goes before what the app thinks of it */
+  rules: GloamConfig["mapRules"] = {},
 ): WaystoneRead {
   const dangers: Danger[] = [];
   const s = style;
   const attack = !s || s.way === "attack";
   const elemental = s?.hits.some((h) => h !== "Physical" && h !== "Chaos");
-  const add = (text: string, why: string, weight: number) =>
-    dangers.push({ text, why, weight });
+  let from: string | undefined;
+  const add = (text: string, why: string, weight: number) => {
+    const mark = from ? rules[from] : undefined;
+    dangers.push({
+      text,
+      why: mark === "fine" ? "No bother, you said." : why,
+      weight: mark === "never" ? NEVER : mark === "fine" ? 0 : weight,
+      ...(from && { ref: from }),
+      ...(mark && { mark }),
+    });
+  };
   let toughness = 0;
+  const others: WaystoneRead["others"] = [];
   for (const { ref, value } of statsOf(item)) {
+    from = ref;
+    const said = dangers.length;
+    judge(ref, value);
+    if (dangers.length > said) continue;
+    const text = ref.replace("#", String(value));
+    if (rules[ref] === "never") add(text, "You never run this one.", NEVER);
+    else others.push({ text, ref });
+  }
+  from = undefined;
+  function judge(ref: string, value: number) {
     const extra = /^Monsters deal #% of Damage as Extra (\w+)$/.exec(ref);
     if (extra && !(s?.ci && extra[1] === "Chaos")) {
       const el = extra[1].toLowerCase() as (typeof ELEMENTS)[number];
@@ -407,7 +437,7 @@ export function readWaystone(
       /^Monsters have #% chance to (Poison|inflict Bleeding)/.test(ref)
     ) {
       // Chaos Inoculation is immune to both
-      if (s?.ci) continue;
+      if (s?.ci) return;
       add(
         ref.includes("Poison") ? "Monsters poison" : "Monsters cause bleeding",
         "Goes straight past energy shield.",
@@ -569,17 +599,28 @@ export function readWaystone(
     mods,
     revives,
     dangers,
+    others,
   };
   if (item.isUnidentified) {
     return {
       ...base,
       dangers: [],
+      others: [],
       tone: "mid",
       title: "Identify it first",
       why: "The mods are hidden, so the risk is unknown.",
     };
   }
   const sell = s?.ssf ? "Keep it for later" : "Sell it";
+  const never = dangers.filter((d) => d.mark === "never");
+  if (never.length) {
+    return {
+      ...base,
+      tone: "low",
+      title: "Skip this one",
+      why: `You never run ${never.length > 1 ? "these mods" : "this mod"}. ${item.isCorrupted ? (s?.ssf ? "Keep it for later." : "Sell it.") : `${sell}, or change a mod with a Chaos Orb.`}`,
+    };
+  }
   if (total >= (s?.hard ? 3.5 : 5)) {
     return {
       ...base,

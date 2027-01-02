@@ -53,12 +53,11 @@
 </template>
 
 <script setup lang="ts">
-import { needsThawing } from "./charms";
 import { computed } from "vue";
 import type { ParsedItem } from "@/parser";
 import { AppConfig } from "@/web/Config";
-import { isTablet, isWaystone, readTablet, readWaystone } from "./maps";
-import { styleOf } from "./style";
+import { isTablet, isWaystone, readTablet } from "./maps";
+import { waystoneFor } from "./my-waystone";
 import { tierLevel, xpShare } from "./xp";
 
 const props = defineProps<{ item: ParsedItem }>();
@@ -73,14 +72,7 @@ const tablet = computed(() =>
   isTablet(props.item) ? readTablet(props.item) : null,
 );
 const way = computed(() =>
-  isWaystone(props.item)
-    ? readWaystone(
-        props.item,
-        cfg.value.res,
-        styleOf(cfg.value),
-        needsThawing(cfg.value) === false,
-      )
-    : null,
+  isWaystone(props.item) ? waystoneFor(cfg.value, props.item) : null,
 );
 const xp = computed(() => {
   const tier = way.value?.tier;

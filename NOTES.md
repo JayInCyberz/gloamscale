@@ -1,3 +1,8 @@
+**1.266: Say which waystone mods you never run**
+
+- **Say which waystone mods you never run.** Check a waystone, and on the Item page press "Never run it" beside a mod: from then on every waystone with it says "Skip this one", on the tag too. "No bother" does the opposite, for a mod the app warns about and your build doesn't mind. Each character has its own marks, and Undo takes one off.
+- **Fix:** with a charm against freeze on, the Item page and the tag could judge the same waystone differently. They use one judgement now.
+
 **1.265: The two essences of patch 1.0.1**
 
 - **The two essences of patch 1.0.1 are in the crafting help.** Bloodbound Essence puts "Critical Hits with this weapon inflicts Corrupted Blood" on daggers and every other martial weapon, and Essence of the Sanguar its spell version on wands and staves. Check one and the Item page says what it does to the weapon you wear and whether you can spare a mod for it; the list of mods that always land on a base has them too, from item level 63.

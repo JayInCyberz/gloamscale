@@ -221,6 +221,8 @@ export interface GuidePiece {
   /** you changed it on the planner */
   own?: true;
 }
+export type MapRule = "never" | "fine";
+
 export interface GuideBuild {
   /** stays the same when a newer version is read; missing means importedAt */
   id?: string;
@@ -334,6 +336,7 @@ export const PER_CHAR = [
   "weights",
   "worn",
   "campaignDone",
+  "mapRules",
   "level",
   "character",
   "budgetEx",
@@ -439,6 +442,8 @@ export interface GloamConfig {
   /** below this many exalted an item is not worth a stash slot */
   minSellEx: number;
   campaignDone: string[];
+  /** waystone mods by their stat: one you never run, or one that is no bother */
+  mapRules: Record<string, MapRule>;
   level: number;
   tab: string;
   /** pages you put on Home, see nav.ts */
@@ -582,6 +587,7 @@ export const defaultGloam = (): GloamConfig => ({
   minSellEx: 1,
   leaveRoom: 1 / 3,
   campaignDone: [],
+  mapRules: {},
   level: 1,
   tab: "home",
   pins: [],
