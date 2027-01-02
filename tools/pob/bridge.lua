@@ -38,6 +38,8 @@ local function eclipse(config)
 		{ type = "SkillType", skillType = SkillType.Attack },
 		{ type = "SkillType", skillType = SkillType.Triggered, neg = true },
 		{ type = "SkillType", skillType = SkillType.DoesNotBreakStealth, neg = true })
+	-- the dash of Shadow Assault's Shades is part of the strike that you ambush with
+	add("Condition:InStealth", "FLAG", true, "Eclipse", { type = "SkillName", skillName = "Shade Dash" })
 	add("Multiplier:Darkness", "BASE", 30, "Base")
 	add("Multiplier:DarknessSpent", "BASE", 30, "Eclipse")
 	add("Multiplier:DarknessCounts", "BASE", 100, "Base")
@@ -48,6 +50,7 @@ local function eclipse(config)
 	-- melee attacks for half the damage: all you can have, or as many as you said
 	add("Multiplier:Shades", "BASE", 3, "Base")
 	add("DPS", "MORE", 50, "Shades", stealth, { type = "SkillType", skillType = SkillType.Melee },
+		{ type = "SkillName", skillNameList = { "Shadow Assault", "Shade Dash" }, neg = true },
 		{ type = "Multiplier", var = "Shades", limit = shades })
 end
 --- Is Eclipse on? Sees to what hangs on it when that has changed.
@@ -100,6 +103,7 @@ local function echoes(env, over)
 	local s, o = env.player.mainSkill, env.player.output
 	if not build.configTab.ambush.on or not s.skillTypes[SkillType.Melee] then return end
 	local more = s.skillModList:Sum("INC", s.skillCfg, "ShadeDamage")
+	if s.activeEffect.grantedEffect.id:match("^ShadowAssault") then return end
 	if more == 0 or not s.skillModList:Flag(s.skillCfg, "Condition:InStealth") then return end
 	local n = math.min(s.skillModList:Sum("BASE", s.skillCfg, "Multiplier:Shades"), shades or 99)
 	local list = build.configTab.modList
@@ -146,7 +150,45 @@ local function seldom(env, over)
 		if o[key] and plain[key] then o[key] = plain[key] + (o[key] - plain[key]) * part / 100 end
 	end
 end
-
+--- Shadow Assault goes straight to its Final Strike when it ambushes. That one hits with
+--- both weapons and makes a Shade that dashes at the enemy, and every other Shade you have
+--- repeats the dash, at its full damage: "ignores the inherent damage penalty" is among
+--- its stats, and with both weapons too. A Shade can't dash again before its last dash is over.
+local function final(env, over, group)
+	local s, o = env.player.mainSkill, env.player.output
+	if s.activeEffect.grantedEffect.id ~= "ShadowAssaultPlayer" or not build.configTab.ambush.on then return end
+	local g = build.skillsTab.socketGroupList[group]
+	local at, dash = 0, nil
+	for _, x in ipairs(env.player.activeSkillList) do
+		if x.socketGroup == g then
+			at = at + 1
+			if x.activeEffect.grantedEffect.id == "ShadowAssaultShadeStabPlayer"
+				and x.activeEffect.srcInstance == s.activeEffect.srcInstance then dash = at end
+		end
+	end
+	if not dash then return end
+	local n = math.max(1, math.min(s.skillModList:Sum("BASE", s.skillCfg, "Multiplier:Shades"), shades or 99))
+	local list, was = build.configTab.modList, g.mainActiveSkill
+	list:NewMod("Damage", "INC", s.skillModList:Sum("INC", s.skillCfg, "ShadeDamage"), "Shades")
+	g.mainActiveSkill = dash
+	local ok, with = pcall(function()
+		local env = calcs.initEnv(build, "CALCULATOR", over)
+		env.triggerSourceCache = {}
+		calcs.perform(env, true)
+		seldom(env, over)
+		return env.player.output
+	end)
+	g.mainActiveSkill = was
+	list[#list] = nil
+	if not ok then return end
+	local both = finite((o.MainHand or {}).AverageDamage) > 0 and finite((o.OffHand or {}).AverageDamage) > 0
+	local hands = both and 2 or 1
+	local speed = finite(o.Speed)
+	local often = speed > 0 and math.min(1, finite(with.Speed) / speed) or 0
+	for key, per in pairs{ CombinedDPS = speed, TotalDPS = speed, AverageDamage = 1 } do
+		if o[key] then o[key] = (o[key] + finite(with.AverageDamage) * n * often * per) * hands end
+	end
+end
 --- Everything a skill does a second: hits, ailments, damage over time, its minions.
 --- `set`: with those weapons, instead of the ones it is used with; `with`: other passive points;
 --- `hurt`: what it takes to kill you as well, which costs more time
@@ -163,6 +205,7 @@ local function work(group, active, set, with, hurt)
 		calcs.perform(env, not hurt)
 		seldom(env, over)
 		echoes(env, over)
+		final(env, over, group)
 		return env
 	end)
 	g.mainActiveSkill = was

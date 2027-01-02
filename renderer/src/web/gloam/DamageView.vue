@@ -108,6 +108,10 @@
           as spending all the Darkness you can have, 2% more damage a point.
           Each Shade beside the enemy repeats a melee attack for half its
           damage.
+          <template v-if="skill?.name === 'Shadow Assault'">
+            Shadow Assault goes straight to its Final Strike, and the Shade it
+            makes and every other one you have dash at the enemy at full damage.
+          </template>
           <label v-if="opened.shades" class="mt-1 block text-gray-300"
             >Count
             <select v-model="shades" :class="$style.field" data-test="shades">

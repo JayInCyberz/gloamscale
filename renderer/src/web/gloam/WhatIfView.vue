@@ -196,7 +196,7 @@
               is 44% more.
             </p>
             <p>
-              <template v-if="result?.whole"
+              <template v-if="result ? result.whole : cfg.character?.code"
                 >Damage and survival are those of your whole build, worked out
                 with Path of Building's rules: armour, evasion and block
                 included.</template
