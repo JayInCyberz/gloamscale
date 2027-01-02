@@ -1,3 +1,8 @@
+**1.262: Pasted builds have a name, and mods read like words**
+
+- **Fix:** a build pasted as a Path of Building code is now named after its skill and class, such as "Shadow Assault Assassin", so two of them can be told apart. Each was called "Pasted build" with a number before; builds you already have keep their name.
+- **Fix:** some mods were listed with the "#" the app uses for a number, such as "Leeches #% of Physical Damage as Life". They read "Life leech", "Extra Lightning Damage" or "Allies: increased Attack Speed" now, in the Build planner and wherever mods to aim for are listed.
+
 **1.261: Ctrl + 9 reads gems and jewels beside the open character panel**
 
 - **Fix:** with the character panel open beside your inventory, Ctrl + 9 on a skill gem, a jewel or something in your bag read the panel every time and never the item. Now the first press reads the panel, and once its numbers are in, the next press reads what is under the cursor. Pieces you wear always went to their slot and still do.

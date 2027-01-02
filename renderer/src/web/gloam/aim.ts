@@ -62,6 +62,18 @@ function rangesOf(line: string) {
   return { ref, lo: mean(0), hi: mean(1) };
 }
 
+/** a line without its numbers, short enough for a list */
+export const shortLine = (line: string) =>
+  line
+    .replace(NUM, "#")
+    .replace(/^Leech(?:es)? .+ as (Life|Mana)$/, "$1 leech")
+    .replace(/^Gain #% of (?:.+ )?Damage as Extra /, "Extra ")
+    .replace(/^Allies in your Presence \w+ /, "Allies: ")
+    .replace(/^Adds # to # /, "Added ")
+    .replace(/# to # /g, "")
+    .replace(/\+?#%? ?(to )?/g, "")
+    .trim();
+
 export const labelOf = (m: { lines: ScoredMod[] }): string =>
   m.lines
     .map((l) =>
@@ -80,7 +92,7 @@ export const labelOf = (m: { lines: ScoredMod[] }): string =>
             `${/% increased (Armour|Evasion|(maximum )?Energy)/.test(l.text) ? "% " : ""}${STAT_LABELS[l.key]}`
           : l.els.length === 3
             ? "All elemental res"
-            : l.text.replace(NUM, "#").replace(/^\+?#%? ?(to )?/, ""),
+            : shortLine(l.text),
     )
     .join(" and ");
 

@@ -170,8 +170,7 @@
               class="flex items-center gap-2 py-0.5"
             >
               <span class="min-w-0 flex-1 truncate text-gray-300">
-                {{ p.guide.name }},
-                {{ p.guide.ascendancy || p.guide.className }}
+                {{ fullName(p.guide) }}
               </span>
               <button
                 class="btn"
@@ -411,7 +410,7 @@ import { AppConfig, saveConfig } from "../Config";
 import { hitsIn } from "./aim";
 import { attrsShort } from "./build";
 import { statsNow } from "./char-sheet";
-import type { SavedPlan } from "./config";
+import type { GuideBuild, SavedPlan } from "./config";
 import { meOf } from "./full-damage";
 import { both, gainOf, sayGain, signed } from "./gains";
 import { CLASSES, KITS } from "./kit";
@@ -484,6 +483,11 @@ const shelf = computed(() => cfg.value.planner.shelf);
 const shadow = computed(() => ["", "Shadow"].includes(classNow(cfg.value)));
 
 // ------------------------------------------------------------ whole builds
+/** a build named by the app has its class in the name already */
+const fullName = (g: GuideBuild) => {
+  const cls = g.ascendancy || g.className;
+  return g.name.includes(cls) ? g.name : `${g.name}, ${cls}`;
+};
 const starting = shallowRef(false);
 const text = shallowRef("");
 const busy = shallowRef(false);
