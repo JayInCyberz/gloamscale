@@ -3,6 +3,7 @@
 import { ItemCategory, ParsedItem } from "@/parser";
 import { LOGBOOK } from "./bosses";
 import { attrsShort, type GloamConfig } from "./build";
+import { statsNow } from "./char-sheet";
 import { SPIRIT_GEMS } from "./spirit-gems";
 import { mainSkill, mySkills } from "./style";
 import { gemAttrs, listed, needsLevel } from "./suggest";
@@ -34,7 +35,7 @@ function sayGem(name: string, cfg: GloamConfig, level: number): string {
         Number(b.name === main) - Number(a.name === main) || a.level - b.level,
     )
     .map((s) => {
-      const stats = cfg.character?.stats ?? {};
+      const stats = statsNow(cfg);
       const lack =
         "Dex" in stats ? attrsShort(gemAttrs(s.name, to), stats) : [];
       return `${s.name} (now ${s.level}${lack.length ? `, needs ${listed(lack.map((l) => `${l.more} more ${l.name}`))} first` : ""})`;

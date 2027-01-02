@@ -4,14 +4,17 @@ import { gunzipSync } from "node:zlib";
 import type { SheetWord } from "../../../ipc/types";
 import type { RgbaImage } from "./picture";
 
-/** Reads one line of black text on white */
-export type ReadLine = (img: RgbaImage) => string;
+/** Reads one line of black text on white; `digits`: a number and nothing else */
+export type ReadLine = (img: RgbaImage, digits?: boolean) => string;
 
 /** Finds and reads the words on a whole page of black text on white */
 export type ReadPage = (img: RgbaImage) => SheetWord[];
 
 export const createReader = async (dir: string): Promise<ReadLine> =>
   (await openTess(dir)).line;
+
+const LETTERS =
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'(),:-% ";
 
 /** Tesseract, from the files in `dir` */
 export async function openTess(
@@ -36,10 +39,9 @@ export async function openTess(
   api.SetVariable("tessedit_pageseg_mode", "7");
   api.SetVariable("user_defined_dpi", "300");
   // names only: no guessing at brackets and currency signs
-  api.SetVariable(
-    "tessedit_char_whitelist",
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'(),:-% ",
-  );
+  const only = (letters: string) =>
+    api.SetVariable("tessedit_char_whitelist", letters);
+  only(LETTERS);
 
   const look = (img: RgbaImage) => {
     const n = img.width * img.height;
@@ -52,11 +54,12 @@ export async function openTess(
     api.Recognize(null);
     return true;
   };
-  const line: ReadLine = (img) => {
-    if (!look(img)) return "";
-    return String(api.GetUTF8Text() ?? "")
-      .replace(/\s+/g, " ")
-      .trim();
+  const line: ReadLine = (img, digits) => {
+    // "111" passes for an "m" otherwise
+    if (digits) only("0123456789");
+    const text = look(img) ? String(api.GetUTF8Text() ?? "") : "";
+    if (digits) only(LETTERS);
+    return text.replace(/\s+/g, " ").trim();
   };
   const page: ReadPage = (img) => {
     // text anywhere, in no order

@@ -15,7 +15,10 @@ export interface SheetRead {
   /** "Assassin" or "Shadow", as the panel puts it */
   className: string;
   stats: Partial<
-    Record<"Life" | "Evasion" | "EnergyShield" | "Armour", number>
+    Record<
+      "Life" | "Evasion" | "EnergyShield" | "Armour" | "Str" | "Dex" | "Int",
+      number
+    >
   >;
   /** it is the panel, even if the resistances are scrolled out of sight */
   panel: boolean;
@@ -166,6 +169,24 @@ export function readSheet({ words, rows }: SheetText): SheetRead {
     if (said.length > 1 && /^\d+$/.test(said[0]) && new Set(said).size === 1)
       out.stats[key] = Number(said[0]);
   }
+  // beside the level, each read twice too. All three or none: a missing one
+  // would pass for an attribute you don't have
+  const attrs = (
+    [
+      ["Strength", "Str"],
+      ["Dexterity", "Dex"],
+      ["Intelligence", "Int"],
+    ] as const
+  ).flatMap(([name, key]) => {
+    const said = rows
+      .filter((r) => r.startsWith(`${name} `))
+      .map((r) => r.slice(name.length + 1));
+    return said.length > 1 &&
+      said.every((n) => /^\d+$/.test(n) && n === said[0])
+      ? [[key, Number(said[0])] as const]
+      : [];
+  });
+  if (attrs.length === 3) Object.assign(out.stats, Object.fromEntries(attrs));
   for (const text of rows) {
     const m = /^level (\d{1,3}) (.+)$/i.exec(text);
     const cls = names.find((n) =>
@@ -248,8 +269,10 @@ export const statsNow = (
   cfg: Pick<GloamConfig, "character" | "panelStats">,
 ): Record<string, number> => cfg.character?.stats ?? cfg.panelStats ?? {};
 export function setStats(cfg: GloamConfig, stats: Record<string, number>) {
-  if (cfg.character) cfg.character.stats = stats;
-  else cfg.panelStats = stats;
+  const who = cfg.character;
+  if (who) who.stats = stats;
+  // a character made from what was read in is made again from these
+  if (!who || who.made != null) cfg.panelStats = { ...stats };
 }
 
 /** Takes the numbers over. Gives back what changed, and how it was before. */
@@ -280,6 +303,9 @@ export function applySheet(
   for (const [key, what] of [
     ["Life", "life"],
     ["EnergyShield", "energy shield"],
+    ["Str", "Strength"],
+    ["Dex", "Dexterity"],
+    ["Int", "Intelligence"],
   ] as const) {
     const to = read.stats[key];
     if (to != null && to !== had[key])

@@ -17,6 +17,7 @@ import {
   settled,
   takesRunes,
 } from "./gains";
+import { statsNow } from "./char-sheet";
 import { KITS } from "./kit";
 import { classNow } from "./profiles";
 import { type PlayStyle, styleOf, uselessFor } from "./style";
@@ -922,8 +923,8 @@ export function wearOf(
   cfg: GloamConfig,
   swap?: { slot: string; mods: ScoredMod[] },
 ): Pick<FitResult, "lacks" | "wear"> {
-  const stats = cfg.character?.stats;
-  if (!stats) return {};
+  const stats = statsNow(cfg);
+  if (!cfg.character && !("Dex" in stats)) return {};
   const level = item.requires?.level ?? 0;
   const short = attrsShort(item.requires ?? {}, stats, swap?.mods);
   const lacks = short.map(({ name, more }) => ({ name, more }));

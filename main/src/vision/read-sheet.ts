@@ -1,11 +1,13 @@
 // The words on the open character panel. Which of them matter is worked out
 // where they are used. No fixed positions: the panel's text is found by its words.
 import type { SheetText, SheetWord } from "../../../ipc/types";
-import { crop, ocrPrep, resize, type RgbaImage } from "./picture";
+import { crop, type Ink, ocrPrep, resize, type RgbaImage } from "./picture";
 import type { ReadLine, ReadPage } from "./tess";
 
 /** Light text on a dark panel */
 const INK = { channel: "max", lo: 50, hi: 210 } as const;
+/** The same on a red, green or blue bar: only white is high in every colour */
+const WHITE = { channel: "min", lo: 60, hi: 200 } as const;
 /** A screen of this height has letters big enough to read */
 const TALL = 2160;
 
@@ -106,6 +108,12 @@ const POOLS = [
   { says: "Life", name: /\blife\b/i, x: -2.74 },
   { says: "Energy Shield", name: /shield/i, x: -0.91 },
 ];
+/** Beside the level and class, a number right of its name */
+const ATTRS = [
+  { says: "Strength", name: /trengt/i, y: -3.68 },
+  { says: "Dexterity", name: /exterit/i, y: -3.39 },
+  { says: "Intelligence", name: /tellig/i, y: -3.1 },
+];
 function topBox(
   img: RgbaImage,
   words: SheetWord[],
@@ -117,14 +125,21 @@ function topBox(
     const mid = [(w.x0 + w.x1) / 2 / k, (w.y0 + w.y1) / 2 / k];
     // letters about 34 high: at that size it reads best
     const sizes = [34, 44].map((tall) => tall / (wide * 0.135));
-    const cellAt = (x: number, y: number, w: number) => {
+    const cellAt = (
+      x: number,
+      y: number,
+      w: number,
+      ink: Ink = INK,
+      read = line,
+      high = 0.28,
+    ) => {
       const x0 = Math.max(0, Math.round(mid[0] + x * wide));
-      const y0 = Math.max(0, Math.round(mid[1] + (y - 0.14) * wide));
+      const y0 = Math.max(0, Math.round(mid[1] + (y - high / 2) * wide));
       const x1 = Math.min(img.width, Math.round(x0 + w * wide));
-      const y1 = Math.min(img.height, Math.round(y0 + 0.28 * wide));
-      if (x1 - x0 < wide || y1 - y0 < 5) return [];
+      const y1 = Math.min(img.height, Math.round(y0 + high * wide));
+      if (x1 - x0 < w * wide * 0.7 || y1 - y0 < 5) return [];
       const cut = crop(img, x0, y0, x1 - x0, y1 - y0);
-      return sizes.map((s) => line(ocrPrep(grow(cut, s), INK)));
+      return sizes.map((s) => read(ocrPrep(grow(cut, s), ink)));
     };
     const rows: string[] = [];
     let named = 0;
@@ -140,9 +155,104 @@ function topBox(
       if (!cellAt(x - 0.75, -2.05, 1.5).some((t) => name.test(t))) continue;
       rows.push(...cellAt(x - 0.6, -1.76, 1.2).map((t) => `${says} ${t}`));
     }
+    for (const { says, name, y } of ATTRS) {
+      const isIt = (ink: Ink) =>
+        cellAt(0.94, y, 1.25, ink).some((t) => name.test(t));
+      if (!isIt(WHITE) && !isIt(INK)) continue;
+      rows.push(
+        ...cellAt(2.2, y, 0.8, WHITE, (img) => number(img, line), 0.3).map(
+          (t) => `${says} ${t}`,
+        ),
+      );
+    }
     return rows;
   }
   return [];
+}
+
+interface Blob {
+  x0: number;
+  x1: number;
+  y0: number;
+  y1: number;
+  at: number[];
+}
+/** Patches of ink that hang together, without those that run off the edge */
+function blobs({ width, height, data }: RgbaImage): Blob[] {
+  const seen = new Uint8Array(width * height);
+  const out: Blob[] = [];
+  for (let start = 0; start < seen.length; start++) {
+    if (seen[start] || data[start * 4] >= 128) continue;
+    const b: Blob = { x0: width, x1: 0, y0: height, y1: 0, at: [start] };
+    seen[start] = 1;
+    for (const at of b.at) {
+      const x = at % width;
+      const y = (at - x) / width;
+      b.x0 = Math.min(b.x0, x);
+      b.x1 = Math.max(b.x1, x + 1);
+      b.y0 = Math.min(b.y0, y);
+      b.y1 = Math.max(b.y1, y + 1);
+      for (const [nx, ny] of [
+        [x - 1, y],
+        [x + 1, y],
+        [x, y - 1],
+        [x, y + 1],
+      ]) {
+        const next = ny * width + nx;
+        if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+        if (seen[next] || data[next * 4] >= 128) continue;
+        seen[next] = 1;
+        b.at.push(next);
+      }
+    }
+    // the frame around the bar, not a digit
+    if (b.x0 > 0 && b.y0 > 0 && b.x1 < width && b.y1 < height) out.push(b);
+  }
+  return out.sort((a, b) => a.x0 - b.x0);
+}
+
+/**
+ * A number on a clean page, digit by digit: "111" is read as "1" or as "m"
+ * otherwise. A 1 is told by its shape, and the others are read without it.
+ * Empty when what was read has more or fewer digits than the picture.
+ */
+export function number(img: RgbaImage, line: ReadLine): string {
+  const { width, height, data } = img;
+  const found = blobs(img);
+  const most = Math.max(0, ...found.map((b) => b.y1 - b.y0));
+  // scratches on the bar are far smaller
+  const all = found
+    .filter((b) => b.y1 - b.y0 > most * 0.6)
+    .map((b) => {
+      // a 5 is nearly as narrow, but only a 1 is a bare stem further down
+      const tall = b.y1 - b.y0;
+      const low = b.at.flatMap((at) => {
+        const y = Math.floor(at / width) - b.y0;
+        return y > tall * 0.45 && y < tall * 0.9 ? [at % width] : [];
+      });
+      const stem = Math.max(...low) - Math.min(...low) + 1;
+      return { ...b, one: b.x1 - b.x0 < most * 0.55 && stem < most * 0.3 };
+    });
+  if (most < 10 || !all.length || all.length > 4) return "";
+  const rest = all.filter((d) => !d.one);
+  if (!rest.length) return "1".repeat(all.length);
+  // the others side by side, with the room between them that digits have
+  const gap = Math.round(most * 0.14);
+  const wide = rest.reduce((n, d) => n + d.x1 - d.x0 + gap, most * 2);
+  const out = new Uint8ClampedArray(wide * height * 4).fill(255);
+  let left = most;
+  for (const d of rest) {
+    for (let y = d.y0; y < d.y1; y++)
+      for (let x = d.x0; x < d.x1; x++) {
+        const from = (y * width + x) * 4;
+        out.set(data.slice(from, from + 4), (y * wide + left + x - d.x0) * 4);
+      }
+    left += d.x1 - d.x0 + gap;
+  }
+  const text = line({ width: wide, height, data: out }, true);
+  if (text.length !== rest.length) return "";
+  let next = 0;
+  return all.map((d) => (d.one ? "1" : text[next++])).join("");
 }
 
 /** A row on its own is read in another way, so what one misses the other may see */
