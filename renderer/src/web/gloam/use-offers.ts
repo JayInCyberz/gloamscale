@@ -26,6 +26,8 @@ import {
 } from "./full-damage";
 import type { EngineChange } from "@ipc/engine";
 import { bundleFor, fewOf } from "./together";
+import { uniqueLink } from "./trade-link";
+import { useLeagues } from "@/web/background/Leagues";
 import { ownName, sayLack } from "./lacks";
 import { rankSure } from "./sure";
 import { loadPieceData } from "./pieces";
@@ -49,6 +51,7 @@ export interface Found {
 export const useOffers = createGlobalState(() => {
   const { toEx, itemEx, uniqueEx, fmtEx } = useMoney();
   const { pieces } = useGearPlan();
+  const leagues = useLeagues();
   /** offers by step */
   const found = shallowReactive<Record<string, Found>>({});
   const cfg = computed(() => AppConfig().gloam);
@@ -273,6 +276,7 @@ export const useOffers = createGlobalState(() => {
         about: `Unique ${r.base}, tried with middle rolls: ${r.lines.join(", ")}.${r.gain.whole ? "" : " Only its resistances, life, armour, evasion, shield, damage, speed and crit are counted."}`,
         lack: lackOf(r.slot, r.text),
         put: wear(r.slot, r.text),
+        link: uniqueLink(r.name, leagues.selectedId.value, r.base),
       })),
       ...(trying.value ? crafts.rows.value : [])
         .filter((r) => r.ex <= (cfg.value.budgetEx || 1))

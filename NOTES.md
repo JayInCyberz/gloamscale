@@ -1,3 +1,7 @@
+**1.316: Uniques one press from the trade site**
+
+- Uniques in "Most for your money", in "What to buy with your money" and under Upgrade goals have a "Trade site" button that opens the trade site in your browser with that unique looked up, the cheapest first. The app itself asks the site nothing for it.
+
 **1.315: Tonight's plan shops from your list**
 
 - Tonight's plan for "An upgrade" goes by your shopping list once you keep one: everything on it you can pay for now, or its first thing and what comes after, with the price of it all. It says when the evening should pay for the whole list, and no longer proposes another piece for a slot that is on it.
