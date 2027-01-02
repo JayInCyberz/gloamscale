@@ -3,7 +3,9 @@ import type { ParsedItem } from "@/parser";
 import { needsThawing } from "./charms";
 import type { GloamConfig, MapRule } from "./config";
 import { readWaystone } from "./maps";
+import { sayToll, tollsOf } from "./mod-tolls";
 import { styleOf } from "./style";
+import { runsOf } from "./where";
 
 export const waystoneFor = (cfg: GloamConfig, item: ParsedItem) =>
   readWaystone(
@@ -12,6 +14,15 @@ export const waystoneFor = (cfg: GloamConfig, item: ParsedItem) =>
     styleOf(cfg),
     needsThawing(cfg) === false,
     cfg.mapRules,
+    myTolls(cfg),
+  );
+
+/** the mods that kill you, as your own maps show it */
+const myTolls = (cfg: GloamConfig) =>
+  new Map(
+    tollsOf(runsOf(cfg), cfg.mapMods)
+      .filter((t) => t.sure)
+      .map((t) => [t.ref, sayToll(t)]),
   );
 
 /** Marks a mod as yours to decide; the same mark again, or none, takes it off */

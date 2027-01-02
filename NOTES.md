@@ -4,6 +4,11 @@
 - A build you follow on poe.ninja is no longer looked at once a day by itself. "Check now" opens its page, and the code you copy tells what changed. Builds on other sites are still looked at daily.
 - "I copied it" also takes a code that was in the clipboard before you opened the page.
 
+**1.359: Which waystone mods you die to**
+
+- Profit per hour: "Waystone mods you die to". Check a waystone in the game right before you open the map with it, and the app keeps its mods with that map. After a few maps it shows for each mod in how many maps you died with it and without it, and marks those that are too many for bad luck. It needs "Each map you run can be timed by itself" turned on.
+- The next waystone with such a mod says so on the price tag and the Item page ("You died in 5 of 6 maps with it, and in 3 of 20 without") and counts as riskier. What you said yourself about a mod ("Never run it", "No bother") still goes first.
+
 **1.358: Your character from your poe.ninja page**
 
 - Character, What to fix: paste the link of your character's page on poe.ninja once and press "Open my page". Copy the Path of Building code there and come back: Gloamscale takes it from the clipboard and reads in your gear, gems, passives and resistances. "Update from poe.ninja" does the same again later.

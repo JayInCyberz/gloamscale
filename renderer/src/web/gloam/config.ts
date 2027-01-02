@@ -533,6 +533,8 @@ export interface GloamConfig {
   followBosses: boolean;
   /** the maps you ran, oldest first, see where.ts */
   mapRuns: MapRun[];
+  /** the waystone mods those runs had, in the order they came up */
+  mapMods: string[];
   /** with the price window open, also show prices over the game */
   overGame: boolean;
   /** your passive tree, and when it was read */
@@ -644,6 +646,7 @@ export const defaultGloam = (): GloamConfig => ({
   followChecks: true,
   followBosses: true,
   mapRuns: [],
+  mapMods: [],
   overGame: true,
   myTree: null,
   targetTree: null,

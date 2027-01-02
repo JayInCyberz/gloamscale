@@ -34,6 +34,8 @@ export interface MapRun {
   deaths: number;
   /** whose it was; a new character is slower */
   char?: string;
+  /** the mods of its waystone, as places in `mapMods`; missing when unknown */
+  mods?: number[];
 }
 export interface Where {
   zone: string;
@@ -249,6 +251,10 @@ export function keepRun(list: MapRun[], run: MapRun): MapRun[] {
   const rest = list.filter((r) => !(r.id === run.id && r.at === run.at));
   return [...rest, run].sort((a, b) => a.at - b.at).slice(-KEEP_RUNS);
 }
+
+/** the runs of the character in use */
+export const runsOf = (c: { mapRuns: MapRun[]; charId: string }): MapRun[] =>
+  c.mapRuns.filter((r) => !r.char || r.char === c.charId);
 
 export interface MapRow {
   name: string;

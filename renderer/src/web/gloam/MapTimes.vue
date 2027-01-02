@@ -77,10 +77,12 @@
       }}
     </p>
   </section>
+  <mod-tolls v-if="AppConfig().readClientLog" class="mt-4" />
 </template>
 
 <script setup lang="ts">
 import LogButton from "./LogButton.vue";
+import ModTolls from "./ModTolls.vue";
 import { computed, shallowRef } from "vue";
 import { AppConfig, saveConfig } from "../Config";
 import { readOldRuns, useWhere } from "./use-where";

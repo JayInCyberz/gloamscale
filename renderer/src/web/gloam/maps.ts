@@ -189,7 +189,7 @@ const affixes = (item: ParsedItem) =>
   item.newMods.filter(
     (m) => m.info.generation === "prefix" || m.info.generation === "suffix",
   );
-const statsOf = (item: ParsedItem) =>
+export const statsOf = (item: ParsedItem) =>
   item.newMods.flatMap((m) =>
     m.stats.map((s) => ({
       ref: s.stat.ref,
@@ -298,6 +298,8 @@ export interface WaystoneRead {
 
 /** over every limit on its own */
 const NEVER = 9;
+/** what your own deaths to a mod add to it */
+const TOLL = 1.5;
 
 const words = (hits: string[]) =>
   hits.map((h) => h.toLowerCase()).join(" and ");
@@ -343,6 +345,8 @@ export function readWaystone(
   thaws = false,
   /** what you said about a mod goes before what the app thinks of it */
   rules: GloamConfig["mapRules"] = {},
+  /** the mods you died to more than chance explains, in words */
+  tolls: Map<string, string> = new Map(),
 ): WaystoneRead {
   const dangers: Danger[] = [];
   const s = style;
@@ -351,10 +355,16 @@ export function readWaystone(
   let from: string | undefined;
   const add = (text: string, why: string, weight: number) => {
     const mark = from ? rules[from] : undefined;
+    const toll = from && !mark ? tolls.get(from) : undefined;
     dangers.push({
       text,
-      why: mark === "fine" ? "No bother, you said." : why,
-      weight: mark === "never" ? NEVER : mark === "fine" ? 0 : weight,
+      why: mark === "fine" ? "No bother, you said." : (toll ?? why),
+      weight:
+        mark === "never"
+          ? NEVER
+          : mark === "fine"
+            ? 0
+            : weight + (toll ? TOLL : 0),
       ...(from && { ref: from }),
       ...(mark && { mark }),
     });
@@ -368,6 +378,7 @@ export function readWaystone(
     if (dangers.length > said) continue;
     const text = ref.replace("#", String(value));
     if (rules[ref] === "never") add(text, "You never run this one.", NEVER);
+    else if (tolls.has(ref) && !rules[ref]) add(text, "", 0);
     else others.push({ text, ref });
   }
   from = undefined;
