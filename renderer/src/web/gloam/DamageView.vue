@@ -92,7 +92,9 @@
           class="mt-2 max-w-xl text-gray-400"
           data-test="damage-ambush"
         >
-          Worked out with Eclipse on, so the attacks you use count as ambushing.
+          Worked out with Eclipse on: the attacks you use count as ambushing and
+          as spending all the Darkness you can have, 2% more damage a point.
+          What your Shades add when they repeat them comes on top.
         </p>
         <p v-if="opened?.unread.length" class="mt-2 text-ember-400">
           Left out, because it could not be read:

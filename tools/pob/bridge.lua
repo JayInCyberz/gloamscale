@@ -14,6 +14,74 @@ local function finite(n)
 	return type(n) == "number" and n == n and n < 1e300 and n > -1e300 and n or 0
 end
 
+-- --------------------------------------------------------------- Darkness
+
+-- Path of Building has nothing on Darkness yet. What adds to it on gear and on
+-- passive points is read in prelude.lua.
+data.skillStatMap["skill_buff_grants_skills_count_as_consuming_darkness_amount_+%"] = {
+	modLib.createMod("Multiplier:DarknessCounts", "BASE", nil, "", 0, 0, { type = "GlobalEffect", effectType = "Buff" }),
+}
+data.skillStatMap["skill_count_as_consuming_darkness_amount_+%_final"] = {
+	modLib.createMod("Multiplier:DarknessKept", "BASE", nil, "", 0, 0),
+}
+
+--- While Eclipse lasts, each attack counts as used from stealth, so it ambushes, and
+--- as spending all the Darkness you can have, for 2% more damage a point. One that
+--- something else sets off isn't used, and some never leave stealth. You aren't in
+--- stealth yourself, so this says nothing on how fast you walk.
+local function eclipse(config)
+	local list = config.modList
+	local function add(...) list:NewMod(...) end
+	local stealth = { type = "Condition", var = "InStealth" }
+	add("Condition:InStealth", "FLAG", true, "Eclipse",
+		{ type = "SkillType", skillType = SkillType.Attack },
+		{ type = "SkillType", skillType = SkillType.Triggered, neg = true },
+		{ type = "SkillType", skillType = SkillType.DoesNotBreakStealth, neg = true })
+	add("Multiplier:Darkness", "BASE", 30, "Base")
+	add("Multiplier:DarknessSpent", "BASE", 30, "Eclipse")
+	add("Multiplier:DarknessCounts", "BASE", 100, "Base")
+	add("Multiplier:DarknessKept", "BASE", 100, "Base")
+	add("Damage", "MORE", 0.0002, "Darkness", stealth, { type = "Multiplier", var = "Darkness" },
+		{ type = "Multiplier", var = "DarknessCounts" }, { type = "Multiplier", var = "DarknessKept" })
+end
+--- Is Eclipse on? Sees to what hangs on it when that has changed.
+local function ambush()
+	local gems, on = {}, false
+	for _, g in ipairs(build.skillsTab.socketGroupList) do
+		for _, gem in ipairs(g.gemList or {}) do
+			if gem.gemData then
+				gems[#gems + 1] = gem
+				on = on or g.enabled and gem.enabled and gem.gemData.name == "Eclipse"
+			end
+		end
+	end
+	-- a skill that does something else then, such as Blade of Night, does that
+	for _, gem in ipairs(gems) do
+		local id = gem.gemData.grantedEffect.id
+		for i, set in ipairs(gem.gemData.grantedEffect.statSets or {}) do
+			if set.label == "Ambushing" then
+				gem.statSet = gem.statSet or {}
+				if on and (gem.statSet[id] or 1) == 1 then gem.statSet[id], gem.ambushes = i, true
+				elseif not on and gem.ambushes then gem.statSet[id], gem.ambushes = 1, nil end
+			end
+		end
+	end
+	local config = build.configTab
+	if not config.ambush then
+		config.ambush = { on = false }
+		local was = config.BuildModList
+		config.BuildModList = function(self)
+			was(self)
+			if self.ambush.on then eclipse(self) end
+		end
+	end
+	if config.ambush.on ~= on then
+		config.ambush.on = on
+		config:BuildModList()
+	end
+	return on
+end
+
 -- ---------------------------------------------------------------- one skill
 
 --- Ancestral Call boosts one strike every few seconds, and Path of Building lets
@@ -50,6 +118,7 @@ end
 --- `set`: with those weapons, instead of the ones it is used with; `with`: other passive points;
 --- `hurt`: what it takes to kill you as well, which costs more time
 local function work(group, active, set, with, hurt)
+	ambush()
 	local g = build.skillsTab.socketGroupList[group]
 	local was = g.mainActiveSkill
 	g.mainActiveSkill = active
@@ -541,47 +610,10 @@ local base = {}
 local aside = {}
 local DO = {}
 
---- While Eclipse lasts, each attack counts as used from stealth, so it ambushes;
---- one that something else sets off isn't used, and some never leave stealth. You
---- aren't in stealth yourself, so this says nothing on how fast you walk.
-local function eclipse()
-	local gems, on = {}, false
-	for _, g in ipairs(build.skillsTab.socketGroupList) do
-		for _, gem in ipairs(g.gemList or {}) do
-			if gem.gemData then
-				gems[#gems + 1] = gem
-				on = on or g.enabled and gem.enabled and gem.gemData.name == "Eclipse"
-			end
-		end
-	end
-	if not on then return false end
-	-- a skill that does something else then, such as Blade of Night, does that
-	for _, gem in ipairs(gems) do
-		local effect = gem.gemData.grantedEffect
-		for i, set in ipairs(effect.statSets or {}) do
-			gem.statSet = gem.statSet or {}
-			if set.label == "Ambushing" and (gem.statSet[effect.id] or 1) == 1 then
-				gem.statSet[effect.id] = i
-			end
-		end
-	end
-	local config = build.configTab
-	local was = config.BuildModList
-	config.BuildModList = function(self)
-		was(self)
-		self.modList:NewMod("Condition:InStealth", "FLAG", true, "Eclipse",
-			{ type = "SkillType", skillType = SkillType.Attack },
-			{ type = "SkillType", skillType = SkillType.Triggered, neg = true },
-			{ type = "SkillType", skillType = SkillType.DoesNotBreakStealth, neg = true })
-	end
-	config:BuildModList()
-	return true
-end
-
 function DO.open(a)
 	base, aside = {}, {}
 	loadBuildFromXML(a.xml, "Gloamscale")
-	local ambush = eclipse()
+	ambush()
 	if a.enemy then
 		build.configTab.input.enemyIsBoss = a.enemy
 		build.configTab:BuildModList()
@@ -607,7 +639,7 @@ function DO.open(a)
 			end
 		end
 	end
-	return { skills = list, unread = unread, ambush = ambush, enemy = build.configTab.input.enemyIsBoss or "Pinnacle",
+	return { skills = list, unread = unread, ambush = ambush(), enemy = build.configTab.input.enemyIsBoss or "Pinnacle",
 		level = build.characterLevel, stats = body(), attributes = lacking() }
 end
 
