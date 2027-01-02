@@ -18,6 +18,7 @@ import {
   olderPatch,
   TREE_NOW,
 } from "../../../ipc/engine";
+import { ENEMY_IS, YOU_HAVE } from "@/web/gloam/fight-states";
 import { linesFor } from "@/web/gloam/what-adds";
 import type { PlayStyle } from "@/web/gloam/style";
 import { newTree, pathTo } from "@/web/gloam/tree-edit";
@@ -430,6 +431,31 @@ describe("the damage engine", () => {
     expect(there.own).not.toBeCloseTo(here.own, 1);
     expect(total(xml, 2).off).toBeCloseTo(there.off, 6);
     expect(total(xml, 2).off).not.toBeCloseTo(here.off, 4);
+  });
+
+  it("counts what you say is so in a fight", () => {
+    const xml = xmlOf(read("pob-mixed.xml"));
+    const of = (states?: string[]) => {
+      const o = pob.ask({ do: "open", xml, worn: [], enemy: "Boss", states });
+      return named(o.skills, "Spark");
+    };
+    const list = [...ENEMY_IS, ...YOU_HAVE].map((s) => s.id);
+    const plain = of();
+    const at = { group: plain.group, active: plain.active };
+    const tried = pob.ask({ do: "states", ...at, list }) as number[];
+    // it knows all of them, and is as it was after
+    expect(tried.every((n) => typeof n === "number")).toBe(true);
+    expect(pob.ask({ do: "compare", ...at, list: [[]] })).toEqual([0]);
+    const shock = tried[0];
+    expect(shock).toBeGreaterThan(0.1);
+    expect(of(["conditionEnemyShocked"]).own / plain.own - 1).toBeCloseTo(
+      shock,
+      6,
+    );
+    // and one that counts already is tried by leaving it out
+    expect(
+      pob.ask({ do: "states", ...at, list: ["conditionEnemyShocked"] })[0],
+    ).toBeCloseTo(1 / (1 + shock) - 1, 6);
   });
 
   it("counts an attack as ambushing while Eclipse is on", () => {

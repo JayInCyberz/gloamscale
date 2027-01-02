@@ -67,6 +67,7 @@ export function buildOf(cfg: GloamConfig): EngineBuild | null {
         .map((slot) => ({ slot, text: null })),
     ],
     enemy: enemyOf(cfg),
+    ...(playOf(cfg).states?.length && { states: playOf(cfg).states }),
     ...(playOf(cfg).shades != null && { shades: playOf(cfg).shades }),
     // the points you marked as taken since then count too
     ...(tree?.nodes.length && {
@@ -311,6 +312,7 @@ const keyOf = (build: EngineBuild) =>
     hash(build.code),
     build.enemy,
     build.shades ?? "",
+    (build.states ?? []).join(),
     ...build.worn.map((w) => `${w.slot}=${hash(w.text ?? "")}`),
     build.tree ? hash(build.tree.join(";")) : "",
   ].join("|");
@@ -505,6 +507,17 @@ export const instilAdds = (
   kind: "instil" | "instilGuard" = "instil",
 ) =>
   about(cfg, skill, { kind, what: point }, point) as number | null | undefined;
+
+/** What one more thing that is so in a fight does, or what goes when one that
+ * counts already isn't */
+export const stateAdds = (
+  cfg: GloamConfig,
+  skill: EngineSkill,
+  state: string,
+  /** "statesGuard": to what it takes to kill you instead */
+  kind: "states" | "statesGuard" = "states",
+) =>
+  about(cfg, skill, { kind, what: state }, state) as number | null | undefined;
 
 /** What a piece you wear does with its mods on another base; for the second weapon
  * set it goes by the best skill you use with that one */

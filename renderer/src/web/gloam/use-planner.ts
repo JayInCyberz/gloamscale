@@ -100,6 +100,7 @@ export const usePlanner = createGlobalState(() => {
         tree.target.value,
         cfg.value.play.enemy,
         cfg.value.play.shades,
+        cfg.value.play.states,
       ]),
     async () => {
       const mine = ++turn;
@@ -122,6 +123,7 @@ export const usePlanner = createGlobalState(() => {
           hard: false,
           enemy: cfg.value.play.enemy,
           shades: cfg.value.play.shades,
+          states: cfg.value.play.states,
         },
         worn: gear.value.flatMap((p) => asWorn(p) ?? []),
         myTree: null,

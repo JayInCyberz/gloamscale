@@ -130,6 +130,8 @@
         </button>
       </section>
 
+      <FightStates v-if="skill" />
+
       <section v-if="skill" data-test="what-adds">
         <h3 class="font-poe-sc text-lg text-gray-100">
           What one more good mod adds
@@ -207,6 +209,7 @@
 import { computed } from "vue";
 import { type EngineSkill, MADE_FOR } from "@ipc/engine";
 import { AppConfig, saveConfig } from "../Config";
+import FightStates from "./FightStates.vue";
 import { slotWords } from "./config";
 import {
   ENEMIES,
