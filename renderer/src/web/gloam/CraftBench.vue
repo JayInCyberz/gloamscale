@@ -165,6 +165,18 @@
             </button>
           </div>
         </section>
+        <p v-if="typical" class="text-gray-300" data-test="bench-like">
+          One that works gives you about
+          <b
+            class="tnum"
+            :class="typical.poor ? 'text-gray-100' : 'text-green-400'"
+            >{{ sayGain(typical.gain) }}</b>, for example
+          {{ typical.lines.join(", ") }}.
+          <template v-if="typical.poor"
+            >That is hardly better than yours, so put the money into another
+            slot first.</template
+          >
+        </p>
         <p
           v-if="answer"
           class="text-lg"
@@ -253,7 +265,7 @@ import CraftWays from "./CraftWays.vue";
 import { Offer, shop } from "./shop";
 import { categoryOf, HANDS, ringFor, wantIn } from "./suggest";
 import { WEAPON_KINDS } from "./weapons";
-import { attributesOf, engine, sayTrouble } from "./full-damage";
+import { attributesOf, engine, sayTrouble, triedOn } from "./full-damage";
 import { canRebase, rankBases, sayBuiltIn } from "./base-gains";
 import { both, type Gain, sayGain, signed } from "./gains";
 import { builtInBest, SEEN } from "./line-gains";
@@ -263,7 +275,10 @@ import {
   byBuiltIn,
   loadPieceData,
   TREE_ONLY,
+  textOf,
 } from "./pieces";
+import { wanted } from "./nav";
+import { settleRolls } from "./pob";
 import { styleOf } from "./style";
 import { useCraft } from "./use-craft";
 import { useOffers } from "./use-offers";
@@ -330,7 +345,8 @@ const weakest = () =>
     .sort((a, b) => a.fit - b.fit)[0]?.s ??
   "Left ring";
 
-const picked = shallowRef("");
+const picked = shallowRef(wanted.craft);
+wanted.craft = "";
 const slot = computed({
   get: () => picked.value || first.value,
   set: (s) => (picked.value = s),
@@ -468,6 +484,34 @@ const plan = computed(() =>
     : null,
 );
 const best = computed(() => plan.value?.ways[0]);
+/** the middle one of five finished pieces, tried on your whole build */
+const typical = computed(() => {
+  const it = pieces.value ? baseOf(base.value) : null;
+  const like = plan.value?.like ?? [];
+  if (!it || !like.length) return null;
+  const tried = like.map((mods) => {
+    const lines = mods.map(settleRolls);
+    const text = textOf({
+      rarity: "Rare",
+      name: "Bench Hand",
+      base: base.value,
+      implicits: it.implicits,
+      explicits: lines.map((line) => ({ line })),
+    });
+    const on = text && [{ slot: slot.value, text, runes: true as const }];
+    const damage = on && triedOn(cfg.value, on);
+    const survival = on && triedOn(cfg.value, on, "guard");
+    return typeof damage === "number" && typeof survival === "number"
+      ? { lines, gain: { damage, survival, whole: true } }
+      : null;
+  });
+  const known = tried.flatMap((t) => (t ? [t] : []));
+  if (known.length < like.length) return null;
+  const mid = known.sort((a, b) => both(a.gain) - both(b.gain))[
+    Math.floor(known.length / 2)
+  ];
+  return { ...mid, poor: both(mid.gain) < 0.02 };
+});
 
 // ---- the finished one
 const want = computed(() => wantIn(slot.value, cfg.value));

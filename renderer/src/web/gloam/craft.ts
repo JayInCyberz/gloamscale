@@ -10,6 +10,7 @@ import { ModifierType } from "@/parser/modifiers";
 import { WEAPON } from "@/parser/meta";
 import {
   Branch,
+  finished,
   Outcome,
   Piece,
   PLAIN_TO,
@@ -994,6 +995,23 @@ export interface Scratch {
   ways: ScratchPlan[];
   wanted: Wanted[];
   route: Route | null;
+  /** what finished ones look like, as mod lines: five between plain and good */
+  like: string[][];
+}
+
+/** The lines of a mod that landed, as the tables write them */
+function linesOf(p: Piece, setAt: number): string[] {
+  const [kind, tags] = DATA!.sets[setAt];
+  const is = (m: RawMod) =>
+    m[0] === p.side && m[1] === p.group && m[2] === p.level;
+  const sure = p.crafted
+    ? [...DATA!.essences, ...DATA!.swap].flatMap(([, on]) =>
+        on[kind] === undefined ? [] : [DATA!.mods[on[kind]]],
+      )
+    : [];
+  return (sure.find(is) ??
+    DATA!.mods.find((m) => is(m) && canSpawn(m, tags)) ??
+    DATA!.mods.find(is))![4];
 }
 
 /** Names of the bases of one kind, for the picker */
@@ -1063,7 +1081,13 @@ export function fromScratch(
     (o) => -total(o),
   ).filter((t) => t.chance >= 0.01);
   const first = tried[0];
+  const ends = first ? finished(first.way, start, score, goal, 400) : [];
   return {
+    like: ends.length
+      ? [0.1, 0.3, 0.5, 0.7, 0.9].map((q) =>
+          ends[Math.floor(q * ends.length)].flatMap((p) => linesOf(p, setAt)),
+        )
+      : [],
     goal: Math.round(goal * 10) / 10,
     worn: now,
     wanted,

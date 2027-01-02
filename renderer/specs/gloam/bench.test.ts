@@ -174,6 +174,24 @@ describe("from a bare base", () => {
     const { ways } = go(1);
     expect(Math.min(...ways.map((w) => w.total))).toBe(ways[0].total);
   });
+  it("shows what finished ones look like, in the game's words", () => {
+    const { like, goal } = fromScratch(
+      "Sapphire Ring",
+      "Rings",
+      80,
+      "Left ring",
+      defaultGloam(),
+      (n) => PRICES[n] ?? null,
+      1,
+    )!;
+    expect(goal).toBe(6);
+    expect(like).toHaveLength(5);
+    for (const lines of like) {
+      expect(lines.length).toBeGreaterThan(1);
+      expect(lines.length).toBeLessThan(13);
+      expect(new Set(lines).size).toBe(lines.length);
+    }
+  });
   it("knows the bases of a slot", () => {
     expect(basesOf("Ring")).toContain("Sapphire Ring");
     expect(basesOf("Dagger").length).toBeGreaterThan(3);
