@@ -1,8 +1,8 @@
 // The overlay looks once a day whether the build you follow changed. Only
-// links that can change are asked: a character on poe.ninja or a guide page.
+// guide pages that can change are asked: a build on poe.ninja is yours to copy.
 import { watch } from "vue";
 import { AppConfig } from "../Config";
-import { canChange } from "./pob";
+import { byCopy, canChange } from "./pob";
 import { useTree } from "./use-tree";
 import { say } from "./use-loot";
 
@@ -14,7 +14,8 @@ export function keepFollow() {
   async function check() {
     const f = AppConfig().gloam.follow;
     const now = Date.now();
-    if (!f || !canChange(f.link) || now - f.checkedAt < DAY) return;
+    if (!f || f.copied || byCopy(f.link) || !canChange(f.link)) return;
+    if (now - f.checkedAt < DAY) return;
     if (now - (tried.get(f.link) ?? 0) < 4 * 36e5) return;
     tried.set(f.link, now);
     try {

@@ -102,6 +102,7 @@
               SiahZ's Eclipse build
             </button>
           </div>
+          <copied-wait :copying="copying" />
           <p v-if="error" class="text-red-400">{{ error }}</p>
         </div>
         <div>
@@ -210,6 +211,7 @@
           <template v-else>Paste its code again to see them.</template>
           <span v-if="error" class="block text-red-400">{{ error }}</span>
         </p>
+        <copied-wait :copying="copying" />
         <p class="text-gray-400" data-test="planner-filter">
           {{ filterText }}
           <button
@@ -438,6 +440,9 @@ import SlotPlan from "./SlotPlan.vue";
 import TreePlan from "./TreePlan.vue";
 import { num, useMoney } from "./useMoney";
 import { type Stage, usePlanner } from "./use-planner";
+import { CopyFirst } from "./pob";
+import { useCopied } from "./use-copied";
+import CopiedWait from "./CopiedWait.vue";
 import { GUIDE, useTree } from "./use-tree";
 import { whose } from "./why-whose";
 
@@ -500,7 +505,13 @@ const cls = shallowRef(classNow(cfg.value) || "Shadow");
 const asc = shallowRef("");
 watch(cls, () => (asc.value = ""));
 const filled = shallowRef(true);
-async function run(what: () => Promise<unknown>) {
+const copying = useCopied();
+/** `withCode`: the same with the code you copied, for a build on poe.ninja */
+async function run(
+  what: () => Promise<unknown>,
+  withCode?: (code: string) => Promise<unknown>,
+): Promise<void> {
+  copying.stop();
   busy.value = true;
   error.value = "";
   try {
@@ -509,6 +520,9 @@ async function run(what: () => Promise<unknown>) {
     slotName.value = "";
     text.value = "";
   } catch (e) {
+    if (e instanceof CopyFirst && withCode) {
+      return copying.start(e.link, (code) => run(() => withCode(code)));
+    }
     error.value =
       e instanceof PobError ? e.message : "This build could not be read.";
   } finally {
@@ -516,8 +530,11 @@ async function run(what: () => Promise<unknown>) {
   }
 }
 const paste = (code: string, name?: string) =>
-  run(() => read(code, "guide", name));
-const reload = () => run(fillIn);
+  run(
+    () => read(code, "guide", name),
+    (copied) => read(copied, "guide", name, code),
+  );
+const reload = () => run(() => fillIn(), fillIn);
 async function blank() {
   await fromNothing(cls.value, asc.value, level.value);
   if (filled.value) fillBest();

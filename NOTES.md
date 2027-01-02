@@ -1,3 +1,9 @@
+**1.360: Other players' poe.ninja builds are copied too**
+
+- Passive tree, Build checklist and Build planner: paste the link of somebody's character on poe.ninja and its page opens. Copy the Path of Building code there and come back, and it is read in. poe.ninja's rules let no app fetch builds, so Gloamscale doesn't any more.
+- A build you follow on poe.ninja is no longer looked at once a day by itself. "Check now" opens its page, and the code you copy tells what changed. Builds on other sites are still looked at daily.
+- "I copied it" also takes a code that was in the clipboard before you opened the page.
+
 **1.359: Which waystone mods you die to**
 
 - Profit per hour: "Waystone mods you die to". Check a waystone in the game right before you open the map with it, and the app keeps its mods with that map. After a few maps it shows for each mod in how many maps you died with it and without it, and marks those that are too many for bad luck. It needs "Each map you run can be timed by itself" turned on.

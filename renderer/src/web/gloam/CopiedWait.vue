@@ -1,19 +1,26 @@
 <template>
-  <div class="mt-2 flex items-start gap-2" data-test="copied-wait">
-    <p class="flex-1 text-gray-300">
+  <div
+    v-if="copying.waiting()"
+    class="mt-2 flex flex-wrap items-start gap-2"
+    data-test="copied-wait"
+  >
+    <p class="min-w-64 flex-1 text-gray-300">
       {{
-        says ||
-        "Your poe.ninja page is open. Copy the Path of Building code there and come back here: it is read in by itself."
+        copying.says.value ||
+        "The poe.ninja page is open. Copy the Path of Building code there and come back here: it is read in by itself."
       }}
     </p>
-    <button class="btn" data-test="copied-look" @click="$emit('look')">
+    <button class="btn" data-test="copied-look" @click="copying.look(true)">
       I copied it
     </button>
-    <button class="btn" @click="$emit('stop')">Cancel</button>
+    <button class="btn" @click="again">Open the page again</button>
+    <button class="btn" @click="copying.stop()">Cancel</button>
   </div>
 </template>
 
 <script setup lang="ts">
-defineProps<{ says: string }>();
-defineEmits<{ look: []; stop: [] }>();
+import type { Copying } from "./use-copied";
+
+const props = defineProps<{ copying: Copying }>();
+const again = () => window.open(props.copying.link());
 </script>

@@ -162,10 +162,12 @@ export const useTree = createGlobalState(() => {
     text: string,
     as: "target" | "guide" | "mine",
     name?: string,
+    /** the link you copied the code for */
+    from?: string,
   ): Promise<string[]> {
     const found = await findCode(text, (url) => Host.proxy(url));
     if (as !== "mine") {
-      const link = found.link && text.trim();
+      const link = from?.trim() ?? (found.link && text.trim());
       const build = await buildOf(
         found.code,
         as,
@@ -188,6 +190,7 @@ export const useTree = createGlobalState(() => {
           ? {
               link,
               name: name ?? linkName(link),
+              ...(from && { copied: true as const }),
               checkedAt: Date.now(),
               mark: markOf(build),
               news: null,
@@ -263,14 +266,17 @@ export const useTree = createGlobalState(() => {
   }
 
   const looking = shallowRef(false);
-  /** Reads the followed link again. True when the build changed since. */
-  async function look(): Promise<boolean> {
+  /** Reads the followed link again, or the code you copied for it. True when
+   * the build changed since. */
+  async function look(copied?: string): Promise<boolean> {
     const f = cfg.value.follow;
     if (!f || looking.value) return false;
     const who = cfg.value.charId;
     looking.value = true;
     try {
-      const { code } = await findCode(f.link, (url) => Host.proxy(url));
+      const { code } = await findCode(copied ?? f.link, (url) =>
+        Host.proxy(url),
+      );
       const build = await buildOf(
         code,
         cfg.value.guide ? "guide" : "target",
@@ -348,10 +354,10 @@ export const useTree = createGlobalState(() => {
     saveConfig();
   }
   /** A build read before 1.64 lacks its full items: look them up once more */
-  async function fillIn() {
+  async function fillIn(copied?: string) {
     const { follow: f, guide: g } = cfg.value;
     if (!f || !g || g.code) return;
-    const { code } = await findCode(f.link, (url) => Host.proxy(url));
+    const { code } = await findCode(copied ?? f.link, (url) => Host.proxy(url));
     const build = await buildOf(code, "guide", f.name);
     const now = cfg.value.guide;
     // when it changed meanwhile, the checklist tells you and you decide
