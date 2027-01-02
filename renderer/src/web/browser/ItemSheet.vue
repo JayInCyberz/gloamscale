@@ -138,7 +138,7 @@
       {{
         [
           state.range && `${state.range}.`,
-          state.trend && `${state.trend}.`,
+          state.trend && !forYou && `${state.trend}.`,
           ...(deal.listed ? deal.notes : []),
         ]
           .filter(Boolean)
@@ -295,7 +295,7 @@
             About {{ sayGain(jewel.gain) }},
             {{
               jewel.guess
-                ? `off your panel and the weapons you read in.${jewel.weakest || jewel.blind ? "" : " Compare it with the weakest jewel you wear; read yours in on Character, What to fix, and the app does."}`
+                ? `${jewel.unread ? "with your whole build counted" : "off your panel and the weapons you read in"}.${jewel.weakest || jewel.blind ? "" : " Compare it with the weakest jewel you wear; read yours in on Character, What to fix, and the app does."}`
                 : "with your whole build counted."
             }}
           </p>
@@ -722,7 +722,13 @@ import {
   slotWords,
   wornFrom,
 } from "../gloam/build";
-import { attributesOf, engine, lacksWith, meOf } from "../gloam/full-damage";
+import {
+  attributesOf,
+  engine,
+  gemGains,
+  lacksWith,
+  meOf,
+} from "../gloam/full-damage";
 import { ownName, sayForeign, sayLack } from "../gloam/lacks";
 import { both, gainOf, sayGain, sayRate } from "../gloam/gains";
 import { keptUp } from "../gloam/gear-read";
@@ -767,6 +773,7 @@ import SupportFit from "../gloam/SupportFit.vue";
 import CoinBox from "../gloam/CoinBox.vue";
 import { whitePitch } from "../gloam/bases";
 import { beltFacts, sayBelt } from "../gloam/belt";
+import { gemBuys } from "../gloam/gems";
 import { sayKeyOrGem } from "../gloam/keys-gems";
 import { sayOmen, sayThing } from "../gloam/omens";
 import { loadSays } from "../gloam/says";
@@ -844,8 +851,10 @@ const nameless = computed(
 );
 const about = computed(() =>
   [
-    item.value?.rarity === ItemRarity.Rare ||
-    item.value?.rarity === ItemRarity.Magic
+    // unidentified, its base already stands as its name
+    (item.value?.rarity === ItemRarity.Rare ||
+      item.value?.rarity === ItemRarity.Magic) &&
+    !item.value.isUnidentified
       ? props.state?.item?.name
       : props.state?.item?.base,
     item.value?.itemLevel && `item level ${item.value.itemLevel}`,
@@ -887,6 +896,11 @@ const brings = computed(() => {
   );
 });
 loadSays().catch((e) => console.warn("No words on what things do", e));
+const gemsWanted = computed(() =>
+  coinName.value?.startsWith("Uncut Support Gem")
+    ? gemBuys(cfg.value, itemEx, gemGains(cfg.value))
+    : [],
+);
 /** what a flask, charm, uncut gem or trial key is good for */
 const goodFor = computed(() => {
   const at = cfg.value.character?.level || cfg.value.level;
@@ -900,7 +914,7 @@ const goodFor = computed(() => {
   };
   return (
     sayBelt(i, cfg.value, at) ||
-    sayKeyOrGem(i, cfg.value, at, price) ||
+    sayKeyOrGem(i, cfg.value, at, price, gemsWanted.value) ||
     sayOmen(i.info.refName, cfg.value, itemEx(i.info.refName), fmtEx) ||
     // a way in to a boss, or a part of something, says so further down
     (bossBehind(i.info.refName) || partOf(i.info.refName)
@@ -908,6 +922,13 @@ const goodFor = computed(() => {
       : sayThing(i.info.refName, cfg.value, itemEx(i.info.refName), fmtEx))
   );
 });
+/** you need it yourself, so when to sell it is no question */
+const forYou = computed(
+  () =>
+    /^Keep (it|them) for yourself/.test(goodFor.value) ||
+    (!!coinName.value &&
+      needOf(coinName.value) >= (item.value?.stackSize?.value ?? 1)),
+);
 const belt = computed(() => {
   const stats = meOf(cfg.value).stats;
   return item.value

@@ -1,3 +1,10 @@
+**1.271: What an uncut support gem cuts for your build**
+
+- An uncut support gem you check says which support on your list it cuts: "Keep it for yourself: it cuts Close Combat II on Shadow Assault"
+- Fix: with a character made from your gear, an uncut spirit gem said "all your spirit gems are at level 16 or higher" and a jewel said "You wear no jewel yet", only because you hadn't read yours in
+- Fix: what you should keep for yourself no longer says "Sell first" too
+- Fix: the range beside a mod with "reduced" reads like the mod, "10 to 15" and not "-15 to -10"
+
 **1.270: A piece pasted in Gear what-if is tried on**
 
 - Fix: under Gear what-if, an item pasted beside the text box opened the Item page instead of being tried on. Now you can paste it anywhere on that page and see at once what it changes. The page also says that every piece you check with your price key is in its lists

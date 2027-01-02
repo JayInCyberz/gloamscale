@@ -59,6 +59,8 @@ export interface JewelFit {
   own?: boolean;
   /** how many of the jewels you read in have a mod without a number */
   blind?: number;
+  /** a character made from your gear, with none of your jewels read in */
+  unread?: boolean;
 }
 /** Jewel sockets on your tree with nothing in them; null while that can't be told */
 export function emptySockets(
@@ -103,10 +105,12 @@ export function jewelFit(
   const weakest = worn[0] ?? null;
   // a free socket takes it without giving anything up
   const free = empty ?? 0;
+  const unread = cfg.character.made != null && !cfg.character.jewels?.length;
   return {
+    ...(unread && { unread, guess: true }),
     gain,
     weakest,
-    empty: free,
+    empty: unread ? 0 : free,
     first: (free > 0 || !cfg.character.jewels?.length) && both(gain) >= 0.02,
     better: weakest != null && both(gain) >= both(weakest.gain) + 0.01,
   };

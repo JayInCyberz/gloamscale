@@ -106,7 +106,10 @@ export function modRows(
       const adds = whole - score(all.filter((m) => !lines.includes(m)));
       return lines.map((line, i): ModRow => {
         const roll = mod.stats[i].roll;
-        const { min, max, value } = roll ?? { min: 0, max: 0, value: 0 };
+        let { min, max, value } = roll ?? { min: 0, max: 0, value: 0 };
+        // "14% reduced" is kept as -14, and would say "-15 to -10" beside it
+        if (max <= 0 && !/-\d/.test(line.text))
+          [min, max, value] = [0 - max, 0 - min, 0 - value];
         const wide = Math.abs(max - min) > 0.001;
         return {
           text: line.text,

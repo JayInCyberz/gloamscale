@@ -36,6 +36,28 @@ describe("uncut gems and trial keys", () => {
       /Shadow Assault \(now 17, needs \d+ more Dexterity first\)/,
     );
     expect(say(gem("Uncut Skill Gem (Level 16)"), cfg)).toContain("to sell");
+    // nothing is known of your spirit gems, so nothing is said about them
+    expect(say(gem("Uncut Spirit Gem (Level 16)"), cfg)).toContain(
+      "It cuts a new skill",
+    );
+    cfg.character!.made = "A guide";
+    expect(say(gem("Uncut Skill Gem (Level 16)"), cfg)).toBe(
+      "The skill gems you read in are at level 16 or higher. Keep it if another of yours is lower, else sell it.",
+    );
+  });
+
+  it("names the support of your list that an uncut gem cuts", () => {
+    const name = "Uncut Support Gem (Level 5)";
+    const buys = [
+      { buy: name, title: "Close Combat II on Shadow Assault", what: "Hurts." },
+      { buy: "Uncut Support Gem (Level 1)", title: "Other", what: "" },
+    ];
+    const say = (b: typeof buys) =>
+      sayKeyOrGem(gem(name) as ParsedItem, defaultGloam(), 84, () => "", b);
+    expect(say(buys)).toBe(
+      "Keep it for yourself: it cuts Close Combat II on Shadow Assault. Hurts.",
+    );
+    expect(say([])).toBe("It cuts a support gem of level 5 or lower.");
   });
 
   it("says where a trial key leads", () => {
