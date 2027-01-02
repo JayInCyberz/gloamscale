@@ -1,3 +1,10 @@
+**1.363: The eight league challenges, and what you have of each**
+
+- New under Farm, Endgame paths: "League challenges", all eight of Conquerors of Wraeclast with their parts and what each number of them brings (looks only, and only in this league).
+- Your level, your campaign bonuses and the endgame steps you ticked count by themselves; the rest you tick.
+- The Forgemaster shows what each reforging material costs now and the cheapest way to the twelve it takes.
+- Search (Ctrl + K) finds a challenge by its name or by one of its parts.
+
 **1.362: Pieces you already wear count in full in the planner**
 
 - The Build planner counts every mod of a piece that came with your build's code. Before, a ring or amulet you already wear could read "You have 4 of 5", with itself as the next thing to get.

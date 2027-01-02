@@ -1,6 +1,7 @@
 // One search over everything the app knows. No Vue here, so it can be tested
 // alone. The answer is in the hit itself; opening the page is a second step.
 import { BOSSES } from "./bosses";
+import { CHALLENGES } from "./challenges";
 import { AFTER, CAMPAIGN } from "./campaign";
 import type { GloamConfig } from "./config";
 import { MASTERS, PATHS } from "./endgame";
@@ -230,6 +231,19 @@ export function collect(s: FindInput): Hit[] {
       weight: 0.3,
       to: { tab: "farm", view: "paths" },
       show: p.id,
+    });
+  }
+  for (const c of CHALLENGES) {
+    out.push({
+      id: `challenge:${c.id}`,
+      kind: "Path",
+      name: `${c.name}, league challenge`,
+      value: "",
+      lines: [`${c.what}.`, ...(c.tip ? [c.tip] : [])],
+      also: `league challenges lordsworn ${c.parts.map((p) => p.text).join(" ")}`,
+      weight: 0.2,
+      to: { tab: "farm", view: "paths" },
+      show: "challenges",
     });
   }
   for (const m of MASTERS) {
