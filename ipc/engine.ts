@@ -62,6 +62,8 @@ export interface EngineOpened {
   unread: string[];
   /** Eclipse is on, so the attacks you use count as ambushing */
   ambush?: boolean;
+  /** what is ticked as so in a fight, by you or in the build itself */
+  states?: string[];
   /** the most Shades you can have then */
   shades?: number;
   level: number;

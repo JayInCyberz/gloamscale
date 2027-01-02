@@ -4,6 +4,7 @@ import {
   broughtBy,
   ENEMY_IS,
   statesFor,
+  turned,
   YOU_HAVE,
 } from "@/web/gloam/fight-states";
 
@@ -68,4 +69,12 @@ it("says which gems or damage of yours bring it about", () => {
   // four in a hundred is no fire build
   expect(by("conditionEnemyIgnited")).toEqual([]);
   expect(by("conditionLowLife")).toEqual([]);
+});
+
+it("can say no to what the loaded build has ticked", () => {
+  const id = "conditionEnemyShocked";
+  expect(turned([], id, false)).toEqual([id]);
+  expect(turned([id], id, true)).toEqual([]);
+  expect(turned([], id, true)).toEqual([`!${id}`]);
+  expect(turned([`!${id}`], id, false)).toEqual([]);
 });
