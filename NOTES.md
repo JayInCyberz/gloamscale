@@ -1,3 +1,7 @@
+**1.373: Uniques have their price on every page**
+
+- A unique could stand on one page with a price and read "No price for this one" on the price tag, when the price list has it without its base type. Now every page finds it. A unique that comes in several kinds still gets no price unless the kind is known.
+
 **1.372: A planner for the Vaal Temple**
 
 - The Vaal Temple under Endgame paths has a planner: press the rooms on your cards and the ones that stand already, and it says what goes beside what, which card to keep a place for and where a Generator helps.

@@ -466,6 +466,7 @@ export const usePoeninja = createGlobalState(() => {
     let hit = found.get(key);
     if (hit === undefined) {
       hit = searchPrice(query);
+      if (!hit && query.ns === "UNIQUE") hit = searchUnique(query.name);
       found.set(key, hit);
       if (!hit) void fillGaps(query);
     }
@@ -503,6 +504,23 @@ export const usePoeninja = createGlobalState(() => {
       };
     }
     return null;
+  }
+
+  /** A unique is asked for with its base, and the list may have it without one or
+   * with another word. Of several kinds none is taken, since it could be any. */
+  function searchUnique(name: string) {
+    const plain = searchPrice({ ns: "UNIQUE", name });
+    if (plain) return plain;
+    const start = JSON.stringify({ name, variant: "" }).slice(0, -2);
+    const kinds = PRICES_DB.filter((t) => t.ns === "UNIQUE").flatMap((t) =>
+      t.lines
+        .split(start)
+        .slice(1)
+        .map((rest) => rest.slice(0, rest.indexOf('"'))),
+    );
+    return kinds.length === 1
+      ? searchPrice({ ns: "UNIQUE", name, variant: kinds[0] })
+      : null;
   }
 
   /** Every currency item and unique with a price, values in divines */

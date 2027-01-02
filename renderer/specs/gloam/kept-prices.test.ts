@@ -184,6 +184,60 @@ describe("prices kept on disk", () => {
     expect(prices.fromExchange.value).toBe(false);
   });
 
+  it("finds a unique whatever the list says beside its name", async () => {
+    const line = (name: string, value: number, variant?: string) => ({
+      name,
+      variant,
+      primaryValue: value,
+      detailsId: name,
+      sparkline: { totalChange: 1, data: [] },
+    });
+    const blob = JSON.stringify({
+      core: { rates: { exalted: 300, chaos: 16 }, primary: "divine" },
+      all: [
+        { type: "Currency", lines: [row("Chaos Orb", 0.06)] },
+        {
+          type: "UniqueAccessories",
+          lines: [
+            line("Bare", 1),
+            line("Based", 2, "Rawhide Belt"),
+            line("Other", 3, "Foiled"),
+            line("Two", 4, "Fire"),
+            line("Two", 5, "Cold"),
+          ],
+        },
+      ],
+    });
+    const schema = JSON.stringify({
+      schemaVersion: 1,
+      map: [
+        { ns: "ITEM", cx: true, url: "currency", type: "Currency" },
+        { ns: "UNIQUE", cx: false, url: "u", type: "UniqueAccessories" },
+      ],
+    });
+    answer = async (url) =>
+      url.includes("leagues")
+        ? new Response(JSON.stringify(LEAGUES))
+        : url.includes("namespaceMap")
+          ? new Response(schema)
+          : new Response(blob);
+    await useLeagues().load();
+    // later than what the tests before this one fetched
+    const prices = usePoeninja();
+    vi.setSystemTime(Math.max(Date.now(), prices.updatedAt.value) + 9e7);
+    prices.queuePricesFetch();
+    await vi.advanceTimersByTimeAsync(60 * 60_000);
+    const one = (name: string, variant?: string) =>
+      prices.findPriceByQuery({ ns: "UNIQUE", name, variant })?.primaryValue;
+    await vi.waitFor(() => expect(one("Bare", "Rawhide Belt")).toBe(1));
+    expect(one("Based", "Rawhide Belt")).toBe(2);
+    expect(one("Based")).toBe(2);
+    expect(one("Other", "Rawhide Belt")).toBe(3);
+    // it could be either
+    expect(one("Two", "Rawhide Belt")).toBeUndefined();
+    expect(one("Two", "Cold")).toBe(5);
+  });
+
   it("forgets prices older than a day", async () => {
     const at = Date.now() - 25 * 36e5;
     disk.set("/kept-prices/Test", JSON.stringify({ schema: "", blob: "", at }));
