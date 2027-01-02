@@ -371,6 +371,7 @@
         />
         <jewel-lines v-if="isPlainJewel(item)" :item="item" />
         <augment-fit :name="item.info.refName" />
+        <masterwork-fit :name="item.info.refName" />
         <jewel-sure :name="item.info.refName" />
         <corrupt-next :name="item.info.refName" />
         <material-fit :name="item.info.refName" />
@@ -834,6 +835,7 @@ import WhyBox from "../gloam/WhyBox.vue";
 import VersusTable from "../gloam/VersusTable.vue";
 import WrongPrice from "../gloam/WrongPrice.vue";
 import AugmentFit from "../gloam/AugmentFit.vue";
+import MasterworkFit from "../gloam/MasterworkFit.vue";
 import MaterialFit from "../gloam/MaterialFit.vue";
 import GemOrbFit from "../gloam/GemOrbFit.vue";
 import OrbFit from "../gloam/OrbFit.vue";

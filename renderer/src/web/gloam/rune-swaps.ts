@@ -5,6 +5,7 @@ import type { GloamConfig } from "./config";
 import { pickSkill, runeAdds, runesIn, skillsOf } from "./full-damage";
 import { both, type Gain, hasCatch } from "./gains";
 import { SEEN } from "./line-gains";
+import { lifted, MASTER, wayTo } from "./masterwork";
 import { guessOn } from "./sure";
 import { shieldless } from "./prospero";
 import { runeLines } from "./rune-lines";
@@ -26,6 +27,10 @@ export interface RuneTry {
   does: string;
   gain: Gain;
   ex: number;
+  /** what to buy for it, where that is not the rune itself */
+  buy?: string[];
+  /** it lifts the rune in that socket, from 1, which then isn't lost */
+  lifts?: { rune: string; at: number };
 }
 export interface RuneSlot {
   slot: string;
@@ -235,13 +240,19 @@ export function guessRune(
 export function guessRunes(cfg: GloamConfig, priceOf: PriceOf): RuneSlot[] {
   const slots = new Map<string, RuneSlot>();
   const asked = new Map<string, Guess>();
+  const cheapest = (rune: string) => wayTo(rune, priceOf)?.ex ?? null;
   for (const rune of allRunes()) {
-    const ex = priceOf(rune);
-    if (!ex || ex > (cfg.budgetEx || 1) || pointless(rune, ex, priceOf))
-      continue;
+    const way = wayTo(rune, priceOf);
+    if (!way?.ex || way.ex > (cfg.budgetEx || 1)) continue;
+    const { ex, buy } = way;
+    if (pointless(rune, ex, cheapest)) continue;
     for (const s of guessRune(cfg, rune, ex, asked)) {
       const at = slots.get(s.slot) ?? { ...s, tries: [] };
-      at.tries.push(...s.tries.filter((t) => both(t.gain) > 0.005));
+      at.tries.push(
+        ...s.tries
+          .filter((t) => both(t.gain) > 0.005)
+          .map((t) => ({ ...t, buy })),
+      );
       slots.set(s.slot, at);
     }
   }
@@ -286,6 +297,7 @@ export function rankRunes(
   if (left) return { slots: [], left };
   const mine = new Set(pieces.flatMap((p) => p.runes));
   const noBlock = shieldless(cfg);
+  const cheapest = (rune: string) => wayTo(rune, priceOf)?.ex ?? null;
   const slots = pieces.flatMap(({ slot, category, runes }): RuneSlot[] => {
     // the one that would be missed least, an empty socket before any
     const free = runes
@@ -318,15 +330,29 @@ export function rankRunes(
       const does = runeDoes(rune, category);
       // the engine lets you block with bare hands
       if (noBlock && /Block chance/.test(does)) return [];
-      const ex = priceOf(rune) ?? (only ? 0 : null);
-      if (ex == null) return [];
+      const way = wayTo(rune, priceOf) ?? (only ? { ex: 0 } : null);
+      if (!way) return [];
+      const { ex, buy } = way;
       if (!only && ex > (cfg.budgetEx || 1)) return [];
-      if (!only && pointless(rune, ex, priceOf)) return [];
+      if (!only && pointless(rune, ex, cheapest)) return [];
       const g = gain(slot, rune, from.at);
       return g && (only || both(g) > 0.005)
-        ? [{ rune, does, gain: g, ex }]
+        ? [{ rune, does, gain: g, ex, ...(!only && { buy }) }]
         : [];
     });
+    // one it has made bigger: nothing is lost, and no rune to buy
+    const one = only ? null : priceOf(MASTER);
+    if (one && one <= (cfg.budgetEx || 1))
+      for (const { rune, i } of free) {
+        const to = lifted(rune);
+        const g = to && gain(slot, to, i + 1);
+        if (!g || both(g) <= 0.005) continue;
+        tries.push({
+          ...{ rune: to, does: runeDoes(to, category), gain: g, ex: one },
+          buy: [MASTER],
+          lifts: { rune, at: i + 1 },
+        });
+      }
     return [
       {
         slot,
@@ -339,3 +365,42 @@ export function rankRunes(
   });
   return { slots, left };
 }
+
+export interface Lift {
+  slot: string;
+  rune: string;
+  to: string;
+  does: string;
+  gain: Gain;
+}
+/** What a Masterwork Rune would do to each rune you wear, the most first */
+export function rankLifts(cfg: GloamConfig): { rows: Lift[]; left: number } {
+  const skill = pickSkill(skillsOf(cfg)?.skills ?? [], cfg);
+  if (!skill) return { rows: [], left: 1 };
+  let left = 0;
+  const rows = RUNE_SLOTS.flatMap((slot): Lift[] => {
+    const category = cfg.worn.find((x) => x.slot === slot)?.category;
+    if (!category) return [];
+    const runes = runesIn(cfg, skill, slot);
+    if (runes === undefined) left++;
+    return (runes ?? []).flatMap((rune, i): Lift[] => {
+      const to = lifted(rune);
+      if (!to) return [];
+      const swap = { slot, rune: to, at: i + 1 };
+      const damage = runeAdds(cfg, skill, swap);
+      const survival = runeAdds(cfg, skill, swap, "runesGuard");
+      if (damage === undefined || survival === undefined) left++;
+      if (damage == null || survival == null) return [];
+      const gain = { damage, survival, whole: true };
+      return [{ slot, rune, to, does: runeDoes(to, category), gain }];
+    });
+  });
+  return { rows: rows.sort((a, b) => both(b.gain) - both(a.gain)), left };
+}
+/** "Greater Iron Rune and a Masterwork Rune", and what the last one is for */
+export const sayBuy = (r: RuneTry) =>
+  r.lifts
+    ? `a ${MASTER} on the ${r.lifts.rune} it has, which then becomes one`
+    : r.buy
+      ? `a ${r.buy[0]} first, then ${r.buy[1].replace(/^Master/, "a Master")} on it: cheaper than ready made`
+      : "";
