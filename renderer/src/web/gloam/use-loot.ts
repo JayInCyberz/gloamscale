@@ -66,8 +66,10 @@ export const useLoot = createGlobalState(() => {
     Math.max(cfg.value.character?.level ?? 1, cfg.value.level),
   );
   const strict = computed(() => loot.value.strict ?? strictFor(level.value));
-  const own = computed(() => loot.value.own !== false);
-  const cls = computed(() => classNow(cfg.value) || "Shadow");
+  /** "" while nobody said: then nothing is picked or hidden by class */
+  const cls = computed(() => classNow(cfg.value));
+  const own = computed(() => loot.value.own !== false && cls.value !== "");
+  const gear = computed(() => loot.value.gear && cls.value !== "");
   const theirs = computed(
     () => cfg.value.guide?.gearSets[cfg.value.guide.gearPick]?.gear ?? [],
   );
@@ -181,10 +183,10 @@ export const useLoot = createGlobalState(() => {
       minEx.value ? cfg.value.farmTier : cfg.value.minSellEx,
       own.value && [weapons.value, not.value],
       strict.value,
-      loot.value.gear,
-      loot.value.gear ? short.value : [],
-      loot.value.gear && Math.min(65, level.value),
-      loot.value.gear && wanted.value,
+      gear.value,
+      gear.value ? short.value : [],
+      gear.value && Math.min(65, level.value),
+      gear.value && wanted.value,
     ]),
   );
 
@@ -348,8 +350,8 @@ export const useLoot = createGlobalState(() => {
       };
       const needs = {
         level: level.value,
-        gear: loot.value.gear,
-        wanted: loot.value.gear ? wanted.value : null,
+        gear: gear.value,
+        wanted: gear.value ? wanted.value : null,
         short: short.value,
         own: own.value,
         weapons: weapons.value,

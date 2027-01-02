@@ -1,3 +1,9 @@
+**1.252: Your class first, then the advice**
+
+- **The app no longer takes everyone for a Shadow.** As long as it didn't know your class, the loot filter hid wands, bows and other gear a Shadow can't use. Now it asks which class you play, and until then it hides and lights up nothing by class. Loot.
+- The Item page asks for your class too, instead of saying "Little for your build" by a Shadow's measure.
+- Nothing changes once your class is known: from a build code, the character panel, or picked by you.
+
 **1.251: The panel key answers sooner**
 
 - **The key on your character panel answers about five times sooner**: 0.9 to 1.1 seconds in place of 5 on the slow machine it was timed on. The app first looks where the resistances always are, and searches the whole panel only when they aren't there, as after scrolling.

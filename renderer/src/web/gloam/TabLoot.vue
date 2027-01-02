@@ -53,41 +53,65 @@
               {{ b.name }}
             </button>
           </div>
-          <label class="mt-3 flex items-center gap-2">
-            <input
-              type="checkbox"
-              :checked="loot.gear"
-              @change="set({ gear: !loot.gear })"
-            />
-            Highlight rares your build can wear
+          <label v-if="!cls" class="mt-3 block" data-test="loot-class">
+            <span class="text-gray-100">Which class do you play?</span>
+            <select
+              class="ml-2"
+              :class="$style.min"
+              style="width: auto; text-align: left"
+              @change="setClass(($event.target as HTMLSelectElement).value)"
+            >
+              <option value="">Not said yet</option>
+              <option v-for="c in CLASSES" :key="c">{{ c }}</option>
+            </select>
+            <span class="mt-1 block max-w-md leading-snug text-gray-400"
+              >Then the filter can light up rares for you and hide gear of other
+              classes. Until then it does neither.</span
+            >
           </label>
-          <p v-if="loot.gear" class="mt-1 max-w-md leading-snug text-gray-400">
-            {{ weapons.join(", ") }}, {{ yours }} pieces{{ ringText }}.
-            <span v-if="wantedText" data-test="loot-wanted">{{
-              wantedText
-            }}</span>
-          </p>
-          <label class="mt-3 flex items-center gap-2">
-            <input
-              type="checkbox"
-              :checked="own"
-              data-test="loot-own"
-              @change="set({ own: !own })"
-            />
-            Strict: only my class and what sells
-          </label>
-          <p v-if="own" class="mt-1 max-w-md leading-snug text-gray-400">
-            Hides
-            {{ theirs ? `pieces with ${theirs} and` : "" }}
-            weapons other than {{ list(weapons).toLowerCase() }} unless they
-            could sell.
-          </p>
+          <template v-else>
+            <label class="mt-3 flex items-center gap-2">
+              <input
+                type="checkbox"
+                :checked="loot.gear"
+                @change="set({ gear: !loot.gear })"
+              />
+              Highlight rares your build can wear
+            </label>
+            <p
+              v-if="loot.gear"
+              class="mt-1 max-w-md leading-snug text-gray-400"
+            >
+              {{ weapons.join(", ") }}, {{ yours }} pieces{{ ringText }}.
+              <span v-if="wantedText" data-test="loot-wanted">{{
+                wantedText
+              }}</span>
+            </p>
+            <label class="mt-3 flex items-center gap-2">
+              <input
+                type="checkbox"
+                :checked="own"
+                data-test="loot-own"
+                @change="set({ own: !own })"
+              />
+              Strict: only my class and what sells
+            </label>
+            <p v-if="own" class="mt-1 max-w-md leading-snug text-gray-400">
+              Hides
+              {{ theirs ? `pieces with ${theirs} and` : "" }}
+              weapons other than {{ list(weapons).toLowerCase() }} unless they
+              could sell.
+            </p>
+          </template>
         </div>
         <div class="flex-1" />
         <div class="w-80 shrink-0">
           <p class="mb-1 text-gray-400">
             For
-            <b class="text-gray-100">{{ me }}</b>, {{ cls }}, level {{ level
+            <b class="text-gray-100">{{ me }}</b><template
+              v-if="cls && cls !== me"
+              >, {{ cls }}</template
+            >, level {{ level
             }}<template v-if="cfg.guide">, {{ cfg.guide.name }}</template>
           </p>
           <build-pick class="mb-2" />
@@ -168,10 +192,11 @@ import { saveConfig } from "../Config";
 import { usePoeninja } from "../background/Prices";
 import { LootConfig } from "./config";
 import BuildPick from "./BuildPick.vue";
+import { CLASSES } from "./kit";
 import { BASES } from "./loot";
 import FilterSave from "./FilterSave.vue";
 import YourPrices from "./YourPrices.vue";
-import { charRows, titleOf } from "./profiles";
+import { charRows, editChar, titleOf } from "./profiles";
 import { useLoot } from "./use-loot";
 import { useMoney } from "./useMoney";
 
@@ -223,7 +248,8 @@ const NAMES = {
   evasion: "evasion",
   es: "energy shield",
 } as const;
-const list = (words: string[]) => words.join(" or ");
+const list = (words: string[]) =>
+  words.join(", ").replace(/, ([^,]*)$/, " or $1");
 const yours = computed(() =>
   (["evasion", "es", "armour"] as const)
     .filter((d) => !not.value.includes(d))
@@ -236,6 +262,10 @@ const rows = computed(() => charRows(cfg.value));
 const me = computed(() => titleOf(rows.value.find((r) => r.now)!));
 function set(change: Partial<LootConfig>) {
   Object.assign(loot.value, change);
+  saveConfig();
+}
+function setClass(className: string) {
+  editChar(cfg.value, cfg.value.charId, { className });
   saveConfig();
 }
 function setAuto(on: boolean) {

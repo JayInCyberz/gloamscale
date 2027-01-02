@@ -368,7 +368,18 @@
               fit.wornName
             }}</span>
           </h2>
-          <p>
+          <p v-if="fit.blind && !classNow(cfg)" data-test="no-class">
+            The app doesn't know your class yet, so it can't say what this does
+            for you. Press the key on your character panel in the game, or pick
+            your class under
+            <button
+              class="underline hover:text-gray-100"
+              @click="go({ tab: 'setup' })"
+            >
+              Setup</button
+            >.
+          </p>
+          <p v-else>
             <b :class="fit.upgrade ? 'text-green-400' : 'text-gray-100'">{{
               !fit.upgrade
                 ? fit.blind
