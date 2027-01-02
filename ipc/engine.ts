@@ -16,6 +16,8 @@ export interface EngineBuild {
   /** put on since the build was read in */
   worn: EnginePiece[];
   enemy: Enemy;
+  /** how many of your Shades repeat your attacks; missing: all you can have */
+  shades?: number;
   /** your passive points and their weapon set, 0 for both */
   tree?: Array<[number, number]>;
   /** the class that tree is for */
@@ -58,6 +60,8 @@ export interface EngineOpened {
   unread: string[];
   /** Eclipse is on, so the attacks you use count as ambushing */
   ambush?: boolean;
+  /** the most Shades you can have then */
+  shades?: number;
   level: number;
   attributes?: Record<"Str" | "Dex" | "Int", EngineAttribute>;
   /** what keeps the character alive */

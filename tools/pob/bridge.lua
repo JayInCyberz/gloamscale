@@ -29,6 +29,7 @@ data.skillStatMap["skill_count_as_consuming_darkness_amount_+%_final"] = {
 --- as spending all the Darkness you can have, for 2% more damage a point. One that
 --- something else sets off isn't used, and some never leave stealth. You aren't in
 --- stealth yourself, so this says nothing on how fast you walk.
+local shades
 local function eclipse(config)
 	local list = config.modList
 	local function add(...) list:NewMod(...) end
@@ -43,6 +44,11 @@ local function eclipse(config)
 	add("Multiplier:DarknessKept", "BASE", 100, "Base")
 	add("Damage", "MORE", 0.0002, "Darkness", stealth, { type = "Multiplier", var = "Darkness" },
 		{ type = "Multiplier", var = "DarknessCounts" }, { type = "Multiplier", var = "DarknessKept" })
+	-- your Shades don't run out then, and each that stands by the enemy repeats your
+	-- melee attacks for half the damage: all you can have, or as many as you said
+	add("Multiplier:Shades", "BASE", 3, "Base")
+	add("DPS", "MORE", 50, "Shades", stealth, { type = "SkillType", skillType = SkillType.Melee },
+		{ type = "Multiplier", var = "Shades", limit = shades })
 end
 --- Is Eclipse on? Sees to what hangs on it when that has changed.
 local function ambush()
@@ -616,6 +622,7 @@ local DO = {}
 
 function DO.open(a)
 	base, aside = {}, {}
+	shades = a.shades
 	loadBuildFromXML(a.xml, "Gloamscale")
 	ambush()
 	if a.enemy then
@@ -643,7 +650,9 @@ function DO.open(a)
 			end
 		end
 	end
-	return { skills = list, unread = unread, ambush = ambush(), enemy = build.configTab.input.enemyIsBoss or "Pinnacle",
+	return { skills = list, unread = unread, ambush = ambush(),
+		shades = ambush() and build.calcsTab.mainEnv.player.modDB:Sum("BASE", nil, "Multiplier:Shades") or nil,
+		enemy = build.configTab.input.enemyIsBoss or "Pinnacle",
 		level = build.characterLevel, stats = body(), attributes = lacking() }
 end
 

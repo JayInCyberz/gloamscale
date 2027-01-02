@@ -94,7 +94,20 @@
         >
           Worked out with Eclipse on: the attacks you use count as ambushing and
           as spending all the Darkness you can have, 2% more damage a point.
-          What your Shades add when they repeat them comes on top.
+          Each Shade beside the enemy repeats a melee attack for half its
+          damage.
+          <label v-if="opened.shades" class="mt-1 block text-gray-300"
+            >Count
+            <select v-model="shades" :class="$style.field" data-test="shades">
+              <option v-for="n in opened.shades" :key="n" :value="n - 1">
+                {{ n - 1 || "none" }}
+              </option>
+              <option :value="null">
+                all {{ opened.shades }} you can have
+              </option>
+            </select>
+            of them</label
+          >
         </p>
         <p v-if="opened?.unread.length" class="mt-2 text-ember-400">
           Left out, because it could not be read:
@@ -253,6 +266,14 @@ const minions = computed({
       ...play,
       minions: { ...play.minions, [nameOf(skill.value!)]: count },
     };
+    saveConfig();
+  },
+});
+
+const shades = computed({
+  get: () => playOf(cfg.value).shades ?? null,
+  set: (n: number | null) => {
+    cfg.value.play = { ...playOf(cfg.value), shades: n ?? undefined };
     saveConfig();
   },
 });
