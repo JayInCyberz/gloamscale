@@ -11,6 +11,7 @@ import {
   slotWords,
   WornItem,
 } from "./config";
+import { both, type Gain } from "./gains";
 import { baseOf, uniqueNamed } from "./pieces";
 import { factsOf, mainSkill } from "./style";
 import { goalOf, maxGemLevel } from "./suggest";
@@ -32,6 +33,8 @@ export interface Check {
   overBudget?: boolean;
   /** nothing is known of yours, so this only says what the build has */
   unseen?: true;
+  /** the build's own piece, and the slot of yours it would take */
+  piece?: { slot: string; text: string };
 }
 /** what a unique costs in exalted, when known */
 export type PriceOf = (name: string) => number | null;
@@ -364,7 +367,12 @@ export function compareBuild(
     round(gear.gear, (g) => (w) => w.category === g.category);
     round(gear.gear, () => () => true);
     for (const g of gear.gear)
-      checks.push(gearCheck(g, found.get(g), cfg, priceOf));
+      checks.push({
+        ...gearCheck(g, found.get(g), cfg, priceOf),
+        ...(g.text && {
+          piece: { slot: found.get(g)?.slot ?? g.slot, text: g.text },
+        }),
+      });
   }
 
   const open = checks.filter((c) => c.todo && !c.unseen);
@@ -389,6 +397,16 @@ export function compareBuild(
       character.className !== guide.className,
     ),
   };
+}
+
+/** The pieces change places among themselves, the one that does most for you
+ * first; skills and what wasn't worked out stay where they are */
+export function byGain(todo: Check[], onYou: Map<string, Gain>): Check[] {
+  const known = todo.filter((c) => onYou.has(c.id));
+  const best = [...known].sort(
+    (a, b) => both(onYou.get(b.id)!) - both(onYou.get(a.id)!),
+  );
+  return todo.map((c) => (onYou.has(c.id) ? best.shift()! : c));
 }
 
 /** What of a piece is worth keeping for the comparison */

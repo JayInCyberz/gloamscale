@@ -217,6 +217,14 @@
               <div class="min-w-0 flex-1">
                 <p class="text-gray-100">{{ c.todo }}</p>
                 <p v-if="c.why" class="text-gray-400">{{ c.why }}</p>
+                <p
+                  v-if="onYou.get(c.id)"
+                  class="tnum text-gray-300"
+                  data-test="on-you"
+                >
+                  The build's own one would be
+                  {{ sayGain(onYou.get(c.id)!) }} on you.
+                </p>
                 <p v-if="c.sells" class="text-gray-400">
                   A {{ c.sells.name }} starts at about {{ fmtEx(c.sells.ex) }},
                   so selling yours pays for
@@ -269,9 +277,17 @@
           Could not read from the build: {{ unread.join(", ") }}.
         </p>
         <p class="text-gray-500">
-          The main skill comes first, the rest by your Priorities. That order is
-          a rule of thumb. A tick lasts until you read in your character again.
-          Resistances you have enough of are not counted as missing.
+          The main skill comes first, the rest by your Priorities{{
+            onYou.size
+              ? ", gear by what it does on you. Among skills that order is a rule of thumb."
+              : ". That order is a rule of thumb."
+          }}
+          A tick lasts until you read in your character again. Resistances you
+          have enough of are not counted as missing.{{
+            onYou.size
+              ? ` "On you" is worked out for your whole build, one piece at a time, as if your level and attributes allowed it.`
+              : ""
+          }}
         </p>
       </template>
     </template>
@@ -285,6 +301,7 @@ import OldPatch from "./OldPatch.vue";
 import { computed, shallowRef, watch } from "vue";
 import { AppConfig, saveConfig } from "../Config";
 import type { Check } from "./guide";
+import { sayGain } from "./gains";
 import { useBuildCheck } from "./use-build-check";
 import { canChange, linkName } from "./pob";
 import { classNow } from "./profiles";
@@ -294,7 +311,7 @@ import { aOrAn } from "./words";
 
 const cfg = computed(() => AppConfig().gloam);
 const guide = computed(() => cfg.value.guide);
-const { found, priceOf } = useBuildCheck();
+const { found, onYou, priceOf } = useBuildCheck();
 const { fmtEx } = useMoney();
 const total = computed(() =>
   found.value
