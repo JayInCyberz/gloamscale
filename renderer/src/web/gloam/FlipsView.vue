@@ -145,6 +145,7 @@
     </template>
     <p v-else class="text-gray-400">Press Refresh to look for flips.</p>
     <combine-box />
+    <remake-box />
   </div>
 </template>
 
@@ -156,6 +157,7 @@ import { useLeagues } from "../background/Leagues";
 import CombineBox from "./CombineBox.vue";
 import DealsBox from "./DealsBox.vue";
 import PurseLine from "./PurseLine.vue";
+import RemakeBox from "./RemakeBox.vue";
 import { type Level, SAY_LEVEL } from "./risk";
 import { moneyFor, type Row, type Stake } from "./stake";
 import { useDeals } from "./use-deals";

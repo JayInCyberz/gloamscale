@@ -61,7 +61,7 @@ it("remakes a unique with its Crest, one way or several", () => {
   expect(sayForm(bite)).toBe(
     "physical damage 4-7 to none, cold damage none to 30-56",
   );
-  expect(sayCosts(bite)).toBe("Olroth's Crest of the Sun, 3000 Verisium");
+  expect(sayCosts(bite)).toBe("Olroth's Crest of the Sun, 3,000 Verisium");
   const price = (n: string) => (n === "Verisium" ? 0.01 : 20);
   expect(costOf(bite, price)).toBe(50);
   expect(costOf(bite, () => null)).toBeNull();
