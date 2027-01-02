@@ -146,6 +146,44 @@ export function sayStep(s: Step, fmtEx: (ex: number) => string): string {
   }.`;
 }
 
+export interface Errand {
+  title: string;
+  why: string;
+  /** still to earn for all of it, in exalted */
+  left: number;
+}
+/** Several things you save up for, as one errand: what you can pay for now, or
+ * the first of them. null when there is only one, or only one you can pay for. */
+export function errandOf(
+  steps: Step[],
+  fmtEx: (ex: number) => string,
+): Errand | null {
+  const all = steps.filter((s) => s.ex != null);
+  if (all.length < 2) return null;
+  const cost = (list: Step[]) => fmtEx(list.reduce((a, s) => a + s.ex!, 0));
+  const names = (list: Step[]) => {
+    const some = [...new Set(list.map((s) => itemOf(s.goal)))];
+    return some.length > 4
+      ? `${some.slice(0, 3).join(", ")} and ${some.length - 3} more`
+      : some.join(", ").replace(/, ([^,]*)$/, " and $1");
+  };
+  const now = all.filter((s) => s.left <= 0);
+  if (now.length === 1) return null;
+  const left = all.reduce((a, s) => a + s.left, 0);
+  if (now.length)
+    return {
+      title: `${now.length} things on your list, about ${cost(now)}`,
+      why: `You have the money for ${names(now)}. Check that they are still for sale at that price first.`,
+      left,
+    };
+  const [first, ...rest] = all;
+  return {
+    title: `${first.goal.name}, the first on your list`,
+    why: `About ${fmtEx(first.ex!)}. Then ${names(rest)}: about ${cost(all)} for everything.`,
+    left,
+  };
+}
+
 /** "2 × Greater Storm Rune" is two of one item */
 export const itemOf = (g: Goal) => g.name.replace(/^\d+ × /, "");
 

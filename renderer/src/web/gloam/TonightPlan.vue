@@ -115,6 +115,7 @@ import { isFree } from "./suggest";
 import { COIN, trendsOf } from "./trends";
 import { useDeals } from "./use-deals";
 import { useFlips } from "./use-flips";
+import { errandOf } from "./goals";
 import { useGoals } from "./use-goals";
 import { useLedger } from "./use-ledger";
 import { useOffers } from "./use-offers";
@@ -237,9 +238,16 @@ const tonight = computed(() => {
         : (fixes.value.slice(1).find((f) => f.want || f.buy) ?? null),
       gear: ssf
         ? null
-        : (fixes.value.find((f) => f.want && f.group === "gear") ?? null),
+        : (fixes.value.find(
+            (f) =>
+              f.want &&
+              f.group === "gear" &&
+              // one for that slot is on your list already
+              !goals.value.some((s) => s.goal.about === f.want!.slot),
+          ) ?? null),
       trip: ssf ? null : runeTrip(fixes.value, itemEx, fmtEx, lives.value),
       goal: ssf ? null : (goals.value[0] ?? null),
+      errand: ssf ? null : errandOf(goals.value, fmtEx),
       have: have.value,
       rate: rate.value,
       paces: cfg.value.paces,

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  errandOf,
   Goal,
   isOld,
   keepPace,
@@ -25,6 +26,32 @@ const goal = (id: string, amount: number, more: Partial<Goal> = {}): Goal => ({
 const ex = (g: Goal) => g.amount;
 const you = { from: "you" as const, perHour: 50, ms: H };
 const say = (n: number) => `${n} ex`;
+
+describe("several goals as one errand", () => {
+  const list = [
+    goal("Goldrim", 1),
+    goal("2 × Greater Storm Rune", 5),
+    goal("Mageblood", 300),
+  ];
+  const errand = (have: number, n = 3) =>
+    errandOf(progress(list.slice(0, n), have, ex, you), say);
+  it("names the first, then the rest", () => {
+    expect(errand(0)).toEqual({
+      title: "Goldrim, the first on your list",
+      why: "About 1 ex. Then Greater Storm Rune and Mageblood: about 306 ex for everything.",
+      left: 306,
+    });
+    expect(errand(0, 1)).toBeNull();
+  });
+  it("names all you can pay for", () => {
+    expect(errand(10)).toEqual({
+      title: "2 things on your list, about 6 ex",
+      why: "You have the money for Goldrim and Greater Storm Rune. Check that they are still for sale at that price first.",
+      left: 296,
+    });
+    expect(errand(1)).toBeNull();
+  });
+});
 
 describe("the tag on something you save up for", () => {
   const list = [
