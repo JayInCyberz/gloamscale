@@ -1,3 +1,7 @@
+**1.332: The right main skill**
+
+- **The right main skill.** All advice goes by the one skill your damage comes from, and when a guide names it the app takes that one. "Your damage" now says so when another of your skills does at least one and a half times as much, such as Blade of Night against Shadow Assault, with a button to go by that one instead. Once you have chosen a skill yourself it says nothing.
+
 **1.331: Priorities by the new rules**
 
 - **Priorities by the new rules.** The app works out your priorities anew once, now that Darkness, Shades and ambushing attacks are in the numbers, and again when you change what you tick under "In a fight" or how many Shades count. Priorities you set yourself stay as they are.

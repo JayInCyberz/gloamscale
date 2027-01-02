@@ -122,6 +122,28 @@ export function pickSkill(
   );
 }
 
+/** so far ahead that the advice should rather go by it */
+const AHEAD = 1.5;
+/**
+ * A skill of yours that does far more than the one the app goes by; nothing once
+ * you chose yourself. What one use does can't be held against damage a second.
+ */
+export function strongerThan(
+  skill: EngineSkill,
+  others: EngineSkill[],
+  cfg: GloamConfig,
+): { skill: EngineSkill; times: number } | null {
+  if (skill.once || playOf(cfg).main) return null;
+  const best = strongestOf(
+    others.filter((s) => !s.once && s.set === skill.set),
+    (s) => totalOf(s, cfg),
+  );
+  const mine = totalOf(skill, cfg);
+  if (!best || mine <= 0) return null;
+  const times = totalOf(best, cfg) / mine;
+  return times >= AHEAD ? { skill: best, times } : null;
+}
+
 // ------------------------------------------------------------ the answers
 
 interface Asked {
