@@ -80,6 +80,28 @@
         soul cores and idols, so read that line on it before you buy.
       </p>
     </template>
+    <div v-if="quiet.length" class="mt-4" data-test="quiet-runes">
+      <h4 class="text-gray-100">Useful, though no number shows it</h4>
+      <p class="text-gray-400">
+        These change how your build plays. The list above weighs damage and
+        survival only, so none of them comes up there.
+      </p>
+      <table class="tnum mt-1 w-full">
+        <tr v-for="q in quiet" :key="q.rune" :data-quiet="q.rune">
+          <td :class="$style.cell">
+            <span class="text-gray-100">{{ q.rune }}</span>
+            <span class="ml-2 text-gray-400"
+              >{{ q.slot }}: {{ q.does
+              }}{{ q.bound ? ". Stays in for good" : "" }}</span
+            >
+            <span class="block text-gray-300">{{ q.why }}</span>
+          </td>
+          <td :class="$style.cell" class="whitespace-nowrap pl-3 text-right">
+            {{ q.ex == null ? "no price" : fmtEx(q.ex) }}
+          </td>
+        </tr>
+      </table>
+    </div>
   </section>
 </template>
 
@@ -89,6 +111,7 @@ import { AppConfig } from "../Config";
 import SwitchedOff from "./SwitchedOff.vue";
 import { engine, sayTrouble } from "./full-damage";
 import { sayGain } from "./gains";
+import { quietRunes } from "./quiet-runes";
 import { isBound, rankRunes, type RuneSlot } from "./rune-swaps";
 import { playOf } from "./style";
 import { useMoney } from "./useMoney";
@@ -109,6 +132,7 @@ const top = (s: RuneSlot) => {
 const rows = computed(() =>
   [...found.value.slots].sort((a, b) => top(b) - top(a)),
 );
+const quiet = computed(() => quietRunes(cfg.value, itemEx));
 const keep = (s: RuneSlot) =>
   s.blind.map((b) => `${b.rune} (${b.does})`).join(" and ");
 </script>
