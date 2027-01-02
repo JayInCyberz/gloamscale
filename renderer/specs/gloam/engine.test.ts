@@ -167,6 +167,30 @@ describe("the damage engine", () => {
     expect(pob.ask({ ...ask, list })[0]).toEqual(one);
   });
 
+  it("says what Spirit is left with a mod more", () => {
+    const { skills } = open(read("pob-mixed.xml"));
+    const { group, active } = skills[0];
+    const left = pob
+      .ask({
+        do: "vitals",
+        group,
+        active,
+        list: [
+          {},
+          { line: "+30 to Spirit" },
+          { line: "40% increased Reservation Efficiency of Skills" },
+          { line: "40% increased Spirit Reservation Efficiency" },
+          { line: "12% increased Spirit" },
+        ],
+      })
+      .map((v) => v && v.spiritLeft);
+    const [bare, more, saved, same, share] = left as number[];
+    expect(more).toBe(bare + 30);
+    expect(saved).toBeGreaterThan(bare + 30);
+    expect(same).toBe(saved);
+    expect(share).toBeGreaterThan(bare);
+  });
+
   it("works a build out with a jewel that changes the points around it", () => {
     const tree = openTree(
       JSON.parse(read("../../public/data/gloam/passive-tree.json")) as RawTree,

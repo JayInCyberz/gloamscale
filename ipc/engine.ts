@@ -189,6 +189,8 @@ export interface EngineVitals {
   life: number;
   shield: number;
   mana: number;
+  /** below 0 when your buffs ask for more than you have */
+  spiritLeft: number;
   /** mana for one use, and a second while you keep using it */
   cost: number;
   spend: number;
