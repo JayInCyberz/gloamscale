@@ -769,6 +769,19 @@ describe("the damage engine", () => {
       expect(does(1)).toBeCloseTo(by60 * 1.5, 4);
       expect(does()).toBeCloseTo(by60 * 2.5, 4);
       expect(opened(1).shades).toBe(3);
+      // what only they have counts for their part of it: 1.5 of 2.5, or none
+      const half = (shades?: number) => {
+        const s = named(opened(shades).skills, "Shadow Assault");
+        const [with_, all] = pob.ask({
+          do: "lines",
+          group: s.group,
+          active: s.active,
+          list: ["50% increased damage with Shades", "50% increased Damage"],
+        }) as number[];
+        return with_ / all;
+      };
+      expect(half(0)).toBe(0);
+      expect(half()).toBeCloseTo(1.5 / 2.5, 3);
 
       const s = start(eclipsed, tree);
       const at = { group: s.group, active: s.active };

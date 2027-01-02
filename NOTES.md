@@ -1,3 +1,9 @@
+**1.329: What each mod is worth to you**
+
+- **The Item page says what each mod is worth to you.** Under "For you" stands what that mod adds on this very piece with your whole build counted, such as "+41% damage" or "+3% survival", instead of only good, average or bad. Also for what is built into the base, and for mods that only change the piece itself. A mod that changes neither keeps its word.
+- "Increased damage with Shades" counts, for the part of your damage your Shades do. There are five such points on the passive tree, and a dagger can have up to 79% of it.
+- "Boosted Skills deal increased Damage" counts for strikes that are Lunaris Boosted.
+
 **1.328: Shades count**
 
 - **Shades count.** While Eclipse lasts your Shades don't run out, and each one beside the enemy repeats your melee attacks for half the damage. With the usual three that is 2.5 times the damage of a melee attack in all. Path of Building has nothing on it; now it is in the numbers, and "+1 to Shade Limit" on the passive tree shows what it is worth.

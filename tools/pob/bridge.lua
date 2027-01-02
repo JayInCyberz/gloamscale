@@ -94,6 +94,29 @@ end
 
 -- ---------------------------------------------------------------- one skill
 
+--- What only your Shades have, such as "increased damage with Shades", goes for the
+--- part of the damage they do: with it on everything that part is known.
+local function echoes(env, over)
+	local s, o = env.player.mainSkill, env.player.output
+	if not build.configTab.ambush.on or not s.skillTypes[SkillType.Melee] then return end
+	local more = s.skillModList:Sum("INC", s.skillCfg, "ShadeDamage")
+	if more == 0 or not s.skillModList:Flag(s.skillCfg, "Condition:InStealth") then return end
+	local n = math.min(s.skillModList:Sum("BASE", s.skillCfg, "Multiplier:Shades"), shades or 99)
+	local list = build.configTab.modList
+	list:NewMod("Damage", "INC", more, "Shades")
+	local ok, with = pcall(function()
+		local env = calcs.initEnv(build, "CALCULATOR", over)
+		env.triggerSourceCache = {}
+		calcs.perform(env, true)
+		return env.player.output
+	end)
+	list[#list] = nil
+	if not ok then return end
+	local part = n * 0.5 / (1 + n * 0.5)
+	for _, key in ipairs{ "CombinedDPS", "AverageDamage" } do
+		if o[key] and with[key] then o[key] = o[key] + (with[key] - o[key]) * part end
+	end
+end
 --- Ancestral Call boosts one strike every few seconds, and Path of Building lets
 --- what hangs on a boost count for every strike. This counts it for its share.
 local function seldom(env, over)
@@ -139,6 +162,7 @@ local function work(group, active, set, with, hurt)
 		env.triggerSourceCache = {}
 		calcs.perform(env, not hurt)
 		seldom(env, over)
+		echoes(env, over)
 		return env
 	end)
 	g.mainActiveSkill = was
