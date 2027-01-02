@@ -1,3 +1,7 @@
+**1.264: Endgame advice checked against the newest hotfixes**
+
+- **Checked against GGG's notes up to 1.0.1 hotfix 9 (December 31).** The atlas tree says that the second line of Secrets of the Ancients, the extra Restricted Room, is switched off for now, so the point gives less than it reads. "The war for the castles" under Endgame paths names the corruption zone where Weylin Acropolis stood, with 100% monster effectiveness. Sevira's sheet says that some of her skills leave Corrupted Blood on you, and that you can come back as often as you die.
+
 **1.263: The character made from your gear keeps up with your level**
 
 - **The character made from your gear keeps up with you.** After a level up, new numbers read off your character panel, or a skill, jewel or coin you read in, it is made again by itself a few seconds later, whatever page is open. Before, only new gear did that, and only while What to fix was open; the level stayed the one it was made at until you pressed "Bring it up to date". Level ups come from the game's log, so that has to be switched on. While you look at another build, yours stays as it is.

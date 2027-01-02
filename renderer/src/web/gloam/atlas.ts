@@ -50,10 +50,35 @@ export type Atlas = Record<TreeId, AtlasTree> & {
 /** a free one costs no point and opens nothing */
 const costs = (n: AtlasNode) => n.k !== "s" && n.k !== "f";
 
+/** Lines GGG switched off without a new tree: their hotfix notes, last read up
+ * to 1.0.1 hotfix 9 (31 December 2026). Take one out once it is back */
+export const SWITCHED_OFF: Array<{
+  node: string;
+  line: RegExp;
+  since: string;
+}> = [
+  {
+    node: "Secrets of the Ancients",
+    line: /allows placement of an additional Restricted Room/,
+    since: "25 December 2026",
+  },
+];
+function asItIs(n: AtlasNode): AtlasNode {
+  const off = SWITCHED_OFF.find((o) => o.node === n.n);
+  if (!off || !n.s) return n;
+  return {
+    ...n,
+    s: n.s.map((l) =>
+      off.line.test(l) ? `${l} (switched off by GGG since ${off.since})` : l,
+    ),
+  };
+}
+
 export function openAtlas(raw: RawAtlas): Atlas {
   const out = { version: raw.version, date: raw.date } as Atlas;
   for (const id of Object.keys(TREES) as TreeId[]) {
-    const { nodes, edges } = raw.trees[id];
+    const { edges } = raw.trees[id];
+    const nodes = raw.trees[id].nodes.map(asItIs);
     const near = new Map<number, number[]>(nodes.map((n) => [n.i, []]));
     for (const [a, b] of edges) {
       near.get(a)!.push(b);

@@ -7,6 +7,7 @@ import {
   openAtlas,
   planAtlas,
   planFor,
+  SWITCHED_OFF,
   take,
   TreeId,
   TREES,
@@ -31,6 +32,14 @@ describe("atlas tree", () => {
       ritual: 36,
       temple: 36,
     });
+  });
+  it("says which lines GGG switched off, and each is still in the tree", () => {
+    for (const off of SWITCHED_OFF) {
+      const node = ids.map((t) => A[t].byName.get(off.node)).find(Boolean)!;
+      expect(node.s!.filter((l) => /switched off by GGG/.test(l))).toHaveLength(
+        1,
+      );
+    }
   });
   it("has a plan for every farm, with names and choices that exist", () => {
     expect(Object.keys(FARM_PLANS).sort()).toEqual(
