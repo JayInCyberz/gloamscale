@@ -3,6 +3,9 @@
 // Values from Path of Building's ModRunes.lua, 2026-12-31. No Vue here.
 import type { Element } from "./config";
 
+/** adds a rune socket */
+export const SOCKET_ORB = "Artificer's Orb";
+
 export type PriceOf = (name: string) => number | null;
 
 export interface RuneKind {

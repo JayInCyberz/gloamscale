@@ -1,3 +1,8 @@
+**1.267: A new socket costs an orb too**
+
+- **Fix:** a step such as "Add a socket to your body armour for a Greater Storm Rune" told you the price of the rune and left out the Artificer's Orb, which costs about as much. The step, the shopping list, "Most for your money" and the fixes after a death count it now.
+- **Fix:** a step that needs several of something says what one costs and what all of them cost, such as "4.6 ex each, 9.1 ex for 2".
+
 **1.266: Say which waystone mods you never run**
 
 - **Say which waystone mods you never run.** Check a waystone, and on the Item page press "Never run it" beside a mod: from then on every waystone with it says "Skip this one", on the tag too. "No bother" does the opposite, for a mod the app warns about and your build doesn't mind. Each character has its own marks, and Undo takes one off.

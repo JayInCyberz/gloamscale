@@ -1,3 +1,4 @@
+import { costOf } from "@/web/gloam/suggest";
 import { describe, expect, it } from "vitest";
 import type { CoinPrice } from "@/web/gloam/coins";
 import { leftToBuy, needsOf, payFor } from "@/web/gloam/shop-list";
@@ -7,6 +8,17 @@ const way = (coin: string, each: number, coinEx: number): CoinPrice =>
   ({ coin, each, ex: each * coinEx, perHour: 100 }) as CoinPrice;
 
 describe("shopping list", () => {
+  it("counts the orb that makes the socket", () => {
+    const rune = { buy: "Greater Storm Rune", also: "Artificer's Orb" };
+    expect(needsOf([rune, rune])).toEqual([
+      { name: "Greater Storm Rune", count: 2 },
+      { name: "Artificer's Orb", count: 2 },
+    ]);
+    const ex = (name: string) => (name === rune.buy ? 1.5 : 1.2);
+    expect(costOf(rune, ex)).toBeCloseTo(2.7);
+    expect(costOf({ buy: rune.buy, count: 3 }, ex)).toBeCloseTo(4.5);
+    expect(costOf(rune, () => null)).toBeNull();
+  });
   it("adds up the same thing for several pieces", () => {
     expect(
       needsOf([

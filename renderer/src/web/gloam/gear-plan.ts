@@ -1,14 +1,12 @@
 // The cheapest mix of new pieces and runes that reaches your resistance goals.
 // Works on listings you searched for and on rune prices, nothing else.
 import { goalOf } from "./suggest";
-import { RES_RUNES } from "./runes";
+import { RES_RUNES, SOCKET_ORB } from "./runes";
 import { Element, ELEMENTS, RES_CAP, WornItem } from "./config";
 import { fitOf, RES_KEY, resOf, STAT_LABELS } from "./build";
 
 export type Res = Record<Element, number>;
 export type SomeRes = Partial<Res>;
-
-export const SOCKET_ORB = "Artificer's Orb";
 
 /** slots a cheap rare can fill, and the trade search that serves them */
 export const PLAN_SLOTS = [
