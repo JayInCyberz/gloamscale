@@ -391,6 +391,8 @@ export interface AtlasConfig {
   path?: string | null;
   /** your faction and the Power of your last armies, the newest last */
   war?: { side: string; armies: number[] };
+  /** rooms of the Vaal Temple you picked to place, see temple.ts */
+  temple?: string[];
 }
 
 export interface PriceAlert {
