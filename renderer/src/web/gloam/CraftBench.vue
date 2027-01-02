@@ -4,6 +4,14 @@
       Loading the crafting tables.
     </p>
     <template v-else>
+      <craft-compare
+        v-if="pieces"
+        :slots="slots"
+        :on="openOn"
+        :level="level"
+        :base-price="price"
+        @pick="slot = $event"
+      />
       <div class="flex flex-wrap items-end gap-x-5 gap-y-2">
         <label :class="$style.field"
           >Slot
@@ -73,6 +81,16 @@
         <template v-else-if="!bestBuilt"
           >Your base, {{ worn(slot)?.base }}, is the best one for the mods you
           have.</template
+        >
+        <template v-else-if="bestBuilt.name === base"
+          >The mods you have now do most on this base:
+          {{ sayGain(bestBuilt.gain) }} against your
+          <button
+            class="text-ember-400 underline"
+            @click="take(worn(slot)!.base!)"
+          >
+            {{ worn(slot)?.base }}</button>. Look at what is built in too, since
+          the app can't put a number on most of that.</template
         >
         <template v-else
           >The mods you have now would do more on
@@ -281,6 +299,7 @@ import { typicalOf } from "./typical";
 import { useCraft } from "./use-craft";
 import { useOffers } from "./use-offers";
 import { num, useMoney } from "./useMoney";
+import CraftCompare from "./CraftCompare.vue";
 
 /** From a white base to something you would wear, next to the price of buying it */
 const KINDS: Record<string, [kind: string, itemClass: string]> = {
@@ -368,12 +387,11 @@ const mine = computed(() =>
   Math.max(cfg.value.character?.level ?? 1, cfg.value.level),
 );
 /** weapons and armour: the mods you have, on each base you can use */
-const armed = computed(
-  () =>
-    pieces.value &&
-    !/^(Ring|Amulet|Belt)$/.test(kinds.value[slot.value]?.[0] ?? "Ring") &&
-    canRebase(cfg.value, slot.value),
-);
+const armedOn = (at: string) =>
+  pieces.value &&
+  !/^(Ring|Amulet|Belt)$/.test(kinds.value[at]?.[0] ?? "Ring") &&
+  canRebase(cfg.value, at);
+const armed = computed(() => armedOn(slot.value));
 const rebased = computed(() =>
   armed.value
     ? rankBases(
@@ -384,9 +402,8 @@ const rebased = computed(() =>
     : null,
 );
 /** what the built-in lines of rings, amulets and belts add to your build */
-const adds = computed(() => {
-  const kind = kinds.value[slot.value]?.[0] ?? "";
-  if (armed.value) return rebased.value ?? {};
+function addsOn(at: string) {
+  const kind = kinds.value[at]?.[0] ?? "";
   const out: Record<string, Gain | undefined> = {};
   if (!pieces.value || !/^(Ring|Amulet|Belt)$/.test(kind)) return out;
   for (const name of bench.bases(kind)) {
@@ -396,18 +413,21 @@ const adds = computed(() => {
     if (gain && Math.abs(both(gain)) >= SEEN) out[name] = gain;
   }
   return out;
-});
+}
+const adds = computed(() =>
+  armed.value ? (rebased.value ?? {}) : addsOn(slot.value),
+);
 /** your attributes, or what the piece you wear asks for where that is more */
-const haveNow = computed((): [number, number, number] | undefined => {
+function haveNow(on: string): [number, number, number] | undefined {
   const at = attributesOf(cfg.value);
   if (!at) return undefined;
-  const needs = baseOf(worn(slot.value)?.base ?? "")?.needs ?? [0, 0, 0];
+  const needs = baseOf(worn(on)?.base ?? "")?.needs ?? [0, 0, 0];
   return [at.Str.have, at.Dex.have, at.Int.have].map((n, i) =>
     Math.max(n, needs[i]),
   ) as [number, number, number];
-});
-const suited = computed(() => {
-  const kind = kinds.value[slot.value]?.[0] ?? "";
+}
+function suitedOn(at: string) {
+  const kind = kinds.value[at]?.[0] ?? "";
   const names = bench.bases(kind);
   if (!pieces.value) return { yours: [], others: names };
   return basePicks(
@@ -415,9 +435,10 @@ const suited = computed(() => {
     names,
     styleOf(cfg.value).className,
     mine.value,
-    haveNow.value,
+    haveNow(at),
   );
-});
+}
+const suited = computed(() => suitedOn(slot.value));
 const picks = computed(() => ({
   ...suited.value,
   yours: byBuiltIn(suited.value.yours, (n) =>
@@ -438,6 +459,34 @@ const builtIn = computed(() =>
     ? builtInBest(cfg.value, baseOf(base.value)?.implicits ?? []).lines
     : [],
 );
+/** of jewellery the base is little more than its built-in line; another weapon or
+ * armour piece has to do clearly more */
+const leastOn = (at: string) => (armedOn(at) ? 0.05 : 0);
+const startOn = (at: string, from: string[], best?: string) =>
+  [best, worn(at)?.base, usual(kinds.value[at]?.[0])].find(
+    (b) => b && from.includes(b),
+  ) ??
+  from[0] ??
+  "";
+/** what a piece would be crafted on when you open it here; undefined while the
+ * bases are tried */
+function openOn(at: string) {
+  const { yours, others } = suitedOn(at);
+  const names = yours.map((b) => b.name);
+  const gains = armedOn(at) ? rankBases(cfg.value, at, names) : addsOn(at);
+  if (gains === undefined) return undefined;
+  const top = byBuiltIn(yours, (n) => (gains?.[n] ? both(gains[n]!) : 0))[0]
+    ?.name;
+  const gain = top && gains?.[top];
+  return {
+    base: startOn(
+      at,
+      [...names, ...others],
+      gain && both(gain) > leastOn(at) ? top : undefined,
+    ),
+    itemClass: kinds.value[at][1],
+  };
+}
 const base = shallowRef("");
 /** the slot you picked the base for yourself */
 let chosen = "";
@@ -446,16 +495,13 @@ watch(
   () => {
     if (chosen === slot.value && bases.value.includes(base.value)) return;
     chosen = "";
-    const own = worn(slot.value)?.base;
-    base.value =
-      [
-        // of jewellery the base is little more than its built-in line
-        armed.value ? undefined : bestBuilt.value?.name,
-        own,
-        usual(kinds.value[slot.value]?.[0]),
-      ].find((b) => b && bases.value.includes(b)) ??
-      bases.value[0] ??
-      "";
+    base.value = startOn(
+      slot.value,
+      bases.value,
+      bestBuilt.value && both(bestBuilt.value.gain) > leastOn(slot.value)
+        ? bestBuilt.value.name
+        : undefined,
+    );
   },
   { immediate: true },
 );

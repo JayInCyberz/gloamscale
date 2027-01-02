@@ -430,6 +430,21 @@ export function rankBids(bids: Bid[], most = 6): Bid[] {
     .slice(0, most);
 }
 
+/** The crafts worth starting, best for the money first: clearly stronger, and not
+ * clearly weaker on one side */
+export const rankCrafts = <T extends { gain: Gain; ex: number }>(list: T[]) =>
+  list
+    .filter(
+      ({ gain }) =>
+        both(gain) >= 0.02 &&
+        (gain.damage ?? 0) > -0.05 &&
+        (gain.survival ?? 0) > -0.05,
+    )
+    .sort(
+      (a, b) =>
+        both(b.gain) / Math.max(b.ex, 0.5) - both(a.gain) / Math.max(a.ex, 0.5),
+    );
+
 export const signed = (x: number) => {
   const n =
     Math.abs(x) < 0.0995 ? Math.round(x * 1000) / 10 : Math.round(x * 100);
