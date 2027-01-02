@@ -45,6 +45,11 @@
         Without a number for your build:
         {{ rest.map((m) => `${m.name} (${m.lines.join(", ")})`).join("; ") }}.
       </p>
+      <p v-if="off.length" class="text-gray-500" data-test="sure-off">
+        Not beside what this piece has, because an item holds one mod of a
+        family:
+        {{ off.map((m) => `${m.name} (it has ${m.by})`).join("; ") }}.
+      </p>
     </div>
   </section>
 </template>
@@ -55,9 +60,11 @@
 import { computed, shallowRef } from "vue";
 import { AppConfig } from "../Config";
 import { sureMods } from "./craft";
+import { keptOff } from "./aim";
 import { both, sayGain } from "./gains";
 import { linesWorth, SEEN } from "./line-gains";
 import { ofThePiece } from "./material";
+import { itemClassOf } from "./pieces";
 import { modOn } from "./sure";
 import { useCraft } from "./use-craft";
 import { useMoney } from "./useMoney";
@@ -78,8 +85,22 @@ const cfg = computed(() => AppConfig().gloam);
 const all = computed(() =>
   ready.value ? sureMods(props.base, props.level) : [],
 );
+const keeps = computed(() =>
+  props.on
+    ? keptOff(props.base, itemClassOf(props.base), props.on.text)
+    : () => undefined,
+);
+const off = computed(() =>
+  all.value.flatMap((m) => {
+    const by = keeps.value(m.group);
+    return by ? [{ ...m, by }] : [];
+  }),
+);
 const tried = computed(() =>
-  (open.value || props.eager ? all.value : []).map((m) => {
+  (open.value || props.eager
+    ? all.value.filter((m) => !keeps.value(m.group))
+    : []
+  ).map((m) => {
     const local = ofThePiece(m.kind, m.lines);
     const gain = !local
       ? linesWorth(cfg.value, m.lines)

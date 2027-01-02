@@ -1,5 +1,6 @@
 // The piece you are after, mod by mod: which of its mods orbs can bring, how to get
 // them on a base, and what to do with each way it can end. No Vue here.
+import { clash } from "./families";
 import { play, type Piece, type Side, type Start, waysFrom } from "./bench";
 import {
   boneMods,
@@ -40,6 +41,7 @@ export interface AimMod {
   shown: string[];
   lines: ScoredMod[];
 }
+export const groupOf = (m: Pick<AimMod, "id">) => m.id.slice(2);
 export interface AimMods {
   mods: AimMod[];
   /** lines no orb brings: special mods, or a kind of item the tables don't have */
@@ -135,7 +137,7 @@ export function aimMods(
           (a) =>
             a.lines.length > 1 === both &&
             free(a.m.side) &&
-            !out.some((o) => o.id === idOf(a.m)),
+            !out.some((o) => clash(groupOf(o), a.m.group)),
         )
         .flatMap((a) => {
           const used = a.lines.map((l) =>
@@ -245,7 +247,7 @@ export function bestFor(
     const best = pool
       .filter(
         (p) =>
-          !got.includes(p) &&
+          !got.some((g) => clash(g.m.group, p.m.group)) &&
           got.filter((g) => g.m.side === p.m.side).length < 3,
       )
       .map((p) => ({
@@ -367,7 +369,7 @@ export function craftToward(
     itemLevel,
     mods: (from?.has ?? []).map((m) => ({
       side: m.side,
-      group: m.id.slice(2),
+      group: groupOf(m),
       level: m.level,
       v: [1, 0, 0, 0, 0],
     })),
@@ -493,4 +495,23 @@ export function halfDone(
     { has },
   );
   return craft && { has, missing: byEase.slice(rung.need - 1), craft };
+}
+
+/** What on this piece keeps a mod of that group off: its line, or nothing. An item
+ * holds one mod of each family. */
+export function keptOff(
+  base: string,
+  itemClass: string,
+  text: string,
+): (group: string) => string | undefined {
+  const lines = text
+    .split(/\r?\n/)
+    .map((l) => l.replace(/\(-?[\d.]+-[-\d.]+\)| \(\w+\)$/g, "").trim());
+  const { mods } = aimMods(base, itemClass, lines);
+  return (group) => {
+    const by = mods.find((m) => clash(groupOf(m), group));
+    if (!by) return undefined;
+    const ref = rangesOf(by.shown[0]).ref;
+    return lines.find((l) => rangesOf(l).ref === ref);
+  };
 }

@@ -20,6 +20,8 @@
 // count only with the omen that makes sure of one; without it a bone does a little
 // better than it says here.
 
+import { clash } from "./families";
+
 /** Gnawed bones and plain Forgemarks don't work on an item above this level */
 export const PLAIN_TO = 64;
 
@@ -147,7 +149,7 @@ const countOf = (mods: Piece[], side: Side) => {
 };
 const clashes = (m: Piece, mods: Piece[]) => {
   for (let i = 0; i < mods.length; i += 1)
-    if (mods[i].side === m.side && mods[i].group === m.group) return true;
+    if (clash(m.group, mods[i].group)) return true;
   return false;
 };
 
@@ -233,7 +235,7 @@ const swap =
   (piece: Piece, side?: Side): Move["run"] =>
   (s, dice) => {
     if (
-      s.mods.some((m) => m.crafted || m.group === piece.group) ||
+      s.mods.some((m) => m.crafted || clash(m.group, piece.group)) ||
       // the new one needs a spot on its own side
       (countOf(s.mods, piece.side) >= 3 && side !== piece.side)
     )
@@ -310,9 +312,7 @@ export function waysFrom(start: Start, tools: Tools, worth: Worth): Way[] {
   const sideHas = (side: Side, mods: Piece[]) =>
     kinds.some(
       (m) =>
-        m.side === side &&
-        !mods.some((o) => o.side === side && o.group === m.group) &&
-        worth([...mods, m]) - now >= 1,
+        m.side === side && !clashes(m, mods) && worth([...mods, m]) - now >= 1,
     );
   const sides = (mods: Piece[]) =>
     (["p", "s"] as const).filter((x) => sideHas(x, mods));
@@ -470,12 +470,7 @@ export function waysFrom(start: Start, tools: Tools, worth: Worth): Way[] {
         way([...first, regal, ...then]);
         for (const { name, piece } of tools.essences) {
           if (worth([...start.mods, piece]) - now < 0.5) continue;
-          if (
-            start.mods.some(
-              (m) => m.side === piece.side && m.group === piece.group,
-            )
-          )
-            continue;
+          if (clashes(piece, start.mods)) continue;
           way([
             ...first,
             {
@@ -483,7 +478,7 @@ export function waysFrom(start: Start, tools: Tools, worth: Worth): Way[] {
               n: 1,
               must: true,
               run: (s) => {
-                if (s.mods.some((m) => m.group === piece.group)) return false;
+                if (clashes(piece, s.mods)) return false;
                 s.mods.push({ ...piece, crafted: true });
                 return true;
               },

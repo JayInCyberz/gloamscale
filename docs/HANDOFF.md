@@ -32,7 +32,7 @@ History: 1.1 to 1.156 this project, 1.157 to 1.181 the Duet session, from 1.182 
 
 ## Where it stands
 
-- **This version:** 1.377, Thirteen uniques the app did not know.
+- **This version:** 1.378, Mods that keep each other off an item.
 - **Last published:** 1.258 (2 January 2027). Later ones wait for Jay.
 - **Half built:** nothing.
 - **Also at work:** a second thread builds "Fix what my build lacks", a box to type a problem into. It merges on its own.

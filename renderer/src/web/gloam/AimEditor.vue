@@ -128,7 +128,8 @@
 
 <script setup lang="ts">
 import { computed, reactive, shallowRef, watch } from "vue";
-import { type AimMod, bestFor, choicesFor, fromBones } from "./aim";
+import { type AimMod, bestFor, choicesFor, fromBones, groupOf } from "./aim";
+import { clash } from "./families";
 import type { GuidePiece } from "./config";
 import { boneMods } from "./craft";
 import {
@@ -203,7 +204,11 @@ const picks = reactive<Record<SideId, Array<AimMod | null>>>({
   p: [null, null, null],
   s: [null, null, null],
 });
-function put(list: AimMod[]) {
+function put(all: AimMod[]) {
+  // one aimed for before the app knew which mods keep each other off
+  const list = all.filter(
+    (m, i) => !all.slice(0, i).some((o) => clash(groupOf(o), groupOf(m))),
+  );
   for (const { id } of SIDES) {
     const own = list.filter((m) => m.side === id);
     picks[id] = [0, 1, 2].map((i) => own[i] ?? null);
@@ -223,7 +228,11 @@ const boneChoices = computed(() =>
   choices.value.length
     ? boneMods(base.value, 100)
         .map((m) => ({ ...m, id: m.lines.join("\n") }))
-        .filter((m) => picks[m.side].filter((x) => x).length < 3)
+        .filter(
+          (m) =>
+            picks[m.side].filter((x) => x).length < 3 &&
+            !mods.value.some((x) => clash(groupOf(x), m.group)),
+        )
     : [],
 );
 const bonesHere = computed(() => boneMods(base.value, 100).length > 0);
@@ -245,7 +254,12 @@ const options = (side: SideId, at: number) =>
   choices.value.filter(
     (c) =>
       c.side === side &&
-      !picks[side].some((m, i) => i !== at && m?.id === c.id),
+      !SIDES.some((s) =>
+        picks[s.id].some(
+          (m, i) =>
+            m && !(s.id === side && i === at) && clash(groupOf(m), groupOf(c)),
+        ),
+      ),
   );
 const tiersOf = (m: AimMod) =>
   choices.value.find((c) => c.id === m.id)?.tiers ?? [m];

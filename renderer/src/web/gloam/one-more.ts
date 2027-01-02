@@ -14,12 +14,14 @@ import {
   kindOf,
   landing,
   marksOf,
+  type Mod,
   NOT_WEAPON,
   oftenIn,
   poolFor,
   setAtOf,
   swapMod,
 } from "./craft";
+import { clash } from "./families";
 import { PLAIN_TO } from "./bench";
 import { itemClassOf } from "./pieces";
 import type { PriceOf } from "./runes";
@@ -116,7 +118,9 @@ function readPiece(w: WornItem, cfg: GloamConfig, kind: string, setAt: number) {
   );
   const all = landing(setAt, itemClassOf(w.base!), !NOT_WEAPON.test(kind));
   const own = all.filter((m) => m.lines.every((l) => has.has(shape(l.text))));
-  const taken = new Set(own.map((m) => m.side + m.group));
+  /** whether one of its mods, but for `gone`, keeps this one off */
+  const taken = (group: string, gone: Mod[] = []) =>
+    own.some((m) => !gone.includes(m) && clash(m.group, group));
   return { style: styleOf(cfg), base, all, own, taken };
 }
 
@@ -148,7 +152,7 @@ export function oneMore(
       const land = poolFor(all, w.itemLevel!, floor)
         .filter(
           (m) =>
-            !taken.has(m.side + m.group) &&
+            !taken(m.group) &&
             (!only?.side || m.side === only.side) &&
             (!w.open || (m.side === "p" ? w.open.prefixes : w.open.suffixes)),
         )
@@ -225,7 +229,7 @@ export function reforge(
     // part of a mod with two lines, or a line two kinds of mod can give
     const ids = new Set(places.map((m) => m.side + m.group));
     if (ids.size !== 1 || places[0].lines.length !== 1) return [];
-    const { side, group } = places[0];
+    const { side } = places[0];
     const { vec, worth } = fitWorth(
       cfg,
       base,
@@ -235,11 +239,7 @@ export function reforge(
       ),
     );
     const land = pool
-      .filter(
-        (m) =>
-          m.side === side &&
-          (m.group === group || !taken.has(m.side + m.group)),
-      )
+      .filter((m) => m.side === side && !taken(m.group, places))
       .map((m) => {
         const lines = forYou(m.lines, style);
         return {
@@ -297,7 +297,7 @@ export function swapOn(
   if (w.open && !(mod.side === "p" ? w.open.prefixes : w.open.suffixes))
     return null;
   const { style, base, taken } = readPiece(w, cfg, kind, setAt);
-  if (taken.has(mod.side + mod.group)) return null;
+  if (taken(mod.group)) return null;
   const mine = w.mods.filter((m) => !m.implicit);
   const fit = fitWorth(cfg, base, []);
   const worth = (mods: ScoredMod[]) =>
