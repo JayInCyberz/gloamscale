@@ -14,13 +14,13 @@ import { holdsUp } from "./explain";
 import { nameOf, totalOf } from "./full-damage";
 import { WAITS } from "./gems";
 import { gemTier } from "./guide";
-import { spiritUnread } from "./buff-fit";
+import { buffFit, coinWay, spiritUnread } from "./buff-fit";
 import { SUPPORT_SPIRIT } from "./gem-data";
 import { spareSpirit } from "./spirit-buffs";
 import { SPIRIT_GEMS } from "./spirit-gems";
 import { SKILL_ROWS, SUPPORT_ROWS } from "./skill-data";
 import { needRes, styleOf } from "./style";
-import { CATEGORY, type Suggestion, type Want } from "./suggest";
+import { CATEGORY, SPIRIT_STEP, type Suggestion, type Want } from "./suggest";
 import {
   type About,
   type Heard,
@@ -652,6 +652,30 @@ export function answerFor(i: Input): Answer {
     } else if (!waiting) rows.push(row);
   }
 
+  if (trouble.id === "spirit" && i.opened) {
+    // this one costs nothing, so it goes first
+    const free = i.steps?.find((s) => s.id === SPIRIT_STEP);
+    if (free)
+      rows.push({
+        id: free.id,
+        where: "Skills and gems",
+        title: free.title,
+        why: free.because,
+        effect: "the rest fits, for free",
+        worth: 2,
+      });
+    const fit = buffFit(cfg);
+    const coin = fit && coinWay(cfg, fit);
+    if (fit && coin)
+      rows.push({
+        id: "coin",
+        where: "Gear",
+        title: coin.title,
+        why: coin.why,
+        effect: "all your buffs fit",
+        worth: 1,
+      });
+  }
   for (const [n, t] of trouble.tips(a).entries())
     rows.push({ id: `tip-${n}`, where: t.where, title: t.text, why: t.why });
 

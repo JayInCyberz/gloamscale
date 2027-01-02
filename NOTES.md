@@ -1,3 +1,7 @@
+**1.295: Every way out when you are short of Spirit**
+
+- "What's wrong?" on Spirit says what each way out brings you, the free one first: which buff or support to leave out, which Prospero's Coin keeps them all on, and how far a good Spirit roll on your armour gets you, such as "58 Spirit short → 3 Spirit short".
+
 **1.294: Coins that keep your buffs on**
 
 - When your buffs don't fit in your Spirit, Gems and jewels says which Prospero's Coins would keep them all on, for an Assassin with Prospero's Blade.
