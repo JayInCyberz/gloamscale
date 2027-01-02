@@ -11,7 +11,7 @@ import {
 } from "./full-damage";
 import { type Gain, pickOne } from "./gains";
 import { SUPPORT_SPIRIT } from "./gem-data";
-import { buyOf, cuttable, MOST, ORB, textOf } from "./gems";
+import { buyOf, MOST, ORB, textOf, worthHaving } from "./gems";
 import { gemTier } from "./guide";
 import { bareSkills } from "./my-supports";
 
@@ -59,8 +59,16 @@ export function nextSupport(
   const n = main.supports.length;
   /** the sockets left belong to the supports of the build you follow */
   const taken = missing.size > 0 && n + missing.size >= MOST;
-  const fits = cuttable(all ?? []).filter(
-    (s) => !SUPPORT_SPIRIT[s.name] && !ASKS.test(textOf(s.name)),
+  /** of a lineage support you can have one in all your skills */
+  const used = new Set(
+    (cfg.character?.skills ?? []).flatMap((s) => s.supports),
+  );
+  // some of them cost no more than a rune; without a price none is offered
+  const fits = worthHaving(all ?? []).filter(
+    (s) =>
+      !(s.lineage && used.has(s.name)) &&
+      !SUPPORT_SPIRIT[s.name] &&
+      !ASKS.test(textOf(s.name)),
   );
   const rows: NextSupport[] = [];
   let left = 0;

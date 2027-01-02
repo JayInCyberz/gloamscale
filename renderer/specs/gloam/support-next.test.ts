@@ -45,7 +45,7 @@ describe("the next support for your main skill", () => {
       { name: "Magnified Area I", more: 0.01 },
     ];
   });
-  it("counts the orb for the socket, and leaves out those of a kind", () => {
+  it("counts the orb for the socket, and a lineage support without a price", () => {
     const { best, left } = nextSupport(you(TWO), priceOf, 10);
     expect(left).toBe(0);
     expect(best).toMatchObject({
@@ -59,6 +59,20 @@ describe("the next support for your main skill", () => {
     // the first two sockets are there from the start
     const one = nextSupport(you(["Acrimony"]), priceOf, 10).best;
     expect(one).toMatchObject({ orb: undefined, ex: 0.5 });
+  });
+  it("offers a lineage support you can pay and don't use yet", () => {
+    const dear = (name: string) =>
+      name === "Uruk's Smelting" ? 8 : priceOf(name);
+    const flow = { name: "Uruk's Smelting", buy: "Uruk's Smelting", ex: 9 };
+    expect(nextSupport(you(TWO), dear, 10).best).toMatchObject(flow);
+    expect(nextSupport(you(TWO), dear, 8).best?.name).toBe("Concentrated Area");
+    const cfg = you(TWO);
+    cfg.character!.skills.push({
+      ...cfg.character!.skills[0],
+      name: "Arc",
+      supports: ["Uruk's Smelting"],
+    });
+    expect(nextSupport(cfg, dear, 10).best?.name).toBe("Concentrated Area");
   });
   it("puts a higher tier in the place of the one you have when the orb is too dear", () => {
     const { best } = nextSupport(you(TWO), priceOf, 0.9);
