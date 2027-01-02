@@ -16,9 +16,9 @@ strings = lambda s: re.findall(STR, s)
 
 mods, ids, used = [], {}, set()
 for line in open(mods_f, encoding="utf8"):
-    m = re.match(r'\s*\["([^"]+)"\] = \{ type = "(Prefix|Suffix)", affix = "([^"]*)", (.*?), statOrder = \{.*?level = (\d+), group = "([^"]+)", weightKey = \{([^}]*)\}, weightVal = \{([^}]*)\}', line)
+    m = re.match(r'\s*\["([^"]+)"\] = \{ type = "(Prefix|Suffix)", affix = "([^"]*)", (.*?), statOrder = \{.*?level = (\d+), group = "([^"]+)", (?:families = \{([^}]*)\}, )?weightKey = \{([^}]*)\}, weightVal = \{([^}]*)\}', line)
     if not m: continue
-    mid, side, affix, lines, level, group, keys, vals = m.groups()
+    mid, side, affix, lines, level, group, family, keys, vals = m.groups()
     keys, vals = strings(keys), [int(v) for v in vals.replace(" ", "").split(",") if v]
     # genesis tree mods only come from the genesis tree
     spawn = [(k, v) for k, v in zip(keys, vals) if not k.startswith("genesis_")]

@@ -5,6 +5,7 @@
 // Which mods can land on which base comes from Path of Building's tables, and how
 // often from what players counted, so the chances are rough. No Vue
 // here, so the rules can be tested alone.
+import { clash, setFamilies } from "./families";
 import { atOnce, type Steps } from "./in-steps";
 import { ItemRarity, ParsedItem } from "@/parser";
 import { ModifierType } from "@/parser/modifiers";
@@ -65,12 +66,18 @@ export interface CraftData {
   swap: Array<[string, Record<string, number>]>;
   /** mods only an Abyss bone brings, with their places in `sets` instead of tags */
   lords?: LordMod[];
+  /** the families of a group, where they have another name */
+  families?: Record<string, string[]>;
 }
 type LordMod = [Side, string, number, string, string[], number[]];
 
 let DATA: CraftData | null = null;
 export function setCraftData(data: CraftData) {
   DATA = data;
+  setFamilies(
+    data.families ?? {},
+    new Set([...data.mods, ...(data.lords ?? [])].map((m) => m[1])),
+  );
 }
 /** every mod there is, once loaded */
 export const rawMods = (): RawMod[] => DATA?.mods ?? [];
@@ -305,8 +312,8 @@ export function sureMods(base: string, ilvl: number) {
   return DATA!.swap.flatMap(([name, on]) => {
     const i = on[kind];
     if (i === undefined || swapFrom(name, i) > ilvl) return [];
-    const lines = DATA!.mods[i][4];
-    return NEEDS_WARD.test(lines[0]) ? [] : [{ name, kind, lines }];
+    const [, group, , , lines] = DATA!.mods[i];
+    return NEEDS_WARD.test(lines[0]) ? [] : [{ name, group, kind, lines }];
   });
 }
 
@@ -327,8 +334,9 @@ export function boneMods(base: string, ilvl: number) {
   const omened = omenedKind(kind, !NOT_WEAPON.test(kind));
   return lordsOn(setAt)
     .filter((m) => m[2] <= ilvl)
-    .map(([side, , , name, lines]) => ({
+    .map(([side, group, , name, lines]) => ({
       side,
+      group,
       kind,
       lines,
       lord: lordIn(name),
@@ -733,7 +741,7 @@ function canLand(all: Mod[], ilvl: number, now: OnItem[]) {
   const open = (side: Side) => now.filter((m) => m.side === side).length < 3;
   const full = !open("p") && !open("s");
   return poolFor(all, ilvl, 0).filter(
-    (m) => (full || open(m.side)) && !now.some((o) => idOf(o) === idOf(m)),
+    (m) => (full || open(m.side)) && !now.some((o) => clash(o.group, m.group)),
   );
 }
 

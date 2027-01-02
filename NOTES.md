@@ -1,3 +1,9 @@
+**1.378: Mods that keep each other off an item**
+
+- An item holds one mod of each family, and the game's families are wider than the app thought: "+# to Level of all Melee Skills" on a dagger keeps off a Perfect Essence of Battle, and reduced chill duration on boots keeps off reduced shock and freeze duration. Craft a piece, the steps on the Item page, the Exalted Orb tips and the Build planner all go by the game's own families now.
+- "A mod that always lands?" and "What only an Abyss bone brings?" say what can't go on the piece you hold, and which of its mods is in the way.
+- The Build planner no longer lets you pick two mods for a piece that can't be on it together.
+
 **1.377: Thirteen uniques the app did not know**
 
 - Thirteen unique pieces of gear were missing from the app's list of what a unique can roll, because their base had changed in a patch: Beetlebite, Irongrasp, Killjoy, Midnight Braid, Oaksworn, Hand of Wisdom and Action, Pillar of the Caged God, Pragmatism, Seeing Stars, The Surrender, Umbilicus Immortalis, Voll's Protector and Zerphi's Serape. They can now be told apart before you identify them, tried on your character and suggested like the others.
