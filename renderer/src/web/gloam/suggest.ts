@@ -999,7 +999,7 @@ export interface Adds {
   /** the same for one more mod on your gear */
   line?: (text: string) => number | undefined;
   /** the same for a fair rare weapon of your level in that hand */
-  weapon?: (slot: string) => FairWeapon | undefined;
+  weapon?: (slot: string, beside?: string) => FairWeapon | undefined;
   /** how to get under your Spirit; undefined when all fits or it isn't known */
   spirit?: SpiritTip;
 }
@@ -1505,15 +1505,33 @@ function sureDamage(
     .filter((slot) =>
       cfg.worn.some((w) => w.slot === slot && w.rarity !== "Unique"),
     )
-    .map((slot) => {
-      const fair = adds?.weapon?.(slot) ?? { more: 0 };
+    .map((slot) => ({
+      slot,
+      after: "",
+      fair: adds?.weapon?.(slot) ?? ({ more: 0 } as FairWeapon),
+    }))
+    .sort((a, b) => b.fair.more - a.fair.more)
+    // one piece with that line can be enough, so the other hand counts on it
+    .map((h, i, [first]) =>
+      i && first.fair.base
+        ? {
+            slot: h.slot,
+            after: first.slot,
+            fair: adds?.weapon?.(h.slot, first.slot) ?? { more: 0 },
+          }
+        : h,
+    )
+    .map(({ slot, after, fair }) => {
+      const what = fair.base
+        ? `a fair rare ${fair.base} gives about`
+        : "a fair rare one for your level gives about";
       return {
         ...fair,
         slot,
         does: fair.says,
-        says: fair.base
-          ? `A fair rare ${fair.base} gives about`
-          : "A fair rare one for your level gives about",
+        says: after
+          ? `Once you have the new one in your ${inText(after)}, ${what}`
+          : capital(what),
       };
     })
     .filter((h) => h.more >= MUCH);

@@ -1,3 +1,7 @@
+**1.339: One Crescent Dagger is enough**
+
+- **One is enough.** With two daggers, "What to fix" promised the full gain of a Crescent Dagger for each hand, though its line works for both hands as soon as you hold one. The second hand is now weighed with the new dagger already in the other: "Once you have the new one in your off hand, a fair rare one for your level gives about +56% damage" on the test character, on any good base. That saves you from buying the same base twice.
+
 **1.338: The cheap way to the right base**
 
 - **The cheap way to that base.** Where "What to fix" names a weapon base that does far more for your build, it also says what a plain white one does without any mods: "Even a white one without mods gives about +508%" on the test character. A second button, "Find the cheapest", looks up the cheapest ones on that base you can wear, whatever mods they have. As always, a search runs only when you press.

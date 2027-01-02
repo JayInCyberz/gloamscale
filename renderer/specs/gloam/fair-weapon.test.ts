@@ -53,7 +53,8 @@ it("names the base whose own line does far more", async () => {
 
 it("says nothing about the base when it hardly matters or isn't known", async () => {
   does({ "Crescent Dagger": 2.2, "Ritual Dagger": null }, 2);
-  expect(await fair()).toEqual({ more: 2 });
+  expect(await fair()).toMatchObject({ more: 2 });
+  expect((await fair())!.base).toBeUndefined();
   does({}, undefined);
   expect(await fair()).toBeUndefined();
 });
@@ -61,7 +62,27 @@ it("says nothing about the base when it hardly matters or isn't known", async ()
 it("leaves out a base you don't have the attributes for", async () => {
   does({ "Crescent Dagger": 7 }, 2);
   own.at = { Str: { have: 20 }, Dex: { have: 101 }, Int: { have: 90 } };
-  expect(await fair()).toEqual({ more: 2 });
+  expect((await fair())!.base).toBeUndefined();
   own.at = { Str: { have: 20 }, Dex: { have: 102 }, Int: { have: 90 } };
   expect((await fair())?.base).toBe("Crescent Dagger");
+});
+
+it("counts on the new one in the other hand", async () => {
+  own.at = undefined;
+  const both = {
+    ...cfg(85),
+    worn: [slot, "Set I off hand"].map((s) => ({
+      ...{ slot: s, category: "Dagger", mods: [] },
+    })),
+  } as unknown as GloamConfig;
+  // one Crescent Dagger is enough; a second piece gives half again
+  tried.mockImplementation((_c, list: Array<{ text: string }>) => {
+    const line = list.some((p) => p.text.includes("Crescent Dagger")) ? 8 : 1;
+    return line * 1.5 ** list.length - 1;
+  });
+  await loadPieceData();
+  expect(fairWeapon(both, slot)?.base).toBe("Crescent Dagger");
+  const second = fairWeapon(both, "Set I off hand", slot)!;
+  expect(second.base).toBeUndefined();
+  expect(second.more).toBeCloseTo(0.5);
 });

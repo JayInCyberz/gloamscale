@@ -192,6 +192,6 @@ function spiritTip(cfg: GloamConfig): SpiritTip | undefined {
 /** What the engine adds to the steps of What to fix */
 export const helpOf = (cfg: GloamConfig): Adds => ({
   ...addsOf(cfg),
-  weapon: (slot) => fairWeapon(cfg, slot),
+  weapon: (slot, beside) => fairWeapon(cfg, slot, beside),
   spirit: spiritTip(cfg),
 });

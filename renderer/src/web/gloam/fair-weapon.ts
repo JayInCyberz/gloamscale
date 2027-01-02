@@ -36,6 +36,8 @@ export interface FairWeapon {
   says?: string;
   /** what it does with no mods at all, once that is known */
   bare?: number;
+  /** the piece itself, to try another one beside it */
+  text?: string;
 }
 /** less than this over what you hold is no reason to look for another */
 const BETTER = 0.1;
@@ -64,10 +66,12 @@ export function specialBases(
 /** from here on the base is worth asking for: fewer are on sale */
 const CLEARLY = 1.25;
 
-/** undefined while it isn't known */
+/** undefined while it isn't known. `beside`: the hand that gets its own new one
+ * first, so a line that one of them is enough for doesn't count twice */
 export function fairWeapon(
   cfg: GloamConfig,
   slot: string,
+  beside?: string,
 ): FairWeapon | undefined {
   if (!asked) {
     asked = true;
@@ -81,15 +85,25 @@ export function fairWeapon(
     return undefined;
   const kind = WEAPON_KINDS[category]?.[0] ?? category;
   const level = Math.max(cfg.character?.level ?? 1, cfg.level);
-  const on = (base: Base, mods = MODS) => {
-    const text = textOf({
+  const first = beside ? fairWeapon(cfg, beside) : undefined;
+  if (beside && !first?.text) return undefined;
+  const textOn = (base: Base, mods = MODS) =>
+    textOf({
       rarity: "Rare",
       name: "Fair Hand",
       base: base.name,
       implicits: base.implicits,
       explicits: mods.map((line) => ({ line })),
     });
-    return text ? triedOn(cfg, [{ slot, text, runes: true }]) : null;
+  const on = (base: Base, mods = MODS) => {
+    const text = textOn(base, mods);
+    if (!text) return null;
+    const done = first && { slot: beside!, text: first.text!, runes: true };
+    const more = triedOn(cfg, [
+      ...(done ? [done] : []),
+      { slot, text, runes: true },
+    ]);
+    return more == null ? more : (1 + more) / (1 + (first?.more ?? 0)) - 1;
   };
   // without the piece that goes, as the market search counts too
   const own = attributesOf(cfg);
@@ -108,6 +122,7 @@ export function fairWeapon(
     .filter((b) => b.name !== usual.name && carries(b))
     .map((b) => ({
       base: b.name,
+      text: () => textOn(b) ?? undefined,
       bare: () => on(b, []) ?? undefined,
       more: on(b),
       says: sayBuiltIn(b.implicits),
@@ -118,6 +133,6 @@ export function fairWeapon(
     .map((o) => ({ ...o, more: o.more ?? 0 }))
     .sort((a, b) => b.more - a.more);
   return top && 1 + top.more >= CLEARLY * (1 + more)
-    ? { ...top, bare: top.bare(), plain: more }
-    : { more };
+    ? { ...top, text: top.text(), bare: top.bare(), plain: more }
+    : { more, text: textOn(usual) ?? undefined };
 }
