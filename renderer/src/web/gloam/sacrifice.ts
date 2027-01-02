@@ -9,7 +9,7 @@ import { triedOn } from "./full-damage";
 import { both, type Gain } from "./gains";
 import { untagged } from "./line-gains";
 import { settleRolls } from "./pob";
-import { RAISED } from "./sacrifice-data";
+import { RAISED, RAISED_JEWEL } from "./sacrifice-data";
 import { guessOn, without } from "./sure";
 
 const C = ItemCategory;
@@ -46,16 +46,20 @@ const first = (line: string) => {
     ? [Number(m[3]), Number(m[3])]
     : [Number(m?.[1]), Number(m?.[2])];
 };
-const KNOWN = Object.entries(RAISED).map(([from, to]) => {
-  const [a, b] = first(from);
-  return { ref: refOf(from), lo: Math.min(a, b), hi: Math.max(a, b), from, to };
-});
 /** "(10-15)% ..." is what a Vaal Orb puts there; null when nothing raises it */
-export const raisedFrom = (mod: string) =>
-  KNOWN.find(
-    (k) =>
-      k.ref === refOf(mod) && k.lo <= first(mod)[1] && first(mod)[0] <= k.hi,
-  )?.to ?? null;
+function raiser(list: Record<string, string>) {
+  const known = Object.entries(list).map(([from, to]) => {
+    const [a, b] = first(from);
+    return { ref: refOf(from), lo: Math.min(a, b), hi: Math.max(a, b), to };
+  });
+  return (mod: string) =>
+    known.find(
+      (k) =>
+        k.ref === refOf(mod) && k.lo <= first(mod)[1] && first(mod)[0] <= k.hi,
+    )?.to ?? null;
+}
+export const raisedFrom = raiser(RAISED);
+export const raisedOnJewel = raiser(RAISED_JEWEL);
 
 export interface Raise {
   /** the line as it stands in the text */
@@ -65,11 +69,11 @@ export interface Raise {
   to: string;
 }
 /** The enchantments of a piece that an Orb of Sacrifice would raise */
-export const raisesIn = (text: string): Raise[] =>
+export const raisesIn = (text: string, raised = raisedFrom): Raise[] =>
   text.split(/\r?\n/).flatMap((raw) => {
     if (!/\(enchant\)$/.test(raw)) return [];
     const line = settleRolls(untagged(raw));
-    const to = raisedFrom(line);
+    const to = raised(line);
     return to ? [{ raw, line, to }] : [];
   });
 

@@ -688,6 +688,7 @@
             Log a craft on this
           </button>
           <jewel-sure v-if="nextJewel" :item="item" />
+          <jewel-vaal v-if="isPlainJewel(item)" :item="item" />
         </section>
       </div>
     </div>
@@ -850,6 +851,7 @@ import { sayUnidentified } from "../gloam/unidentified";
 import JewelLines from "../gloam/JewelLines.vue";
 import JewelNext from "../gloam/JewelNext.vue";
 import JewelSure from "../gloam/JewelSure.vue";
+import JewelVaal from "../gloam/JewelVaal.vue";
 import CorruptNext from "../gloam/CorruptNext.vue";
 import ForgeNext from "../gloam/ForgeNext.vue";
 import ForgeUnique from "../gloam/ForgeUnique.vue";

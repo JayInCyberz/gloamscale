@@ -1,3 +1,8 @@
+**1.386: A Vaal Orb on a jewel, and after it**
+
+- **A Vaal Orb on a jewel.** Copy a magic or rare jewel and the Item page says what can happen to it and what each enchantment would do for your build, as it lands and raised later.
+- **A corrupted jewel isn't finished.** Yugul's Orb of Sacrifice raises its attribute or resistance enchantment and takes out one random mod. The Item page works out the average, how often that is better, and the worst case, with today's price.
+
 **1.385: Quality for your jewels**
 
 - **Quality for your jewels.** The Refined catalysts do for jewels what the plain ones do for rings and amulets, and the app never said so. Gems and jewels now tries each kind on every rare jewel in your tree and lists what helps, best jewel first, with the price of four.
