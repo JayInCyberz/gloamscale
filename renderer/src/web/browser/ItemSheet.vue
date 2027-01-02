@@ -244,6 +244,12 @@
                     data-test="dead-mod"
                     >Does nothing for you: {{ m.dead }}</span
                   >
+                  <span
+                    v-else-if="m.helps"
+                    class="block text-gray-400"
+                    data-test="helps-mod"
+                    >No number shows it, but it {{ helpsYou(m.helps) }}.</span
+                  >
                 </td>
                 <td>{{ m.tier ? `T${m.tier}` : "" }}</td>
                 <td>
@@ -263,7 +269,13 @@
                 <td
                   v-if="fit.usable"
                   class="tnum"
-                  :class="RATE[says[i]?.rating ?? m.you ?? 'average']"
+                  :class="
+                    RATE[
+                      says[i]?.rating ??
+                        (m.helps && m.you === 'bad' ? 'good' : m.you) ??
+                        'average'
+                    ]
+                  "
                 >
                   {{
                     says[i]
@@ -272,7 +284,9 @@
                         : ""
                       : m.dead
                         ? "no use"
-                        : m.you
+                        : m.helps && m.you === "bad"
+                          ? "helps"
+                          : m.you
                   }}
                 </td>
               </tr>
@@ -1033,6 +1047,9 @@ const worth = computed(() => {
     ? modWorth(cfg.value, { slot: f.slot, text: item.value.rawText })
     : null;
 });
+/** "more Darkness to spend" needs a verb of its own */
+const helpsYou = (s: string) =>
+  /^(more|one more) /.test(s) ? `gives ${s}` : s;
 const says = computed(() =>
   rows.value.map((m) => worth.value && sayWorth(worth.value, m.text)),
 );

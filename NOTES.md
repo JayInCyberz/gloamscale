@@ -1,3 +1,8 @@
+**1.369: Mods your skills run on are no longer called bad**
+
+- The Item page no longer calls a mod "bad" for you when one of your skills runs on it: Glory generation, stronger Remnants, maximum Darkness and the Shade limit for Eclipse, cooldown recovery for Shroud. It says what the mod does for that skill.
+- Coins and anointments that do the same are pointed out too.
+
 **1.368: Runes that help without showing in a number**
 
 - Gems and jewels, "Runes and soul cores" has a second list: runes that help your build although no damage or survival number shows it, with what they do for you and today's price. For an Eclipse build that is Rune of Renown and Quipolatl's Thesis (Glory), Rune of Reach (Darkness from Remnants) and the cooldown soul core; for anybody dodge distance, movement speed, one more charm slot, gold and experience.

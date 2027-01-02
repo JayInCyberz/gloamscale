@@ -3,7 +3,7 @@
 import { besides, perPiece, settled, withRes } from "./gains";
 import { inText } from "./suggest";
 import { ModifierType } from "@/parser/modifiers";
-import { isCoin } from "./prospero";
+import { feeds, isCoin } from "./prospero";
 import { ItemCategory, ItemRarity, ParsedItem } from "@/parser";
 import {
   Element,
@@ -23,7 +23,7 @@ import {
 } from "./build";
 import { isTablet, readTablet } from "./maps";
 import { bulkOf } from "./bulk";
-import { styleOf, uselessFor } from "./style";
+import { mySkills, styleOf, uselessFor } from "./style";
 import { CraftAdvice, roughly, SELLS } from "./craft";
 
 export type Rating = "good" | "average" | "bad";
@@ -41,6 +41,8 @@ export interface ModRow {
   you: Rating | null;
   /** why it does nothing for your character, whatever you wear */
   dead: string | null;
+  /** what it does for a skill of yours that no number shows, or "" */
+  helps: string;
 }
 
 /** The piece it is compared with, and your resistances without it */
@@ -75,6 +77,7 @@ export function modRows(
 ): ModRow[] {
   const all = scoreMods(item);
   const style = styleOf(cfg);
+  const mine = mySkills(cfg);
   const { base } = wornBy(fit, cfg);
   const score = (mods: ScoredMod[]) =>
     fitOf(forYou(mods, style), cfg.weights, base, cfg.useCaps);
@@ -136,6 +139,7 @@ export function modRows(
                   ? "average"
                   : "bad",
           dead: fit.usable ? uselessFor(line.text, style) : null,
+          helps: fit.usable && !isCoin(item) ? feeds(mine, [line.text]) : "",
         };
       });
     });
