@@ -14,7 +14,16 @@ import {
   rankRunes,
 } from "./rune-swaps";
 import { helpOf } from "./buff-fit";
-import { attributesOf, lacksWith, meOf } from "./full-damage";
+import {
+  attributesOf,
+  lacksOf,
+  lacksWith,
+  meOf,
+  skillOf,
+  togetherOf,
+} from "./full-damage";
+import type { EngineChange } from "@ipc/engine";
+import { bundleFor, fewOf } from "./together";
 import { ownName, sayLack } from "./lacks";
 import { rankSure } from "./sure";
 import { loadPieceData } from "./pieces";
@@ -59,6 +68,9 @@ export const useOffers = createGlobalState(() => {
     ((text && lacksWith(cfg.value, slot, text)) || [])
       .map((l) => sayLack(l, ownName(text)))
       .join(" ");
+  /** put on with the runes of the piece it replaces */
+  const wear = (slot: string, text = ""): EngineChange | undefined =>
+    text ? ["wear", { slot, text, runes: true }] : undefined;
   const market = computed((): Bid[] => [
     ...steps.value.flatMap((s) =>
       (found[s.id]?.result?.offers ?? []).flatMap((o) => {
@@ -75,6 +87,7 @@ export const useOffers = createGlobalState(() => {
                 gain: o.brings,
                 link: found[s.id].result!.link,
                 about: o.mods.join(", "),
+                put: wear(s.want.slot, o.item.rawText),
                 lack: lackOf(s.want.slot, o.item.rawText),
               },
             ];
@@ -90,6 +103,7 @@ export const useOffers = createGlobalState(() => {
         gain: gainOf(me.value, slot, p.mods, null, p.text),
         link: p.link,
         about: p.lines.join(", "),
+        put: wear(slot, p.text),
         lack: lackOf(slot, p.text),
       })),
     ),
@@ -117,6 +131,13 @@ export const useOffers = createGlobalState(() => {
         : null;
       // "rune-Boots-0"
       const slot = s.id.split("-")[1] ?? "";
+      const level = Number(s.buy!.match(/Level (\d+)/)?.[1]);
+      const its = gem ? skillOf(cfg.value, s.id.slice(4)) : null;
+      const put: EngineChange | undefined = !gem
+        ? ["rune", { slot, rune: s.buy!, more: Boolean(s.also) }]
+        : its && level
+          ? ["socket", { group: its.group, on: s.id.slice(4), level }]
+          : undefined;
       return [
         {
           id: s.id,
@@ -126,6 +147,8 @@ export const useOffers = createGlobalState(() => {
           ex,
           gain: { damage, survival, whole: damage != null },
           about: s.also ? `with ${aOrAn(s.also)} for the socket` : "",
+          put,
+          ...(!gem && { copies: n }),
         },
       ];
     }),
@@ -211,6 +234,7 @@ export const useOffers = createGlobalState(() => {
             price: fmtEx(r.ex),
             ex: r.ex,
             gain: r.gain,
+            put: ["rune", { slot: s.slot, rune: r.rune, at: s.at }],
             about: `${r.does}, ${s.out ? `in place of ${s.out.rune} (${s.out.does})` : "in the empty socket"}${isBound(r.rune) ? ". It stays in for good" : ""}`,
           },
         ];
@@ -228,6 +252,10 @@ export const useOffers = createGlobalState(() => {
                 price: fmtEx(r.ex),
                 ex: r.ex,
                 gain: r.gain,
+                put: [
+                  "catalyse",
+                  { slot: s.slot, name: r.name.replace(/ Catalyst$/, "") },
+                ],
                 about: `About ${PER_PIECE} of them make its ${r.kind} mods 20% stronger.`,
               },
             ]
@@ -242,18 +270,22 @@ export const useOffers = createGlobalState(() => {
         gain: r.gain,
         about: `Unique ${r.base}, tried with middle rolls: ${r.lines.join(", ")}.${r.gain.whole ? "" : " Only its resistances, life, armour, evasion, shield, damage, speed and crit are counted."}`,
         lack: lackOf(r.slot, r.text),
+        put: wear(r.slot, r.text),
       })),
-      ...(trying.value ? crafts.rows.value : []).map((r) => ({
-        id: `craft-${r.slot}`,
-        slot: r.slot,
-        name: `Craft ${aOrAn(r.base)}`,
-        price: `about ${fmtEx(r.ex)}`,
-        ex: r.ex,
-        gain: r.gain,
-        about:
-          "The average of the crafts that work; the price is what it takes until one does, so it can be less or a lot more.",
-        craft: r.base,
-      })),
+      ...(trying.value ? crafts.rows.value : [])
+        .filter((r) => r.ex <= (cfg.value.budgetEx || 1))
+        .map((r) => ({
+          id: `craft-${r.slot}`,
+          slot: r.slot,
+          name: `Craft ${aOrAn(r.base)}`,
+          price: `about ${fmtEx(r.ex)}`,
+          ex: r.ex,
+          gain: r.gain,
+          about:
+            "The average of the crafts that work; the price is what it takes until one does, so it can be less or a lot more.",
+          craft: r.base,
+          put: wear(r.slot, r.text),
+        })),
       // one for each piece: a second would take the first one's place
       ...cfg.value.worn.flatMap((w): Bid[] => {
         const r = pickOne(sure.value.rows.filter((x) => x.slot === w.slot));
@@ -266,6 +298,8 @@ export const useOffers = createGlobalState(() => {
                 price: fmtEx(r.ex),
                 ex: r.ex,
                 gain: r.gain,
+                on: w.slot,
+                put: wear(w.slot, r.text),
                 about: `${r.lines.join(", ")}, every time. One of its ${r.of} mods goes at random, and that is counted. The worst to lose is ${r.worst.mod}: ${sayGain(r.worst.gain)} then. It can't be undone.`,
               },
             ]
@@ -273,13 +307,14 @@ export const useOffers = createGlobalState(() => {
       }),
       ...(best
         ? [
-            {
+            <Bid>{
               id: "amulet-point",
               slot: "Point on your amulet",
               name: best.name,
               price: fmtEx(best.ex),
               ex: best.ex,
               gain: best.gain,
+              put: ["instil", best.name],
               about: `${whole(best.stats).join(", ")}. Take ${best.liquids.join(", then ")}.`,
             },
           ]
@@ -304,6 +339,56 @@ export const useOffers = createGlobalState(() => {
       12,
     ),
   );
+
+  // ---- the best of them together for the money you have
+  const choices = computed(() => {
+    /** sockets of a piece that have a rune of ours to go in */
+    const sockets: Record<string, number> = {};
+    return fewOf(
+      [...runes.value, ...market.value, ...small.value].flatMap((bid) => {
+        const { put, lack, copies, slot, id, ex, gain } = bid;
+        if (!put || lack) return [];
+        const one = (key: string, n = "") => ({
+          ...{ id: id + n, key, ex, gain, bid, put },
+        });
+        if (copies)
+          return Array.from({ length: copies }, (_, i) => {
+            sockets[slot] = (sockets[slot] ?? 0) + 1;
+            return one(`${slot} ${sockets[slot]}`, `/${i}`);
+          });
+        return [one(bid.on ?? (put[0] === "rune" ? `${slot} 1` : slot))];
+      }),
+    );
+  });
+  /** an empty socket is filled before a piece takes its runes over */
+  const ORDER = ["rune", "wear", "catalyse", "instil", "socket"];
+  const bestFor = (money: number) => {
+    const { left, bundle } = bundleFor(choices.value, money, (picks) =>
+      togetherOf(
+        cfg.value,
+        picks
+          .map((p) => p.put)
+          .sort((a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0])),
+      ),
+    );
+    const pieces = (bundle?.picks ?? []).flatMap(({ pick }) =>
+      pick.put[0] === "wear" ? [pick.put[1]] : [],
+    );
+    const lack = pieces.length ? lacksOf(cfg.value, pieces) : null;
+    return {
+      left,
+      bundle,
+      lack: (lack ?? [])
+        .map((l) =>
+          sayLack(
+            l,
+            pieces.map((p) => ownName(p.text ?? "")),
+          ),
+        )
+        .join(" ")
+        .replace(/\bBench Hand\b/g, "the piece you craft"),
+    };
+  };
 
   function forget() {
     for (const id in found) delete found[id];
@@ -330,6 +415,7 @@ export const useOffers = createGlobalState(() => {
     offers,
     bids,
     buys,
+    bestFor,
     forget,
     trying,
     left,

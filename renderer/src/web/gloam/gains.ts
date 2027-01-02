@@ -17,6 +17,7 @@ import {
   ScoredMod,
   WornItem,
 } from "./config";
+import type { EngineChange } from "@ipc/engine";
 import { givesOf } from "./build";
 import {
   armourTakes,
@@ -400,6 +401,12 @@ export interface Bid {
   about: string;
   /** made, not bought: the base to start on */
   craft?: string;
+  /** how the damage engine puts it on */
+  put?: EngineChange;
+  /** how many of it there is room for, each in a socket of its own */
+  copies?: number;
+  /** the slot it changes, where `slot` says more than that */
+  on?: string;
   /** what it would switch off for want of an attribute */
   lack?: string;
 }

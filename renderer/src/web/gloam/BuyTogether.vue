@@ -1,0 +1,129 @@
+<template>
+  <section class="mb-4" data-test="buy-together">
+    <h3 class="font-poe-sc text-lg text-gray-100">
+      What to buy with your money
+    </h3>
+    <form class="mb-1 flex flex-wrap items-center gap-2" @submit.prevent="look">
+      <label class="text-gray-300"
+        >I can spend
+        <input
+          v-model.number="typed"
+          type="number"
+          min="1"
+          step="any"
+          class="tnum mx-1 w-24 rounded border border-gray-700 bg-gray-900 px-2 py-1"
+          data-test="together-money"
+        />
+        exalted in all</label
+      >
+      <button class="btn-main" data-test="together-go">
+        Find the best list
+      </button>
+    </form>
+    <p v-if="!money" class="text-gray-400">
+      It tries the best of the table below on your build together, so two things
+      that do the same job don't both end up on it.
+    </p>
+    <p v-else-if="found?.left" class="tnum text-gray-400">
+      Trying them together, {{ found.left }} to go.
+    </p>
+    <p v-else-if="!found?.bundle" class="text-gray-400">
+      Nothing in the table below helps you for {{ fmtEx(money) }} or less.
+    </p>
+    <template v-else>
+      <p class="text-gray-100" data-test="together-sum">
+        <b>{{ sayGain(found.bundle.gain) }}</b> for about
+        {{ fmtEx(found.bundle.ex) }}, with all of this on:
+      </p>
+      <table class="tnum mt-1 w-full" :class="$style.table">
+        <tr>
+          <th>Slot</th>
+          <th>What</th>
+          <th>Its part, among the rest</th>
+          <th class="text-right">Price</th>
+        </tr>
+        <tr
+          v-for="r in found.bundle.picks"
+          :key="r.pick.id + r.pick.key"
+          data-test="together-row"
+        >
+          <td class="whitespace-nowrap text-gray-400">{{ r.pick.bid.slot }}</td>
+          <td class="text-gray-100">
+            <item-art
+              class="mr-2 inline-block align-middle"
+              :named="r.pick.bid.craft ?? r.pick.bid.name"
+              :glyph="glyphOfSlot(r.pick.bid.slot)"
+              :size="1.75"
+            />{{ r.pick.bid.name }}
+          </td>
+          <td class="text-gray-100">{{ sayGain(r.part) }}</td>
+          <td class="whitespace-nowrap text-right text-gray-100">
+            {{ r.pick.bid.price }}
+          </td>
+        </tr>
+      </table>
+      <p v-if="found.lack" class="text-ember-400">{{ found.lack }}</p>
+      <p class="mt-1 text-gray-500">
+        Buy from the top: the most for its price comes first.
+        {{ crafts ? "A craft can take less or a lot more than its price. " : ""
+        }}{{
+          over
+            ? "A new piece counts with the runes of the one it replaces, so buy those again for it. "
+            : ""
+        }}Each thing costs {{ fmtEx(cfg.budgetEx) }} at most, the budget for one
+        piece set further up.
+      </p>
+    </template>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { computed, shallowRef } from "vue";
+import ItemArt from "@/web/ui/ItemArt.vue";
+import { glyphOfSlot } from "@/web/ui/art";
+import { AppConfig } from "../Config";
+import { sayGain } from "./gains";
+import { useGoals } from "./use-goals";
+import { useOffers } from "./use-offers";
+import { useMoney } from "./useMoney";
+
+/** The best of "Most for your money" together, for the money you have */
+const { fmtEx } = useMoney();
+const { have } = useGoals();
+const { bestFor } = useOffers();
+const cfg = computed(() => AppConfig().gloam);
+const typed = shallowRef<number | "">(
+  Math.round(have.value >= 1 ? have.value : (cfg.value.budgetEx || 1) * 3),
+);
+const money = shallowRef(0);
+function look() {
+  money.value = Math.max(0, Number(typed.value) || 0);
+}
+const found = computed(() => (money.value ? bestFor(money.value) : null));
+const crafts = computed(() =>
+  found.value?.bundle?.picks.some((p) => p.pick.bid.craft),
+);
+const over = computed(() =>
+  found.value?.bundle?.picks.some(
+    (p) => p.pick.put[0] === "wear" && !p.pick.bid.on,
+  ),
+);
+</script>
+
+<style lang="postcss" module>
+.table {
+  th {
+    @apply pr-4 font-normal text-gray-500;
+    &:not(:global(.text-right)) {
+      @apply text-left;
+    }
+  }
+  td {
+    @apply border-t border-gray-700 py-1 pr-4 align-middle;
+  }
+  th:last-child,
+  td:last-child {
+    @apply pr-0;
+  }
+}
+</style>

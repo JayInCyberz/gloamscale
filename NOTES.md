@@ -1,3 +1,8 @@
+**1.309: What to buy with your money**
+
+- New under What to fix: "What to buy with your money". Type how many exalted you can spend, and the app puts together the best list of uniques, runes, crafts, gem levels, catalysts and the amulet point for it, with everything tried on your whole build at once. It says what the list gives you in all and what each thing adds beside the rest, so you don't pay twice for the same resistance. It shows after you press the button that tries everything, above "Most for your money".
+- "Most for your money" leaves out crafts that cost more than your budget for one piece.
+
 **1.308: Crafts in Most for your money**
 
 - "Most for your money" under What to fix counts crafts too: the button that tries runes, catalysts, sure mods, uniques and the amulet point now also tries a craft on every piece you wear (uniques aside). Each stands in the list with what a craft that works gives your whole build on average, and what it takes until one works. "How to craft it" opens that piece in Craft a piece. Upgrade goals offers them as well.

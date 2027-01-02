@@ -136,6 +136,8 @@ export interface RuneSwap {
   rune: string;
   /** the socket, from 1; left out it is the first empty one */
   at?: number;
+  /** an orb adds a socket for it first */
+  more?: boolean;
 }
 export interface EngineSupport {
   name: string;
@@ -245,6 +247,15 @@ export interface CatalystSwap {
   name: string;
 }
 
+/** One of several changes that are tried on top of each other */
+export type EngineChange =
+  | ["rune", RuneSwap]
+  | ["wear", EnginePiece]
+  | ["catalyse", CatalystSwap]
+  /** a passive point on your amulet */
+  | ["instil", string]
+  | ["socket", GemSwap];
+
 /** The passive tree of the game's own patch, as Path of Building names it. It
  * goes with the engine and passive-tree.json; a build on another can't be worked out. */
 export const TREE_NOW = "1_0";
@@ -282,6 +293,9 @@ export type SkillAsk =
   /** a ring or your amulet at 20% quality of one catalyst, in place of what it has */
   | { do: "catalyse"; list: CatalystSwap[] }
   | { do: "catalyseGuard"; list: CatalystSwap[] }
+  /** everything in a list at once */
+  | { do: "together"; list: EngineChange[][] }
+  | { do: "togetherGuard"; list: EngineChange[][] }
   /** slots: the runes in each, "None" for an empty socket; for "Amulet" the
    * passive points instilled in it */
   | { do: "inside"; list: string[] }

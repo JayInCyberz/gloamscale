@@ -25,12 +25,13 @@ import type {
   RuneSwap,
   PointSwap,
   SkillAsk,
+  EngineChange,
   EngineVitals,
   VitalTry,
 } from "@ipc/engine";
 import { statsNow } from "./char-sheet";
 import type { CharacterInfo, GloamConfig, TreeSpec } from "./config";
-import type { Me } from "./gains";
+import type { Gain, Me } from "./gains";
 import { WAITS, type GemGains } from "./gems";
 import { ownTree } from "./own-tree";
 import { lanesOf } from "./tree";
@@ -505,6 +506,25 @@ export function baseAdds(
   const id = `${swap.slot}=${swap.name}`;
   return about(cfg, skill, { kind, what: swap, second }, id) as
     number | null | undefined;
+}
+
+/** All of these on at once; undefined while it is worked out, null when one of them
+ * can't be put on */
+export function togetherOf(
+  cfg: GloamConfig,
+  what: EngineChange[],
+): Gain | null | undefined {
+  const skill = pickSkill(skillsOf(cfg)?.skills ?? [], cfg);
+  if (!skill) return undefined;
+  const id = hash(JSON.stringify(what));
+  const say = (kind: "together" | "togetherGuard") =>
+    about(cfg, skill, { kind, what }, `${id}`) as number | null | undefined;
+  const damage = say("together");
+  const survival = say("togetherGuard");
+  if (damage === undefined || survival === undefined) return undefined;
+  return damage === null || survival === null
+    ? null
+    : { damage, survival, whole: true };
 }
 
 /** What a ring or your amulet does at 20% quality of this catalyst */
