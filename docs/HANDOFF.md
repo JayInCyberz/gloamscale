@@ -32,7 +32,7 @@ History: 1.1 to 1.156 this project, 1.157 to 1.181 the Duet session, from 1.182 
 
 ## Where it stands
 
-- **This version:** 1.250, Upgrades you can put on today.
+- **This version:** 1.251, The panel key answers sooner.
 - **Last published:** 1.247 (1 January 2027). Later ones wait for Jay.
 - **Half built:** nothing.
 - **Also at work:** a second thread builds "Fix what my build lacks", a box to type a problem into. It merges on its own.

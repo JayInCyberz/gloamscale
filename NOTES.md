@@ -1,3 +1,8 @@
+**1.251: The panel key answers sooner**
+
+- **The key on your character panel answers about five times sooner**: 0.9 to 1.1 seconds in place of 5 on the slow machine it was timed on. The app first looks where the resistances always are, and searches the whole panel only when they aren't there, as after scrolling.
+- A whole screenshot pasted on the page goes the same quick way.
+
 **1.250: Upgrades you can put on today**
 
 - **Trade searches for upgrades leave out gear you can't wear yet, also without a build code.** They go by the level and attributes off your character panel: "Find one" on every page, the gear plan, and the bargain finder when it looks for something to wear. The piece you would take off doesn't count towards them.

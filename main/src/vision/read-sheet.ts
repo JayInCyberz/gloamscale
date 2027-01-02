@@ -29,6 +29,15 @@ export function readSheet(
   game: boolean,
 ): SheetText {
   const tries: Array<{ part: RgbaImage; k: number }> = [];
+  // a whole screen, also one pasted as a picture
+  if (game || img.width > img.height * 1.3) {
+    const k = Math.min(2, TALL / img.height);
+    // a word missed at one size often shows at another
+    for (const size of [k, k * 0.75]) {
+      const quick = atOnce(img, size, page, line);
+      if (quick) return quick;
+    }
+  }
   if (game) {
     // the panel opens on the left; the rest of the screen only costs time
     const k = Math.min(2, TALL / img.height);
@@ -63,6 +72,38 @@ export function readSheet(
     if (words.length > best.length) best = words;
   }
   return { words: best, rows: [] };
+}
+
+/**
+ * The game sizes its panel by the height of the screen, so the word above the
+ * resistances has one place while the panel isn't scrolled. Looking there first
+ * takes a fifth of the time; anything else is searched for as usual.
+ */
+const SPOT = { x: 0.12, y: 0.35, w: 0.38, h: 0.12 };
+function atOnce(
+  img: RgbaImage,
+  k: number,
+  page: ReadPage,
+  line: ReadLine,
+): SheetText | null {
+  const tall = img.height;
+  const x = Math.round(SPOT.x * tall);
+  const y = Math.round(SPOT.y * tall);
+  const w = Math.min(Math.round(SPOT.w * tall), img.width - x);
+  const h = Math.round(SPOT.h * tall);
+  if (w < h) return null;
+  const words = page(ocrPrep(grow(crop(img, x, y, w, h), k), INK)).map((a) => ({
+    ...a,
+    x0: a.x0 + x * k,
+    x1: a.x1 + x * k,
+    y0: a.y0 + y * k,
+    y1: a.y1 + y * k,
+  }));
+  const rows = topBox(img, words, k, line);
+  // all four of them, or the long way may find more
+  return CELLS.every((c) => rows.some((r) => c.name.test(r)))
+    ? { words, rows }
+    : null;
 }
 
 const grow = (img: RgbaImage, k: number) =>
