@@ -299,6 +299,10 @@ export const FARM_PLANS: Record<string, FarmPlan> = {
     main: core,
     note: "No atlas point helps the Trial of Chaos, so this is the general order for maps.",
   },
+  "warlords": {
+    main: core,
+    note: "No atlas point helps battles, castles or Supplies, so this is the general order for maps.",
+  },
   "abyss-depths": {
     tree: "abyss",
     main: core,

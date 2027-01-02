@@ -1134,6 +1134,7 @@ export const PATHS: Path[] = [
     ],
     doubt:
       "Since 1.0.1 hotfix 10 (2 January) enemy veterans and elites have only 5% and 10% more damage and life in battle. The game still shows 50% and 100%, so a fight that looks close is easier than it was. You choose once for all your characters in the league. You can betray the faction after the endgame story, reportedly with a wait of about 8 hours, and then build your troops again. Every castle a faction holds makes its next one harder to take, so the side with the fewest castles has it easiest.",
+    farm: "warlords",
     sources: ["faction", "factions", "factionCount", "ggg"],
   },
 ];
