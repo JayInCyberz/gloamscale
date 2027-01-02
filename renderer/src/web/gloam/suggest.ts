@@ -727,7 +727,8 @@ function plan(
         id: "spirit-short",
         group: "skill",
         title: `Free ${short} Spirit`,
-        why: `Your buffs ask for ${short} more Spirit than you have, so not all of them are on. Take the one you miss least out, or get Spirit on your amulet, body armour or sceptre.`,
+        why: `Your buffs ask for ${short} more Spirit than you have, so not all of them are on. Gems and jewels shows which to leave out. Or get Spirit on your amulet, body armour or sceptre.`,
+        on: "gems",
         because: "A buff that Spirit can't pay for does nothing at all.",
         gains: [],
       });

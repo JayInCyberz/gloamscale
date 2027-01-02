@@ -109,6 +109,7 @@
       </section>
 
       <support-ranks />
+      <buff-fit />
       <spirit-buffs />
       <coin-ranks />
       <rune-swaps />
@@ -309,6 +310,7 @@
 </template>
 
 <script setup lang="ts">
+import BuffFit from "./BuffFit.vue";
 import SpiritBuffs from "./SpiritBuffs.vue";
 import ItemArt from "@/web/ui/ItemArt.vue";
 import CoinRanks from "./CoinRanks.vue";

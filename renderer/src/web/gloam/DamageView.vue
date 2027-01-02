@@ -98,6 +98,14 @@
         <p v-for="l in holds" :key="l" class="tnum max-w-xl text-gray-300">
           {{ l }}
         </p>
+        <button
+          v-if="opened && opened.stats.spiritLeft <= -1"
+          class="btn mt-2"
+          data-test="to-buff-fit"
+          @click="go({ tab: 'character', view: 'gems' })"
+        >
+          Which buffs to leave out
+        </button>
       </section>
 
       <section v-if="skill" data-test="what-adds">

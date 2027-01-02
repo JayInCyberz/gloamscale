@@ -171,6 +171,13 @@ export interface EngineBuff {
   /** the same for how much raw damage it takes to kill you */
   tougher: number;
 }
+/** The build with some buffs switched off */
+export interface EngineWithout {
+  /** Spirit that frees */
+  spirit: number;
+  more: number;
+  tougher: number;
+}
 export interface BuffTry {
   on: string;
   /** what you have to spare */
@@ -280,6 +287,8 @@ export type SkillAsk =
   | { do: "skills"; list: string[] }
   /** buffs that take Spirit; false for one you can't use or pay for */
   | { do: "buffs"; list: BuffTry[] }
+  /** names of buffs to switch off together; false when none is there */
+  | { do: "without"; list: string[][] }
   /** what runs out and comes back, with each change */
   | { do: "vitals"; list: VitalTry[] }
   /** every support that fits; the list holds one thing of no meaning */
@@ -309,14 +318,16 @@ export type EngineAnswer<A extends EngineAsk> = A extends AskOpen
         ? Array<EngineOther | false>
         : A extends { do: "buffs" }
           ? Array<EngineBuff | false>
-          : A extends { do: "vitals" }
-            ? Array<EngineVitals | false>
-            : A extends { do: "lacks" }
-              ? Array<EngineLack[] | false>
-              : A extends AskSkill
-                ? /** 0.1 = 10% more; false when it can't be worked out */
-                  Array<number | false>
-                : Record<string, number | string | undefined>;
+          : A extends { do: "without" }
+            ? Array<EngineWithout | false>
+            : A extends { do: "vitals" }
+              ? Array<EngineVitals | false>
+              : A extends { do: "lacks" }
+                ? Array<EngineLack[] | false>
+                : A extends AskSkill
+                  ? /** 0.1 = 10% more; false when it can't be worked out */
+                    Array<number | false>
+                  : Record<string, number | string | undefined>;
 
 /** What a page sends: the build every time, since the engine may have been closed */
 export interface DamageAsk {
@@ -334,6 +345,7 @@ export type DamageAnswer =
         | EngineSupport[]
         | EngineOther
         | EngineBuff
+        | EngineWithout
         | EngineLack[]
         | EngineVitals
       >;

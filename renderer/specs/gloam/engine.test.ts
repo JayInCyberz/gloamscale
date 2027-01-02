@@ -131,6 +131,25 @@ describe("the damage engine", () => {
     expect(none).toBe(false);
     if (ok) expect(ok.spirit).toBeGreaterThan(20);
   });
+  it("says what Spirit a buff of yours takes by switching it off", () => {
+    const gem = (name: string) =>
+      `<Skill enabled="true" label="" mainActiveSkill="1" set1="true" set2="true"><Gem count="1" enableGlobal1="true" enableGlobal2="true" enabled="true" level="15" nameSpec="${name}" quality="0"/></Skill>`;
+    const xml = read("pob-mixed.xml").replace(
+      "</SkillSet>",
+      `${gem("Ghost Dance")}${gem("Herald of Ice")}$&`,
+    );
+    const { skills, stats } = open(xml);
+    const { group, active } = skills[0];
+    const list = [["Ghost Dance"], ["Ghost Dance", "Herald of Ice"], ["No"]];
+    const ask = { do: "without", group, active, list } as const;
+    const [one, two, none] = pob.ask({ ...ask, list });
+    expect(none).toBe(false);
+    expect(one && one.spirit).toBeGreaterThan(20);
+    expect(two && one && two.spirit - one.spirit).toBeGreaterThan(20);
+    // all is back on afterwards
+    expect(open(xml).stats.spiritLeft).toBe(stats.spiritLeft);
+    expect(pob.ask({ ...ask, list })[0]).toEqual(one);
+  });
 
   it("works a build out with a jewel that changes the points around it", () => {
     const tree = openTree(
