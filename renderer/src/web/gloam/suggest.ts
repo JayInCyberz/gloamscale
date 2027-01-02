@@ -56,7 +56,7 @@ import { oneMore } from "./one-more";
 import { FLUX_NAMES, fluxOf, fluxOn } from "./flux";
 import { roughly } from "./craft";
 import { aOrAn } from "./words";
-import { eclipseGains, sayLevels } from "./gem-levels";
+import { eclipseGains, LONGER, sayLevels } from "./gem-levels";
 import { skippedIn, spiritOf } from "./skipped";
 
 export { CHAOS_GOAL };
@@ -326,8 +326,6 @@ const putIn = (name: string, n: number, slot: string) => {
   return `Put ${what} in your ${inText(slot)}`;
 };
 const isHit = (skill: string) => factsOf(skill)?.kinds.has("Hit") ?? false;
-/** seconds of Eclipse that are worth a gem */
-const LONGER = 0.3;
 /** `priceOf` in exalted, so that runes fit the budget */
 export function suggest(
   cfg: GloamConfig,

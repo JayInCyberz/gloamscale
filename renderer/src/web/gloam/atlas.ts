@@ -400,6 +400,11 @@ export const FARM_PLANS: Record<string, FarmPlan> = {
   },
 };
 
+FARM_PLANS["breach-cities"] = {
+  ...FARM_PLANS.breach,
+  note: "The one who logged it takes the chance for Lavish Wombgifts on the Breach tree, and Jado as atlas master with Unexpected Missions and Partial Translations.",
+};
+
 /** trees that belong to no farm in the list, or not to the one you run */
 const OTHER: Partial<Record<TreeId, TreePlan>> = {
   main: core,

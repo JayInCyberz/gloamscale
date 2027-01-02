@@ -7,7 +7,7 @@ import { LINES, readTablet, TYPES } from "./maps";
 /** which farms take a kind of tablet, in the words of farms.ts */
 const FOR: Partial<Record<string, string[]>> = {
   Abyss: ["abyss-depths", "abyss-chests"],
-  Breach: ["breach"],
+  Breach: ["breach", "breach-cities"],
   Ritual: ["ritual"],
   Irradiated: ["expedition-full"],
   Overseer: ["essence"],

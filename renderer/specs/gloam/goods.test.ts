@@ -57,11 +57,12 @@ describe("what a farm sells, since its income was logged", () => {
     const was = order([]);
     const place = (l: typeof was, id: string) =>
       l.findIndex((p) => p.farm.id === id);
-    expect(was[place(was, "breach")].rate).toBe(28.8);
+    expect(was[place(was, "breach")].rate).toBe(27.8);
     // catalysts fell to a fifth: the Depths and Ritual pay more now
     const now = order([row("Flesh Catalyst", [0, 0, 0, 0, 0, 0, -80])]);
     const breach = now[place(now, "breach")];
-    expect(breach.rate).toBeLessThan(10);
+    // half of its income is catalysts
+    expect(breach.rate).toBe(16.7);
     expect(place(now, "breach")).toBeGreaterThan(place(now, "ritual"));
   });
 });

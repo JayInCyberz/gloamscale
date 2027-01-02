@@ -2,7 +2,7 @@
 // comes from the guides in coach.ts, read on 30 December 2026. Support numbers and
 // which jewel can roll what come from Path of Building's data of the same day.
 import { uncutFor } from "./spirit-gems";
-import { sayLevels } from "./gem-levels";
+import { eclipseGains, LONGER, sayLevels } from "./gem-levels";
 import { COACH_SOURCES, has, isEclipse } from "./coach";
 import type { GloamConfig, SkillInfo, WornJewel } from "./config";
 import { PER_LEVEL } from "./damage";
@@ -309,7 +309,10 @@ export function gemBuys(
                     : `Level ${to.can} is the highest your character level allows.`,
         worth: sure
           ? known.more * 100 * (known.of ? 1 : share)
-          : damage * 100 * share,
+          : s.name === "Eclipse" &&
+              (eclipseGains(cfg, s.level, to.n) ?? LONGER) < LONGER
+            ? 1
+            : damage * 100 * share,
       });
     }
 

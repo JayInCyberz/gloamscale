@@ -1,3 +1,10 @@
+**1.351: This week's farms, and the steps come first**
+
+- Where to farm has the income figures of January 2 (Farm of Exile), and one more farm: Breach in city maps, for catalysts (53 divines an hour over 20 maps, for a fast and sturdy character).
+- "Prices up 49%" counts only for the part of a farm's income that comes from those goods. The essence farm said 13.7 divines an hour, though two thirds of what it makes are raw Divine Orbs; the one who logs it says 8.6.
+- Under What to fix the box for reading your gear folds to one line once every slot is read in, also when it still asks for your character panel or your second weapon set. The steps come first now.
+- A higher level of Eclipse goes last in "Gems to buy next" when it makes it last less than 0.3 seconds longer.
+
 **1.350: Supports that would break your build**
 
 - **Supports by damage** has two lists now. First those that only add damage; then those that change how the skill works, each with its catch in plain words: "You can't use the skill until other melee hits built up 12 Combo" (Garukhan's Resolve), "The skill costs 50 Glory a use" (Zerphi's Infamy), "You can only use the skill after moving 10 metres" (Hit and Run), "Its hits can't freeze, shock or ignite any more, which your Herald of Ice counts on" (Elemental Focus). Before, they stood at the top with nothing but their damage.

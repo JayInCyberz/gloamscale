@@ -148,7 +148,7 @@ describe("tonight's plan", () => {
     const rich = { tier: 15 };
     const long = step(input({ ...rich, mins: 240 }, 9000), "run")!;
     const short = step(input({ ...rich, mins: 30 }, 9000), "run")!;
-    expect(long.title).toBe("Grand Expedition, fully invested");
+    expect(long.title).toBe("Breach in city maps, for catalysts");
     expect(short.title).not.toBe(long.title);
   });
   it("never offers what you can't pay for", () => {

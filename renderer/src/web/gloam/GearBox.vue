@@ -10,6 +10,14 @@
         Show it
       </button>
     </div>
+    <p v-if="panelOld" class="text-ember-400" data-test="gear-panel">
+      You changed a piece since your resistances were read. Press
+      {{ cfg.sheetKey }} on the character panel too.
+    </p>
+    <p v-else-if="!set2" class="text-gray-400" data-test="gear-set2">
+      Nothing for your second weapon set yet. Press II above your weapon in the
+      game, then the key on each of the two.
+    </p>
   </section>
   <section v-else :class="$style.box" data-test="gear-box">
     <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -172,7 +180,6 @@ const folded = computed(
     !wide.value &&
     !on.value &&
     !left.value.length &&
-    !panelOld.value &&
     Boolean(cfg.value.sheetKey),
 );
 

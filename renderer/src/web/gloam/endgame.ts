@@ -1228,9 +1228,11 @@ const farmsOf = (p: Path) =>
     ? ["abyss-depths", "abyss-chests"]
     : p.id === "expedition"
       ? ["expedition-chests", "expedition-full"]
-      : p.farm
-        ? [p.farm]
-        : [];
+      : p.id === "breach"
+        ? ["breach", "breach-cities"]
+        : p.farm
+          ? [p.farm]
+          : [];
 /** What comes after it: the next ones whose next step is open to you */
 export function thenOn(s: Standing, now: string, most = 2): Focus[] {
   return (isFrail(s) ? FRAIL : STURDY)
