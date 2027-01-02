@@ -515,6 +515,12 @@
               {{ sayRate(brings, cost, itemEx("Divine Orb")) }}</template
             >.
           </p>
+          <eclipse-swap
+            v-if="item && fit.usable && !fit.own && fit.slot"
+            :slot-name="fit.slot"
+            :name="item.info.refName"
+            :text="item.rawText"
+          />
           <p
             v-if="other"
             class="tnum mt-1 text-gray-300"
@@ -760,6 +766,7 @@
 </template>
 
 <script setup lang="ts">
+import EclipseSwap from "../gloam/EclipseSwap.vue";
 import { computed, onMounted, reactive, shallowRef, watch } from "vue";
 import { loadLevels } from "../gloam/gem-levels";
 import type { PanelAction, PanelState } from "@ipc/panel";

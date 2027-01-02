@@ -850,6 +850,26 @@ function plan(
         on: "gems",
       });
     }
+    // the one source of Glory that costs next to nothing
+    const quiet = character.skills
+      .filter(
+        (s) =>
+          ["Shroud", "Bloodstalker"].includes(s.name) &&
+          s.supports.length > 0 &&
+          !s.supports.includes("Conceal"),
+      )
+      .map((s) => s.name);
+    if (quiet.length && character.skills.some((s) => s.name === "Eclipse"))
+      out.push({
+        id: "conceal",
+        group: "skill",
+        title: `Put Conceal on ${listed(quiet)}`,
+        why: "You gain 10 Darkness each time the skill puts you into Stealth, and that is a tenth of the Glory Eclipse asks for.",
+        because:
+          "Eclipse is most of your damage, so having it back sooner counts for more than a stronger hit. Your damage lists everything that fills it.",
+        gains: [],
+        on: "gems",
+      });
     const idle = character.stats.SpiritUnreserved ?? 0;
     if (idle <= -1 && !tip) {
       const short = Math.round(-idle);

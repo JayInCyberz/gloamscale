@@ -1,6 +1,11 @@
 import { expect, it } from "vitest";
 import { defaultGloam } from "@/web/gloam/build";
-import { fuelsOf, fuelSteps, refill } from "@/web/gloam/eclipse-fuel";
+import {
+  fuelsOf,
+  fuelSteps,
+  refill,
+  sayRefill,
+} from "@/web/gloam/eclipse-fuel";
 
 const gem = (name: string, supports: string[] = [], quality = 0) =>
   ({ name, level: 15, quality, supports, sets: [1] }) as never;
@@ -56,4 +61,13 @@ it("reads the rune, the belt and what keeps Glory from your gear", () => {
 });
 it("has no seconds when nothing comes in by itself", () => {
   expect(refill(fuelsOf(cfgOf(gem("Eclipse")), [], [])!).alone).toBeNull();
+});
+it("says what another piece does to it, and nothing when it is the same", () => {
+  const cfg = cfgOf(gem("Eclipse"), gem("Grim Bargain"));
+  const now = fuelsOf(cfg, [], [])!;
+  const belt = { slot: "Belt", name: "Meginord's Girdle", text: "" };
+  expect(sayRefill(now, fuelsOf(cfg, [], [belt])!)).toMatch(
+    /in about 8 seconds instead of 33/,
+  );
+  expect(sayRefill(now, now)).toBe("");
 });

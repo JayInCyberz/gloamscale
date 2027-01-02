@@ -73,6 +73,11 @@ const FEEDS: Array<[skill: string, re: RegExp, why: string]> = [
     /require Glory generate 10 Glory/,
     "fills Eclipse within ten seconds, as long as you drink a life flask every four",
   ],
+  [
+    "Eclipse",
+    /retain 40% of Glory/,
+    "leaves Glory behind for the next Eclipse",
+  ],
   ["Eclipse", /\bGlory\b/, "fills Eclipse sooner"],
   ["Eclipse", /Maximum Darkness/, "more Darkness to spend"],
   ["Eclipse", /Shade Limit/, "one more Shade under Eclipse"],
