@@ -23,7 +23,7 @@
           type="checkbox"
           :checked="r.on"
           :data-test="`state-${r.id}`"
-          @change="tick(r.id)"
+          @change="tick(r)"
         />
         <span class="flex-1 text-gray-100"
           >{{ r.says }}
@@ -49,6 +49,7 @@ import {
   ENEMY_IS,
   type StateRow,
   statesFor,
+  turned,
   YOU_HAVE,
 } from "./fight-states";
 import { pickSkill, skillsOf } from "./full-damage";
@@ -93,10 +94,9 @@ const listed = (names: string[]) =>
     ? `${names.slice(0, 2).join(", ")} and ${names.length - 2} more`
     : names.join(" or ");
 
-function tick(id: string) {
+function tick({ id, on }: StateRow) {
   const play = playOf(cfg.value);
-  const was = play.states ?? [];
-  const states = was.includes(id) ? was.filter((x) => x !== id) : [...was, id];
+  const states = turned(play.states ?? [], id, on);
   cfg.value.play = { ...play, states: states.length ? states : undefined };
   saveConfig();
 }

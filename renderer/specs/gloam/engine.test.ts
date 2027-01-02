@@ -456,6 +456,23 @@ describe("the damage engine", () => {
     expect(
       pob.ask({ do: "states", ...at, list: ["conditionEnemyShocked"] })[0],
     ).toBeCloseTo(1 / (1 + shock) - 1, 6);
+    // a build can come with it ticked, and you can say it isn't so
+    const own = xml.replace(
+      /<ConfigSet [^>]*[^/]>/,
+      `$&<Input name="conditionEnemyShocked" boolean="true"/>`,
+    );
+    expect(own).not.toBe(xml);
+    const said = (states?: string[]) =>
+      pob.ask({ do: "open", xml: own, worn: [], enemy: "Boss", states });
+    const ticked = said();
+    expect(ticked.states).toContain("conditionEnemyShocked");
+    expect(named(ticked.skills, "Spark").own).toBeCloseTo(
+      plain.own * (1 + shock),
+      4,
+    );
+    const no = said(["!conditionEnemyShocked"]);
+    expect(no.states).not.toContain("conditionEnemyShocked");
+    expect(named(no.skills, "Spark").own).toBeCloseTo(plain.own, 4);
   });
 
   it("counts an attack as ambushing while Eclipse is on", () => {
@@ -798,13 +815,13 @@ describe("the damage engine", () => {
       // what only they have counts for their part of it: 1.5 of 2.5, or none
       const half = (shades?: number) => {
         const s = named(opened(shades).skills, "Shadow Assault");
-        const [with_, all] = pob.ask({
+        const [ticked, all] = pob.ask({
           do: "lines",
           group: s.group,
           active: s.active,
           list: ["50% increased damage with Shades", "50% increased Damage"],
         }) as number[];
-        return with_ / all;
+        return ticked / all;
       };
       expect(half(0)).toBe(0);
       expect(half()).toBeCloseTo(1.5 / 2.5, 3);

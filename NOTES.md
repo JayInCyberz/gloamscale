@@ -1,3 +1,7 @@
+**1.340: What a loaded build has ticked**
+
+- **"In a fight" knows what a loaded build has ticked.** A build code can come with some of these set already, such as an enemy whose armour is fully broken. The list showed those as open and their worth the wrong way round ("−27% damage"). Now they have their tick, show what they add, and you can take the tick off when it isn't so for you.
+
 **1.339: One Crescent Dagger is enough**
 
 - **One is enough.** With two daggers, "What to fix" promised the full gain of a Crescent Dagger for each hand, though its line works for both hands as soon as you hold one. The second hand is now weighed with the new dagger already in the other: "Once you have the new one in your off hand, a fair rare one for your level gives about +56% damage" on the test character, on any good base. That saves you from buying the same base twice.

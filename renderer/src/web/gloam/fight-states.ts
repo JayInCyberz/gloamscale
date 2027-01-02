@@ -69,7 +69,8 @@ export function statesFor(
 ): StateRow[] | undefined {
   const skill = pickSkill(skillsOf(cfg)?.skills ?? [], cfg);
   if (!skill) return undefined;
-  const ticked = cfg.play?.states ?? [];
+  // a build can come with some of them ticked
+  const ticked = skillsOf(cfg)?.states ?? cfg.play?.states ?? [];
   // all of them are asked before any is waited for
   const tried = all.map((x) => ({
     ...x,
@@ -96,6 +97,14 @@ export function statesFor(
     }))
     .filter((x) => x.on || size(x) >= TELLS)
     .sort((a, b) => size(b) - size(a));
+}
+
+/** What you said about them after a press; "!" in front is no, though the build that
+ * was loaded says yes */
+export function turned(said: string[], id: string, on: boolean): string[] {
+  const rest = said.filter((x) => x !== id && x !== `!${id}`);
+  if (on) return said.includes(id) ? rest : [...rest, `!${id}`];
+  return said.includes(`!${id}`) ? rest : [...rest, id];
 }
 
 /** the word why.json has for it, and the damage that does it by itself */

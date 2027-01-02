@@ -664,7 +664,11 @@ function DO.open(a)
 	ambush()
 	if a.enemy then
 		build.configTab.input.enemyIsBoss = a.enemy
-		for _, var in ipairs(a.states or {}) do build.configTab.input[var] = true end
+		-- "!conditionEnemyShocked": not so, though the build says it is
+		for _, var in ipairs(a.states or {}) do
+			local off = var:match("^!(.+)")
+			build.configTab.input[off or var] = not off or nil
+		end
 		build.configTab:BuildModList()
 	end
 	local unread = {}
@@ -688,7 +692,12 @@ function DO.open(a)
 			end
 		end
 	end
-	return { skills = list, unread = unread, ambush = ambush(),
+	local so = setmetatable({}, { __jsontype = "array" })
+	for var, v in pairs(build.configTab.input) do
+		if v == true then so[#so + 1] = var end
+	end
+	table.sort(so)
+	return { skills = list, unread = unread, ambush = ambush(), states = so,
 		shades = ambush() and build.calcsTab.mainEnv.player.modDB:Sum("BASE", nil, "Multiplier:Shades") or nil,
 		enemy = build.configTab.input.enemyIsBoss or "Pinnacle",
 		level = build.characterLevel, stats = body(), attributes = lacking() }
