@@ -487,6 +487,35 @@ export const SUPPORT_TIER: Record<string, number> = {
   "Zenith I": 1,
   "Zenith II": 3,
 };
+/** the Spirit a support adds to what its buff takes */
+export const SUPPORT_SPIRIT: Record<string, number> = {
+  "Atmospheric Mana": 30,
+  "Cannibalism I": 15,
+  "Cannibalism II": 30,
+  "Clarity I": 10,
+  "Clarity II": 20,
+  "Cool Headed": 15,
+  "Deadly Herald": 20,
+  "Direstrike I": 20,
+  "Direstrike II": 40,
+  "Herbalism I": 15,
+  "Herbalism II": 30,
+  "Mysticism I": 15,
+  "Mysticism II": 30,
+  "Precision I": 10,
+  "Precision II": 20,
+  "Puppet Master I": 15,
+  "Puppet Master II": 30,
+  "Refraction I": 10,
+  "Refraction II": 10,
+  "Strong Hearted": 15,
+  "Subjugation": 10,
+  "Thornskin I": 20,
+  "Thornskin II": 40,
+  "Vitality I": 20,
+  "Vitality II": 40,
+  "Warm Blooded": 15,
+};
 /** skills that come from a gem, so its level asks for a character level */
 export const SKILL_GEMS = new Set([
   "Abyssal Apparition",

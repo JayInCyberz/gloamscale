@@ -287,7 +287,8 @@ export type SkillAsk =
   | { do: "skills"; list: string[] }
   /** buffs that take Spirit; false for one you can't use or pay for */
   | { do: "buffs"; list: BuffTry[] }
-  /** names of buffs to switch off together; false when none is there */
+  /** names of buffs to switch off together, or "Buff/Support" for a support
+   * alone; false when none is there */
   | { do: "without"; list: string[][] }
   /** what runs out and comes back, with each change */
   | { do: "vitals"; list: VitalTry[] }

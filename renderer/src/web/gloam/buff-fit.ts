@@ -1,15 +1,20 @@
 // Which buffs to leave out when together they ask for more Spirit than you have:
-// each is switched off on your build, and the ways that free enough are compared.
+// each, and each support that takes Spirit, is switched off on your build, and the
+// ways that free enough are compared.
 import type { GloamConfig } from "./config";
 import { pickSkill, skillsOf, withoutBuffs } from "./full-damage";
 import type { Gain } from "./gains";
+import { SUPPORT_SPIRIT } from "./gem-data";
 import { SEEN } from "./line-gains";
+import { bareSkills, guideSupports } from "./my-supports";
 import { SPIRIT_GEMS } from "./spirit-gems";
-import { SKILL_ROWS } from "./skill-data";
+import { SKILL_ROWS, SUPPORT_ROWS } from "./skill-data";
 
 export interface Held {
   name: string;
-  /** Spirit it takes, its supports included */
+  /** the buff it supports, "" for a buff itself */
+  on: string;
+  /** Spirit it takes, for a buff with its supports */
   spirit: number;
   /** what switching it off does */
   gain: Gain;
@@ -23,28 +28,39 @@ export interface BuffFit {
   ways: Held[][];
   /** how many are still being tried */
   left: number;
+  /** buffs whose supports nobody named: the guide's are counted */
+  guessed: string[];
 }
+export const nameHeld = (h: Held) => (h.on ? `${h.name} on ${h.on}` : h.name);
 const loss = (h: Held) =>
   [h.gain.damage ?? 0, h.gain.survival ?? 0].reduce(
     (sum, n) => sum + (Math.abs(n) > SEEN ? -n : 0),
     0,
   );
 
-/** Every way to free that much with no buff off that could stay on: first what
- * costs the least by the numbers, then the fewest buffs, then the least Spirit */
+/** Every way to free that much with nothing off that could stay on: first what
+ * costs the least by the numbers, then supports before buffs, then the fewest */
 export function waysToFree(rows: Held[], over: number): Held[][] {
   const list = rows.filter((r) => r.spirit > 0).slice(0, 12);
   const sum = (way: Held[]) => way.reduce((n, r) => n + r.spirit, 0);
+  const cost = (way: Held[]) => way.reduce((n, r) => n + loss(r), 0);
+  const buffs = (way: Held[]) => way.filter((r) => !r.on).length;
   const ways: Held[][] = [];
   for (let bits = 1; bits < 1 << list.length; bits++) {
     const way = list.filter((_, i) => bits & (1 << i));
     const free = sum(way);
     if (free < over || way.some((r) => free - r.spirit >= over)) continue;
+    // a support goes with its buff
+    if (way.some((r) => r.on && way.some((b) => !b.on && b.name === r.on)))
+      continue;
     ways.push(way);
   }
-  const cost = (way: Held[]) => way.reduce((n, r) => n + loss(r), 0);
   return ways.sort(
-    (a, b) => cost(a) - cost(b) || a.length - b.length || sum(a) - sum(b),
+    (a, b) =>
+      cost(a) - cost(b) ||
+      buffs(a) - buffs(b) ||
+      a.length - b.length ||
+      sum(a) - sum(b),
   );
 }
 
@@ -57,25 +73,45 @@ export function buffFit(cfg: GloamConfig): BuffFit | null {
   if (!(over >= 1)) return null;
   let left = 0;
   const rows: Held[] = [];
-  const names = new Set((cfg.character?.skills ?? []).map((s) => s.name));
-  for (const name of names) {
-    if (!SPIRIT_GEMS.has(name)) continue;
-    const got = withoutBuffs(cfg, skill, [name]);
+  const guessed = new Set<string>();
+  const add = (name: string, on: string, text = "") => {
+    const got = withoutBuffs(cfg, skill, [on ? `${on}/${name}` : name]);
     if (got === undefined) left++;
-    if (!got || got.spirit < 1) continue;
-    rows.push({
-      name,
-      spirit: Math.round(got.spirit),
-      gain: { damage: got.more, survival: got.tougher, whole: true },
-      text: SKILL_ROWS[name]?.[3] ?? "",
-    });
+    if (!got || got.spirit < 1) return false;
+    const gain = { damage: got.more, survival: got.tougher, whole: true };
+    rows.push({ name, on, spirit: Math.round(got.spirit), gain, text });
+    return true;
+  };
+  const bare = bareSkills(cfg);
+  const mine = new Map(
+    (cfg.character?.skills ?? [])
+      .filter((s) => SPIRIT_GEMS.has(s.name))
+      .map((s) => [s.name, s.supports]),
+  );
+  for (const [name, own] of mine) {
+    add(name, "", SKILL_ROWS[name]?.[3]);
+    const lent = bare.includes(name);
+    for (const s of lent ? guideSupports(cfg, name) : own) {
+      if (!SUPPORT_SPIRIT[s]) continue;
+      const on = add(s, name, SUPPORT_ROWS.find(([n]) => n === s)?.[1]);
+      if (on && lent) guessed.add(name);
+    }
   }
-  rows.sort((a, b) => b.spirit - a.spirit || a.name.localeCompare(b.name));
+  // each buff with its supports under it, the one that takes most first
+  const whole = (h: Held) =>
+    rows.find((r) => !r.on && r.name === (h.on || h.name))?.spirit ?? 0;
+  rows.sort(
+    (a, b) =>
+      whole(b) - whole(a) ||
+      (a.on || a.name).localeCompare(b.on || b.name) ||
+      Number(Boolean(a.on)) - Number(Boolean(b.on)),
+  );
   return {
     spirit: Math.round(opened.stats.spirit),
     over,
     rows,
     ways: left ? [] : waysToFree(rows, over),
     left,
+    guessed: [...guessed],
   };
 }
