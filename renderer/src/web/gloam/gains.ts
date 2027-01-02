@@ -398,6 +398,8 @@ export interface Bid {
   link?: string;
   /** the mods, or what to do with it */
   about: string;
+  /** made, not bought: the base to start on */
+  craft?: string;
   /** what it would switch off for want of an attribute */
   lack?: string;
 }

@@ -8,18 +8,19 @@
         data-test="try-small"
         @click="trySmall"
       >
-        Try runes, catalysts, sure mods, uniques and the point on my amulet
+        Try runes, catalysts, sure mods, uniques, crafts and the point on my
+        amulet
       </button>
       <span v-else-if="engine.error" class="text-gray-400">{{
         sayTrouble()
       }}</span>
       <span v-else-if="left" class="tnum text-gray-400"
-        >Trying runes, soul cores, sure mods, uniques and amulet points on your
-        build, {{ left }} to go. This can take a minute.</span
+        >Trying runes, soul cores, sure mods, uniques, crafts and amulet points
+        on your build, {{ left }} to go. This can take a minute.</span
       >
       <span v-else class="text-gray-400"
-        >Runes, catalysts, essences, Alloys, uniques and the amulet point are in
-        the list. More of them under Build, Gems and jewels.</span
+        >Runes, catalysts, essences, Alloys, uniques, crafts and the amulet
+        point are in the list. More of them under Build, Gems and jewels.</span
       >
     </p>
     <switched-off v-if="trying && !left" />
@@ -48,7 +49,7 @@
         <td class="text-gray-100">
           <item-art
             class="float-left mr-2"
-            :named="b.name"
+            :named="b.craft ?? b.name"
             :glyph="glyphOfSlot(b.slot)"
             :size="2.25"
           />
@@ -66,9 +67,17 @@
           >
             Trade site
           </button>
+          <button
+            v-if="b.craft"
+            class="block w-full text-right text-gray-400 underline hover:text-gray-100"
+            data-test="how-craft"
+            @click="show({ tab: 'character', view: 'craft' }, b.slot)"
+          >
+            How to craft it
+          </button>
           <!-- what you can pay today needs no saving -->
           <button
-            v-if="b.ex > AppConfig().gloam.budgetEx || has(b.name, b.slot)"
+            v-else-if="b.ex > AppConfig().gloam.budgetEx || has(b.name, b.slot)"
             class="block w-full text-right text-gray-400 underline hover:text-gray-100"
             data-test="save-up"
             @click="save(b)"
@@ -156,6 +165,7 @@ import SwitchedOff from "./SwitchedOff.vue";
 import { attributesOf, engine, sayTrouble } from "./full-damage";
 import { slotWords } from "./build";
 import { playOf } from "./style";
+import { show } from "./nav";
 import { useGoals } from "./use-goals";
 import { useOffers } from "./use-offers";
 import { num, useMoney } from "./useMoney";

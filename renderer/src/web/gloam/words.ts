@@ -5,8 +5,13 @@ const AN = /^(?:[aeiou]|hour|honou?r|heir|8|1[18](?!\d))/i;
 /** a vowel letter, but not a vowel sound: "unique", "useful", "one hand mace" */
 const NOT = /^(?:uni|use|usu|uti|eu|one\b|once\b)/i;
 
-/** "a Warrior", "an Invoker", "an 8 s break" */
+/** gear that comes in pairs */
+const PAIR =
+  /\b(?:Gloves|Boots|Mitts|Greaves|Bracers|Gauntlets|Wraps|Sabatons|Sandals|Cuffs|Shoes|Leggings|Slippers|Manchettes|Cuisses|Vestments)$/;
+
+/** "a Warrior", "an Invoker", "an 8 s break", and just "Sekhema Sandals" */
 export function aOrAn(word: string): string {
+  if (PAIR.test(word)) return word;
   const t = word.trimStart();
   return `${AN.test(t) && !NOT.test(t) ? "an" : "a"} ${word}`;
 }

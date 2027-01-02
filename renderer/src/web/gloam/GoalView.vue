@@ -252,7 +252,7 @@
       <ul v-if="ideas.length" class="mb-3">
         <li v-for="b in ideas" :key="b.id" :class="$style.row">
           <item-art
-            :named="byThePiece(b.slot) ? b.name : ''"
+            :named="b.craft ?? (byThePiece(b.slot) ? b.name : '')"
             :glyph="glyphOfSlot(b.slot)"
             :size="2.25"
           />

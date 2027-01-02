@@ -1,3 +1,10 @@
+**1.308: Crafts in Most for your money**
+
+- "Most for your money" under What to fix counts crafts too: the button that tries runes, catalysts, sure mods, uniques and the amulet point now also tries a craft on every piece you wear (uniques aside). Each stands in the list with what a craft that works gives your whole build on average, and what it takes until one works. "How to craft it" opens that piece in Craft a piece. Upgrade goals offers them as well.
+- "Which piece is most worth crafting?" keeps its answer when you go to another page and back, and shares it with that list.
+- Tonight's plan names only what you can buy outright, since a craft can cost more than its price.
+- Fix: the app no longer writes "a Sekhema Sandals"; gear that comes in pairs goes without "a".
+
 **1.307: What tonight's money is for**
 
 - Tonight's plan for "An upgrade" ends with what the money is for: the first piece of gear to replace and what it gives you ("about +224% damage"), when the first purchase of the evening is a small one such as runes. Home.

@@ -6,8 +6,6 @@
     <template v-else>
       <craft-compare
         v-if="pieces"
-        :slots="slots"
-        :on="openOn"
         :level="level"
         :base-price="price"
         @pick="show"
@@ -327,7 +325,6 @@ const {
   suitedOn,
   leastOn,
   startOn,
-  openOn,
 } = useCraftBase();
 const bench = useCraft();
 const { steps } = useOffers();

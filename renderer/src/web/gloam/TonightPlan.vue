@@ -128,7 +128,7 @@ const { toEx, fmtEx, fmtRange, itemEx } = useMoney();
 const { listExchange, dbVersion } = usePoeninja();
 const { open: sales } = useSales();
 const { steps: goals, have, rate } = useGoals();
-const { bids, steps, lives } = useOffers();
+const { buys, steps, lives } = useOffers();
 /** what you only take out stands on Home by itself */
 const fixes = computed(() => steps.value.filter((s) => !isFree(s)));
 const { tabs, book, now, start } = useLedger();
@@ -226,7 +226,7 @@ const tonight = computed(() => {
         : deals.value
             .filter((d) => d.kind === "exchange")
             .map(({ name, n }) => ({ name, n })),
-      bids: ssf ? [] : bids.value,
+      bids: ssf ? [] : buys.value,
       // nothing to search or buy when you play self-found
       next:
         fixes.value[0] && ssf
