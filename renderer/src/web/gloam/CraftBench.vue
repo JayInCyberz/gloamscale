@@ -280,7 +280,10 @@
           what the base has built in.
         </p>
       </template>
-      <p v-else-if="!shown" class="text-gray-400">
+      <p
+        v-else-if="working && (ask || !bench.ready.value)"
+        class="text-gray-400"
+      >
         Trying every way to craft it. This takes a moment.
       </p>
     </template>
@@ -289,12 +292,12 @@
 
 <script setup lang="ts">
 import { whyFailed } from "@/web/price-check/trade/common";
-import { computed, onMounted, onUnmounted, shallowRef, watch } from "vue";
+import { computed, onUnmounted, shallowRef, watch } from "vue";
 import { AppConfig } from "../Config";
 import { useLeagues } from "../background/Leagues";
 import type { PriceCheckWidget } from "../overlay/interfaces";
 import { isPair, slotWords } from "./build";
-import { roughly, wornFit } from "./craft";
+import { roughly, type Scratch, wornFit } from "./craft";
 import { orbsIn } from "./craft-log";
 import { startCraft } from "./use-craft-log";
 import BloodMark from "./BloodMark.vue";
@@ -457,20 +460,42 @@ watch(
 );
 const price = computed(() => Math.max(0, Number(basePrice.value) || 0));
 
-// trying every way out takes a moment, so the page shows itself first
-const shown = shallowRef(false);
-onMounted(() => setTimeout(() => (shown.value = true), 50));
-const plan = computed(() =>
-  shown.value && base.value && kinds.value[slot.value]
-    ? bench.scratchFor(
+// trying every way out takes a moment, so it is done bit by bit and the page
+// keeps answering
+const ask = computed((): Parameters<typeof bench.scratchLater>[0] | null =>
+  bench.ready.value && base.value && kinds.value[slot.value]
+    ? [
         base.value,
         kinds.value[slot.value][1],
         Math.min(100, Math.max(1, Math.round(Number(level.value)) || 1)),
         slot.value,
         price.value,
-      )
+      ]
     : null,
 );
+const plan = shallowRef<Scratch | null>(null);
+const working = shallowRef(true);
+let asked = 0;
+let madeFor = "";
+watch(
+  () => ask.value && bench.scratchKey(...ask.value),
+  async () => {
+    const mine = ++asked;
+    const old = () => mine !== asked;
+    working.value = true;
+    // another price or item level changes little: what stands there can stay
+    const what = `${slot.value} ${base.value}`;
+    if (what !== madeFor) plan.value = null;
+    if (!ask.value) return;
+    const made = await bench.scratchLater(ask.value, old);
+    if (old()) return;
+    plan.value = made;
+    madeFor = what;
+    working.value = false;
+  },
+  { immediate: true },
+);
+onUnmounted(() => (asked += 1));
 const best = computed(() => plan.value?.ways[0]);
 /** a finished one, tried on your whole build */
 const typical = computed(() => {

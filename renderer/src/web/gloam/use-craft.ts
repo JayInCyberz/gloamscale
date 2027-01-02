@@ -8,22 +8,33 @@ import {
   adviseCraft,
   basesOf,
   craftToSell,
-  fromScratch,
   kindOf,
   loadCraftData,
+  type Scratch,
+  scratchSteps,
 } from "./craft";
+import { bitByBit } from "./in-steps";
 import { useMoney } from "./useMoney";
+
+type FromWhite = [
+  base: string,
+  itemClass: string,
+  itemLevel: number,
+  slot: string,
+  basePrice: number,
+];
 
 const ready = shallowRef(false);
 
 // The tag, the card and the sheet ask the same thing. Playing it all out takes
 // a moment, so it is done once.
 const done = new Map<string, unknown>();
+function keep(key: string, answer: unknown) {
+  if (done.size >= 12) done.delete(done.keys().next().value!);
+  done.set(key, answer);
+}
 function once<T>(key: string, work: () => T): T {
-  if (!done.has(key)) {
-    if (done.size >= 12) done.delete(done.keys().next().value!);
-    done.set(key, work());
-  }
+  if (!done.has(key)) keep(key, work());
   return done.get(key) as T;
 }
 
@@ -67,25 +78,39 @@ export function useCraft() {
       craftToSell(item, itemEx, worth, AppConfig().gloam.budgetEx, slope),
     );
   }
-  function scratchFor(
-    base: string,
-    itemClass: string,
-    itemLevel: number,
-    slot: string,
-    basePrice: number,
-  ) {
+  const scratchKey = (...[base, , itemLevel, slot, basePrice]: FromWhite) =>
+    about("new", base, itemLevel, slot, basePrice);
+  /** From a white base, a bit at a time, so the page doesn't freeze; null when
+   * `stop` says it is no longer wanted */
+  async function scratchLater(
+    from: FromWhite,
+    stop: () => boolean,
+  ): Promise<Scratch | null> {
     if (!ready.value) return null;
-    return once(about("new", base, itemLevel, slot, basePrice), () =>
-      fromScratch(
-        base,
-        itemClass,
-        itemLevel,
-        slot,
-        AppConfig().gloam,
-        itemEx,
-        basePrice,
-      ),
-    );
+    const [base, itemClass, itemLevel, slot, basePrice] = from;
+    const ask = () => scratchKey(...from);
+    for (;;) {
+      const key = ask();
+      if (done.has(key)) return done.get(key) as Scratch | null;
+      const { gloam } = AppConfig();
+      const out = await bitByBit(
+        scratchSteps(
+          base,
+          itemClass,
+          itemLevel,
+          slot,
+          gloam,
+          itemEx,
+          basePrice,
+        ),
+        () => stop() || ask() !== key,
+      );
+      if (stop()) return null;
+      // a price or a setting changed underneath it: once more
+      if (ask() !== key) continue;
+      if (!done.has(key)) keep(key, out);
+      return out;
+    }
   }
   /** the mods you are after, on a white base or by finishing an item */
   function towardFor(
@@ -114,7 +139,8 @@ export function useCraft() {
     towardFor,
     craftFor,
     saleFor,
-    scratchFor,
+    scratchKey,
+    scratchLater,
     bases: (kind: string) => (ready.value ? basesOf(kind) : []),
     kind: (base: string) => (ready.value ? kindOf(base) : null),
   };
