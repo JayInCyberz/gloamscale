@@ -280,3 +280,15 @@ it("hears what is wrong with a skill of the guide", () => {
   expect(first("bloodstalker does no damage")).toBe("damage");
   expect(first("my Eclipse ends too fast")).toBe("stealth");
 });
+
+it("hears it the way players put it", () => {
+  const first = (text: string) => hear(text)[0]?.trouble.id;
+  expect(first("boss one taps me")).toBe("oneshot");
+  expect(first("poor single target")).toBe("damage");
+  expect(first("my freeze doesn't work")).toBe("freezing");
+  expect(first("can't afford upgrades")).toBe("money");
+  expect(first("I level too slow")).toBe("xp");
+  expect(first("my buff turned off")).toBe("spirit");
+  expect(first("enemies see me")).toBe("stealth");
+  expect(first("I'm poor")).toBe("money");
+});

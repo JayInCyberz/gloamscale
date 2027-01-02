@@ -423,7 +423,7 @@ export const TROUBLES: Trouble[] = [
       ...(a.style.evades && !a.style.noShield ? ["Ghost Dance"] : []),
       ...(a.style.eclipse ? ["Cloak of Darkness"] : []),
     ],
-    steps: /^(req-|rune-(?!Set)|gear-)/,
+    steps: /^(campaign-|req-|rune-(?!Set)|gear-)/,
     tips: (a) => [
       ...open(a, a.hurt)
         .slice(0, 1)
@@ -461,12 +461,12 @@ export const TROUBLES: Trouble[] = [
       [/\b(one|1) ?shot\w*|\bone hit\b|\bfull (life|hp|health)\b/, 9],
       [/\b(die|kills?|killed|dead)\b.*\b(instantly|instant)\b/, 9],
       [/\b(instantly|burst|big hits?|slams?)\b/, 4],
-      [/\b(deleted?|blown up|nuked|oneshots?)\b/, 7],
+      [/\b(deleted?|blown up|nuked|oneshots?|(one|1) ?(taps?|tapped))\b/, 7],
     ],
     measure: (a) => hitOf(a.hurt),
     mods: defences,
     tree: DEFENCE,
-    steps: /^(rune-(?!Set)|gear-)/,
+    steps: /^(campaign-|rune-(?!Set)|gear-)/,
     tips: (a) => [
       ...open(a, a.hurt)
         .slice(0, 1)
@@ -581,6 +581,7 @@ export const TROUBLES: Trouble[] = [
       ],
       [/\bkill\w* .*\b(slow\w*|fast\w*|long\w*|boss\w*|rares?)\b/, 6],
       [/\b(weak|hit like|hit harder|tickle\w*)\b/, 5],
+      [/\bsingle target\b/, 8],
       [
         /\b(monsters?|enem(y|ies)|things?|boss(es)?|rares?|mobs?|packs?|they|nothing)\b (\w+ ){0,5}(die|dies|dying)\b/,
         7,
@@ -911,6 +912,10 @@ export const TROUBLES: Trouble[] = [
         12,
       ],
       [
+        /\bfreeze (isnt|is not|doesnt|does not|wont|never|not) (work\w*|happen\w*|land\w*)\b/,
+        12,
+      ],
+      [
         /\bfreeze (build\w*|chance|more|less)|\bfreez(e|es|ing) (the )?(boss\w*|enem\w*|monster\w*|rares?|packs?|more|longer|faster|them)\b/,
         12,
       ],
@@ -952,13 +957,19 @@ export const TROUBLES: Trouble[] = [
     id: "spirit",
     name: "You are short of Spirit",
     ask: "I need more Spirit",
-    words: [[/\b(spirit|auras?|heralds?|persistent|reserv\w*)\b/, 8]],
+    words: [
+      [/\b(spirit|auras?|heralds?|persistent|reserv\w*)\b/, 8],
+      [
+        /\b(buffs?|gems?)\b.*\b(turned off|turns? off|switched off|wont turn on|cant turn on|disabled)\b/,
+        8,
+      ],
+    ],
     measure: () => SPIRIT,
     mods: () => [
       ["BaseSpirit", "It pays for buffs, and does nothing by itself."],
     ],
     tree: () => /Spirit/,
-    steps: /^spirit/,
+    steps: /^(spirit|campaign-)/,
     tips: () => [
       gear(
         "Spirit on the amulet or body armour",
@@ -1011,7 +1022,7 @@ export const TROUBLES: Trouble[] = [
       ["AllResistances"],
     ],
     tree: () => /Resistance/i,
-    steps: /^(rune-(?!Set)|gear-)/,
+    steps: /^(campaign-|rune-(?!Set)|gear-)/,
     tips: (a) => [
       gear(
         "Runes in the empty sockets of helmet, body armour, gloves and boots",
@@ -1107,7 +1118,7 @@ export const TROUBLES: Trouble[] = [
     ask: "My Eclipse ends too fast",
     words: [
       [
-        /\b(stealth|darkness|eclipse|shroud|glory|shades?|detected|bloodstalker)\b/,
+        /\b(stealth|darkness|eclipse|shroud|glory|shades?|detected|see me|sees me|bloodstalker)\b/,
         9,
       ],
     ],
@@ -1182,6 +1193,7 @@ export const TROUBLES: Trouble[] = [
         /\b(money|currency|poor|broke|divs?|divines?|exalts?|profit|rich|gold)\b/,
         7,
       ],
+      [/\b(afford|too expensive)\b/, 7],
     ],
     tips: (a) => [
       ...(a.style.ssf
@@ -1216,7 +1228,7 @@ export const TROUBLES: Trouble[] = [
     ask: "Leveling takes forever",
     words: [
       [
-        /\b(xp|exp|experience|levell?ing|level up|levels? slow\w*|stuck (at|on) (level|lvl))\b/,
+        /\b(xp|exp|experience|levell?ing|level up|levels? (too |so |very )?slow\w*|stuck (at|on) (level|lvl))\b/,
         7,
       ],
     ],

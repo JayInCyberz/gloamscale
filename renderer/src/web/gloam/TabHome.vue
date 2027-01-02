@@ -184,7 +184,7 @@ import AskBox from "./AskBox.vue";
 import { isOn, runeTrip } from "./plan";
 import NowBox from "./NowBox.vue";
 import TonightPlan from "./TonightPlan.vue";
-import { goalOf, SPIRIT_STEP, suggest } from "./suggest";
+import { goalOf, isFree, suggest } from "./suggest";
 import { inOrder } from "./tree";
 import { useNotes } from "./use-notes";
 import { usePatch } from "./use-patch";
@@ -324,9 +324,7 @@ const inPlan = (id: string) =>
   (id === "upgrade" && cfg.value.plan?.aim !== "money");
 const { steps: upgrades, lives } = useOffers();
 /** taking a buff out is no trip to the market */
-const toBuy = computed(() =>
-  upgrades.value.filter((u) => u.id !== SPIRIT_STEP),
-);
+const toBuy = computed(() => upgrades.value.filter((u) => !isFree(u)));
 const rows = computed(() =>
   homeRows({
     cfg: cfg.value,

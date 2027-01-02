@@ -324,7 +324,9 @@
                     go(
                       s.on === 'tree'
                         ? { tab: 'tree' }
-                        : { tab: 'character', view: 'gems' },
+                        : s.on === 'xp'
+                          ? { tab: 'xp' }
+                          : { tab: 'character', view: 'gems' },
                     )
                   "
                 >
@@ -524,7 +526,7 @@ import MakeChar from "./MakeChar.vue";
 import SheetBox from "./SheetBox.vue";
 import { runeTrip } from "./plan";
 import {
-  SPIRIT_STEP,
+  isFree,
   costOf,
   goalOf,
   maxGemLevel,
@@ -598,7 +600,7 @@ watchEffect(() => who.value && skillsOf(cfg.value));
 const { fmtEx, itemEx, toEx, rates } = useMoney();
 /** by the numbers on this page, where a free step can stand before them */
 const tripTitle = computed(() => {
-  const from = plan.value.findIndex((s) => s.id !== SPIRIT_STEP) + 1;
+  const from = plan.value.findIndex((s) => !isFree(s)) + 1;
   return trip.value?.title.replace(
     /your first (\d+) steps/,
     (_, n) => `steps ${from} to ${from + Number(n) - 1}`,
@@ -609,7 +611,7 @@ const trip = computed(() =>
   ssf.value
     ? null
     : runeTrip(
-        plan.value.filter((s) => s.id !== SPIRIT_STEP),
+        plan.value.filter((s) => !isFree(s)),
         itemEx,
         fmtEx,
         lives.value,

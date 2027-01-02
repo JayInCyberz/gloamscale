@@ -11,7 +11,13 @@ import type { Trip } from "./plan";
 import { playOf, needRes } from "./style";
 import type { Seen } from "./profiles";
 import type { Sale } from "./sales";
-import { goalOf, SPIRIT_STEP, Suggestion } from "./suggest";
+import {
+  goalOf,
+  isFree,
+  SKIPPED_STEP,
+  SPIRIT_STEP,
+  Suggestion,
+} from "./suggest";
 
 export interface Row {
   id: string;
@@ -207,6 +213,15 @@ export function homeRows(s: HomeInput): Row[] {
     }
   }
   const trip = s.trip;
+  const skipped = s.upgrades.find((u) => u.id === SKIPPED_STEP);
+  if (skipped)
+    out.push({
+      id: "skipped",
+      about: "Free fix",
+      title: skipped.title,
+      why: skipped.why,
+      to: { tab: "xp" },
+    });
   const spirit = s.upgrades.find((u) => u.id === SPIRIT_STEP);
   if (spirit)
     out.push({
@@ -216,7 +231,7 @@ export function homeRows(s: HomeInput): Row[] {
       why: spirit.why,
       to: { tab: "character", view: "gems" },
     });
-  const toBuy = s.upgrades.filter((u) => u !== spirit);
+  const toBuy = s.upgrades.filter((u) => !isFree(u));
   const [up, then] = trip ? toBuy.slice(trip.steps - 1) : toBuy;
   const after = then ? ` After that: ${lower(then.title)}.` : "";
   if (up) {
@@ -304,7 +319,7 @@ export function homeRows(s: HomeInput): Row[] {
           res[el]! < goalOf(el),
       ),
   );
-  if (missed.length) {
+  if (missed.length && !skipped) {
     const [c] = missed;
     out.push({
       id: "campaign",
