@@ -268,7 +268,7 @@ export function scoreMods(item: ParsedItem): ScoredMod[] {
   const isWeapon = item.category != null && WEAPON.has(item.category);
   const itemClass = /^Item Class: (.+)$/m.exec(item.rawText)?.[1].trim() ?? "";
   const out: ScoredMod[] = [];
-  const written = writtenLines(item.rawText);
+  const written = writtenLines(item);
   for (const mod of item.newMods) {
     if (!isIts(item, mod)) continue;
     mod.stats.forEach((stat, idx) => {
@@ -364,9 +364,12 @@ const CASTER_CLASS = /^(Wands|Staves|Sceptres|Foci)$/;
 const bare = (line: string) => line.replace(/^[+-]/, "").trim();
 
 /** The item's own lines by template, so both numbers of "Adds # to #" can be shown as written */
-function writtenLines(rawText: string) {
+function writtenLines(item: ParsedItem) {
   const out = new Map<string, string[]>();
-  for (const raw of rawText.split(/\r?\n/)) {
+  // a rune may give the same as a mod, and stands before it
+  const others = item.isCorrupted ? / \(rune\)\s*$/ : / \((rune|enchant)\)\s*$/;
+  for (const raw of item.rawText.split(/\r?\n/)) {
+    if (others.test(raw)) continue;
     const line = raw
       .replace(/(\d)\([^)]*\d[^)]*\)/g, "$1")
       .replace(/ \([a-z ]+\)$/, "");

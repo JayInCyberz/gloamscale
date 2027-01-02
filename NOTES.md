@@ -1,3 +1,9 @@
+**1.257: Priorities that don't flatten on a weak weapon**
+
+- **Fix: what counts for your build was flat on a weak weapon.** With a weapon far behind your level, every kind of added damage looks huge, and that pushed melee levels, attack speed, crit and life down to 0, so items with those mods looked bad for you. They keep their place now. Press "Work them out on my build" under Priorities once, or read your character in again.
+- Fix: a mod next to a rune that gives the same was shown with the rune's number.
+- Fix: a sanctified item no longer gets the tip to use a Divine Orb, and items that can't be changed no longer offer "Log a craft on this".
+
 **1.256: Corrupted jewels are read whole**
 
 - **Fix: corrupted jewels are read whole.** Where a Vaal Orb had put a line on a jewel, the app took only that line and missed the jewel's own mods when it worked out what the jewel does for you. Now all of them count, also for jewels you wear and read in.

@@ -618,7 +618,7 @@
           <jewel-next v-if="nextJewel" :item="item" />
           <p v-else-if="!anyCraft" class="text-gray-400">{{ noCraft }}</p>
           <button
-            v-else
+            v-else-if="!room?.locked"
             class="btn mt-2"
             title="Keeps count of the orbs and what came of it"
             @click="logCraft"

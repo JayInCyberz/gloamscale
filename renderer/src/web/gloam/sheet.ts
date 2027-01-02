@@ -155,7 +155,7 @@ export function spots(item: ParsedItem) {
     prefixes: Math.max(0, max - p),
     suffixes: Math.max(0, max - s),
     max,
-    locked: Boolean(item.isCorrupted || item.isMirrored),
+    locked: Boolean(item.isCorrupted || item.isMirrored || item.isSanctified),
   };
 }
 
