@@ -1,3 +1,8 @@
+**1.371: The belt that fills Eclipse by itself**
+
+- Your damage names a unique belt for Eclipse builds: Meginord's Girdle fills Glory by itself for four seconds after each life flask, 10 of the 100 a second. Today's price stands beside it, and so does its catch: you give up your belt.
+- The Item page says the same when you copy the belt. Built-in lines such as charm slots are no longer called "bad" for you because they add no damage or survival.
+
 **1.370: The castle farm waits for the endgame story**
 
 - "Beckoned Warlords, for signets" under Where to farm now waits until the endgame story is done up to Sevira. Press "I have beaten Sevira" there, or tick her under League challenges, and it counts. Until then Home and the evening plan don't send you to it.

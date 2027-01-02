@@ -272,7 +272,7 @@
                   :class="
                     RATE[
                       says[i]?.rating ??
-                        (m.helps && m.you === 'bad' ? 'good' : m.you) ??
+                        (m.helps && m.you !== 'average' ? 'good' : m.you) ??
                         'average'
                     ]
                   "
@@ -284,7 +284,7 @@
                         : ""
                       : m.dead
                         ? "no use"
-                        : m.helps && m.you === "bad"
+                        : m.helps && (m.you === "bad" || !m.you)
                           ? "helps"
                           : m.you
                   }}

@@ -31,3 +31,14 @@ it("says what a mod does for a skill of yours when no number shows it", () => {
   ]);
   expect(rows("Ice Nova")[1].helps).toBe("");
 });
+
+it("knows the belt that fills Eclipse, and calls no base line bad for doing nothing", () => {
+  const belt = parseClipboard(
+    `Item Class: Belts\nRarity: Unique\nMeginord's Girdle\nRawhide Belt\n--------\nItem Level: 79\n--------\n{ Implicit Modifier — Charm }\nHas 2(1-2) Charm Slots\n--------\n{ Unique Modifier }\nSkills which require Glory generate 10 Glory every\nsecond if you have used a Life Flask Recently`,
+  )._unsafeUnwrap();
+  const cfg = defaultGloam();
+  cfg.readSkills = [{ name: "Eclipse", level: 15, supports: [] } as never];
+  const rows = modRows(belt, cfg, evaluateFit(belt, cfg));
+  expect(rows[0].you).toBeNull();
+  expect(rows.at(-1)!.helps).toMatch(/within ten seconds/);
+});
