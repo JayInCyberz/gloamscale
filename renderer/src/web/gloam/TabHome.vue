@@ -137,7 +137,7 @@
         </div>
         <p class="mt-1 text-gray-500">
           The ones you pinned, then those you used last. Ctrl + K finds any
-          page, item or boss by name.
+          page, item, gem, passive or boss by name.
         </p>
       </section>
 

@@ -1,3 +1,7 @@
+**1.324: What an orb is worth to your gems**
+
+- **What an orb is worth to your gems.** The Item page of a Gemcutter's Prism lists which of your skill gems gain the most from quality, and that of a Jeweller's Orb says which of your skills it opens the next socket on, with the best support for your main skill there and its damage.
+
 **1.323: What a passive point would do for you**
 
 - **What a passive point would do for you.** Search the passive tree for a name or a stat and the list beside the map shows the nearest points that have it, how many points away each is, what it says, and what the whole way there adds to your damage and survival. A click shows the way. Points you have say what you lose without them. The Ctrl + K search opens the tree like this too.
