@@ -341,6 +341,7 @@
         <augment-fit :name="item.info.refName" />
         <material-fit :name="item.info.refName" />
         <orb-fit :name="item.info.refName" />
+        <gem-orb-fit :name="item.info.refName" />
         <flux-fit :name="item.info.refName" />
         <support-fit :name="item.info.refName" :level="item.gemLevel" />
         <section v-if="(fit.usable && fit.own) || kept" data-test="yours">
@@ -767,6 +768,7 @@ import VersusTable from "../gloam/VersusTable.vue";
 import WrongPrice from "../gloam/WrongPrice.vue";
 import AugmentFit from "../gloam/AugmentFit.vue";
 import MaterialFit from "../gloam/MaterialFit.vue";
+import GemOrbFit from "../gloam/GemOrbFit.vue";
 import OrbFit from "../gloam/OrbFit.vue";
 import FluxFit from "../gloam/FluxFit.vue";
 import SupportFit from "../gloam/SupportFit.vue";
