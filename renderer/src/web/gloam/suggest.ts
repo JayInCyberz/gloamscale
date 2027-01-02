@@ -105,6 +105,8 @@ export interface Suggestion {
   look?: string;
 }
 
+/** the step that only takes something out, so there is nothing to buy */
+export const SPIRIT_STEP = "spirit-fit";
 export const CATEGORY: Record<string, ItemCategory> = {
   "Helmet": ItemCategory.Helmet,
   "Body armour": ItemCategory.BodyArmour,
@@ -332,6 +334,23 @@ function plan(
   out.push(
     ...attributeSteps(cfg, { level, budget: cfg.budgetEx || 1, priceOf }, now),
   );
+
+  // buffs that can't all be on, which costs nothing to put right
+  const tip = adds?.spirit;
+  if (tip)
+    out.push({
+      id: SPIRIT_STEP,
+      group: "cheap",
+      title: `Leave out ${listed(tip.out)}`,
+      why: `Your buffs ask for ${tip.over} more Spirit than the ${tip.spirit} you have. ${
+        tip.supports
+          ? `Without ${tip.out.length > 1 ? "these supports" : "this support"} every buff fits.`
+          : "Without this the others fit."
+      } Gems and jewels shows the other ways.`,
+      because: `A buff that Spirit can't pay for does nothing at all. ${tip.says}`,
+      gains: [],
+      on: "gems",
+    });
 
   // points the tree in the code leaves unspent
   // at the level the code was read in: points spent in the game since are not in it
@@ -721,7 +740,7 @@ function plan(
       });
     }
     const idle = character.stats.SpiritUnreserved ?? 0;
-    if (idle <= -1) {
+    if (idle <= -1 && !tip) {
       const short = Math.round(-idle);
       out.push({
         id: "spirit-short",
@@ -870,6 +889,19 @@ export interface Adds {
   rune: RuneAdds;
   /** 0.1 = your main skill does 10% more with that gem at that level */
   level: (gem: string, level: number) => number | undefined;
+  /** how to get under your Spirit; undefined when all fits or it isn't known */
+  spirit?: SpiritTip;
+}
+export interface SpiritTip {
+  /** how much Spirit is missing, and how much you have */
+  over: number;
+  spirit: number;
+  /** what to leave out: "Direstrike II on Ghost Dance" */
+  out: string[];
+  /** these are supports, so every buff stays on */
+  supports: boolean;
+  /** the game's words on them */
+  says: string;
 }
 /** 0.1 = 10% more damage from that rune */
 export type RuneAdds = (slot: string, rune: string) => number | undefined;

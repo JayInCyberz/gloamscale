@@ -109,6 +109,7 @@ import {
   TIMES,
 } from "./plan";
 import { playOf, needRes } from "./style";
+import { SPIRIT_STEP } from "./suggest";
 import { COIN, trendsOf } from "./trends";
 import { useDeals } from "./use-deals";
 import { useFlips } from "./use-flips";
@@ -125,7 +126,9 @@ const { toEx, fmtEx, fmtRange, itemEx } = useMoney();
 const { listExchange, dbVersion } = usePoeninja();
 const { open: sales } = useSales();
 const { steps: goals, have, rate } = useGoals();
-const { bids, steps: fixes } = useOffers();
+const { bids, steps } = useOffers();
+/** what you only take out stands on Home by itself */
+const fixes = computed(() => steps.value.filter((s) => s.id !== SPIRIT_STEP));
 const { tabs, book, now, start } = useLedger();
 const tier = computed(() => bestTier(cfg.value));
 const running = computed(() => book.value.session.since != null);

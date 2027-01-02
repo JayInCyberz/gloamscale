@@ -2,13 +2,14 @@
 // each, and each support that takes Spirit, is switched off on your build, and the
 // ways that free enough are compared.
 import type { GloamConfig } from "./config";
-import { pickSkill, skillsOf, withoutBuffs } from "./full-damage";
+import { addsOf, pickSkill, skillsOf, withoutBuffs } from "./full-damage";
 import type { Gain } from "./gains";
 import { SUPPORT_SPIRIT } from "./gem-data";
 import { SEEN } from "./line-gains";
 import { bareSkills, guideSupports } from "./my-supports";
 import { SPIRIT_GEMS } from "./spirit-gems";
 import { SKILL_ROWS, SUPPORT_ROWS } from "./skill-data";
+import type { Adds, SpiritTip } from "./suggest";
 
 export interface Held {
   name: string;
@@ -115,3 +116,30 @@ export function buffFit(cfg: GloamConfig): BuffFit | null {
     guessed: [...guessed],
   };
 }
+
+/** A character made from your gear takes its Spirit off the panel; until that is
+ * read in, it is a guess */
+export const spiritUnread = (cfg: GloamConfig) =>
+  cfg.character?.made != null && cfg.panelStats?.Spirit == null;
+
+/** The best way as a step for What to fix, once nothing in it is a guess */
+function spiritTip(cfg: GloamConfig): SpiritTip | undefined {
+  const fit = spiritUnread(cfg) ? null : buffFit(cfg);
+  const way = fit?.ways[0];
+  if (!fit || !way || fit.guessed.length) return undefined;
+  return {
+    over: fit.over,
+    spirit: fit.spirit,
+    out: way.map(nameHeld),
+    supports: way.every((h) => h.on),
+    // two tiers of a support say the same
+    says: [...new Map(way.map((h) => [h.text, h])).values()]
+      .map((h) => `${h.name}: ${h.text}`)
+      .join(" "),
+  };
+}
+/** What the engine adds to the steps of What to fix */
+export const helpOf = (cfg: GloamConfig): Adds => ({
+  ...addsOf(cfg),
+  spirit: spiritTip(cfg),
+});

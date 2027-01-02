@@ -11,7 +11,7 @@ import type { Trip } from "./plan";
 import { playOf, needRes } from "./style";
 import type { Seen } from "./profiles";
 import type { Sale } from "./sales";
-import { goalOf, Suggestion } from "./suggest";
+import { goalOf, SPIRIT_STEP, Suggestion } from "./suggest";
 
 export interface Row {
   id: string;
@@ -189,7 +189,17 @@ export function homeRows(s: HomeInput): Row[] {
     }
   }
   const trip = s.trip;
-  const [up, then] = trip ? s.upgrades.slice(trip.steps - 1) : s.upgrades;
+  const spirit = s.upgrades.find((u) => u.id === SPIRIT_STEP);
+  if (spirit)
+    out.push({
+      id: "spirit",
+      about: "Free fix",
+      title: spirit.title,
+      why: spirit.why,
+      to: { tab: "character", view: "gems" },
+    });
+  const toBuy = s.upgrades.filter((u) => u !== spirit);
+  const [up, then] = trip ? toBuy.slice(trip.steps - 1) : toBuy;
   const after = then ? ` After that: ${lower(then.title)}.` : "";
   if (up) {
     out.push({

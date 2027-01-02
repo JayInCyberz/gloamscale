@@ -70,7 +70,7 @@
 import { computed } from "vue";
 import { AppConfig } from "../Config";
 import ItemArt from "../ui/ItemArt.vue";
-import { buffFit, type Held, nameHeld } from "./buff-fit";
+import { buffFit, type Held, nameHeld, spiritUnread } from "./buff-fit";
 import { engine, sayTrouble } from "./full-damage";
 import { sayGain } from "./gains";
 import { SEEN } from "./line-gains";
@@ -80,11 +80,7 @@ import { listed } from "./suggest";
 const FEW = 3;
 const cfg = computed(() => AppConfig().gloam);
 const fit = computed(() => buffFit(cfg.value));
-/** a character made from your gear takes its Spirit off the panel */
-const unread = computed(
-  () =>
-    cfg.value.character?.made != null && cfg.value.panelStats?.Spirit == null,
-);
+const unread = computed(() => spiritUnread(cfg.value));
 const counts = (b: Held) =>
   Math.abs(b.gain.damage ?? 0) > SEEN || Math.abs(b.gain.survival ?? 0) > SEEN;
 const freed = (way: Held[]) => way.reduce((n, b) => n + b.spirit, 0);

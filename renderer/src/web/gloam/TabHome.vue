@@ -176,7 +176,8 @@ import { pickFor, planFor, TREES } from "./atlas";
 import { Element, ELEMENTS } from "./config";
 import { bestTier, xpLimit } from "./farms";
 import { useFarms } from "./use-farms";
-import { attributesOf, addsOf } from "./full-damage";
+import { helpOf } from "./buff-fit";
+import { attributesOf } from "./full-damage";
 import { homeRows } from "./home";
 import { skillsOf } from "./full-damage";
 import { fallsShort } from "./suggest";
@@ -185,7 +186,7 @@ import AskBox from "./AskBox.vue";
 import { isOn, runeTrip } from "./plan";
 import NowBox from "./NowBox.vue";
 import TonightPlan from "./TonightPlan.vue";
-import { goalOf, suggest } from "./suggest";
+import { goalOf, SPIRIT_STEP, suggest } from "./suggest";
 import { inOrder } from "./tree";
 import { usePatch } from "./use-patch";
 import { useBuildCheck } from "./use-build-check";
@@ -320,7 +321,11 @@ const inPlan = (id: string) =>
   id === "farm" ||
   (id === "upgrade" && cfg.value.plan?.aim !== "money");
 const upgrades = computed(() =>
-  suggest(cfg.value, itemEx, attributesOf(cfg.value), addsOf(cfg.value)),
+  suggest(cfg.value, itemEx, attributesOf(cfg.value), helpOf(cfg.value)),
+);
+/** taking a buff out is no trip to the market */
+const toBuy = computed(() =>
+  upgrades.value.filter((u) => u.id !== SPIRIT_STEP),
 );
 const rows = computed(() =>
   homeRows({
@@ -329,9 +334,7 @@ const rows = computed(() =>
     now: now.value,
     sales: sales.value,
     upgrades: upgrades.value,
-    trip: playOf(cfg.value).ssf
-      ? null
-      : runeTrip(upgrades.value, itemEx, fmtEx),
+    trip: playOf(cfg.value).ssf ? null : runeTrip(toBuy.value, itemEx, fmtEx),
     passive: passive.value,
     build: buildCheck.value?.todo ?? [],
     tier: tier.value,
