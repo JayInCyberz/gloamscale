@@ -13,7 +13,8 @@ import {
   guessRunes,
   rankRunes,
 } from "./rune-swaps";
-import { attributesOf, lacksWith, meOf, addsOf } from "./full-damage";
+import { helpOf } from "./buff-fit";
+import { attributesOf, lacksWith, meOf } from "./full-damage";
 import { ownName, sayLack } from "./lacks";
 import { rankSure } from "./sure";
 import { loadPieceData } from "./pieces";
@@ -46,7 +47,7 @@ export const useOffers = createGlobalState(() => {
       cfg.value,
       itemEx,
       attributesOf(cfg.value),
-      addsOf(cfg.value),
+      helpOf(cfg.value),
     );
   });
   const me = computed(() => meOf(cfg.value));

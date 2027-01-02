@@ -151,13 +151,20 @@ describe("home", () => {
       because: "",
       gains: [],
     });
-    const [trip] = rows(
+    // what you only take out has its own row, and is no part of the trip
+    const [spirit, trip] = rows(
       { character, level: 83 },
       {
-        upgrades: ["Rune one", "Rune two", "Replace your belt"].map(step),
+        upgrades: [
+          "spirit-fit",
+          "Rune one",
+          "Rune two",
+          "Replace your belt",
+        ].map(step),
         trip: { steps: 2, title: "Two runes", why: "Both." },
       },
-    ).filter((r) => r.id === "upgrade");
+    ).filter((r) => ["upgrade", "spirit"].includes(r.id));
+    expect(spirit.to).toEqual({ tab: "character", view: "gems" });
     expect(trip).toMatchObject({
       title: "Two runes",
       why: "Both. After that: replace your belt.",

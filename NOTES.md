@@ -1,3 +1,7 @@
+**1.280: The free Spirit fix on Home**
+
+- When your buffs don't fit in your Spirit, "Leave out …" is a free step near the top of What to fix, and Home has it as "Free fix". It waits until your Spirit is read off your panel and your supports are named, so it never goes by a guess.
+
 **1.279: Supports that take your Spirit**
 
 - "Your buffs don't all fit in your Spirit" counts the supports that take Spirit too, one by one. Leaving a support out can be enough to keep every buff on: with SiahZ's setup, Direstrike II on Ghost Dance takes 40 Spirit and only helps while you are on Low Life. Where your supports aren't named, it says that it counts your guide's.

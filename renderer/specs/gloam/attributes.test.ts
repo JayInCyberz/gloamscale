@@ -145,6 +145,24 @@ describe("spirit", () => {
     cfg.character!.stats.SpiritUnreserved = 0;
     expect(suggest(cfg).find((s) => s.id === "spirit-short")).toBeUndefined();
   });
+  it("names what to leave out once the engine tried it", () => {
+    const cfg = you();
+    cfg.character!.stats.SpiritUnreserved = -25;
+    const spirit = {
+      over: 58,
+      spirit: 152,
+      out: ["Direstrike II on Ghost Dance"],
+      supports: true,
+      says: "",
+    };
+    const adds = { rune: () => undefined, level: () => undefined, spirit };
+    const steps = suggest(cfg, undefined, undefined, adds);
+    expect(steps.some((s) => s.id === "spirit-short")).toBe(false);
+    expect(steps.find((s) => s.id === "spirit-fit")).toMatchObject({
+      group: "cheap",
+      title: "Leave out Direstrike II on Ghost Dance",
+    });
+  });
 });
 
 describe("missing attributes", () => {
