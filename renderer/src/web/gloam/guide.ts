@@ -113,7 +113,8 @@ function skillCheck(
   const extra = mine.supports.filter((s) => !wanted.has(gemTier(s).family));
   // no use asking for a level the gem can't have yet
   const reach = Math.min(goal.level, maxGemLevel(level));
-  const behind = reach - mine.level >= 2;
+  // 0: you named it, and its level is not known
+  const behind = mine.level > 0 && reach - mine.level >= 2;
   const todo = [
     add.length && `add ${add.join(", ")}`,
     raise.length && `raise to ${raise.join(", ")}`,

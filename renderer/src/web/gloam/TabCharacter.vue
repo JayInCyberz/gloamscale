@@ -449,7 +449,11 @@
                 data-test="skill"
               >
                 <span class="w-32 shrink-0 text-gray-100">{{ s.name }}</span>
+                <span v-if="!s.level" class="w-32 shrink-0 text-gray-500"
+                  >level not read in</span
+                >
                 <span
+                  v-else
                   class="tnum w-32 shrink-0"
                   :class="
                     maxGemLevel(who.level) - s.level >= 2

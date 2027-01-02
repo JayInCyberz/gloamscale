@@ -441,7 +441,7 @@ function plan(
         group: "cheap",
         title: isEmpty
           ? putIn(name, 1, slot)
-          : `Add a socket to your ${inText(slot)} for ${aOrAn(name)}`,
+          : `Add ${i > empty ? "another" : "a"} socket to your ${inText(slot)} for ${aOrAn(name)}`,
         why: isEmpty
           ? "The socket is empty."
           : "An Artificer's Orb adds the socket.",
@@ -1170,12 +1170,17 @@ function attributeSteps(
     (stats[a] != null && stats[`Req${a}`] != null
       ? { have: stats[a], need: stats[`Req${a}`], off: [], nodes: 0 }
       : null);
+  const guessed = new Set(
+    cfg.character?.skills.filter((s) => !s.level).map((s) => s.name),
+  );
   const taken = new Set<string>();
   // sockets one attribute's runes would fill are gone for the next
   let free = cfg.worn.reduce((n, w) => n + (w.sockets?.empty ?? 0), 0);
   return ATTRS.flatMap(([stat, name]): Suggestion[] => {
     const at = of(stat);
     if (!at || at.need <= at.have) return [];
+    // what it needs hangs on a level that isn't known to be yours
+    if (at.off.some((n) => guessed.has(n))) return [];
     const short = Math.ceil(at.need - at.have);
     const points = Math.ceil(short / PER_POINT);
     // points on an attribute you have too much of

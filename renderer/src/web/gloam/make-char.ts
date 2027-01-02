@@ -187,11 +187,12 @@ export async function makeCharacter(
   delete info.penalty;
   return {
     ...info,
-    // the guide's supports are for the engine alone: you may not have them
-    skills: info.skills.map((s) => ({
-      ...s,
-      supports: cfg.readSkills?.find((r) => r.name === s.name)?.supports ?? [],
-    })),
+    // the guide's levels and supports are for the engine alone: yours may be
+    // others, and a support that is a skill too is no gem you read in
+    skills: info.skills.flatMap((s) => {
+      const own = cfg.readSkills?.find((r) => r.name === s.name);
+      return own ? [{ ...s, level: own.level, supports: own.supports }] : [];
+    }),
     stats: { ...cfg.panelStats },
     belt: cfg.readBelt,
     coins: cfg.readCoins,

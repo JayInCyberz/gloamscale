@@ -15,6 +15,17 @@
         <option v-for="n in NAMES" :key="n" :value="n" />
       </datalist>
       <button class="btn" :disabled="!found">Add</button>
+      <button
+        v-if="theirs.length"
+        type="button"
+        class="btn"
+        :title="theirs.map((s) => s.name).join(', ')"
+        data-test="skills-same"
+        @click="save([...skills, ...theirs])"
+      >
+        Add the {{ theirs.length === 1 ? "one" : theirs.length }} my guide
+        {{ skills.length ? "also " : "" }}has
+      </button>
     </form>
     <p v-if="name && !found && !near" class="text-red-400">
       No skill has that name.
@@ -86,6 +97,7 @@ import { computed, shallowRef } from "vue";
 import { AppConfig, saveConfig } from "../Config";
 import type { SkillInfo } from "./config";
 import {
+  guideSkills,
   guideSupports,
   MOST_SUPPORTS,
   putSupport,
@@ -97,6 +109,7 @@ import { setSkills } from "./style";
 const NAMES = Object.keys(SKILL_ROWS).filter((n) => !n.includes("{"));
 const cfg = computed(() => AppConfig().gloam);
 const skills = computed(() => cfg.value.readSkills ?? []);
+const theirs = computed(() => guideSkills(cfg.value));
 const name = shallowRef("");
 const typed = computed(() => name.value.trim().toLowerCase());
 const found = computed(() =>
