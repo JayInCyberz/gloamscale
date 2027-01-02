@@ -1,3 +1,7 @@
+**1.284: Rings and gloves with added damage**
+
+- What to fix has a new kind of step: "Get a ring with added damage" (or gloves). It comes first among the pieces when one good roll of added damage would give you 25% more damage or more, worked out for your whole build. It names the kinds of damage that do most for you, and "Find one" searches for them together with the resistance you need. It went only by resistances, life and weapons before.
+
 **1.283: What the build's pieces would do on you**
 
 - The Build checklist says what each piece of the build you follow would do in place of yours, such as "+233% damage, +21% survival on you", worked out for your whole build. The pieces stand in that order now, the one that helps you most first, also on Home. It went by a rule of thumb before.

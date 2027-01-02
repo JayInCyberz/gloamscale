@@ -376,6 +376,10 @@ export const addsOf = (cfg: GloamConfig) => {
       const what = { slot, rune };
       return num(about(cfg, skill, { kind: "runes", what }, `${slot}=${rune}`));
     },
+    line(text: string) {
+      const skill = main();
+      return skill ? num(lineAdds(cfg, skill, text)) : undefined;
+    },
     level(gem: string, level: number) {
       const skill = main();
       const its = skill && skillOf(cfg, gem);

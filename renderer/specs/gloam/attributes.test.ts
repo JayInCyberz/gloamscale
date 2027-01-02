@@ -297,6 +297,60 @@ describe("the rune for a weapon", () => {
   });
 });
 
+describe("added damage", () => {
+  const first = (cold: number, mine: string[] = []) => {
+    const cfg = you();
+    cfg.play.main = "Shadow Assault";
+    // no ring is asked for to bring Dexterity
+    cfg.character!.stats.Dex = 120;
+    cfg.character!.skills = [
+      { name: "Shadow Assault", level: 9, quality: 0, supports: [], sets: [1] },
+    ];
+    cfg.worn = ["Left ring", "Right ring", "Gloves"].map((slot) => ({
+      slot,
+      name: slot,
+      rarity: "Rare",
+      mods: mine.includes(slot)
+        ? [
+            {
+              text: "",
+              key: "flatCold",
+              els: [],
+              value: 9,
+              quality: 1,
+              demand: 0,
+            },
+          ]
+        : [],
+    }));
+    const steps = suggest(cfg, undefined, undefined, {
+      rune: () => undefined,
+      level: () => undefined,
+      line: (text) => (text.includes("Cold") ? cold : cold / 3),
+    });
+    return steps.find((s) => s.group === "gear")!;
+  };
+  it("goes before resistances when it helps you far more", () => {
+    const s = first(1.4);
+    expect(s.title).toBe(
+      "Get a ring with added damage in place of your right ring",
+    );
+    expect(s.why).toContain("flat cold gives +140% damage");
+    // only what does at least half as much
+    expect(s.want!.any.map((x) => x.key)).toEqual(["flatCold"]);
+    expect(tradeIdOf("flatCold", "Right ring")).toBe(
+      "explicit.stat_4067062424",
+    );
+    expect(first(1.4, ["Right ring"]).title).toContain("your left ring");
+    expect(first(1.4, ["Left ring", "Right ring"]).title).toBe(
+      "Get gloves with added damage",
+    );
+  });
+  it("is no step of its own on a good weapon", () => {
+    expect(first(0.1).title).not.toContain("added damage");
+  });
+});
+
 describe("a find without runes", () => {
   it("is counted with yours, unless it can't take any", () => {
     expect(takesRunes("Sockets: S S \nItem Level: 80")).toBe(true);
