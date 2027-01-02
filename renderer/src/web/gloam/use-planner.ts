@@ -165,7 +165,14 @@ export const usePlanner = createGlobalState(() => {
     const stats = p && skillsOf(p)?.stats;
     return stats ? holdsUp(stats) : [];
   });
+  /** its resistances with its own tree, which the gear alone doesn't tell */
+  const plannedRes = computed(() => {
+    const p = planned.value;
+    return (p && skillsOf(p)?.stats) ?? null;
+  });
   const yourHit = computed(() => {
+    // a character made from what was read in can be a few times off in all
+    if (cfg.value.character?.made != null) return null;
     const all = skillsOf(cfg.value)?.skills;
     const skill = all && pickSkill(all, cfg.value);
     return skill
@@ -441,6 +448,7 @@ export const usePlanner = createGlobalState(() => {
     plannedHit,
     plannedShort,
     plannedHolds,
+    plannedRes,
     yourHit,
     build,
     pieceIn,

@@ -32,7 +32,7 @@ History: 1.1 to 1.156 this project, 1.157 to 1.181 the Duet session, from 1.182 
 
 ## Where it stands
 
-- **This version:** 1.247, Publishing works again.
+- **This version:** 1.248, What you have of each attribute, known or left out.
 - **Last published:** 1.240 (1 January 2027). Publishing 1.243 failed because the notes were too long, mended in 1.247. Later ones wait for Jay.
 - **Half built:** nothing.
 - **Also at work:** a second thread builds "Fix what my build lacks", a box to type a problem into. It merges on its own.

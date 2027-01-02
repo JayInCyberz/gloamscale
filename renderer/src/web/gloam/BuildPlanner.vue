@@ -458,6 +458,7 @@ const {
   plannedHit,
   plannedShort,
   plannedHolds,
+  plannedRes,
   yourHit,
   pieceIn,
   wornIn,
@@ -647,6 +648,14 @@ const totals = computed(() => {
     ...share("Damage", w.damage),
     ...share("Survival", w.survival),
     ...w.res
+      .map((r) => ({
+        ...r,
+        // the whole build has its own tree too, so its own numbers go first
+        to:
+          r.from != null && stage.value === "goal" && plannedRes.value
+            ? plannedRes.value[r.el]
+            : r.to,
+      }))
       .filter((r) => r.to != null)
       .map((r) => ({
         name: `${r.el[0].toUpperCase()}${r.el.slice(1)} resistance`,

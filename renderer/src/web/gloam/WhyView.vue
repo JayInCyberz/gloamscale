@@ -432,7 +432,11 @@ const short = computed(() => {
     ...(types && !m.minion ? [types] : []),
     `Worked out for this build, ${nameOf(m)} does about ${num(
       Math.round(totalOf(m, now.value)),
-    )} damage ${m.once ? "a use" : "a second"} against the enemy set under Your damage.`,
+    )} damage ${m.once ? "a use" : "a second"} against the enemy set under Your damage.${
+      whose.value === "mine" && cfg.value.character?.made != null
+        ? " That is for the character made from what you read in, so it can be a few times off."
+        : ""
+    }`,
   ];
 });
 const feeds = computed(() =>
