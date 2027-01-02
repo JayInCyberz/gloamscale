@@ -1,3 +1,4 @@
+import type { Suggestion } from "@/web/gloam/suggest";
 import fs from "fs";
 import path from "path";
 import { describe, expect, it } from "vitest";
@@ -89,6 +90,34 @@ describe("the answer", () => {
     expect(second.title).toMatch(/Mana Regeneration Rate on your/);
   });
 
+  it("puts a better weapon first when that does most", () => {
+    const step = (id: string, more: number | undefined, slot = "") =>
+      ({
+        id,
+        title: id,
+        why: "",
+        more,
+        ...(slot && { want: { slot } }),
+      }) as unknown as Suggestion;
+    const a = answerFor({
+      cfg,
+      heard: hear("my damage is too low")[0],
+      skill,
+      vitals: () => base,
+      near: [],
+      mods,
+      steps: [
+        step("rune-Set I main hand", 0.5),
+        step("gear-Set I off hand", 2.2, "Set I off hand"),
+        step("gear-Right ring", 1.4, "Right ring"),
+        step("gear-Boots", undefined, "Boots"),
+      ],
+    });
+    expect(firstOf(a.rows)).toMatchObject([
+      { title: "gear-Set I off hand", effect: "+220% damage" },
+      { title: "rune-Set I main hand", effect: "+50% damage" },
+    ]);
+  });
   it("offers a support on a buff only while your Spirit covers it, and once", () => {
     const buff = { name: "Ghost Dance", gem: "Ghost Dance", group: 2 };
     const clarity = (spiritLeft: number) =>

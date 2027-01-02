@@ -1,3 +1,9 @@
+**1.292: Better answers on low damage**
+
+- "What's wrong?": on too little damage it names a better weapon, a rune for it and a higher gem level with the damage each adds, best first. They stood at the end without a number.
+- The other answers say how much survival each step of your list gives.
+- Fix: "Wear a Amethyst Charm" reads "an" now.
+
 **1.291: No gem levels that cost more than they give**
 
 - Fix: What to fix and Tonight's plan could tell you to buy a gem level that needs more attributes first and then adds under 5% damage. They leave those out now; Gems and jewels still lists them.

@@ -219,7 +219,7 @@ export function beltSteps(cfg: GloamConfig, level: number): BeltStep[] {
   if (get)
     out.push({
       id: "charm",
-      title: `Wear a ${get}`,
+      title: `Wear ${aOrAn(get)}`,
       why: `${
         idle
           ? `It can take the place of your ${idle.name}: ${idle.why}.`

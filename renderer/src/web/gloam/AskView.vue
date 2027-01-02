@@ -183,7 +183,10 @@
           Already on your list under What to fix
         </h3>
         <p v-for="s in fixes" :key="s.id" class="text-gray-300">
-          {{ s.title }}
+          {{ s.title
+          }}<template v-if="s.does >= 0.005"
+            >, {{ signed(s.does) }} survival</template
+          >
         </p>
       </section>
 
@@ -243,7 +246,7 @@ import {
   supportsFor,
   vitalsOf,
 } from "./full-damage";
-import { both, sayGain } from "./gains";
+import { both, sayGain, signed } from "./gains";
 import { buyOf, worthHaving } from "./gems";
 import { go, wanted } from "./nav";
 import { shop } from "./shop";
@@ -258,7 +261,7 @@ import WhyBox from "./WhyBox.vue";
 
 const cfg = computed(() => AppConfig().gloam);
 const { fmtEx, itemEx } = useMoney();
-const { steps } = useOffers();
+const { steps, lives } = useOffers();
 const priceOf = (support: string) => itemEx(buyOf(support));
 const open = (link: string) => window.open(link);
 const toFix = () => go({ tab: "character", view: "fix" });
@@ -356,6 +359,7 @@ const answer = computed(() =>
         near: near.value,
         mods: mods.value,
         supports: supports.value,
+        steps: steps.value,
       })
     : { now: [], rows: [], waiting: 0 },
 );
@@ -373,7 +377,16 @@ const groups = computed(() =>
 );
 const fixes = computed(() => {
   const about = now.value?.trouble.steps;
-  return about ? steps.value.filter((s) => about.test(s.id)).slice(0, 4) : [];
+  if (!about) return [];
+  const said = new Set(answer.value.rows.map((r) => r.id));
+  return (
+    steps.value
+      .filter((s) => about.test(s.id) && !said.has(s.id))
+      // one the engine found no damage in
+      .filter((s) => !now.value!.trouble.damageMods || s.more === undefined)
+      .slice(0, 4)
+      .map((s) => ({ ...s, does: lives.value[s.id] ?? 0 }))
+  );
 });
 
 // ------------------------------------------------ a search, on a press only
