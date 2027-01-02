@@ -467,12 +467,57 @@ export function triedOn(
     ? set === 2
     : pieces.every((p) => p.slot.startsWith("Set II "));
   const skill = pickSkill(skills, cfg, second ? 2 : undefined);
-  if (!skill) return undefined;
+  return skill ? triedFor(cfg, skill, pieces, kind, second) : undefined;
+}
+function triedFor(
+  cfg: GloamConfig,
+  skill: EngineSkill,
+  pieces: EnginePiece[],
+  kind: "compare" | "guard",
+  second: boolean,
+) {
   const id = pieces
     .map((p) => `${p.slot}=${hash(p.text ?? "")}${p.runes ? "r" : ""}`)
     .join("|");
   return about(cfg, skill, { kind, what: pieces, second }, id) as
     number | null | undefined;
+}
+/** from this share of your main skill's damage another one counts as strong too */
+const STRONG = 0.25;
+/** Your strongest other skill, when it does a good part of what the main one does */
+export function otherStrong(cfg: GloamConfig): EngineSkill | null {
+  const skills = skillsOf(cfg)?.skills ?? [];
+  const main = pickSkill(skills, cfg);
+  if (!main || main.once) return null;
+  const yours = new Set((cfg.character?.skills ?? []).map((s) => s.name));
+  const best = strongestOf(
+    skills.filter((s) => {
+      const gem = s.gem ?? nameOf(s);
+      return (
+        !s.once &&
+        s.set === main.set &&
+        yours.has(gem) &&
+        gem !== (main.gem ?? nameOf(main))
+      );
+    }),
+    (s) => totalOf(s, cfg),
+  );
+  return best && totalOf(best, cfg) >= totalOf(main, cfg) * STRONG
+    ? best
+    : null;
+}
+/** What a piece in place of yours does for that one; undefined while it is worked
+ * out, or when there is none */
+export function otherGain(
+  cfg: GloamConfig,
+  slot: string,
+  text: string,
+): { skill: string; more: number } | undefined {
+  if (slot.startsWith("Set II ")) return undefined;
+  const skill = otherStrong(cfg);
+  if (!skill) return undefined;
+  const more = num(triedFor(cfg, skill, [{ slot, text }], "compare", false));
+  return more === undefined ? undefined : { skill: nameOf(skill), more };
 }
 /** What your second weapon set does beside your main skill: 1 = as much, 0 = no damage */
 export function secondShare(cfg: GloamConfig): number {

@@ -8,6 +8,8 @@ import {
   lineAdds,
   minionsOf,
   pickSkill,
+  otherGain,
+  otherStrong,
   strongerThan,
   setSend,
   skillsOf,
@@ -143,6 +145,28 @@ describe("the damage of your whole build", () => {
       once: true,
     });
     expect(pickSkill([end, one], cfg)).toBe(one);
+  });
+
+  it("tells what a piece does for your other strong skill", async () => {
+    cfg.character = {
+      code: "abc",
+      skills: [{ name: "Spark" }, { name: "Skeletal Sniper" }],
+    } as never as GloamConfig["character"];
+    expect(otherGain(cfg, "Helmet", "a hat")).toBeUndefined();
+    await wait();
+    expect(otherStrong(cfg)?.name).toBe("Skeletal Sniper Minion");
+    expect(otherGain(cfg, "Helmet", "a hat")).toBeUndefined();
+    await wait();
+    expect(asked.at(-1)!.ask!.group).toBe(3);
+    expect(otherGain(cfg, "Helmet", "a hat")).toEqual({
+      skill: "Skeletal Sniper",
+      more: 0.1,
+    });
+    // the second set is for other skills
+    expect(otherGain(cfg, "Set II main hand", "a hat")).toBeUndefined();
+    // one you don't have doesn't count
+    cfg.character!.skills.pop();
+    expect(otherStrong(cfg)).toBeNull();
   });
 
   it("says when another skill does far more, unless you chose", () => {
