@@ -185,7 +185,7 @@ it("is an upgrade when the whole build is a lot better for it", async () => {
       said: a.ask?.list.map(() => (a.ask!.do === "guard" ? survive : 0)),
     }),
   );
-  const verdict = async (code: string) => {
+  const verdict = async (code: string, mods?: string[]) => {
     const cfg = me(
       "Boots",
       item("Boots", "Rawhide Boots", [
@@ -198,10 +198,11 @@ it("is an upgrade when the whole build is a lot better for it", async () => {
       stats: {},
       skills: [],
     } as never as typeof cfg.character;
-    const other = item("Boots", "Rawhide Boots", [
-      "+50 to maximum Life",
-      "+18% to Chaos Resistance",
-    ]);
+    const other = item(
+      "Boots",
+      "Rawhide Boots",
+      mods ?? ["+50 to maximum Life", "+18% to Chaos Resistance"],
+    );
     for (let i = 0; i < 4; i++) {
       evaluateFit(other, cfg);
       await vi.advanceTimersByTimeAsync(200);
@@ -213,6 +214,11 @@ it("is an upgrade when the whole build is a lot better for it", async () => {
   expect(fit.score).toBeLessThan(fit.wornScore! * 0.85);
   expect(fit.score).toBeGreaterThan(fit.wornScore! * 0.5);
   expect(fit.upgrade).toBe(true);
+  // its mods are poor, so it has to do a great deal by itself
+  const poor = ["+5 to Strength"];
+  expect((await verdict("better", poor)).upgrade).toBe(false);
+  survive = 0.9;
+  expect((await verdict("much", poor)).upgrade).toBe(true);
   survive = 0.05;
   expect((await verdict("same")).upgrade).toBe(false);
   vi.useRealTimers();

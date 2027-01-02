@@ -719,6 +719,9 @@ const clearly = (g: Gain) =>
 /** What 1% of movement speed may cost in damage and survival: 30% more makes up
  * for 6%. A rule of thumb */
 const PACE = 0.002;
+/** damage and survival together, from where a piece needs no good mods: a base can do
+ * it alone */
+const MUCH = 0.5;
 
 /** `slot`: compare with the piece in this slot instead of your weakest one */
 export function evaluateFit(
@@ -851,8 +854,8 @@ export function evaluateFit(
     all !== undefined &&
     weakest!.rarity !== "Unique" &&
     clearly({ damage: whole!, survival: guard! }) &&
-    all - PACE * Math.max(0, runs(weakest!.mods) - runs(mods)) >= 0.15 &&
-    score >= weakest!.fit * 0.5;
+    all - PACE * Math.max(0, runs(weakest!.mods) - runs(mods)) >=
+      (score >= weakest!.fit * 0.5 ? 0.15 : MUCH);
   // mods can look better on a weapon that hits softer, so its damage has a say
   const upgrade =
     usable &&
@@ -1495,7 +1498,7 @@ function judged(
         fit.damage != null && fit.damage >= 0.02
           ? `, about ${Math.round(fit.damage * 100)}% more ${fit.whole ? "damage" : "weapon damage"}${fit.slot!.startsWith("Set II ") ? " while you hold that set" : ""}`
           : ""
-      }.`,
+      }.${item.rarity === ItemRarity.Normal ? " It is white, so there is room to craft on it too." : ""}`,
     );
   }
   const forMaps =

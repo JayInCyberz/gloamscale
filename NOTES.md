@@ -1,3 +1,7 @@
+**1.337: A plain base can be your upgrade**
+
+- **A plain base can be your upgrade.** The price tag and the Item page say "Keep" for a piece that does a great deal for your whole build, even when it has poor mods or none at all. A white Crescent Dagger said "List it" before, while on the test character it gives about 508% more damage than the rare dagger in the off hand. It has to add at least 50% in damage and survival together to overrule poor mods.
+
 **1.336: The loot filter knows your best weapon base**
 
 - **The loot filter knows the weapon base that fits you best.** When one weapon base does far more for your build than any other, such as a Crescent Dagger with Rakiata's Flow, the filter lights it up in every rarity: a magic or rare one may do right away, and a white one is there to craft on. The app works it out when "What to fix" opens and keeps it until your build changes. The Loot page lists it, and a filter you saved before writes itself again; reload it in the game.
