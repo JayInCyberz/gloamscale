@@ -71,6 +71,16 @@ const FEEDS: Array<[skill: string, re: RegExp, why: string]> = [
   ["Eclipse", /\bGlory\b/, "fills Eclipse sooner"],
   ["Eclipse", /Maximum Darkness/, "more Darkness to spend"],
   ["Eclipse", /Shade Limit/, "one more Shade under Eclipse"],
+  [
+    "Eclipse",
+    /Remnants you create have \d+% increased effect/,
+    "more Darkness from Remnants",
+  ],
+  [
+    "Shroud",
+    /^(?!.*(Meta|Warcry|Minion|Companion)).*increased Cooldown Recovery Rate$/,
+    "brings Shroud back sooner",
+  ],
 ];
 /** Why a skill of yours runs on it, though no number shows that; "" when none does */
 export const feeds = (skills: SkillInfo[], lines: string[]) =>
