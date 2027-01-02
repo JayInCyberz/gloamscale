@@ -31,6 +31,29 @@ describe("uncut gems and trial keys", () => {
     expect(say(gem("Uncut Skill Gem (Level 19)"), cfg)).toBe(
       "It would lift one of yours to level 19: Shadow Assault (now 17).",
     );
+    // the one that gains goes first, whatever its level
+    const two = {
+      ...cfg,
+      character: {
+        ...cfg.character!,
+        skills: [skill("Shroud", 3), skill("Shadow Assault", 17)],
+      },
+    } as GloamConfig;
+    const real = {
+      adds: (name: string) => ({ more: name === "Shroud" ? 0 : 0.14 }),
+    } as never;
+    expect(
+      sayKeyOrGem(
+        gem("Uncut Skill Gem (Level 19)") as ParsedItem,
+        two,
+        99,
+        () => "",
+        [],
+        real,
+      ),
+    ).toBe(
+      "It would lift one of yours to level 19: Shadow Assault (now 17, +14% damage) and Shroud (now 3, no more damage).",
+    );
     cfg.character!.stats = { Str: 50, Dex: 60, Int: 200 };
     expect(say(gem("Uncut Skill Gem (Level 19)"), cfg)).toMatch(
       /Shadow Assault \(now 17, needs \d+ more Dexterity first\)/,

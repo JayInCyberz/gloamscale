@@ -963,7 +963,14 @@ const goodFor = computed(() => {
   };
   return (
     sayBelt(i, cfg.value, at) ||
-    sayKeyOrGem(i, cfg.value, at, price, gemsWanted.value) ||
+    sayKeyOrGem(
+      i,
+      cfg.value,
+      at,
+      price,
+      gemsWanted.value,
+      gemGains(cfg.value),
+    ) ||
     sayOmen(i.info.refName, cfg.value, itemEx(i.info.refName), fmtEx) ||
     // a way in to a boss, or a part of something, says so further down
     (bossBehind(i.info.refName) || partOf(i.info.refName)

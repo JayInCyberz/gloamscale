@@ -2,7 +2,8 @@
 // character. Both used to come with nothing but a price.
 import { ItemCategory, ParsedItem } from "@/parser";
 import { LOGBOOK } from "./bosses";
-import type { Buy } from "./gems";
+import { signed } from "./gains";
+import type { Buy, GemGains } from "./gems";
 import { attrsShort, type GloamConfig } from "./build";
 import { statsNow } from "./char-sheet";
 import { SPIRIT_GEMS } from "./spirit-gems";
@@ -11,6 +12,8 @@ import { gemAttrs, listed, needsLevel } from "./suggest";
 import { ascendancyPointsByAreaLevel } from "@/web/price-check/filters/create-item-filters";
 import { aOrAn } from "./words";
 
+/** less than this is no gain */
+const SOME = 0.003;
 type PriceEx = (name: string) => string;
 
 function sayGem(
@@ -18,6 +21,7 @@ function sayGem(
   cfg: GloamConfig,
   level: number,
   buys: Pick<Buy, "buy" | "title" | "what">[],
+  real?: GemGains,
 ): string {
   const m = /^Uncut (Skill|Spirit|Support) Gem \(Level (\d+)\)$/.exec(name);
   if (!m) return "";
@@ -37,15 +41,27 @@ function sayGem(
   );
   const lifts = known
     .filter((s) => s.level < to)
+    .map((s) => ({
+      ...s,
+      more: real?.adds(s.name, { on: s.name, level: to })?.more,
+    }))
     .sort(
       (a, b) =>
-        Number(b.name === main) - Number(a.name === main) || a.level - b.level,
+        Number(b.name === main) - Number(a.name === main) ||
+        (b.more ?? 0) - (a.more ?? 0) ||
+        a.level - b.level,
     )
     .map((s) => {
+      const does =
+        s.more === undefined
+          ? ""
+          : s.more > SOME
+            ? `, ${signed(s.more)} damage`
+            : ", no more damage";
       const stats = statsNow(cfg);
       const lack =
         "Dex" in stats ? attrsShort(gemAttrs(s.name, to), stats) : [];
-      return `${s.name} (now ${s.level}${lack.length ? `, needs ${listed(lack.map((l) => `${l.more} more ${l.name}`))} first` : ""})`;
+      return `${s.name} (now ${s.level}${lack.length ? `, needs ${listed(lack.map((l) => `${l.more} more ${l.name}`))} first` : ""}${does})`;
     });
   if (lifts.length)
     return `It would lift one of yours to level ${to}: ${listed(lifts)}.`;
@@ -87,6 +103,8 @@ export function sayKeyOrGem(
   priceOf: PriceEx,
   /** the gems your build wants next, from gems.ts */
   buys: Pick<Buy, "buy" | "title" | "what">[] = [],
+  /** what a level does for the skill it is of */
+  real?: GemGains,
 ) {
   const name = item.info.refName;
   if (item.category === ItemCategory.Relic) return sayRelic(item);
@@ -94,5 +112,5 @@ export function sayKeyOrGem(
     return "On the atlas, at a Logbook Expedition, it uncovers a stretch of ocean with Grand Expeditions in it. Their chests need no strong character.";
   return name === "Djinn Barya" || name === "Inscribed Ultimatum"
     ? sayTrial(item, priceOf)
-    : sayGem(name, cfg, level, buys);
+    : sayGem(name, cfg, level, buys, real);
 }

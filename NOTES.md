@@ -1,3 +1,7 @@
+**1.347: Which of your gems an uncut gem is for**
+
+- The Item page of an uncut skill or spirit gem says how much damage it would add on each of your gems that it can raise, the best one first: "Shadow Assault (now 14, +36% damage) and Eclipse (now 13, no more damage)". Before, the gem with the lowest level came first.
+
 **1.346: What a gem level really does**
 
 - **What a gem level really does.** For a gem that leaves your damage alone, What to fix and Gems and jewels now say in the game's own words what a higher level changes, next to what it does now: "Gain a Ghost Shroud every 10.2 seconds (now 10.8)". Before, they only said that its own effect grows.
