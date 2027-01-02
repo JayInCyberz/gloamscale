@@ -37,7 +37,8 @@ const SLOTS = [
 /** how many a slot has tried on with the whole build, from either end */
 const EACH = 7;
 
-function textsFor(u: Unique) {
+/** as the game would copy it, with the whole range of each roll */
+export function textsFor(u: Unique) {
   return textOf({
     rarity: "Unique",
     name: u.name,
