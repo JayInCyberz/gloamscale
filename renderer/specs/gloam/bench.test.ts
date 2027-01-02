@@ -5,7 +5,9 @@ import {
   basesOf,
   fitWorth,
   fromScratch,
+  landing,
   NOT_WEAPON,
+  setAtOf,
   setCraftData,
   stepDoes,
 } from "@/web/gloam/craft";
@@ -60,6 +62,18 @@ function ends(way: Way, start: Start) {
   );
   return seen.filter((m) => m.length);
 }
+
+describe("how often each mod comes up", () => {
+  it("draws a low roll far more often than the top one", () => {
+    const mods = landing(setAtOf("Glass Shank")!, "Daggers", true);
+    const phys = mods
+      .filter((m) => m.group === "LocalPhysicalDamagePercent")
+      .sort((a, b) => a.level - b.level);
+    expect(phys.length).toBeGreaterThan(5);
+    expect(phys[0].often!).toBeGreaterThan(phys[phys.length - 1].often! * 10);
+    expect(mods.every((m) => m.often! > 0)).toBe(true);
+  });
+});
 
 describe("the crafting bench", () => {
   const six = [

@@ -35,6 +35,17 @@
           Save what you wear to compare it with that.</span
         >
       </p>
+      <p v-if="typical" class="mt-1 text-gray-300" data-test="craft-like">
+        One that works gives you about
+        <b
+          class="tnum"
+          :class="typical.poor ? 'text-gray-100' : 'text-green-400'"
+          >{{ sayGain(typical.gain) }}</b><template v-if="asIs"
+          >; as it is, {{ sayGain(asIs) }}</template
+        >.<template v-if="roomy">
+          For example {{ typical.lines.join(", ") }}.</template
+        >
+      </p>
       <table v-if="roomy && advice.wanted.length" class="tnum mt-1 w-full">
         <tr v-for="w in advice.wanted" :key="w.best">
           <td class="text-gray-100">{{ w.label }}</td>
@@ -61,7 +72,7 @@
         They cost more for the same chance, or risk more of what is good on it.
       </craft-ways>
       <p class="mt-1 text-gray-500">
-        Rough odds, and still luck: the game doesn't publish the real ones.
+        Rough odds, by what players counted, and still luck.
       </p>
     </template>
     <sure-mods
@@ -83,12 +94,15 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { ItemRarity, type ParsedItem } from "@/parser";
+import { AppConfig } from "../Config";
 import type { FitResult } from "./build";
 import { roughly } from "./craft";
 import BloodMark from "./BloodMark.vue";
 import SureMods from "./SureMods.vue";
 import CraftSteps from "./CraftSteps.vue";
 import CraftWays from "./CraftWays.vue";
+import { sayGain } from "./gains";
+import { builtInto, putOn, typicalOf } from "./typical";
 import { useCraft } from "./use-craft";
 import { useMoney } from "./useMoney";
 
@@ -104,6 +118,25 @@ const props = defineProps<{
 const { fmtEx } = useMoney();
 const { craftFor } = useCraft();
 const advice = computed(() => craftFor(props.item, props.fit, props.worth));
+/** tried on your whole build, against what you wear now */
+const typical = computed(() => {
+  const { item, fit } = props;
+  return fit.slot && advice.value?.like
+    ? typicalOf(
+        AppConfig().gloam,
+        fit.slot,
+        item.info.refName,
+        builtInto(item),
+        advice.value.like,
+      )
+    : null;
+});
+/** a piece you would wear already: is the rest worth the orbs? */
+const asIs = computed(() =>
+  typical.value && props.fit.slot && props.fit.upgrade && !props.fit.own
+    ? putOn(AppConfig().gloam, props.fit.slot, props.item.rawText)
+    : null,
+);
 const changeable = computed(
   () =>
     props.item.rarity === ItemRarity.Rare &&

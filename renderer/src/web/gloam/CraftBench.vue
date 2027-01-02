@@ -237,9 +237,8 @@
         <sure-mods :key="`sure-${base}`" :base="base" :level="level" eager />
         <blood-mark :key="base" :base="base" />
         <p class="text-gray-500">
-          Rough odds, and still luck: the game doesn't publish the real ones.
-          Orb prices are poe.ninja's and shift fast. What the base has built in
-          isn't counted.
+          Rough odds, by what players counted, and still luck. Orb prices are
+          poe.ninja's and shift fast. What the base has built in isn't counted.
         </p>
       </template>
       <p v-else-if="!shown" class="text-gray-400">
@@ -265,7 +264,7 @@ import CraftWays from "./CraftWays.vue";
 import { Offer, shop } from "./shop";
 import { categoryOf, HANDS, ringFor, wantIn } from "./suggest";
 import { WEAPON_KINDS } from "./weapons";
-import { attributesOf, engine, sayTrouble, triedOn } from "./full-damage";
+import { attributesOf, engine, sayTrouble } from "./full-damage";
 import { canRebase, rankBases, sayBuiltIn } from "./base-gains";
 import { both, type Gain, sayGain, signed } from "./gains";
 import { builtInBest, SEEN } from "./line-gains";
@@ -275,11 +274,10 @@ import {
   byBuiltIn,
   loadPieceData,
   TREE_ONLY,
-  textOf,
 } from "./pieces";
 import { wanted } from "./nav";
-import { settleRolls } from "./pob";
 import { styleOf } from "./style";
+import { typicalOf } from "./typical";
 import { useCraft } from "./use-craft";
 import { useOffers } from "./use-offers";
 import { num, useMoney } from "./useMoney";
@@ -484,33 +482,19 @@ const plan = computed(() =>
     : null,
 );
 const best = computed(() => plan.value?.ways[0]);
-/** the middle one of five finished pieces, tried on your whole build */
+/** a finished one, tried on your whole build */
 const typical = computed(() => {
   const it = pieces.value ? baseOf(base.value) : null;
-  const like = plan.value?.like ?? [];
-  if (!it || !like.length) return null;
-  const tried = like.map((mods) => {
-    const lines = mods.map(settleRolls);
-    const text = textOf({
-      rarity: "Rare",
-      name: "Bench Hand",
-      base: base.value,
-      implicits: it.implicits,
-      explicits: lines.map((line) => ({ line })),
-    });
-    const on = text && [{ slot: slot.value, text, runes: true as const }];
-    const damage = on && triedOn(cfg.value, on);
-    const survival = on && triedOn(cfg.value, on, "guard");
-    return typeof damage === "number" && typeof survival === "number"
-      ? { lines, gain: { damage, survival, whole: true } }
-      : null;
-  });
-  const known = tried.flatMap((t) => (t ? [t] : []));
-  if (known.length < like.length) return null;
-  const mid = known.sort((a, b) => both(a.gain) - both(b.gain))[
-    Math.floor(known.length / 2)
-  ];
-  return { ...mid, poor: both(mid.gain) < 0.02 };
+  return (
+    it &&
+    typicalOf(
+      cfg.value,
+      slot.value,
+      base.value,
+      it.implicits,
+      plan.value?.like ?? [],
+    )
+  );
 });
 
 // ---- the finished one

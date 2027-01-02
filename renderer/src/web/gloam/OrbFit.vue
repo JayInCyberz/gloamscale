@@ -56,7 +56,7 @@
         This kind only works on a piece of item level {{ PLAIN_TO }} or
         lower.</template
       >
-      Rough odds: the game doesn't publish the real ones.
+      Rough odds, by what players counted.
     </p>
   </section>
 </template>

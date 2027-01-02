@@ -344,8 +344,8 @@
           </why-box>
         </section>
         <p class="mt-3 text-gray-500">
-          The odds are rough, because the game doesn't publish them. Every tier
-          counts as equally likely, and orb prices are poe.ninja's.
+          The odds are rough: the game doesn't publish them, so they go by what
+          players counted. Orb prices are poe.ninja's.
         </p>
       </template>
     </section>

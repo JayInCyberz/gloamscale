@@ -2,8 +2,8 @@
 // for yourself (adviseCraft), to sell it on (craftToSell) and from a bare base
 // (fromScratch). bench.ts plays the ways out.
 //
-// Which mods can land on which base comes from Path of Building's tables. Nobody
-// outside GGG knows how often each mod comes up, so the chances are rough. No Vue
+// Which mods can land on which base comes from Path of Building's tables, and how
+// often from what players counted, so the chances are rough. No Vue
 // here, so the rules can be tested alone.
 import { ItemRarity, ParsedItem } from "@/parser";
 import { ModifierType } from "@/parser/modifiers";
@@ -41,8 +41,18 @@ import {
   weightOf,
 } from "./build";
 
-/** side, group, modifier level, affix name, stat lines, where it can appear */
-export type RawMod = [Side, string, number, string, string[], string[]];
+/** side, group, modifier level, affix name, stat lines, where it can appear, how
+ * often it comes up, and the same on the kinds (a place in `sets`) where it differs */
+export type RawMod = [
+  Side,
+  string,
+  number,
+  string,
+  string[],
+  string[],
+  number?,
+  Record<string, number>?,
+];
 export interface CraftData {
   mods: RawMod[];
   bases: Record<string, number>;
@@ -77,6 +87,8 @@ export interface Mod {
   level: number;
   name: string;
   lines: ScoredMod[];
+  /** how often it comes up, next to the others */
+  often?: number;
 }
 
 export interface CraftPlan {
@@ -133,6 +145,8 @@ export interface CraftAdvice {
   /** the mods worth hoping for that can still land, best first */
   wanted: Wanted[];
   stop: string[];
+  /** what the ones that work look like, see Scratch */
+  like?: string[][];
 }
 
 const NUM = /\((-?[\d.]+)-(-?[\d.]+)\)|(-?\d+(?:\.\d+)?)/g;
@@ -238,7 +252,10 @@ const classOf = (item: ParsedItem) =>
 export const landing = (setAt: number, itemClass: string, weapon: boolean) =>
   DATA!.mods
     .filter((m) => canSpawn(m, DATA!.sets[setAt][1]))
-    .map((m) => toMod(m, itemClass, weapon));
+    .map((m) => ({
+      ...toMod(m, itemClass, weapon),
+      often: m[7]?.[setAt] ?? m[6],
+    }));
 
 const canSpawn = (raw: RawMod, tags: string[]) => hasTag(raw[5], tags);
 
@@ -407,6 +424,11 @@ export function toolsFor(
     level: m.level,
     v: vec(m.lines, m),
   });
+  // a mod is in the draw once for every 25 of its weight, the smallest there is
+  const tickets = (m: Mod) =>
+    Array<Piece>(Math.max(1, Math.round((m.often ?? 1000) / 25))).fill(
+      piece(m),
+    );
   const pools = new Map<number, Piece[]>();
   const named = (list: CraftData["essences"]) =>
     list.flatMap(([name, on]) =>
@@ -422,7 +444,7 @@ export function toolsFor(
   return {
     pool(floor) {
       if (!pools.has(floor))
-        pools.set(floor, poolFor(all, ilvl, floor).map(piece));
+        pools.set(floor, poolFor(all, ilvl, floor).flatMap(tickets));
       return pools.get(floor)!;
     },
     essences: named(DATA!.essences),
@@ -779,6 +801,10 @@ export function adviseCraft(
         : "It is good enough to wear already. This could make it better."
       : "",
     plan: planOf(sure),
+    like: sample(finished(sure.way, start, score, goal, 400), (p) => {
+      const at = start.mods.indexOf(p);
+      return at < 0 ? linesOf(p, setAt) : now[at].lines.map((l) => l.text);
+    }),
     route: routeOf(
       fit.own ? "own" : "wear",
       sure,
@@ -999,6 +1025,16 @@ export interface Scratch {
   like: string[][];
 }
 
+/** how much of a list of mods is this part of it, by how often each comes up */
+export const oftenIn = (list: Mod[]) =>
+  list.reduce((sum, m) => sum + (m.often ?? 1000), 0);
+
+const sample = (ends: Piece[][], lines: (p: Piece) => string[]) =>
+  ends.length
+    ? [0.1, 0.3, 0.5, 0.7, 0.9].map((q) =>
+        ends[Math.floor(q * ends.length)].flatMap(lines),
+      )
+    : [];
 /** The lines of a mod that landed, as the tables write them */
 function linesOf(p: Piece, setAt: number): string[] {
   const [kind, tags] = DATA!.sets[setAt];
@@ -1081,11 +1117,10 @@ export function fromScratch(
     (o) => -total(o),
   ).filter((t) => t.chance >= 0.01);
   const first = tried[0];
-  const ends = first ? finished(first.way, start, score, goal, 400) : [];
   return {
-    like: ends.length
-      ? [0.1, 0.3, 0.5, 0.7, 0.9].map((q) =>
-          ends[Math.floor(q * ends.length)].flatMap((p) => linesOf(p, setAt)),
+    like: first
+      ? sample(finished(first.way, start, score, goal, 400), (p) =>
+          linesOf(p, setAt),
         )
       : [],
     goal: Math.round(goal * 10) / 10,
