@@ -1,3 +1,9 @@
+**1.273: All of your guide's skills in one press**
+
+- "Add the 10 my guide also has" takes over every skill of the build you follow in one press, with its supports. Leave out the ones you don't use. Character, Gems and jewels
+- Fix: the level of a skill you only named was taken from your guide and shown as yours. It says "level not read in" now, and no advice hangs on it
+- Two sockets for the same piece read as two steps: "Add a socket" and "Add another socket"
+
 **1.272: Tell it which supports your skills have**
 
 - Tell the app which supports your skills have: under Gems and jewels, "Your skills and their supports". "Same as my guide" takes over the whole set of the build you follow in one press, and you can take off or add single ones

@@ -7,7 +7,7 @@ import { compareBuild } from "@/web/gloam/guide";
 import { defaultGloam, type SkillInfo } from "@/web/gloam/config";
 import { startGear, takeSkill } from "@/web/gloam/gear-read";
 import { gemBuys, suggestedFor } from "@/web/gloam/gems";
-import { putSupport } from "@/web/gloam/my-supports";
+import { guideSkills, putSupport } from "@/web/gloam/my-supports";
 import { rolesOf } from "@/web/gloam/roles";
 import { suggest } from "@/web/gloam/suggest";
 import { mainSkill, setSkills, styleOf } from "@/web/gloam/style";
@@ -76,6 +76,30 @@ describe("skills without a build code", () => {
     expect(
       takeSkill(gem("Second Wind II", 0), skills, back.read!).say,
     ).toContain("5 supports already");
+  });
+  it("takes over what the guide has and you haven't named", () => {
+    const cfg = defaultGloam();
+    expect(guideSkills(cfg)).toEqual([]);
+    cfg.guide = {
+      skillPick: 0,
+      skillSets: [
+        {
+          title: "",
+          main: [],
+          skills: [
+            { ...named("Eclipse", 19), supports: ["Conceal"] },
+            named("Eclipse", 19),
+            named("Shadow Assault", 20),
+            named("No such skill", 1),
+          ],
+        },
+      ],
+    } as never;
+    setSkills(cfg, [named("Shadow Assault", 14)]);
+    // not its level: that one is the guide's
+    expect(guideSkills(cfg)).toEqual([
+      { ...named("Eclipse"), supports: ["Conceal"] },
+    ]);
   });
   it("goes by them: how you play, your priorities, the coach", () => {
     const cfg = defaultGloam();

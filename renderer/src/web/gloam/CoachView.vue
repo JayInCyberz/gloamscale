@@ -5,7 +5,9 @@
         Eclipse Assassin with daggers.
         {{
           who?.made != null
-            ? `Skills you haven't read in are marked. Hold the cursor on a gem and press ${cfg.sheetKey || "the key for your character panel"}.`
+            ? plays.every((p) => p.steps.every((x) => !x.unread))
+              ? ""
+              : `Skills you haven't read in are marked. Hold the cursor on a gem and press ${cfg.sheetKey || "the key for your character panel"}, or add all of your guide's under Gems and jewels.`
             : who
               ? "Skills you don't have yet are marked."
               : "Read in your character and it marks what you still miss."
