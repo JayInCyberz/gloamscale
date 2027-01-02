@@ -122,13 +122,15 @@ describe("tonight's plan", () => {
     expect(trip).toEqual({
       steps: 2,
       title: "Runes for your first 2 steps, about 5 ex in all",
+      brings: "",
       why: "2 × Storm and Artificer's Orb. Lightning 2% to 38%.",
     });
     expect(runeTrip(steps.slice(1), ex, String)).toBeNull();
     const hot = { ...rune("Storm", 0, { more: 0.5 }), gains: [] };
+    const lives = { "rune-Gloves-2": 0.1, "rune-Gloves-20": 0.1 };
     const both = [hot, ...steps] as unknown as Suggestion[];
-    expect(runeTrip(both, ex, String)?.why).toBe(
-      "3 × Storm and Artificer's Orb. About +50% damage, lightning 2% to 38%.",
+    expect(runeTrip(both, ex, String, lives)?.why).toBe(
+      "3 × Storm and Artificer's Orb. Together about +50% damage and +21% survival. Lightning 2% to 38%.",
     );
   });
   it("leaves out selling when there is nothing to sell", () => {

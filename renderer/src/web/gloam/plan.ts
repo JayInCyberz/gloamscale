@@ -98,12 +98,16 @@ export interface Trip {
   steps: number;
   title: string;
   why: string;
+  /** "+53% damage, +28% survival" for all of them together, or nothing */
+  brings: string;
 }
 /** The first steps of What to fix while they are runes: you buy those together */
 export function runeTrip(
   steps: Suggestion[],
   priceOf: (name: string) => number | null | undefined,
   fmtEx: (ex: number) => string,
+  /** survival by step, see step-gains.ts */
+  lives: Record<string, number> = {},
 ): Trip | null {
   const end = steps.findIndex((s) => !s.id.startsWith("rune-") || !s.buy);
   const runes = end < 0 ? steps : steps.slice(0, end);
@@ -120,7 +124,13 @@ export function runeTrip(
     (a, s) => a * (1 + (s.more ?? 0)) ** (s.count ?? 1),
     1,
   );
-  if (damage > 1.005) said.unshift(`about ${signed(damage - 1)} damage`);
+  const survival = runes.reduce((a, s) => a * (1 + (lives[s.id] ?? 0)), 1);
+  const brings = [
+    damage > 1.005 && `${signed(damage - 1)} damage`,
+    survival > 1.005 && `${signed(survival - 1)} survival`,
+  ]
+    .filter(Boolean)
+    .join(" and ");
   const names = needsOf(runes).map((n) =>
     n.count > 1 ? `${n.count} × ${n.name}` : n.name,
   );
@@ -130,7 +140,8 @@ export function runeTrip(
   return {
     steps: runes.length,
     title: `Runes for your first ${runes.length} steps${all}`,
-    why: `${list}.${said.length ? ` ${cap(said.join(", "))}.` : ""}`,
+    brings,
+    why: `${list}.${brings && ` Together about ${brings}.`}${said.length ? ` ${cap(said.join(", "))}.` : ""}`,
   };
 }
 
