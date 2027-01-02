@@ -59,6 +59,9 @@
           <td class="text-gray-100">{{ sayGain(r.part) }}</td>
           <td class="whitespace-nowrap text-right text-gray-100">
             {{ r.pick.bid.price }}
+            <span v-if="r.pick.again > 0.05" class="block text-gray-400"
+              >and {{ fmtEx(r.pick.again) }} for its runes</span
+            >
           </td>
         </tr>
       </table>
@@ -89,7 +92,7 @@
         {{ crafts ? "A craft can take less or a lot more than its price. " : ""
         }}{{
           over
-            ? "A new piece counts with the runes of the one it replaces, so buy those again for it. "
+            ? "A new piece counts with the same runes as the one it replaces; those stay in the old one, so their price is added. "
             : ""
         }}Each thing costs {{ fmtEx(cfg.budgetEx) }} at most, the budget for one
         piece set further up.
@@ -123,16 +126,18 @@ function look() {
 }
 const found = computed(() => (money.value ? bestFor(money.value) : null));
 /** the same rune twice in one piece is one line there */
-const goalsOf = (picks: Array<{ pick: { bid: Bid } }>) => {
-  const all = new Map<string, { bid: Bid; n: number }>();
-  for (const { bid } of picks.map((p) => p.pick)) {
+type Rows = Array<{ pick: { bid: Bid; ex: number } }>;
+const goalsOf = (rows: Rows) => {
+  const all = new Map<string, { bid: Bid; n: number; ex: number }>();
+  for (const { bid, ex } of rows.map((r) => r.pick)) {
     const key = `${bid.name}/${bid.slot}`;
-    all.set(key, { bid, n: (all.get(key)?.n ?? 0) + 1 });
+    const had = all.get(key);
+    all.set(key, { bid, n: (had?.n ?? 0) + 1, ex: (had?.ex ?? 0) + ex });
   }
-  return [...all.values()].map(({ bid, n }) => ({
+  return [...all.values()].map(({ bid, n, ex }) => ({
     name: n > 1 ? `${n} × ${bid.name}` : bid.name,
     about: bid.slot,
-    amount: Math.round(bid.ex * n * 10) / 10,
+    amount: Math.round(ex * 10) / 10,
     coin: "exalted" as const,
     link: bid.link,
     art: bid.craft ?? bid.name,
@@ -140,9 +145,7 @@ const goalsOf = (picks: Array<{ pick: { bid: Bid } }>) => {
     ...(n === 1 && byThePiece(bid.slot) && !bid.about && { live: bid.name }),
   }));
 };
-function keep(picks: Array<{ pick: { bid: Bid } }>) {
-  addTyped(...goalsOf(picks));
-}
+const keep = (rows: Rows) => addTyped(...goalsOf(rows));
 const kept = computed(() =>
   goalsOf(found.value?.bundle?.picks ?? []).every((g) => has(g.name, g.about)),
 );
@@ -150,9 +153,7 @@ const crafts = computed(() =>
   found.value?.bundle?.picks.some((p) => p.pick.bid.craft),
 );
 const over = computed(() =>
-  found.value?.bundle?.picks.some(
-    (p) => p.pick.put[0] === "wear" && !p.pick.bid.on,
-  ),
+  found.value?.bundle?.picks.some((p) => p.pick.again > 0.05),
 );
 </script>
 

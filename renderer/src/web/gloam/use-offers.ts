@@ -11,6 +11,7 @@ import {
   outIsBlind,
   PLAIN,
   guessRunes,
+  RUNE_SLOTS,
   rankRunes,
 } from "./rune-swaps";
 import { helpOf } from "./buff-fit";
@@ -19,6 +20,7 @@ import {
   lacksOf,
   lacksWith,
   meOf,
+  runesOn,
   skillOf,
   togetherOf,
 } from "./full-damage";
@@ -348,8 +350,13 @@ export const useOffers = createGlobalState(() => {
       [...runes.value, ...market.value, ...small.value].flatMap((bid) => {
         const { put, lack, copies, slot, id, ex, gain } = bid;
         if (!put || lack) return [];
+        // another piece is tried with the runes of yours, and they stay behind
+        const again =
+          put[0] === "wear" && !bid.on && RUNE_SLOTS.includes(slot)
+            ? runesOn(cfg.value, slot).reduce((a, r) => a + (itemEx(r) ?? 0), 0)
+            : 0;
         const one = (key: string, n = "") => ({
-          ...{ id: id + n, key, ex, gain, bid, put },
+          ...{ id: id + n, key, ex: ex + again, again, gain, bid, put },
         });
         if (copies)
           return Array.from({ length: copies }, (_, i) => {
