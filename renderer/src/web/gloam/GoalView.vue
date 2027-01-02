@@ -89,9 +89,12 @@
           />
           <span class="min-w-0 flex-1">
             <span class="block truncate text-gray-100">{{ s.goal.name }}</span>
-            <span class="tnum block text-gray-400">{{
-              sayStep(s, fmtEx)
-            }}</span>
+            <span class="tnum block text-gray-400">
+              <template v-if="s.goal.about">{{ s.goal.about }}. </template
+              ><template v-if="wears(s.goal)"
+                >You wear it now, so press “Bought it”.</template
+              ><template v-else>{{ sayStep(s, fmtEx) }}</template>
+            </span>
           </span>
           <span v-if="s.goal.live" class="tnum text-gray-100">{{
             s.ex == null ? "" : fmtEx(s.ex)
@@ -414,6 +417,10 @@ function take(b: Bid) {
     ...(rune && { live: b.name, art: b.name }),
   });
 }
+
+/** it is among the gear you read in since */
+const wears = (g: Goal) =>
+  cfg.value.worn.some((w) => w.rarity === "Unique" && w.name === g.name);
 
 const name = shallowRef("");
 const amount = shallowRef<number>();

@@ -41,7 +41,8 @@ export const useCraftTries = createGlobalState(() => {
     plans.value = [];
     todo.value = [];
   }
-  watch(() => [cfg.value.charId, JSON.stringify(cfg.value.worn)], stop);
+  // one string: a list is a new one every time anything is saved
+  watch(() => `${cfg.value.charId} ${JSON.stringify(cfg.value.worn)}`, stop);
 
   function start(from = USUAL) {
     const same =

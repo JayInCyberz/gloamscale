@@ -62,6 +62,27 @@
           </td>
         </tr>
       </table>
+      <p class="mt-2">
+        <button
+          v-if="!kept"
+          class="btn"
+          data-test="together-keep"
+          @click="keep(found.bundle.picks)"
+        >
+          Keep this list
+        </button>
+        <template v-else>
+          <span class="text-gray-300"
+            >All of it is under Upgrade goals, in this order.</span
+          >
+          <button
+            class="btn ml-2"
+            @click="show({ tab: 'character', view: 'goal' })"
+          >
+            Open it
+          </button>
+        </template>
+      </p>
       <p v-if="found.lack" class="text-ember-400">{{ found.lack }}</p>
       <p class="mt-1 text-gray-500">
         Buy from the top: the most for its price comes first.
@@ -82,14 +103,15 @@ import { computed, shallowRef } from "vue";
 import ItemArt from "@/web/ui/ItemArt.vue";
 import { glyphOfSlot } from "@/web/ui/art";
 import { AppConfig } from "../Config";
-import { sayGain } from "./gains";
+import { type Bid, byThePiece, sayGain } from "./gains";
+import { show } from "./nav";
 import { useGoals } from "./use-goals";
 import { useOffers } from "./use-offers";
 import { useMoney } from "./useMoney";
 
 /** The best of "Most for your money" together, for the money you have */
 const { fmtEx } = useMoney();
-const { have } = useGoals();
+const { have, addTyped, has } = useGoals();
 const { bestFor } = useOffers();
 const cfg = computed(() => AppConfig().gloam);
 const typed = shallowRef<number | "">(
@@ -100,6 +122,30 @@ function look() {
   money.value = Math.max(0, Number(typed.value) || 0);
 }
 const found = computed(() => (money.value ? bestFor(money.value) : null));
+/** the same rune twice in one piece is one line there */
+const goalsOf = (picks: Array<{ pick: { bid: Bid } }>) => {
+  const all = new Map<string, { bid: Bid; n: number }>();
+  for (const { bid } of picks.map((p) => p.pick)) {
+    const key = `${bid.name}/${bid.slot}`;
+    all.set(key, { bid, n: (all.get(key)?.n ?? 0) + 1 });
+  }
+  return [...all.values()].map(({ bid, n }) => ({
+    name: n > 1 ? `${n} × ${bid.name}` : bid.name,
+    about: bid.slot,
+    amount: Math.round(bid.ex * n * 10) / 10,
+    coin: "exalted" as const,
+    link: bid.link,
+    art: bid.craft ?? bid.name,
+    // the market price is that of one, and of the rune without an orb
+    ...(n === 1 && byThePiece(bid.slot) && !bid.about && { live: bid.name }),
+  }));
+};
+function keep(picks: Array<{ pick: { bid: Bid } }>) {
+  addTyped(...goalsOf(picks));
+}
+const kept = computed(() =>
+  goalsOf(found.value?.bundle?.picks ?? []).every((g) => has(g.name, g.about)),
+);
 const crafts = computed(() =>
   found.value?.bundle?.picks.some((p) => p.pick.bid.craft),
 );
