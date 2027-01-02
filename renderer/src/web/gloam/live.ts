@@ -27,7 +27,6 @@ import { useLeagues } from "@/web/background/Leagues";
 import { usePoeninja } from "@/web/background/Prices";
 import { getDetailsId } from "@/web/price-check/trends/getDetailsId";
 import type { PricingResult } from "@/web/price-check/trade/pathofexile-trade";
-import { CATEGORY_TO_TRADE_ID } from "@/web/price-check/trade/pathofexile-trade";
 import type { PriceCheckWidget } from "@/web/overlay/interfaces";
 import type { PanelState } from "@ipc/panel";
 import {
@@ -93,6 +92,7 @@ import { askFor, coinsOf, sayAsk } from "./coins";
 import { emptySockets, isPlainJewel, jewelFit, sayJewel } from "./jewel-gains";
 import { linesOf, untagged } from "./line-gains";
 import { coinCall, isCoin } from "./prospero";
+import { canAsk, comesInStacks } from "./askable";
 import { itemOf, listedFor } from "./goals";
 import { COIN, sayTrend, trendsOf } from "./trends";
 import { useCoins } from "./use-coins";
@@ -223,7 +223,13 @@ export const useLive = createGlobalState(() => {
   });
   const plan = computed(() =>
     item.value && fit.value
-      ? planFor(item.value, fit.value, average.value != null, mine.value)
+      ? planFor(
+          item.value,
+          fit.value,
+          average.value != null,
+          mine.value,
+          dbVersion.value > 0,
+        )
       : "none",
   );
   const others = computed(() =>
@@ -231,8 +237,12 @@ export const useLive = createGlobalState(() => {
       (l) => {
         // hours since the listings were fetched
         const later = (Date.now() - found.value!.at) / 36e5;
-        const ex = toEx(l.priceAmount, l.priceCurrency);
-        if (ex == null) return [];
+        const all = toEx(l.priceAmount, l.priceCurrency);
+        if (all == null) return [];
+        // the tag is on the whole stack, and bought on the spot it goes whole
+        const pile = item.value && comesInStacks(item.value) ? l.stackSize : 1;
+        if ((pile ?? 1) > 1 && !l.isInstantBuyout) return [];
+        const ex = all / (pile || 1);
         return [
           {
             ex,
@@ -356,8 +366,9 @@ export const useLive = createGlobalState(() => {
       return `${num(own.value!.amount)} ${own.value!.coin}`;
     }
     if (p.source === "poe.ninja") return fmtEx(p.mid * count.value);
-    if (p.span) return fmtRange(...p.span);
-    return listTag(p.list);
+    const n = item.value && comesInStacks(item.value) ? count.value : 1;
+    if (p.span) return fmtRange(p.span[0] * n, p.span[1] * n);
+    return listTag(p.list * n);
   });
   const small = computed(() => {
     const p = price.value;
@@ -378,6 +389,9 @@ export const useLive = createGlobalState(() => {
           : "poe.ninja average";
     }
     if (p?.span) return "Nothing as good is up, only weaker ones";
+    if (p && count.value > 1 && comesInStacks(item.value!)) {
+      return `${count.value} at ${fmtEx(p.list)} each, from ${p.count} seller${p.count === 1 ? "" : "s"}`;
+    }
     if (p?.from) return `From your check ${ago(p.from)}`;
     if (p) {
       return p.count > 1
@@ -472,8 +486,14 @@ export const useLive = createGlobalState(() => {
         };
       }
       // it is worth what it does for you, whatever buyers want on gear
-      if (isCoin(i) && !price.value) {
-        return coinCall(AppConfig().gloam, linesOf(i.rawText));
+      if (isCoin(i) && !tag.value) {
+        const coin = coinCall(AppConfig().gloam, linesOf(i.rawText));
+        // what you can't use or have better is for sale
+        const spare = /^(No better|Not for you now)$/.test(coin.label);
+        const brings = price.value?.list ?? 0;
+        if (style.ssf || !spare || brings < AppConfig().gloam.minSellEx)
+          return coin;
+        return { ...coin, label: LABEL.SELL, tone: "good" };
       }
       if (isTablet(i) && !price.value) {
         const t = readTablet(i);
@@ -840,11 +860,19 @@ export const useLive = createGlobalState(() => {
     }
   }
 
-  const canSearch = computed(
+  const canSearch = computed(() => item.value != null && canAsk(item.value));
+  /** nothing was looked up for it, and the same key does that on a second press */
+  const askAgain = computed(
     () =>
-      item.value != null &&
-      !item.value.isUnidentified &&
-      CATEGORY_TO_TRADE_ID.has(item.value.category!),
+      canSearch.value &&
+      !pasted.value &&
+      !price.value &&
+      !found.value &&
+      !busy.value &&
+      !error.value &&
+      !worn.value &&
+      plan.value === "none" &&
+      !playOf(AppConfig().gloam).ssf,
   );
 
   /** plain junk doesn't use up the trade site's search limit */
@@ -947,15 +975,16 @@ export const useLive = createGlobalState(() => {
     const reads = average.value == null && canSearch.value;
     // self-found: there is nothing to look up
     if (playOf(AppConfig().gloam).ssf) return;
+    const again =
+      last === itemKey(item.value) && Date.now() - lastAt < AGAIN_MS;
     if (worn.value) {
-      const again =
-        last === itemKey(item.value) && Date.now() - lastAt < AGAIN_MS;
       if (again && canSearch.value) search(DWELL_MS);
       return;
     }
     const wanted =
       e.target === "gloam-quick"
         ? plan.value === "search" ||
+          (again && askAgain.value) ||
           (glance.value && panelOpen.value && reads && worthALook.value)
         : panelOnly.value && !glance.value && !e.focusOverlay && reads;
     if (wanted) search(DWELL_MS);
@@ -1022,6 +1051,8 @@ export const useLive = createGlobalState(() => {
           !found.value &&
           average.value == null &&
           canSearch.value &&
+          // currency would only be waiting for the averages
+          (dbVersion.value > 0 || Boolean(item.value?.rarity)) &&
           !worn.value &&
           !playOf(AppConfig().gloam).ssf
         )
@@ -1237,6 +1268,7 @@ export const useLive = createGlobalState(() => {
     wear,
     gear,
     askTip,
+    askAgain,
     fullKey,
     checkMode,
     glance,

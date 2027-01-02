@@ -81,6 +81,13 @@
         <p v-if="error" class="leading-tight text-red-400">{{ error }}</p>
         <p v-else-if="reason" :class="$style.reason">{{ reason }}</p>
         <p
+          v-if="askAgain"
+          class="leading-tight text-gray-400"
+          data-test="ask-again"
+        >
+          Press again for a price
+        </p>
+        <p
           v-if="fewLeft != null && !error && (busy || price)"
           class="tnum leading-tight text-gray-400"
           data-test="few-left"
@@ -116,6 +123,9 @@
             >{{ r.gain > 0 ? "+" : "−" }}{{ Math.abs(r.gain) }}%</b
           ></span
         >
+      </p>
+      <p v-if="askAgain" class="leading-tight text-gray-400">
+        Press again for a price
       </p>
       <p v-if="error" class="mt-1 leading-tight text-red-400">{{ error }}</p>
     </template>
@@ -169,6 +179,7 @@ const {
   wear,
   gear,
   askTip,
+  askAgain,
   fullKey,
   unknown,
   panelOnly,
@@ -234,7 +245,21 @@ watch(
 );
 
 watch(
-  [at, item, big, small, call, busy, error, trend, hint, fewLeft, wear, gear],
+  [
+    at,
+    item,
+    big,
+    small,
+    call,
+    busy,
+    error,
+    trend,
+    hint,
+    fewLeft,
+    wear,
+    gear,
+    askAgain,
+  ],
   () =>
     nextTick(() => {
       if (!at.value || !box.value) return;
