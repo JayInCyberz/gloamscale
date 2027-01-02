@@ -3,6 +3,7 @@ import { setupTests } from "../vitest.setup";
 import { init } from "@/assets/data";
 import { parseClipboard } from "@/parser";
 import { coachFor } from "@/web/gloam/coach";
+import { compareBuild } from "@/web/gloam/guide";
 import { defaultGloam, type SkillInfo } from "@/web/gloam/config";
 import { startGear, takeSkill } from "@/web/gloam/gear-read";
 import { gemBuys, suggestedFor } from "@/web/gloam/gems";
@@ -66,6 +67,56 @@ describe("skills without a build code", () => {
     setSkills(cfg, [named("Eclipse"), named("Shadow Assault")]);
     expect(coachFor(cfg)).not.toBeNull();
     expect(cfg.weights).toEqual(before);
+  });
+  it("doesn't say you lack what you only haven't read in", () => {
+    const cfg = defaultGloam();
+    cfg.chars[0].className = "Shadow";
+    setSkills(cfg, [named("Shadow Assault")]);
+    const who = {
+      importedAt: 1,
+      level: 84,
+      className: "Shadow",
+      ascendancy: "Assassin",
+      stats: {},
+      skills: [named("Shadow Assault")],
+      unread: [],
+    };
+    const shroud = () => coachFor(cfg)!.maps.find((s) => s.skill === "Shroud")!;
+    const build = {
+      name: "A guide",
+      importedAt: 1,
+      className: "Shadow",
+      ascendancy: "Assassin",
+      skillSets: [
+        {
+          title: "",
+          main: ["Shadow Assault"],
+          skills: [
+            { ...named("Shadow Assault"), supports: ["Embitter"] },
+            named("Blade of Night"),
+          ],
+        },
+      ],
+      skillPick: 0,
+      gearSets: [],
+      gearPick: 0,
+      done: [],
+    };
+    cfg.guide = build;
+    cfg.character = { ...who, made: "A guide" };
+    expect(shroud()).toMatchObject({ unread: true });
+    expect(compareBuild(cfg)!.todo.map((c) => c.todo)).toEqual([]);
+    expect(compareBuild(cfg)!.unseen.map((c) => c.name)).toEqual([
+      "Blade of Night",
+    ]);
+    // a code holds everything, so what isn't in it is missing
+    cfg.character = who;
+    expect(shroud().unread).toBeUndefined();
+    expect(shroud().missing).toBeTruthy();
+    expect(compareBuild(cfg)!.unseen).toEqual([]);
+    expect(compareBuild(cfg)!.todo.map((c) => c.todo)).toContain(
+      "Get Blade of Night",
+    );
   });
   it("names supports and levels to buy, for what it knows", () => {
     const cfg = defaultGloam();

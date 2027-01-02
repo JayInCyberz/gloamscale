@@ -52,6 +52,8 @@ export interface PlayStep {
   why: string;
   /** how to get it, when your character was read in without it */
   missing?: string;
+  /** you may have it: only the gems you read in off the game are known */
+  unread?: true;
 }
 export interface Coach {
   maps: PlayStep[];
@@ -119,6 +121,7 @@ export function coachFor(cfg: GloamConfig): Coach | null {
   if (!isEclipse(cfg)) return null;
   const skills = cfg.character?.skills ?? [];
   const known = skills.length > 0;
+  const made = cfg.character?.made != null;
   const got = (name: string) => !known || has(skills, name);
   // Bloodstalker comes from the tree, not a gem
   const tree = cfg.myTree?.spec.nodes;
@@ -127,7 +130,8 @@ export function coachFor(cfg: GloamConfig): Coach | null {
     skill,
     do: what,
     why,
-    ...(!got(skill) && GEMS[skill] && { missing: GEMS[skill] }),
+    ...(!got(skill) &&
+      GEMS[skill] && { missing: GEMS[skill], ...(made && { unread: true }) }),
     ...(skill === "Bloodstalker" &&
       noBlood && {
         missing: "Take the ascendancy point First Blood, which grants it.",
@@ -246,7 +250,9 @@ export function coachFor(cfg: GloamConfig): Coach | null {
       : {
           title: "Stay on set I for now",
           lines: [
-            "The swap is there for Ethereal Knives, and you don't have it yet. Until then one set is enough.",
+            made
+              ? "The swap is there for Ethereal Knives, which you haven't read in. Without it one set is enough."
+              : "The swap is there for Ethereal Knives, and you don't have it yet. Until then one set is enough.",
           ],
         };
   if (known && (sets.one.length || sets.two.length)) {

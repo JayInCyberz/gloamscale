@@ -464,7 +464,10 @@
                   ></span
                 >
                 <span class="min-w-0 flex-1 text-gray-400">{{
-                  s.supports.join(", ") || "no supports"
+                  s.supports.join(", ") ||
+                  (who.made == null
+                    ? "no supports"
+                    : "the game doesn't show its supports to the app")
                 }}</span>
               </li>
             </ul>

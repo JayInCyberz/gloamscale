@@ -694,7 +694,8 @@ function plan(
   }
   if (character) {
     // what you hit with first: a buff often goes without one
-    const thin = character.skills
+    // the game doesn't let supports be copied, so a made one knows none
+    const thin = (character.made == null ? character.skills : [])
       .filter((s) => s.supports.length < 2)
       .sort((a, b) => Number(isHit(b.name)) - Number(isHit(a.name)));
     if (thin.length) {
