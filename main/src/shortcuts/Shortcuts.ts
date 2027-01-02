@@ -46,6 +46,8 @@ export class Shortcuts {
   private reading = false;
   /** counts presses of the key for what is yours: a newer one calls a long look off */
   private mineTurn = 0;
+  /** the resistances on the character panel at the last press */
+  private lastPanel = "";
   private lastCheck = { text: "", x: 0, y: 0 };
 
   static async create(
@@ -328,6 +330,16 @@ export class Shortcuts {
         this.reading = false;
         text = await this.ocrWorker.readSheet(again, true, "rest");
         if (turn !== this.mineTurn) return;
+      } else {
+        // the panel is open beside the inventory. Once its numbers are in, a
+        // press on a gem, a jewel or something in your bag means that item
+        const panel = text.rows.join("\n");
+        const item = panel === this.lastPanel ? await copied : null;
+        if (item) {
+          takeIn(item);
+          return;
+        }
+        this.lastPanel = panel;
       }
       status.sheet = {
         at: Date.now(),

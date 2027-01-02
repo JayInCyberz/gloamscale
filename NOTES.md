@@ -1,3 +1,7 @@
+**1.261: Ctrl + 9 reads gems and jewels beside the open character panel**
+
+- **Fix:** with the character panel open beside your inventory, Ctrl + 9 on a skill gem, a jewel or something in your bag read the panel every time and never the item. Now the first press reads the panel, and once its numbers are in, the next press reads what is under the cursor. Pieces you wear always went to their slot and still do.
+
 **1.260: Full audit, part two: buttons that wait look like it**
 
 - Buttons that wait for something, such as a name you still have to type, looked exactly like buttons that work, so a press seemed to do nothing. They are dimmed now, in the whole app.
