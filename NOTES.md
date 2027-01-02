@@ -1,3 +1,9 @@
+**1.288: How much survival each step gives**
+
+- What to fix says how much survival each resistance step gives ("about +5% survival"), beside the damage of the other steps, so you can weigh one against the other.
+- A cheap weapon rune that adds 25% damage or more now comes before the resistance runes. Attribute and Spirit fixes still come first.
+- Fix: Gems and jewels said it didn't know the supports of a skill that your guide leaves without any, also after you took over the guide's supports.
+
 **1.287: Every page names the same next piece**
 
 - "Most for your money" and Upgrade goals leave out no weapon rune any more: an empty socket in your weapon is listed with the damage it adds to your whole build.

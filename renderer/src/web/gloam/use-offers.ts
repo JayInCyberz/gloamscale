@@ -21,6 +21,7 @@ import { loadPieceData } from "./pieces";
 import { rankUniques, uniqueIn } from "./unique-fit";
 import { wornText } from "./open-item";
 import type { ShopResult } from "./shop";
+import { stepSurvival } from "./step-gains";
 import { costOf, inText, suggest } from "./suggest";
 import { aOrAn } from "./words";
 import { useCraft } from "./use-craft";
@@ -51,6 +52,7 @@ export const useOffers = createGlobalState(() => {
     );
   });
   const me = computed(() => meOf(cfg.value));
+  const lives = computed(() => stepSurvival(steps.value, me.value));
 
   const lackOf = (slot: string, text = "") =>
     ((text && lacksWith(cfg.value, slot, text)) || [])
@@ -299,6 +301,7 @@ export const useOffers = createGlobalState(() => {
     uniqueSay,
     found,
     steps,
+    lives,
     me,
     offers,
     bids,
