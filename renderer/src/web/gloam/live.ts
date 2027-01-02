@@ -641,7 +641,7 @@ export const useLive = createGlobalState(() => {
     if (listed.value != null) return "";
     if (need.value)
       return count.value > need.value
-        ? `Keep ${need.value}, What to fix needs them`
+        ? `Keep ${need.value}, What to fix needs ${need.value > 1 ? "them" : "it"}`
         : "Keep, What to fix needs it";
     const p = price.value;
     if (!inBulk.value || !p || p.mid * count.value < WORTH_SAYING) return "";

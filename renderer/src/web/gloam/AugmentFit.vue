@@ -38,6 +38,14 @@
         </td>
       </tr>
     </table>
+    <p
+      v-if="fillsGlory && !found.left && found.slots.length"
+      class="mt-1 text-gray-300"
+      data-test="glory"
+    >
+      With it Glory fills 50% faster, so Eclipse is back sooner. No number here
+      counts that.
+    </p>
     <p v-if="!found.left && found.slots.length" class="mt-1 text-gray-400">
       <template v-if="bound"
         >This one stays in for good: nothing can take its place later, so put it
@@ -141,7 +149,7 @@ import { engine, sayTrouble } from "./full-damage";
 import { both, type Gain, sayGain } from "./gains";
 import { SEEN } from "./line-gains";
 import { isBound, outIsBlind, rankRunes, runeGives } from "./rune-swaps";
-import { playOf } from "./style";
+import { playOf, styleOf } from "./style";
 import { useMoney } from "./useMoney";
 
 const props = defineProps<{ name: string }>();
@@ -158,6 +166,9 @@ const found = computed(() =>
 );
 const tried = computed(() =>
   Boolean(cfg.value.character?.code || cfg.value.worn.length),
+);
+const fillsGlory = computed(
+  () => props.name === "Rune of Renown" && styleOf(cfg.value).eclipse,
 );
 const gives = computed(() => (rune.value ? runeGives(props.name) : []));
 const catalyst = computed(

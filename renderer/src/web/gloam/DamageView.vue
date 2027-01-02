@@ -115,7 +115,11 @@
           <span v-if="lasts" class="block" data-test="eclipse-lasts">
             Eclipse lasts about {{ lasts.toFixed(1) }} seconds on your
             {{ darkness }} maximum Darkness, and longer for the Darkness you
-            gain meanwhile.
+            gain meanwhile.<template v-if="!hasRenown">
+              A Rune of Renown in your gloves{{ renownEx }} fills Glory 50%
+              faster, so it is back sooner. No number here counts
+              that.</template
+            >
           </span>
           <label v-if="opened.shades" class="mt-1 block text-gray-300"
             >Count
@@ -264,10 +268,11 @@ import { freshWeights, mySkills, playOf, styleOf } from "./style";
 import { untouched } from "./kit";
 import { bareSkills } from "./my-supports";
 import { classNow } from "./profiles";
-import { num } from "./useMoney";
+import { num, useMoney } from "./useMoney";
 import { linesFor } from "./what-adds";
 import WhyBox from "./WhyBox.vue";
 
+const { itemEx, fmtEx } = useMoney();
 const cfg = computed(() => AppConfig().gloam);
 const opened = computed(() => skillsOf(cfg.value));
 /** what a made character has from a guide */
@@ -353,6 +358,16 @@ function goBy(main: string) {
 }
 
 const one = (n: number) => String(Math.round(n * 10) / 10);
+/** the rune that brings Eclipse back sooner */
+const hasRenown = computed(() =>
+  /Glory generation/.test(
+    cfg.value.worn.find((w) => w.slot === "Gloves")?.text ?? "",
+  ),
+);
+const renownEx = computed(() => {
+  const ex = playOf(cfg.value).ssf ? null : itemEx("Rune of Renown");
+  return ex ? ` (${fmtEx(ex)})` : "";
+});
 /** what Eclipse makes of each hit: without it the lines don't add up to the total */
 const times = computed(() => {
   const s = skill.value!;
