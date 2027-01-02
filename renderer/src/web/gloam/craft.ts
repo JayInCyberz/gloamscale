@@ -12,6 +12,7 @@ import {
   Branch,
   Outcome,
   Piece,
+  PLAIN_TO,
   play,
   Side,
   Start,
@@ -1218,9 +1219,9 @@ export function orbDoes(name: string, omen?: string): string {
   if (/Chaos/.test(name))
     return `Takes one ${omen ? "" : "random "}mod away and adds a random one.${omen ? "" : " It can take the best one, so this only pays when most of the mods are bad."}${floor}`;
   if (/Rib|Jawbone|Collarbone/.test(name))
-    return `Adds one hidden mod. You reveal it at the Well of Souls and pick the best of three, which beats a blind orb. It can also bring special mods that only bones have, and those are not in the odds here. An item can only get this once.${/Ancient/.test(name) ? " The ancient kind leaves out mods under level 40." : ""}`;
+    return `Adds one hidden mod. You reveal it at the Well of Souls and pick the best of three, which beats a blind orb. It can also bring special mods that only bones have, and those are not in the odds here. An item can only get this once.${/Ancient/.test(name) ? " The ancient kind leaves out mods under level 40." : /Gnawed/.test(name) ? ` The gnawed kind only works up to item level ${PLAIN_TO}.` : ""}`;
   if (/(Iron|Hide|Gold)$/.test(name))
-    return `Marks a mod you choose. The Reforging Bench turns it into a random one of the same side, locked for good. An item can be reforged only once, so mark every bad mod first.${/Sanguine|Incurable|Auric/.test(name) ? " This kind only gives mods of level 35 or more." : /Sovereign|Undying|Eternal/.test(name) ? " This kind only gives mods of level 50 or more." : ""}`;
+    return `Marks a mod you choose. The Reforging Bench turns it into a random one of the same side, locked for good. An item can be reforged only once, so mark every bad mod first.${/Sanguine|Incurable|Auric/.test(name) ? " This kind only gives mods of level 35 or more." : /Sovereign|Undying|Eternal/.test(name) ? " This kind only gives mods of level 50 or more." : ` This kind only works up to item level ${PLAIN_TO}.`}`;
   if (
     /^Perfect Essence|Essence of (Hysteria|Delirium|Horror|Insanity)| Alloy$/.test(
       name,

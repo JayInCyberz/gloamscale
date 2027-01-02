@@ -127,17 +127,54 @@ describe("room for one more mod", () => {
     const cfg = defaultGloam();
     cfg.res = { fire: 20, cold: 20, lightning: 20, chaos: 0 };
     // the evasion and the dexterity do least, the life and the cold stay
-    const gold = reforge(worn(FOUR), cfg, "Vermilion Gold")!;
+    const gold = reforge(worn(FOUR), cfg, "Auric Gold")!;
     expect(gold.out).toMatch(/Dexterity|Evasion/);
     expect(gold.chance).toBeGreaterThan(0.1);
     // gold is for jewellery, hides are for armour and belts
     expect(reforge(worn(FOUR), cfg, "Scarlet Hide")).toBeNull();
     expect(
-      reforge({ ...worn(FOUR), locked: true }, cfg, "Vermilion Gold"),
+      reforge({ ...worn(FOUR), locked: true }, cfg, "Auric Gold"),
     ).toBeNull();
+    // the plain kind stops at item level 64
+    const weak = ["+12 to maximum Life", "+5 to Dexterity"];
+    const plain = (itemLevel: number) =>
+      reforge({ ...worn(weak), itemLevel }, cfg, "Vermilion Gold");
+    expect(plain(64)).not.toBeNull();
+    expect(plain(65)).toBeNull();
     // what the base has built in is no mod to mark, nor one that is taken
     expect(worn(FOUR).mods.filter((m) => m.implicit)).toHaveLength(1);
     expect(oneMore(worn(FOUR), cfg, price)!.hope).toContain("Lightning res");
+  });
+  it("leaves Scarlet Hide out on gloves of item level 76", () => {
+    // Jay's Brimstone Hold, 1 Jan 2027
+    const gloves = (level: number) =>
+      parseClipboard(
+        withHeadings(`Item Class: Gloves
+Rarity: Rare
+Brimstone Hold
+War Wraps
+--------
+Item Level: ${level}
+--------
++18% to Cold Resistance (implicit)
+--------
+Adds 10 to 15 Physical Damage to Attacks
+54% increased Evasion and Energy Shield
+Adds 6 to 9 Cold damage to Attacks
++31% to Fire Resistance
++11 to Dexterity
++33% to Lightning Resistance`),
+      )._unsafeUnwrap();
+    const cfg = defaultGloam();
+    const uses = (level: number, ask: (name: string) => number | null) => {
+      const item = gloves(level);
+      const advice = adviseCraft(item, evaluateFit(item, cfg), cfg, ask, null);
+      return JSON.stringify(advice);
+    };
+    const hides = (name: string) => (/Hide$/.test(name) ? 1 : null);
+    expect(uses(64, hides)).toContain("Scarlet Hide");
+    expect(uses(76, hides)).not.toContain("Scarlet Hide");
+    expect(uses(76, hides)).toContain("Incurable Hide");
   });
   it("never calls a craft done before the first orb", () => {
     // the mods beat what you wear, the whole build says you would be weaker
